@@ -20,8 +20,9 @@ export const LandingHero: React.FC = () => {
   const titleWords = t('landing:hero.title').split(' ');
   const wordsDoneAt = 0.15 + titleWords.length * 0.045;
 
+  // Top padding puts the tag's border on the first line of the 56 px background grid (.landing-grid)
   return (
-    <section className="relative overflow-hidden pt-12 pb-16 lg:pt-20 lg:pb-24">
+    <section className="relative overflow-hidden pt-[42px] pb-16 lg:pb-24">
       <div className="landing-aurora" aria-hidden="true" />
       <div className="landing-grid" aria-hidden="true" />
 

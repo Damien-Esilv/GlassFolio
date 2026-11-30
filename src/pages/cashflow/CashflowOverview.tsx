@@ -104,7 +104,7 @@ const CashflowOverview: React.FC = () => {
     return (
         <div className="space-y-6">
             <section className={`${card} space-y-6`}>
-                <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+                <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                     <div className="space-y-1">
                         <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-tertiary">
                             <ColorDot cssVar={CASHFLOW_ROLE_TOKENS.available.cssVar} />{heroLabel}
