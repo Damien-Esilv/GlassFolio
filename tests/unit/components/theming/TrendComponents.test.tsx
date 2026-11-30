@@ -20,6 +20,21 @@ describe('UI Theming Micro-primitives', () => {
       expect(container.querySelector('svg')).toBeTruthy();
     });
 
+    it('keeps the weight and colour the page asks for, like the figures next to it (TGLA-267)', () => {
+      const { container } = render(<TrendValue value={2.5} format="percent" className="text-2xl font-extrabold text-warning" />);
+      const classes = container.querySelector('span')?.className.split(/\s+/) ?? [];
+      expect(classes).toContain('font-extrabold');
+      expect(classes).not.toContain('font-semibold');
+      expect(classes).toContain('text-warning');
+      expect(classes).not.toContain('text-positive');
+    });
+
+    it('falls back to semibold and the trend colour when the page sets neither', () => {
+      const { container } = render(<TrendValue value={2.5} format="percent" className="text-sm" />);
+      const classes = container.querySelector('span')?.className.split(/\s+/) ?? [];
+      expect(classes).toEqual(expect.arrayContaining(['font-semibold', 'text-positive', 'text-sm']));
+    });
+
     it('renders negative percentage values with text-negative class and minus sign', () => {
       const { container } = render(
         <TrendValue value={-3.45} format="percent" decimals={2} showIcon />

@@ -525,24 +525,25 @@ body {
 }
 
 .animate-fade-in {
-  animation: fadeIn 1200ms ease-in-out both;
+  animation: fadeIn var(--anim-duration, 1200ms) ease-in-out both;
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInUp var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Faster variant for table rows — appears quickly one by one */
+/* Durations come from src/constants/animations.ts (ANIMATION_CSS_VARIABLES); the fallbacks hold the same values.
+   Faster variant for table rows — appears quickly one by one */
 .animate-row-in {
-  animation: fadeInUp 350ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInUp var(--anim-row-duration, 350ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-scale-up {
-  animation: scaleUp 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: scaleUp var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-slide-in-left {
-  animation: slideInLeft 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideInLeft var(--anim-slide-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-grow-width {
@@ -561,7 +562,7 @@ body {
 
 .animate-flow-draw {
   stroke-dasharray: 1;
-  animation: flowDraw 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: flowDraw var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Custom Scrollbar */

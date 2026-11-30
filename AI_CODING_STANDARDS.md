@@ -66,6 +66,8 @@ Before adding to or changing an existing page, read the page first and reuse wha
 *   **Copy before inventing:** a new card, link or button takes the classes and wording pattern of its closest existing equivalent on the same page. Example: on the dashboard, a link to another page is the white-grey uppercase "See all" style of the Financial Goals card, not a blue link with an arrow.
 *   **Shared components first:** use the page's existing components (`Button`, cards, badges) rather than a look-alike.
 *   **Page header:** every page of the app opens the same way: the title alone (`h1`, `text-3xl font-bold text-primary`, never coloured, no subtitle under it), its actions on the right, and the separator line under the header (`pb-4 border-b border-subtle`). No back button on a page reached from the menu.
+*   **Animation timings:** every duration, delay and stagger comes from `src/constants/animations.ts`, never a number in a component. A list appears one row after the other with `staggerDelayMs(index)` (as in Transactions, Positions and cash flow Operations), charts take `ANIMATION_DURATION_MS`, and the CSS classes (`animate-fade-in`, `animate-row-in`…) read the same values through `ANIMATION_CSS_VARIABLES`.
+*   **Figures:** a figure takes the weight and colour of its neighbours; a shared component (`TrendValue`, `AnimatedCounter`) never overrides the weight or colour the page sets.
 *   **Confirmations in the app:** a deletion is confirmed in place with `DeleteInPlace` (`src/components/ui/DeleteInPlace.tsx`: warning, Cancel, red confirm), never with the browser's `window.confirm`.
 *   **A deliberate difference is explained:** if the new element must look different, say why in a code comment or the PR description.
 
