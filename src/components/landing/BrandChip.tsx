@@ -11,7 +11,8 @@ const glyphColour = (hex: string): string => {
 
 /**
  * The brand's official icon in a round avatar: an icon file of public/brands/ (its own background, or a light
- * tile behind a transparent mark), or a Simple Icons glyph on its brand colour. Decorative: the name is next to it.
+ * tile behind a transparent mark), or a Simple Icons glyph on its brand colour (or in its brand colour on the light
+ * tile). Decorative: the name is next to it.
  */
 export const BrandAvatar: React.FC<{ icon: BrandIcon; size: number }> = ({ icon, size }) => {
   if ('glyph' in icon) {
@@ -26,10 +27,10 @@ export const BrandAvatar: React.FC<{ icon: BrandIcon; size: number }> = ({ icon,
     return (
       <span
         aria-hidden="true"
-        className="inline-flex items-center justify-center rounded-full shrink-0 ring-1 ring-border"
-        style={{ width: size, height: size, backgroundColor: `#${icon.simple.hex}` }}
+        className={`inline-flex items-center justify-center rounded-full shrink-0 ring-1 ring-border ${icon.onTile ? 'bg-logo-tile' : ''}`}
+        style={{ width: size, height: size, backgroundColor: icon.onTile ? undefined : `#${icon.simple.hex}` }}
       >
-        <svg viewBox="0 0 24 24" width={Math.round(size * 0.55)} height={Math.round(size * 0.55)} fill={glyphColour(icon.simple.hex)}>
+        <svg viewBox="0 0 24 24" width={Math.round(size * 0.55)} height={Math.round(size * 0.55)} fill={icon.onTile ? `#${icon.simple.hex}` : glyphColour(icon.simple.hex)}>
           <path d={icon.simple.path} />
         </svg>
       </span>

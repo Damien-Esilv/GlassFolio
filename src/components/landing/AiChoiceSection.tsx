@@ -10,7 +10,7 @@ import { AI_TOOL_COUNT } from '../../constants/productFacts';
 import { LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S, LANDING_STAGGER_S } from '../../constants/animations';
 import { MCP_CLIENTS } from '../../config/mcpClients';
 import { BrandChip } from './BrandChip';
-import { AI_CLIENT_ICONS, type BrandIcon } from '../../config/syncBrands';
+import { AI_CLIENT_ICONS, AI_PROVIDERS, type BrandIcon } from '../../config/syncBrands';
 import { buildPublicPagePath } from '../../config/project';
 
 const DEFAULT_CLIENT_ICON: BrandIcon = { glyph: PlugZap };
@@ -31,7 +31,8 @@ const EASE_OUT = LANDING_EASE_OUT;
 
 /**
  * Body of the AI page (its title is the page's h1): the assistant at work, three equal ways to run it, the
- * guardrails that apply to all of them, and the AI clients the MCP bridge works with (src/config/mcpClients.json).
+ * guardrails that apply to all of them, the providers the built-in assistant connects to (your API key, or Ollama
+ * locally) and the AI clients the MCP bridge works with (src/config/mcpClients.json).
  */
 export const AiChoiceSection: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -103,6 +104,19 @@ export const AiChoiceSection: React.FC = () => {
           </ul>
         </div>
 
+        {/* The providers of the built-in assistant (AIProviderType): your own API key, or Ollama on your computer */}
+        <Reveal className="mt-14">
+          <h2 className="text-xl sm:text-2xl font-bold text-primary tracking-tight mb-2">{t('landing:aiChoice.providers.title')}</h2>
+          <p className="text-sm text-secondary leading-relaxed max-w-3xl mb-6">{t('landing:aiChoice.providers.body')}</p>
+          <ul aria-label={t('landing:aiChoice.providers.listLabel')} className="flex flex-wrap gap-3">
+            {AI_PROVIDERS.map((provider) => (
+              <li key={provider.id}>
+                <BrandChip name={provider.local ? t('landing:aiChoice.providers.ollama') : provider.name} icon={provider.icon} />
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+
         {/* The AI clients the MCP bridge is documented for, from the same list as the settings and /docs */}
         <Reveal className="mt-14">
           <h2 className="text-xl sm:text-2xl font-bold text-primary tracking-tight mb-2">{t('landing:aiChoice.clients.title')}</h2>
@@ -113,10 +127,6 @@ export const AiChoiceSection: React.FC = () => {
                 <BrandChip name={client.name} icon={AI_CLIENT_ICONS[client.id] ?? DEFAULT_CLIENT_ICON} />
               </li>
             ))}
-            {/* Ollama is not an MCP client: it runs the built-in assistant, which calls the same tools */}
-            <li>
-              <BrandChip name={t('landing:aiChoice.clients.ollama')} icon={AI_CLIENT_ICONS.ollama} />
-            </li>
           </ul>
           <Link to={buildPublicPagePath('/docs')} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
             <span>{t('landing:aiChoice.clients.docsLink')}</span>
