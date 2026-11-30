@@ -138,32 +138,57 @@ GlassFolio existe aussi en vraie application de bureau pour macOS, Windows et Li
 
 ## 🐳 Auto-hébergement avec Docker
 
-L'image sert l'application, relaie les données de marché sur la même origine et stocke les enregistrements de votre coffre sur un volume Docker. Il faut [Docker](https://docs.docker.com/get-docker/) avec Compose, et Node 22 sur l'hôte uniquement pour les commandes `npm run docker:*`.
+Docker fait tourner deux conteneurs : l'application (serveur, interface, pont MCP) et son module des banques françaises (Woob), qui reste inactif tant que vous ne reliez pas de banque. Les enregistrements de votre coffre sont stockés sur un volume Docker. Deux façons de les obtenir, même résultat :
 
-### Démarrage rapide
+### Démarrage rapide : les images publiées (ni clone ni Node.js)
+
+Chaque version GitHub publie les images sur GitHub Container Registry, chacune pour Intel/AMD et ARM (Apple Silicon, Raspberry Pi) : Docker prend celle de votre machine.
+
+```bash
+mkdir glassfolio && cd glassfolio
+curl -fsSLO https://github.com/Damien-Esilv/GlassFolio/releases/latest/download/compose.yaml
+docker compose up -d
+```
+
+Ouvrez <http://localhost:3780>, créez votre mot de passe maître, et c'est prêt. Le premier démarrage télécharge les images (environ 700 Mo).
+
+| Paquet | Contenu |
+|---|---|
+| [`ghcr.io/damien-esilv/glassfolio`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio) | L'application : serveur, interface, pont MCP. |
+| [`ghcr.io/damien-esilv/glassfolio-woob`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio-woob) | Le module des banques françaises (Woob). |
+
+Étiquettes : `latest`, `X.Y` et `X.Y.Z`. Pour figer une installation, définissez `GLASSFOLIO_VERSION=1.1.0`, ou une référence complète avec son empreinte dans `GLASSFOLIO_IMAGE` et `GLASSFOLIO_WOOB_IMAGE` (les empreintes sont listées dans le workflow de publication). Les images sont signées avec cosign (sans clé), avec leur SBOM et la provenance de la construction :
+
+```bash
+cosign verify ghcr.io/damien-esilv/glassfolio:latest \
+  --certificate-identity-regexp '^https://github.com/Damien-Esilv/GlassFolio/.github/workflows/docker-publish.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+### Ou construire les images vous-même
 
 ```bash
 git clone https://github.com/Damien-Esilv/GlassFolio.git && cd GlassFolio && npm run docker:up
 ```
 
-Ouvrez <http://localhost:3780>, créez votre mot de passe maître, et c'est prêt.
+`npm run docker:up` (Node 22 sur l'hôte) vérifie vos réglages réseau, construit les deux images depuis le code sur votre machine et lance les deux mêmes conteneurs.
 
-Pour explorer le compte de démonstration à la place, démarrez avec `GLASSFOLIO_DEMO=1 npm run docker:up` : l'application s'ouvre directement sur la démo (`npm run docker:up` seul ne la propose jamais).
+Pour explorer le compte de démonstration à la place, placez `GLASSFOLIO_DEMO=1` devant la commande de démarrage : l'application s'ouvre directement sur la démo (elle n'est jamais proposée sinon).
 
 ```bash
-npm run docker:logs    # suivre les journaux
-npm run docker:down    # arrêter le conteneur (vos données sont conservées)
-npm run docker:smoke   # construire un conteneur jetable et le vérifier de bout en bout
+docker compose logs -f glassfolio   # suivre les journaux (ou npm run docker:logs)
+docker compose down                 # arrêter les conteneurs (vos données sont conservées)
+npm run docker:smoke                # depuis le code : construire un conteneur jetable et le vérifier de bout en bout
 ```
 
 ### Configuration
 
-Définissez ces variables dans `docker/docker.env` (valeurs par défaut non secrètes) ou dans votre shell. Les secrets, comme le jeton d'accès, vont dans votre shell, jamais dans un fichier.
+Définissez ces variables dans un fichier `.env` à côté de `compose.yaml` (ou dans `docker/docker.env` si vous construisez depuis le code), ou dans votre shell. Les secrets, comme le jeton d'accès, vont dans votre shell, jamais dans un fichier.
 
-Pour changer le port local (par exemple si `3780` est déjà utilisé), modifiez `GLASSFOLIO_PORT` dans `docker/docker.env` ou passez-le directement en ligne de commande :
+Pour changer le port local (par exemple si `3780` est déjà utilisé), définissez `GLASSFOLIO_PORT`, ou passez-le directement en ligne de commande :
 
 ```bash
-GLASSFOLIO_PORT=8080 npm run docker:up
+GLASSFOLIO_PORT=8080 docker compose up -d
 ```
 
 | Variable | Défaut | Rôle |
@@ -177,10 +202,10 @@ GLASSFOLIO_PORT=8080 npm run docker:up
 
 ### L'exposer sur votre réseau
 
-`npm run docker:up` refuse de démarrer sur une adresse non loopback sans jeton :
+GlassFolio refuse de démarrer sur une adresse non loopback sans jeton (l'application le vérifie elle-même, comme `npm run docker:up`) :
 
 ```bash
-GLASSFOLIO_BIND=0.0.0.0 GLASSFOLIO_ACCESS_TOKEN=$(openssl rand -hex 16) npm run docker:up
+GLASSFOLIO_BIND=0.0.0.0 GLASSFOLIO_ACCESS_TOKEN=$(openssl rand -hex 16) docker compose up -d
 ```
 
 Le navigateur demande alors une fois un identifiant : utilisateur `glassfolio`, mot de passe = le jeton. Le point d'accès `/health` reste ouvert pour la vérification de santé du conteneur. HTTP Basic n'est pas chiffré : sur un réseau non fiable, placez un reverse proxy TLS devant et listez son domaine dans `GLASSFOLIO_ALLOWED_HOSTS`.
@@ -189,7 +214,7 @@ Le navigateur demande alors une fois un identifiant : utilisateur `glassfolio`, 
 
 En mode local, le volume du serveur est la source de vérité : les enregistrements du coffre y sont stockés, chiffrés de bout en bout. Le navigateur ne garde que des préférences (thème, langue, consentement), donc vider le cache ou ouvrir un autre navigateur ne fait rien perdre. Il suffit de déverrouiller le coffre avec votre mot de passe maître. Si deux navigateurs modifient au même moment, la dernière écriture de chaque enregistrement l'emporte.
 
-Docker Compose préfixe le volume avec le nom du projet, c'est-à-dire le nom du dossier en minuscules (`glassfolio` si vous avez cloné dans `GlassFolio`). Vérifiez le vôtre avec `docker volume ls`.
+Docker Compose préfixe le volume avec le nom du projet : `glassfolio` avec `compose.yaml`, et le nom du dossier en minuscules si vous construisez depuis le code (`glassfolio` si vous avez cloné dans `GlassFolio`). Vérifiez le vôtre avec `docker volume ls`.
 
 ```bash
 # Sauvegarder
@@ -198,11 +223,11 @@ docker run --rm -v glassfolio_glassfolio-data:/data -v "$PWD":/backup alpine \
 ```
 
 ```bash
-# Restaurer dans le même volume (arrêtez d'abord le conteneur)
-npm run docker:down
+# Restaurer dans le même volume (arrêtez d'abord les conteneurs)
+docker compose down
 docker run --rm -v glassfolio_glassfolio-data:/data -v "$PWD":/backup alpine \
   sh -c "cd /data && tar xzf /backup/glassfolio-data.tgz"
-npm run docker:up
+docker compose up -d
 ```
 
 L'archive ne contient que des enregistrements chiffrés, mais ce sont tout de même vos données financières : conservez-la en conséquence. L'application propose aussi une sauvegarde JSON complète dans les réglages.
@@ -210,22 +235,31 @@ L'archive ne contient que des enregistrements chiffrés, mais ce sont tout de m�
 ### Mise à jour
 
 ```bash
-git pull && npm run docker:up
+docker compose pull && docker compose up -d   # images publiées
+git pull && npm run docker:up                 # construction depuis le code
 ```
 
-L'image est reconstruite et le conteneur remplacé ; le volume de données n'est pas touché.
+Les conteneurs sont remplacés ; les volumes de données ne sont pas touchés. Chaque version n'est publiée qu'après un test de démarrage des deux images ensemble (conteneurs sains, l'application joint le module bancaire, données conservées quand les conteneurs sont remplacés).
+
+### Revenir à une version précédente
+
+Chaque version publiée reste disponible, et une mise à jour ne touche jamais vos volumes de données. Avant de mettre à jour, sauvegardez le volume de données (voir plus haut). Si une nouvelle version pose problème, revenez à la précédente :
+
+```bash
+GLASSFOLIO_VERSION=1.1.0 docker compose up -d
+```
+
+Pour rester sur cette version, écrivez `GLASSFOLIO_VERSION=1.1.0` dans le fichier `.env` à côté de `compose.yaml` : `docker compose pull` la garde alors jusqu'à ce que vous la changiez. S'il faut restaurer les données elles-mêmes, restaurez la sauvegarde comme indiqué plus haut. Si vous construisez depuis le code, revenez plutôt au tag de la version : `git checkout v1.1.0 && npm run docker:up`.
+
+Il n'y a pas de retour automatique : Docker Compose redémarre un conteneur qui s'arrête, mais ne change jamais sa version tout seul, vous gardez donc la main sur ce qui tourne.
 
 ### IA locale avec Ollama
 
 Dans les réglages, choisissez le fournisseur Ollama et saisissez son adresse (`http://localhost:11434` par défaut). L'appel est fait par votre navigateur : Ollama doit donc autoriser l'origine de l'application (définissez `OLLAMA_ORIGINS`, par exemple `OLLAMA_ORIGINS=http://localhost:3780`). Si Ollama tourne sur une autre machine, ajoutez son origine avec `GLASSFOLIO_CSP_CONNECT_SRC=https://ollama.example.com`. La commande `npm run ollama:proxy` lance un petit proxy CORS local sur le port 11435 si vous en avez besoin.
 
-### Banques françaises (Woob, optionnel)
+### Banques françaises (Woob)
 
-BoursoBank, Fortuneo et d'autres banques françaises peuvent être lues par [Woob](https://woob.tech) (open source), depuis votre propre machine : positions de votre PEA, compte-titres, assurance-vie et PER, ainsi que le solde de vos comptes courants et livrets. Démarrez le worker bancaire avec le profil `woob` :
-
-```bash
-docker compose --env-file docker/docker.env --profile woob up -d --build
-```
+BoursoBank, Fortuneo et d'autres banques françaises sont lues par [Woob](https://woob.tech) (open source), depuis votre propre machine : positions de votre PEA, compte-titres, assurance-vie et PER, ainsi que le solde et les opérations de vos comptes courants et livrets. Le module bancaire démarre avec l'application dans les deux façons ci-dessus, rien à ajouter ; il reste inactif tant que vous ne reliez pas de banque.
 
 Reliez ensuite votre banque dans Réglages > Connexions. Vos identifiants bancaires restent chiffrés dans votre coffre et ne sont transmis au worker que le temps d'une synchronisation ; le worker garde la session bancaire (cookies) dans le volume `glassfolio-woob`. Son port n'est jamais publié : seul le conteneur GlassFolio le joint, avec un jeton qu'il écrit au premier démarrage. L'application de bureau embarque le même worker, rien à installer.
 
@@ -237,6 +271,7 @@ Reliez ensuite votre banque dans Réglages > Connexions. Vos identifiants bancai
 - Système de fichiers racine en lecture seule, `/tmp` en tmpfs, `cap_drop: ALL`, `no-new-privileges`.
 - Exécuté avec l'utilisateur non root `node`, avec des limites de 512 Mo de mémoire et 128 processus.
 - Image de base épinglée par empreinte (digest), vérification de santé intégrée.
+- Images publiées signées avec cosign (sans clé), avec leur SBOM et la provenance de la construction, et publiées seulement après un test de démarrage des deux conteneurs ensemble.
 - Chaîne d'approvisionnement contrôlée en CI/CD : chaque exécution vérifie les épinglages SHA (empreintes Docker, commits des GitHub Actions, intégrité du lockfile npm), puis construit l'image et la teste de bout en bout, persistance des données comprise.
 - Écoute sur `127.0.0.1` par défaut ; l'exposition réseau exige un jeton d'accès.
 - Une CSP stricte et des en-têtes de sécurité sont envoyés par le serveur lui-même.

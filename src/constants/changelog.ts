@@ -39,6 +39,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { key: 'frenchBanks', kind: 'new' },
       { key: 'cryptoWallets', kind: 'new' },
       { key: 'desktopApp', kind: 'new' },
+      { key: 'dockerImages', kind: 'new' },
       { key: 'aiStatementImport', kind: 'new' },
       { key: 'accountsManagement', kind: 'new' },
       { key: 'newPresets', kind: 'new' },

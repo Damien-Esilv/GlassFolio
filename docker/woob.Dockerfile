@@ -1,5 +1,5 @@
 # GlassFolio bank worker (TGLA-239): Woob in its own container, for the self-hosted image.
-# Started only with the `woob` profile:  docker compose --env-file docker/docker.env --profile woob up -d --build
+# Started with the app by docker-compose.yml and docker/compose.yaml (TGLA-265).
 # The main container reaches it on the Compose network (http://woob:47832); the port is never published.
 # Supply chain: base images pinned by digest, Woob pinned by commit (git checks it), Python packages by hash.
 

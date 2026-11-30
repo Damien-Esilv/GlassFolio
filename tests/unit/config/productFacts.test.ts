@@ -16,6 +16,7 @@ import {
 import {
   GITHUB_REPO_URL,
   DOCKER_QUICKSTART_COMMANDS,
+  DOCKER_SOURCE_COMMANDS,
   SELF_HOST_DEFAULT_PORT,
   SELF_HOST_DEFAULT_URL,
 } from '../../../src/config/project';
@@ -67,9 +68,14 @@ describe('project config', () => {
     expect(GITHUB_REPO_URL).toBe('https://github.com/Damien-Esilv/GlassFolio');
   });
 
-  it('documents a Docker quick start that clones the repository and uses the guarded npm script', () => {
-    expect(DOCKER_QUICKSTART_COMMANDS[0]).toBe(`git clone ${GITHUB_REPO_URL}.git`);
-    expect(DOCKER_QUICKSTART_COMMANDS).toContain('npm run docker:up');
+  it('documents a Docker quick start from the published images, and a build from the source with the guarded npm script', () => {
+    expect(DOCKER_QUICKSTART_COMMANDS).toEqual([
+      'mkdir glassfolio && cd glassfolio',
+      `curl -fsSLO ${GITHUB_REPO_URL}/releases/latest/download/compose.yaml`,
+      'docker compose up -d',
+    ]);
+    expect(DOCKER_SOURCE_COMMANDS[0]).toBe(`git clone ${GITHUB_REPO_URL}.git`);
+    expect(DOCKER_SOURCE_COMMANDS).toContain('npm run docker:up');
     expect(SELF_HOST_DEFAULT_PORT).toBe('3780');
     expect(SELF_HOST_DEFAULT_URL).toBe(`http://localhost:${SELF_HOST_DEFAULT_PORT}`);
   });

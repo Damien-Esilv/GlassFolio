@@ -1,6 +1,6 @@
 {
   "title": "Guide d'auto-hébergement",
-  "intro": "Faites tourner l'application GlassFolio complète sur votre ordinateur ou votre serveur avec Docker. Votre coffre chiffré est écrit dans un volume que vous contrôlez, rien ne dépend de notre infrastructure et le code source est public.",
+  "intro": "Faites tourner l'application GlassFolio complète sur votre ordinateur ou votre serveur avec Docker : à partir des images publiées à chaque version, ou construites depuis le code source. Votre coffre chiffré est écrit dans un volume que vous contrôlez et rien ne dépend de notre infrastructure.",
   "backToHome": "Retour à l'accueil",
   "ctaGithub": "Voir le code sur GitHub",
   "ctaDemo": "Essayer d'abord la démo",
@@ -9,24 +9,36 @@
   "sections": {
     "quickstart": {
       "title": "Démarrage rapide",
-      "body": "Clonez le dépôt et démarrez le conteneur. Le script npm vérifie d'abord vos réglages réseau, puis construit l'image et la lance en arrière-plan.",
-      "open": "Ouvrez {{url}} dans votre navigateur et créez votre coffre. La première construction prend quelques minutes ; les démarrages suivants, quelques secondes.",
+      "body": "Téléchargez le fichier compose de la dernière version dans un dossier vide et démarrez-le : Docker récupère les deux images publiées et lance deux conteneurs, l'application et son module des banques françaises (Woob), qui attend que vous reliiez une banque. Ni clone ni Node.js nécessaires.",
+      "open": "Ouvrez {{url}} dans votre navigateur et créez votre coffre. Le premier démarrage télécharge les images (environ 700 Mo) ; les suivants prennent quelques secondes.",
       "dailyTitle": "Commandes du quotidien",
       "logs": "Suivre les journaux du conteneur",
       "stop": "Arrêter l'application (vos données restent dans le volume)"
+    },
+    "source": {
+      "title": "La construire depuis le code",
+      "body": "Vous préférez construire les images vous-même ? Clonez le dépôt et lancez le script de démarrage : il vérifie vos réglages réseau, construit les deux images sur votre machine et lance les deux mêmes conteneurs. Toutes les commandes de ce guide fonctionnent pareil dans le dossier cloné."
+    },
+    "images": {
+      "title": "Images publiées",
+      "body": "Chaque version GitHub publie deux images sur GitHub Container Registry, chacune pour les processeurs Intel/AMD et ARM (Apple Silicon, Raspberry Pi) : Docker prend celle de votre machine.",
+      "app": "l'application : serveur, interface et pont MCP.",
+      "woob": "le module des banques françaises (Woob), inactif tant que vous ne reliez pas de banque.",
+      "verify": "Les images sont signées par le workflow de publication, avec la liste de leurs composants (SBOM) et la provenance de la construction. Pour vérifier une signature avec cosign :",
+      "verifyLabel": "Vérifier la signature de l'image"
     },
     "requirements": {
       "title": "Prérequis",
       "items": {
         "docker": "Docker Engine 24 ou plus récent avec Compose v2, ou Docker Desktop sous macOS et Windows (WSL 2).",
-        "node": "Node.js 22, utilisé par le script de démarrage pour vérifier vos réglages réseau avant de lancer Docker.",
-        "git": "Git, pour télécharger le code puis récupérer les mises à jour.",
-        "resources": "Environ 1 Go d'espace disque pour l'image. Le conteneur est limité à 512 Mo de mémoire."
+        "node": "Seulement pour construire depuis le code : Node.js 22, utilisé par le script de démarrage pour vérifier vos réglages réseau, et Git pour télécharger le code.",
+        "git": "Avec les images publiées, Docker suffit.",
+        "resources": "Environ 1 Go d'espace disque pour les deux images. Le conteneur de l'application est limité à 512 Mo de mémoire, comme le module bancaire."
       }
     },
     "configuration": {
       "title": "Configuration",
-      "body": "Les réglages sont des variables d'environnement. Mettez les réglages durables dans docker/docker.env, ou placez-les devant la commande de démarrage pour un changement ponctuel. Ne mettez jamais le jeton d'accès dans un fichier : définissez-le dans votre terminal.",
+      "body": "Les réglages sont des variables d'environnement : mettez les réglages durables dans un fichier .env à côté de compose.yaml (ou dans docker/docker.env si vous construisez depuis le code), ou placez-les devant la commande de démarrage pour un changement ponctuel. Ne mettez jamais le jeton d'accès dans un fichier : définissez-le dans votre terminal.",
       "variable": "Variable",
       "default": "Défaut",
       "purpose": "Rôle",
@@ -42,8 +54,8 @@
     },
     "network": {
       "title": "Accès depuis votre réseau",
-      "body": "Par défaut, seul cet ordinateur peut ouvrir l'application. Pour y accéder depuis un téléphone ou une autre machine, écoutez sur toutes les interfaces et définissez un jeton d'accès ; le script de démarrage refuse d'exposer l'application sans jeton.",
-      "login": "Votre navigateur demande alors un nom d'utilisateur et un mot de passe : l'utilisateur est glassfolio et le mot de passe est le jeton affiché par la deuxième ligne, à garder dans votre gestionnaire de mots de passe. Lancez chaque docker:up suivant (mises à jour comprises) avec les mêmes GLASSFOLIO_ACCESS_TOKEN et GLASSFOLIO_BIND, sinon l'application ne redevient accessible que depuis cet ordinateur. Le point /health reste ouvert pour la supervision.",
+      "body": "Par défaut, seul cet ordinateur peut ouvrir l'application. Pour y accéder depuis un téléphone ou une autre machine, écoutez sur toutes les interfaces et définissez un jeton d'accès ; l'application refuse de démarrer si elle est exposée sans jeton.",
+      "login": "Votre navigateur demande alors un nom d'utilisateur et un mot de passe : l'utilisateur est glassfolio et le mot de passe est le jeton affiché par la deuxième ligne, à garder dans votre gestionnaire de mots de passe. Lancez chaque docker compose up suivant (mises à jour comprises) avec les mêmes GLASSFOLIO_ACCESS_TOKEN et GLASSFOLIO_BIND, sinon l'application ne redevient accessible que depuis cet ordinateur. Le point /health reste ouvert pour la supervision.",
       "proxy": "Pour un accès depuis l'extérieur de chez vous, placez l'application derrière un proxy inverse en HTTPS et déclarez son domaine dans GLASSFOLIO_ALLOWED_HOSTS. N'exposez jamais le port 3780 directement sur Internet."
     },
     "backup": {
@@ -54,7 +66,12 @@
     },
     "update": {
       "title": "Mettre à jour",
-      "body": "Récupérez le dernier code et relancez le script de démarrage. L'image est reconstruite et votre volume de données est conservé tel quel."
+      "body": "Avec les images publiées, téléchargez les nouvelles versions et relancez les conteneurs. Vos volumes de données sont conservés tels quels. Chaque version n'est publiée qu'après un test de démarrage des deux images ensemble.",
+      "source": "Si vous avez construit depuis le code, récupérez le dernier code et relancez le script de démarrage : les deux images sont reconstruites.",
+      "sourceLabel": "Mettre à jour une construction depuis le code",
+      "rollbackTitle": "Revenir à une version précédente",
+      "rollback": "Chaque version publiée reste disponible et un changement de version ne touche jamais vos données. Sauvegardez le volume de données avant de mettre à jour ; si une nouvelle version pose problème, lancez la précédente :",
+      "rollbackKeep": "Pour y rester, écrivez GLASSFOLIO_VERSION=1.1.0 dans le fichier .env à côté de compose.yaml. Si vous construisez depuis le code, revenez plutôt au tag de la version (git checkout v1.1.0) et relancez le script de démarrage. Il n'y a pas de retour automatique : rien ne change de version sans vous."
     },
     "ai": {
       "title": "IA locale avec Ollama",

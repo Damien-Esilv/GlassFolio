@@ -18,6 +18,7 @@
         "frenchBanks": "French banks on your computer: BoursoBank, Fortuneo, Crédit Agricole and 80+ banks through Woob bring in your PEA, securities account, life insurance and PER positions and your account balances (desktop app and Docker).",
         "cryptoWallets": "Read-only crypto wallets: follow Bitcoin (addresses or xpub), Ethereum and EVM networks, and Solana balances from public addresses.",
         "desktopApp": "GlassFolio desktop app for macOS, Windows and Linux: your data on your computer, encrypted, with new versions offered inside the app.",
+        "dockerImages": "Docker without building anything: one compose file and one command start GlassFolio from images published with each release, for Intel/AMD and ARM, French banks included. Building from the source code stays available.",
         "aiStatementImport": "AI statement import: drop a PDF, a picture or any export and the assistant proposes the transactions, in a side panel next to your data.",
         "accountsManagement": "Institutions & accounts in Settings: see what feeds each account, rename them and delete those you no longer track.",
         "newPresets": "Ready-made imports for Revolut, Bitpanda and Coinhouse exports.",

@@ -30,11 +30,12 @@ describe('Epic 20 — Auth & Security UI Components', () => {
             const ref = React.createRef<AntiBotShieldHandle>();
             render(<AntiBotShield ref={ref} />);
 
+            // The proof of work is solved in the background: allow for a loaded CI runner, not only the default 1 s
             await waitFor(() => {
                 const payload = ref.current?.getPayload();
                 expect(payload?.powChallenge).toBeDefined();
                 expect(payload?.powChallenge.length).toBeGreaterThan(0);
-            });
+            }, { timeout: 5000 });
         });
     });
 
