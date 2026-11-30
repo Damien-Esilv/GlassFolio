@@ -19,13 +19,11 @@ import { OperationDetailDialog } from '../../components/cashflow/OperationDetail
 import { ColorDot } from '../../components/cashflow/CategoryBadge';
 import { CountUpMoney, CountUpNumber } from '../../components/cashflow/CountUp';
 import { CASHFLOW_ROLE_TOKENS } from '../../constants/cashflowPalette';
+import { staggerDelayMs } from '../../constants/animations';
 import { useCashflow } from './CashflowLayout';
 
 const card = 'rounded-2xl bg-card shadow-lg border border-border';
 const field = 'h-10 px-3 rounded-xl bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary text-sm';
-/** Rows come in one after the other; past the first screen they all come at once */
-const ROW_STAGGER_MS = 30;
-const STAGGERED_ROWS = 20;
 
 interface PendingRule {
     operation: CashflowOperation;
@@ -207,7 +205,8 @@ const CashflowOperations: React.FC = () => {
                                 <tr
                                     key={op.id}
                                     className={`animate-row-in hover:bg-subtle/60 ${op.excluded ? 'opacity-60' : ''}`}
-                                    style={{ animationDelay: `${Math.min(index, STAGGERED_ROWS) * ROW_STAGGER_MS}ms` }}
+                                    // Rows come in one after the other, at the rhythm of Transactions and Positions
+                                    style={{ animationDelay: `${staggerDelayMs(index)}ms` }}
                                 >
                                     <td className="px-4 py-3 text-secondary whitespace-nowrap">{dateFormat.format(new Date(op.date))}</td>
                                     <td className="px-4 py-3">

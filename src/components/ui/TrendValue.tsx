@@ -6,6 +6,9 @@ import { useCountUp } from '../../hooks/useCountUp';
 import { ANIMATION_DURATION_MS } from '../../constants/animations';
 import StableNumber from './StableNumber';
 
+const FONT_WEIGHT_CLASS = /(^|\s)font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)(\s|$)/;
+const TEXT_COLOUR_CLASS = /(^|\s)text-(positive|negative|warning|neutral|brand|primary|secondary|tertiary|white)(\s|$)/;
+
 export interface TrendValueProps {
   value: number;
   format?: 'currency' | 'percent' | 'number';
@@ -78,9 +81,14 @@ export const TrendValue: React.FC<TrendValueProps> = ({
 
   const IconComponent = value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus;
 
+  // The caller's weight and colour win: with both classes on the element, the order of the generated CSS
+  // decided, so a "font-extrabold" headline figure was drawn semibold next to its bold neighbours.
+  const weight = FONT_WEIGHT_CLASS.test(className) ? '' : 'font-semibold';
+  const colour = TEXT_COLOUR_CLASS.test(className) ? '' : tokens.text;
+
   return (
     <span
-      className={`inline-flex items-center gap-1 font-semibold ${tokens.text} ${className}`}
+      className={`inline-flex items-center gap-1 ${weight} ${colour} ${className}`}
       role={animated ? 'status' : undefined}
       aria-label={animated ? formattedFinal : undefined}
     >

@@ -11,11 +11,11 @@ import type { BudgetState, BudgetStatus } from '../../types/cashflow';
 import { CategoryBadge } from '../../components/cashflow/CategoryBadge';
 import { CountUpMoney, CountUpNumber } from '../../components/cashflow/CountUp';
 import { CASHFLOW_FIELD } from '../../components/cashflow/formStyles';
+import { staggerDelayMs } from '../../constants/animations';
 import { useCashflow } from './CashflowLayout';
 
 const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
 const STATE_INTENT: Record<BudgetState, keyof typeof THEME_INTENT> = { ok: 'positive', near: 'warning', over: 'negative' };
-const STAGGER_MS = 40;
 
 const CapInput: React.FC<{ label: string; value: number | undefined; onSave: (value: number | null) => void }> = ({ label, value, onSave }) => {
     const [draft, setDraft] = useState(value === undefined ? '' : String(value));
@@ -104,7 +104,7 @@ const CashflowBudgets: React.FC = () => {
                         const width = row.status ? Math.min(100, Math.round(row.status.ratio * 100)) : 0;
                         const name = labels.categoryName(row.id);
                         return (
-                            <li key={row.id} className="animate-row-in py-3 space-y-2" style={{ animationDelay: `${Math.min(index, 16) * STAGGER_MS}ms` }}>
+                            <li key={row.id} className="animate-row-in py-3 space-y-2" style={{ animationDelay: `${staggerDelayMs(index)}ms` }}>
                                 <div className="flex flex-wrap items-center gap-3">
                                     <span className="flex-1 min-w-[10rem]"><CategoryBadge categoryId={row.id} name={name} customCategories={customCategories} size="md" /></span>
                                     <span className="text-sm text-secondary tabular-nums">

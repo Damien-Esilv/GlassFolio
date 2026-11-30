@@ -17,11 +17,11 @@ import type { CashflowRecurringItem, RecurringStatus } from '../../types/cashflo
 import { ColorDot, MerchantAvatar } from '../../components/cashflow/CategoryBadge';
 import { CountUpMoney } from '../../components/cashflow/CountUp';
 import type { CashflowLabels } from '../../components/cashflow/useCashflowLabels';
+import { staggerDelayMs } from '../../constants/animations';
 import { useCashflow } from './CashflowLayout';
 
 const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
 const AVATARS_PER_DAY = 2;
-const STAGGER_MS = 40;
 
 type View = 'calendar' | 'list';
 
@@ -148,7 +148,7 @@ const CashflowRecurring: React.FC = () => {
         const date = payment?.date ?? (item.nextDate >= today ? item.nextDate : item.lastDate);
         const amount = payment?.amount ?? (item.direction === 'out' ? -item.lastAmount : item.lastAmount);
         return (
-            <li key={item.key} className="animate-row-in flex items-center gap-3 py-3" style={{ animationDelay: `${Math.min(index, 15) * STAGGER_MS}ms` }}>
+            <li key={item.key} className="animate-row-in flex items-center gap-3 py-3" style={{ animationDelay: `${staggerDelayMs(index)}ms` }}>
                 <MerchantAvatar label={item.label} categoryId={item.categoryId} customCategories={customCategories} size={40} />
                 <span className="flex-1 min-w-0">
                     <span className="block text-sm font-semibold text-primary truncate">{item.label}</span>
@@ -259,7 +259,8 @@ const CashflowRecurring: React.FC = () => {
                                         !inMonth ? 'bg-transparent border-transparent text-tertiary opacity-40'
                                             : selected ? 'bg-brand/20 border-brand' : 'bg-subtle border-subtle hover:border-strong'
                                     }`}
-                                    style={{ animationDelay: `${Math.min(index, 35) * 12}ms` }}
+                                    // The calendar comes in week by week
+                                    style={{ animationDelay: `${staggerDelayMs(Math.floor(index / 7))}ms` }}
                                 >
                                     <span className={`text-sm w-8 h-8 flex items-center justify-center rounded-full ${isToday ? 'font-bold bg-primary text-white shadow-md shadow-primary/40 ring-4 ring-primary/25' : 'font-semibold text-primary'}`}>
                                         {Number(day.slice(8, 10))}

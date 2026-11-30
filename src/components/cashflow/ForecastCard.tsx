@@ -6,6 +6,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CASHFLOW_ROLE_TOKENS } from '../../constants/cashflowPalette';
+import { ANIMATION_DURATION_MS } from '../../constants/animations';
+
+/** The known part draws first, then the projection carries on from today: together they take the common duration. */
+const HALF_DURATION_MS = ANIMATION_DURATION_MS / 2;
 import { cashflowPlanningService } from '../../services/cashflow/cashflowPlanningService';
 import type { CashflowForecast } from '../../types/cashflow';
 import { ColorDot } from './CategoryBadge';
@@ -79,8 +83,8 @@ export const ForecastCard: React.FC<{ currency: string; accountIds?: string[]; v
                         <YAxis hide domain={['auto', 'auto']} />
                         <ReferenceLine y={0} stroke="var(--border-subtle)" />
                         <Tooltip content={({ active, payload }) => <ForecastTooltip active={active} payload={payload as ReadonlyArray<{ payload?: { date: string; known?: number; projected?: number } }>} labels={labels} />} />
-                        <Line type="monotone" dataKey="known" stroke={available} strokeWidth={2.5} dot={false} connectNulls={false} isAnimationActive animationDuration={900} />
-                        <Line type="monotone" dataKey="projected" stroke={projectedColor} strokeWidth={2.5} strokeDasharray="6 5" dot={false} connectNulls={false} isAnimationActive animationBegin={700} animationDuration={900} />
+                        <Line type="monotone" dataKey="known" stroke={available} strokeWidth={2.5} dot={false} connectNulls={false} isAnimationActive animationDuration={HALF_DURATION_MS} />
+                        <Line type="monotone" dataKey="projected" stroke={projectedColor} strokeWidth={2.5} strokeDasharray="6 5" dot={false} connectNulls={false} isAnimationActive animationBegin={HALF_DURATION_MS} animationDuration={HALF_DURATION_MS} />
                     </LineChart>
                 </ResponsiveContainer>
             </div>
