@@ -55,7 +55,7 @@ describe('<SelfHost /> guide', () => {
     // The token is set first, printed so it can be kept (it is the password), then the app is exposed
     expect(within(network).getByText(/export GLASSFOLIO_ACCESS_TOKEN=/)).toBeTruthy();
     expect(within(network).getByText(/echo "\$GLASSFOLIO_ACCESS_TOKEN"/)).toBeTruthy();
-    expect(within(network).getByText(/GLASSFOLIO_BIND=0\.0\.0\.0 npm run docker:up/)).toBeTruthy();
+    expect(within(network).getByText(/GLASSFOLIO_BIND=0\.0\.0\.0 docker compose up -d/)).toBeTruthy();
   });
 
   it('copies a code block to the clipboard', () => {
@@ -63,7 +63,31 @@ describe('<SelfHost /> guide', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'Copy: Update' }));
+    expect(writeText).toHaveBeenCalledWith('docker compose pull\ndocker compose up -d');
+    fireEvent.click(screen.getByRole('button', { name: 'Copy: Update a build from the source' }));
     expect(writeText).toHaveBeenCalledWith('git pull\nnpm run docker:up');
+  });
+
+  it('starts from the published images, then offers the build from the source and the signed packages', () => {
+    renderPage();
+    const quickstart = document.getElementById('quickstart') as HTMLElement;
+    expect(within(quickstart).getByText(/releases\/latest\/download\/compose\.yaml/)).toBeTruthy();
+    expect(within(quickstart).getByText(/French banks worker \(Woob\)/)).toBeTruthy();
+    const source = document.getElementById('source') as HTMLElement;
+    expect(within(source).getByText('npm run docker:up')).toBeTruthy();
+    const images = document.getElementById('images') as HTMLElement;
+    for (const name of ['ghcr.io/damien-esilv/glassfolio', 'ghcr.io/damien-esilv/glassfolio-woob']) {
+      expect(within(images).getByRole('link', { name }).getAttribute('href')).toBe(`https://github.com/Damien-Esilv/GlassFolio/pkgs/container/${name.split('/').pop()}`);
+    }
+    expect(within(images).getByText(/cosign verify/)).toBeTruthy();
+  });
+
+  it('explains how to go back to a previous version without touching the data', () => {
+    renderPage();
+    const update = document.getElementById('update') as HTMLElement;
+    expect(within(update).getByRole('heading', { name: 'Go back to a previous version' })).toBeTruthy();
+    expect(within(update).getByText('GLASSFOLIO_VERSION=1.1.0 docker compose up -d')).toBeTruthy();
+    expect(within(update).getByText(/There is no automatic rollback/)).toBeTruthy();
   });
 
   it('links to GitHub and back to the home page of the current build', () => {

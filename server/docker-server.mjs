@@ -22,6 +22,7 @@ import { buildSecurityHeaders } from './securityHeaders.mjs';
 import { handleYahooProxy, isYahooProxyPath } from './yahooProxy.mjs';
 import { createLocalMcpBridge } from './mcpBridgeSetup.mjs';
 import { createLocalWoobHandler, createWoobWorker, isWoobPath, resolveWoobRuntime } from './woobBridge.mjs';
+import { evaluateNetworkExposure } from './networkExposure.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,6 +35,15 @@ const ALLOWED_HOSTS = (process.env.ALLOWED_HOSTS || '')
   .split(',')
   .map((host) => host.trim().toLowerCase())
   .filter(Boolean);
+
+// The compose files pass the host address they publish the port on (GLASSFOLIO_BIND): exposing GlassFolio beyond
+// the machine without an access token is refused here too, since a pulled image starts without `npm run docker:up`
+// and its guard (TGLA-265). Unset outside Docker (desktop app, tests): loopback.
+const exposureProblem = evaluateNetworkExposure({ bind: process.env.PUBLISHED_BIND || '127.0.0.1', token: process.env.ACCESS_TOKEN || '' });
+if (exposureProblem) {
+  console.error(`[docker-server] Refusing to start:\n${exposureProblem}`);
+  process.exit(1);
+}
 
 // Optional login (HTTP Basic) for network exposure; /health stays open for the container healthcheck.
 const access = createAccessControl({ token: process.env.ACCESS_TOKEN || '' });

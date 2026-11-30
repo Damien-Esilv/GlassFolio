@@ -18,6 +18,7 @@
         "frenchBanks": "Banques françaises sur votre ordinateur : BoursoBank, Fortuneo, Crédit Agricole et plus de 80 banques via Woob récupèrent vos positions de PEA, comptes-titres, assurances vie et PER, et les soldes de vos comptes (app de bureau et Docker).",
         "cryptoWallets": "Wallets crypto en lecture seule : suivez vos soldes Bitcoin (adresses ou xpub), Ethereum et réseaux EVM, et Solana à partir d’adresses publiques.",
         "desktopApp": "App de bureau GlassFolio pour macOS, Windows et Linux : vos données sur votre ordinateur, chiffrées, avec les nouvelles versions proposées dans l’app.",
+        "dockerImages": "Docker sans rien construire : un fichier compose et une commande lancent GlassFolio à partir des images publiées à chaque version, pour Intel/AMD et ARM, banques françaises comprises. La construction depuis le code source reste possible.",
         "aiStatementImport": "Import de relevés par l’IA : déposez un PDF, une image ou n’importe quel export, l’assistant propose les transactions dans un panneau à côté de vos données.",
         "accountsManagement": "Établissements et comptes dans les Paramètres : voyez ce qui alimente chaque compte, renommez-les et supprimez ceux que vous ne suivez plus.",
         "newPresets": "Imports prêts à l’emploi pour les exports Revolut, Bitpanda et Coinhouse.",

@@ -535,7 +535,7 @@
       "copyLabel": "Copy the install commands",
       "replay": "Replay the installation",
       "outputLabel": "Container output",
-      "built": "Image glassfolio:local built",
+      "built": "Images glassfolio and glassfolio-woob downloaded",
       "volume": "Volume glassfolio-data ready",
       "running": "GlassFolio is running on {{url}}"
     }
@@ -570,7 +570,7 @@
       },
       "q7": {
         "question": "How do I install the Docker edition?",
-        "answer": "Install Docker and Node.js 22, then run three commands: git clone https://github.com/Damien-Esilv/GlassFolio.git, cd GlassFolio and npm run docker:up. Open http://localhost:3780 and create your vault. The self-hosting guide covers configuration, network access, backups and updates."
+        "answer": "Install Docker, then in an empty folder run: curl -fsSLO https://github.com/Damien-Esilv/GlassFolio/releases/latest/download/compose.yaml and docker compose up -d. Docker downloads the published images and starts the app and its French banks worker. Open http://localhost:3780 and create your vault. You can also build the images from the source code (git clone, then npm run docker:up). The self-hosting guide details configuration, network access, backups and updates."
       },
       "q8": {
         "question": "Can I use GlassFolio without Docker or a browser tab?",

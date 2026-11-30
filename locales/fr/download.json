@@ -123,7 +123,7 @@
     "docker": {
       "title": "Docker",
       "body": "Lancez GlassFolio en conteneur sur votre ordinateur ou un serveur à la maison, et ouvrez-le dans votre navigateur. Le même coffre local et chiffré.",
-      "note": "L’édition la plus complète : toutes les fonctions, y compris les banques françaises (à lancer avec le profil woob, voir le guide Docker), et comme elle s’ouvre dans votre navigateur, le remplissage automatique de votre gestionnaire de mots de passe et les passkeys fonctionnent comme sur n’importe quel site.",
+      "note": "L’édition la plus complète : toutes les fonctions, banques françaises comprises (leur module démarre avec l’application), et comme elle s’ouvre dans votre navigateur, le remplissage automatique de votre gestionnaire de mots de passe et les passkeys fonctionnent.",
       "cta": "Lire le guide Docker"
     },
     "cloud": {

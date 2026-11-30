@@ -138,32 +138,57 @@ GlassFolio also ships as a real desktop app for macOS, Windows and Linux (Electr
 
 ## 🐳 Self-hosting with Docker
 
-The image serves the app, proxies market data on the same origin and stores your vault records on a Docker volume. It needs [Docker](https://docs.docker.com/get-docker/) with Compose, and Node 22 on the host only for the `npm run docker:*` helpers.
+Docker runs two containers: the app (server, interface, MCP bridge) and its French banks worker (Woob), which stays idle until you link a bank. Your vault records are stored on a Docker volume. Two ways to get them, same result:
 
-### Quick start
+### Quick start: the published images (no clone, no Node.js)
+
+Each GitHub release publishes the images on GitHub Container Registry, each for Intel/AMD and ARM (Apple Silicon, Raspberry Pi): Docker picks the one of your machine.
+
+```bash
+mkdir glassfolio && cd glassfolio
+curl -fsSLO https://github.com/Damien-Esilv/GlassFolio/releases/latest/download/compose.yaml
+docker compose up -d
+```
+
+Open <http://localhost:3780>, create your master password, and you are in. The first start downloads the images (about 700 MB).
+
+| Package | What it is |
+|---|---|
+| [`ghcr.io/damien-esilv/glassfolio`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio) | The app: server, interface, MCP bridge. |
+| [`ghcr.io/damien-esilv/glassfolio-woob`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio-woob) | The French banks worker (Woob). |
+
+Tags: `latest`, `X.Y` and `X.Y.Z`. To freeze an install, set `GLASSFOLIO_VERSION=1.1.0`, or a whole reference with its digest in `GLASSFOLIO_IMAGE` and `GLASSFOLIO_WOOB_IMAGE` (the digests are listed in the release workflow). The images are signed with cosign (keyless), with an SBOM and the build provenance attached:
+
+```bash
+cosign verify ghcr.io/damien-esilv/glassfolio:latest \
+  --certificate-identity-regexp '^https://github.com/Damien-Esilv/GlassFolio/.github/workflows/docker-publish.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+### Or build the images yourself
 
 ```bash
 git clone https://github.com/Damien-Esilv/GlassFolio.git && cd GlassFolio && npm run docker:up
 ```
 
-Open <http://localhost:3780>, create your master password, and you are in.
+`npm run docker:up` (Node 22 on the host) checks your network settings, builds both images from the source on your machine and starts the same two containers.
 
-To explore the demo account instead, start it with `GLASSFOLIO_DEMO=1 npm run docker:up`: the app opens directly on the demo (`npm run docker:up` alone never offers it).
+To explore the demo account instead, start with `GLASSFOLIO_DEMO=1` before the start command: the app opens directly on the demo (it is never offered otherwise).
 
 ```bash
-npm run docker:logs    # follow the logs
-npm run docker:down    # stop the container (your data is kept)
-npm run docker:smoke   # build a throw-away container and verify it end to end
+docker compose logs -f glassfolio   # follow the logs (or npm run docker:logs)
+docker compose down                 # stop the containers (your data is kept)
+npm run docker:smoke                # from the source: build a throw-away container and verify it end to end
 ```
 
 ### Configuration
 
-Set these variables in `docker/docker.env` (non-secret defaults) or in your shell. Secrets such as the access token belong in your shell, never in a file.
+Set these variables in a `.env` file next to `compose.yaml` (or in `docker/docker.env` when you build from the source), or in your shell. Secrets such as the access token belong in your shell, never in a file.
 
-To change the local port (for example if `3780` is already in use), edit `GLASSFOLIO_PORT` in `docker/docker.env` or pass it inline:
+To change the local port (for example if `3780` is already in use), set `GLASSFOLIO_PORT`, or pass it inline:
 
 ```bash
-GLASSFOLIO_PORT=8080 npm run docker:up
+GLASSFOLIO_PORT=8080 docker compose up -d
 ```
 
 | Variable | Default | Purpose |
@@ -177,10 +202,10 @@ GLASSFOLIO_PORT=8080 npm run docker:up
 
 ### Exposing it on your network
 
-`npm run docker:up` refuses to start on a non-loopback address without a token:
+GlassFolio refuses to start on a non-loopback address without a token (the app itself checks it, and so does `npm run docker:up`):
 
 ```bash
-GLASSFOLIO_BIND=0.0.0.0 GLASSFOLIO_ACCESS_TOKEN=$(openssl rand -hex 16) npm run docker:up
+GLASSFOLIO_BIND=0.0.0.0 GLASSFOLIO_ACCESS_TOKEN=$(openssl rand -hex 16) docker compose up -d
 ```
 
 The browser then asks once for a login: user `glassfolio`, password = the token. The `/health` endpoint stays open for the container health check. HTTP Basic is not encrypted, so on an untrusted network put a TLS reverse proxy in front and list its domain in `GLASSFOLIO_ALLOWED_HOSTS`.
@@ -189,7 +214,7 @@ The browser then asks once for a login: user `glassfolio`, password = the token.
 
 In local mode the server volume is the source of truth: the vault records are stored there, end-to-end encrypted. The browser keeps only preferences (theme, language, consent), so clearing the cache or opening another browser loses nothing. Just unlock the vault with your master password. If two browsers edit at the same moment, the last write per record wins.
 
-Docker Compose prefixes the volume with the project name, which is the folder name in lowercase (`glassfolio` if you cloned into `GlassFolio`). Check yours with `docker volume ls`.
+Docker Compose prefixes the volume with the project name: `glassfolio` with `compose.yaml`, and the folder name in lowercase when you build from the source (`glassfolio` if you cloned into `GlassFolio`). Check yours with `docker volume ls`.
 
 ```bash
 # Back up
@@ -198,11 +223,11 @@ docker run --rm -v glassfolio_glassfolio-data:/data -v "$PWD":/backup alpine \
 ```
 
 ```bash
-# Restore into the same volume (stop the container first)
-npm run docker:down
+# Restore into the same volume (stop the containers first)
+docker compose down
 docker run --rm -v glassfolio_glassfolio-data:/data -v "$PWD":/backup alpine \
   sh -c "cd /data && tar xzf /backup/glassfolio-data.tgz"
-npm run docker:up
+docker compose up -d
 ```
 
 The archive only contains encrypted records, but it is still your financial data: store it accordingly. The app also offers a full JSON backup in the settings.
@@ -210,22 +235,31 @@ The archive only contains encrypted records, but it is still your financial data
 ### Updating
 
 ```bash
-git pull && npm run docker:up
+docker compose pull && docker compose up -d   # published images
+git pull && npm run docker:up                 # built from the source
 ```
 
-The image is rebuilt and the container replaced; the data volume is untouched.
+The containers are replaced; the data volumes are untouched. Every release is published only after both images passed a start-up test together (healthy containers, the app reaching the bank worker, data kept across a container replacement).
+
+### Rolling back to a previous version
+
+Every published version stays available, and an update never touches your data volumes. Before updating, back up the data volume (see above). If a new version misbehaves, go back to the previous one:
+
+```bash
+GLASSFOLIO_VERSION=1.1.0 docker compose up -d
+```
+
+To stay on that version, write `GLASSFOLIO_VERSION=1.1.0` in the `.env` file next to `compose.yaml`: `docker compose pull` then keeps it until you change it. If the data itself must be restored, restore the backup as shown above. Built from the source, check out the release tag instead: `git checkout v1.1.0 && npm run docker:up`.
+
+There is no automatic rollback: Docker Compose restarts a container that stops, but never changes its version on its own, so you stay in control of what runs.
 
 ### Local AI with Ollama
 
 In Settings, choose the Ollama provider and enter its address (`http://localhost:11434` by default). The call is made by your browser, so Ollama must allow the app origin (set `OLLAMA_ORIGINS`, for example `OLLAMA_ORIGINS=http://localhost:3780`). If Ollama runs on another machine, add its origin with `GLASSFOLIO_CSP_CONNECT_SRC=https://ollama.example.com`. The helper `npm run ollama:proxy` starts a small local CORS proxy on port 11435 if you need one.
 
-### French banks (Woob, optional)
+### French banks (Woob)
 
-BoursoBank, Fortuneo and other French banks can be read by [Woob](https://woob.tech) (open source), from your own machine: positions of your PEA, securities account, life insurance and PER, plus the balance of your current and savings accounts. Start the bank worker with the `woob` profile:
-
-```bash
-docker compose --env-file docker/docker.env --profile woob up -d --build
-```
+BoursoBank, Fortuneo and other French banks are read by [Woob](https://woob.tech) (open source), from your own machine: positions of your PEA, securities account, life insurance and PER, plus the balance and operations of your current and savings accounts. The bank worker starts with the app in both ways above, nothing to add; it stays idle until you link a bank.
 
 Then link your bank in Settings > Connections. Your bank credentials stay encrypted in your vault and are only passed to the worker for the time of a sync; the worker keeps the bank session (cookies) in the `glassfolio-woob` volume. Its port is never published: only the GlassFolio container reaches it, with a token it writes on first start. The desktop app ships the same worker, nothing to install.
 
@@ -237,6 +271,7 @@ Then link your bank in Settings > Connections. Your bank credentials stay encryp
 - Read-only root filesystem, `/tmp` on tmpfs, `cap_drop: ALL`, `no-new-privileges`.
 - Runs as the non-root `node` user, with 512 MB memory and 128 process limits.
 - Base image pinned by digest, health check built in.
+- Published images signed with cosign (keyless), with an SBOM and the build provenance attached, and published only after a start-up test of both containers together.
 - Supply chain checked in CI/CD: every run verifies the SHA pins (Docker digests, GitHub Actions commits, npm lockfile integrity), then builds the image and smoke-tests it, data persistence included.
 - Binds to `127.0.0.1` by default; network exposure requires an access token.
 - A strict CSP and security headers are sent by the server itself.

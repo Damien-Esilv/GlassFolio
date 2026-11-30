@@ -11,6 +11,9 @@ import { CodeBlock } from '../components/landing/CodeBlock';
 import { useDemoAccess } from '../hooks/useDemoAccess';
 import {
   DOCKER_QUICKSTART_COMMANDS,
+  DOCKER_SOURCE_COMMANDS,
+  GHCR_IMAGES,
+  ghcrPackageUrl,
   GITHUB_REPO_URL,
   SELF_HOST_DEFAULT_PORT,
   SELF_HOST_DEFAULT_URL,
@@ -18,15 +21,18 @@ import {
 } from '../config/project';
 import { useDemoOffered } from '../hooks/useDemoOffered';
 
-/** Shell commands shown on the page. They mirror package.json scripts and docker-compose.yml. */
+/**
+ * Shell commands shown on the page. They work in the folder of either compose file: docker/compose.yaml (published
+ * images) or docker-compose.yml (built from the repository, with the package.json scripts).
+ */
 const COMMANDS = {
-  logs: ['npm run docker:logs'],
-  stop: ['npm run docker:down'],
-  // The token is printed so it can be kept: it is the password, and every later docker:up needs it
+  logs: ['docker compose logs -f glassfolio'],
+  stop: ['docker compose down'],
+  // The token is printed so it can be kept: it is the password, and every later start needs it
   expose: [
     'export GLASSFOLIO_ACCESS_TOKEN="$(openssl rand -hex 16)"',
     'echo "$GLASSFOLIO_ACCESS_TOKEN"',
-    'GLASSFOLIO_BIND=0.0.0.0 npm run docker:up',
+    'GLASSFOLIO_BIND=0.0.0.0 docker compose up -d',
   ],
   backup: ['docker run --rm --volumes-from glassfolio-app -v "$PWD":/backup alpine tar czf /backup/glassfolio-data.tgz -C /data .'],
   restore: [
@@ -34,7 +40,16 @@ const COMMANDS = {
     'docker run --rm --volumes-from glassfolio-app -v "$PWD":/backup alpine sh -c "rm -rf /data/* && tar xzf /backup/glassfolio-data.tgz -C /data"',
     'docker start glassfolio-app',
   ],
-  update: ['git pull', 'npm run docker:up'],
+  update: ['docker compose pull', 'docker compose up -d'],
+  updateSource: ['git pull', 'npm run docker:up'],
+  // Every published version stays on ghcr.io; the data volumes are never touched by a version change
+  rollback: ['GLASSFOLIO_VERSION=1.1.0 docker compose up -d'],
+  // Keyless signatures of .github/workflows/docker-publish.yml
+  verify: [
+    `cosign verify ${GHCR_IMAGES.app}:latest \\`,
+    "  --certificate-identity-regexp '^https://github.com/Damien-Esilv/GlassFolio/.github/workflows/docker-publish.yml@' \\",
+    '  --certificate-oidc-issuer https://token.actions.githubusercontent.com',
+  ],
   ollama: [`OLLAMA_ORIGINS=${SELF_HOST_DEFAULT_URL} ollama serve`],
 } as const;
 
@@ -47,7 +62,7 @@ const ENV_VARIABLES = [
   { name: 'GLASSFOLIO_CSP_CONNECT_SRC', fallback: '' },
 ] as const;
 
-const SECTIONS = ['quickstart', 'requirements', 'configuration', 'network', 'backup', 'update', 'ai'] as const;
+const SECTIONS = ['quickstart', 'source', 'images', 'requirements', 'configuration', 'network', 'backup', 'update', 'ai'] as const;
 type SectionId = (typeof SECTIONS)[number];
 
 /** Highlights the section currently under the sticky header. */
@@ -184,6 +199,27 @@ const SelfHost: React.FC = () => {
                 <CodeBlock lines={COMMANDS.stop} label={t('selfhost:sections.quickstart.stop')} />
               </Section>
 
+              <Section id="source">
+                <Prose>{t('selfhost:sections.source.body')}</Prose>
+                <CodeBlock lines={DOCKER_SOURCE_COMMANDS} label={t('selfhost:sections.source.title')} />
+              </Section>
+
+              <Section id="images">
+                <Prose>{t('selfhost:sections.images.body')}</Prose>
+                <ul className="space-y-2 text-[15px] text-secondary list-disc pl-5 max-w-prose mb-4">
+                  {(['app', 'woob'] as const).map((key) => (
+                    <li key={key}>
+                      <a href={ghcrPackageUrl(GHCR_IMAGES[key])} target="_blank" rel="noopener noreferrer" className="font-mono text-sm text-brand hover:underline">
+                        {GHCR_IMAGES[key]}
+                      </a>{' '}
+                      {t(`selfhost:sections.images.${key}`)}
+                    </li>
+                  ))}
+                </ul>
+                <Prose>{t('selfhost:sections.images.verify')}</Prose>
+                <CodeBlock lines={COMMANDS.verify} label={t('selfhost:sections.images.verifyLabel')} />
+              </Section>
+
               <Section id="requirements">
                 <ul className="space-y-2 text-[15px] text-secondary list-disc pl-5 max-w-prose">
                   {(['docker', 'node', 'git', 'resources'] as const).map((key) => (
@@ -238,6 +274,12 @@ const SelfHost: React.FC = () => {
               <Section id="update">
                 <Prose>{t('selfhost:sections.update.body')}</Prose>
                 <CodeBlock lines={COMMANDS.update} label={t('selfhost:sections.update.title')} />
+                <Prose>{t('selfhost:sections.update.source')}</Prose>
+                <CodeBlock lines={COMMANDS.updateSource} label={t('selfhost:sections.update.sourceLabel')} />
+                <h3 className="text-base font-bold text-primary mt-6 mb-1">{t('selfhost:sections.update.rollbackTitle')}</h3>
+                <Prose>{t('selfhost:sections.update.rollback')}</Prose>
+                <CodeBlock lines={COMMANDS.rollback} label={t('selfhost:sections.update.rollbackTitle')} />
+                <Prose>{t('selfhost:sections.update.rollbackKeep')}</Prose>
               </Section>
 
               <Section id="ai">

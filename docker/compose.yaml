@@ -1,0 +1,75 @@
+# GlassFolio self-hosted with the published images (TGLA-265): no clone, no Node.js, no build.
+#   1. Put this file in an empty folder (it is attached to every GitHub release as compose.yaml).
+#   2. docker compose up -d        → open http://localhost:3780
+#   Update: docker compose pull && docker compose up -d   (your data stays in the volumes)
+#
+# Two containers: the app (server, interface, MCP bridge) and its French banks worker (Woob), which stays idle
+# until you link a bank. Images: ghcr.io/damien-esilv/glassfolio and glassfolio-woob, each for amd64 and arm64,
+# signed by the release workflow (.github/workflows/docker-publish.yml).
+#
+# Settings: pass them in your shell or in a `.env` file next to this one (the token in your shell only).
+#   GLASSFOLIO_VERSION   image version, e.g. 1.1.0 (default: latest)
+#   GLASSFOLIO_IMAGE, GLASSFOLIO_WOOB_IMAGE
+#                        a whole image reference each, to freeze an install on a digest:
+#                        GLASSFOLIO_IMAGE=ghcr.io/damien-esilv/glassfolio:1.1.0@sha256:…  (digests listed on the release)
+#   GLASSFOLIO_PORT      host port (default 3780)
+#   GLASSFOLIO_BIND      host address (default 127.0.0.1). Anything else exposes GlassFolio to your network and
+#                        requires GLASSFOLIO_ACCESS_TOKEN (>= 16 characters): the app refuses to start without it.
+#   GLASSFOLIO_DATA      host folder for the vault instead of the named volume (writable by uid 1000)
+#   GLASSFOLIO_ALLOWED_HOSTS, GLASSFOLIO_CSP_CONNECT_SRC, GLASSFOLIO_DEMO: see the README.
+# To build the images yourself instead, clone the repository and run `npm run docker:up` (docker-compose.yml).
+name: glassfolio
+
+services:
+  glassfolio:
+    image: ${GLASSFOLIO_IMAGE:-ghcr.io/damien-esilv/glassfolio:${GLASSFOLIO_VERSION:-latest}}
+    container_name: glassfolio-app
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${GLASSFOLIO_BIND:-127.0.0.1}:${GLASSFOLIO_PORT:-3780}:8080"
+    volumes:
+      - ${GLASSFOLIO_DATA:-glassfolio-data}:/data
+      - glassfolio-woob-token:/run/glassfolio-token:ro
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+      ALLOWED_HOSTS: ${GLASSFOLIO_ALLOWED_HOSTS:-}
+      ACCESS_TOKEN: ${GLASSFOLIO_ACCESS_TOKEN:-}
+      CSP_CONNECT_SRC: ${GLASSFOLIO_CSP_CONNECT_SRC:-}
+      GLASSFOLIO_DEMO: ${GLASSFOLIO_DEMO:-}
+      PUBLISHED_BIND: ${GLASSFOLIO_BIND:-127.0.0.1}
+      GLASSFOLIO_WOOB_URL: http://woob:47832
+      GLASSFOLIO_WOOB_TOKEN_FILE: /run/glassfolio-token/token
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 128
+
+  woob:
+    image: ${GLASSFOLIO_WOOB_IMAGE:-ghcr.io/damien-esilv/glassfolio-woob:${GLASSFOLIO_VERSION:-latest}}
+    container_name: glassfolio-woob
+    restart: unless-stopped
+    init: true
+    volumes:
+      - glassfolio-woob:/data
+      - glassfolio-woob-token:/run/glassfolio-token
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 64
+
+volumes:
+  glassfolio-data:
+  glassfolio-woob:
+  glassfolio-woob-token:

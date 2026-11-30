@@ -531,11 +531,11 @@
       }
     },
     "terminal": {
-      "title": "Installation en trois commandes",
+      "title": "Installer en trois commandes",
       "copyLabel": "Copier les commandes d'installation",
       "replay": "Rejouer l'installation",
       "outputLabel": "Sortie du conteneur",
-      "built": "Image glassfolio:local construite",
+      "built": "Images glassfolio et glassfolio-woob téléchargées",
       "volume": "Volume glassfolio-data prêt",
       "running": "GlassFolio tourne sur {{url}}"
     }
@@ -570,7 +570,7 @@
       },
       "q7": {
         "question": "Comment installer l'édition Docker ?",
-        "answer": "Installez Docker et Node.js 22, puis lancez trois commandes : git clone https://github.com/Damien-Esilv/GlassFolio.git, cd GlassFolio et npm run docker:up. Ouvrez http://localhost:3780 et créez votre coffre. Le guide d'auto-hébergement détaille la configuration, l'accès réseau, les sauvegardes et les mises à jour."
+        "answer": "Installez Docker, puis dans un dossier vide lancez : curl -fsSLO https://github.com/Damien-Esilv/GlassFolio/releases/latest/download/compose.yaml et docker compose up -d. Docker télécharge les images publiées et lance l'application et son module des banques françaises. Ouvrez http://localhost:3780 et créez votre coffre. Vous pouvez aussi construire les images depuis le code source (git clone, puis npm run docker:up). Le guide d'auto-hébergement détaille la configuration, l'accès réseau, les sauvegardes et les mises à jour."
       },
       "q8": {
         "question": "Puis-je utiliser GlassFolio sans Docker ni onglet de navigateur ?",
