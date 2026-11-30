@@ -19,9 +19,11 @@ A wealth dashboard that keeps your data encrypted, prepares your tax return with
 
 [**Website**](https://glassfolio.dev) · [**Desktop app**](#-desktop-app) · [**Self-host**](#-self-hosting-with-docker) · [**Roadmap**](https://glassfolio.dev/roadmap) · [**Changelog**](https://glassfolio.dev/changelog)
 
+[Features](https://glassfolio.dev/en/features) · [Sync](https://glassfolio.dev/en/sync) · [Security](https://glassfolio.dev/en/security) · [AI](https://glassfolio.dev/en/ai) · [Local or cloud](https://glassfolio.dev/en/local-cloud) · [FAQ](https://glassfolio.dev/en/faq)
+
 <br />
 
-<img src="public/screenshots/readme-hero.webp" alt="GlassFolio dashboard in front of the positions and tax screens" width="960" />
+<img src="public/screenshots/readme-hero.webp" alt="GlassFolio dashboard in front of the cash flow overview and its Sankey diagram" width="960" />
 
 </div>
 
@@ -32,8 +34,9 @@ A wealth dashboard that keeps your data encrypted, prepares your tax return with
 1. **Encrypted before it leaves your browser.** Transactions, holdings, goals and secrets live in a client-side vault: AES-256-GCM, with keys derived from your master password through PBKDF2 (600,000 iterations) and HKDF. A server only ever sees ciphertext.
 2. **Desktop, self-hosted or cloud, your choice.** Install the desktop app on Mac, Windows or Linux, or start a hardened Docker container on your own machine or NAS with one command: no account and no telemetry either way. Or use the managed cloud version: nothing to install, synced across your devices. Same app, same encryption.
 3. **A modular tax engine.** French rules are built in natively: compare the flat tax (PFU) with the progressive scale on your real numbers and prepare Cerfa 2042, 2074 and 3916. Rules are isolated by jurisdiction so new countries can be added.
-4. **An AI assistant that asks first.** Ask questions about your portfolio in plain language, with a local model (Ollama) or your own API key. 38 tools are exposed to the in-app assistant and to external MCP clients, and every action that changes financial data needs your explicit approval.
-5. **Bring your history.** Import CSV exports from your brokers and banks with column mapping, a live preview, duplicate protection and one-click rollback.
+4. **An AI assistant that asks first.** Ask questions about your portfolio in plain language, with a local model (Ollama) or your own API key. 60 tools are exposed to the in-app assistant and to external MCP clients, and every action that changes financial data needs your explicit approval.
+5. **Bring your history, then keep it current.** Import CSV exports from your brokers and banks with column mapping, a live preview, duplicate protection and one-click rollback. Or let your brokers, crypto wallets and French banks sync on their own, read-only.
+6. **See where your money goes.** A cash flow section follows your income and spending: a Sankey of your month, categories, recurring payments, budgets and an end-of-month forecast.
 
 ## ✨ Features
 
@@ -42,6 +45,25 @@ A wealth dashboard that keeps your data encrypted, prepares your tax return with
 - Positions with quantity, average cost, valuation and unrealized gains, plus realized vs unrealized P&L.
 - Market prices from Yahoo Finance and CoinGecko, multi-currency conversion, graceful offline fallback.
 - Full transaction ledger (buys, sells, dividends, fees, deposits, withdrawals) with filters and search.
+
+### Cash flow
+- Overview of the month: cash available, money in and out, savings rate, and month-after-month bars.
+- A Sankey diagram from your income to taxes, savings and each spending category.
+- Categories with sub-categories and rules (word, amount, account), a distribution view, and a full list of operations to recategorise, edit or add by hand.
+- Recurring payments and subscriptions detected over six months, with a calendar of the month and alerts on a new subscription or a price rise.
+- Monthly budgets per category with gauges and an alert when one is exceeded, and an end-of-month balance forecast (coming operations, expected recurring payments, average variable spending).
+- The AI assistant proposes categories for uncategorised operations, and you approve them.
+- Bank operations come from Woob, or from a dedicated import: CSV (debit/credit columns, category), OFX, a PDF statement read by the assistant, or manual entry.
+
+More on the [features page](https://glassfolio.dev/en/features).
+
+### Automatic sync
+- **Brokers and exchanges** through SnapTrade Personal, with your own SnapTrade API keys: Interactive Brokers, Trading 212, DEGIRO, eToro, Binance, Kraken, Coinbase and the others you link on SnapTrade's portal. Requests are signed in your browser; the key never leaves it.
+- **Crypto wallets**, read-only: public addresses on Bitcoin (or an xpub, ypub, zpub), Ethereum, Arbitrum, Base, Optimism, Polygon and Solana. Nothing that can spend is ever asked.
+- **French banks** through [Woob](https://woob.tech) (open source), on your own machine: positions of your PEA, securities account, life insurance and PER, the balance and operations of your current and savings accounts. Woob runs only in the [desktop app](#-desktop-app) and in [Docker](#french-banks-woob-optional), not in the cloud version.
+- Syncs run in your open, unlocked tab: keys and addresses stay encrypted in your vault, never stored on a server. Each sync goes through the same path as an import (duplicate protection, rollback).
+
+More on the [sync page](https://glassfolio.dev/en/sync).
 
 ### Analytics
 - Performance over time, benchmark comparison and rebased (base 100) curves, with up to 8 series that never clash with gain/loss colors.
@@ -63,7 +85,7 @@ A wealth dashboard that keeps your data encrypted, prepares your tax return with
 
 ### AI and MCP
 - In-app assistant with streaming, visible reasoning blocks and approval cards for sensitive actions.
-- Local models through Ollama (no data leaves your machine), or OpenAI, Anthropic, OpenRouter and Groq with keys stored in your encrypted vault.
+- Local models through Ollama (no data leaves your machine), or OpenAI, Anthropic, Google Gemini, OpenRouter and Groq with keys stored in your encrypted vault.
 - Guardrails redact secrets (keys, recovery codes, TOTP seeds) before anything reaches a model.
 - An [MCP bridge](mcp-server/index.mjs): Claude Code, Codex, Cursor, Antigravity and other MCP clients call the tools of the app on your own data, through your open and unlocked tab, and every change waits for your approval. A local server (Docker or `npm run dev`) includes it at `/mcp`; for GlassFolio online, start it on your computer with `npm run mcp -- serve`. See the [documentation](https://glassfolio.dev/en/docs).
 
@@ -73,15 +95,19 @@ A wealth dashboard that keeps your data encrypted, prepares your tax return with
 - Strict Content-Security-Policy (`script-src 'self'`, Trusted Types), no third-party script.
 
 ### Experience
-- Three themes (light, dark, night), English and French, 16 translation namespaces.
+- Five themes: light, dark and night, plus two unlocked as you level up. English and French, 26 translation namespaces.
 - Semantic color tokens everywhere: one change to a token cascades to every screen and chart.
 
 ## 📸 Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src="public/screenshots/en/dashboard.webp" alt="Dashboard" /><br /><sub><b>Dashboard</b>: net worth, allocation, performers</sub></td>
+    <td width="50%"><img src="public/screenshots/en/dashboard.webp" alt="Dashboard" /><br /><sub><b>Dashboard</b>: net worth, allocation, cash flow and budgets</sub></td>
     <td width="50%"><img src="public/screenshots/en/positions.webp" alt="Positions" /><br /><sub><b>Positions</b>: holdings by account and asset class</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="public/screenshots/en/cashflow.webp" alt="Cash flow" /><br /><sub><b>Cash flow</b>: money in and out, savings rate, month after month</sub></td>
+    <td width="50%"><img src="public/screenshots/en/cashflow-flows.webp" alt="Cash flow Sankey" /><br /><sub><b>Flows</b>: from your income to taxes, savings and spending</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="public/screenshots/en/analytics.webp" alt="Performance" /><br /><sub><b>Performance</b>: benchmark comparison over time</sub></td>
@@ -92,7 +118,10 @@ A wealth dashboard that keeps your data encrypted, prepares your tax return with
     <td width="50%"><img src="public/screenshots/en/import.webp" alt="Import" /><br /><sub><b>Import</b>: broker presets, column mapping, live preview</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="public/screenshots/en/connections.webp" alt="Connections" /><br /><sub><b>Connections</b>: brokers, crypto wallets and French banks synced read-only</sub></td>
     <td width="50%"><img src="public/screenshots/en/ai-assistant.webp" alt="AI assistant" /><br /><sub><b>AI assistant</b>: questions answered from your data</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="public/screenshots/en/progress.webp" alt="Progress" /><br /><sub><b>Progress</b>: savings goals, ranks and quests</sub></td>
   </tr>
 </table>
@@ -221,6 +250,7 @@ GlassFolio is built once and ships in two modes.
 | Where data lives | Vault records on your server volume, the source of truth | Encrypted vault stored in Supabase |
 | Accounts | Master password, with TOTP (and backup codes) and passkeys inside the vault | Supabase Auth, email verification, TOTP and passkeys |
 | Access control | Optional HTTP Basic token on the container | Row Level Security per user |
+| Automatic sync | Brokers (SnapTrade), crypto wallets and French banks (Woob) | Brokers (SnapTrade) and crypto wallets |
 | Who can read your data | Whoever has your password and your volume | Nobody else: the server only holds ciphertext |
 
 The [showcase site](https://glassfolio.dev) presents the project and links to the hosted app.

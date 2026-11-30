@@ -11,7 +11,7 @@ import { InstallTerminal } from './InstallTerminal';
 import { Reveal } from './motion/Reveal';
 import { AppLink } from './LandingHeader';
 import { GITHUB_REPO_URL, buildPublicPagePath } from '../../config/project';
-import { LANDING_EASE_OUT } from '../../constants/animations';
+import { ANIMATION_DURATION_S, LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S, LANDING_STAGGER_S } from '../../constants/animations';
 
 const COMPARISON_ROWS = ['data', 'account', 'internet', 'twoFactor', 'ai', 'cost'] as const;
 const MODE_POINTS = ['p1', 'p2', 'p3'] as const;
@@ -53,7 +53,8 @@ const CloudSyncPanel: React.FC = () => {
             initial={{ opacity: 0, x: -10 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.6 }}
-            transition={{ delay: 0.3 + index * 0.35, duration: 0.4, ease: EASE_OUT }}
+            // The devices light up one after the other over the shared animation time
+            transition={{ delay: LANDING_STAGGER_S + (index * ANIMATION_DURATION_S) / DEVICES.length, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
             className="flex items-center gap-3 rounded-xl border border-subtle bg-card px-4 py-3"
           >
             <Icon size={18} className="text-secondary shrink-0" />
@@ -93,7 +94,11 @@ const primaryButton =
 const secondaryButton =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary';
 
-/** The three ways in, one under the other so each gets the full width: the desktop app first, then Docker and the cloud. */
+/**
+ * Body of the "Local or cloud" page (its title is the page's h1). The three ways in, one under the other so
+ * each gets the full width: the desktop app first, then Docker and the cloud; then the comparison table and
+ * the promises shared by all of them.
+ */
 export const SelfHostSection: React.FC = () => {
   const { t } = useTranslation();
 
@@ -141,14 +146,8 @@ export const SelfHostSection: React.FC = () => {
   );
 
   return (
-    <section id="local-cloud" className="relative py-16 lg:py-24 border-t border-subtle bg-card overflow-hidden scroll-mt-16">
+    <section aria-label={t('landing:localCloud.title')} className="relative py-16 lg:py-24 bg-card overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-12">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight leading-tight mb-4">
-            {t('landing:localCloud.title')}
-          </h2>
-          <p className="text-base text-secondary leading-relaxed">{t('landing:localCloud.subtitle')}</p>
-        </div>
 
         <div className="space-y-6 mb-16">
           {renderMode(
@@ -222,7 +221,7 @@ export const SelfHostSection: React.FC = () => {
                     initial={{ opacity: 0, x: -8 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, amount: 0.8 }}
-                    transition={{ delay: index * 0.06, duration: 0.35 }}
+                    transition={{ delay: index * LANDING_STAGGER_S, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
                     className="border-t border-subtle"
                   >
                     <th scope="row" className="px-4 py-3 font-semibold text-primary align-top">

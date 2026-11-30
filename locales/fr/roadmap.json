@@ -28,16 +28,12 @@
       "title": "Projection patrimoniale pluriannuelle",
       "body": "Simulez la trajectoire future de votre patrimoine et vos objectifs de retraite selon plusieurs scénarios d'épargne et d'intérêts composés."
     },
-    "autoCashflow": {
-      "title": "Suivi des dépenses & Cashflow automatique",
-      "body": "Suivez automatiquement vos dépenses, comptes et flux de trésorerie. Nous explorons plusieurs pistes techniques (SnapTrade Personal, Crypto & On-chain, Enable Banking ou Woob via woob.tech) ; ces choix restent ouverts et certaines synchronisations automatiques pourront évoluer ou être abandonnées en cas d'impossibilité technique."
-    },
     "jurisdictions": {
       "title": "Nouvelles juridictions fiscales",
       "body": "Étendez le moteur fiscal modulaire au-delà de la France, en commençant par les pays les plus demandés."
     },
     "bankHistory": {
-      "title": "Historique d’achats de vos banques",
+      "title": "Historique d’achats de vos PEA et comptes-titres",
       "body": "Récupérez les dates et prix de vos achats passés depuis votre banque, pour suivre vos plus-values depuis le jour où vous avez investi."
     }
   },

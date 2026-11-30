@@ -7,8 +7,13 @@ import { localVaultPlugin } from './server/viteLocalVaultPlugin.mjs';
 /**
  * The README illustrations live in public/screenshots so they have one home next to the showcase set,
  * but the site never serves them: keep them out of the build to leave the screenshot budget to the pages.
+ * The en/ and fr/ sets are served: the showcase shows the screenshots of the visitor's language.
+ * Presentation.png is the GitHub social preview, uploaded by hand in the repository settings.
+ * Kept here, not imported: the Docker image builds from an allow-list of files (tests/unit/scripts/screenshots.test.ts).
  */
-const README_ONLY_ASSETS = ['screenshots/fr', 'screenshots/readme-hero.webp'];
+const README_ONLY_ASSETS = ['screenshots/readme-hero.webp', 'screenshots/Presentation.png'];
+/** Brand icons of the public sync and AI pages (TGLA-263): the app-only builds (Docker, desktop, app.glassfolio.dev) never show them. */
+const SHOWCASE_ONLY_ASSETS = ['brands'];
 const excludeReadmeAssets = (): Plugin => {
   let outDir = 'dist';
   return {
@@ -18,7 +23,8 @@ const excludeReadmeAssets = (): Plugin => {
       outDir = path.resolve(config.root, config.build.outDir);
     },
     closeBundle() {
-      for (const asset of README_ONLY_ASSETS) {
+      const appOnly = process.env.VITE_APP_TARGET === 'app';
+      for (const asset of [...README_ONLY_ASSETS, ...(appOnly ? SHOWCASE_ONLY_ASSETS : [])]) {
         fs.rmSync(path.join(outDir, asset), { recursive: true, force: true });
       }
     },

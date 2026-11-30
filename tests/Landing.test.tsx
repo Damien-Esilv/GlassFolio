@@ -7,7 +7,7 @@ import Login from '../src/pages/Login';
 import Signup from '../src/pages/Signup';
 import * as deploymentModule from '../src/config/deployment';
 import { demoAvailability } from '../src/services/demoAvailability';
-import { LANDING_SECTION_ANCHORS } from '../src/components/landing/LandingHeader';
+import { SHOWCASE_NAV_PAGES } from '../src/config/publicNav';
 import '../src/i18n';
 
 // Mock contexts
@@ -46,20 +46,33 @@ describe('<Landing /> & Dual-Mode Access Suite', () => {
     vi.spyOn(deploymentModule, 'getDeploymentMode').mockReturnValue('cloud');
   });
 
-  it('renders the sections in the same order as the header anchors', () => {
-    const { container } = render(
+  it('keeps the key information and leads to one page per subject (TGLA-262)', () => {
+    render(
       <MemoryRouter initialEntries={['/welcome']}>
         <Landing />
       </MemoryRouter>
     );
 
     expect(screen.getByRole('banner')).toBeTruthy();
-    const sectionIds = Array.from(container.querySelectorAll('main section[id]')).map((node) => node.id);
-    expect(sectionIds).toEqual([...LANDING_SECTION_ANCHORS]);
-    expect(screen.getByRole('heading', { name: 'The app, screen by screen' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Security and privacy by design' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Choose where your AI runs' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Three ways to use GlassFolio' })).toBeTruthy();
+    const overview = screen.getByRole('region', { name: 'GlassFolio at a glance' });
+    const cardLinks = within(overview).getAllByRole('link').map((link) => link.getAttribute('href'));
+    // Every page of the main menu but the FAQ, which has its own block below
+    expect(cardLinks).toEqual(SHOWCASE_NAV_PAGES.filter((page) => page.key !== 'faq').map((page) => `/welcome${page.path}`));
+    expect(within(overview).getByText('60 tools on your own data')).toBeTruthy();
+    // The subjects themselves now live on their pages
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'And also' })).toBeNull();
+  });
+
+  it('keeps three questions on the home page, with a link to all of them', () => {
+    render(
+      <MemoryRouter initialEntries={['/welcome']}>
+        <Landing />
+      </MemoryRouter>
+    );
+    const ids = screen.getAllByRole('button').filter((button) => button.id.startsWith('faq-btn-')).map((button) => button.id);
+    expect(ids).toEqual(['faq-btn-q6', 'faq-btn-q5', 'faq-btn-q1']);
+    expect(screen.getByRole('link', { name: 'All the questions' }).getAttribute('href')).toBe('/welcome/faq');
   });
 
   it('offers two ways in the hero, at home (the desktop app first, then Docker) and online', () => {
@@ -183,20 +196,6 @@ describe('<Landing /> & Dual-Mode Access Suite', () => {
     expect(screen.getByText(/No sign-up, with a sample portfolio/i)).toBeTruthy();
   });
 
-  it('answers the questions people have about downloading the desktop app', () => {
-    render(
-      <MemoryRouter initialEntries={['/welcome']}>
-        <Landing />
-      </MemoryRouter>
-    );
-    expect(screen.getByRole('button', { name: /without Docker or a browser tab/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /warn me the first time I open the desktop app/i })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Apple Silicon or Intel/i })).toBeNull();
-    expect(screen.getByRole('button', { name: /password manager’s autofill or a passkey/i })).toBeTruthy();
-    // closed answers stay in the page for crawlers
-    expect(screen.getByText(/Open Anyway/)).toBeTruthy();
-  });
-
   it('starts the FAQ with how to try GlassFolio, with the demo one click away in the answer', async () => {
     render(
       <MemoryRouter initialEntries={['/welcome']}>
@@ -208,23 +207,6 @@ describe('<Landing /> & Dual-Mode Access Suite', () => {
     expect(questions[0].getAttribute('aria-expanded')).toBe('true');
     const answer = document.getElementById('faq-content-q6') as HTMLElement;
     expect(await within(answer).findByRole('button', { name: /Try the 1-Click Interactive Demo/i })).toBeTruthy();
-  });
-
-  it('toggles FAQ accordion questions and answers', () => {
-    render(
-      <MemoryRouter initialEntries={['/welcome']}>
-        <Landing />
-      </MemoryRouter>
-    );
-
-    const firstQuestion = screen.getByText(/Where is my financial data stored/i);
-    expect(firstQuestion).toBeTruthy();
-
-    // Click question 2
-    const secondQuestion = screen.getByText(/Does the tax engine replace an official tax return/i);
-    fireEvent.click(secondQuestion);
-
-    expect(screen.getByText(/the engine is modular so other jurisdictions can be added/i)).toBeTruthy();
   });
 
   it('hides the demo button on /login in cloud mode and on a normal local launch, shows it on a local demo launch', async () => {
@@ -327,26 +309,6 @@ describe('<Landing /> & Dual-Mode Access Suite', () => {
     const lightOption = screen.getByRole('option', { name: /Light|Clair/i });
     expect(lightOption).toBeTruthy();
     fireEvent.click(lightOption);
-  });
-
-  it('displays nominative trademark disclaimers next to the broker list and in the footer', () => {
-    render(
-      <MemoryRouter initialEntries={['/welcome']}>
-        <Landing />
-      </MemoryRouter>
-    );
-
-    // The import step of the product story and the footer both name the brokers
-    const disclaimers = screen.getAllByText(/BoursoBank, Trade Republic, Binance, Kraken/i);
-    expect(disclaimers.length).toBeGreaterThanOrEqual(2);
-
-    // Footer trademark and regulatory notices
-    expect(
-      screen.getAllByText(/Nominative Trademark Use|Usage Nominatif des Marques/i).length
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(/AMF \/ DGFiP Notice|Avertissement AMF \/ DGFiP/i).length
-    ).toBeGreaterThan(0);
   });
 
   it('renders theme and language switcher on /login and /signup', () => {

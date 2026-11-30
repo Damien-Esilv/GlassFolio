@@ -20,6 +20,5 @@ export const ROADMAP_ITEMS: readonly RoadmapItem[] = [
   { key: 'liabilities', status: 'planned', horizon: 'q1-2027' },
   { key: 'wealthProjection', status: 'exploring', horizon: 'q1-2027' },
   { key: 'bankHistory', status: 'planned', horizon: 'q1-2027' },
-  { key: 'autoCashflow', status: 'exploring', horizon: 'q1-2027' },
   { key: 'jurisdictions', status: 'exploring', horizon: 'later' },
 ];

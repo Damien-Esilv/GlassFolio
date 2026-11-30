@@ -11,6 +11,9 @@
   --bg-card: #ffffff;
   /* White */
   --bg-card-hover: #f1f5f9;
+  /* Bank logos of the public sync page (TGLA-263): a light tile in every theme, so dark brand logos stay visible. */
+  --bg-logo-tile: #ffffff;
+  --text-logo-tile: #0f172a;
   /* Slate 100 */
   --bg-subtle: #f1f5f9;
   /* Slate 100 */
@@ -105,6 +108,8 @@
   --bg-card: #18181b;
   /* Zinc 900 */
   --bg-card-hover: #27272a;
+  --bg-logo-tile: #f1f5f9;
+  --text-logo-tile: #0f172a;
   /* Zinc 800 */
   --bg-subtle: #27272a;
   /* Zinc 800 */
@@ -197,6 +202,8 @@
   --bg-card: #0f172a;
   /* Slate 900 */
   --bg-card-hover: #1e293b;
+  --bg-logo-tile: #f1f5f9;
+  --text-logo-tile: #0f172a;
   /* Slate 800 */
   --bg-subtle: #1e293b;
   /* Slate 800 */
@@ -287,6 +294,8 @@
   --bg-canvas: #021a12;
   --bg-card: #062b1f;
   --bg-card-hover: #0d3a2b;
+  --bg-logo-tile: #f1f5f9;
+  --text-logo-tile: #0f172a;
   --bg-subtle: #0d3a2b;
   --bg-app: #021a12;
 
@@ -368,6 +377,8 @@
   --bg-canvas: #0a0518;
   --bg-card: #140c2e;
   --bg-card-hover: #211447;
+  --bg-logo-tile: #f1f5f9;
+  --text-logo-tile: #0f172a;
   --bg-subtle: #211447;
   --bg-app: #0a0518;
 

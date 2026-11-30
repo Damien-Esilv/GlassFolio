@@ -55,4 +55,36 @@ describe('<ScrollToTop />', () => {
       behavior: 'instant',
     });
   });
+
+  it('lands on the block a link points at once the page has rendered it (TGLA-263)', () => {
+    const scrollIntoView = vi.fn();
+    const Target: React.FC = () => (
+      <div
+        id="sync-secrets"
+        ref={(node) => {
+          if (node) node.scrollIntoView = scrollIntoView;
+        }}
+      >
+        What each sync keeps
+      </div>
+    );
+    render(
+      <MemoryRouter initialEntries={['/security#sync-secrets']}>
+        <ScrollToTop />
+        <Routes>
+          <Route path="/security" element={<Target />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+  });
+
+  it('ignores fragments that are not a block id, like a sign-in token', () => {
+    render(
+      <MemoryRouter initialEntries={['/welcome#access_token=abc&refresh_token=def']}>
+        <ScrollToTop />
+      </MemoryRouter>
+    );
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+  });
 });

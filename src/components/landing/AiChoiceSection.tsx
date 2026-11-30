@@ -1,11 +1,19 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
-import { Cpu, Cloud, PlugZap, ShieldCheck, EyeOff, CheckCircle2, Wrench } from 'lucide-react';
+import { Cpu, Cloud, PlugZap, ShieldCheck, EyeOff, CheckCircle2, Wrench, ArrowRight } from 'lucide-react';
 import { BrowserFrame, SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH } from './BrowserFrame';
 import { TiltCard } from './motion/TiltCard';
+import { Reveal } from './motion/Reveal';
 import { AI_TOOL_COUNT } from '../../constants/productFacts';
-import { LANDING_EASE_OUT } from '../../constants/animations';
+import { LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S, LANDING_STAGGER_S } from '../../constants/animations';
+import { MCP_CLIENTS } from '../../config/mcpClients';
+import { BrandChip } from './BrandChip';
+import { AI_CLIENT_ICONS, type BrandIcon } from '../../config/syncBrands';
+import { buildPublicPagePath } from '../../config/project';
+
+const DEFAULT_CLIENT_ICON: BrandIcon = { glyph: PlugZap };
 
 const RUNTIMES = [
   { key: 'local', icon: Cpu },
@@ -21,43 +29,38 @@ const GUARDRAILS = [
 
 const EASE_OUT = LANDING_EASE_OUT;
 
-/** Three equal ways to run the assistant, then the guardrails that apply to all of them. */
+/**
+ * Body of the AI page (its title is the page's h1): the assistant at work, three equal ways to run it, the
+ * guardrails that apply to all of them, and the AI clients the MCP bridge works with (src/config/mcpClients.json).
+ */
 export const AiChoiceSection: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang: 'en' | 'fr' = i18n.language?.startsWith('fr') ? 'fr' : 'en';
 
   return (
-    <section id="ai" className="relative py-16 lg:py-24 border-t border-subtle bg-canvas overflow-hidden scroll-mt-16">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-[minmax(0,4.5fr)_minmax(0,7.5fr)] gap-10 lg:gap-14 items-center mb-14">
-          <div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight leading-tight mb-4">
-              {t('landing:aiChoice.title')}
-            </h2>
-            <p className="text-base text-secondary leading-relaxed max-w-prose">{t('landing:aiChoice.subtitle')}</p>
-          </div>
-          <m.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.6, ease: EASE_OUT }}
-            className="w-full"
-          >
-            <BrowserFrame address={t('landing:story.addressBar')} className="w-full shadow-2xl">
-              <div style={{ aspectRatio: `${SCREENSHOT_WIDTH} / ${SCREENSHOT_HEIGHT}` }}>
-                <img
-                  src={`/screenshots/${lang}/ai-assistant.webp`}
-                  alt={t('landing:aiChoice.screenshotAlt')}
-                  width={SCREENSHOT_WIDTH}
-                  height={SCREENSHOT_HEIGHT}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-            </BrowserFrame>
-          </m.div>
-        </div>
+    <section aria-label={t('landing:aiChoice.title')} className="relative py-16 lg:py-24 bg-canvas overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <m.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
+          className="w-full max-w-5xl mx-auto mb-14"
+        >
+          <BrowserFrame address={t('landing:story.addressBar')} className="w-full shadow-2xl">
+            <div style={{ aspectRatio: `${SCREENSHOT_WIDTH} / ${SCREENSHOT_HEIGHT}` }}>
+              <img
+                src={`/screenshots/${lang}/ai-assistant.webp`}
+                alt={t('landing:aiChoice.screenshotAlt')}
+                width={SCREENSHOT_WIDTH}
+                height={SCREENSHOT_HEIGHT}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+          </BrowserFrame>
+        </m.div>
 
         <ul className="grid md:grid-cols-3 gap-6 mb-10 items-stretch">
           {RUNTIMES.map(({ key, icon: Icon }, index) => (
@@ -66,7 +69,7 @@ export const AiChoiceSection: React.FC = () => {
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
-              transition={{ delay: index * 0.12, duration: 0.5, ease: EASE_OUT }}
+              transition={{ delay: index * LANDING_STAGGER_S, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
               className="h-full flex"
             >
               <TiltCard maxTilt={4} className="h-full w-full rounded-2xl border border-subtle bg-card p-6 hover:border-brand/40 transition-colors flex flex-col justify-between">
@@ -99,6 +102,27 @@ export const AiChoiceSection: React.FC = () => {
             ))}
           </ul>
         </div>
+
+        {/* The AI clients the MCP bridge is documented for, from the same list as the settings and /docs */}
+        <Reveal className="mt-14">
+          <h2 className="text-xl sm:text-2xl font-bold text-primary tracking-tight mb-2">{t('landing:aiChoice.clients.title')}</h2>
+          <p className="text-sm text-secondary leading-relaxed max-w-3xl mb-6">{t('landing:aiChoice.clients.body')}</p>
+          <ul className="flex flex-wrap gap-3 mb-6">
+            {MCP_CLIENTS.map((client) => (
+              <li key={client.id}>
+                <BrandChip name={client.name} icon={AI_CLIENT_ICONS[client.id] ?? DEFAULT_CLIENT_ICON} />
+              </li>
+            ))}
+            {/* Ollama is not an MCP client: it runs the built-in assistant, which calls the same tools */}
+            <li>
+              <BrandChip name={t('landing:aiChoice.clients.ollama')} icon={AI_CLIENT_ICONS.ollama} />
+            </li>
+          </ul>
+          <Link to={buildPublicPagePath('/docs')} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+            <span>{t('landing:aiChoice.clients.docsLink')}</span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </Reveal>
 
         {/* Legal & Trademark Disclaimer */}
         <p className="text-[11px] text-tertiary text-center mt-6 leading-relaxed max-w-4xl mx-auto">

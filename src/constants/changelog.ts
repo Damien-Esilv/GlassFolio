@@ -28,10 +28,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    id: 'v1-5',
-    version: '1.5',
-    date: '2026-11-24',
+    id: 'v1-1',
+    version: '1.1',
+    date: '2026-11-30',
     highlights: [
+      { key: 'cashflow', kind: 'new' },
+      { key: 'budgetsForecast', kind: 'new' },
+      { key: 'bankOperations', kind: 'new' },
       { key: 'autoSync', kind: 'new' },
       { key: 'frenchBanks', kind: 'new' },
       { key: 'cryptoWallets', kind: 'new' },
@@ -42,6 +45,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
       { key: 'reliablePrices', kind: 'improved' },
       { key: 'downloadPage', kind: 'improved' },
       { key: 'readableFigures', kind: 'improved' },
+      { key: 'publicSite', kind: 'improved' },
     ],
   },
   {

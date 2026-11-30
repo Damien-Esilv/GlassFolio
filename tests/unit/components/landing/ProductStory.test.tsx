@@ -45,12 +45,22 @@ describe('<ProductStory />', () => {
 
   it('renders one step per screen, each with its own screenshot for small screens', () => {
     renderStory();
-    expect(document.getElementById('features')).not.toBeNull();
+    expect(screen.getByRole('region', { name: 'Your wealth, cash flow and taxes in one place' })).toBeTruthy();
     const steps = document.querySelectorAll('[data-step]');
     expect(steps).toHaveLength(STORY_STEPS.length);
     for (const step of STORY_STEPS) {
       expect(document.querySelector(`[data-step="${step.key}"] img`)?.getAttribute('src')).toBe(`/screenshots/en/${step.shot}.webp`);
     }
+  });
+
+  it('walks through the cash flow: the overview, then where the money goes', () => {
+    renderStory();
+    const keys = STORY_STEPS.map((step) => step.key);
+    expect(keys.indexOf('cashflow')).toBe(keys.indexOf('performance') + 1);
+    expect(keys.indexOf('flows')).toBe(keys.indexOf('cashflow') + 1);
+    expect(screen.getByRole('heading', { name: 'Your cash flow, month after month' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'See where your money goes' })).toBeTruthy();
+    expect(document.querySelector('[data-step="flows"] img')?.getAttribute('src')).toBe('/screenshots/en/cashflow-flows.webp');
   });
 
   it('starts on the dashboard in the pinned frame', () => {

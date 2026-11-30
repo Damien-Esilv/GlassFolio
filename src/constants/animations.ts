@@ -23,3 +23,9 @@ export const LANDING_EASE_OUT = [0.16, 1, 0.3, 1] as const;
 export const LANDING_REVEAL_DURATION_S = 0.55;
 /** Gap between neighbours appearing one after the other, in seconds (same rhythm as the app). */
 export const LANDING_STAGGER_S = STAGGER_DELAY_MS / 1000;
+
+/**
+ * Scrolling strip of bank logos on the public sync page: seconds for one logo to travel its own width
+ * plus the gap. Every row moves at the same speed whatever its length.
+ */
+export const LANDING_MARQUEE_SECONDS_PER_ITEM = 2.8;

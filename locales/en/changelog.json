@@ -8,9 +8,12 @@
   },
   "roadmapLink": "See what's coming next",
   "entries": {
-    "v1-5": {
-      "title": "GlassFolio 1.5 — Automatic sync, French banks & desktop app",
+    "v1-1": {
+      "title": "GlassFolio 1.1 — Cash flow, automatic sync, French banks and desktop app",
       "highlights": {
+        "cashflow": "Cash flow: see your money in and out month after month, where it goes in one diagram, your savings rate and what stays available, from your checking and savings accounts.",
+        "budgetsForecast": "Budgets, subscriptions and forecast: a monthly cap per category, recurring payments spotted for you and the balance expected at the end of the month.",
+        "bankOperations": "Bank operations come in on their own from your French bank, or from a CSV or OFX file, sorted into categories you can adjust; the assistant suggests one for the rest.",
         "autoSync": "Automatic sync: connect your brokers with your own SnapTrade API keys and your positions and operations update on their own, without a single import.",
         "frenchBanks": "French banks on your computer: BoursoBank, Fortuneo, Crédit Agricole and 80+ banks through Woob bring in your PEA, securities account, life insurance and PER positions and your account balances (desktop app and Docker).",
         "cryptoWallets": "Read-only crypto wallets: follow Bitcoin (addresses or xpub), Ethereum and EVM networks, and Solana balances from public addresses.",
@@ -20,7 +23,8 @@
         "newPresets": "Ready-made imports for Revolut, Bitpanda and Coinhouse exports.",
         "reliablePrices": "More reliable valuations: your bank’s own quote when market prices are unavailable, and real exchange rates when you display another currency.",
         "downloadPage": "A clearer download page that tells what each version offers.",
-        "readableFigures": "Amounts aligned in columns, easier to compare at a glance."
+        "readableFigures": "Amounts aligned in columns, easier to compare at a glance.",
+        "publicSite": "A clearer public site, with one page per subject: features, sync, security, AI, local or cloud, and the FAQ."
       }
     },
     "v1-0-1": {

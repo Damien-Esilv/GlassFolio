@@ -28,16 +28,12 @@
       "title": "Long-term wealth projection",
       "body": "Simulate portfolio trajectories and retirement milestones across multi-year scenarios with customizable contribution rates and compound returns."
     },
-    "autoCashflow": {
-      "title": "Expense tracking & automatic cashflow",
-      "body": "Track your expenses, accounts and cashflow automatically. We are exploring several technical options (SnapTrade Personal, Crypto & On-chain, Enable Banking or Woob via woob.tech); these choices are not final and automatic tracking capabilities may evolve or be dropped if technical constraints make them impossible."
-    },
     "jurisdictions": {
       "title": "New tax jurisdictions",
       "body": "Extend the modular tax engine beyond France, starting with the countries most requested by users."
     },
     "bankHistory": {
-      "title": "Purchase history from your banks",
+      "title": "Purchase history of your PEA and brokerage accounts",
       "body": "Bring in the dates and prices of your past purchases from your bank, so your gains are tracked from the day you invested."
     }
   },

@@ -24,9 +24,9 @@ describe('<SelfHostSection />', () => {
     await i18n.changeLanguage('en');
   });
 
-  it('is reachable through the #local-cloud anchor', () => {
+  it('is the body of the "Local or cloud" page, named by its title', () => {
     renderSection();
-    expect(document.getElementById('local-cloud')).not.toBeNull();
+    expect(screen.getByRole('region', { name: 'Three ways to use GlassFolio' })).toBeTruthy();
   });
 
   it('links to the GitHub repository in a new tab without leaking the opener', () => {
