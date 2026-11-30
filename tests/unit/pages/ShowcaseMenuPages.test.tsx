@@ -114,13 +114,18 @@ describe('Pages of the public main menu', () => {
     expect(questions()).toEqual(['q1']);
   });
 
-  it('AI: the three runtimes, the guardrails and every MCP client of the shared list', () => {
+  it('AI: the three runtimes, the guardrails, the providers of the assistant and every MCP client of the shared list', () => {
     renderAt('/ai');
     expect(screen.getByRole('heading', { level: 1, name: 'Choose where your AI runs' })).toBeTruthy();
     expect(screen.getByText('Local model')).toBeTruthy();
+    const providers = within(screen.getByRole('list', { name: 'AI providers of the built-in assistant' }))
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+    expect(providers).toEqual(['OpenAI', 'Anthropic Claude', 'Google Gemini', 'Groq', 'OpenRouter', 'Ollama, on your computer']);
     const clients = screen.getByRole('heading', { name: 'Works with your AI tools' }).parentElement as HTMLElement;
     for (const client of MCP_CLIENTS) expect(within(clients).getByText(client.name)).toBeTruthy();
-    expect(within(clients).getByText('Ollama, in the built-in assistant')).toBeTruthy();
+    // Ollama runs the built-in assistant: it is a provider, not an MCP client
+    expect(within(clients).queryByText(/Ollama/)).toBeNull();
     expect(screen.getByRole('link', { name: 'MCP setup guide' }).getAttribute('href')).toBe('/docs');
     expect(questions()).toEqual(['q4']);
   });

@@ -354,11 +354,16 @@
       "tools": "{{count}} outils, en lecture seule sauf confirmation"
     },
     "trademarkNotice": "Ollama, OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Claude Code, Claude Desktop, Codex, Cursor et Antigravity sont des marques déposées de leurs propriétaires respectifs. GlassFolio est un projet logiciel indépendant et n'est affilié, associé, sponsorisé ou approuvé par aucune de ces entités.",
+    "providers": {
+      "title": "Avec votre clé API",
+      "body": "Branchez l’assistant intégré sur l’un de ces fournisseurs avec votre propre clé API, gardée chiffrée dans votre coffre. Ou faites-le tourner sur votre ordinateur avec Ollama, sans clé.",
+      "listLabel": "Fournisseurs d’IA de l’assistant intégré",
+      "ollama": "Ollama, sur votre ordinateur"
+    },
     "clients": {
       "title": "Fonctionne avec vos outils IA",
       "body": "Le pont MCP sur votre ordinateur permet à ces clients d’appeler les outils de GlassFolio sur vos données, pendant que votre onglet déverrouillé fait le travail.",
-      "docsLink": "Guide de configuration MCP",
-      "ollama": "Ollama, dans l'assistant intégré"
+      "docsLink": "Guide de configuration MCP"
     },
     "examples": {
       "title": "Posez-lui vos questions d’argent",
