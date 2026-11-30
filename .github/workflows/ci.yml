@@ -344,7 +344,9 @@ jobs:
             #               trend's period band (TGLA-250, TGLA-251), ~4 KB in lazy cash flow chunks
             # 5088 -> 5184: merchant logos (Simple Icons, CC0, ~70 brands, ~100 KB) in their own chunk, loaded only
             #               when a cash flow list shows a merchant; no request leaves the device
-            limit_kb: 5184
+            # 5184 -> 5216: texts of the public site's new pages (landing namespace, EN and FR, shipped with the app's
+            #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
+            limit_kb: 5216
             landing: absent
             smoke: false
           - label: cloud-app
@@ -371,7 +373,9 @@ jobs:
             #               trend's period band (TGLA-250, TGLA-251), ~4 KB in lazy cash flow chunks
             # 5088 -> 5184: merchant logos (Simple Icons, CC0, ~70 brands, ~100 KB) in their own chunk, loaded only
             #               when a cash flow list shows a merchant; no request leaves the device
-            limit_kb: 5184
+            # 5184 -> 5216: texts of the public site's new pages (landing namespace, EN and FR, shipped with the app's
+            #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
+            limit_kb: 5216
             landing: absent
             smoke: false
           - label: showcase
@@ -388,7 +392,13 @@ jobs:
             #               carries its 34 colours x 5 themes, the demo seed of the data layer gains a checking account
             # 1792 -> 1824: demo budgets in the data layer's seed, short AI disclaimer and theme-coloured Button
             #               (TGLA-256, TGLA-258): a few hundred bytes that push one file over a 4 KB disk block
-            limit_kb: 1824
+            # 1824 -> 1920: one page per subject of the main menu (TGLA-261..263): the home page's sections split into
+            #               6 lazy pages, the bank strip and their EN/FR texts (~46 KB); the rest is the 4 KB disk
+            #               block of each new chunk
+            # 1920 -> 2112: official icons of 36 banks, brokers and networks on /sync and the home page (64 px
+            #               WebP, ~40 KB, one 4 KB disk block each), the AI examples and the brand tags; the app-only
+            #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
+            limit_kb: 2112
             landing: present
             smoke: false
           - label: vercel-parity
@@ -405,7 +415,13 @@ jobs:
             #               carries its 34 colours x 5 themes, the demo seed of the data layer gains a checking account
             # 1792 -> 1824: demo budgets in the data layer's seed, short AI disclaimer and theme-coloured Button
             #               (TGLA-256, TGLA-258): a few hundred bytes that push one file over a 4 KB disk block
-            limit_kb: 1824
+            # 1824 -> 1920: one page per subject of the main menu (TGLA-261..263): the home page's sections split into
+            #               6 lazy pages, the bank strip and their EN/FR texts (~46 KB); the rest is the 4 KB disk
+            #               block of each new chunk
+            # 1920 -> 2112: official icons of 36 banks, brokers and networks on /sync and the home page (64 px
+            #               WebP, ~40 KB, one 4 KB disk block each), the AI examples and the brand tags; the app-only
+            #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
+            limit_kb: 2112
             landing: present
             smoke: true
     steps:
@@ -424,7 +440,9 @@ jobs:
         env:
           LABEL: ${{ matrix.label }}
           LIMIT_KB: ${{ matrix.limit_kb }}
-          SCREENSHOTS_LIMIT_KB: 1024
+          # 1024 -> 2304: the French screenshots are served too (the French site asked for them and got a 404), and each
+          #               language gains cash flow, Sankey and connections (11 per language, ~800 KB each, TGLA-264)
+          SCREENSHOTS_LIMIT_KB: 2304
           LANDING: ${{ matrix.landing }}
         run: |
           # Code and product screenshots are budgeted separately: images must not hide code growth.

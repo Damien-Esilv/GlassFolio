@@ -2,17 +2,18 @@ import React from 'react';
 import { LandingHeader } from '../components/landing/LandingHeader';
 import { LandingHero } from '../components/landing/LandingHero';
 import { LandingStats } from '../components/landing/LandingStats';
-import { ProductStory } from '../components/landing/ProductStory';
-import { SyncSection } from '../components/landing/SyncSection';
-import { SecuritySection } from '../components/landing/SecuritySection';
-import { AiChoiceSection } from '../components/landing/AiChoiceSection';
-import { FeatureBentoGrid } from '../components/landing/FeatureBentoGrid';
-import { SelfHostSection } from '../components/landing/SelfHostSection';
+import { ExploreGrid } from '../components/landing/ExploreGrid';
 import { FaqAccordion } from '../components/landing/FaqAccordion';
 import { LandingFooter } from '../components/landing/LandingFooter';
 import { LandingMotionProvider } from '../components/landing/motion/LandingMotionProvider';
 
-/** Section order here is the header anchor order (LANDING_SECTION_ANCHORS). */
+/** The three questions a first visit asks: can I try it, which edition, where is my data. */
+const HOME_FAQ_KEYS = ['q6', 'q5', 'q1'] as const;
+
+/**
+ * Home page: the key information, then one card per subject of the main menu. Each subject has its own page
+ * (features, sync, security, AI, local or cloud, FAQ) since TGLA-261.
+ */
 const Landing: React.FC = () => {
   return (
     <LandingMotionProvider>
@@ -21,13 +22,8 @@ const Landing: React.FC = () => {
       <main className="flex-1">
         <LandingHero />
         <LandingStats />
-        <ProductStory />
-        <SyncSection />
-        <SecuritySection />
-        <AiChoiceSection />
-        <FeatureBentoGrid />
-        <SelfHostSection />
-        <FaqAccordion />
+        <ExploreGrid />
+        <FaqAccordion keys={HOME_FAQ_KEYS} showAllLink />
       </main>
       <LandingFooter />
     </div>

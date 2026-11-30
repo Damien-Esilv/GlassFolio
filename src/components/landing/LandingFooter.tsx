@@ -9,6 +9,7 @@ import { getDeploymentMode, getAppUrl, buildAppDestinationUrl, getAppTarget } fr
 import { usePublicThemeLang } from '../../hooks/usePublicThemeLang';
 import { GITHUB_REPO_URL, GITHUB_LICENSE_URL, buildPublicPagePath } from '../../config/project';
 import { useDemoOffered } from '../../hooks/useDemoOffered';
+import { SHOWCASE_NAV_PAGES } from '../../config/publicNav';
 
 export const LandingFooter: React.FC = () => {
   const { t } = useTranslation();
@@ -100,7 +101,23 @@ export const LandingFooter: React.FC = () => {
             </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-10 sm:gap-16">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-10 sm:gap-16">
+          {/* Discover: the pages of the main menu (TGLA-261) */}
+          <div>
+            <h4 className="text-xs font-bold text-primary mb-3">
+              {t('landing:footer.discoverHeading')}
+            </h4>
+            <ul className="space-y-1 text-xs text-secondary font-medium">
+              {SHOWCASE_NAV_PAGES.map((page) => (
+                <li key={page.key}>
+                  <Link to={buildPublicPagePath(page.path)} className="inline-block py-1 hover:text-primary transition-colors">
+                    {t(page.labelKey)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* The Project Column (public pages) */}
           <div>
             <h4 className="text-xs font-bold text-primary mb-3">

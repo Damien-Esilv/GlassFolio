@@ -3,6 +3,30 @@
     "title": "GlassFolio: Encrypted Wealth Tracker, Self-Hosted or Cloud",
     "description": "Track PEA, CTO, crypto and life insurance in an encrypted vault, with French tax rules built in. Desktop app, Docker or cloud: your choice."
   },
+  "features": {
+    "title": "GlassFolio Features: Portfolio, Cash Flow, Tax and Import",
+    "description": "Tour the GlassFolio app screen by screen: dashboard, positions, performance and fees, cash flow and budgets, French tax, CSV import and progress."
+  },
+  "sync": {
+    "title": "Automatic Sync: Brokers, Crypto Wallets and French Banks | GlassFolio",
+    "description": "Connect a broker with your SnapTrade keys, a crypto wallet or your French bank through Woob once, and GlassFolio keeps your accounts up to date."
+  },
+  "security": {
+    "title": "Security and Privacy by Design | GlassFolio",
+    "description": "How GlassFolio protects your wealth data: encrypted on your device with a key derived from your password, in transit and at rest."
+  },
+  "ai": {
+    "title": "AI Assistant: Local, Your API Key or MCP | GlassFolio",
+    "description": "Run the GlassFolio assistant with Ollama on your machine, your own API key, or Claude, Codex and Cursor through MCP, with the same guardrails."
+  },
+  "localCloud": {
+    "title": "Local or Cloud: Desktop App, Docker or Online | GlassFolio",
+    "description": "Compare the three ways to use GlassFolio: the desktop app, the Docker edition and the online app. Where your data lives, what each one needs."
+  },
+  "faq": {
+    "title": "GlassFolio FAQ: Data, Sync, AI and Installation",
+    "description": "Answers about where your data is stored, the automatic sync, French banks, the AI assistant, the tax engine and installing GlassFolio."
+  },
   "selfHost": {
     "title": "Self-Host GlassFolio with Docker: Install Guide",
     "description": "Run the full GlassFolio wealth tracker on your own machine or server with Docker. Your encrypted vault stays on a volume you control."

@@ -1,0 +1,70 @@
+/**
+ * Brands of the public sync page (TGLA-263): banks read by Woob, SnapTrade brokers and wallet networks, each
+ * with its official icon, either bundled from Simple Icons or a small file of public/brands/ that is safe to serve.
+ */
+import { describe, it, expect } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { SHOWCASE_BANKS, SHOWCASE_BANK_ROWS, showcaseBanksOfRow } from '../../../src/config/showcaseBanks';
+import { AI_CLIENT_ICONS, SNAPTRADE_BROKERS, WALLET_NETWORKS, type BrandIcon } from '../../../src/config/syncBrands';
+import { MCP_CLIENTS } from '../../../src/config/mcpClients';
+
+const root = path.resolve(__dirname, '../../..');
+const iconsDir = path.join(root, 'public/brands');
+const files = readdirSync(iconsDir).filter((name) => !name.startsWith('.'));
+const icons: BrandIcon[] = [...[...SHOWCASE_BANKS, ...SNAPTRADE_BROKERS, ...WALLET_NETWORKS].map((brand) => brand.icon), ...Object.values(AI_CLIENT_ICONS)];
+const iconFile = (icon: BrandIcon): string | undefined => ('file' in icon ? icon.file : undefined);
+
+describe('Brands of the public sync page', () => {
+  it('names each Woob module once, on one of the two rows', () => {
+    const modules = SHOWCASE_BANKS.map((bank) => bank.module);
+    expect(new Set(modules).size).toBe(modules.length);
+    for (const bank of SHOWCASE_BANKS) {
+      expect(bank.module).toMatch(/^[a-z0-9]+$/);
+      expect(bank.name.trim()).toBe(bank.name);
+      expect(SHOWCASE_BANK_ROWS).toContain(bank.row);
+    }
+    expect(SHOWCASE_BANK_ROWS.reduce((count, row) => count + showcaseBanksOfRow(row).length, 0)).toBe(SHOWCASE_BANKS.length);
+  });
+
+  it('starts with the bank checked on a real account, and leaves out the ones that cannot be offered today', () => {
+    expect(SHOWCASE_BANKS[0]).toMatchObject({ module: 'boursorama', name: 'BoursoBank' });
+    // Caisse d'Épargne waits for a Woob fix; Crédit du Nord is now Société Générale; ING and AXA Banque left French retail banking
+    for (const blocked of ['caissedepargne', 'creditdunord', 'ing', 'axabanque']) {
+      expect(SHOWCASE_BANKS.some((bank) => bank.module === blocked)).toBe(false);
+    }
+  });
+
+  it('lists the networks the wallets really read', () => {
+    expect(WALLET_NETWORKS.map((network) => network.id)).toEqual(['bitcoin', 'ethereum', 'arbitrum', 'base', 'optimism', 'polygon', 'solana']);
+  });
+
+  it('has an official icon for every AI client of the shared list', () => {
+    for (const client of MCP_CLIENTS) expect(AI_CLIENT_ICONS[client.id], client.id).toBeDefined();
+  });
+
+  it('points every icon at a file of public/brands, and every file there at a brand', () => {
+    const referenced = new Set(icons.map(iconFile).filter((file): file is string => Boolean(file)));
+    expect([...referenced].sort()).toEqual([...files].sort());
+  });
+
+  it('serves only small icons: WebP files, or SVG without script, event handler, embedded object or outside link', () => {
+    for (const file of files) {
+      const full = path.join(iconsDir, file);
+      expect(statSync(full).size, file).toBeLessThan(12_000);
+      if (file.endsWith('.webp')) {
+        const head = readFileSync(full);
+        expect(head.subarray(0, 4).toString('latin1'), file).toBe('RIFF');
+        expect(head.subarray(8, 12).toString('latin1'), file).toBe('WEBP');
+        continue;
+      }
+      expect(file, 'only .webp and .svg icons').toMatch(/\.svg$/);
+      const svg = readFileSync(full, 'utf8');
+      expect(svg, file).toMatch(/^\s*(<\?xml[^>]*\?>\s*)?<svg[\s>]/);
+      expect(svg, file).not.toMatch(/<script|<foreignObject|<iframe|<embed|<object|<style/i);
+      expect(svg, file).not.toMatch(/\son[a-z]+\s*=/i);
+      expect(svg, file).not.toMatch(/(?:xlink:)?href\s*=\s*["'](?!#)/i);
+      expect(svg, file).not.toMatch(/url\(\s*["']?(?!#)/i);
+    }
+  });
+});

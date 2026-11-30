@@ -19,9 +19,11 @@ Un tableau de bord patrimonial qui garde vos données chiffrées, prépare votre
 
 [**Site**](https://glassfolio.dev) · [**Application de bureau**](#-application-de-bureau) · [**Auto-héberger**](#-auto-hébergement-avec-docker) · [**Feuille de route**](https://glassfolio.dev/roadmap) · [**Nouveautés**](https://glassfolio.dev/changelog)
 
+[Fonctionnalités](https://glassfolio.dev/fr/features) · [Synchronisation](https://glassfolio.dev/fr/sync) · [Sécurité](https://glassfolio.dev/fr/security) · [IA](https://glassfolio.dev/fr/ai) · [Local ou cloud](https://glassfolio.dev/fr/local-cloud) · [FAQ](https://glassfolio.dev/fr/faq)
+
 <br />
 
-<img src="public/screenshots/readme-hero.webp" alt="Tableau de bord GlassFolio devant les écrans positions et fiscalité" width="960" />
+<img src="public/screenshots/readme-hero.webp" alt="Tableau de bord GlassFolio devant la vue d'ensemble du cash flow et son diagramme de Sankey" width="960" />
 
 </div>
 
@@ -32,8 +34,9 @@ Un tableau de bord patrimonial qui garde vos données chiffrées, prépare votre
 1. **Chiffré avant de quitter votre navigateur.** Transactions, positions, objectifs et secrets vivent dans un coffre côté client : AES-256-GCM, avec des clés dérivées de votre mot de passe maître par PBKDF2 (600 000 itérations) et HKDF. Un serveur ne voit jamais que du texte chiffré.
 2. **Bureau, auto-hébergé ou cloud, à vous de choisir.** Installez l'application de bureau sur Mac, Windows ou Linux, ou démarrez un conteneur Docker durci sur votre machine ou votre NAS en une commande : sans compte ni télémétrie dans les deux cas. Ou utilisez la version cloud gérée : rien à installer, synchronisée sur vos appareils. Même application, même chiffrement.
 3. **Un moteur fiscal modulaire.** Les règles françaises sont intégrées nativement : comparez le PFU et le barème progressif sur vos chiffres réels et préparez les Cerfa 2042, 2074 et 3916. Les règles sont isolées par juridiction pour accueillir de nouveaux pays.
-4. **Un assistant IA qui demande d'abord.** Interrogez votre portefeuille en langage naturel, avec un modèle local (Ollama) ou votre propre clé d'API. 38 outils sont exposés à l'assistant intégré et aux clients MCP externes, et toute action qui modifie des données financières exige votre approbation explicite.
-5. **Importez votre historique.** Importez les exports CSV de vos courtiers et banques avec mappage des colonnes, aperçu en direct, protection contre les doublons et annulation en un clic.
+4. **Un assistant IA qui demande d'abord.** Interrogez votre portefeuille en langage naturel, avec un modèle local (Ollama) ou votre propre clé d'API. 60 outils sont exposés à l'assistant intégré et aux clients MCP externes, et toute action qui modifie des données financières exige votre approbation explicite.
+5. **Importez votre historique, puis gardez-le à jour.** Importez les exports CSV de vos courtiers et banques avec mappage des colonnes, aperçu en direct, protection contre les doublons et annulation en un clic. Ou laissez vos courtiers, wallets crypto et banques françaises se synchroniser seuls, en lecture seule.
+6. **Voyez où va votre argent.** Une section cash flow suit vos revenus et vos dépenses : un Sankey de votre mois, des catégories, les paiements récurrents, des budgets et une prévision de fin de mois.
 
 ## ✨ Fonctionnalités
 
@@ -42,6 +45,25 @@ Un tableau de bord patrimonial qui garde vos données chiffrées, prépare votre
 - Positions avec quantité, prix de revient moyen, valorisation et plus-values latentes, ainsi que P&L réalisé et non réalisé.
 - Cours de marché via Yahoo Finance et CoinGecko, conversion multi-devises, repli hors ligne propre.
 - Registre complet des transactions (achats, ventes, dividendes, frais, dépôts, retraits) avec filtres et recherche.
+
+### Cash flow
+- Vue d'ensemble du mois : cash disponible, entrées et sorties, taux d'épargne et barres mois après mois.
+- Un diagramme de Sankey de vos revenus jusqu'aux impôts, à l'épargne et à chaque catégorie de dépense.
+- Des catégories avec sous-catégories et règles (mot, montant, compte), une vue de la répartition, et la liste complète des opérations à recatégoriser, modifier ou saisir à la main.
+- Paiements récurrents et abonnements détectés sur six mois, avec un calendrier du mois et des alertes à chaque nouvel abonnement ou hausse de prix.
+- Budgets mensuels par catégorie avec jauges et alerte de dépassement, et une prévision du solde de fin de mois (opérations à venir, récurrents attendus, dépense variable moyenne).
+- L'assistant IA propose une catégorie pour les opérations non classées, et vous validez.
+- Les opérations bancaires viennent de Woob, ou d'un import dédié : CSV (colonnes débit/crédit, catégorie), OFX, relevé PDF lu par l'assistant, ou saisie manuelle.
+
+Plus de détails sur la [page des fonctionnalités](https://glassfolio.dev/fr/features).
+
+### Synchronisation automatique
+- **Courtiers et plateformes d'échange** via SnapTrade Personal, avec vos propres clés d'API SnapTrade : Interactive Brokers, Trading 212, DEGIRO, eToro, Binance, Kraken, Coinbase et les autres que vous reliez sur le portail de SnapTrade. Les requêtes sont signées dans votre navigateur ; la clé ne le quitte jamais.
+- **Wallets crypto**, en lecture seule : adresses publiques Bitcoin (ou une xpub, ypub, zpub), Ethereum, Arbitrum, Base, Optimism, Polygon et Solana. Rien qui permette de dépenser n'est jamais demandé.
+- **Banques françaises** via [Woob](https://woob.tech) (open source), sur votre propre machine : positions de votre PEA, compte-titres, assurance-vie et PER, solde et opérations de vos comptes courants et livrets. Woob tourne uniquement dans l'[application de bureau](#-application-de-bureau) et dans [Docker](#banques-françaises-woob-optionnel), pas dans la version cloud.
+- Les synchronisations tournent dans votre onglet ouvert et déverrouillé : clés et adresses restent chiffrées dans votre coffre, jamais stockées sur un serveur. Chaque synchronisation passe par le même chemin qu'un import (protection contre les doublons, annulation).
+
+Plus de détails sur la [page synchronisation](https://glassfolio.dev/fr/sync).
 
 ### Analyses
 - Performance dans le temps, comparaison à des indices et courbes rebasées (base 100), jusqu'à 8 séries dont les couleurs ne se confondent jamais avec celles des gains et pertes.
@@ -63,7 +85,7 @@ Un tableau de bord patrimonial qui garde vos données chiffrées, prépare votre
 
 ### IA et MCP
 - Assistant intégré avec streaming, blocs de raisonnement visibles et cartes d'approbation pour les actions sensibles.
-- Modèles locaux via Ollama (aucune donnée ne quitte votre machine), ou OpenAI, Anthropic, OpenRouter et Groq avec des clés stockées dans votre coffre chiffré.
+- Modèles locaux via Ollama (aucune donnée ne quitte votre machine), ou OpenAI, Anthropic, Google Gemini, OpenRouter et Groq avec des clés stockées dans votre coffre chiffré.
 - Des garde-fous masquent les secrets (clés, codes de récupération, graines TOTP) avant que quoi que ce soit n'atteigne un modèle.
 - Un [pont MCP](mcp-server/index.mjs) : Claude Code, Codex, Cursor, Antigravity et les autres clients MCP appellent les outils de l'application sur vos propres données, via votre onglet ouvert et déverrouillé, et chaque modification attend votre accord. Un serveur local (Docker ou `npm run dev`) l'inclut sur `/mcp` ; pour GlassFolio en ligne, lancez-le sur votre ordinateur avec `npm run mcp -- serve`. Voir la [documentation](https://glassfolio.dev/fr/docs).
 
@@ -73,15 +95,19 @@ Un tableau de bord patrimonial qui garde vos données chiffrées, prépare votre
 - Content-Security-Policy stricte (`script-src 'self'`, Trusted Types), aucun script tiers.
 
 ### Expérience
-- Trois thèmes (clair, sombre, nuit), anglais et français, 16 espaces de noms de traduction.
+- Cinq thèmes : clair, sombre et nuit, plus deux débloqués en progressant. Anglais et français, 26 espaces de noms de traduction.
 - Des jetons de couleur sémantiques partout : modifier un jeton se répercute sur tous les écrans et graphiques.
 
 ## 📸 Captures d'écran
 
 <table>
   <tr>
-    <td width="50%"><img src="public/screenshots/fr/dashboard.webp" alt="Tableau de bord" /><br /><sub><b>Tableau de bord</b> : patrimoine, répartition, performances</sub></td>
+    <td width="50%"><img src="public/screenshots/fr/dashboard.webp" alt="Tableau de bord" /><br /><sub><b>Tableau de bord</b> : patrimoine, répartition, cash flow et budgets</sub></td>
     <td width="50%"><img src="public/screenshots/fr/positions.webp" alt="Positions" /><br /><sub><b>Positions</b> : lignes par compte et classe d'actifs</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="public/screenshots/fr/cashflow.webp" alt="Cash flow" /><br /><sub><b>Cash flow</b> : entrées et sorties, taux d'épargne, mois après mois</sub></td>
+    <td width="50%"><img src="public/screenshots/fr/cashflow-flows.webp" alt="Sankey du cash flow" /><br /><sub><b>Flux</b> : de vos revenus aux impôts, à l'épargne et aux dépenses</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="public/screenshots/fr/analytics.webp" alt="Performance" /><br /><sub><b>Performance</b> : comparaison à un indice dans le temps</sub></td>
@@ -92,7 +118,10 @@ Un tableau de bord patrimonial qui garde vos données chiffrées, prépare votre
     <td width="50%"><img src="public/screenshots/fr/import.webp" alt="Import" /><br /><sub><b>Import</b> : formats de courtiers, mappage des colonnes, aperçu en direct</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="public/screenshots/fr/connections.webp" alt="Connexions" /><br /><sub><b>Connexions</b> : courtiers, wallets crypto et banques françaises synchronisés en lecture seule</sub></td>
     <td width="50%"><img src="public/screenshots/fr/ai-assistant.webp" alt="Assistant IA" /><br /><sub><b>Assistant IA</b> : réponses tirées de vos données</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="public/screenshots/fr/progress.webp" alt="Progression" /><br /><sub><b>Progression</b> : objectifs d'épargne, rangs et quêtes</sub></td>
   </tr>
 </table>
@@ -190,6 +219,19 @@ L'image est reconstruite et le conteneur remplacé ; le volume de données n'est
 
 Dans les réglages, choisissez le fournisseur Ollama et saisissez son adresse (`http://localhost:11434` par défaut). L'appel est fait par votre navigateur : Ollama doit donc autoriser l'origine de l'application (définissez `OLLAMA_ORIGINS`, par exemple `OLLAMA_ORIGINS=http://localhost:3780`). Si Ollama tourne sur une autre machine, ajoutez son origine avec `GLASSFOLIO_CSP_CONNECT_SRC=https://ollama.example.com`. La commande `npm run ollama:proxy` lance un petit proxy CORS local sur le port 11435 si vous en avez besoin.
 
+### Banques françaises (Woob, optionnel)
+
+BoursoBank, Fortuneo et d'autres banques françaises peuvent être lues par [Woob](https://woob.tech) (open source), depuis votre propre machine : positions de votre PEA, compte-titres, assurance-vie et PER, ainsi que le solde de vos comptes courants et livrets. Démarrez le worker bancaire avec le profil `woob` :
+
+```bash
+docker compose --env-file docker/docker.env --profile woob up -d --build
+```
+
+Reliez ensuite votre banque dans Réglages > Connexions. Vos identifiants bancaires restent chiffrés dans votre coffre et ne sont transmis au worker que le temps d'une synchronisation ; le worker garde la session bancaire (cookies) dans le volume `glassfolio-woob`. Son port n'est jamais publié : seul le conteneur GlassFolio le joint, avec un jeton qu'il écrit au premier démarrage. L'application de bureau embarque le même worker, rien à installer.
+
+- **Banques** : chaque module bancaire de Woob qui se charge (84 aujourd'hui, de BoursoBank et du Crédit Agricole à La Banque Postale et aux assureurs vie), chacun avec le formulaire que décrit son module. BoursoBank est testée sur un vrai compte ; les autres sont marquées « non vérifiée ».
+- **Mises à jour** : Woob est épinglé sur un commit (`companions/woob/woob-source.json`). Chaque lundi, le workflow `Woob weekly bump` propose le dernier commit dans une pull request une fois que les tests du worker passent dessus. Réglages > Connexions > Avancé permet de passer une machine sur les derniers modules bancaires de Woob, téléchargés depuis gitlab.com et non vérifiés par GlassFolio (désactivé par défaut, derrière un avertissement).
+
 ### Durcissement du conteneur
 
 - Système de fichiers racine en lecture seule, `/tmp` en tmpfs, `cap_drop: ALL`, `no-new-privileges`.
@@ -208,6 +250,7 @@ GlassFolio est construit une seule fois et existe en deux modes.
 | Où vivent les données | Enregistrements du coffre sur le volume de votre serveur, source de vérité | Coffre chiffré stocké dans Supabase |
 | Comptes | Mot de passe maître, avec TOTP (et codes de secours) et passkeys dans le coffre | Supabase Auth, vérification d'e-mail, TOTP et passkeys |
 | Contrôle d'accès | Jeton HTTP Basic optionnel sur le conteneur | Row Level Security par utilisateur |
+| Synchronisation automatique | Courtiers (SnapTrade), wallets crypto et banques françaises (Woob) | Courtiers (SnapTrade) et wallets crypto |
 | Qui peut lire vos données | Quiconque a votre mot de passe et votre volume | Personne d'autre : le serveur ne détient que du texte chiffré |
 
 Le [site vitrine](https://glassfolio.dev) présente le projet et renvoie vers l'application hébergée.
@@ -234,6 +277,7 @@ Pour essayer sans saisir de données, démarrez avec `npm run dev:demo` (ou `GLA
 | `npm run mcp:catalog` | Régénérer `mcp-server/tools.json` après modification d'un outil IA |
 | `npm run docker:up` / `docker:down` / `docker:logs` / `docker:smoke` | Commandes d'auto-hébergement |
 | `npm run desktop:install` / `desktop:dev` / `desktop:pack` / `desktop:dist` / `desktop:smoke` | Application de bureau : installer ses dépendances, la lancer, empaqueter un dossier, construire les installateurs, la tester |
+| `npm run woob:setup` | Banques françaises en développement : construit `.woob-runtime/` (Python 3.11 à 3.13 requis, Woob à son commit épinglé, tous les modules bancaires) ; relancez-le après une mise à jour de Woob, puis redémarrez `npm run dev` |
 
 ## ✅ Qualité et sécurité
 

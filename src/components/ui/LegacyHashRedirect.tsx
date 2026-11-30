@@ -1,11 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { LEGACY_LANDING_ANCHORS } from '../../config/publicNav';
+import { getAppTarget } from '../../config/deployment';
+import { buildPublicPagePath } from '../../config/project';
 
 /**
  * LegacyHashRedirect (TGLA-067)
  * Intercepte et migre automatiquement les URLs d'anciens signets avec hashtag (#/path)
  * vers les chemins propres HTML5 (/path) sans recharger la page,
  * tout en préservant intacts les fragments d'authentification OAuth Supabase (#access_token=...).
+ *
+ * TGLA-261 : les sections de l'ancienne page d'accueil sont devenues des pages ; un lien partagé
+ * comme `/#sync` ou `/fr#faq` mène à la page correspondante (`/sync`, `/fr/faq`).
  */
 export const LegacyHashRedirect: React.FC = () => {
   const navigate = useNavigate();
@@ -25,6 +31,14 @@ export const LegacyHashRedirect: React.FC = () => {
       hash.includes('error=') ||
       hash.includes('error_description=')
     ) {
+      return;
+    }
+
+    const showcaseHome = getAppTarget() === 'showcase' ? '/' : '/welcome';
+    const legacyPage = LEGACY_LANDING_ANCHORS[hash.slice(1)];
+    if (legacyPage && location.pathname === showcaseHome) {
+      hasMigrated.current = true;
+      navigate(buildPublicPagePath(legacyPage), { replace: true });
       return;
     }
 

@@ -50,7 +50,7 @@ It needs Node.js 22, listens on your own computer only, and accepts only the tok
 
 ## Documentation
 
-How it works, the clients, the approvals and the 35 tools: <https://glassfolio.dev/en/docs>
+How it works, the clients, the approvals and the 60 tools: <https://glassfolio.dev/en/docs>
 
 ## License
 

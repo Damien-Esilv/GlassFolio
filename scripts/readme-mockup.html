@@ -1,18 +1,28 @@
 <!doctype html>
 <!--
-  README hero composition, rendered by scripts/capture-screenshots.mjs (headless Chrome) into
-  public/screenshots/readme-hero.webp. Static file, never served by the app.
+  README illustrations, rendered by scripts/capture-screenshots.mjs (headless Chrome) from the English screenshots:
+    readme-mockup.html          README hero (1600×900): public/screenshots/readme-hero.webp, and og-cover.png cropped from it
+    readme-mockup.html#social   GitHub social preview (1280×640): public/screenshots/Presentation.png, uploaded by hand
+                                in the repository settings (Settings > General > Social preview)
+  Static file, never served by the app.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <title>GlassFolio README mockup</title>
 <style>
-  :root { --bg: #020617; --frame: #0f172a; --line: #1e293b; --brand: #137fec; }
+  @font-face {
+    font-family: 'Inter';
+    font-weight: 100 900;
+    src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  }
+  :root { --bg: #020617; --frame: #0f172a; --line: #1e293b; --brand: #137fec; --brand-light: #60a5fa; --text: #f8fafc; --muted: #94a3b8; }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1600px; height: 900px; overflow: hidden; background: var(--bg); }
   body {
     position: relative;
+    font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+    color: var(--text);
     background:
       radial-gradient(40% 55% at 22% 30%, color-mix(in srgb, var(--brand) 35%, transparent), transparent 70%),
       radial-gradient(35% 45% at 82% 75%, color-mix(in srgb, #6366f1 25%, transparent), transparent 70%),
@@ -32,17 +42,53 @@
   }
   .bar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--line); background: #111c33; }
   .dot { width: 11px; height: 11px; border-radius: 50%; opacity: 0.8; }
+  .dot.red { background: #ef4444; } .dot.amber { background: #f59e0b; } .dot.green { background: #10b981; }
   .url { margin: 0 auto; width: 46%; height: 18px; border-radius: 6px; background: var(--frame); }
-  .frame img { display: block; width: 100%; }
-  .back-left { width: 760px; left: 70px; top: 120px; transform: perspective(1800px) rotateY(16deg) scale(0.92); opacity: 0.85; }
-  .back-right { width: 760px; right: 70px; top: 120px; transform: perspective(1800px) rotateY(-16deg) scale(0.92); opacity: 0.85; }
-  .front { width: 1040px; left: 280px; top: 140px; }
+  .shot { aspect-ratio: 16 / 10; overflow: hidden; }
+  .shot img { display: block; width: 100%; }
+  /* The app's navigation sidebar is 1/6 of a screenshot: crop it to show the page itself. */
+  .shot.page img { width: 120%; margin-left: -20%; }
+  /* Only the Sankey card of /cashflow/flows (x 19%-98%, y 32%-92% of the screenshot). */
+  .shot.sankey { aspect-ratio: 1577 / 760; }
+  .shot.sankey img { width: 126.8%; margin-left: -24%; margin-top: -25.5%; }
+
+  /* README hero: the dashboard in front of the cash flow overview and its Sankey. */
+  .back-left { width: 780px; left: 60px; top: 150px; transform: perspective(1800px) rotateY(16deg) scale(0.92); opacity: 0.9; }
+  .back-right { width: 780px; right: 60px; top: 150px; transform: perspective(1800px) rotateY(-16deg) scale(0.92); opacity: 0.9; }
+  .front { width: 1000px; left: 300px; top: 130px; }
+
+  /* GitHub social preview, 1280×640. */
+  #social { display: none; }
+  html:has(#social:target), html:has(#social:target) body { width: 1280px; height: 640px; }
+  html:has(#social:target) .hero { display: none; }
+  #social:target { display: block; position: absolute; inset: 0; }
+  .brand { position: absolute; left: 64px; top: 60px; display: flex; align-items: center; gap: 18px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand img { width: 56px; height: 56px; }
+  .headline { position: absolute; left: 64px; top: 150px; width: 560px; font-size: 64px; line-height: 1.04; font-weight: 800; letter-spacing: -0.035em; }
+  .headline em { font-style: normal; color: var(--brand-light); }
+  .subtitle { position: absolute; left: 64px; top: 380px; width: 500px; font-size: 22px; line-height: 1.45; color: var(--muted); }
+  .badges { position: absolute; left: 64px; top: 536px; display: flex; gap: 10px; }
+  .badge { padding: 9px 15px; border-radius: 10px; border: 1px solid #334155; background: color-mix(in srgb, var(--frame) 85%, transparent); font-size: 16px; font-weight: 600; }
+  .social-main { width: 860px; left: 640px; top: 64px; }
+  .social-flows { width: 560px; left: 610px; top: 334px; box-shadow: 0 30px 70px -10px rgba(0, 0, 0, 0.85); }
 </style>
 </head>
 <body>
   <div class="grid"></div>
-  <div class="frame back-left"><div class="bar"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span><span class="url"></span></div><img src="../public/screenshots/en/tax.webp" alt="" /></div>
-  <div class="frame back-right"><div class="bar"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span><span class="url"></span></div><img src="../public/screenshots/en/positions.webp" alt="" /></div>
-  <div class="frame front"><div class="bar"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span><span class="url"></span></div><img src="../public/screenshots/en/dashboard.webp" alt="" /></div>
+
+  <div class="hero">
+    <div class="frame back-left"><div class="bar"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span><span class="url"></span></div><div class="shot page"><img src="../public/screenshots/en/cashflow.webp" alt="" /></div></div>
+    <div class="frame back-right"><div class="bar"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span><span class="url"></span></div><div class="shot page"><img src="../public/screenshots/en/cashflow-flows.webp" alt="" /></div></div>
+    <div class="frame front"><div class="bar"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span><span class="url"></span></div><div class="shot"><img src="../public/screenshots/en/dashboard.webp" alt="" /></div></div>
+  </div>
+
+  <section id="social">
+    <div class="brand"><img src="../public/logo.svg" alt="" />GlassFolio</div>
+    <h1 class="headline">Your wealth, <em>encrypted</em> on your side.</h1>
+    <p class="subtitle">Self-hosted wealth dashboard with cash flow, a tax engine and a local AI assistant.</p>
+    <div class="badges"><span class="badge">React 19</span><span class="badge">TypeScript</span><span class="badge">Docker</span><span class="badge">MCP</span><span class="badge">CI/CD</span></div>
+    <div class="frame social-main"><div class="bar"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span><span class="url"></span></div><div class="shot page"><img src="../public/screenshots/en/dashboard.webp" alt="" /></div></div>
+    <div class="frame social-flows"><div class="bar"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span><span class="url"></span></div><div class="shot sankey"><img src="../public/screenshots/en/cashflow-flows.webp" alt="" /></div></div>
+  </section>
 </body>
 </html>

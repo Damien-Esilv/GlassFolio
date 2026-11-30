@@ -62,6 +62,12 @@ const Roadmap = isShowcaseExcluded ? () => null : React.lazy(() => import('./pag
 const Changelog = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Changelog'));
 const Docs = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Docs'));
 const Contact = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Contact'));
+const Features = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Features'));
+const Sync = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Sync'));
+const SecurityPage = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Security'));
+const Ai = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Ai'));
+const LocalCloud = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/LocalCloud'));
+const Faq = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Faq'));
 
 // Helper component for protected routes
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -149,6 +155,12 @@ const LazyRoadmap = lazyPublicPage(Roadmap);
 const LazyChangelog = lazyPublicPage(Changelog);
 const LazyDocs = lazyPublicPage(Docs);
 const LazyContact = lazyPublicPage(Contact);
+const LazyFeatures = lazyPublicPage(Features);
+const LazySync = lazyPublicPage(Sync);
+const LazySecurityPage = lazyPublicPage(SecurityPage);
+const LazyAi = lazyPublicPage(Ai);
+const LazyLocalCloud = lazyPublicPage(LocalCloud);
+const LazyFaq = lazyPublicPage(Faq);
 
 const App: React.FC = () => {
   if (getAuthCapabilities().misconfigured) {
@@ -166,6 +178,13 @@ const App: React.FC = () => {
               {/* Public Showcase & Legal Routes */}
               <Route path="/" element={<RootRoute />} />
               <Route path="/welcome" element={<LazyLanding />} />
+              {/* Pages of the public main menu (TGLA-261): under /welcome only, the app keeps its own root paths */}
+              <Route path="/welcome/features" element={<LazyFeatures />} />
+              <Route path="/welcome/sync" element={<LazySync />} />
+              <Route path="/welcome/security" element={<LazySecurityPage />} />
+              <Route path="/welcome/ai" element={<LazyAi />} />
+              <Route path="/welcome/local-cloud" element={<LazyLocalCloud />} />
+              <Route path="/welcome/faq" element={<LazyFaq />} />
               <Route path="/legal" element={<LazyLegalCenter />} />
               <Route path="/privacy" element={<LazyLegalCenter />} />
               <Route path="/terms" element={<LazyLegalCenter />} />

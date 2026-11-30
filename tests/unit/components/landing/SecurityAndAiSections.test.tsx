@@ -1,6 +1,7 @@
 import React from 'react';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { SecuritySection } from '../../../../src/components/landing/SecuritySection';
 import { AiChoiceSection } from '../../../../src/components/landing/AiChoiceSection';
 import { LandingMotionProvider } from '../../../../src/components/landing/motion/LandingMotionProvider';
@@ -18,7 +19,8 @@ describe('Security and AI sections', () => {
         <SecuritySection />
       </LandingMotionProvider>
     );
-    expect(document.getElementById('security')).not.toBeNull();
+    // The body of the /security page: its title is the page's h1, so the section is named by it
+    expect(screen.getByRole('region', { name: 'Security and privacy by design' })).toBeTruthy();
     for (const stage of ['On your device', 'In transit', 'At rest']) expect(screen.getByText(stage)).toBeTruthy();
     expect(screen.getByText(/no access to your financial data or to your private keys/)).toBeTruthy();
     expect(container.textContent).not.toMatch(/zero[- ]knowledge/i);
@@ -26,11 +28,13 @@ describe('Security and AI sections', () => {
 
   it('offers three equal places to run the AI and the shared guardrails', () => {
     render(
-      <LandingMotionProvider>
-        <AiChoiceSection />
-      </LandingMotionProvider>
+      <MemoryRouter>
+        <LandingMotionProvider>
+          <AiChoiceSection />
+        </LandingMotionProvider>
+      </MemoryRouter>
     );
-    expect(document.getElementById('ai')).not.toBeNull();
+    expect(screen.getByRole('region', { name: 'Choose where your AI runs' })).toBeTruthy();
     for (const runtime of ['Local model', 'External API, your key', 'Your AI tools']) expect(screen.getByText(runtime)).toBeTruthy();
     expect(screen.getByText(new RegExp(`${AI_TOOL_COUNT} tools`))).toBeTruthy();
     expect(screen.getByText(/waits for your approval/)).toBeTruthy();

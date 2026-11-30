@@ -43,7 +43,7 @@ const Download: React.FC = () => {
   };
 
   return (
-    <PublicPageShell wide title={t('download:title')} intro={t('download:intro')}>
+    <PublicPageShell layout="wide" title={t('download:title')} intro={t('download:intro')}>
       <WaysToUse>
         <DownloadHero os={os} macArch={macArch} resolved={resolved} published={published} onShowAll={showAll} />
         <AllDownloads detected={os} open={open} onToggle={() => setUserOpen(!open)} published={published} sectionRef={panelRef} />

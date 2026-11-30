@@ -1,14 +1,27 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { HelpCircle, ChevronDown, Sparkles, ArrowRight } from 'lucide-react';
 import { useDemoAccess } from '../../hooks/useDemoAccess';
 import { useDemoOffered } from '../../hooks/useDemoOffered';
+import { buildPublicPagePath } from '../../config/project';
 
 /** From "can I try it?" to "how do I install it?" to "is it safe?" to the details of the features. */
-const FAQ_KEYS = ['q6', 'q5', 'q11', 'q12', 'q8', 'q9', 'q10', 'q7', 'q1', 'q4', 'q3', 'q2'] as const;
+export const FAQ_KEYS = ['q6', 'q5', 'q11', 'q12', 'q8', 'q9', 'q10', 'q7', 'q1', 'q4', 'q3', 'q2'] as const;
+export type FaqKey = (typeof FAQ_KEYS)[number];
 
-export const FaqAccordion: React.FC = () => {
+interface FaqAccordionProps {
+  /** The questions to show, in order (all of them by default: the FAQ page). */
+  keys?: readonly FaqKey[];
+  /** The heading above the questions; `null` when the page title already says it (the FAQ page). */
+  title?: string | null;
+  /** A link to the FAQ page under the questions (home page and the pages of the main menu). */
+  showAllLink?: boolean;
+}
+
+export const FaqAccordion: React.FC<FaqAccordionProps> = ({ keys = FAQ_KEYS, title, showAllLink = false }) => {
   const { t } = useTranslation();
+  const heading = title === undefined ? t('landing:faq.title') : title;
   const { launchDemo, isLaunchingDemo, demoError } = useDemoAccess();
   const demoOffered = useDemoOffered();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -18,23 +31,22 @@ export const FaqAccordion: React.FC = () => {
   };
 
   return (
-    <section id="faq" className="py-16 lg:py-24 border-t border-subtle bg-canvas scroll-mt-16">
+    <section aria-label={heading ? undefined : t('landing:faq.sectionBadge')} className={`py-16 lg:py-24 bg-canvas ${heading ? 'border-t border-subtle' : ''}`}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand/10 border border-brand/20 text-brand text-xs font-semibold mb-4">
-            <HelpCircle size={14} />
-            <span>{t('landing:faq.sectionBadge')}</span>
-          </div>
+        {heading && (
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand/10 border border-brand/20 text-brand text-xs font-semibold mb-4">
+              <HelpCircle size={14} />
+              <span>{t('landing:faq.sectionBadge')}</span>
+            </div>
 
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-primary tracking-tight mb-4">
-            {t('landing:faq.title')}
-          </h2>
-        </div>
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-primary tracking-tight mb-4">{heading}</h2>
+          </div>
+        )}
 
         {/* Accordion Container */}
         <div className="space-y-3.5">
-          {FAQ_KEYS.map((key, idx) => {
+          {keys.map((key, idx) => {
             const isOpen = openIndex === idx;
             const contentId = `faq-content-${key}`;
             const buttonId = `faq-btn-${key}`;
@@ -93,6 +105,15 @@ export const FaqAccordion: React.FC = () => {
             );
           })}
         </div>
+
+        {showAllLink && (
+          <p className="mt-8 text-center">
+            <Link to={buildPublicPagePath('/faq')} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+              <span>{t('landing:faq.allQuestions')}</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </p>
+        )}
       </div>
     </section>
   );
