@@ -124,7 +124,9 @@
       "title": "Docker",
       "body": "Lancez GlassFolio en conteneur sur votre ordinateur ou un serveur à la maison, et ouvrez-le dans votre navigateur. Le même coffre local et chiffré.",
       "note": "L’édition la plus complète : toutes les fonctions, banques françaises comprises (leur module démarre avec l’application), et comme elle s’ouvre dans votre navigateur, le remplissage automatique de votre gestionnaire de mots de passe et les passkeys fonctionnent.",
-      "cta": "Lire le guide Docker"
+      "cta": "Lire le guide Docker",
+      "image": "Une image toute prête est publiée sur GitHub, les commandes d'installation la téléchargent :",
+      "build": "Ou la construire depuis le code."
     },
     "cloud": {
       "title": "Version cloud",

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
-import { Laptop, Sparkles, ShieldAlert } from 'lucide-react';
+import { Laptop, Sparkles, ShieldAlert, SlidersHorizontal } from 'lucide-react';
 import { Github } from '../components/icons/Github';
 import { LandingHeader } from '../components/landing/LandingHeader';
 import { LandingFooter } from '../components/landing/LandingFooter';
@@ -195,13 +195,18 @@ const SelfHost: React.FC = () => {
                 <Prose>{t('selfhost:sections.quickstart.body')}</Prose>
                 <CodeBlock lines={DOCKER_QUICKSTART_COMMANDS} label={t('selfhost:sections.quickstart.title')} />
                 <Prose>{t('selfhost:sections.quickstart.open', { url: SELF_HOST_DEFAULT_URL })}</Prose>
-                {/* Customising (port, network, without the French banks) is documented in the README, linked here in small */}
-                <p className="text-xs text-tertiary mt-2 mb-4 max-w-prose">
-                  {t('selfhost:sections.quickstart.customize')}{' '}
-                  <a href={readme.configuration} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">{t('selfhost:sections.quickstart.customizeConfig')}</a>
-                  {' · '}
-                  <a href={readme.withoutBanks} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">{t('selfhost:sections.quickstart.customizeNoBanks')}</a>
-                </p>
+                {/* Customising: port and address, network access (sections of this page), without the French banks (README) */}
+                <div className="flex items-start gap-3 rounded-xl border border-subtle bg-subtle px-4 py-3 mt-2 mb-4 max-w-prose">
+                  <SlidersHorizontal size={18} className="text-brand mt-0.5 shrink-0" aria-hidden="true" />
+                  <p className="text-sm text-secondary">
+                    {t('selfhost:sections.quickstart.customize')}{' '}
+                    <a href="#configuration" className="font-semibold text-brand hover:underline">{t('selfhost:sections.quickstart.customizeConfig')}</a>
+                    {' · '}
+                    <a href="#network" className="font-semibold text-brand hover:underline">{t('selfhost:sections.quickstart.customizeNetwork')}</a>
+                    {' · '}
+                    <a href={readme.withoutBanks} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">{t('selfhost:sections.quickstart.customizeNoBanks')}</a>
+                  </p>
+                </div>
                 <h3 className="text-base font-bold text-primary mt-6 mb-1">{t('selfhost:sections.quickstart.dailyTitle')}</h3>
                 <Prose>{t('selfhost:sections.quickstart.logs')}</Prose>
                 <CodeBlock lines={COMMANDS.logs} label={t('selfhost:sections.quickstart.logs')} />

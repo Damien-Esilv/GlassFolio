@@ -150,7 +150,7 @@ curl -fsSLO https://github.com/Damien-Esilv/GlassFolio/releases/latest/download/
 docker compose up -d
 ```
 
-Open <http://localhost:3780>, create your master password, and you are in. The first start downloads the images (about 700 MB).
+Open <http://localhost:3780>, create your master password, and you are in.
 
 Everything comes from one package, [`ghcr.io/damien-esilv/glassfolio`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio), and the compose file pulls both of its images: there is nothing to choose.
 

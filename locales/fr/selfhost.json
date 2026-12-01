@@ -10,13 +10,14 @@
     "quickstart": {
       "title": "Démarrage rapide",
       "body": "Téléchargez le fichier compose de la dernière version dans un dossier vide et démarrez-le : Docker récupère le paquet publié de GlassFolio et lance deux conteneurs, l'application et son module des banques françaises (Woob), qui attend que vous reliiez une banque. Ni clone ni Node.js nécessaires.",
-      "open": "Ouvrez {{url}} dans votre navigateur et créez votre coffre. Le premier démarrage télécharge les images (environ 700 Mo) ; les suivants prennent quelques secondes.",
+      "open": "Ouvrez {{url}} dans votre navigateur et créez votre coffre.",
       "dailyTitle": "Commandes du quotidien",
       "logs": "Suivre les journaux du conteneur",
       "stop": "Arrêter l'application (vos données restent dans le volume)",
-      "customize": "Changer le port ou l'adresse réseau, ou le lancer sans les banques françaises : le README sur GitHub l'explique.",
-      "customizeConfig": "Port et réseau",
-      "customizeNoBanks": "Sans les banques françaises"
+      "customize": "Personnalisez-le : changez le port ou l'adresse, ouvrez-le à votre réseau, ou lancez-le sans les banques françaises.",
+      "customizeConfig": "Port et adresse",
+      "customizeNoBanks": "Sans les banques françaises (README)",
+      "customizeNetwork": "Accès depuis votre réseau"
     },
     "source": {
       "title": "La construire depuis le code",
@@ -36,7 +37,7 @@
         "docker": "Docker Engine 24 ou plus récent avec Compose v2, ou Docker Desktop sous macOS et Windows (WSL 2).",
         "node": "Seulement pour construire depuis le code : Node.js 22, utilisé par le script de démarrage pour vérifier vos réglages réseau, et Git pour télécharger le code.",
         "git": "Avec les images publiées, Docker suffit.",
-        "resources": "Environ 1 Go d'espace disque pour les deux images. Le conteneur de l'application est limité à 512 Mo de mémoire, comme le module bancaire."
+        "resources": "Le conteneur de l'application est limité à 512 Mo de mémoire, comme le module bancaire."
       }
     },
     "configuration": {

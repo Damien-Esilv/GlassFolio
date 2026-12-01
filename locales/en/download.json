@@ -124,7 +124,9 @@
       "title": "Docker",
       "body": "Run GlassFolio as a container on your computer or on a home server, and open it in your browser. The same local, encrypted vault.",
       "note": "The most complete edition: every feature, French banks included (their worker starts with the app), and since it opens in your browser, your password manager's autofill and passkeys work.",
-      "cta": "Read the Docker guide"
+      "cta": "Read the Docker guide",
+      "image": "A ready-made image is published on GitHub, the install commands download it:",
+      "build": "Or build it from the source."
     },
     "cloud": {
       "title": "Cloud version",
