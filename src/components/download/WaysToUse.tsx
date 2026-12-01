@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight, Globe, HardDrive, Info } from 'lucide-react';
 import { AppLink } from '../landing/LandingHeader';
 import { Reveal } from '../landing/motion/Reveal';
-import { buildPublicPagePath } from '../../config/project';
+import { GHCR_PACKAGE, GHCR_PACKAGE_URL, buildPublicPagePath } from '../../config/project';
 import { DemoButton } from '../landing/DemoButton';
 import { LANDING_STAGGER_S } from '../../constants/animations';
 
@@ -51,6 +51,12 @@ export const WaysToUse: React.FC<{ children: React.ReactNode }> = ({ children })
             </div>
             <p className="text-sm text-secondary leading-relaxed">{t('download:ways.docker.body')}</p>
             <GoodToKnow>{t('download:ways.docker.note')}</GoodToKnow>
+            {/* The ready-made image first; building it yourself second */}
+            <p className="text-sm text-secondary leading-relaxed">
+              {t('download:ways.docker.image')}{' '}
+              <a href={GHCR_PACKAGE_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-brand hover:underline break-all">{GHCR_PACKAGE}</a>.{' '}
+              <Link to={`${buildPublicPagePath('/self-host')}#source`} className="text-brand hover:underline">{t('download:ways.docker.build')}</Link>
+            </p>
             <Link to={buildPublicPagePath('/self-host')} className={calmButton}>
               <span>{t('download:ways.docker.cta')}</span>
               <ArrowRight size={15} aria-hidden="true" />

@@ -84,11 +84,12 @@ describe('<SelfHost /> guide', () => {
     expect(within(images).getByText(/cosign verify/)).toBeTruthy();
   });
 
-  it('links the README to change the port or network, or run without the French banks', () => {
+  it('points to the port, the network and running without the French banks', () => {
     renderPage();
     const quickstart = document.getElementById('quickstart') as HTMLElement;
-    expect(within(quickstart).getByRole('link', { name: 'Port and network' }).getAttribute('href')).toBe('https://github.com/Damien-Esilv/GlassFolio#configuration');
-    expect(within(quickstart).getByRole('link', { name: 'Without the French banks' }).getAttribute('href')).toBe('https://github.com/Damien-Esilv/GlassFolio#without-the-french-banks');
+    expect(within(quickstart).getByRole('link', { name: 'Port and address' }).getAttribute('href')).toBe('#configuration');
+    expect(within(quickstart).getByRole('link', { name: 'Access from your network' }).getAttribute('href')).toBe('#network');
+    expect(within(quickstart).getByRole('link', { name: 'Without the French banks (README)' }).getAttribute('href')).toBe('https://github.com/Damien-Esilv/GlassFolio#without-the-french-banks');
   });
 
   it('explains how to go back to a previous version without touching the data', () => {
