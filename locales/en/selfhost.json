@@ -9,21 +9,24 @@
   "sections": {
     "quickstart": {
       "title": "Quick start",
-      "body": "Download the compose file of the latest release into an empty folder and start it: Docker fetches the two published images and starts two containers, the app and its French banks worker (Woob), which waits until you link a bank. No clone and no Node.js needed.",
+      "body": "Download the compose file of the latest release into an empty folder and start it: Docker fetches GlassFolio's published package and starts two containers, the app and its French banks worker (Woob), which waits until you link a bank. No clone and no Node.js needed.",
       "open": "Open {{url}} in your browser and create your vault. The first start downloads the images (about 700 MB); later starts take seconds.",
       "dailyTitle": "Everyday commands",
       "logs": "Follow the container logs",
-      "stop": "Stop the app (your data stays in the volume)"
+      "stop": "Stop the app (your data stays in the volume)",
+      "customize": "Change the port or the network address, or run it without the French banks: the README on GitHub explains it.",
+      "customizeConfig": "Port and network",
+      "customizeNoBanks": "Without the French banks"
     },
     "source": {
       "title": "Build it from the source",
       "body": "Prefer to build the images yourself? Clone the repository and run the start script: it checks your network settings, builds both images on your machine and starts the same two containers. Every command of this guide works the same in the cloned folder."
     },
     "images": {
-      "title": "Published images",
-      "body": "Each GitHub release publishes two images on GitHub Container Registry, each for Intel/AMD and ARM processors (Apple Silicon, Raspberry Pi): Docker picks the one of your machine.",
-      "app": "the app: server, interface and MCP bridge.",
-      "woob": "the French banks worker (Woob), idle until you link a bank.",
+      "title": "Published package",
+      "body": "Each GitHub release publishes one package on GitHub Container Registry, for Intel/AMD and ARM processors (Apple Silicon, Raspberry Pi): Docker picks the one of your machine. It holds two images, and the compose file pulls both: there is nothing to choose.",
+      "app": "(and version tags such as 1.1.0): the app, with its server, interface and MCP bridge.",
+      "woob": "(and version tags such as 1.1.0-woob): the French banks worker (Woob), idle until you link a bank.",
       "verify": "The images are signed by the release workflow, with a software bill of materials (SBOM) and the build provenance attached. To check a signature with cosign:",
       "verifyLabel": "Check the signature of the image"
     },

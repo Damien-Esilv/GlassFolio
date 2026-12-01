@@ -1,6 +1,6 @@
-# Publishes the self-hosted images on GitHub Container Registry (TGLA-265):
-#   ghcr.io/damien-esilv/glassfolio        the app (server, interface, MCP bridge)
-#   ghcr.io/damien-esilv/glassfolio-woob   its French banks worker
+# Publishes the self-hosted package on GitHub Container Registry (TGLA-265), one package for both images:
+#   ghcr.io/damien-esilv/glassfolio:<version>        the app (server, interface, MCP bridge)
+#   ghcr.io/damien-esilv/glassfolio:<version>-woob   its French banks worker
 # Each tag holds an amd64 and an arm64 variant; Docker pulls the one of the machine. Users run them with
 # docker/compose.yaml, attached to the release. Building from the repository (docker-compose.yml) stays available.
 #
@@ -61,8 +61,8 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: glassfolio:smoke
-          cache-from: type=gha,scope=glassfolio
-          cache-to: type=gha,mode=max,scope=glassfolio
+          cache-from: type=gha,scope=glassfolio-app
+          cache-to: type=gha,mode=max,scope=glassfolio-app
 
       - name: Build the bank worker image (amd64)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -71,18 +71,18 @@ jobs:
           file: docker/woob.Dockerfile
           platforms: linux/amd64
           load: true
-          tags: glassfolio-woob:smoke
+          tags: glassfolio:smoke-woob
           cache-from: type=gha,scope=glassfolio-woob
           cache-to: type=gha,mode=max,scope=glassfolio-woob
 
       - name: Start both containers and check them
         env:
           GLASSFOLIO_IMAGE: glassfolio:smoke
-          GLASSFOLIO_WOOB_IMAGE: glassfolio-woob:smoke
+          GLASSFOLIO_WOOB_IMAGE: glassfolio:smoke-woob
         run: node scripts/smoke-release-compose.mjs
 
   images:
-    name: Build and publish (${{ matrix.image }})
+    name: Build and publish (${{ matrix.part }})
     needs: start-up-test
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -95,9 +95,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - image: glassfolio
+          # One package, ghcr.io/damien-esilv/glassfolio: the app under 1.1.0 / 1.1 / latest, the bank worker
+          # under the same tags with -woob (1.1.0-woob, latest-woob). docker/compose.yaml pulls both.
+          - part: app
+            suffix: ''
             dockerfile: docker/Dockerfile
-          - image: glassfolio-woob
+          - part: woob
+            suffix: -woob
             dockerfile: docker/woob.Dockerfile
     steps:
       - name: Checkout
@@ -148,7 +152,10 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/damien-esilv/${{ matrix.image }}
+          images: ghcr.io/damien-esilv/glassfolio
+          flavor: |
+            latest=false
+            suffix=${{ matrix.suffix }}
           tags: |
             type=semver,pattern={{version}},value=${{ steps.plan.outputs.version }}
             type=semver,pattern={{major}}.{{minor}},value=${{ steps.plan.outputs.version }}
@@ -169,8 +176,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           provenance: mode=max
           sbom: true
-          cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          cache-from: type=gha,scope=glassfolio-${{ matrix.part }}
+          cache-to: type=gha,mode=max,scope=glassfolio-${{ matrix.part }}
 
       - name: Install cosign
         if: steps.plan.outputs.push == 'true'
@@ -179,19 +186,20 @@ jobs:
       - name: Sign the image (keyless)
         if: steps.plan.outputs.push == 'true'
         env:
-          IMAGE: ghcr.io/damien-esilv/${{ matrix.image }}
+          IMAGE: ghcr.io/damien-esilv/glassfolio
           DIGEST: ${{ steps.build.outputs.digest }}
         run: cosign sign --yes "${IMAGE}@${DIGEST}"
 
       - name: Summary
         env:
-          IMAGE: ghcr.io/damien-esilv/${{ matrix.image }}
+          IMAGE: ghcr.io/damien-esilv/glassfolio
+          PART: ${{ matrix.part }}
           DIGEST: ${{ steps.build.outputs.digest }}
           PUSHED: ${{ steps.plan.outputs.push }}
           TAGS: ${{ steps.meta.outputs.tags }}
         run: |
           {
-            echo "### ${IMAGE}"
+            echo "### ${IMAGE} (${PART})"
             echo "- pushed: ${PUSHED}"
             echo "- digest: \`${DIGEST}\`"
             echo "- tags:"

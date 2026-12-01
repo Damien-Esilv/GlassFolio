@@ -10,7 +10,7 @@
  *   - a vault record survives replacing the containers, like an update (`docker compose up -d --force-recreate`);
  *   - the app refuses to start when published beyond loopback without an access token.
  *
- * Usage: GLASSFOLIO_IMAGE=glassfolio:smoke GLASSFOLIO_WOOB_IMAGE=glassfolio-woob:smoke node scripts/smoke-release-compose.mjs
+ * Usage: GLASSFOLIO_IMAGE=glassfolio:smoke GLASSFOLIO_WOOB_IMAGE=glassfolio:smoke-woob node scripts/smoke-release-compose.mjs
  *        (or npm run docker:smoke:release, which builds both images first)
  * Env:   SMOKE_PORT (default: random in 38000-38999), SMOKE_TIMEOUT_S (default 240)
  */

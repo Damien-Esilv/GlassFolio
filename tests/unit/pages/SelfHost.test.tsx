@@ -76,10 +76,19 @@ describe('<SelfHost /> guide', () => {
     const source = document.getElementById('source') as HTMLElement;
     expect(within(source).getByText('npm run docker:up')).toBeTruthy();
     const images = document.getElementById('images') as HTMLElement;
-    for (const name of ['ghcr.io/damien-esilv/glassfolio', 'ghcr.io/damien-esilv/glassfolio-woob']) {
-      expect(within(images).getByRole('link', { name }).getAttribute('href')).toBe(`https://github.com/Damien-Esilv/GlassFolio/pkgs/container/${name.split('/').pop()}`);
-    }
+    // One package: the app and the bank worker are two tags of it, pulled together by the compose file
+    expect(within(images).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio']);
+    expect(within(images).getByText('latest')).toBeTruthy();
+    expect(within(images).getByText('latest-woob')).toBeTruthy();
+    expect(within(images).queryByText(/glassfolio-woob/)).toBeNull();
     expect(within(images).getByText(/cosign verify/)).toBeTruthy();
+  });
+
+  it('links the README to change the port or network, or run without the French banks', () => {
+    renderPage();
+    const quickstart = document.getElementById('quickstart') as HTMLElement;
+    expect(within(quickstart).getByRole('link', { name: 'Port and network' }).getAttribute('href')).toBe('https://github.com/Damien-Esilv/GlassFolio#configuration');
+    expect(within(quickstart).getByRole('link', { name: 'Without the French banks' }).getAttribute('href')).toBe('https://github.com/Damien-Esilv/GlassFolio#without-the-french-banks');
   });
 
   it('explains how to go back to a previous version without touching the data', () => {

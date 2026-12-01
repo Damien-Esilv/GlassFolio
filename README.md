@@ -152,12 +152,14 @@ docker compose up -d
 
 Open <http://localhost:3780>, create your master password, and you are in. The first start downloads the images (about 700 MB).
 
-| Package | What it is |
-|---|---|
-| [`ghcr.io/damien-esilv/glassfolio`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio) | The app: server, interface, MCP bridge. |
-| [`ghcr.io/damien-esilv/glassfolio-woob`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio-woob) | The French banks worker (Woob). |
+Everything comes from one package, [`ghcr.io/damien-esilv/glassfolio`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio), and the compose file pulls both of its images: there is nothing to choose.
 
-Tags: `latest`, `X.Y` and `X.Y.Z`. To freeze an install, set `GLASSFOLIO_VERSION=1.1.0`, or a whole reference with its digest in `GLASSFOLIO_IMAGE` and `GLASSFOLIO_WOOB_IMAGE` (the digests are listed in the release workflow). The images are signed with cosign (keyless), with an SBOM and the build provenance attached:
+| Tag | What it is |
+|---|---|
+| `latest`, `X.Y`, `X.Y.Z` | The app: server, interface, MCP bridge. |
+| `latest-woob`, `X.Y-woob`, `X.Y.Z-woob` | The French banks worker (Woob), idle until you link a bank. |
+
+To freeze an install, set `GLASSFOLIO_VERSION=1.1.0`, or a whole reference with its digest in `GLASSFOLIO_IMAGE` and `GLASSFOLIO_WOOB_IMAGE` (the digests are listed in the release workflow). The images are signed with cosign (keyless), with an SBOM and the build provenance attached:
 
 ```bash
 cosign verify ghcr.io/damien-esilv/glassfolio:latest \
@@ -265,6 +267,17 @@ Then link your bank in Settings > Connections. Your bank credentials stay encryp
 
 - **Banks**: every bank module of Woob that loads (84 today, from BoursoBank and Crédit Agricole to La Banque Postale and the life insurers), each with the form its module describes. BoursoBank is tested on a real account; the others are marked "not verified".
 - **Updates**: Woob is pinned to a commit (`companions/woob/woob-source.json`). Every Monday the `Woob weekly bump` workflow proposes the latest commit in a pull request once the worker tests pass on it. Settings > Connections > Advanced can switch a machine to Woob's latest bank modules, downloaded from gitlab.com and not checked by GlassFolio (off by default, behind a warning).
+
+### Without the French banks
+
+The bank worker is a module: it comes with the default commands above, and if you do not want it, start the app container alone. Nothing else changes; Settings > Connections then says the French banks are not available.
+
+```bash
+docker compose up -d glassfolio                                              # published images
+docker compose --env-file docker/docker.env up -d --build glassfolio         # built from the source
+```
+
+Name `glassfolio` in every later command too (`docker compose pull glassfolio`, `docker compose up -d glassfolio`): a plain `docker compose up -d` starts the worker again. To remove a worker you already started: `docker compose rm -sf woob`.
 
 ### Container hardening
 

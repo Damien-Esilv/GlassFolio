@@ -15,6 +15,15 @@ export const GITHUB_REPO_URL = `${GITHUB_PROFILE_URL}/GlassFolio`;
 /** README section that documents Docker self-hosting (GitHub heading anchor). */
 export const GITHUB_README_DOCKER_URL = `${GITHUB_REPO_URL}#-self-hosting-with-docker`;
 
+/** README sections for customising Docker (port, network, without the French banks), in the reader's language. */
+export const GITHUB_README_DOCKER_SECTIONS: Readonly<Record<'en' | 'fr', { configuration: string; withoutBanks: string }>> = {
+  en: { configuration: `${GITHUB_REPO_URL}#configuration`, withoutBanks: `${GITHUB_REPO_URL}#without-the-french-banks` },
+  fr: {
+    configuration: `${GITHUB_REPO_URL}/blob/main/README.fr.md#configuration`,
+    withoutBanks: `${GITHUB_REPO_URL}/blob/main/README.fr.md#sans-les-banques-fran%C3%A7aises`,
+  },
+};
+
 export const GITHUB_LICENSE_URL = `${GITHUB_REPO_URL}/blob/main/LICENSE`;
 
 /** Default host port in local / Docker self-hosted mode (`GLASSFOLIO_PORT`). */
@@ -30,16 +39,16 @@ export const MCP_BRIDGE_DEFAULT_PORT = '47831';
 export const STANDALONE_BRIDGE_DEFAULT_URL = `http://127.0.0.1:${MCP_BRIDGE_DEFAULT_PORT}`;
 
 /**
- * Self-hosted images published on GitHub Container Registry by each release (TGLA-265,
- * .github/workflows/docker-publish.yml): the app and its French banks worker, each for amd64 and arm64.
+ * Self-hosted package published on GitHub Container Registry by each release (TGLA-265,
+ * .github/workflows/docker-publish.yml): one package holding the app and its French banks worker, each for
+ * amd64 and arm64. Nobody picks one: docker/compose.yaml pulls and starts both.
  */
-export const GHCR_IMAGES = {
-  app: 'ghcr.io/damien-esilv/glassfolio',
-  woob: 'ghcr.io/damien-esilv/glassfolio-woob',
-} as const;
+export const GHCR_PACKAGE = 'ghcr.io/damien-esilv/glassfolio';
+/** The bank worker is in the same package, under the app's tags followed by this suffix (1.1.0-woob, latest-woob). */
+export const GHCR_WOOB_TAG_SUFFIX = '-woob';
 
-/** Page of a published image on GitHub (versions, digests, platforms). */
-export const ghcrPackageUrl = (image: string): string => `${GITHUB_REPO_URL}/pkgs/container/${image.split('/').pop()}`;
+/** Page of the published package on GitHub (versions, digests, platforms). */
+export const GHCR_PACKAGE_URL = `${GITHUB_REPO_URL}/pkgs/container/${GHCR_PACKAGE.split('/').pop()}`;
 
 /** docker/compose.yaml, attached to every release */
 export const DOCKER_COMPOSE_RELEASE_URL = `${GITHUB_REPO_URL}/releases/latest/download/compose.yaml`;

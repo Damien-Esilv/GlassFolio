@@ -458,7 +458,10 @@
       },
       "ctaGithub": "Voir le code sur GitHub",
       "ctaGuide": "Lire le guide d'installation",
-      "badge": "La plus complète"
+      "badge": "La plus complète",
+      "imageNote": "Ces commandes utilisent l'image publiée sur GitHub :",
+      "buildNote": "Vous préférez la construire vous-même ?",
+      "buildLink": "La construire depuis le code"
     },
     "cloud": {
       "title": "Cloud",
@@ -540,7 +543,7 @@
       "copyLabel": "Copier les commandes d'installation",
       "replay": "Rejouer l'installation",
       "outputLabel": "Sortie du conteneur",
-      "built": "Images glassfolio et glassfolio-woob téléchargées",
+      "built": "Paquet GlassFolio téléchargé (application et Woob)",
       "volume": "Volume glassfolio-data prêt",
       "running": "GlassFolio tourne sur {{url}}"
     }

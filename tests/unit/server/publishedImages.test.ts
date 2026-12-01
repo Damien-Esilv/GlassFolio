@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { DOCKER_COMPOSE_RELEASE_URL, GHCR_IMAGES } from '../../../src/config/project';
+import { DOCKER_COMPOSE_RELEASE_URL, GHCR_PACKAGE, GHCR_WOOB_TAG_SUFFIX } from '../../../src/config/project';
 
 const root = path.resolve(__dirname, '../../..');
 const read = (file: string): string => readFileSync(path.join(root, file), 'utf8');
@@ -40,8 +40,10 @@ describe('Docker compose files', () => {
 
   it('docker/compose.yaml pulls the published images and builds nothing', () => {
     expect(releaseCompose).not.toMatch(/^\s+build:/m);
-    expect(releaseCompose).toContain(`image: \${GLASSFOLIO_IMAGE:-${GHCR_IMAGES.app}:\${GLASSFOLIO_VERSION:-latest}}`);
-    expect(releaseCompose).toContain(`image: \${GLASSFOLIO_WOOB_IMAGE:-${GHCR_IMAGES.woob}:\${GLASSFOLIO_VERSION:-latest}}`);
+    // One package: the bank worker is the app's tag followed by -woob
+    expect(releaseCompose).toContain(`image: \${GLASSFOLIO_IMAGE:-${GHCR_PACKAGE}:\${GLASSFOLIO_VERSION:-latest}}`);
+    expect(releaseCompose).toContain(`image: \${GLASSFOLIO_WOOB_IMAGE:-${GHCR_PACKAGE}:\${GLASSFOLIO_VERSION:-latest}${GHCR_WOOB_TAG_SUFFIX}}`);
+    expect(releaseCompose).not.toContain('ghcr.io/damien-esilv/glassfolio-woob');
     // Same project name as a clone into GlassFolio/, so the volume names of the README hold for both ways
     expect(releaseCompose).toMatch(/^name: glassfolio$/m);
   });
@@ -63,14 +65,15 @@ describe('Release workflow of the images', () => {
   it('builds both images for amd64 and arm64 and signs what it pushes', () => {
     expect(workflow).toContain('dockerfile: docker/Dockerfile');
     expect(workflow).toContain('dockerfile: docker/woob.Dockerfile');
-    expect(workflow).toContain('images: ghcr.io/damien-esilv/${{ matrix.image }}');
     expect(workflow).toContain('platforms: linux/amd64,linux/arm64');
     expect(workflow).toContain("push: ${{ steps.plan.outputs.push == 'true' }}");
     expect(workflow).toContain('sbom: true');
     expect(workflow).toMatch(/cosign sign --yes "\$\{IMAGE\}@\$\{DIGEST\}"/);
-    for (const image of Object.values(GHCR_IMAGES)) {
-      expect(workflow).toContain(`image: ${image.split('/').pop()}\n`);
-    }
+    // One package for both images, the worker's tags suffixed
+    expect(workflow).toContain(`images: ${GHCR_PACKAGE}\n`);
+    expect(workflow).toContain(`suffix: ${GHCR_WOOB_TAG_SUFFIX}\n`);
+    expect(workflow).toContain('suffix=${{ matrix.suffix }}');
+    expect(workflow).not.toMatch(/ghcr\.io\/damien-esilv\/glassfolio-woob/);
   });
 
   it('publishes nothing until both images passed the start-up test together', () => {
