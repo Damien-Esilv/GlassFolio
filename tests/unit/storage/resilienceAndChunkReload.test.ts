@@ -74,6 +74,18 @@ describe('Offline / Partial-Batch Storage Resilience & Stale-Chunk Reload Guard 
   });
 
   describe('installChunkReloadHandler Stale-Deployment Loop Prevention', () => {
+    it('does not reload while offline: a failed chunk then is not a new deployment (TGLA-268)', () => {
+      const reloadSpy = vi.fn();
+      Object.defineProperty(window, 'location', { configurable: true, value: { ...window.location, reload: reloadSpy } });
+      vi.stubGlobal('navigator', { ...navigator, onLine: false });
+      installChunkReloadHandler();
+      const event = new Event('vite:preloadError', { cancelable: true });
+      window.dispatchEvent(event);
+      expect(reloadSpy).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+      expect(window.sessionStorage.getItem('gf_chunk_reload_at')).toBeNull();
+    });
+
     it('reloads once on vite:preloadError and suppresses repeat reloads within the 60s window', () => {
       const reloadSpy = vi.fn();
       Object.defineProperty(window, 'location', {
