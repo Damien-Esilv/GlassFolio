@@ -56,7 +56,7 @@
     "docker:down": "docker compose --env-file docker/docker.env down",
     "docker:logs": "docker compose --env-file docker/docker.env logs -f glassfolio",
     "docker:smoke": "node scripts/smoke-docker.mjs",
-    "docker:smoke:release": "docker build -f docker/Dockerfile -t glassfolio:smoke . && docker build -f docker/woob.Dockerfile -t glassfolio-woob:smoke . && GLASSFOLIO_IMAGE=glassfolio:smoke GLASSFOLIO_WOOB_IMAGE=glassfolio-woob:smoke node scripts/smoke-release-compose.mjs",
+    "docker:smoke:release": "docker build -f docker/Dockerfile -t glassfolio:smoke . && docker build -f docker/woob.Dockerfile -t glassfolio:smoke-woob . && GLASSFOLIO_IMAGE=glassfolio:smoke GLASSFOLIO_WOOB_IMAGE=glassfolio:smoke-woob node scripts/smoke-release-compose.mjs",
     "mcp": "node mcp-server/index.mjs",
     "screenshots": "node scripts/capture-screenshots.mjs",
     "ollama:proxy": "node scripts/ollama-proxy.mjs",

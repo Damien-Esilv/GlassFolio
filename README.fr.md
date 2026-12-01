@@ -152,12 +152,14 @@ docker compose up -d
 
 Ouvrez <http://localhost:3780>, créez votre mot de passe maître, et c'est prêt. Le premier démarrage télécharge les images (environ 700 Mo).
 
-| Paquet | Contenu |
-|---|---|
-| [`ghcr.io/damien-esilv/glassfolio`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio) | L'application : serveur, interface, pont MCP. |
-| [`ghcr.io/damien-esilv/glassfolio-woob`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio-woob) | Le module des banques françaises (Woob). |
+Tout vient d'un seul paquet, [`ghcr.io/damien-esilv/glassfolio`](https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio), et le fichier compose récupère ses deux images : il n'y a rien à choisir.
 
-Étiquettes : `latest`, `X.Y` et `X.Y.Z`. Pour figer une installation, définissez `GLASSFOLIO_VERSION=1.1.0`, ou une référence complète avec son empreinte dans `GLASSFOLIO_IMAGE` et `GLASSFOLIO_WOOB_IMAGE` (les empreintes sont listées dans le workflow de publication). Les images sont signées avec cosign (sans clé), avec leur SBOM et la provenance de la construction :
+| Étiquette | Contenu |
+|---|---|
+| `latest`, `X.Y`, `X.Y.Z` | L'application : serveur, interface, pont MCP. |
+| `latest-woob`, `X.Y-woob`, `X.Y.Z-woob` | Le module des banques françaises (Woob), inactif tant que vous ne reliez pas de banque. |
+
+Pour figer une installation, définissez `GLASSFOLIO_VERSION=1.1.0`, ou une référence complète avec son empreinte dans `GLASSFOLIO_IMAGE` et `GLASSFOLIO_WOOB_IMAGE` (les empreintes sont listées dans le workflow de publication). Les images sont signées avec cosign (sans clé), avec leur SBOM et la provenance de la construction :
 
 ```bash
 cosign verify ghcr.io/damien-esilv/glassfolio:latest \
@@ -265,6 +267,17 @@ Reliez ensuite votre banque dans Réglages > Connexions. Vos identifiants bancai
 
 - **Banques** : chaque module bancaire de Woob qui se charge (84 aujourd'hui, de BoursoBank et du Crédit Agricole à La Banque Postale et aux assureurs vie), chacun avec le formulaire que décrit son module. BoursoBank est testée sur un vrai compte ; les autres sont marquées « non vérifiée ».
 - **Mises à jour** : Woob est épinglé sur un commit (`companions/woob/woob-source.json`). Chaque lundi, le workflow `Woob weekly bump` propose le dernier commit dans une pull request une fois que les tests du worker passent dessus. Réglages > Connexions > Avancé permet de passer une machine sur les derniers modules bancaires de Woob, téléchargés depuis gitlab.com et non vérifiés par GlassFolio (désactivé par défaut, derrière un avertissement).
+
+### Sans les banques françaises
+
+Le module bancaire est optionnel : il vient avec les commandes de base ci-dessus, et si vous n'en voulez pas, démarrez le conteneur de l'application seul. Rien d'autre ne change ; Réglages > Connexions indique alors que les banques françaises ne sont pas disponibles.
+
+```bash
+docker compose up -d glassfolio                                              # images publiées
+docker compose --env-file docker/docker.env up -d --build glassfolio         # construction depuis le code
+```
+
+Nommez `glassfolio` dans chaque commande suivante aussi (`docker compose pull glassfolio`, `docker compose up -d glassfolio`) : un simple `docker compose up -d` relance le module. Pour retirer un module déjà démarré : `docker compose rm -sf woob`.
 
 ### Durcissement du conteneur
 

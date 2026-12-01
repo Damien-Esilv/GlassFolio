@@ -12,8 +12,10 @@ import { useDemoAccess } from '../hooks/useDemoAccess';
 import {
   DOCKER_QUICKSTART_COMMANDS,
   DOCKER_SOURCE_COMMANDS,
-  GHCR_IMAGES,
-  ghcrPackageUrl,
+  GHCR_PACKAGE,
+  GHCR_PACKAGE_URL,
+  GHCR_WOOB_TAG_SUFFIX,
+  GITHUB_README_DOCKER_SECTIONS,
   GITHUB_REPO_URL,
   SELF_HOST_DEFAULT_PORT,
   SELF_HOST_DEFAULT_URL,
@@ -46,7 +48,7 @@ const COMMANDS = {
   rollback: ['GLASSFOLIO_VERSION=1.1.0 docker compose up -d'],
   // Keyless signatures of .github/workflows/docker-publish.yml
   verify: [
-    `cosign verify ${GHCR_IMAGES.app}:latest \\`,
+    `cosign verify ${GHCR_PACKAGE}:latest \\`,
     "  --certificate-identity-regexp '^https://github.com/Damien-Esilv/GlassFolio/.github/workflows/docker-publish.yml@' \\",
     '  --certificate-oidc-issuer https://token.actions.githubusercontent.com',
   ],
@@ -102,7 +104,8 @@ const Prose: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 const SelfHost: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const readme = GITHUB_README_DOCKER_SECTIONS[i18n.language?.startsWith('fr') ? 'fr' : 'en'];
   const { launchDemo, isLaunchingDemo } = useDemoAccess();
   const demoOffered = useDemoOffered();
   const active = useActiveSection();
@@ -192,6 +195,13 @@ const SelfHost: React.FC = () => {
                 <Prose>{t('selfhost:sections.quickstart.body')}</Prose>
                 <CodeBlock lines={DOCKER_QUICKSTART_COMMANDS} label={t('selfhost:sections.quickstart.title')} />
                 <Prose>{t('selfhost:sections.quickstart.open', { url: SELF_HOST_DEFAULT_URL })}</Prose>
+                {/* Customising (port, network, without the French banks) is documented in the README, linked here in small */}
+                <p className="text-xs text-tertiary mt-2 mb-4 max-w-prose">
+                  {t('selfhost:sections.quickstart.customize')}{' '}
+                  <a href={readme.configuration} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">{t('selfhost:sections.quickstart.customizeConfig')}</a>
+                  {' · '}
+                  <a href={readme.withoutBanks} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">{t('selfhost:sections.quickstart.customizeNoBanks')}</a>
+                </p>
                 <h3 className="text-base font-bold text-primary mt-6 mb-1">{t('selfhost:sections.quickstart.dailyTitle')}</h3>
                 <Prose>{t('selfhost:sections.quickstart.logs')}</Prose>
                 <CodeBlock lines={COMMANDS.logs} label={t('selfhost:sections.quickstart.logs')} />
@@ -206,13 +216,15 @@ const SelfHost: React.FC = () => {
 
               <Section id="images">
                 <Prose>{t('selfhost:sections.images.body')}</Prose>
+                <p className="mb-3">
+                  <a href={GHCR_PACKAGE_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-sm text-brand hover:underline">
+                    {GHCR_PACKAGE}
+                  </a>
+                </p>
                 <ul className="space-y-2 text-[15px] text-secondary list-disc pl-5 max-w-prose mb-4">
-                  {(['app', 'woob'] as const).map((key) => (
+                  {([['app', 'latest'], ['woob', `latest${GHCR_WOOB_TAG_SUFFIX}`]] as const).map(([key, tag]) => (
                     <li key={key}>
-                      <a href={ghcrPackageUrl(GHCR_IMAGES[key])} target="_blank" rel="noopener noreferrer" className="font-mono text-sm text-brand hover:underline">
-                        {GHCR_IMAGES[key]}
-                      </a>{' '}
-                      {t(`selfhost:sections.images.${key}`)}
+                      <code className="font-mono text-sm text-primary">{tag}</code> {t(`selfhost:sections.images.${key}`)}
                     </li>
                   ))}
                 </ul>

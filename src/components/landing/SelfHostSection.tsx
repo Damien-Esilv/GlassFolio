@@ -10,7 +10,7 @@ import { BrowserFrame, SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH } from './BrowserFram
 import { InstallTerminal } from './InstallTerminal';
 import { Reveal } from './motion/Reveal';
 import { AppLink } from './LandingHeader';
-import { GITHUB_REPO_URL, buildPublicPagePath } from '../../config/project';
+import { GHCR_PACKAGE, GHCR_PACKAGE_URL, GITHUB_REPO_URL, buildPublicPagePath } from '../../config/project';
 import { ANIMATION_DURATION_S, LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S, LANDING_STAGGER_S } from '../../constants/animations';
 
 const COMPARISON_ROWS = ['data', 'account', 'internet', 'twoFactor', 'ai', 'cost'] as const;
@@ -172,6 +172,13 @@ export const SelfHostSection: React.FC = () => {
                 <Github size={17} />
                 <span>{t('landing:localCloud.docker.ctaGithub')}</span>
               </a>
+              {/* The published image is the default; building it yourself comes second */}
+              <p className="basis-full text-xs text-tertiary leading-relaxed">
+                {t('landing:localCloud.docker.imageNote')}{' '}
+                <a href={GHCR_PACKAGE_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-brand hover:underline">{GHCR_PACKAGE}</a>.{' '}
+                {t('landing:localCloud.docker.buildNote')}{' '}
+                <Link to={`${buildPublicPagePath('/self-host')}#source`} className="text-brand hover:underline">{t('landing:localCloud.docker.buildLink')}</Link>
+              </p>
             </>
           )}
           {renderMode(

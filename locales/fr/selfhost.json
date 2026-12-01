@@ -9,21 +9,24 @@
   "sections": {
     "quickstart": {
       "title": "Démarrage rapide",
-      "body": "Téléchargez le fichier compose de la dernière version dans un dossier vide et démarrez-le : Docker récupère les deux images publiées et lance deux conteneurs, l'application et son module des banques françaises (Woob), qui attend que vous reliiez une banque. Ni clone ni Node.js nécessaires.",
+      "body": "Téléchargez le fichier compose de la dernière version dans un dossier vide et démarrez-le : Docker récupère le paquet publié de GlassFolio et lance deux conteneurs, l'application et son module des banques françaises (Woob), qui attend que vous reliiez une banque. Ni clone ni Node.js nécessaires.",
       "open": "Ouvrez {{url}} dans votre navigateur et créez votre coffre. Le premier démarrage télécharge les images (environ 700 Mo) ; les suivants prennent quelques secondes.",
       "dailyTitle": "Commandes du quotidien",
       "logs": "Suivre les journaux du conteneur",
-      "stop": "Arrêter l'application (vos données restent dans le volume)"
+      "stop": "Arrêter l'application (vos données restent dans le volume)",
+      "customize": "Changer le port ou l'adresse réseau, ou le lancer sans les banques françaises : le README sur GitHub l'explique.",
+      "customizeConfig": "Port et réseau",
+      "customizeNoBanks": "Sans les banques françaises"
     },
     "source": {
       "title": "La construire depuis le code",
       "body": "Vous préférez construire les images vous-même ? Clonez le dépôt et lancez le script de démarrage : il vérifie vos réglages réseau, construit les deux images sur votre machine et lance les deux mêmes conteneurs. Toutes les commandes de ce guide fonctionnent pareil dans le dossier cloné."
     },
     "images": {
-      "title": "Images publiées",
-      "body": "Chaque version GitHub publie deux images sur GitHub Container Registry, chacune pour les processeurs Intel/AMD et ARM (Apple Silicon, Raspberry Pi) : Docker prend celle de votre machine.",
-      "app": "l'application : serveur, interface et pont MCP.",
-      "woob": "le module des banques françaises (Woob), inactif tant que vous ne reliez pas de banque.",
+      "title": "Paquet publié",
+      "body": "Chaque version GitHub publie un seul paquet sur GitHub Container Registry, pour les processeurs Intel/AMD et ARM (Apple Silicon, Raspberry Pi) : Docker prend celui de votre machine. Il contient deux images, et le fichier compose récupère les deux : il n'y a rien à choisir.",
+      "app": "(et les étiquettes de version comme 1.1.0) : l'application, avec son serveur, son interface et le pont MCP.",
+      "woob": "(et les étiquettes de version comme 1.1.0-woob) : le module des banques françaises (Woob), inactif tant que vous ne reliez pas de banque.",
       "verify": "Les images sont signées par le workflow de publication, avec la liste de leurs composants (SBOM) et la provenance de la construction. Pour vérifier une signature avec cosign :",
       "verifyLabel": "Vérifier la signature de l'image"
     },

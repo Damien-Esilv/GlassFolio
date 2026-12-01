@@ -4,8 +4,8 @@
 #   Update: docker compose pull && docker compose up -d   (your data stays in the volumes)
 #
 # Two containers: the app (server, interface, MCP bridge) and its French banks worker (Woob), which stays idle
-# until you link a bank. Images: ghcr.io/damien-esilv/glassfolio and glassfolio-woob, each for amd64 and arm64,
-# signed by the release workflow (.github/workflows/docker-publish.yml).
+# until you link a bank. One package, ghcr.io/damien-esilv/glassfolio: the app under <version>, the worker under
+# <version>-woob, each for amd64 and arm64, signed by the release workflow (.github/workflows/docker-publish.yml).
 #
 # Settings: pass them in your shell or in a `.env` file next to this one (the token in your shell only).
 #   GLASSFOLIO_VERSION   image version, e.g. 1.1.0 (default: latest)
@@ -52,7 +52,7 @@ services:
     pids_limit: 128
 
   woob:
-    image: ${GLASSFOLIO_WOOB_IMAGE:-ghcr.io/damien-esilv/glassfolio-woob:${GLASSFOLIO_VERSION:-latest}}
+    image: ${GLASSFOLIO_WOOB_IMAGE:-ghcr.io/damien-esilv/glassfolio:${GLASSFOLIO_VERSION:-latest}-woob}
     container_name: glassfolio-woob
     restart: unless-stopped
     init: true

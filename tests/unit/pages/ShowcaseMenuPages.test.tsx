@@ -151,6 +151,9 @@ describe('Pages of the public main menu', () => {
     expect(screen.getByRole('button', { name: /password manager’s autofill or a passkey/i })).toBeTruthy();
     // closed answers stay in the page for crawlers
     expect(screen.getByText(/Open Anyway/)).toBeTruthy();
+    // Docker: the published image first, building it yourself second
+    expect(screen.getByRole('link', { name: 'ghcr.io/damien-esilv/glassfolio' }).getAttribute('href')).toBe('https://github.com/Damien-Esilv/GlassFolio/pkgs/container/glassfolio');
+    expect(screen.getByRole('link', { name: 'Build it from the source' }).getAttribute('href')).toBe('/self-host#source');
     expect(questions()).toEqual(['q5', 'q8', 'q9', 'q10', 'q7']);
   });
 
