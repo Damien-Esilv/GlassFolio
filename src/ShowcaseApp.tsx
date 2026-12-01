@@ -33,8 +33,15 @@ const lazyPage = (load: () => Promise<PageModule>): React.FC & { preload: () => 
 };
 
 const Landing = lazyPage(() => import('./pages/Landing'));
+const Features = lazyPage(() => import('./pages/Features'));
+const Sync = lazyPage(() => import('./pages/Sync'));
+const Security = lazyPage(() => import('./pages/Security'));
+const Ai = lazyPage(() => import('./pages/Ai'));
+const LocalCloud = lazyPage(() => import('./pages/LocalCloud'));
+const Faq = lazyPage(() => import('./pages/Faq'));
 const LegalCenter = lazyPage(() => import('./pages/LegalCenter'));
 const SelfHost = lazyPage(() => import('./pages/SelfHost'));
+const Download = lazyPage(() => import('./pages/Download'));
 const About = lazyPage(() => import('./pages/About'));
 const Roadmap = lazyPage(() => import('./pages/Roadmap'));
 const Changelog = lazyPage(() => import('./pages/Changelog'));
@@ -44,7 +51,14 @@ const NotFound = lazyPage(() => import('./pages/NotFound'));
 
 const PAGES_BY_SEO_KEY: Record<PublicSeoKey, { preload: () => Promise<void> }> = {
   home: Landing,
+  features: Features,
+  sync: Sync,
+  security: Security,
+  ai: Ai,
+  localCloud: LocalCloud,
+  faq: Faq,
   selfHost: SelfHost,
+  download: Download,
   about: About,
   roadmap: Roadmap,
   changelog: Changelog,
@@ -129,8 +143,22 @@ export const ShowcaseRoutes: React.FC<ShowcaseRoutesProps> = ({ onPageReady }) =
             <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/welcome" element={<Landing />} />
+            <Route path="/features" element={<Features />} />
+            <Route path="/welcome/features" element={<Features />} />
+            <Route path="/sync" element={<Sync />} />
+            <Route path="/welcome/sync" element={<Sync />} />
+            <Route path="/security" element={<Security />} />
+            <Route path="/welcome/security" element={<Security />} />
+            <Route path="/ai" element={<Ai />} />
+            <Route path="/welcome/ai" element={<Ai />} />
+            <Route path="/local-cloud" element={<LocalCloud />} />
+            <Route path="/welcome/local-cloud" element={<LocalCloud />} />
+            <Route path="/faq" element={<Faq />} />
+            <Route path="/welcome/faq" element={<Faq />} />
             <Route path="/self-host" element={<SelfHost />} />
             <Route path="/welcome/self-host" element={<SelfHost />} />
+            <Route path="/download" element={<Download />} />
+            <Route path="/welcome/download" element={<Download />} />
             <Route path="/about" element={<About />} />
             <Route path="/welcome/about" element={<About />} />
             <Route path="/roadmap" element={<Roadmap />} />

@@ -28,6 +28,28 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: 'v1-1',
+    version: '1.1',
+    date: '2026-11-30',
+    highlights: [
+      { key: 'cashflow', kind: 'new' },
+      { key: 'budgetsForecast', kind: 'new' },
+      { key: 'bankOperations', kind: 'new' },
+      { key: 'autoSync', kind: 'new' },
+      { key: 'frenchBanks', kind: 'new' },
+      { key: 'cryptoWallets', kind: 'new' },
+      { key: 'desktopApp', kind: 'new' },
+      { key: 'dockerImages', kind: 'new' },
+      { key: 'aiStatementImport', kind: 'new' },
+      { key: 'accountsManagement', kind: 'new' },
+      { key: 'newPresets', kind: 'new' },
+      { key: 'reliablePrices', kind: 'improved' },
+      { key: 'downloadPage', kind: 'improved' },
+      { key: 'readableFigures', kind: 'improved' },
+      { key: 'publicSite', kind: 'improved' },
+    ],
+  },
+  {
     id: 'v1-0-1',
     version: '1.0.1',
     date: '2026-11-19',

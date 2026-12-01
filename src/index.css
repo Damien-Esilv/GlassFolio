@@ -11,6 +11,9 @@
   --bg-card: #ffffff;
   /* White */
   --bg-card-hover: #f1f5f9;
+  /* Bank logos of the public sync page (TGLA-263): a light tile in every theme, so dark brand logos stay visible. */
+  --bg-logo-tile: #ffffff;
+  --text-logo-tile: #0f172a;
   /* Slate 100 */
   --bg-subtle: #f1f5f9;
   /* Slate 100 */
@@ -59,6 +62,42 @@
   --color-accent-cyan: #06b6d4;
   --color-accent-orange: #f97316;
   --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  --color-cashflow-income: #596571;
+  --color-cashflow-expense: #c1558a;
+  --color-cashflow-expense-fixed: #a31b41;
+  --color-cashflow-available: #3370c7;
+  --color-cashflow-savings: #218a45;
+  --color-cashflow-transfer: #8a857e;
+  --color-cashflow-forecast: #7652ac;
+  --color-cashflow-cat-1: #bb475a;
+  --color-cashflow-cat-2: #199c7d;
+  --color-cashflow-cat-3: #a24f9f;
+  --color-cashflow-cat-4: #6f9518;
+  --color-cashflow-cat-5: #6c64c8;
+  --color-cashflow-cat-6: #ab7d15;
+  --color-cashflow-cat-7: #0e7db4;
+  --color-cashflow-cat-8: #d05f41;
+  --color-cashflow-cat-9: #078584;
+  --color-cashflow-cat-10: #c75b91;
+  --color-cashflow-cat-11: #188b3e;
+  --color-cashflow-cat-12: #9d6bcc;
+  --color-cashflow-cat-13: #807707;
+  --color-cashflow-cat-14: #5083df;
+  --color-cashflow-cat-15: #aa5e0d;
+  --color-cashflow-cat-16: #0096b1;
+  --color-cashflow-income-1: #0a5e62;
+  --color-cashflow-income-2: #037493;
+  --color-cashflow-income-3: #119488;
+  --color-cashflow-income-4: #054b78;
+  --color-cashflow-ramp-1: #ac8694;
+  --color-cashflow-ramp-2: #a77182;
+  --color-cashflow-ramp-3: #a25c6f;
+  --color-cashflow-ramp-4: #9c465b;
+  --color-cashflow-ramp-5: #942d45;
+  --color-cashflow-ramp-6: #8c062d;
+  --color-cashflow-ramp-7: #76041d;
 }
 
 /* Dark Mode (Zinc/Slate Mix) */
@@ -69,6 +108,8 @@
   --bg-card: #18181b;
   /* Zinc 900 */
   --bg-card-hover: #27272a;
+  --bg-logo-tile: #f1f5f9;
+  --text-logo-tile: #0f172a;
   /* Zinc 800 */
   --bg-subtle: #27272a;
   /* Zinc 800 */
@@ -116,6 +157,42 @@
   --color-accent-cyan: #06b6d4;
   --color-accent-orange: #f97316;
   --color-accent-indigo-subtle: rgba(99, 102, 241, 0.15);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #fedee9;
+  --color-cashflow-ramp-2: #ffc3d5;
+  --color-cashflow-ramp-3: #f8abbe;
+  --color-cashflow-ramp-4: #f193a6;
+  --color-cashflow-ramp-5: #e97a8c;
+  --color-cashflow-ramp-6: #e16171;
+  --color-cashflow-ramp-7: #d74553;
 }
 
 /* Night Mode (Deep Blue) */
@@ -125,6 +202,8 @@
   --bg-card: #0f172a;
   /* Slate 900 */
   --bg-card-hover: #1e293b;
+  --bg-logo-tile: #f1f5f9;
+  --text-logo-tile: #0f172a;
   /* Slate 800 */
   --bg-subtle: #1e293b;
   /* Slate 800 */
@@ -172,6 +251,42 @@
   --color-accent-cyan: #22d3ee;
   --color-accent-orange: #fb923c;
   --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #fedee9;
+  --color-cashflow-ramp-2: #ffc3d5;
+  --color-cashflow-ramp-3: #f8abbe;
+  --color-cashflow-ramp-4: #f193a6;
+  --color-cashflow-ramp-5: #e97a8c;
+  --color-cashflow-ramp-6: #e16171;
+  --color-cashflow-ramp-7: #d74553;
 }
 
 /* Emerald Prestige (Level 10 Unlockable Theme) */
@@ -179,6 +294,8 @@
   --bg-canvas: #021a12;
   --bg-card: #062b1f;
   --bg-card-hover: #0d3a2b;
+  --bg-logo-tile: #f1f5f9;
+  --text-logo-tile: #0f172a;
   --bg-subtle: #0d3a2b;
   --bg-app: #021a12;
 
@@ -217,6 +334,42 @@
   --color-accent-cyan: #2dd4bf;
   --color-accent-orange: #fb923c;
   --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #fedee9;
+  --color-cashflow-ramp-2: #ffc3d5;
+  --color-cashflow-ramp-3: #f8abbe;
+  --color-cashflow-ramp-4: #f193a6;
+  --color-cashflow-ramp-5: #e97a8c;
+  --color-cashflow-ramp-6: #e16171;
+  --color-cashflow-ramp-7: #d74553;
 }
 
 /* Cyber Neon (Level 15 Unlockable Theme) */
@@ -224,6 +377,8 @@
   --bg-canvas: #0a0518;
   --bg-card: #140c2e;
   --bg-card-hover: #211447;
+  --bg-logo-tile: #f1f5f9;
+  --text-logo-tile: #0f172a;
   --bg-subtle: #211447;
   --bg-app: #0a0518;
 
@@ -262,12 +417,50 @@
   --color-accent-cyan: #22d3ee;
   --color-accent-orange: #fb923c;
   --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #fedee9;
+  --color-cashflow-ramp-2: #ffc3d5;
+  --color-cashflow-ramp-3: #f8abbe;
+  --color-cashflow-ramp-4: #f193a6;
+  --color-cashflow-ramp-5: #e97a8c;
+  --color-cashflow-ramp-6: #e16171;
+  --color-cashflow-ramp-7: #d74553;
 }
 
 body {
   font-family: 'Inter', sans-serif;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' on, 'cv05' on;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -332,28 +525,44 @@ body {
 }
 
 .animate-fade-in {
-  animation: fadeIn 1200ms ease-in-out both;
+  animation: fadeIn var(--anim-duration, 1200ms) ease-in-out both;
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInUp var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Faster variant for table rows — appears quickly one by one */
+/* Durations come from src/constants/animations.ts (ANIMATION_CSS_VARIABLES); the fallbacks hold the same values.
+   Faster variant for table rows — appears quickly one by one */
 .animate-row-in {
-  animation: fadeInUp 350ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInUp var(--anim-row-duration, 350ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-scale-up {
-  animation: scaleUp 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: scaleUp var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-slide-in-left {
-  animation: slideInLeft 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideInLeft var(--anim-slide-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-grow-width {
   animation: growWidth var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Cash flow Sankey ribbons (pathLength 1): drawn from their source to their target */
+@keyframes flowDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-flow-draw {
+  stroke-dasharray: 1;
+  animation: flowDraw var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Custom Scrollbar */
@@ -501,6 +710,34 @@ textarea::selection {
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  /* Dropdowns keep the field's rounding in every browser: Safari draws native selects square unless their native
+     look is off. Our own chevron replaces the native one; selects that draw their own (appearance-none) are left as is. */
+  select:not(.appearance-none) {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    padding-right: 2.25rem !important;
+  }
+
+  body {
+    font-variant-numeric: tabular-nums;
+    /* Ensures native OpenType tnum (tabular digits) and cv05 (l-tail) are active across all elements */
+    font-feature-settings: 'tnum' on, 'cv05' on;
+  }
+
+  input,
+  button,
+  select,
+  textarea {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' on, 'cv05' on;
+  }
+}
 
 @layer utilities {
   .font-mono {

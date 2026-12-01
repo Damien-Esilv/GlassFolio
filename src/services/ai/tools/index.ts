@@ -33,9 +33,31 @@ import {
   proposeCsvMappingTool,
   previewSnapshotImportTool,
   importSnapshotTool,
+  previewTransactionImportTool,
+  importTransactionsTool,
   getCostBasisMethodTool,
   setCostBasisMethodTool,
 } from './importTools';
+import { listConnectionsTool, syncConnectionTool, addWatchOnlyWalletTool, getBankSyncStatusTool } from './connectionTools';
+import { listInstitutionsTool, renameAccountTool, setCashAccountKindTool } from './accountTools';
+import {
+  getCashflowSummaryTool,
+  listCashflowTransactionsTool,
+  listCashflowCategoriesTool,
+  listCashflowRulesTool,
+  listUpcomingOperationsTool,
+  listRecurringExpensesTool,
+  setRecurringStatusTool,
+  getBudgetStatusTool,
+  setBudgetTool,
+  getCashflowForecastTool,
+  getCashflowTaxItemsTool,
+  updateCashflowOperationTool,
+  setTransactionCategoryTool,
+  createCashflowCategoryTool,
+  createCategorizationRuleTool,
+  recordCashOperationTool,
+} from './cashflowTools';
 
 /**
  * Initializes and registers all standard GlassFolio AI / MCP tools.
@@ -75,8 +97,34 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(proposeCsvMappingTool);
   aiToolRegistry.registerTool(previewSnapshotImportTool);
   aiToolRegistry.registerTool(importSnapshotTool);
+  aiToolRegistry.registerTool(previewTransactionImportTool);
+  aiToolRegistry.registerTool(importTransactionsTool);
   aiToolRegistry.registerTool(getCostBasisMethodTool);
   aiToolRegistry.registerTool(setCostBasisMethodTool);
+  aiToolRegistry.registerTool(listConnectionsTool);
+  aiToolRegistry.registerTool(syncConnectionTool);
+  aiToolRegistry.registerTool(addWatchOnlyWalletTool);
+  aiToolRegistry.registerTool(getBankSyncStatusTool);
+  aiToolRegistry.registerTool(listInstitutionsTool);
+  aiToolRegistry.registerTool(renameAccountTool);
+  aiToolRegistry.registerTool(setCashAccountKindTool);
+  // Cash flow (Epic E52)
+  aiToolRegistry.registerTool(getCashflowSummaryTool);
+  aiToolRegistry.registerTool(listCashflowTransactionsTool);
+  aiToolRegistry.registerTool(listCashflowCategoriesTool);
+  aiToolRegistry.registerTool(listCashflowRulesTool);
+  aiToolRegistry.registerTool(listUpcomingOperationsTool);
+  aiToolRegistry.registerTool(listRecurringExpensesTool);
+  aiToolRegistry.registerTool(setRecurringStatusTool);
+  aiToolRegistry.registerTool(getBudgetStatusTool);
+  aiToolRegistry.registerTool(setBudgetTool);
+  aiToolRegistry.registerTool(getCashflowForecastTool);
+  aiToolRegistry.registerTool(getCashflowTaxItemsTool);
+  aiToolRegistry.registerTool(updateCashflowOperationTool);
+  aiToolRegistry.registerTool(setTransactionCategoryTool);
+  aiToolRegistry.registerTool(createCashflowCategoryTool);
+  aiToolRegistry.registerTool(createCategorizationRuleTool);
+  aiToolRegistry.registerTool(recordCashOperationTool);
 }
 
 // Auto-register on import
@@ -116,6 +164,28 @@ export {
   proposeCsvMappingTool,
   previewSnapshotImportTool,
   importSnapshotTool,
+  previewTransactionImportTool,
+  importTransactionsTool,
   getCostBasisMethodTool,
   setCostBasisMethodTool,
+  listConnectionsTool,
+  syncConnectionTool,
+  addWatchOnlyWalletTool,
+  getBankSyncStatusTool,
+  getCashflowSummaryTool,
+  listCashflowTransactionsTool,
+  listCashflowCategoriesTool,
+  listCashflowRulesTool,
+  listUpcomingOperationsTool,
+  listRecurringExpensesTool,
+  setRecurringStatusTool,
+  getBudgetStatusTool,
+  setBudgetTool,
+  getCashflowForecastTool,
+  getCashflowTaxItemsTool,
+  updateCashflowOperationTool,
+  setTransactionCategoryTool,
+  createCashflowCategoryTool,
+  createCategorizationRuleTool,
+  recordCashOperationTool,
 };

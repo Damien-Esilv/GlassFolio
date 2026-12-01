@@ -1,11 +1,39 @@
 {
   "home": {
     "title": "GlassFolio : suivi de patrimoine chiffré, auto-hébergé ou cloud",
-    "description": "Suivez PEA, CTO, crypto et assurance-vie dans un coffre chiffré AES-256-GCM, avec la fiscalité française intégrée. Auto-hébergez avec Docker ou utilisez le cloud."
+    "description": "Suivez PEA, CTO, crypto et assurance-vie dans un coffre chiffré, avec la fiscalité française intégrée. Application de bureau, Docker ou cloud : à vous de choisir."
+  },
+  "features": {
+    "title": "Fonctionnalités GlassFolio : portefeuille, trésorerie, fiscalité, import",
+    "description": "Découvrez GlassFolio écran par écran : tableau de bord, positions, performance et frais, trésorerie et budgets, fiscalité française, import CSV et progression."
+  },
+  "sync": {
+    "title": "Synchronisation automatique : courtiers, wallets et banques | GlassFolio",
+    "description": "Connectez une fois un courtier avec vos clés SnapTrade, un wallet crypto ou votre banque française via Woob : GlassFolio tient vos comptes à jour."
+  },
+  "security": {
+    "title": "Sécurité et confidentialité dès la conception | GlassFolio",
+    "description": "Comment GlassFolio protège vos données patrimoniales : chiffrées sur votre appareil avec une clé tirée de votre mot de passe, en transit et au repos."
+  },
+  "ai": {
+    "title": "Assistant IA : en local, avec votre clé API ou via MCP | GlassFolio",
+    "description": "Faites tourner l'assistant GlassFolio avec Ollama sur votre machine, votre propre clé API, ou Claude, Codex et Cursor via MCP, avec les mêmes garde-fous."
+  },
+  "localCloud": {
+    "title": "Local ou cloud : appli de bureau, Docker ou en ligne | GlassFolio",
+    "description": "Comparez les trois façons d'utiliser GlassFolio : l'application de bureau, l'édition Docker et l'application en ligne. Où vivent vos données, ce qu'il faut."
+  },
+  "faq": {
+    "title": "FAQ GlassFolio : données, synchro, IA et installation",
+    "description": "Réponses sur l'emplacement de vos données, la synchronisation automatique, les banques françaises, l'assistant IA, le moteur fiscal et l'installation."
   },
   "selfHost": {
     "title": "Auto-héberger GlassFolio avec Docker : guide d'installation",
     "description": "Faites tourner GlassFolio sur votre machine ou votre serveur avec Docker. Votre coffre chiffré reste sur un volume que vous contrôlez."
+  },
+  "download": {
+    "title": "Télécharger GlassFolio : application pour Mac, Windows et Linux",
+    "description": "Installez GlassFolio comme application de bureau sur Mac, Windows ou Linux, sans Docker. Votre coffre chiffré reste chez vous, avec des mises à jour que vous maîtrisez."
   },
   "about": {
     "title": "À propos de GlassFolio : le projet et son auteur",

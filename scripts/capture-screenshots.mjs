@@ -3,13 +3,18 @@
  * Captures the product screenshots used by the README and the showcase (public/screenshots/).
  *
  * Zero dependencies: drives a local Chrome/Chromium in headless mode over the DevTools protocol
- * with Node's built-in WebSocket. Start the app first (`npm run dev`), then:
+ * with Node's built-in WebSocket. Start a production build on the demo account first, either
+ * `GLASSFOLIO_DEMO=1 npm run docker:up` (port 3780) or `npm run build:local` then
+ * `GLASSFOLIO_DEMO=1 npx vite preview --port 3781`, with no other tab open on it. The dev server
+ * (`npm run dev:demo`) is not suitable: there the demo opens with a "could not be decrypted"
+ * banner (React StrictMode runs the demo sign-in twice). Then:
  *
- *   npm run screenshots           (English: public/screenshots/en/)
- *   npm run screenshots -- --lang fr (French: public/screenshots/fr/)
+ *   npm run screenshots -- --base http://localhost:3781            (English: public/screenshots/en/)
+ *   npm run screenshots -- --base http://localhost:3781 --lang fr  (French: public/screenshots/fr/)
  *   CHROME_PATH=/usr/bin/chromium npm run screenshots -- --base http://localhost:3780
  *
  * It signs in with the demo account (`/?demo=1`), so no personal data ends up in the images.
+ * The English run also writes the README hero, the Open Graph card and the GitHub social preview.
  */
 /* global WebSocket -- built into Node 22+ */
 import { spawn } from 'node:child_process';
@@ -17,6 +22,7 @@ import { mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { SCREENSHOT_LANGUAGES, SCREENSHOT_SHOTS } from './lib/screenshots.mjs';
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((pairs, arg, index, all) => {
@@ -28,10 +34,16 @@ const args = Object.fromEntries(
 const DEFAULT_PORT = process.env.GLASSFOLIO_PORT || '3780';
 const BASE_URL = args.base ?? `http://localhost:${DEFAULT_PORT}`;
 const LANG = args.lang ?? 'en';
+if (!SCREENSHOT_LANGUAGES.includes(LANG)) {
+  console.error(`--lang must be one of: ${SCREENSHOT_LANGUAGES.join(', ')}`);
+  process.exit(1);
+}
 /** Localized screenshots live in public/screenshots/<lang>/ (en, fr). */
 const OUT_DIR = path.resolve(args.out ?? `public/screenshots/${LANG}`);
 const README_HERO = path.resolve('public/screenshots/readme-hero.webp');
 const OG_COVER = path.resolve('public/screenshots/og-cover.png');
+/** GitHub social preview (1280×640), uploaded by hand in the repository settings; the site never serves it. */
+const SOCIAL_PREVIEW = path.resolve('public/screenshots/Presentation.png');
 const README_MOCKUP = path.resolve('scripts/readme-mockup.html');
 const THEME = args.theme ?? 'night';
 const DEBUG_PORT = 9333;
@@ -44,18 +56,6 @@ const CHROME_CANDIDATES = [
   '/usr/bin/chromium',
   '/usr/bin/chromium-browser',
 ].filter(Boolean);
-
-/** Pages to capture, in order. `settleMs` covers the mock DB delay, price refresh and chart animations. */
-const SHOTS = [
-  { name: 'dashboard', path: '/', settleMs: 14000 },
-  { name: 'positions', path: '/positions', settleMs: 5000 },
-  { name: 'analytics', path: '/analytics/performance', settleMs: 6000 },
-  { name: 'fees', path: '/analytics/fees', settleMs: 5000 },
-  { name: 'tax', path: '/tax', settleMs: 5000 },
-  { name: 'import', path: '/import', settleMs: 4000 },
-  { name: 'progress', path: '/progress', settleMs: 5000 },
-  { name: 'ai-assistant', path: '/', settleMs: 4000, openAssistant: true },
-];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -142,6 +142,8 @@ async function main() {
       `--remote-debugging-port=${DEBUG_PORT}`,
       `--user-data-dir=${profileDir}`,
       '--hide-scrollbars',
+      // The README mockup is a local file that loads the Inter font from node_modules
+      '--allow-file-access-from-files',
       '--no-first-run',
       '--no-default-browser-check',
       `--window-size=${VIEWPORT.width},${VIEWPORT.height}`,
@@ -168,13 +170,22 @@ async function main() {
       `(() => { const b = [...document.querySelectorAll('button')].find((x) => /refuse|refuser/i.test(x.textContent)); b?.click(); return Boolean(b); })()`
     );
 
-    for (const shot of SHOTS) {
+    for (const shot of SCREENSHOT_SHOTS) {
       await goTo(cdp, shot.path);
       if (shot.openAssistant) {
         await sleep(1500);
+        // Fold the navigation sidebar (the first button of the sidebar) so the page keeps its width next to the panel.
+        await evaluate(cdp, `(() => { const b = document.querySelector('aside button'); b?.click(); return Boolean(b); })()`);
         await evaluate(
           cdp,
           `(() => { const b = [...document.querySelectorAll('button')].find((x) => /assistant/i.test(x.textContent)); b?.click(); return Boolean(b); })()`
+        );
+      }
+      if (shot.ask) {
+        await sleep(2000);
+        await evaluate(
+          cdp,
+          `(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes(${JSON.stringify(shot.ask)})); b?.click(); return Boolean(b); })()`
         );
       }
       await sleep(shot.settleMs);
@@ -182,7 +193,7 @@ async function main() {
       if (shot.openAssistant) await evaluate(cdp, `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); true`);
     }
 
-    // The hero and the Open Graph card (the same image, 1200×630) come from the English set only.
+    // The hero, the Open Graph card (the same image, 1200×630) and the GitHub social preview come from the English set only.
     if (LANG === 'en') {
       // README hero: the fresh screenshots composed in browser frames (scripts/readme-mockup.html).
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1.5, mobile: false });
@@ -196,6 +207,11 @@ async function main() {
       });
       await writeFile(OG_COVER, Buffer.from(data, 'base64'));
       console.log(`  ✓ ${path.relative(process.cwd(), OG_COVER)}`);
+      // GitHub social preview: the #social layout of the same mockup, at its exact size.
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 640, deviceScaleFactor: 1, mobile: false });
+      await cdp.send('Page.navigate', { url: `${pathToFileURL(README_MOCKUP).href}#social` });
+      await sleep(2000);
+      await capture(cdp, SOCIAL_PREVIEW, 'png');
     }
     cdp.close();
   } finally {

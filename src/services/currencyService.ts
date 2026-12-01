@@ -11,7 +11,7 @@
  * - Strictly typed & zero hardcoding
  */
 
-import { yahooFinanceUrl } from '../config/marketData';
+import { fetchYahoo } from './market/yahooClient';
 import { SUPPORTED_CURRENCIES } from '../utils/currency';
 import { appStorage } from './storage/appStorage';
 
@@ -54,17 +54,10 @@ function writeFxCache(data: Record<string, number>): void {
  * Fetch a single exchange rate ticker from Yahoo Finance v8 chart API.
  */
 async function fetchYahooFxRate(ticker: string): Promise<number | null> {
-  const base = yahooFinanceUrl(`/v8/finance/chart/${encodeURIComponent(ticker)}`);
-
-  const url = `${base}?interval=1d&range=1d`;
-
   try {
-    const response = await fetch(url, {
-      headers: { 'Accept': 'application/json' },
-      signal: AbortSignal.timeout(5000) // 5s timeout
-    });
+    const response = await fetchYahoo(`/v8/finance/chart/${encodeURIComponent(ticker)}`, 'interval=1d&range=1d', 5000);
 
-    if (!response.ok) return null;
+    if (!response?.ok) return null;
 
     const json = await response.json();
     const meta = json.chart?.result?.[0]?.meta;
@@ -77,6 +70,27 @@ async function fetchYahooFxRate(ticker: string): Promise<number | null> {
     return null;
   } catch {
     return null;
+  }
+}
+
+/** The FX cache as last parsed, so a conversion per position and per render does not parse it again. */
+let parsedFx: { raw: string; data: Record<string, number> } | null = null;
+
+/**
+ * Last market rate fetched for a pair (direct or inverse), even past the cache's 15 minutes: closer to the truth
+ * than the fixed table, which is only the last resort.
+ */
+function lastKnownRate(fromCurr: string, toCurr: string): number | undefined {
+  try {
+    const raw = appStorage.getItem(FX_CACHE_KEY);
+    if (!raw) return undefined;
+    if (parsedFx?.raw !== raw) parsedFx = { raw, data: (JSON.parse(raw) as FxCache).data ?? {} };
+    const direct = parsedFx.data[`${fromCurr}_${toCurr}`];
+    if (direct > 0) return direct;
+    const inverse = parsedFx.data[`${toCurr}_${fromCurr}`];
+    return inverse > 0 ? 1 / inverse : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -109,13 +123,9 @@ const historyCache = new Map<string, Promise<DailyRates>>();
 const HISTORY_MAX_GAP_DAYS = 7;
 
 async function fetchYahooFxHistory(ticker: string): Promise<DailyRates> {
-  const base = yahooFinanceUrl(`/v8/finance/chart/${encodeURIComponent(ticker)}`);
   try {
-    const response = await fetch(`${base}?interval=1d&range=max`, {
-      headers: { 'Accept': 'application/json' },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) return [];
+    const response = await fetchYahoo(`/v8/finance/chart/${encodeURIComponent(ticker)}`, 'interval=1d&range=max', 8000);
+    if (!response?.ok) return [];
     const json = await response.json();
     const result = json.chart?.result?.[0];
     const timestamps: number[] = result?.timestamp ?? [];
@@ -215,12 +225,12 @@ export const currencyService = {
       }
     }
 
-    // Fallback if Yahoo fetch failed
+    // Market unreachable: the last market rate, else the fixed table. Neither is cached as a market rate, so
+    // the fixed table never hides a real rate and the next call tries the market again.
     if (rate === null) {
-      rate = getFallbackExchangeRate(fromClean, toClean);
+      return lastKnownRate(fromClean, toClean) ?? getFallbackExchangeRate(fromClean, toClean);
     }
 
-    // Cache resolved rate
     writeFxCache({ [pairKey]: rate });
     return rate;
   },
@@ -265,8 +275,7 @@ export const currencyService = {
       return amount * rates[fromClean];
     }
 
-    // Otherwise use static fallback rate
-    const fallbackRate = getFallbackExchangeRate(fromClean, toClean);
-    return amount * fallbackRate;
+    // Otherwise the last market rate fetched for this pair (loaded with the positions), then the fixed table
+    return amount * (lastKnownRate(fromClean, toClean) ?? getFallbackExchangeRate(fromClean, toClean));
   }
 };

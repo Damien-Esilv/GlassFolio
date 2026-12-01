@@ -1,8 +1,9 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
-import { Palette, Download, Coins, BellRing } from 'lucide-react';
+import { Palette, Download, Coins, BellRing, Vault, Columns3 } from 'lucide-react';
 import { TiltCard } from './motion/TiltCard';
+import { LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S, LANDING_STAGGER_S } from '../../constants/animations';
 
 /**
  * Everything not shown in the product story: real features, no overlap with the story steps,
@@ -13,15 +14,17 @@ const CARDS = [
   { key: 'portability', icon: Download, wide: false },
   { key: 'currencies', icon: Coins, wide: false },
   { key: 'alerts', icon: BellRing, wide: true },
+  { key: 'vaults', icon: Vault, wide: true },
+  { key: 'figures', icon: Columns3, wide: false },
 ] as const;
 
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+const EASE_OUT = LANDING_EASE_OUT;
 
 export const FeatureBentoGrid: React.FC = () => {
   const { t } = useTranslation();
 
   return (
-    <section id="more" className="py-16 lg:py-24 border-t border-subtle bg-card scroll-mt-16">
+    <section className="py-16 lg:py-24 border-t border-subtle bg-card">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-12">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight leading-tight mb-4">
@@ -37,7 +40,7 @@ export const FeatureBentoGrid: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.35 }}
-              transition={{ delay: (index % 2) * 0.12, duration: 0.55, ease: EASE_OUT }}
+              transition={{ delay: (index % 2) * LANDING_STAGGER_S, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
               className={`h-full flex ${wide ? 'md:col-span-2' : ''}`}
             >
               <TiltCard maxTilt={3} className="h-full w-full rounded-2xl border border-subtle bg-canvas p-6 sm:p-8 hover:border-brand/40 transition-colors flex flex-col justify-between">

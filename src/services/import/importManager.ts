@@ -58,6 +58,7 @@ import { buildRowContext, normalizeRow } from './rowNormalizer';
  */
 export interface FieldMappings {
     transactionDate: string | number;
+    /** Signed amount; may be empty when the file has separate Debit / Credit columns */
     amountPrimary: string | number;
     assetSymbol?: string | number;
     assetIsin?: string | number;
@@ -83,6 +84,16 @@ export interface FieldMappings {
     assetName?: string | number;
     /** Currency of the row's amounts (ISO 4217); also the asset of a bank statement line */
     currency?: string | number;
+    /** Bank statements with two amount columns: money out (Debit) and money in (Credit) — Epic E52 */
+    debitAmount?: string | number;
+    creditAmount?: string | number;
+    /** Category given by the bank, and its parent when it has two levels (kept as bank hints) */
+    category?: string | number;
+    categoryParent?: string | number;
+    /** Merchant or counterparty named by the bank apart from the label */
+    counterparty?: string | number;
+    /** Bank operation type code (OFX TRNTYPE: POS, ATM, FEE, INT…) */
+    bankTxType?: string | number;
 }
 
 /**
@@ -265,7 +276,8 @@ export async function parseFile(
         dateFormat: config.dateFormat,
         delimiter,
         referenceDate: config.referenceDate,
-        accountCurrency
+        accountCurrency,
+        accountType
     });
 
     // Parse each row
@@ -315,7 +327,9 @@ export async function parseFile(
         }
 
         // Store raw row in metadata
-        parsed.metadata = { ...originalRow, ...parsed.metadata };
+        // A bank statement line keeps only its bank hints: a checking account adds hundreds of rows a
+        // month and the vault caps each record (Epic E52); the raw row stays in the staged preview
+        parsed.metadata = rowContext.cashAccount ? parsed.metadata : { ...originalRow, ...parsed.metadata };
 
         // Resolve instrument type for validation context
         const resolvedInstrument = instrumentId ? instrumentsById.get(instrumentId) : undefined;
@@ -393,7 +407,7 @@ export async function parseFile(
  * Two identical trades in one file are both real; a file overlapping an earlier import only
  * loses the rows that are really already there.
  */
-function flagDuplicates(candidates: StagedTransaction[], storedCounts: Map<string, number>): void {
+export function flagDuplicates(candidates: StagedTransaction[], storedCounts: Map<string, number>): void {
     const seenInFile = new Map<string, number>();
     for (const candidate of candidates) {
         if (candidate.status === 'error') continue;
@@ -535,6 +549,14 @@ export function revalidateStagedRow(staged: StagedTransaction, mode: ImportMode)
     };
 }
 
+/** Where committed rows come from, for batches not produced by a file (TGLA-221). */
+export interface CommitBatchOptions {
+    /** Defaults to 'FILE'. The sync engine passes 'API'. */
+    sourceOrigin?: SourceOrigin;
+    /** Extra batch metadata, e.g. the sync source and connection that produced the rows. */
+    batchMetadata?: { sourceId?: string; connectionId?: string };
+}
+
 /**
  * Commit staged transactions atomically
  */
@@ -546,7 +568,8 @@ export async function commitBatch(
     fileHash: string,
     userId: string = 'default-user',
     referenceDate?: string,
-    delimiter: string = ','
+    delimiter: string = ',',
+    options: CommitBatchOptions = {}
 ): Promise<CommitResult & { batch?: ImportBatch }> {
     await delay(300);
 
@@ -614,9 +637,10 @@ export async function commitBatch(
             instrumentId: resolveInstrumentId(staged.parsed.instrumentId || ''),
             rowHash: staged.rowHash,
             externalId: staged.parsed.externalId,
-            sourceOrigin: 'FILE' as SourceOrigin,
+            sourceOrigin: options.sourceOrigin ?? ('FILE' as SourceOrigin),
             isSynthetic: false,
-            isFiscal: true,
+            // Bank movements of checking and savings accounts feed the cash flow, not the tax engine (Epic E52)
+            isFiscal: staged.parsed.isFiscal ?? true,
             sourceMode: mode,
             transactionDate: staged.parsed.transactionDate || now,
             valueDate: staged.parsed.valueDate,
@@ -634,6 +658,7 @@ export async function commitBatch(
             feeAsset: staged.parsed.feeAsset,
             taxAmount: staged.parsed.taxAmount,
             originalCurrency: staged.parsed.originalCurrency,
+            fxRate: staged.parsed.fxRate,
             balanceAfter: staged.parsed.balanceAfter,
             createdAt: now,
             updatedAt: now,
@@ -658,7 +683,8 @@ export async function commitBatch(
             metadata: {
                 totalRows: transactions.length,
                 delimiter,
-                referenceDate
+                referenceDate,
+                ...options.batchMetadata
             }
         };
 
@@ -729,6 +755,28 @@ export async function rollbackBatch(batchId: string): Promise<{ deleted: number;
             success: false,
             error: error instanceof Error ? error.message : 'Rollback failed'
         };
+    }
+}
+
+/**
+ * Rolls back several batches in one transaction with a single position recalculation: everything an automatic
+ * sync connection brought, one batch per sync.
+ */
+export async function rollbackBatches(batchIds: string[]): Promise<{ deleted: number; success: boolean; error?: string }> {
+    if (batchIds.length === 0) return { deleted: 0, success: true };
+    try {
+        transactionManager.begin();
+        for (const batchId of batchIds) {
+            transactionManager.deleteTransactionsByBatch(batchId);
+            transactionManager.updateBatchStatus(batchId, 'rolled_back');
+        }
+        const result = transactionManager.commit();
+        if (!result.success) return { deleted: 0, success: false, error: result.error };
+        await recalculatePositions();
+        return { deleted: result.transactionCount, success: true };
+    } catch (error) {
+        transactionManager.rollback();
+        return { deleted: 0, success: false, error: error instanceof Error ? error.message : 'Rollback failed' };
     }
 }
 
@@ -810,6 +858,7 @@ export const importManager = {
     parseDecimal,
     commitBatch,
     rollbackBatch,
+    rollbackBatches,
     getImportHistory,
     saveMappingTemplate,
     getMappingTemplates,

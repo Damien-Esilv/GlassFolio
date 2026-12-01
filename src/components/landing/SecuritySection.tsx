@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
-import { Laptop, Network, Database, KeyRound, Lock, Unlock, Fingerprint, ShieldCheck, LifeBuoy } from 'lucide-react';
+import { Laptop, Network, Database, KeyRound, Lock, Unlock, Fingerprint, ShieldCheck, LifeBuoy, Landmark, Wallet, Briefcase } from 'lucide-react';
+import { ANIMATION_DURATION_MS, ANIMATION_DURATION_S, LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S, LANDING_STAGGER_S } from '../../constants/animations';
 
 const STAGES = [
   { key: 'device', icon: Laptop },
@@ -18,38 +19,40 @@ const KEY_FACTS = [
   { key: 'recovery', icon: LifeBuoy },
 ] as const;
 
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+const EASE_OUT = LANDING_EASE_OUT;
+
+/** What each automatic sync keeps, and where (TGLA-246). */
+const SYNC_FACTS = [
+  { key: 'banks', icon: Landmark },
+  { key: 'wallets', icon: Wallet },
+  { key: 'brokers', icon: Briefcase },
+] as const;
 
 /**
- * Where the data is protected, as a flow: on the device, in transit, at rest. The connecting
- * rail draws itself once the section scrolls into view and the lock closes at the end.
+ * Body of the security page (its title is the page's h1). Where the data is protected, as a flow: on the
+ * device, in transit, at rest. The connecting rail draws itself in the shared animation time once the
+ * section scrolls into view, each stage appears as the rail reaches it, and the lock closes at the end.
  */
 export const SecuritySection: React.FC = () => {
   const { t } = useTranslation();
   const [isSealed, setIsSealed] = useState(false);
 
   return (
-    <section id="security" className="relative py-16 lg:py-24 border-t border-subtle bg-card overflow-hidden scroll-mt-16">
+    <section aria-label={t('landing:security.title')} className="relative py-16 lg:py-24 bg-card overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-12">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight leading-tight mb-4">
-            {t('landing:security.title')}
-          </h2>
-          <p className="text-base text-secondary leading-relaxed">{t('landing:security.subtitle')}</p>
-        </div>
 
         <m.div
           className="relative"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
-          onViewportEnter={() => window.setTimeout(() => setIsSealed(true), 1100)}
+          onViewportEnter={() => window.setTimeout(() => setIsSealed(true), ANIMATION_DURATION_MS)}
         >
           {/* Connecting rail behind the three stages (desktop) */}
           <m.span
             aria-hidden="true"
             className="hidden md:block absolute top-7 left-[16%] right-[16%] h-px bg-brand/40 origin-left"
-            variants={{ hidden: { scaleX: 0 }, visible: { scaleX: 1, transition: { duration: 1, ease: EASE_OUT } } }}
+            variants={{ hidden: { scaleX: 0 }, visible: { scaleX: 1, transition: { duration: ANIMATION_DURATION_S, ease: EASE_OUT } } }}
           />
           <ol className="relative grid md:grid-cols-3 gap-6">
             {STAGES.map(({ key, icon: Icon }, index) => (
@@ -57,7 +60,7 @@ export const SecuritySection: React.FC = () => {
                 key={key}
                 variants={{
                   hidden: { opacity: 0, y: 18 },
-                  visible: { opacity: 1, y: 0, transition: { delay: 0.15 + index * 0.25, duration: 0.55, ease: EASE_OUT } },
+                  visible: { opacity: 1, y: 0, transition: { delay: LANDING_STAGGER_S + (index * ANIMATION_DURATION_S) / STAGES.length, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT } },
                 }}
                 className="flex flex-col"
               >
@@ -93,12 +96,34 @@ export const SecuritySection: React.FC = () => {
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.6 }}
-                transition={{ delay: index * 0.08, duration: 0.45, ease: EASE_OUT }}
+                transition={{ delay: index * LANDING_STAGGER_S, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
                 className="border-t-2 border-brand/30 pt-4"
               >
                 <Icon size={20} className="text-brand mb-3" />
                 <p className="text-sm font-bold text-primary mb-1.5">{t(`landing:security.keys.${key}.title`)}</p>
                 <p className="text-sm text-secondary leading-relaxed">{t(`landing:security.keys.${key}.body`)}</p>
+              </m.li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Automatic sync: where each kind of secret lives (the sync page links here) */}
+        <div id="sync-secrets" className="mt-14 scroll-mt-20">
+          <h3 className="text-xl sm:text-2xl font-bold text-primary tracking-tight mb-2">{t('landing:security.sync.title')}</h3>
+          <p className="text-sm text-secondary mb-6">{t('landing:security.sync.subtitle')}</p>
+          <ul className="grid md:grid-cols-3 gap-6">
+            {SYNC_FACTS.map(({ key, icon: Icon }, index) => (
+              <m.li
+                key={key}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ delay: index * LANDING_STAGGER_S, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
+                className="rounded-2xl border border-subtle bg-canvas p-6"
+              >
+                <Icon size={20} className="text-brand mb-3" aria-hidden="true" />
+                <p className="text-sm font-bold text-primary mb-1.5">{t(`landing:security.sync.items.${key}.title`)}</p>
+                <p className="text-sm text-secondary leading-relaxed">{t(`landing:security.sync.items.${key}.body`)}</p>
               </m.li>
             ))}
           </ul>

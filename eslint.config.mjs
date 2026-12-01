@@ -11,6 +11,11 @@ export default [
     ignores: [
       'dist/**',
       'node_modules/**',
+      'desktop/node_modules/**',
+      'desktop/release/**',
+      // Python runtimes of the Woob bank worker (npm run woob:setup, desktop/scripts/prepare-woob-runtime.mjs)
+      '.woob-runtime/**',
+      'desktop/.woob-runtime/**',
       'coverage/**',
       '.claude/**',
       '*.config.js',
@@ -147,7 +152,7 @@ export default [
 
   // ── Node.js scripts ────────────────────────────────────────────────────────
   {
-    files: ['scripts/**/*.{js,mjs,cjs}', 'mcp-server/**/*.{js,mjs,cjs}', 'server/**/*.{js,mjs,cjs}', 'api/**/*.{js,mjs,cjs}'],
+    files: ['scripts/**/*.{js,mjs,cjs}', 'mcp-server/**/*.{js,mjs,cjs}', 'server/**/*.{js,mjs,cjs}', 'api/**/*.{js,mjs,cjs}', 'desktop/**/*.{js,mjs,cjs}'],
     languageOptions: {
       globals: {
         console: 'readonly',
@@ -159,6 +164,10 @@ export default [
         Buffer: 'readonly',
         AbortSignal: 'readonly',
         setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly',
+        require: 'readonly',
       },
     },
     rules: {

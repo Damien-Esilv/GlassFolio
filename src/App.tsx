@@ -43,15 +43,31 @@ const isShowcaseExcluded = import.meta.env.VITE_APP_TARGET === 'app';
 const GoogleAuthCallback = React.lazy(() => import('./pages/GoogleAuthCallback').then((m) => ({ default: m.GoogleAuthCallback })));
 const ImportWizard = React.lazy(() => import('./pages/ImportWizard'));
 const ImportHistory = React.lazy(() => import('./pages/ImportHistory'));
+// Cash flow (Epic E52): charts stay out of the main bundle
+const CashflowLayout = React.lazy(() => import('./pages/cashflow/CashflowLayout'));
+const CashflowOverview = React.lazy(() => import('./pages/cashflow/CashflowOverview'));
+const CashflowRecurring = React.lazy(() => import('./pages/cashflow/CashflowRecurring'));
+const CashflowBudgets = React.lazy(() => import('./pages/cashflow/CashflowBudgets'));
+const CashflowFlows = React.lazy(() => import('./pages/cashflow/CashflowFlows'));
+const CashflowCategories = React.lazy(() => import('./pages/cashflow/CashflowCategories'));
+const CashflowDistribution = React.lazy(() => import('./pages/cashflow/CashflowDistribution'));
+const CashflowOperations = React.lazy(() => import('./pages/cashflow/CashflowOperations'));
 
 const Landing = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Landing'));
 const LegalCenter = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/LegalCenter'));
 const SelfHost = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/SelfHost'));
+const Download = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Download'));
 const About = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/About'));
 const Roadmap = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Roadmap'));
 const Changelog = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Changelog'));
 const Docs = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Docs'));
 const Contact = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Contact'));
+const Features = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Features'));
+const Sync = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Sync'));
+const SecurityPage = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Security'));
+const Ai = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Ai'));
+const LocalCloud = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/LocalCloud'));
+const Faq = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Faq'));
 
 // Helper component for protected routes
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -133,11 +149,18 @@ const lazyPublicPage = (Page: React.ComponentType): React.FC => {
 };
 
 const LazySelfHost = lazyPublicPage(SelfHost);
+const LazyDownload = lazyPublicPage(Download);
 const LazyAbout = lazyPublicPage(About);
 const LazyRoadmap = lazyPublicPage(Roadmap);
 const LazyChangelog = lazyPublicPage(Changelog);
 const LazyDocs = lazyPublicPage(Docs);
 const LazyContact = lazyPublicPage(Contact);
+const LazyFeatures = lazyPublicPage(Features);
+const LazySync = lazyPublicPage(Sync);
+const LazySecurityPage = lazyPublicPage(SecurityPage);
+const LazyAi = lazyPublicPage(Ai);
+const LazyLocalCloud = lazyPublicPage(LocalCloud);
+const LazyFaq = lazyPublicPage(Faq);
 
 const App: React.FC = () => {
   if (getAuthCapabilities().misconfigured) {
@@ -155,6 +178,13 @@ const App: React.FC = () => {
               {/* Public Showcase & Legal Routes */}
               <Route path="/" element={<RootRoute />} />
               <Route path="/welcome" element={<LazyLanding />} />
+              {/* Pages of the public main menu (TGLA-261): under /welcome only, the app keeps its own root paths */}
+              <Route path="/welcome/features" element={<LazyFeatures />} />
+              <Route path="/welcome/sync" element={<LazySync />} />
+              <Route path="/welcome/security" element={<LazySecurityPage />} />
+              <Route path="/welcome/ai" element={<LazyAi />} />
+              <Route path="/welcome/local-cloud" element={<LazyLocalCloud />} />
+              <Route path="/welcome/faq" element={<LazyFaq />} />
               <Route path="/legal" element={<LazyLegalCenter />} />
               <Route path="/privacy" element={<LazyLegalCenter />} />
               <Route path="/terms" element={<LazyLegalCenter />} />
@@ -162,6 +192,8 @@ const App: React.FC = () => {
               <Route path="/accessibility" element={<LazyLegalCenter />} />
               <Route path="/self-host" element={<LazySelfHost />} />
               <Route path="/welcome/self-host" element={<LazySelfHost />} />
+              <Route path="/download" element={<LazyDownload />} />
+              <Route path="/welcome/download" element={<LazyDownload />} />
               <Route path="/about" element={<LazyAbout />} />
               <Route path="/welcome/about" element={<LazyAbout />} />
               <Route path="/roadmap" element={<LazyRoadmap />} />
@@ -192,6 +224,16 @@ const App: React.FC = () => {
               <Route path="/analytics/performance" element={<ProtectedRoute><PortfolioPerformance /></ProtectedRoute>} />
               <Route path="/analytics/pl" element={<ProtectedRoute><RealizedUnrealizedPL /></ProtectedRoute>} />
               <Route path="/analytics/fees" element={<ProtectedRoute><FeeAnalysis /></ProtectedRoute>} />
+              <Route path="/cashflow" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><CashflowLayout /></React.Suspense></ProtectedRoute>}>
+                <Route index element={<CashflowOverview />} />
+                <Route path="overview" element={<Navigate to="/cashflow" replace />} />
+                <Route path="flows" element={<CashflowFlows />} />
+                <Route path="categories" element={<CashflowCategories />} />
+                <Route path="distribution" element={<CashflowDistribution />} />
+                <Route path="recurring" element={<CashflowRecurring />} />
+                <Route path="budgets" element={<CashflowBudgets />} />
+                <Route path="operations" element={<CashflowOperations />} />
+              </Route>
               {/* /analytics/tax → redirect to the new fiscal module */}
               <Route path="/analytics/tax" element={<Navigate to="/tax" replace />} />
 

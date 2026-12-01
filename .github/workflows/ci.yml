@@ -276,6 +276,36 @@ jobs:
           echo "$RESPONSE" | grep -q "GlassFolio is not connected" || (echo "::error::Expected safe disconnected bridge message" && exit 1)
 
   # ═══════════════════════════════════════════════════════════════════════════
+  # WOOB BANK WORKER (Python, companions/woob — TGLA-236)
+  #   Real Woob at its pinned commit, locked dependencies (hashes), fake banks: no network to any bank
+  # ═══════════════════════════════════════════════════════════════════════════
+  woob-companion:
+    name: 🏦 Woob bank worker (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [gate-1-integrity-audit]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Build the worker runtime (npm run woob:setup, without the npm install)
+        run: node scripts/woob-setup.mjs
+
+      - name: Install the test dependencies (hashes checked)
+        run: .woob-runtime/venv/bin/python -m pip install --disable-pip-version-check --require-hashes -r companions/woob/requirements-dev.lock
+
+      - name: Run the worker tests
+        working-directory: companions/woob
+        run: ../../.woob-runtime/venv/bin/python -m pytest -q
+
+  # ═══════════════════════════════════════════════════════════════════════════
   # GATE 5 — Production Builds & Bundle Budgets
   #   local / cloud-app / showcase: the split builds (Docker + per-domain targets)
   #   vercel-parity: the exact unified build Vercel ships to glassfolio.dev and
@@ -295,7 +325,28 @@ jobs:
             # 2560 -> 2592: MCP bridge (settings, tab client, executor) and its texts, TGLA-198
             # 2592 -> 2624: Cloud vault quota UI (TGLA-214) & local multi-vault profiles (TGLA-218)
             # 2624 -> 2656: Named multi-2FA TOTP UI & WebAuthn AAGUID passkey detection (TGLA-220)
-            limit_kb: 2656
+            # 2656 -> 2784: Automatic sync (engine, Connections tab, SnapTrade, wallets) + lazy xpub
+            #               derivation chunk (~40 KB, loaded only for extended keys) (TGLA-221, TGLA-224, TGLA-225)
+            # 2784 -> 2816: desktop update prompt (TGLA-228, TGLA-229) on top of the sync code in develop
+            # 2816 -> 4640: lazy pdfjs-dist PDF reader + worker for non-native AI providers (TGLA-230)
+            # 4640 -> 4672: dependency updates, react 19.3, react-router 7.18, i18next 27, lucide 1.x (TGLA-245;
+            #               recharts stays on 3.6: 3.11 alone adds ~100 KB)
+            # 4672 -> 4928: cash flow section (Epic E52, TGLA-247..252): 5 lazy pages and their Sankey, the
+            #               categorisation engine and 8 AI tools loaded with the assistant, 34 colours x 5 themes;
+            #               its texts load with the section, so the public site does not grow
+            # 4928 -> 4960: bank operations through Woob (TGLA-254): the 45-day matching and opening balance run in
+            #               the sync engine of the app shell (automatic syncs), plus its settings texts (~20 KB)
+            # 4960 -> 5000: cash flow hub, recurring calendar and count-ups (TGLA-255), ~31 KB, all in lazy cash flow
+            #               chunks (the main bundle grows ~1 KB); the new chunks add 4 KB rounding of their own
+            # 5000 -> 5056: dashboard cash flow and budgets row (TGLA-256), ~14 KB in lazy chunks (widget, planning
+            #               services, texts in the cashflow namespace); the main bundle shrinks ~1 KB
+            # 5056 -> 5088: shared in-place delete confirmation, rule form and "add a category" in the cash flow, the
+            #               trend's period band (TGLA-250, TGLA-251), ~4 KB in lazy cash flow chunks
+            # 5088 -> 5184: merchant logos (Simple Icons, CC0, ~70 brands, ~100 KB) in their own chunk, loaded only
+            #               when a cash flow list shows a merchant; no request leaves the device
+            # 5184 -> 5216: texts of the public site's new pages (landing namespace, EN and FR, shipped with the app's
+            #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
+            limit_kb: 5216
             landing: absent
             smoke: false
           - label: cloud-app
@@ -303,7 +354,28 @@ jobs:
             # 2560 -> 2592: same MCP bridge code as the local build, TGLA-198
             # 2592 -> 2624: Cloud vault quota UI (TGLA-214) & local multi-vault profiles (TGLA-218)
             # 2624 -> 2656: Named multi-2FA TOTP UI & WebAuthn AAGUID passkey detection (TGLA-220)
-            limit_kb: 2656
+            # 2656 -> 2784: Automatic sync (engine, Connections tab, SnapTrade, wallets) + lazy xpub
+            #               derivation chunk (~40 KB, loaded only for extended keys) (TGLA-221, TGLA-224, TGLA-225)
+            # 2784 -> 2816: desktop update prompt (TGLA-228, TGLA-229) on top of the sync code in develop
+            # 2816 -> 4640: lazy pdfjs-dist PDF reader + worker for non-native AI providers (TGLA-230)
+            # 4640 -> 4672: dependency updates, react 19.3, react-router 7.18, i18next 27, lucide 1.x (TGLA-245;
+            #               recharts stays on 3.6: 3.11 alone adds ~100 KB)
+            # 4672 -> 4928: cash flow section (Epic E52, TGLA-247..252): 5 lazy pages and their Sankey, the
+            #               categorisation engine and 8 AI tools loaded with the assistant, 34 colours x 5 themes;
+            #               its texts load with the section, so the public site does not grow
+            # 4928 -> 4960: bank operations through Woob (TGLA-254): the 45-day matching and opening balance run in
+            #               the sync engine of the app shell (automatic syncs), plus its settings texts (~20 KB)
+            # 4960 -> 5000: cash flow hub, recurring calendar and count-ups (TGLA-255), ~31 KB, all in lazy cash flow
+            #               chunks (the main bundle grows ~1 KB); the new chunks add 4 KB rounding of their own
+            # 5000 -> 5056: dashboard cash flow and budgets row (TGLA-256), ~14 KB in lazy chunks (widget, planning
+            #               services, texts in the cashflow namespace); the main bundle shrinks ~1 KB
+            # 5056 -> 5088: shared in-place delete confirmation, rule form and "add a category" in the cash flow, the
+            #               trend's period band (TGLA-250, TGLA-251), ~4 KB in lazy cash flow chunks
+            # 5088 -> 5184: merchant logos (Simple Icons, CC0, ~70 brands, ~100 KB) in their own chunk, loaded only
+            #               when a cash flow list shows a merchant; no request leaves the device
+            # 5184 -> 5216: texts of the public site's new pages (landing namespace, EN and FR, shipped with the app's
+            #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
+            limit_kb: 5216
             landing: absent
             smoke: false
           - label: showcase
@@ -311,7 +383,22 @@ jobs:
             # 1408 -> 1440: prerender runtime and French URLs (SEO texts, head updates, 404 page, TGLA-193, TGLA-194)
             # 1440 -> 1536: contact and MCP documentation pages with the tool catalog, TGLA-197, TGLA-198
             # 1536 -> 1568: Cloud vault quota & local multi-vault i18n/catalog (TGLA-214, TGLA-218)
-            limit_kb: 1568
+            # 1568 -> 1600: /download page and desktop app texts, EN and FR (TGLA-229)
+            # 1600 -> 1632: three sync MCP tools in the documentation catalog (TGLA-221)
+            # 1632 -> 1664: AI multi-format/side-panel i18n keys & legal storage inventory (TGLA-230, TGLA-232)
+            # 1664 -> 1728: dependency updates, react 19.3, i18next 27, motion 14.14, lucide 1.x (TGLA-245)
+            # 1728 -> 1760: automatic sync section, sync security block and two FAQ answers, EN and FR (TGLA-246)
+            # 1760 -> 1792: cash flow (Epic E52, TGLA-247..252): the MCP docs list its 8 tools, the shared stylesheet
+            #               carries its 34 colours x 5 themes, the demo seed of the data layer gains a checking account
+            # 1792 -> 1824: demo budgets in the data layer's seed, short AI disclaimer and theme-coloured Button
+            #               (TGLA-256, TGLA-258): a few hundred bytes that push one file over a 4 KB disk block
+            # 1824 -> 1920: one page per subject of the main menu (TGLA-261..263): the home page's sections split into
+            #               6 lazy pages, the bank strip and their EN/FR texts (~46 KB); the rest is the 4 KB disk
+            #               block of each new chunk
+            # 1920 -> 2112: official icons of 36 banks, brokers and networks on /sync and the home page (64 px
+            #               WebP, ~40 KB, one 4 KB disk block each), the AI examples and the brand tags; the app-only
+            #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
+            limit_kb: 2112
             landing: present
             smoke: false
           - label: vercel-parity
@@ -319,7 +406,22 @@ jobs:
             # 2560 -> 2624: Google Drive split-trust (OIDC, Drive key, device key, recovery modal) adds ~35 KB.
             # The showcase project's real build (TGLA-193); the app project matches cloud-app
             # 1536 -> 1568: Cloud vault quota & local multi-vault i18n/catalog (TGLA-214, TGLA-218)
-            limit_kb: 1568
+            # 1568 -> 1600: /download page and desktop app texts, EN and FR (TGLA-229)
+            # 1600 -> 1632: three sync MCP tools in the documentation catalog (TGLA-221)
+            # 1632 -> 1664: AI multi-format/side-panel i18n keys & legal storage inventory (TGLA-230, TGLA-232)
+            # 1664 -> 1728: dependency updates, react 19.3, i18next 27, motion 14.14, lucide 1.x (TGLA-245)
+            # 1728 -> 1760: automatic sync section, sync security block and two FAQ answers, EN and FR (TGLA-246)
+            # 1760 -> 1792: cash flow (Epic E52, TGLA-247..252): the MCP docs list its 8 tools, the shared stylesheet
+            #               carries its 34 colours x 5 themes, the demo seed of the data layer gains a checking account
+            # 1792 -> 1824: demo budgets in the data layer's seed, short AI disclaimer and theme-coloured Button
+            #               (TGLA-256, TGLA-258): a few hundred bytes that push one file over a 4 KB disk block
+            # 1824 -> 1920: one page per subject of the main menu (TGLA-261..263): the home page's sections split into
+            #               6 lazy pages, the bank strip and their EN/FR texts (~46 KB); the rest is the 4 KB disk
+            #               block of each new chunk
+            # 1920 -> 2112: official icons of 36 banks, brokers and networks on /sync and the home page (64 px
+            #               WebP, ~40 KB, one 4 KB disk block each), the AI examples and the brand tags; the app-only
+            #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
+            limit_kb: 2112
             landing: present
             smoke: true
     steps:
@@ -338,7 +440,9 @@ jobs:
         env:
           LABEL: ${{ matrix.label }}
           LIMIT_KB: ${{ matrix.limit_kb }}
-          SCREENSHOTS_LIMIT_KB: 1024
+          # 1024 -> 2304: the French screenshots are served too (the French site asked for them and got a 404), and each
+          #               language gains cash flow, Sankey and connections (11 per language, ~800 KB each, TGLA-264)
+          SCREENSHOTS_LIMIT_KB: 2304
           LANDING: ${{ matrix.landing }}
         run: |
           # Code and product screenshots are budgeted separately: images must not hide code growth.
@@ -476,6 +580,7 @@ jobs:
       - gate-4-tests
       - gate-4-coverage
       - mcp-protocol
+      - woob-companion
       - gate-5-build
       - gate-6-docker
       - gate-7-e2e

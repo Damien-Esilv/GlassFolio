@@ -26,7 +26,9 @@
         "statusAll": "Tous les statuts",
         "statusCompleted": "Terminé",
         "statusPending": "En attente",
-        "search": "Rechercher des transactions..."
+        "search": "Rechercher des transactions...",
+        "showBankOperations": "Afficher les opérations des comptes courants et livrets",
+        "openCashflow": "Les voir dans le cash flow"
     },
     "table": {
         "dateUtc": "Date UTC",
@@ -118,7 +120,8 @@
                 "CTO": "Compte-titres (CTO)",
                 "PEA": "Plan d’épargne en actions (PEA)",
                 "CRYPTO": "Crypto",
-                "CASH": "Cash / épargne",
+                "CASH": "Compte courant",
+                "SAVINGS": "Livret d’épargne",
                 "OTHER": "Autre (prix saisi à la main)"
             },
             "countries": {
@@ -205,7 +208,8 @@
                     "identifier": "Actif : symbole, code ISIN ou devise",
                     "found": "Trouvé dans « {{column}} »",
                     "foundDerived": "Calculé à partir de la quantité et du prix unitaire",
-                    "missing": "Pas encore associé"
+                    "missing": "Pas encore associé",
+                    "accountCurrency": "devise du compte"
                 },
                 "pagination": {
                     "range": "Colonnes {{from}}–{{to}} sur {{total}}",
@@ -230,7 +234,13 @@
             "balanceAfter": "Solde après",
             "externalId": "ID externe (pour dédoublonnage)",
             "assetName": "Nom de l'actif",
-            "currency": "Devise"
+            "currency": "Devise",
+            "debitAmount": "Débit (sortie)",
+            "creditAmount": "Crédit (entrée)",
+            "category": "Catégorie de la banque",
+            "categoryParent": "Catégorie parente de la banque",
+            "counterparty": "Marchand / tiers",
+            "bankTxType": "Type d'opération bancaire"
         },
         "staging": {
             "stats": {
@@ -342,6 +352,31 @@
             "apply": "Appliquer",
             "cancel": "Annuler",
             "existingNote": "Cet actif est déjà dans votre portefeuille : les modifications s’appliquent immédiatement, pas seulement à cet import."
+        },
+        "bankImport": {
+            "title": "Des opérations bancaires, pas des investissements",
+            "body": "Chaque ligne du relevé devient une opération de votre compte courant ou livret : un achat, un revenu, un virement. Elle alimente votre cash flow et ne change jamais vos positions : ni actions, ni ETF."
+        },
+        "accountTakes": {
+            "title": "Ce que ce compte reçoit",
+            "checking": {
+                "short": "Opérations bancaires",
+                "title": "Compte courant : des opérations bancaires",
+                "body": "Chaque ligne du fichier devient une opération du compte : un achat, un revenu, un virement. Elle alimente votre cash flow et ne change jamais vos positions : ni actions, ni ETF."
+            },
+            "savings": {
+                "short": "Opérations ou solde",
+                "title": "Livret d’épargne : opérations ou solde",
+                "body": "Importez les opérations du livret (versements, retraits, intérêts), ou seulement son solde actuel.",
+                "operations": "Ses opérations",
+                "operationsHint": "Un relevé (CSV, OFX) : chaque ligne devient une opération du cash flow.",
+                "balance": "Son solde actuel",
+                "balanceHint": "Un solde, ou des soldes à plusieurs dates : pas d’opérations."
+            },
+            "investment": {
+                "short": "Ordres et positions",
+                "body": "Compte d’investissement : ordres, dividendes et positions (actions, ETF, crypto). Un relevé de compte courant va dans un compte courant."
+            }
         }
     },
     "cashWizard": {
@@ -349,10 +384,12 @@
         "subtitle": "Enregistrer le solde actuel pour {{accountName}}",
         "options": {
             "title": "Comment souhaitez-vous mettre à jour votre solde ?",
-            "manualTitle": "Saisie Manuelle",
+            "manualTitle": "Saisie manuelle",
             "manualDescription": "Saisir rapidement le solde actuel et la date du relevé",
             "csvTitle": "Import CSV",
-            "csvDescription": "Déposer un fichier CSV contenant l'historique des soldes pour tracer l'évolution dans le temps"
+            "csvDescription": "Déposer un fichier CSV contenant l'historique des soldes pour tracer l'évolution dans le temps",
+            "operationsTitle": "Opérations (relevé de compte)",
+            "operationsDescription": "Chaque ligne de votre relevé, entrées et sorties, pour le cash flow (CSV ou OFX)."
         },
         "manualForm": {
             "title": "Saisie manuelle du solde",
@@ -403,7 +440,8 @@
         "rollbackSuccess": "Import annulé avec succès. {{count}} transactions supprimées.",
         "rollbackError": "Échec de l'annulation de l'import. Veuillez réessayer.",
         "viewAll": "Voir tout l'historique",
-        "unknown": "Inconnu"
+        "unknown": "Inconnu",
+        "syncBadge": "Synchro auto"
     },
     "snapshotWizard": {
         "title": "Import snapshot",

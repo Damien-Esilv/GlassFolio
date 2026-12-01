@@ -1,0 +1,227 @@
+# Publishes the self-hosted package on GitHub Container Registry (TGLA-265), one package for both images:
+#   ghcr.io/damien-esilv/glassfolio:<version>        the app (server, interface, MCP bridge)
+#   ghcr.io/damien-esilv/glassfolio:<version>-woob   its French banks worker
+# Each tag holds an amd64 and an arm64 variant; Docker pulls the one of the machine. Users run them with
+# docker/compose.yaml, attached to the release. Building from the repository (docker-compose.yml) stays available.
+#
+# Runs only when a GitHub release is published by hand (the Desktop app workflow fills a draft; publishing it is
+# the maintainer's decision), or by hand as a dry run that builds both images for both platforms and pushes nothing.
+# First a start-up test: both images run together with docker/compose.yaml; if it fails, nothing is published.
+# Supply chain: actions pinned by commit, base images pinned by digest in the Dockerfiles, keyless cosign signature,
+# SBOM and provenance attestations attached to every image.
+name: Docker images
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      push:
+        description: 'Push the images to ghcr.io (false = build both platforms only, a dry run)'
+        type: boolean
+        default: false
+      version:
+        description: 'Version to publish when pushing, e.g. 1.1.0'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Nothing is pushed unless both images start together: built for amd64 (the runner), started with
+  # docker/compose.yaml on a throw-away project, checked by scripts/smoke-release-compose.mjs.
+  start-up-test:
+    name: Start-up test of both images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the app image (amd64)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: glassfolio:smoke
+          cache-from: type=gha,scope=glassfolio-app
+          cache-to: type=gha,mode=max,scope=glassfolio-app
+
+      - name: Build the bank worker image (amd64)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/woob.Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: glassfolio:smoke-woob
+          cache-from: type=gha,scope=glassfolio-woob
+          cache-to: type=gha,mode=max,scope=glassfolio-woob
+
+      - name: Start both containers and check them
+        env:
+          GLASSFOLIO_IMAGE: glassfolio:smoke
+          GLASSFOLIO_WOOB_IMAGE: glassfolio:smoke-woob
+        run: node scripts/smoke-release-compose.mjs
+
+  images:
+    name: Build and publish (${{ matrix.part }})
+    needs: start-up-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+      # Keyless cosign signature (OIDC)
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # One package, ghcr.io/damien-esilv/glassfolio: the app under 1.1.0 / 1.1 / latest, the bank worker
+          # under the same tags with -woob (1.1.0-woob, latest-woob). docker/compose.yaml pulls both.
+          - part: app
+            suffix: ''
+            dockerfile: docker/Dockerfile
+          - part: woob
+            suffix: -woob
+            dockerfile: docker/woob.Dockerfile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Untrusted values reach the script through the environment, never through ${{ }} in the script itself
+      - name: Version and whether to push
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          INPUT_PUSH: ${{ inputs.push }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$EVENT" = "release" ]; then
+            version="${RELEASE_TAG#v}"; push=true; latest=$([ "$PRERELEASE" = "true" ] && echo false || echo true)
+          else
+            version="${INPUT_VERSION#v}"; push="$INPUT_PUSH"; latest=false
+          fi
+          if [ "$push" = "true" ] && ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "::error::A version like 1.1.0 is required to push (got '$version')"; exit 1
+          fi
+          [ -n "$version" ] || version=0.0.0-dryrun
+          {
+            echo "version=$version"
+            echo "push=$push"
+            echo "latest=$latest"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU (arm64 builds on an amd64 runner)
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        if: steps.plan.outputs.push == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags and labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/damien-esilv/glassfolio
+          flavor: |
+            latest=false
+            suffix=${{ matrix.suffix }}
+          tags: |
+            type=semver,pattern={{version}},value=${{ steps.plan.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.plan.outputs.version }}
+            type=raw,value=latest,enable=${{ steps.plan.outputs.latest == 'true' }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/Damien-Esilv/GlassFolio
+            org.opencontainers.image.licenses=PolyForm-Noncommercial-1.0.0
+
+      - name: Build (amd64 + arm64) and push
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: ${{ steps.plan.outputs.push == 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=glassfolio-${{ matrix.part }}
+          cache-to: type=gha,mode=max,scope=glassfolio-${{ matrix.part }}
+
+      - name: Install cosign
+        if: steps.plan.outputs.push == 'true'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign the image (keyless)
+        if: steps.plan.outputs.push == 'true'
+        env:
+          IMAGE: ghcr.io/damien-esilv/glassfolio
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+
+      - name: Summary
+        env:
+          IMAGE: ghcr.io/damien-esilv/glassfolio
+          PART: ${{ matrix.part }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          PUSHED: ${{ steps.plan.outputs.push }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          {
+            echo "### ${IMAGE} (${PART})"
+            echo "- pushed: ${PUSHED}"
+            echo "- digest: \`${DIGEST}\`"
+            echo "- tags:"
+            printf '%s\n' "$TAGS" | sed 's/^/  - /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  compose-file:
+    name: Attach compose.yaml to the release
+    needs: images
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Upload docker/compose.yaml
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" docker/compose.yaml --clobber --repo "$GITHUB_REPOSITORY"

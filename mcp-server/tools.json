@@ -1,6 +1,46 @@
 {
   "tools": [
     {
+      "name": "add_watch_only_wallet",
+      "description": "Track a wallet from its public addresses (read-only: an address can never move funds): Bitcoin (addresses or xpub/ypub/zpub), Ethereum & EVM chains (0x addresses; ETH and main tokens on Ethereum, Arbitrum, Base, Optimism, Polygon) or Solana. Creates a crypto account named after the wallet unless accountId is given, then syncs its balances. Requires explicit human confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Wallet name, e.g. \"Ledger cold wallet\""
+          },
+          "addresses": {
+            "type": "string",
+            "description": "Public addresses (or Bitcoin extended public keys), separated by commas or spaces"
+          },
+          "chain": {
+            "type": "string",
+            "description": "Network of the addresses (default bitcoin)",
+            "enum": [
+              "bitcoin",
+              "evm",
+              "solana"
+            ]
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Existing crypto account to record the balance in (optional)"
+          }
+        },
+        "required": [
+          "label",
+          "addresses"
+        ]
+      },
+      "annotations": {
+        "title": "add_watch_only_wallet",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "create_alert_rule",
       "description": "Create a new custom alert rule for real-time portfolio monitoring (e.g. price threshold, P&L %, cash ratio). Requires user confirmation.",
       "inputSchema": {
@@ -38,6 +78,81 @@
       },
       "annotations": {
         "title": "create_alert_rule",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_cashflow_category",
+      "description": "Create a sub-category of the user under a built-in category (it takes the parent's colour and kind), e.g. \"Garage\" under housing. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "parentId": {
+            "type": "string",
+            "description": "Built-in category id from list_cashflow_categories (not internal_transfer)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the new sub-category (40 characters at most)."
+          }
+        },
+        "required": [
+          "parentId",
+          "name"
+        ]
+      },
+      "annotations": {
+        "title": "create_cashflow_category",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_categorization_rule",
+      "description": "Create a categorisation rule: every operation (past and future) whose label contains the text goes to the category, optionally only money in or out, one account, or an amount range. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "labelContains": {
+            "type": "string",
+            "description": "Text to find in the label (case and accents ignored), e.g. NETFLIX."
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Category id from list_cashflow_categories."
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out",
+              "any"
+            ],
+            "description": "Money in, money out or both (default)."
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Only operations of this account."
+          },
+          "minAmount": {
+            "type": "number",
+            "description": "Only operations of at least this absolute amount."
+          },
+          "maxAmount": {
+            "type": "number",
+            "description": "Only operations of at most this absolute amount."
+          }
+        },
+        "required": [
+          "labelContains",
+          "categoryId"
+        ]
+      },
+      "annotations": {
+        "title": "create_categorization_rule",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
@@ -102,6 +217,123 @@
       },
       "annotations": {
         "title": "get_asset_allocation",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_bank_sync_status",
+      "description": "French banks (BoursoBank, Fortuneo, Crédit Agricole… every bank Woob supports) read on the user's computer by Woob: whether this GlassFolio can reach banks (desktop app or self-hosted only, never the online app), which banks are supported, and which linked banks need the user to reconnect. Read-only; bank credentials and two-factor codes are only entered by the user in Settings → Connections.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_bank_sync_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_budget_status",
+      "description": "The user's monthly budgets (a spending cap per category) against what each category spent in a budget month: limit, spent, ratio, remaining and state (ok under 80 %, near from 80 %, over above the cap). Amounts in the base currency.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "Budget month YYYY-MM. Default: the current one."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Base currency ISO code. Default: EUR."
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_budget_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_cashflow_forecast",
+      "description": "End-of-month forecast of the checking and savings accounts counted in the cash flow: today's balance, the balance expected at the end of the budget month (lowest point too), and what makes it up (operations the banks announce as coming, recurring payments and income expected, day-to-day spending at the daily average of the last 3 months), with the daily curve.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Base currency ISO code. Default: EUR."
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_cashflow_forecast",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_cashflow_summary",
+      "description": "Cash flow of the user's checking and savings accounts for a period: money in, money out, savings invested, cash left available, savings rate, passive income coverage, monthly trend (12 months), totals per category and per bank, top merchants and the count of operations not categorised yet. Amounts are in the base currency, spending as positive numbers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "month",
+              "3m",
+              "6m",
+              "12m",
+              "ytd",
+              "all"
+            ],
+            "description": "Period: month (one budget month), 3m, 6m or 12m (the months up to month), ytd (the calendar year of month, up to today for this one) or all. Default: month."
+          },
+          "month": {
+            "type": "string",
+            "description": "Budget month YYYY-MM anchoring the period: the month itself, the last month of 3m/6m/12m, a month of the year for ytd. Default: the current month."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Base currency ISO code, e.g. EUR. Default: EUR."
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_cashflow_summary",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_cashflow_tax_items",
+      "description": "Tax reductions and credits spotted in the cash flow of an income year (France): donations (75 % for organisations helping people in need within its cap, else 66 % within 20 % of taxable income), home help and childcare (50 % credits within their caps), PER contributions (deductible within the cap on the tax notice; saving = contributions × marginal rate). Paid, base after caps, rate, estimated benefit and the operation ids. An estimate, not tax advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "string",
+            "description": "Income year, e.g. 2025."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Base currency ISO code. Default: EUR."
+          }
+        },
+        "required": [
+          "year"
+        ]
+      },
+      "annotations": {
+        "title": "get_cashflow_tax_items",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -289,6 +521,112 @@
       }
     },
     {
+      "name": "import_transactions",
+      "description": "Import a transaction history batch into an account from CSV text or structured rows (extracted from an image or PDF). Deduplicates by row hash, creates an undoable import batch, and recalculates positions. A bank statement goes to a checking or savings account and feeds the cash flow (see preview_transaction_import). Requires explicit human confirmation before execution. Always call preview_transaction_import first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Target account ID (optional when only one account exists)"
+          },
+          "csvText": {
+            "type": "string",
+            "description": "Raw CSV content (use this or rows)"
+          },
+          "mapping": {
+            "type": "object",
+            "description": "Optional explicit field->header overrides",
+            "additionalProperties": {
+              "type": "string",
+              "description": "CSV column header name"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "description": "Structured transaction rows extracted from an image or PDF statement",
+            "items": {
+              "type": "object",
+              "description": "One transaction row extracted from a PDF or screenshot",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "Transaction date in ISO YYYY-MM-DD format"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Transaction type (BUY, SELL, DEPOSIT, WITHDRAW, INCOME, EXPENSE, TRANSFER, SWAP)"
+                },
+                "symbol": {
+                  "type": "string",
+                  "description": "Asset ticker symbol (e.g. AAPL, BTC, EUR)"
+                },
+                "isin": {
+                  "type": "string",
+                  "description": "Optional 12-character ISIN code"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Optional instrument name"
+                },
+                "quantity": {
+                  "type": "string",
+                  "description": "Optional unit quantity"
+                },
+                "price": {
+                  "type": "string",
+                  "description": "Optional unit price"
+                },
+                "amount": {
+                  "type": "string",
+                  "description": "Cash amount of the transaction"
+                },
+                "fee": {
+                  "type": "string",
+                  "description": "Optional fee amount"
+                },
+                "feeAsset": {
+                  "type": "string",
+                  "description": "Optional fee asset/currency code"
+                },
+                "tax": {
+                  "type": "string",
+                  "description": "Optional withholding tax amount"
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Optional ISO 4217 currency code (EUR, USD, ...)"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Optional raw description label"
+                },
+                "category": {
+                  "type": "string",
+                  "description": "Optional category printed on a bank statement (e.g. Alimentation), used by the cash flow"
+                }
+              },
+              "required": [
+                "date",
+                "type",
+                "amount"
+              ]
+            }
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Original filename recorded on the import batch"
+          }
+        }
+      },
+      "annotations": {
+        "title": "import_transactions",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "list_alert_rules",
       "description": "List all custom user-defined alert rules (price threshold, P&L %, cash ratio) with their trigger history and enabled state.",
       "inputSchema": {
@@ -317,6 +655,99 @@
       }
     },
     {
+      "name": "list_cashflow_categories",
+      "description": "Categories of the cash flow: built-in ones (kind income, expense, savings or transfer; built-in sub-categories have a parentId) and the user's own sub-categories (custom=true, with their name). Use these ids with set_transaction_category and create_categorization_rule.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "list_cashflow_categories",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_cashflow_rules",
+      "description": "The user's categorisation rules: an operation whose label contains the text (and matches direction, account and amount bounds) goes to the category.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "list_cashflow_rules",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_cashflow_transactions",
+      "description": "Bank operations counted in the cash flow, newest first, with their category and why it was chosen (categorySource: override, transfer, rule, type, bank, keyword, fallback). Use uncategorizedOnly=true to get the operations still waiting for a category (fallback) before proposing categories with set_transaction_category.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "description": "First day included, YYYY-MM-DD."
+          },
+          "end": {
+            "type": "string",
+            "description": "Day after the last one included, YYYY-MM-DD."
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Only this category (and its sub-categories). Ids come from list_cashflow_categories."
+          },
+          "uncategorizedOnly": {
+            "type": "boolean",
+            "description": "Only operations not categorised yet."
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ],
+            "description": "Only money in or only money out."
+          },
+          "search": {
+            "type": "string",
+            "description": "Text searched in the label and the note."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum number of operations (default 100, at most 500)."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Base currency ISO code. Default: EUR."
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_cashflow_transactions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_connections",
+      "description": "List the automatic sync sources (SnapTrade, French banks, watch-only wallets…) with their status, last sync time and the GlassFolio accounts they feed. Credentials are never returned.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "list_connections",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "list_goals",
       "description": "List user financial goals, target amounts, current amounts, and completion percentages.",
       "inputSchema": {
@@ -325,6 +756,20 @@
       },
       "annotations": {
         "title": "list_goals",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_institutions",
+      "description": "List the institutions (banks, brokers, wallets) and their accounts: id, name, type, currency, number of operations, and the automatic sync that feeds each account (null when it is fed by imports and manual entries).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "list_institutions",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -421,6 +866,33 @@
       }
     },
     {
+      "name": "list_recurring_expenses",
+      "description": "Recurring payments and income detected over the last 6 months (subscriptions, rent, salary…): rhythm, average and last amount, price change (0.185 = +18.5 %), next expected date, the user's decision (detected, confirmed, ignored) and the payments of the month asked, made or expected. Amounts in the base currency; averageAmount and lastAmount are absolute, payments are signed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "Budget month YYYY-MM for the payments of the month. Default: the current one."
+          },
+          "includeIgnored": {
+            "type": "boolean",
+            "description": "Also list the series the user set aside."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Base currency ISO code. Default: EUR."
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_recurring_expenses",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "list_transactions",
       "description": "List recent financial transactions with optional filtering by asset ticker or operation type (Buy, Sell, Deposit, Withdrawal).",
       "inputSchema": {
@@ -448,6 +920,25 @@
       },
       "annotations": {
         "title": "list_transactions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_upcoming_operations",
+      "description": "Operations the user's banks announce as coming on checking and savings accounts (card payments not booked yet, scheduled transfers), as read by the last bank sync of the desktop app or Docker (online, the list is empty). They are not in the journal yet and change no balance. Soonest first; negative amount = money out.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Only this checking or savings account (ids from list_institutions)."
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_upcoming_operations",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -575,6 +1066,112 @@
       }
     },
     {
+      "name": "preview_transaction_import",
+      "description": "Read-only. Validate and preview a transaction history import into an account from raw CSV text (or XLSX-converted CSV, or an OFX bank statement converted to CSV) OR structured rows extracted from a PDF/screenshot. Reports valid, warning, duplicate and error counts plus sample rows. Nothing is saved. A bank statement goes to a checking or savings account (type checking or savings in list_institutions), never to an investment account: there the sign of each amount says money in or out, Debit/Credit columns and the bank's category are read, and the rows feed the cash flow (not the positions nor the tax engine). For rows extracted from a bank statement, use type DEPOSIT (money in) or WITHDRAW (money out), symbol = the currency, a signed amount, the label and the category printed on the statement.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Target account ID (optional when only one account exists)"
+          },
+          "csvText": {
+            "type": "string",
+            "description": "Raw CSV content (use this or rows)"
+          },
+          "mapping": {
+            "type": "object",
+            "description": "Optional explicit field->header overrides (transactionDate, amountPrimary, assetSymbol, ...)",
+            "additionalProperties": {
+              "type": "string",
+              "description": "CSV column header name"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "description": "Structured transaction rows extracted from an image or PDF statement",
+            "items": {
+              "type": "object",
+              "description": "One transaction row extracted from a PDF or screenshot",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "Transaction date in ISO YYYY-MM-DD format"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Transaction type (BUY, SELL, DEPOSIT, WITHDRAW, INCOME, EXPENSE, TRANSFER, SWAP)"
+                },
+                "symbol": {
+                  "type": "string",
+                  "description": "Asset ticker symbol (e.g. AAPL, BTC, EUR)"
+                },
+                "isin": {
+                  "type": "string",
+                  "description": "Optional 12-character ISIN code"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Optional instrument name"
+                },
+                "quantity": {
+                  "type": "string",
+                  "description": "Optional unit quantity"
+                },
+                "price": {
+                  "type": "string",
+                  "description": "Optional unit price"
+                },
+                "amount": {
+                  "type": "string",
+                  "description": "Cash amount of the transaction"
+                },
+                "fee": {
+                  "type": "string",
+                  "description": "Optional fee amount"
+                },
+                "feeAsset": {
+                  "type": "string",
+                  "description": "Optional fee asset/currency code"
+                },
+                "tax": {
+                  "type": "string",
+                  "description": "Optional withholding tax amount"
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Optional ISO 4217 currency code (EUR, USD, ...)"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Optional raw description label"
+                },
+                "category": {
+                  "type": "string",
+                  "description": "Optional category printed on a bank statement (e.g. Alimentation), used by the cash flow"
+                }
+              },
+              "required": [
+                "date",
+                "type",
+                "amount"
+              ]
+            }
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Original statement filename"
+          }
+        }
+      },
+      "annotations": {
+        "title": "preview_transaction_import",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "propose_csv_mapping",
       "description": "Read-only. Propose which GlassFolio field each column of any broker/bank CSV should feed, from its header and its cells (works on unknown layouts and foreign languages). Every column is reported as matched, ambiguous (a weak or contested guess) or unmatched, with example values and alternatives, so the user only has to decide the doubtful ones. Nothing is saved.",
       "inputSchema": {
@@ -600,6 +1197,51 @@
       "annotations": {
         "title": "propose_csv_mapping",
         "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "record_cash_operation",
+      "description": "Record a bank operation typed by hand in a checking or savings account (negative amount = money out). Account ids come from list_institutions. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Checking or savings account id."
+          },
+          "date": {
+            "type": "string",
+            "description": "Date of the operation, YYYY-MM-DD (not in the future)."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Signed amount in the account currency: negative for money out."
+          },
+          "label": {
+            "type": "string",
+            "description": "Label of the operation."
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Category id (optional: categorised automatically otherwise)."
+          },
+          "note": {
+            "type": "string",
+            "description": "Optional note."
+          }
+        },
+        "required": [
+          "accountId",
+          "date",
+          "amount",
+          "label"
+        ]
+      },
+      "annotations": {
+        "title": "record_cash_operation",
+        "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
       }
@@ -669,6 +1311,42 @@
       }
     },
     {
+      "name": "rename_account",
+      "description": "Rename an institution or an account. Requires explicit human confirmation. Use list_institutions to find the id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "What to rename",
+            "enum": [
+              "institution",
+              "account"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "Id from list_institutions"
+          },
+          "name": {
+            "type": "string",
+            "description": "New name (80 characters at most)"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ]
+      },
+      "annotations": {
+        "title": "rename_account",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "resend_verification_email",
       "description": "Send a new verification email (security code + confirmation link) to the current account address. Only for unverified email/password accounts. Requires explicit user confirmation.",
       "inputSchema": {
@@ -691,6 +1369,64 @@
       },
       "annotations": {
         "title": "rotate_encryption_key",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_budget",
+      "description": "Set the monthly spending cap of a top-level expense category (ids from list_cashflow_categories, kind expense, without parentId), or remove it with monthlyLimit null or 0. The user is notified when the category goes over its cap. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "description": "Top-level expense category id, e.g. dining."
+          },
+          "monthlyLimit": {
+            "type": "number",
+            "description": "Cap per budget month in the base currency; null or 0 removes the budget."
+          }
+        },
+        "required": [
+          "categoryId",
+          "monthlyLimit"
+        ]
+      },
+      "annotations": {
+        "title": "set_budget",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_cash_account_kind",
+      "description": "Make a checking account a savings account (Livret…) or the other way round: a checking account takes bank operations, a savings account its operations or its balance. Only between these two types; investment accounts keep theirs. Requires explicit human confirmation. Use list_institutions to find the id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account id from list_institutions"
+          },
+          "kind": {
+            "type": "string",
+            "description": "The new type",
+            "enum": [
+              "checking",
+              "savings"
+            ]
+          }
+        },
+        "required": [
+          "accountId",
+          "kind"
+        ]
+      },
+      "annotations": {
+        "title": "set_cash_account_kind",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
@@ -722,6 +1458,73 @@
       },
       "annotations": {
         "title": "set_cost_basis_method",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_recurring_status",
+      "description": "Confirm a detected recurring series (confirmed), set it aside because it is not a recurring payment (ignored: its operations then count as day-to-day spending), or forget the decision (detected). Keys come from list_recurring_expenses. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Series key from list_recurring_expenses."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "ignored",
+              "detected"
+            ],
+            "description": "The decision."
+          }
+        },
+        "required": [
+          "key",
+          "status"
+        ]
+      },
+      "annotations": {
+        "title": "set_recurring_status",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_transaction_category",
+      "description": "Put one or more cash flow operations (ids from list_cashflow_transactions) in a category. With createRule=true, the merchant of the first operation also becomes a rule so similar operations follow. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transactionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Operation id."
+            },
+            "description": "Ids of the operations (at most 500)."
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Category id from list_cashflow_categories."
+          },
+          "createRule": {
+            "type": "boolean",
+            "description": "Also create a rule from the merchant of the first operation."
+          }
+        },
+        "required": [
+          "transactionIds",
+          "categoryId"
+        ]
+      },
+      "annotations": {
+        "title": "set_transaction_category",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
@@ -771,6 +1574,62 @@
       "annotations": {
         "title": "suggest_next_milestone",
         "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "sync_connection",
+      "description": "Sync one source now: new activities or holdings are recorded in its accounts (a re-sync never duplicates; the batch can be rolled back from the import history). A French bank is never asked for a two-factor code here: if it wants one, the result is reauth_required and the user reconnects it in Settings → Connections. Requires explicit human confirmation. Use list_connections to find the id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "description": "Connection id from list_connections"
+          }
+        },
+        "required": [
+          "connectionId"
+        ]
+      },
+      "annotations": {
+        "title": "sync_connection",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_cashflow_operation",
+      "description": "Change how one cash flow operation shows (ids from list_cashflow_transactions): its note, its displayed label (null restores the bank's), or whether it is left out of the cash flow (excluded). The amount, date and account never change here. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "description": "Operation id."
+          },
+          "note": {
+            "type": "string",
+            "description": "Note (500 characters at most); empty or null removes it."
+          },
+          "displayLabel": {
+            "type": "string",
+            "description": "Label shown instead of the bank's (140 characters at most); null restores the bank's."
+          },
+          "excluded": {
+            "type": "boolean",
+            "description": "true leaves the operation out of the cash flow totals."
+          }
+        },
+        "required": [
+          "transactionId"
+        ]
+      },
+      "annotations": {
+        "title": "update_cashflow_operation",
+        "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
       }

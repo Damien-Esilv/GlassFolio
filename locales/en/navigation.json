@@ -12,6 +12,7 @@
         "performance": "Global Performance",
         "pl": "Realized vs Unrealized P&L",
         "fees": "Fee Analysis",
+        "cashflow": "Cash flow",
         "reports": "Analytics",
         "fiscalite": "Tax Assistant",
         "fiscaliteHub": "Tax Assistant Overview",
@@ -29,5 +30,6 @@
     "brandName": "Glassfolio",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
+    "resizeSidebar": "Resize sidebar",
     "toggleMenu": "Open or close the {{menu}} menu"
 }

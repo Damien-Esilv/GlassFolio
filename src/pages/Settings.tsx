@@ -2,11 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
-import {
+import { Building2,
     User, Lock, Upload, Globe, Moon, Bell, Sun, Laptop, Languages, RotateCcw, Calendar, Scale, Check, Palette,
     TrendingUp, Trophy, ShieldAlert, SlidersHorizontal, ExternalLink, Download, FileText, Database, Sparkles,
-    Info, AlertCircle, FileSpreadsheet, UserX, AlertTriangle
-} from 'lucide-react';
+    Info, AlertCircle, FileSpreadsheet, UserX, AlertTriangle, Link2, Wallet } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UserPreferences, NotificationCategoryPreferences } from '../types';
@@ -18,6 +17,8 @@ import { FRENCH_DEPARTMENTS, getTaxZoneForDepartment } from '../services/fiscal/
 import { SUPPORTED_CURRENCIES } from '../utils/currency';
 import { AISettingsTab } from '../components/ai/AISettingsTab';
 import { SecuritySettingsTab } from '../components/security/SecuritySettingsTab';
+import { ConnectionsTab } from '../components/connections/ConnectionsTab';
+import { AccountsTab } from '../components/accounts/AccountsTab';
 import { UserAvatar } from '../components/ui/UserAvatar';
 import { openConsentPreferences } from '../services/consentService';
 import { LEGAL_CONTACT_EMAIL, LEGAL_DOCUMENTS_VERSION } from '../config/legal';
@@ -27,6 +28,7 @@ import { StepUpAuthModal } from '../components/security/StepUpAuthModal';
 import { LocalStorageStatusCard } from '../components/security/LocalStorageStatusCard';
 import { CloudStorageStatusCard } from '../components/security/CloudStorageStatusCard';
 import { AssetLookupToggle } from '../components/settings/AssetLookupToggle';
+import { DesktopAboutCard } from '../components/settings/DesktopAboutCard';
 import { getAuthCapabilities } from '../services/security/authCapabilities';
 import { isShowcaseAvailable } from '../config/deployment';
 import { LegalLink } from '../components/ui/LegalLink';
@@ -38,8 +40,8 @@ const Settings: React.FC = () => {
     const { resetAccountDataToZero } = useData();
     const [searchParams] = useSearchParams();
     const initialTab = searchParams.get('tab');
-    const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'fiscal' | 'ai' | 'security'>(() => {
-        if (initialTab === 'fiscal' || initialTab === 'ai' || initialTab === 'security' || initialTab === 'preferences') {
+    const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'fiscal' | 'ai' | 'security' | 'connections' | 'accounts'>(() => {
+        if (initialTab === 'fiscal' || initialTab === 'ai' || initialTab === 'security' || initialTab === 'preferences' || initialTab === 'connections' || initialTab === 'accounts') {
             return initialTab;
         }
         return 'profile';
@@ -128,6 +130,8 @@ const Settings: React.FC = () => {
         else if (tab === 'fiscal') setActiveTab('fiscal');
         else if (tab === 'ai') setActiveTab('ai');
         else if (tab === 'security') setActiveTab('security');
+        else if (tab === 'connections') setActiveTab('connections');
+        else if (tab === 'accounts') setActiveTab('accounts');
     }, [searchParams]);
 
     // Profile Form State
@@ -243,6 +247,7 @@ const Settings: React.FC = () => {
             goals: true,
             security: true,
             system: true,
+            cashflow: true,
         },
         dormantCashThresholdPercent: 25,
         volatilityThresholdPercent: 15,
@@ -265,12 +270,12 @@ const Settings: React.FC = () => {
         await savePreferences({ notificationPreferences: updatedNotif });
     };
 
-    const handleToggleCategory = async (cat: 'portfolio' | 'fiscal' | 'goals' | 'security') => {
+    const handleToggleCategory = async (cat: 'portfolio' | 'fiscal' | 'goals' | 'security' | 'cashflow') => {
         const updatedNotif: NotificationCategoryPreferences = {
             ...notifPrefs,
             categories: {
                 ...notifPrefs.categories,
-                [cat]: !notifPrefs.categories[cat],
+                [cat]: !(notifPrefs.categories[cat] ?? true),
             },
         };
         await savePreferences({ notificationPreferences: updatedNotif });
@@ -302,9 +307,8 @@ const Settings: React.FC = () => {
 
     return (
         <div className="max-w-5xl mx-auto pb-12">
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-primary mb-2">{t('settings:title')}</h1>
-                <p className="text-secondary">{t('settings:subtitle')}</p>
+            <div className="mb-8 pb-4 border-b border-subtle">
+                <h1 className="text-3xl font-bold text-primary">{t('settings:title')}</h1>
             </div>
 
             <div className="flex flex-col md:flex-row gap-6 lg:gap-8">
@@ -330,6 +334,20 @@ const Settings: React.FC = () => {
                     >
                         <Lock size={18} className="shrink-0" />
                         <span>{t('settings:tabs.security')}</span>
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('connections')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all whitespace-nowrap ${activeTab === 'connections' ? 'bg-primary text-white shadow-lg' : 'text-secondary hover:bg-card-hover'}`}
+                    >
+                        <Link2 size={18} className="shrink-0" />
+                        <span>{t('settings:tabs.connections')}</span>
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('accounts')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all whitespace-nowrap ${activeTab === 'accounts' ? 'bg-primary text-white shadow-lg' : 'text-secondary hover:bg-card-hover'}`}
+                    >
+                        <Building2 size={18} className="shrink-0" />
+                        <span>{t('settings:tabs.accounts')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('fiscal')}
@@ -741,6 +759,25 @@ const Settings: React.FC = () => {
                                                                 <div className={`w-4 h-4 bg-white rounded-full transition-transform ${notifPrefs.categories.security ? 'translate-x-[16px]' : 'translate-x-0'}`} />
                                                             </button>
                                                         </div>
+
+                                                        {/* Cash flow (Epic E52) */}
+                                                        <div className="flex items-center justify-between p-3 rounded-xl bg-subtle border border-subtle">
+                                                            <div className="flex items-center gap-2.5 mr-2">
+                                                                <Wallet size={16} className="text-brand shrink-0" />
+                                                                <div>
+                                                                    <p className="text-xs font-medium text-primary">{t('notifications:settings.categoryCashflow')}</p>
+                                                                    <p className="text-[10px] text-tertiary line-clamp-1">{t('notifications:settings.categoryCashflowDesc')}</p>
+                                                                </div>
+                                                            </div>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleToggleCategory('cashflow')}
+                                                                className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${(notifPrefs.categories.cashflow ?? true) ? 'bg-primary' : 'bg-card border border-subtle'}`}
+                                                                aria-label={t('notifications:settings.categoryCashflow')}
+                                                            >
+                                                                <div className={`w-4 h-4 bg-white rounded-full transition-transform ${(notifPrefs.categories.cashflow ?? true) ? 'translate-x-[16px]' : 'translate-x-0'}`} />
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </div>
 
@@ -959,6 +996,9 @@ const Settings: React.FC = () => {
                                     )}
                                 </div>
                             </div>
+
+                            {/* Desktop app only: version and update controls */}
+                            <DesktopAboutCard />
 
                             {/* Legal & Privacy (E15) — shown only when showcase legal documents are available */}
                             {isShowcaseAvailable() && (
@@ -1277,6 +1317,9 @@ const Settings: React.FC = () => {
                             <AISettingsTab />
                         </div>
                     )}
+
+                    {activeTab === 'connections' && <ConnectionsTab />}
+                    {activeTab === 'accounts' && <AccountsTab />}
                 </div>
             </div>
 

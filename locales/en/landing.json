@@ -37,16 +37,16 @@
     "githubAria": "View the source code on GitHub",
     "navSecurity": "Security",
     "navAi": "AI",
-    "navMore": "And also",
     "navLocalCloud": "Local or cloud",
-    "sectionsNavAria": "Page sections",
+    "sectionsNavAria": "Main menu",
     "pagesNavAria": "Pages",
     "installButton": "Install",
     "pageAbout": "The project",
     "pageRoadmap": "Roadmap",
     "pageChangelog": "Changelog",
     "pageDocs": "Documentation",
-    "pageContact": "Contact"
+    "pageContact": "Contact",
+    "navSync": "Sync"
   },
   "hero": {
     "badge": "Private, encrypted wealth tracking",
@@ -55,23 +55,9 @@
     "envelopesBadge": "PEA • CTO • Crypto • Assurance-Vie • Livrets",
     "cardTitle": "Multi-Envelope Wealth Overview",
     "demoCard": {
-      "badge": "Instant Access • No sign-up required",
-      "title": "Explore the full GlassFolio experience live",
-      "subtitle": "Try the complete application with zero friction — no email, no sign-up: PEA, brokerage, crypto, Cerfa tax helper and AI assistant with a preloaded sample portfolio.",
       "cta": "Try the 1-Click Interactive Demo",
       "ctaLoading": "Unlocking demo vault...",
-      "perks": {
-        "noAccount": "100% anonymous & no account needed",
-        "realAssets": "Pre-populated realistic portfolio",
-        "aiAssistant": "Active AI assistant & local MCP server",
-        "taxEngine": "Full French fiscal simulator unlocked"
-      },
-      "stats": {
-        "portfolioValue": "€148,450",
-        "portfolioLabel": "Sample Net Worth",
-        "unrealizedGain": "+€18,420 (+14.17%)",
-        "envelopes": "6 active envelopes"
-      }
+      "hint": "No sign-up, with a sample portfolio"
     },
     "envelopeFilterLabel": "Filter Envelope",
     "currencySwitchLabel": "Base Currency",
@@ -98,12 +84,13 @@
       "ariaLabel": "Two ways to use GlassFolio",
       "local": {
         "title": "Run it at home",
-        "tagline": "Self-hosted with Docker",
+        "tagline": "Desktop app or Docker",
         "points": {
           "p1": "Your data stays on your machine",
           "p2": "Source-available code, full control"
         },
-        "cta": "Install it locally"
+        "cta": "Download the desktop app",
+        "ctaDocker": "Prefer Docker? Install it with Docker"
       },
       "cloud": {
         "title": "Use it online",
@@ -123,8 +110,69 @@
     "kdf": "key-derivation rounds protect your vault password",
     "languages": "languages, every screen translated"
   },
+  "explore": {
+    "title": "GlassFolio at a glance",
+    "subtitle": "One page per subject: open the one you care about.",
+    "cards": {
+      "features": {
+        "title": "Your wealth, cash flow and taxes in one place",
+        "body": "The real screens of the demo account, one feature at a time.",
+        "items": {
+          "dashboard": "Dashboard",
+          "positions": "Positions across brokers",
+          "performance": "Performance and fees",
+          "cashflow": "Cash flow and budgets",
+          "flows": "Where your money goes",
+          "tax": "French tax",
+          "import": "CSV and statement import",
+          "progress": "Goals and progress"
+        },
+        "cta": "See the features"
+      },
+      "sync": {
+        "title": "Accounts that update themselves",
+        "body": "Brokers with your SnapTrade keys, crypto wallets from public addresses, and French banks through Woob on your computer.",
+        "points": {
+          "p1": "Positions and balances brought in on their own",
+          "p2": "Bank operations feed your cash flow",
+          "p3": "Credentials encrypted in your vault"
+        },
+        "cta": "How sync works"
+      },
+      "security": {
+        "title": "Encrypted before it is saved",
+        "body": "Your data is encrypted on your device with a key derived from your password, then protected in transit and at rest.",
+        "points": {
+          "p1": "AES-256-GCM, a key that never leaves your side",
+          "p2": "Passkeys and authenticator apps",
+          "p3": "A recovery key you keep"
+        },
+        "cta": "The security details"
+      },
+      "ai": {
+        "title": "The AI of your choice",
+        "body": "Run the assistant with Ollama on your computer, with your own API key, or from Claude Code, Codex or Cursor through MCP.",
+        "points": {
+          "p1": "{{count}} tools on your own data",
+          "p2": "Every change waits for your approval",
+          "p3": "Secrets removed before a prompt leaves the app"
+        },
+        "cta": "Choose your AI"
+      },
+      "localCloud": {
+        "title": "On your computer or online",
+        "body": "The desktop app, the Docker edition or the online app: the same encrypted vault, you choose where it lives.",
+        "points": {
+          "p1": "Desktop app for Mac, Windows and Linux",
+          "p2": "Docker on your computer or a home server",
+          "p3": "Online, with nothing to install"
+        },
+        "cta": "Compare the three"
+      }
+    }
+  },
   "story": {
-    "title": "The app, screen by screen",
+    "title": "Your wealth, cash flow and taxes in one place",
     "subtitle": "Real screens from the demo account. Scroll through what GlassFolio does every day.",
     "addressBar": "app.glassfolio.dev",
     "stepNavLabel": "Feature tour steps",
@@ -159,6 +207,26 @@
         },
         "alt": "Fee analysis page showing the yearly and compounded cost of each fund"
       },
+      "cashflow": {
+        "title": "Your cash flow, month after month",
+        "body": "Money in, recurring payments, day-to-day spending and savings, month by month, with the savings rate and what stays available.",
+        "points": {
+          "p1": "Monthly budget per category, the gauge turns orange at 80 %",
+          "p2": "Expected balance at the end of the month",
+          "p3": "Bank operations by CSV or OFX, or from your French bank"
+        },
+        "alt": "Cash flow overview with monthly bars of money in and out and the savings rate"
+      },
+      "flows": {
+        "title": "See where your money goes",
+        "body": "From your income to taxes, savings and spending in one diagram, with each operation sorted into its category.",
+        "points": {
+          "p1": "Categories assigned automatically, with your own rules",
+          "p2": "Subscriptions and recurring payments detected over 6 months",
+          "p3": "The assistant suggests a category for the rest, you approve"
+        },
+        "alt": "Flow diagram from income to taxes, savings and spending categories"
+      },
       "tax": {
         "title": "A modular tax engine",
         "body": "French tax rules are built in natively, and the engine is designed to welcome new jurisdictions as they come.",
@@ -171,9 +239,9 @@
       },
       "import": {
         "title": "Import from your broker in a few clicks",
-        "body": "Drop the CSV export of your broker or exchange: the format is recognised and columns are mapped for you.",
+        "body": "Drop the CSV export of your broker or exchange: the format is recognised and columns are mapped for you. A PDF or a photo of a statement? The assistant reads it for you.",
         "points": {
-          "p1": "BoursoBank, Trade Republic, Binance, Kraken, Bitget, Coinbase",
+          "p1": "BoursoBank, Trade Republic, Binance, Kraken, Bitget, Coinbase, Revolut, Bitpanda",
           "p2": "Duplicates skipped automatically",
           "p3": "Every import can be rolled back"
         },
@@ -238,6 +306,24 @@
         "title": "Recovery under your control",
         "body": "A recovery key generated for you restores access if you lose your password."
       }
+    },
+    "sync": {
+      "title": "Automatic sync: what stays where",
+      "subtitle": "Each way of syncing keeps your secrets on your side.",
+      "items": {
+        "banks": {
+          "title": "French banks (Woob)",
+          "body": "Your bank credentials are stored encrypted in your vault on your device. They are decrypted only in memory, on your computer, for the time of the connection; no GlassFolio server and no third party ever sees them. Only the bank session is kept locally, and deleted with the connection."
+        },
+        "wallets": {
+          "title": "Crypto wallets",
+          "body": "Only public addresses, read-only: nothing secret is stored and a private key is never asked for."
+        },
+        "brokers": {
+          "title": "Brokers (SnapTrade)",
+          "body": "Your SnapTrade keys are encrypted in your vault. Your broker data goes through the SnapTrade service, under the SnapTrade terms you accept when you create your keys. GlassFolio is not affiliated with SnapTrade."
+        }
+      }
     }
   },
   "aiChoice": {
@@ -267,7 +353,51 @@
       "approval": "Every change to your data waits for your approval",
       "tools": "{{count}} tools, read-only unless you confirm"
     },
-    "trademarkNotice": "Ollama, OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Claude Desktop, and Cursor are trademarks of their respective owners. GlassFolio is an independent project and is not affiliated with, sponsored by, or endorsed by any of these entities."
+    "trademarkNotice": "Ollama, OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Claude Code, Claude Desktop, Codex, Cursor and Antigravity are trademarks of their respective owners. GlassFolio is an independent project and is not affiliated with, sponsored by, or endorsed by any of these entities.",
+    "providers": {
+      "title": "Works with your API key",
+      "body": "Connect the built-in assistant to one of these providers with your own API key, kept encrypted in your vault. Or run it on your computer with Ollama, without a key.",
+      "listLabel": "AI providers of the built-in assistant",
+      "ollama": "Ollama, on your computer"
+    },
+    "clients": {
+      "title": "Works with your AI tools",
+      "body": "The MCP bridge on your computer lets these clients call GlassFolio’s tools on your data, while your unlocked tab does the work.",
+      "docsLink": "MCP setup guide"
+    },
+    "examples": {
+      "title": "Ask it about your money",
+      "subtitle": "Illustrative examples on the demo account: the assistant calls GlassFolio’s tools on your data, and any change waits for your approval.",
+      "tabsLabel": "Example questions",
+      "toolsUsed": "Tools called",
+      "confirmTitle": "Your approval is needed",
+      "approve": "Approve",
+      "decline": "Decline",
+      "items": {
+        "allocation": {
+          "question": "What share of my wealth is in crypto?",
+          "answer": "Crypto is 31.9 % of your portfolio, about €44,100, mostly Bitcoin and Ethereum. Equities follow at 30.7 %, then ETFs and cash."
+        },
+        "cashflow": {
+          "question": "Where did my money go this month?",
+          "answer": "Housing comes first, then groceries and transport. Recurring payments such as rent and subscriptions make up about half of what went out, and you set aside part of your income as savings."
+        },
+        "tax": {
+          "question": "Flat tax or progressive scale: which costs me less on my dividends?",
+          "answer": "With an 11 % marginal rate, the progressive scale costs you less than the flat tax (PFU): tick box 2OP on your 2042 return. From a 30 % marginal rate, the flat tax usually wins."
+        },
+        "budget": {
+          "question": "Set a €300 monthly budget for restaurants",
+          "answer": "I will set a €300 monthly cap on Restaurants. Its gauge turns orange at 80 % and you are told if you go over.",
+          "confirm": "Set the Restaurants budget to €300 per month?"
+        },
+        "alert": {
+          "question": "Warn me if Bitcoin falls below €50,000",
+          "answer": "I will create a price alert on Bitcoin (BTC) for when it drops below €50,000.",
+          "confirm": "Create this price alert on Bitcoin?"
+        }
+      }
+    }
   },
   "bento": {
     "title": "And also",
@@ -291,21 +421,47 @@
       "badge": "Alerts",
       "title": "Alerts that watch for you",
       "description": "Get notified when a price crosses a threshold, a position reaches a gain or loss target, or your cash share grows too large."
+    },
+    "vaults": {
+      "badge": "Local",
+      "title": "Several independent vaults",
+      "description": "On the desktop app and Docker, create, rename and switch between separate vaults, each with its own password, next to a demo account kept apart."
+    },
+    "figures": {
+      "badge": "Readability",
+      "title": "Figures you can compare at a glance",
+      "description": "Amounts line up in columns with figures of equal width, so a gain, a fee or a balance reads at a glance in every table."
     }
   },
   "localCloud": {
-    "title": "Two ways to use GlassFolio",
+    "title": "Three ways to use GlassFolio",
     "subtitle": "The same app, the same encryption and the same features. Choose where it runs, and switch whenever you like.",
-    "local": {
-      "title": "Self-hosted",
-      "tagline": "Docker on your computer or server",
+    "desktop": {
+      "badge": "Recommended",
+      "title": "Desktop app",
+      "tagline": "Install it like any other app, on Mac, Windows or Linux",
+      "points": {
+        "p1": "Its own window: no Docker, no terminal",
+        "p2": "Your data stays on your computer, encrypted",
+        "p3": "New versions offered inside the app"
+      },
+      "windowTitle": "GlassFolio",
+      "cta": "Get the desktop app"
+    },
+    "docker": {
+      "title": "Docker",
+      "tagline": "On your computer or a home server, opened in your browser",
       "points": {
         "p1": "Full control: your data never leaves your disk",
         "p2": "Source-available code you can audit",
         "p3": "Works offline, except for market prices"
       },
       "ctaGithub": "View the code on GitHub",
-      "ctaGuide": "Read the installation guide"
+      "ctaGuide": "Read the installation guide",
+      "badge": "Most complete",
+      "imageNote": "These commands use the image published on GitHub:",
+      "buildNote": "Prefer to build it yourself?",
+      "buildLink": "Build it from the source"
     },
     "cloud": {
       "title": "Cloud",
@@ -328,12 +484,12 @@
     "compare": {
       "title": "Side by side",
       "criterion": "Criterion",
-      "local": "Self-hosted (Docker)",
+      "local": "Self-hosted (desktop or Docker)",
       "cloud": "Cloud (app.glassfolio.dev)",
       "rows": {
         "data": {
           "label": "Where your data lives",
-          "local": "Encrypted vault in a volume on your own disk",
+          "local": "Encrypted vault on your own disk",
           "cloud": "Encrypted vault in Supabase, isolated per account"
         },
         "account": {
@@ -387,7 +543,7 @@
       "copyLabel": "Copy the install commands",
       "replay": "Replay the installation",
       "outputLabel": "Container output",
-      "built": "Image glassfolio:local built",
+      "built": "GlassFolio package downloaded (app and Woob)",
       "volume": "Volume glassfolio-data ready",
       "running": "GlassFolio is running on {{url}}"
     }
@@ -398,7 +554,7 @@
     "items": {
       "q1": {
         "question": "Where is my financial data stored and can anyone read it?",
-        "answer": "Your portfolio (positions, transactions, goals, AI keys) is encrypted in your browser with AES-256-GCM before it is saved, using a key derived from your password with PBKDF2-SHA256 (600,000 iterations) and HKDF. In the cloud edition only that ciphertext reaches Supabase, where row-level security keeps each account isolated; in the Docker edition it is written to a volume on your own disk. Nobody else holds your password, so nobody else can read your records."
+        "answer": "Your portfolio (positions, transactions, goals, AI keys) is encrypted in your browser with AES-256-GCM before it is saved, using a key derived from your password with PBKDF2-SHA256 (600,000 iterations) and HKDF. In the cloud edition only that ciphertext reaches Supabase, where row-level security keeps each account isolated; in the desktop and Docker editions it is written to your own disk. Nobody else holds your password, so nobody else can read your records."
       },
       "q2": {
         "question": "Does the tax engine replace an official tax return?",
@@ -406,25 +562,48 @@
       },
       "q3": {
         "question": "Which brokers, envelopes and CSV formats are supported?",
-        "answer": "GlassFolio recognises CSV exports from BoursoBank, Trade Republic, Binance, Kraken, Bitget and Coinbase, in history or snapshot mode, and tracks PEA, CTO, life insurance, savings accounts and crypto wallets."
+        "answer": "GlassFolio recognises CSV exports from BoursoBank, Trade Republic, Binance, Kraken, Bitget, Coinbase, Revolut and Bitpanda, in history or snapshot mode, and tracks PEA, CTO, life insurance, savings accounts and crypto wallets."
       },
       "q4": {
         "question": "How does the AI assistant protect my privacy?",
         "answer": "You choose where it runs: a local Ollama model so nothing leaves your machine, or your own API key with the provider of your choice. Secrets are removed before any prompt leaves the app, and every change to your data waits for your approval. Your AI tools (Claude Code, Codex, Cursor) can also call GlassFolio's tools through a bridge on your computer, while your tab is open and unlocked: the results then go to the model of that tool."
       },
       "q5": {
-        "question": "What is the difference between the cloud edition and the Docker edition?",
-        "answer": "The cloud edition (app.glassfolio.dev) uses Supabase for sign-in, email verification and storage of your encrypted vault. The Docker edition runs the whole app on your machine: no account, no email, and the encrypted vault lives in the glassfolio-data volume, so clearing your browser loses nothing. Both share the same features, encryption and two-factor options."
+        "question": "What is the difference between the cloud, desktop and Docker editions?",
+        "answer": "The cloud edition (app.glassfolio.dev) uses Supabase for sign-in, email verification and storage of your encrypted vault. The desktop app and the Docker edition run the whole app on your machine: no account, no email, and the encrypted vault lives in a folder on your own disk, so clearing a browser loses nothing. All three share the same features, encryption and two-factor options."
       },
       "q6": {
         "question": "How can I try GlassFolio without creating an account?",
-        "answer": "Use the demo button at the top of this page. It opens a pre-filled demo portfolio (PEA, CTO, crypto, tax scenarios and goals) in your browser. You can still log in or create your own account afterwards."
+        "answer": "Use the demo button below. It opens a pre-filled demo portfolio (PEA, CTO, crypto, tax scenarios and goals) in your browser. You can still log in or create your own account afterwards."
       },
       "q7": {
         "question": "How do I install the Docker edition?",
-        "answer": "Install Docker and Node.js 22, then run three commands: git clone https://github.com/Damien-Esilv/GlassFolio.git, cd GlassFolio and npm run docker:up. Open http://localhost:3780 and create your vault. The self-hosting guide covers configuration, network access, backups and updates."
+        "answer": "Install Docker, then in an empty folder run: curl -fsSLO https://github.com/Damien-Esilv/GlassFolio/releases/latest/download/compose.yaml and docker compose up -d. Docker downloads the published images and starts the app and its French banks worker. Open http://localhost:3780 and create your vault. You can also build the images from the source code (git clone, then npm run docker:up). The self-hosting guide details configuration, network access, backups and updates."
+      },
+      "q8": {
+        "question": "Can I use GlassFolio without Docker or a browser tab?",
+        "answer": "Yes. The desktop app for Mac, Windows and Linux opens GlassFolio in its own window. On the download page one button picks the right installer for your computer (a .dmg for a Mac, an .exe for Windows, an AppImage or a .deb for Linux), and the other versions are one click away. Open it and create your vault: your data stays on your computer, encrypted. The app checks for new versions and installs them when you click."
+      },
+      "q9": {
+        "question": "Why does my system warn me the first time I open the desktop app?",
+        "answer": "GlassFolio is free and source-available, and it is not signed with a paid developer certificate yet, so macOS and Windows ask you to confirm the first launch. On a Mac, open System Settings > Privacy & Security and click Open Anyway. On Windows, click More info, then Run anyway. The download page shows the steps for each system, and every release lists the SHA-256 fingerprint of each installer so you can check your download."
+      },
+      "q10": {
+        "question": "Can I use my password manager’s autofill or a passkey in the desktop app?",
+        "answer": "The desktop app unlocks with your master password. Autofill from a password manager extension (1Password, Bitwarden, your browser’s manager…) is not available in it on any system, since extensions only run in a browser. Passkeys are not available on a Mac; on Windows and Linux, it depends on your system. Both work in the browser editions (Docker and cloud)."
+      },
+      "q11": {
+        "question": "Can my accounts update themselves?",
+        "answer": "Yes, in three ways: your brokers through your own SnapTrade API keys, your crypto wallets from their public addresses (read-only), and your French banks through Woob, on your computer. Syncs run on their own at regular intervals; credentials stay encrypted in your vault and nothing goes through a GlassFolio server. GlassFolio is not affiliated with SnapTrade."
+      },
+      "q12": {
+        "question": "Why do French banks only work in the desktop app and Docker?",
+        "answer": "Woob signs in to your bank’s website from your own computer, with your credentials decrypted only in memory. The online app never contacts a bank: that would mean a server handling your bank credentials. Use the desktop app (Woob included, nothing to install) or the Docker edition."
       }
-    }
+    },
+    "pageTitle": "Questions on this subject",
+    "allQuestions": "All the questions",
+    "intro": "How to try GlassFolio and install it, where your data lives, the automatic sync, the AI assistant and the tax engine."
   },
   "footer": {
     "ctaTitle": "Ready to experience private, institutional-grade wealth tracking?",
@@ -440,7 +619,7 @@
     "accessibility": "Accessibility (RGAA)",
     "cookiePreferencesBtn": "Cookie Preferences",
     "regulatoryDisclaimer": "AMF / DGFiP Notice: GlassFolio is a source-available informational software showcase. Simulations and analytics are provided for educational purposes only and never constitute personalized investment, legal, or fiscal advice.",
-    "trademarkNotice": "Nominative Trademark Use: All third-party bank, broker, exchange, and trademark names mentioned throughout GlassFolio (including BoursoBank, Trade Republic, Binance, Kraken, Bitget, and Coinbase) remain the exclusive property of their respective trademark holders. They are referenced strictly for descriptive interoperability purposes (Art. L.713-6 CPI / EU Trademark Regulation Art. 14).",
+    "trademarkNotice": "Nominative Trademark Use: All third-party bank, broker, exchange, and trademark names mentioned throughout GlassFolio (including BoursoBank, Trade Republic, Binance, Kraken, Bitget, Coinbase, Revolut, and Bitpanda) remain the exclusive property of their respective trademark holders. They are referenced strictly for descriptive interoperability purposes (Art. L.713-6 CPI / EU Trademark Regulation Art. 14).",
     "copyright": "© {{year}} GlassFolio — Source-Available E2EE FinTech Architecture.",
     "sourceHeading": "Source code",
     "githubRepo": "GitHub repository",
@@ -450,6 +629,75 @@
       "local": "Local",
       "cloud": "Cloud"
     },
-    "projectHeading": "The project"
+    "projectHeading": "The project",
+    "downloadApp": "Download the desktop app",
+    "discoverHeading": "Discover"
+  },
+  "sync": {
+    "title": "Your accounts update themselves",
+    "subtitle": "Connect a broker, a crypto wallet or your French bank once: GlassFolio brings in positions and balances on its own, so your dashboard stays up to date without a single import.",
+    "modes": {
+      "brokers": {
+        "title": "Brokers, with your API keys",
+        "where": "Online and local",
+        "description": "The brokers SnapTrade supports (Interactive Brokers and many others): positions and operations of your securities accounts. You create your own SnapTrade keys; they stay encrypted in your vault.",
+        "siteLink": "SnapTrade official site",
+        "siteNote": "GlassFolio is not affiliated with SnapTrade.",
+        "more": "And about 40 other brokers and exchanges supported by SnapTrade.",
+        "listLabel": "Brokers supported by SnapTrade"
+      },
+      "wallets": {
+        "title": "Crypto wallets, read-only",
+        "where": "Online and local",
+        "description": "Bitcoin (addresses or xpub), Ethereum and EVM networks, Solana: from public addresses only. GlassFolio reads the balances and can never move your funds.",
+        "listLabel": "Networks the wallets read"
+      },
+      "banks": {
+        "title": "French banks, on your computer",
+        "where": "Local only",
+        "description": "BoursoBank, Fortuneo, Crédit Agricole and 80+ banks through Woob: positions of your PEA, securities account, life insurance and PER, plus the balance of your current and savings accounts.",
+        "siteLink": "Woob official site",
+        "siteNote": "Free software under the LGPL licence, independent from GlassFolio."
+      }
+    },
+    "localOnly": "Your bank is read from your own computer: available in the desktop app and the Docker edition, not in the online app.",
+    "localOnlyLink": "Get the desktop app",
+    "promise": "Credentials and keys stay encrypted in your vault, nothing goes through a GlassFolio server, and a bank code is only ever asked when you click Connect yourself.",
+    "how": {
+      "title": "How it works",
+      "subtitle": "Connect once, then let it run.",
+      "steps": {
+        "connect": {
+          "title": "Connect once",
+          "body": "Pick your broker, wallet or bank and enter its keys, address or credentials. A bank code is only asked when you click Connect yourself."
+        },
+        "vault": {
+          "title": "Kept encrypted in your vault",
+          "body": "Keys and credentials are stored encrypted with the rest of your data, and decrypted only in memory for the time of a sync."
+        },
+        "run": {
+          "title": "Syncs run on their own",
+          "body": "Every day by default, or as often as every hour: positions and balances come in without a single import."
+        },
+        "cashflow": {
+          "title": "Your cash flow fills itself",
+          "body": "The operations of your current and savings accounts feed the cash flow: categories, budgets and forecast stay up to date."
+        }
+      },
+      "screenshotAlt": "Connections settings listing a broker, crypto wallets and a French bank",
+      "securityLink": "What each sync keeps, and where"
+    },
+    "banks": {
+      "title": "The French banks of Woob",
+      "rows": {
+        "banks": "Banks",
+        "savings": "Brokers, savings and life insurance"
+      },
+      "notice": "The names and logos belong to their owners – GlassFolio is not affiliated with any of these companies. List drawn from the Woob modules GlassFolio ships – BoursoBank has been checked on a real account, the others work through Woob as is.",
+      "infoLabel": "More about the banks Woob reads",
+      "infoTitle": "Every bank of the list",
+      "infoClose": "Close",
+      "infoBody": "Woob is free software, independent from GlassFolio, that reads banking websites. GlassFolio runs it on your computer, in the desktop app or the Docker edition."
+    }
   }
 }

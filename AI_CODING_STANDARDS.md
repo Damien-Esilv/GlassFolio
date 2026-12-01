@@ -29,9 +29,17 @@ This project is an advanced financial dashboard ("GlassFolio"). Homogeneity, aes
     *   Identifiers are strictly decoupled from financial gains/losses to avoid semantic contradictions.
     *   Use `getComparisonSeriesTokens(index)` for stable series indexing (wrapping modulo 8).
     *   Use `getAssetStableColor(symbol)` for deterministic, permanent ticker color consistency across all charts and tables.
+*   **Cash Flow Palette (`src/constants/cashflowPalette.ts`, Epic E52):**
+    The cash flow needs more colours than the 8 comparison slots. Its own variables `--color-cashflow-*` are declared in every theme block of `src/index.css` (contrast ≥ 3:1 on `--bg-card`, checked by `tests/unit/standards/cashflowPalette.test.ts`):
+    *   Roles (`CASHFLOW_ROLE_TOKENS`): `income`, `expense` (day-to-day), `expenseFixed` (recurring), `available`, `savings`, `transfer`, `forecast`.
+    *   16 spending-category slots (`CASHFLOW_CATEGORY_PALETTE`, neighbouring slots far apart on the colour wheel) and 4 income shades (`CASHFLOW_INCOME_PALETTE`).
+    *   A 7-step sequential ramp (`CASHFLOW_RAMP`, light → dark) for amount buckets.
+    *   A category's colour comes from `getCashflowCategoryTokens(categoryId)` (`src/constants/cashflowCategories.ts`); a custom sub-category takes its parent's colour.
+    *   Gains/losses semantics are unchanged: budget states and deltas still use `THEME_INTENT` / `TrendBadge`.
 *   **UI Micro-Primitives:**
     *   `<TrendValue value={delta} format="currency" showIcon />`: Standardized P&L value renderer with automatic signs, colors, and `TrendingUp`/`TrendingDown` icons.
     *   `<TrendBadge value={delta} isPercent />`: Standardized variation badge with semantic subtle background and colored text.
+    *   `goodDirection="down"` (both): a rise is shown as bad news, for spending (`getTrendTokens(value, 'down')`).
 
 ### 1.3. Form Elements (Inputs & Dropdowns)
 *   **Problem:** Browser default inputs often have white backgrounds or unreadable text in Dark Mode if transparency is used wrongly.
@@ -50,6 +58,18 @@ The system supports three distinct themes. Your code must support all three auto
     2.  **Dark**: Zinc-based standard dark mode.
     3.  **Midnight**: Deep slate/blue mode (`data-theme="night"`).
 *   **Component Rule:** Test your components against the "Midnight" theme to ensure proper contrast. If it looks good in Midnight, it usually works in Dark.
+*   **Accent vs logo blue:** buttons, links and highlights use `bg-primary` / `text-brand`, which follow the theme (cyan in Neon, green in Emerald). `brand-static` is the logo's fixed blue and is reserved for the logo (checked by `visualThemingAudit.test.ts`).
+
+### 1.5. Consistency With the Existing Page
+Before adding to or changing an existing page, read the page first and reuse what it already does, so the result looks as if it had always been there.
+*   **Look at the neighbours:** card shell (background, border, radius, padding, shadow), card titles, section links ("See all", "View badges"), buttons, spacing, grid columns, empty states, number formatting and animations already used on the page.
+*   **Copy before inventing:** a new card, link or button takes the classes and wording pattern of its closest existing equivalent on the same page. Example: on the dashboard, a link to another page is the white-grey uppercase "See all" style of the Financial Goals card, not a blue link with an arrow.
+*   **Shared components first:** use the page's existing components (`Button`, cards, badges) rather than a look-alike.
+*   **Page header:** every page of the app opens the same way: the title alone (`h1`, `text-3xl font-bold text-primary`, never coloured, no subtitle under it), its actions on the right, and the separator line under the header (`pb-4 border-b border-subtle`). No back button on a page reached from the menu.
+*   **Animation timings:** every duration, delay and stagger comes from `src/constants/animations.ts`, never a number in a component. A list appears one row after the other with `staggerDelayMs(index)` (as in Transactions, Positions and cash flow Operations), charts take `ANIMATION_DURATION_MS`, and the CSS classes (`animate-fade-in`, `animate-row-in`…) read the same values through `ANIMATION_CSS_VARIABLES`.
+*   **Figures:** a figure takes the weight and colour of its neighbours; a shared component (`TrendValue`, `AnimatedCounter`) never overrides the weight or colour the page sets.
+*   **Confirmations in the app:** a deletion is confirmed in place with `DeleteInPlace` (`src/components/ui/DeleteInPlace.tsx`: warning, Cancel, red confirm), never with the browser's `window.confirm`.
+*   **A deliberate difference is explained:** if the new element must look different, say why in a code comment or the PR description.
 
 ---
 
@@ -159,7 +179,7 @@ The system supports three distinct themes. Your code must support all three auto
 
 ### 5.4. Directory Structure
 *   **All application code lives in `src/`** (standard Vite layout): `src/pages/`, `src/components/`, `src/context/`, `src/hooks/`, `src/utils/`, `src/services/`, `src/types/`, `src/constants/`, plus the entry points `src/main.tsx`, `src/App.tsx` and `src/ShowcaseApp.tsx`. Do not add application code at the repository root.
-*   **Root stays minimal:** only configuration (`package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.mjs`, `vercel.json`, `docker-compose.yml`, `index.html`, `tailwind.config.ts`, `postcss.config.js`), project docs/licence, and the top-level folders `src/`, `tests/`, `scripts/` (dev & CI tooling), `server/` (zero-dependency Node runtime shared by Docker and the Vite dev server), `docker/`, `locales/`, `public/`, `mcp-server/`, `supabase/`, `test-data/`. New root files need a justification.
+*   **Root stays minimal:** only configuration (`package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.mjs`, `vercel.json`, `docker-compose.yml`, `index.html`, `tailwind.config.ts`, `postcss.config.js`), project docs/licence, and the top-level folders `src/`, `tests/`, `scripts/` (dev & CI tooling), `server/` (zero-dependency Node runtime shared by Docker, the desktop app and the Vite dev server), `desktop/` (Electron shell that runs that same server in its own window; own `package.json`, lockfile and release workflow, never imported by `src/`), `docker/`, `locales/`, `public/`, `mcp-server/`, `supabase/`, `test-data/`. New root files need a justification.
 *   **`@` alias** resolves to `src/`.
 *   **Security headers / CSP:** defined once in `server/securityHeaders.mjs` (profiles `local` and `cloud`). No inline scripts, no `eval`, no third-party script. A new external origin (API, image host) must be added there, then `npm run security:headers` regenerates `vercel.json`.
 *   **No `docs/` in repo:** Project documentation (feature specs, ADRs, session logs, code summaries) is centralized in the **external Obsidian vault** at `$HOME/Developpement/brain/GlassFolio/` (or via `BRAIN_PATH`), accessible via the MCP `obsidian` server. Do not create a `docs/` folder in this repo.

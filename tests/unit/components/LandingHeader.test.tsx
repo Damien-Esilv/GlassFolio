@@ -1,8 +1,9 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { LandingHeader, LANDING_SECTION_ANCHORS } from '../../../src/components/landing/LandingHeader';
+import { LandingHeader } from '../../../src/components/landing/LandingHeader';
+import { SHOWCASE_NAV_PAGES } from '../../../src/config/publicNav';
 import * as deploymentModule from '../../../src/config/deployment';
 import '../../../src/i18n';
 import { GITHUB_REPO_URL } from '../../../src/config/project';
@@ -57,14 +58,8 @@ describe('<LandingHeader />', () => {
     expect(brandLink.getAttribute('href')).toBe('/');
   });
 
-  it('scrolls into view smoothly when an anchor link is clicked and element exists', () => {
+  it('links each subject of the main menu to its own page (TGLA-261)', () => {
     vi.spyOn(deploymentModule, 'getAppTarget').mockReturnValue('unified');
-
-    // Create target section element in DOM
-    const targetElement = document.createElement('div');
-    targetElement.id = 'security';
-    targetElement.scrollIntoView = vi.fn();
-    document.body.appendChild(targetElement);
 
     render(
       <MemoryRouter initialEntries={['/welcome']}>
@@ -73,12 +68,7 @@ describe('<LandingHeader />', () => {
     );
 
     const securityLink = screen.getAllByRole('link', { name: 'Security' })[0];
-    fireEvent.click(securityLink);
-
-    expect(targetElement.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
-
-    // Cleanup
-    document.body.removeChild(targetElement);
+    expect(securityLink.getAttribute('href')).toBe('/welcome/security');
   });
 
   it('displays "Go to Dashboard" linking to / when user is authenticated in same-app mode', () => {
@@ -131,39 +121,53 @@ describe('<LandingHeader /> self-hosting entry points', () => {
     expect(screen.queryByRole('link', { name: /View the source code on GitHub/i })).toBeNull();
   });
 
-  it('scrolls to the #local-cloud section from the nav', () => {
-    const section = document.createElement('section');
-    section.id = 'local-cloud';
-    section.scrollIntoView = vi.fn();
-    document.body.appendChild(section);
-    render(
-      <MemoryRouter initialEntries={['/welcome']}>
-        <LandingHeader />
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getAllByRole('link', { name: 'Local or cloud' })[0]);
-    expect(section.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
-    section.remove();
-  });
-
-  it('lists the scroll anchors in page order', () => {
-    render(
-      <MemoryRouter initialEntries={['/welcome']}>
-        <LandingHeader />
-      </MemoryRouter>
-    );
-    const nav = screen.getAllByRole('navigation', { name: 'Page sections' })[0];
-    const hrefs = Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(LANDING_SECTION_ANCHORS.map((id) => `#${id}`));
-  });
-
-  it('links the Install button to the guide page, not to an anchor', () => {
+  it('lists the pages of the main menu in menu order, under the site root on the showcase', () => {
     vi.spyOn(deploymentModule, 'getAppTarget').mockReturnValue('showcase');
     render(
       <MemoryRouter initialEntries={['/']}>
         <LandingHeader />
       </MemoryRouter>
     );
-    expect(screen.getAllByRole('link', { name: 'Install' })[0].getAttribute('href')).toBe('/self-host');
+    const nav = screen.getAllByRole('navigation', { name: 'Main menu' })[0];
+    const hrefs = within(nav).getAllByRole('link').map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual(SHOWCASE_NAV_PAGES.map((page) => page.path));
+    expect(within(nav).getByRole('link', { name: 'Local or cloud' }).getAttribute('href')).toBe('/local-cloud');
+  });
+
+  it('highlights the page the visitor is on, and only that one', () => {
+    vi.spyOn(deploymentModule, 'getAppTarget').mockReturnValue('showcase');
+    render(
+      <MemoryRouter initialEntries={['/sync']}>
+        <LandingHeader />
+      </MemoryRouter>
+    );
+    const nav = screen.getAllByRole('navigation', { name: 'Main menu' })[0];
+    expect(within(nav).getByRole('link', { name: 'Sync' }).getAttribute('aria-current')).toBe('page');
+    const current = within(nav).getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page');
+    expect(current).toHaveLength(1);
+  });
+
+  it('lists the same pages in the mobile menu', () => {
+    vi.spyOn(deploymentModule, 'getAppTarget').mockReturnValue('showcase');
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <LandingHeader />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle navigation menu' }));
+    const menus = screen.getAllByRole('navigation', { name: 'Main menu' });
+    expect(menus).toHaveLength(2);
+    const mobileHrefs = within(menus[1]).getAllByRole('link').map((a) => a.getAttribute('href'));
+    expect(mobileHrefs).toEqual(SHOWCASE_NAV_PAGES.map((page) => page.path));
+  });
+
+  it('links the Install button to the download page, not to an anchor', () => {
+    vi.spyOn(deploymentModule, 'getAppTarget').mockReturnValue('showcase');
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <LandingHeader />
+      </MemoryRouter>
+    );
+    expect(screen.getAllByRole('link', { name: 'Install' })[0].getAttribute('href')).toBe('/download');
   });
 });

@@ -7,6 +7,7 @@ import './index.css';
 import { consumeUrlBootstrapParams } from './config/urlBootstrap';
 import { getLocalhostRedirect } from './config/loopbackRedirect';
 import { installTrustedTypesDefaultPolicy } from './services/security/trustedTypes';
+import { applyAnimationTimings } from './constants/animations';
 import { bootstrapLocalPersistence } from './services/storage/localPersistenceBootstrap';
 import { installChunkReloadHandler } from './services/storage/chunkReload';
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary';
@@ -25,6 +26,9 @@ consumeUrlBootstrapParams();
 
 // Before any library code runs: Trusted Types `default` policy (same-origin script URLs only)
 installTrustedTypesDefaultPolicy();
+
+// One source for every animation duration: the CSS classes read the timings of animations.ts
+applyAnimationTimings(document.documentElement);
 
 // A chunk of the previous build is gone after a deployment: reload once instead of a blank page
 installChunkReloadHandler();

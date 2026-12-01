@@ -3,15 +3,20 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
 import {
-  BookOpen, Github, HardDrive, Globe, Laptop, Smartphone, Tablet, RefreshCw, CheckCircle2,
-  ShieldCheck, Sparkles, Download, Code2, Check,
+  BookOpen, HardDrive, Globe, Laptop, Smartphone, Tablet, RefreshCw, CheckCircle2, ShieldCheck, Sparkles, Download, Code2, Check,
 } from 'lucide-react';
+import { Github } from '../icons/Github';
+import { BrowserFrame, SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH } from './BrowserFrame';
 import { InstallTerminal } from './InstallTerminal';
+import { Reveal } from './motion/Reveal';
 import { AppLink } from './LandingHeader';
-import { GITHUB_REPO_URL, buildPublicPagePath } from '../../config/project';
+import { GHCR_PACKAGE, GHCR_PACKAGE_URL, GITHUB_REPO_URL, buildPublicPagePath } from '../../config/project';
+import { ANIMATION_DURATION_S, LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S, LANDING_STAGGER_S } from '../../constants/animations';
 
 const COMPARISON_ROWS = ['data', 'account', 'internet', 'twoFactor', 'ai', 'cost'] as const;
 const MODE_POINTS = ['p1', 'p2', 'p3'] as const;
+
+type Mode = 'desktop' | 'docker' | 'cloud';
 
 /** Promises that hold in both modes. */
 const SHARED_GUARANTEES = [
@@ -27,7 +32,7 @@ const DEVICES = [
   { key: 'tablet', icon: Tablet },
 ] as const;
 
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+const EASE_OUT = LANDING_EASE_OUT;
 
 /** Cloud counterpart of the install terminal: the same vault reaching every device. */
 const CloudSyncPanel: React.FC = () => {
@@ -48,7 +53,8 @@ const CloudSyncPanel: React.FC = () => {
             initial={{ opacity: 0, x: -10 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.6 }}
-            transition={{ delay: 0.3 + index * 0.35, duration: 0.4, ease: EASE_OUT }}
+            // The devices light up one after the other over the shared animation time
+            transition={{ delay: LANDING_STAGGER_S + (index * ANIMATION_DURATION_S) / DEVICES.length, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
             className="flex items-center gap-3 rounded-xl border border-subtle bg-card px-4 py-3"
           >
             <Icon size={18} className="text-secondary shrink-0" />
@@ -64,61 +70,115 @@ const CloudSyncPanel: React.FC = () => {
   );
 };
 
+/** The desktop app: a window around a screenshot of the app, next to the install transcript and the cloud panel. */
+const DesktopAppPanel: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const lang: 'en' | 'fr' = i18n.language?.startsWith('fr') ? 'fr' : 'en';
+  return (
+    <BrowserFrame address={t('landing:localCloud.desktop.windowTitle')}>
+      <img
+        src={`/screenshots/${lang}/dashboard.webp`}
+        alt=""
+        width={SCREENSHOT_WIDTH}
+        height={SCREENSHOT_HEIGHT}
+        loading="lazy"
+        decoding="async"
+        className="w-full h-auto object-cover object-top"
+      />
+    </BrowserFrame>
+  );
+};
+
 const primaryButton =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
 const secondaryButton =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary';
 
-/** Local (Docker) and cloud side by side, with the same weight, then what each one implies. */
+/**
+ * Body of the "Local or cloud" page (its title is the page's h1). The three ways in, one under the other so
+ * each gets the full width: the desktop app first, then Docker and the cloud; then the comparison table and
+ * the promises shared by all of them.
+ */
 export const SelfHostSection: React.FC = () => {
   const { t } = useTranslation();
 
-  const renderMode = (mode: 'local' | 'cloud', icon: React.ReactNode, visual: React.ReactNode, actions: React.ReactNode) => (
-    <div className="flex flex-col rounded-2xl border border-subtle bg-canvas p-5 sm:p-7">
-      <div className="flex items-center gap-3 mb-3">
-        <div className="w-11 h-11 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">{icon}</div>
-        <div>
-          <h3 className="text-lg sm:text-xl font-bold text-primary leading-tight">{t(`landing:localCloud.${mode}.title`)}</h3>
-          <p className="text-sm text-secondary">{t(`landing:localCloud.${mode}.tagline`)}</p>
+  const renderMode = (mode: Mode, icon: React.ReactNode, visual: React.ReactNode, actions: React.ReactNode) => (
+    <Reveal>
+    <div
+      className={`grid lg:grid-cols-2 gap-8 lg:gap-12 items-center rounded-2xl border bg-canvas p-5 sm:p-8 ${
+        mode === 'desktop' ? 'border-brand/40 ring-1 ring-brand/20' : mode === 'docker' ? 'border-positive/40 ring-1 ring-positive/20' : 'border-subtle'
+      }`}
+    >
+      <div className="flex flex-col">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-11 h-11 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">{icon}</div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-lg sm:text-xl font-bold text-primary leading-tight">{t(`landing:localCloud.${mode}.title`)}</h3>
+              {mode === 'desktop' && (
+                <span className="text-[10px] font-bold uppercase tracking-wide text-brand bg-brand/10 border border-brand/30 rounded-full px-2 py-0.5">
+                  {t('landing:localCloud.desktop.badge')}
+                </span>
+              )}
+              {/* Docker opens in the browser: every feature, French banks and password-manager extensions included */}
+              {mode === 'docker' && (
+                <span className="text-[10px] font-bold uppercase tracking-wide text-positive bg-positive-subtle border border-positive/30 rounded-full px-2 py-0.5">
+                  {t('landing:localCloud.docker.badge')}
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-secondary">{t(`landing:localCloud.${mode}.tagline`)}</p>
+          </div>
         </div>
+        <ul className="space-y-2 mb-6">
+          {MODE_POINTS.map((point) => (
+            <li key={point} className="flex items-start gap-2 text-sm text-primary">
+              <Check size={16} className="text-positive mt-0.5 shrink-0" />
+              <span>{t(`landing:localCloud.${mode}.points.${point}`)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto flex flex-col sm:flex-row sm:flex-wrap gap-3">{actions}</div>
       </div>
-      <ul className="space-y-2 mb-6">
-        {MODE_POINTS.map((point) => (
-          <li key={point} className="flex items-start gap-2 text-sm text-primary">
-            <Check size={16} className="text-positive mt-0.5 shrink-0" />
-            <span>{t(`landing:localCloud.${mode}.points.${point}`)}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="mb-6">{visual}</div>
-      <div className="mt-auto flex flex-col sm:flex-row sm:flex-wrap gap-3">{actions}</div>
+      <div>{visual}</div>
     </div>
+    </Reveal>
   );
 
   return (
-    <section id="local-cloud" className="relative py-16 lg:py-24 border-t border-subtle bg-card overflow-hidden scroll-mt-16">
+    <section aria-label={t('landing:localCloud.title')} className="relative py-16 lg:py-24 bg-card overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-12">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight leading-tight mb-4">
-            {t('landing:localCloud.title')}
-          </h2>
-          <p className="text-base text-secondary leading-relaxed">{t('landing:localCloud.subtitle')}</p>
-        </div>
 
-        <div className="grid lg:grid-cols-2 gap-6 mb-16">
+        <div className="space-y-6 mb-16">
           {renderMode(
-            'local',
+            'desktop',
+            <Laptop size={21} />,
+            <DesktopAppPanel />,
+            <Link to={buildPublicPagePath('/download')} className={primaryButton}>
+              <Download size={17} />
+              <span>{t('landing:localCloud.desktop.cta')}</span>
+            </Link>
+          )}
+          {renderMode(
+            'docker',
             <HardDrive size={21} />,
             <InstallTerminal />,
             <>
-              <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={primaryButton}>
-                <Github size={17} />
-                <span>{t('landing:localCloud.local.ctaGithub')}</span>
-              </a>
               <Link to={buildPublicPagePath('/self-host')} className={secondaryButton}>
                 <BookOpen size={16} className="text-secondary" />
-                <span>{t('landing:localCloud.local.ctaGuide')}</span>
+                <span>{t('landing:localCloud.docker.ctaGuide')}</span>
               </Link>
+              <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={secondaryButton}>
+                <Github size={17} />
+                <span>{t('landing:localCloud.docker.ctaGithub')}</span>
+              </a>
+              {/* The published image is the default; building it yourself comes second */}
+              <p className="basis-full text-xs text-tertiary leading-relaxed">
+                {t('landing:localCloud.docker.imageNote')}{' '}
+                <a href={GHCR_PACKAGE_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-brand hover:underline">{GHCR_PACKAGE}</a>.{' '}
+                {t('landing:localCloud.docker.buildNote')}{' '}
+                <Link to={`${buildPublicPagePath('/self-host')}#source`} className="text-brand hover:underline">{t('landing:localCloud.docker.buildLink')}</Link>
+              </p>
             </>
           )}
           {renderMode(
@@ -168,7 +228,7 @@ export const SelfHostSection: React.FC = () => {
                     initial={{ opacity: 0, x: -8 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, amount: 0.8 }}
-                    transition={{ delay: index * 0.06, duration: 0.35 }}
+                    transition={{ delay: index * LANDING_STAGGER_S, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
                     className="border-t border-subtle"
                   >
                     <th scope="row" className="px-4 py-3 font-semibold text-primary align-top">

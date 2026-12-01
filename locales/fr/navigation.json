@@ -12,6 +12,7 @@
         "performance": "Performance Globale",
         "pl": "P&L Réalisé vs Latent",
         "fees": "Analyse des Frais",
+        "cashflow": "Cash flow",
         "reports": "Analyses",
         "fiscalite": "Aide Fiscale",
         "fiscaliteHub": "Accueil Aide Fiscale",
@@ -29,5 +30,6 @@
     "brandName": "Glassfolio",
     "collapseSidebar": "Réduire le menu latéral",
     "expandSidebar": "Développer le menu latéral",
+    "resizeSidebar": "Redimensionner la barre latérale",
     "toggleMenu": "Ouvrir ou fermer le menu {{menu}}"
 }

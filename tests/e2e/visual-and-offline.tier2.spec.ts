@@ -21,6 +21,12 @@ test.describe('Tier 2 — Multi-Theme Layout Stability & Offline-to-Online Resil
 
     await expect(page.locator('header button svg.lucide-lock').locator('..')).toBeVisible({ timeout: 15_000 });
 
+    // Open the ledger once online (its code is then loaded), come back, and only then drop the network:
+    // a page already visited must keep working offline (an unvisited one needs its code from the server)
+    await navigateSpa(page, '/transactions');
+    await expect(page.locator('#tx-filter-date-range')).toBeVisible({ timeout: 10_000 });
+    await navigateSpa(page, '/');
+
     // Simulate network drop mid-session while navigating between offline-first routes
     await context.setOffline(true);
     await navigateSpa(page, '/transactions');

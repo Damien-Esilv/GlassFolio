@@ -1,14 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, m } from 'motion/react';
-import { LayoutDashboard, Layers, LineChart, Landmark, FileUp, Trophy, Check } from 'lucide-react';
+import { LayoutDashboard, Layers, LineChart, Landmark, FileUp, Trophy, Check, Wallet, Waypoints } from 'lucide-react';
 import { BrowserFrame, SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH } from './BrowserFrame';
+import { LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S } from '../../constants/animations';
 
 /** Story steps, in scroll order; `shot` is the file name in public/screenshots. */
 export const STORY_STEPS = [
   { key: 'dashboard', shot: 'dashboard', icon: LayoutDashboard },
   { key: 'positions', shot: 'positions', icon: Layers },
   { key: 'performance', shot: 'fees', icon: LineChart },
+  { key: 'cashflow', shot: 'cashflow', icon: Wallet },
+  { key: 'flows', shot: 'cashflow-flows', icon: Waypoints },
   { key: 'tax', shot: 'tax', icon: Landmark },
   { key: 'import', shot: 'import', icon: FileUp },
   { key: 'progress', shot: 'progress', icon: Trophy },
@@ -29,9 +32,9 @@ const Screenshot: React.FC<{ shot: string; lang: 'en' | 'fr'; alt: string; eager
 );
 
 /**
- * Sticky scrollytelling: on large screens the app frame stays pinned while the explanations
- * scroll past, and the screenshot follows the step in the middle of the viewport. On small
- * screens every step carries its own screenshot (no sticky layout).
+ * Sticky scrollytelling of the features page (its title is the page's h1): on large screens the app frame
+ * stays pinned while the explanations scroll past, and the screenshot follows the step in the middle of the
+ * viewport. On small screens every step carries its own screenshot (no sticky layout).
  */
 export const ProductStory: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -64,15 +67,8 @@ export const ProductStory: React.FC = () => {
   const label = (key: string): string => t(`landing:story.steps.${key}.title`);
 
   return (
-    <section id="features" className="relative py-16 lg:py-24 border-t border-subtle bg-canvas scroll-mt-16">
+    <section aria-label={t('landing:story.title')} className="relative py-12 lg:py-8 bg-canvas">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-10 lg:mb-4">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight leading-tight mb-4">
-            {t('landing:story.title')}
-          </h2>
-          <p className="text-base text-secondary leading-relaxed">{t('landing:story.subtitle')}</p>
-        </div>
-
         <div className="lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-10 xl:gap-14">
           {/* Explanations: one viewport band per step on desktop */}
           <ol className="space-y-14 lg:space-y-0">
@@ -131,7 +127,7 @@ export const ProductStory: React.FC = () => {
                       initial={{ opacity: 0, y: 16, scale: 0.985 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -16 }}
-                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: LANDING_REVEAL_DURATION_S, ease: LANDING_EASE_OUT }}
                     >
                       <Screenshot shot={current.shot} lang={lang} alt={t(`landing:story.steps.${current.key}.alt`)} eager={active === 0} />
                     </m.div>
@@ -146,7 +142,7 @@ export const ProductStory: React.FC = () => {
                   <m.span
                     className="absolute top-0 left-0 w-px bg-brand origin-top"
                     animate={{ height: `${(active / (STORY_STEPS.length - 1)) * 100}%` }}
-                    transition={{ duration: 0.4 }}
+                    transition={{ duration: LANDING_REVEAL_DURATION_S, ease: LANDING_EASE_OUT }}
                   />
                 </div>
                 {STORY_STEPS.map((step, index) => (

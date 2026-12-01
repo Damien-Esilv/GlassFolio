@@ -37,16 +37,16 @@
     "githubAria": "Voir le code source sur GitHub",
     "navSecurity": "Sécurité",
     "navAi": "IA",
-    "navMore": "Et aussi",
     "navLocalCloud": "Local ou cloud",
-    "sectionsNavAria": "Sections de la page",
+    "sectionsNavAria": "Menu principal",
     "pagesNavAria": "Pages",
     "installButton": "Installer",
     "pageAbout": "Le projet",
     "pageRoadmap": "Feuille de route",
     "pageChangelog": "Nouveautés",
     "pageDocs": "Documentation",
-    "pageContact": "Contact"
+    "pageContact": "Contact",
+    "navSync": "Synchro"
   },
   "hero": {
     "badge": "Suivi de patrimoine privé et chiffré",
@@ -55,23 +55,9 @@
     "envelopesBadge": "PEA • CTO • Crypto • Assurance-Vie • Livrets",
     "cardTitle": "Synthèse Patrimoniale Multi-Enveloppes",
     "demoCard": {
-      "badge": "Accès Instantané • Sans inscription",
-      "title": "Explorez l'expérience GlassFolio en direct",
-      "subtitle": "Testez l'application complète sans renseigner d'email ni créer de compte : PEA, CTO, Crypto, aide fiscale Cerfa et assistant IA avec un portefeuille préchargé.",
       "cta": "Tester la démo interactive en 1 clic",
       "ctaLoading": "Ouverture du coffre démo...",
-      "perks": {
-        "noAccount": "100% anonyme & sans compte",
-        "realAssets": "Portefeuille complet prérempli",
-        "aiAssistant": "Assistant IA & serveur MCP actifs",
-        "taxEngine": "Simulateur fiscal Cerfa débloqué"
-      },
-      "stats": {
-        "portfolioValue": "148 450 €",
-        "portfolioLabel": "Patrimoine de démo",
-        "unrealizedGain": "+18 420 € (+14,17%)",
-        "envelopes": "6 enveloppes actives"
-      }
+      "hint": "Sans inscription, avec un portefeuille d’exemple"
     },
     "envelopeFilterLabel": "Filtrer par Enveloppe",
     "currencySwitchLabel": "Devise de Référence",
@@ -98,12 +84,13 @@
       "ariaLabel": "Deux façons d'utiliser GlassFolio",
       "local": {
         "title": "Chez vous",
-        "tagline": "Auto-hébergé avec Docker",
+        "tagline": "Application de bureau ou Docker",
         "points": {
           "p1": "Vos données restent sur votre machine",
           "p2": "Code source-available, contrôle total"
         },
-        "cta": "L'installer en local"
+        "cta": "Télécharger l'application de bureau",
+        "ctaDocker": "Vous préférez Docker ? L’installer avec Docker"
       },
       "cloud": {
         "title": "En ligne",
@@ -123,8 +110,69 @@
     "kdf": "itérations de dérivation protègent le mot de passe du coffre",
     "languages": "langues, chaque écran traduit"
   },
+  "explore": {
+    "title": "GlassFolio d'un coup d'œil",
+    "subtitle": "Une page par sujet : ouvrez celle qui vous intéresse.",
+    "cards": {
+      "features": {
+        "title": "Patrimoine, trésorerie et impôts réunis",
+        "body": "Les vrais écrans du compte de démonstration, une fonctionnalité après l’autre.",
+        "items": {
+          "dashboard": "Tableau de bord",
+          "positions": "Positions par courtier",
+          "performance": "Performance et frais",
+          "cashflow": "Trésorerie et budgets",
+          "flows": "Où va votre argent",
+          "tax": "Fiscalité française",
+          "import": "Import CSV et relevés",
+          "progress": "Objectifs et progression"
+        },
+        "cta": "Voir les fonctionnalités"
+      },
+      "sync": {
+        "title": "Des comptes qui se mettent à jour seuls",
+        "body": "Les courtiers avec vos clés SnapTrade, les wallets crypto par leurs adresses publiques, et les banques françaises via Woob sur votre ordinateur.",
+        "points": {
+          "p1": "Positions et soldes rapatriés tout seuls",
+          "p2": "Les opérations bancaires alimentent votre trésorerie",
+          "p3": "Identifiants chiffrés dans votre coffre"
+        },
+        "cta": "Comment marche la synchro"
+      },
+      "security": {
+        "title": "Chiffré avant d’être enregistré",
+        "body": "Vos données sont chiffrées sur votre appareil avec une clé tirée de votre mot de passe, puis protégées en transit et au repos.",
+        "points": {
+          "p1": "AES-256-GCM, une clé qui ne quitte jamais votre côté",
+          "p2": "Passkeys et applications d'authentification",
+          "p3": "Une clé de récupération que vous gardez"
+        },
+        "cta": "Le détail de la sécurité"
+      },
+      "ai": {
+        "title": "L'IA de votre choix",
+        "body": "Faites tourner l'assistant avec Ollama sur votre ordinateur, avec votre propre clé API, ou depuis Claude Code, Codex ou Cursor via MCP.",
+        "points": {
+          "p1": "{{count}} outils sur vos propres données",
+          "p2": "Chaque modification attend votre accord",
+          "p3": "Les secrets retirés avant qu'une requête quitte l'app"
+        },
+        "cta": "Choisir son IA"
+      },
+      "localCloud": {
+        "title": "Sur votre ordinateur ou en ligne",
+        "body": "L'app de bureau, l'édition Docker ou l'app en ligne : le même coffre chiffré, vous choisissez où il vit.",
+        "points": {
+          "p1": "App de bureau pour Mac, Windows et Linux",
+          "p2": "Docker sur votre ordinateur ou un serveur maison",
+          "p3": "En ligne, sans rien installer"
+        },
+        "cta": "Comparer les trois"
+      }
+    }
+  },
   "story": {
-    "title": "L'application, écran par écran",
+    "title": "Patrimoine, trésorerie et impôts réunis",
     "subtitle": "De vrais écrans du compte de démonstration. Faites défiler ce que GlassFolio fait au quotidien.",
     "addressBar": "app.glassfolio.dev",
     "stepNavLabel": "Étapes de la visite",
@@ -159,6 +207,26 @@
         },
         "alt": "Page d'analyse des frais montrant le coût annuel et cumulé de chaque fonds"
       },
+      "cashflow": {
+        "title": "Votre trésorerie, mois après mois",
+        "body": "Entrées d'argent, prélèvements récurrents, dépenses du quotidien et épargne, mois par mois, avec le taux d'épargne et ce qui reste disponible.",
+        "points": {
+          "p1": "Un budget mensuel par catégorie, la jauge passe à l’orange à 80 %",
+          "p2": "Le solde attendu en fin de mois",
+          "p3": "Opérations bancaires en CSV ou OFX, ou depuis votre banque française"
+        },
+        "alt": "Vue d'ensemble de la trésorerie avec les barres mensuelles d'entrées et de sorties et le taux d'épargne"
+      },
+      "flows": {
+        "title": "Voyez où va votre argent",
+        "body": "De vos revenus aux impôts, à l'épargne et aux dépenses en un seul diagramme, chaque opération rangée dans sa catégorie.",
+        "points": {
+          "p1": "Catégories attribuées automatiquement, avec vos propres règles",
+          "p2": "Abonnements et prélèvements récurrents repérés sur 6 mois",
+          "p3": "L'assistant propose une catégorie pour le reste, vous validez"
+        },
+        "alt": "Diagramme des flux, des revenus vers les impôts, l'épargne et les catégories de dépenses"
+      },
       "tax": {
         "title": "Un moteur fiscal modulaire",
         "body": "Les règles fiscales françaises sont intégrées nativement, et le moteur est conçu pour accueillir facilement de nouvelles juridictions.",
@@ -171,9 +239,9 @@
       },
       "import": {
         "title": "Importez depuis votre courtier en quelques clics",
-        "body": "Déposez l'export CSV de votre courtier ou de votre plateforme : le format est reconnu et les colonnes sont associées pour vous.",
+        "body": "Déposez l'export CSV de votre courtier ou de votre plateforme : le format est reconnu et les colonnes sont associées pour vous. Un relevé en PDF ou en photo ? L'assistant le lit pour vous.",
         "points": {
-          "p1": "BoursoBank, Trade Republic, Binance, Kraken, Bitget, Coinbase",
+          "p1": "BoursoBank, Trade Republic, Binance, Kraken, Bitget, Coinbase, Revolut, Bitpanda",
           "p2": "Doublons ignorés automatiquement",
           "p3": "Chaque import peut être annulé"
         },
@@ -238,6 +306,24 @@
         "title": "Une récupération sous votre contrôle",
         "body": "Une clé de récupération générée pour vous rétablit l'accès en cas de mot de passe perdu."
       }
+    },
+    "sync": {
+      "title": "Synchro automatique : ce qui reste où",
+      "subtitle": "Chaque façon de synchroniser garde vos secrets de votre côté.",
+      "items": {
+        "banks": {
+          "title": "Banques françaises (Woob)",
+          "body": "Vos identifiants bancaires sont stockés chiffrés dans votre coffre, sur votre appareil. Ils ne sont déchiffrés qu’en mémoire, sur votre ordinateur, le temps de la connexion ; aucun serveur GlassFolio ni aucun tiers ne les voit. Seule la session de la banque est gardée en local, et supprimée avec la connexion."
+        },
+        "wallets": {
+          "title": "Wallets crypto",
+          "body": "Uniquement des adresses publiques, en lecture seule : rien de secret n’est stocké et aucune clé privée n’est jamais demandée."
+        },
+        "brokers": {
+          "title": "Courtiers (SnapTrade)",
+          "body": "Vos clés SnapTrade sont chiffrées dans votre coffre. Les données de votre courtier passent par le service SnapTrade, selon les conditions de SnapTrade que vous acceptez en créant vos clés. GlassFolio n’est pas affilié à SnapTrade."
+        }
+      }
     }
   },
   "aiChoice": {
@@ -267,7 +353,51 @@
       "approval": "Chaque modification de vos données attend votre validation",
       "tools": "{{count}} outils, en lecture seule sauf confirmation"
     },
-    "trademarkNotice": "Ollama, OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Claude Desktop et Cursor sont des marques déposées de leurs propriétaires respectifs. GlassFolio est un projet logiciel indépendant et n'est affilié, associé, sponsorisé ou approuvé par aucune de ces entités."
+    "trademarkNotice": "Ollama, OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Claude Code, Claude Desktop, Codex, Cursor et Antigravity sont des marques déposées de leurs propriétaires respectifs. GlassFolio est un projet logiciel indépendant et n'est affilié, associé, sponsorisé ou approuvé par aucune de ces entités.",
+    "providers": {
+      "title": "Avec votre clé API",
+      "body": "Branchez l’assistant intégré sur l’un de ces fournisseurs avec votre propre clé API, gardée chiffrée dans votre coffre. Ou faites-le tourner sur votre ordinateur avec Ollama, sans clé.",
+      "listLabel": "Fournisseurs d’IA de l’assistant intégré",
+      "ollama": "Ollama, sur votre ordinateur"
+    },
+    "clients": {
+      "title": "Fonctionne avec vos outils IA",
+      "body": "Le pont MCP sur votre ordinateur permet à ces clients d’appeler les outils de GlassFolio sur vos données, pendant que votre onglet déverrouillé fait le travail.",
+      "docsLink": "Guide de configuration MCP"
+    },
+    "examples": {
+      "title": "Posez-lui vos questions d’argent",
+      "subtitle": "Exemples illustratifs sur le compte de démonstration : l'assistant appelle les outils de GlassFolio sur vos données, et toute modification attend votre accord.",
+      "tabsLabel": "Exemples de questions",
+      "toolsUsed": "Outils appelés",
+      "confirmTitle": "Votre accord est demandé",
+      "approve": "Accepter",
+      "decline": "Refuser",
+      "items": {
+        "allocation": {
+          "question": "Quelle part de mon patrimoine est en crypto ?",
+          "answer": "La crypto pèse 31,9 % de votre portefeuille, soit environ 44 100 €, surtout en Bitcoin et en Ethereum. Viennent ensuite les actions (30,7 %), puis les ETF et les liquidités."
+        },
+        "cashflow": {
+          "question": "Où est passé mon argent ce mois-ci ?",
+          "answer": "Le logement arrive en tête, puis les courses et les transports. Les prélèvements récurrents comme le loyer et les abonnements font environ la moitié des sorties, et vous avez mis de côté une partie de vos revenus en épargne."
+        },
+        "tax": {
+          "question": "PFU ou barème progressif : lequel me coûte le moins sur mes dividendes ?",
+          "answer": "Avec une tranche marginale à 11 %, le barème progressif vous coûte moins que le PFU : cochez la case 2OP de votre déclaration 2042. À partir d’une tranche à 30 %, le PFU l’emporte en général."
+        },
+        "budget": {
+          "question": "Fixe un budget de 300 € par mois pour les restaurants",
+          "answer": "Je vais fixer un plafond mensuel de 300 € sur les restaurants. Sa jauge passe à l’orange à 80 % et vous êtes prévenu en cas de dépassement.",
+          "confirm": "Fixer le budget Restaurants à 300 € par mois ?"
+        },
+        "alert": {
+          "question": "Préviens-moi si le Bitcoin passe sous 50 000 €",
+          "answer": "Je vais créer une alerte de cours sur le Bitcoin (BTC) dès qu’il passe sous 50 000 €.",
+          "confirm": "Créer cette alerte de cours sur le Bitcoin ?"
+        }
+      }
+    }
   },
   "bento": {
     "title": "Et aussi",
@@ -291,21 +421,47 @@
       "badge": "Alertes",
       "title": "Des alertes qui veillent pour vous",
       "description": "Soyez prévenu quand un cours franchit un seuil, qu'une position atteint un objectif de gain ou de perte, ou que votre part de liquidités devient trop élevée."
+    },
+    "vaults": {
+      "badge": "Local",
+      "title": "Plusieurs coffres indépendants",
+      "description": "Dans l'app de bureau et Docker, créez, renommez et passez d'un coffre à l'autre, chacun avec son mot de passe, à côté d'un compte de démonstration tenu à part."
+    },
+    "figures": {
+      "badge": "Lisibilité",
+      "title": "Des chiffres qui se comparent d'un coup d'œil",
+      "description": "Les montants s'alignent en colonnes avec des chiffres de même largeur : un gain, des frais ou un solde se lisent d'un coup d'œil dans chaque tableau."
     }
   },
   "localCloud": {
-    "title": "Deux façons d'utiliser GlassFolio",
+    "title": "Trois façons d'utiliser GlassFolio",
     "subtitle": "La même application, le même chiffrement et les mêmes fonctionnalités. Choisissez où elle tourne, et changez quand vous voulez.",
-    "local": {
-      "title": "Auto-hébergé",
-      "tagline": "Docker sur votre ordinateur ou serveur",
+    "desktop": {
+      "badge": "Recommandé",
+      "title": "Application de bureau",
+      "tagline": "Installez-la comme n’importe quelle application, sur Mac, Windows ou Linux",
+      "points": {
+        "p1": "Sa propre fenêtre : sans Docker ni terminal",
+        "p2": "Vos données restent sur votre ordinateur, chiffrées",
+        "p3": "Les nouvelles versions vous sont proposées dans l’application"
+      },
+      "windowTitle": "GlassFolio",
+      "cta": "Obtenir l'application de bureau"
+    },
+    "docker": {
+      "title": "Docker",
+      "tagline": "Sur votre ordinateur ou un serveur à la maison, ouvert dans votre navigateur",
       "points": {
         "p1": "Contrôle total : vos données ne quittent jamais votre disque",
         "p2": "Code source-available que vous pouvez auditer",
         "p3": "Fonctionne hors ligne, sauf pour les cours de marché"
       },
       "ctaGithub": "Voir le code sur GitHub",
-      "ctaGuide": "Lire le guide d'installation"
+      "ctaGuide": "Lire le guide d'installation",
+      "badge": "La plus complète",
+      "imageNote": "Ces commandes utilisent l'image publiée sur GitHub :",
+      "buildNote": "Vous préférez la construire vous-même ?",
+      "buildLink": "La construire depuis le code"
     },
     "cloud": {
       "title": "Cloud",
@@ -328,12 +484,12 @@
     "compare": {
       "title": "Côte à côte",
       "criterion": "Critère",
-      "local": "Auto-hébergé (Docker)",
+      "local": "Auto-hébergé (bureau ou Docker)",
       "cloud": "Cloud (app.glassfolio.dev)",
       "rows": {
         "data": {
           "label": "Où vivent vos données",
-          "local": "Coffre chiffré dans un volume sur votre disque",
+          "local": "Coffre chiffré sur votre propre disque",
           "cloud": "Coffre chiffré dans Supabase, isolé par compte"
         },
         "account": {
@@ -383,11 +539,11 @@
       }
     },
     "terminal": {
-      "title": "Installation en trois commandes",
+      "title": "Installer en trois commandes",
       "copyLabel": "Copier les commandes d'installation",
       "replay": "Rejouer l'installation",
       "outputLabel": "Sortie du conteneur",
-      "built": "Image glassfolio:local construite",
+      "built": "Paquet GlassFolio téléchargé (application et Woob)",
       "volume": "Volume glassfolio-data prêt",
       "running": "GlassFolio tourne sur {{url}}"
     }
@@ -398,7 +554,7 @@
     "items": {
       "q1": {
         "question": "Où sont stockées mes données financières et qui peut y accéder ?",
-        "answer": "Votre portefeuille (positions, transactions, objectifs, clés d'IA) est chiffré dans votre navigateur en AES-256-GCM avant d'être enregistré, avec une clé dérivée de votre mot de passe par PBKDF2-SHA256 (600 000 itérations) et HKDF. Dans l'édition cloud, seul ce texte chiffré arrive chez Supabase, où la sécurité au niveau des lignes isole chaque compte ; dans l'édition Docker, il est écrit dans un volume sur votre propre disque. Personne d'autre ne détient votre mot de passe, donc personne d'autre ne peut lire vos données."
+        "answer": "Votre portefeuille (positions, transactions, objectifs, clés d'IA) est chiffré dans votre navigateur avec AES-256-GCM avant d'être enregistré, avec une clé dérivée de votre mot de passe par PBKDF2-SHA256 (600 000 itérations) et HKDF. Dans l'édition cloud, seul ce texte chiffré parvient à Supabase, où la sécurité au niveau des lignes isole chaque compte ; dans l'application de bureau et l'édition Docker, il est écrit sur votre propre disque. Personne d'autre ne détient votre mot de passe, donc personne d'autre ne peut lire vos données."
       },
       "q2": {
         "question": "Le moteur fiscal remplace-t-il une déclaration officielle ?",
@@ -406,25 +562,48 @@
       },
       "q3": {
         "question": "Quels courtiers, enveloppes et formats CSV sont pris en charge ?",
-        "answer": "GlassFolio reconnaît les exports CSV de BoursoBank, Trade Republic, Binance, Kraken, Bitget et Coinbase, en mode historique ou instantané, et suit PEA, CTO, assurance-vie, livrets et portefeuilles crypto."
+        "answer": "GlassFolio reconnaît les exports CSV de BoursoBank, Trade Republic, Binance, Kraken, Bitget, Coinbase, Revolut et Bitpanda, en mode historique ou instantané, et suit PEA, CTO, assurance-vie, livrets et portefeuilles crypto."
       },
       "q4": {
         "question": "Comment l'assistant IA protège-t-il ma vie privée ?",
         "answer": "Vous choisissez où il tourne : un modèle Ollama local pour que rien ne quitte votre machine, ou votre propre clé d'API chez le fournisseur de votre choix. Les secrets sont retirés avant qu'une requête ne quitte l'application, et chaque modification de vos données attend votre validation. Vos outils IA (Claude Code, Codex, Cursor) peuvent aussi appeler les outils de GlassFolio via un pont sur votre ordinateur, tant que votre onglet est ouvert et déverrouillé : les résultats vont alors au modèle de cet outil."
       },
       "q5": {
-        "question": "Quelle différence entre l'édition cloud et l'édition Docker ?",
-        "answer": "L'édition cloud (app.glassfolio.dev) s'appuie sur Supabase pour la connexion, la vérification de l'e-mail et le stockage de votre coffre chiffré. L'édition Docker fait tourner toute l'application sur votre machine : pas de compte, pas d'e-mail, et le coffre chiffré vit dans le volume glassfolio-data, si bien que vider le navigateur ne fait rien perdre. Les deux offrent les mêmes fonctionnalités, le même chiffrement et les mêmes options de double authentification."
+        "question": "Quelle différence entre les éditions cloud, bureau et Docker ?",
+        "answer": "L'édition cloud (app.glassfolio.dev) utilise Supabase pour la connexion, la vérification de l'e-mail et le stockage de votre coffre chiffré. L'application de bureau et l'édition Docker font tourner toute l'application sur votre machine : pas de compte, pas d'e-mail, et le coffre chiffré vit dans un dossier de votre propre disque, donc vider un navigateur ne fait rien perdre. Les trois partagent les mêmes fonctionnalités, le même chiffrement et les mêmes options de double authentification."
       },
       "q6": {
         "question": "Comment essayer GlassFolio sans créer de compte ?",
-        "answer": "Utilisez le bouton de démonstration en haut de cette page. Il ouvre un portefeuille de démonstration déjà rempli (PEA, CTO, crypto, scénarios fiscaux et objectifs) dans votre navigateur. Vous pouvez ensuite vous connecter ou créer votre propre compte."
+        "answer": "Utilisez le bouton de démonstration ci-dessous. Il ouvre un portefeuille de démonstration déjà rempli (PEA, CTO, crypto, scénarios fiscaux et objectifs) dans votre navigateur. Vous pouvez ensuite vous connecter ou créer votre propre compte."
       },
       "q7": {
         "question": "Comment installer l'édition Docker ?",
-        "answer": "Installez Docker et Node.js 22, puis lancez trois commandes : git clone https://github.com/Damien-Esilv/GlassFolio.git, cd GlassFolio et npm run docker:up. Ouvrez http://localhost:3780 et créez votre coffre. Le guide d'auto-hébergement détaille la configuration, l'accès réseau, les sauvegardes et les mises à jour."
+        "answer": "Installez Docker, puis dans un dossier vide lancez : curl -fsSLO https://github.com/Damien-Esilv/GlassFolio/releases/latest/download/compose.yaml et docker compose up -d. Docker télécharge les images publiées et lance l'application et son module des banques françaises. Ouvrez http://localhost:3780 et créez votre coffre. Vous pouvez aussi construire les images depuis le code source (git clone, puis npm run docker:up). Le guide d'auto-hébergement détaille la configuration, l'accès réseau, les sauvegardes et les mises à jour."
+      },
+      "q8": {
+        "question": "Puis-je utiliser GlassFolio sans Docker ni onglet de navigateur ?",
+        "answer": "Oui. L’application de bureau pour Mac, Windows et Linux ouvre GlassFolio dans sa propre fenêtre. Sur la page de téléchargement, un bouton choisit l’installateur adapté à votre ordinateur (un .dmg pour un Mac, un .exe pour Windows, un AppImage ou un .deb pour Linux), et les autres versions sont à un clic. Ouvrez-la et créez votre coffre : vos données restent sur votre ordinateur, chiffrées. L’application vérifie les nouvelles versions et les installe quand vous cliquez."
+      },
+      "q9": {
+        "question": "Pourquoi mon système m’avertit-il à la première ouverture de l’application de bureau ?",
+        "answer": "GlassFolio est gratuit et à code source disponible, et n’est pas encore signé avec un certificat de développeur payant : macOS et Windows vous demandent donc de confirmer le premier lancement. Sur Mac, ouvrez Réglages Système > Confidentialité et sécurité et cliquez sur Ouvrir quand même. Sur Windows, cliquez sur Informations complémentaires, puis Exécuter quand même. La page de téléchargement montre les étapes pour chaque système, et chaque version liste l’empreinte SHA-256 de chaque installateur pour vérifier votre téléchargement."
+      },
+      "q10": {
+        "question": "Puis-je utiliser le remplissage automatique de mon gestionnaire de mots de passe ou une passkey dans l’application de bureau ?",
+        "answer": "L’application de bureau se déverrouille avec votre mot de passe maître. Le remplissage automatique par une extension de gestionnaire de mots de passe (1Password, Bitwarden, celui de votre navigateur…) n’y est disponible sur aucun système, car les extensions ne tournent que dans un navigateur. Les passkeys n’y sont pas disponibles sur Mac ; sous Windows et Linux, cela dépend de votre système. Les deux fonctionnent dans les éditions navigateur (Docker et cloud)."
+      },
+      "q11": {
+        "question": "Mes comptes peuvent-ils se mettre à jour tout seuls ?",
+        "answer": "Oui, de trois façons : vos courtiers grâce à vos propres clés API SnapTrade, vos wallets crypto à partir de leurs adresses publiques (lecture seule), et vos banques françaises via Woob, sur votre ordinateur. Les synchros tournent seules à intervalle régulier ; les identifiants restent chiffrés dans votre coffre et rien ne passe par un serveur GlassFolio. GlassFolio n’est pas affilié à SnapTrade."
+      },
+      "q12": {
+        "question": "Pourquoi les banques françaises ne marchent-elles que dans l’app de bureau et Docker ?",
+        "answer": "Woob se connecte au site de votre banque depuis votre propre ordinateur, avec vos identifiants déchiffrés uniquement en mémoire. L’app en ligne ne contacte jamais une banque : cela voudrait dire qu’un serveur manipule vos identifiants bancaires. Utilisez l’app de bureau (Woob inclus, rien à installer) ou l’édition Docker."
       }
-    }
+    },
+    "pageTitle": "Questions sur ce sujet",
+    "allQuestions": "Toutes les questions",
+    "intro": "Comment essayer et installer GlassFolio, où vivent vos données, la synchronisation automatique, l'assistant IA et le moteur fiscal."
   },
   "footer": {
     "ctaTitle": "Prêt à découvrir un suivi patrimonial privé de qualité institutionnelle ?",
@@ -440,7 +619,7 @@
     "accessibility": "Accessibilité (RGAA)",
     "cookiePreferencesBtn": "Préférences Cookies",
     "regulatoryDisclaimer": "Avertissement AMF / DGFiP : GlassFolio est un projet logiciel à code source disponible, à vocation informative. Les simulations et analyses sont fournies à titre purement pédagogique et ne constituent jamais un conseil en investissement financier, juridique ou fiscal personnalisé.",
-    "trademarkNotice": "Usage Nominatif des Marques : L'ensemble des noms de banques, courtiers, plateformes d'échange et marques tiers cités sur GlassFolio (notamment BoursoBank, Trade Republic, Binance, Kraken, Bitget et Coinbase) sont la propriété exclusive de leurs titulaires respectifs. Ils sont mentionnés uniquement à des fins d'interopérabilité technique et de référence descriptive (Art. L.713-6 du Code de la Propriété Intellectuelle / Règlement sur la marque de l'UE Art. 14).",
+    "trademarkNotice": "Usage Nominatif des Marques : L'ensemble des noms de banques, courtiers, plateformes d'échange et marques tiers cités sur GlassFolio (notamment BoursoBank, Trade Republic, Binance, Kraken, Bitget, Coinbase, Revolut et Bitpanda) sont la propriété exclusive de leurs titulaires respectifs. Ils sont mentionnés uniquement à des fins d'interopérabilité technique et de référence descriptive (Art. L.713-6 du Code de la Propriété Intellectuelle / Règlement sur la marque de l'UE Art. 14).",
     "copyright": "© {{year}} GlassFolio — Architecture FinTech E2EE à code source disponible.",
     "sourceHeading": "Code source",
     "githubRepo": "Dépôt GitHub",
@@ -450,6 +629,75 @@
       "local": "Local",
       "cloud": "Cloud"
     },
-    "projectHeading": "Le projet"
+    "projectHeading": "Le projet",
+    "downloadApp": "Télécharger l'application de bureau",
+    "discoverHeading": "Découvrir"
+  },
+  "sync": {
+    "title": "Vos comptes se mettent à jour tout seuls",
+    "subtitle": "Connectez une fois un courtier, un wallet crypto ou votre banque française : GlassFolio récupère positions et soldes de lui-même, et votre tableau de bord reste à jour sans le moindre import.",
+    "modes": {
+      "brokers": {
+        "title": "Courtiers, avec vos clés API",
+        "where": "En ligne et en local",
+        "description": "Les courtiers pris en charge par SnapTrade (Interactive Brokers et bien d’autres) : positions et opérations de vos comptes-titres. Vous créez vos propres clés SnapTrade ; elles restent chiffrées dans votre coffre.",
+        "siteLink": "Site officiel de SnapTrade",
+        "siteNote": "GlassFolio n’est pas affilié à SnapTrade.",
+        "more": "Et une quarantaine d'autres courtiers et plateformes pris en charge par SnapTrade.",
+        "listLabel": "Courtiers pris en charge par SnapTrade"
+      },
+      "wallets": {
+        "title": "Wallets crypto, en lecture seule",
+        "where": "En ligne et en local",
+        "description": "Bitcoin (adresses ou xpub), Ethereum et réseaux EVM, Solana : à partir d’adresses publiques uniquement. GlassFolio lit les soldes et ne peut jamais déplacer vos fonds.",
+        "listLabel": "Réseaux lus par les wallets"
+      },
+      "banks": {
+        "title": "Banques françaises, sur votre ordinateur",
+        "where": "Local uniquement",
+        "description": "BoursoBank, Fortuneo, Crédit Agricole et plus de 80 banques via Woob : positions de vos PEA, comptes-titres, assurances vie et PER, et soldes de vos comptes courants et livrets.",
+        "siteLink": "Site officiel de Woob",
+        "siteNote": "Logiciel libre sous licence LGPL, indépendant de GlassFolio."
+      }
+    },
+    "localOnly": "Votre banque est lue depuis votre propre ordinateur : disponible dans l’app de bureau et l’édition Docker, pas dans l’app en ligne.",
+    "localOnlyLink": "Télécharger l’app de bureau",
+    "promise": "Identifiants et clés restent chiffrés dans votre coffre, rien ne passe par un serveur GlassFolio, et un code bancaire n’est demandé que lorsque vous cliquez vous-même sur Se connecter.",
+    "how": {
+      "title": "Comment ça marche",
+      "subtitle": "Connectez une fois, puis laissez faire.",
+      "steps": {
+        "connect": {
+          "title": "Connectez une fois",
+          "body": "Choisissez votre courtier, votre wallet ou votre banque et saisissez ses clés, son adresse ou vos identifiants. Un code bancaire n’est demandé que lorsque vous cliquez vous-même sur Se connecter."
+        },
+        "vault": {
+          "title": "Gardé chiffré dans votre coffre",
+          "body": "Clés et identifiants sont enregistrés chiffrés avec le reste de vos données, et déchiffrés seulement en mémoire, le temps d’une synchro."
+        },
+        "run": {
+          "title": "Les synchros tournent seules",
+          "body": "Chaque jour par défaut, ou jusqu’à toutes les heures : positions et soldes arrivent sans un seul import."
+        },
+        "cashflow": {
+          "title": "Votre trésorerie se remplit seule",
+          "body": "Les opérations de vos comptes courants et livrets alimentent la trésorerie : catégories, budgets et prévision restent à jour."
+        }
+      },
+      "screenshotAlt": "Réglages des connexions listant un courtier, des wallets crypto et une banque française",
+      "securityLink": "Ce que garde chaque synchro, et où"
+    },
+    "banks": {
+      "title": "Les banques françaises de Woob",
+      "rows": {
+        "banks": "Banques",
+        "savings": "Courtiers, épargne et assurance-vie"
+      },
+      "notice": "Les noms et logos appartiennent à leurs propriétaires – GlassFolio n'est affilié à aucune de ces entreprises. Liste tirée des modules Woob fournis avec GlassFolio – BoursoBank a été vérifiée sur un vrai compte, les autres fonctionnent via Woob tel quel.",
+      "infoLabel": "En savoir plus sur les banques que lit Woob",
+      "infoTitle": "Toutes les banques de la liste",
+      "infoClose": "Fermer",
+      "infoBody": "Woob est un logiciel libre, indépendant de GlassFolio, qui lit les sites des banques. GlassFolio le fait tourner sur votre ordinateur, dans l’app de bureau ou l’édition Docker."
+    }
   }
 }

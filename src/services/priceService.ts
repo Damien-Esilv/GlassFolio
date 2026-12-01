@@ -12,9 +12,11 @@
  * - Zero hardcoding, 100% typed
  */
 
-import { yahooFinanceUrl } from '../config/marketData';
+import { fetchYahoo, resetYahooPause } from './market/yahooClient';
 import { Position } from '../types';
 import { appStorage } from './storage/appStorage';
+import { db } from './db';
+import { secretsService } from './security/secretsService';
 import { currencyService } from './currencyService';
 import { LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY } from './storage/storageKeys';
 import {
@@ -31,8 +33,24 @@ interface PriceCache {
     data: Record<string, number>; // e.g. { 'AAPL': 224.50, 'BTC-USD': 64200, 'CW8.PA': 520.50 }
     /** Quote currency of each fetched price (absent for hand-entered prices, already in the asset's currency). */
     currencies?: Record<string, string>;
+    /** Last price ever fetched per ticker, kept past expiry: used only when a source fails. */
+    lastKnown?: Record<string, number>;
+    /** A provider's own quote (a bank's last price), by ISIN or symbol: the fallback when the market source fails. */
+    providerQuotes?: Record<string, ProviderQuote>;
     fetchedAt: string;            // ISO 8601 string timestamp
 }
+
+interface ProviderQuote {
+    price: number;
+    currency: string;
+    at: string;
+}
+
+/** fetchedAt of a cache that holds provider quotes but no market price yet. */
+const NEVER_FETCHED = '1970-01-01T00:00:00.000Z';
+
+/** Whether the last refresh had to use a provider's quote for at least one asset (shown in the price status). */
+let lastRefreshUsedProviderQuotes = false;
 
 interface PriceQuote {
     price: number;
@@ -124,6 +142,9 @@ const EXCHANGE_SUFFIX_MAP: Record<string, string> = {
     'NYSE': '',
     'AMEX': ''
 };
+
+/** Wait before the single retry of a CoinGecko request refused for rate limit. */
+const COINGECKO_RETRY_MS = 1500;
 
 const COINGECKO_MAP: Record<string, string> = {
     'BTC': 'bitcoin',
@@ -250,13 +271,15 @@ function latestManualPrice(symbol: string): number | undefined {
     return latest.price > 0 ? latest.price : undefined;
 }
 
-function readCache(): PriceCache | null {
+/** The price cache; an expired one only when `allowStale` (last known prices, when a source fails). */
+function readCache(allowStale = false): PriceCache | null {
     try {
         const raw = appStorage.getItem(CACHE_KEY);
         if (!raw) return null;
         const validated = PriceCacheSchema.safeParse(JSON.parse(raw));
         if (!validated.success) return null;
         const parsed = validated.data;
+        if (allowStale) return parsed;
         const age = Date.now() - new Date(parsed.fetchedAt).getTime();
         if (!Number.isFinite(age) || age < 0 || age > CACHE_TTL_MS) return null; // Expired or invalid cache
         return parsed;
@@ -267,11 +290,14 @@ function readCache(): PriceCache | null {
 
 function writeCache(data: Record<string, number>, currencies: Record<string, string> = {}): void {
     try {
-        const existing = readCache();
-        const merged = { ...(existing?.data ?? {}), ...data };
+        const fresh = readCache();
+        const any = readCache(true);
         const cache: PriceCache = {
-            data: merged,
-            currencies: { ...(existing?.currencies ?? {}), ...currencies },
+            data: { ...(fresh?.data ?? {}), ...data },
+            currencies: { ...(any?.currencies ?? {}), ...currencies },
+            // Every price ever fetched, expired ones included: used only when a source fails later
+            lastKnown: { ...(any?.lastKnown ?? {}), ...(any?.data ?? {}), ...data },
+            providerQuotes: any?.providerQuotes,
             fetchedAt: new Date().toISOString()
         };
         appStorage.setItem(CACHE_KEY, JSON.stringify(cache));
@@ -291,6 +317,8 @@ export function forgetCachedPrices(symbols: string[]): void {
             if (!clean) continue;
             delete parsed.data[clean];
             delete parsed.data[`${clean}-USD`];
+            delete parsed.lastKnown?.[clean];
+            delete parsed.lastKnown?.[`${clean}-USD`];
             delete parsed.currencies?.[clean];
         }
         appStorage.setItem(CACHE_KEY, JSON.stringify(parsed));
@@ -299,10 +327,66 @@ export function forgetCachedPrices(symbols: string[]): void {
     }
 }
 
+/**
+ * "Refresh prices": every market price is asked again, but the fallbacks stay (last known prices, a bank's
+ * quotes, prices entered by hand), so a refused refresh never empties the portfolio (TGLA-242).
+ */
+export function expirePriceCache(): void {
+    resetYahooPause();
+    try {
+        const current = readCache(true);
+        if (!current) return;
+        const cache: PriceCache = {
+            data: {},
+            currencies: current.currencies,
+            lastKnown: { ...(current.lastKnown ?? {}), ...current.data },
+            providerQuotes: current.providerQuotes,
+            fetchedAt: NEVER_FETCHED,
+        };
+        appStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    } catch {
+        // Storage limit or disabled
+    }
+}
+
 export function clearPriceCache(): void {
+    // A full reset (the user forces a refresh) also lifts a Yahoo rate-limit pause
+    resetYahooPause();
+    lastRefreshUsedProviderQuotes = false;
     appStorage.removeItem(CACHE_KEY);
     appStorage.removeItem(MANUAL_PRICE_HISTORY_KEY);
     appStorage.getBacking().removeItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
+}
+
+/**
+ * Records the prices a provider gave with its holdings (Woob: the bank's last quote of each line), so the
+ * positions keep a real value when the market source refuses (TGLA-242). Never changes the market fetch time.
+ */
+export function recordProviderQuotes(quotes: Array<{ key: string; price: number; currency: string }>): void {
+    const valid = quotes.filter(quote => quote.key.trim() && Number.isFinite(quote.price) && quote.price > 0 && /^[A-Z]{3}$/.test(quote.currency));
+    if (valid.length === 0) return;
+    try {
+        const current = readCache(true);
+        const at = new Date().toISOString();
+        const cache: PriceCache = {
+            data: current?.data ?? {},
+            currencies: current?.currencies,
+            lastKnown: current?.lastKnown,
+            providerQuotes: {
+                ...(current?.providerQuotes ?? {}),
+                ...Object.fromEntries(valid.map(quote => [quote.key.trim().toUpperCase(), { price: quote.price, currency: quote.currency, at }])),
+            },
+            fetchedAt: current?.fetchedAt ?? NEVER_FETCHED,
+        };
+        appStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    } catch {
+        // Storage limit or disabled
+    }
+}
+
+/** What the price status shows: whether the last refresh fell back on a provider's quotes. */
+export function getPriceSourceStatus(): { providerQuotesUsed: boolean } {
+    return { providerQuotesUsed: lastRefreshUsedProviderQuotes };
 }
 
 export function getLastPriceFetchTime(): string | null {
@@ -310,6 +394,7 @@ export function getLastPriceFetchTime(): string | null {
         const raw = appStorage.getItem(CACHE_KEY);
         if (!raw) return null;
         const parsed: PriceCache = JSON.parse(raw);
+        if (parsed.fetchedAt === NEVER_FETCHED) return null;
         return parsed.fetchedAt;
     } catch {
         return null;
@@ -324,19 +409,10 @@ export function getLastPriceFetchTime(): string | null {
  * Fetches price for a single ticker via Yahoo Finance v8 chart API.
  */
 async function fetchYahooTickerPrice(ticker: string): Promise<PriceQuote | null> {
-    const base = yahooFinanceUrl(`/v8/finance/chart/${encodeURIComponent(ticker)}`);
-
-    const url = `${base}?interval=1d&range=1d`;
-
     try {
-        const response = await fetch(url, {
-            headers: {
-                'Accept': 'application/json',
-            },
-            signal: AbortSignal.timeout(6000) // 6s timeout per ticker
-        });
+        const response = await fetchYahoo(`/v8/finance/chart/${encodeURIComponent(ticker)}`, 'interval=1d&range=1d', 6000);
 
-        if (!response.ok) return null;
+        if (!response?.ok) return null;
 
         const validated = YahooChartResponseSchema.safeParse(await response.json());
         if (!validated.success) return null;
@@ -354,16 +430,21 @@ async function fetchYahooTickerPrice(ticker: string): Promise<PriceQuote | null>
 }
 
 /**
- * Fallback fetcher for crypto assets using CoinGecko public API.
+ * Crypto price from the CoinGecko public API: by the instrument's CoinGecko id when known (wallet
+ * tokens, TGLA-221), else by the few symbols mapped above. An optional free Demo key from the
+ * secrets vault raises the rate limit.
  */
-async function fetchCoinGeckoPrice(symbol: string): Promise<number | null> {
+async function fetchCoinGeckoPrice(symbol: string, knownId?: string, demoKey?: string | null): Promise<number | null> {
     const cleanSymbol = symbol.replace('-USD', '').toUpperCase();
-    const geckoId = COINGECKO_MAP[cleanSymbol];
-    if (!geckoId) return null;
+    const geckoId = knownId || COINGECKO_MAP[cleanSymbol];
+    if (!geckoId || !/^[a-z0-9-]{1,100}$/.test(geckoId)) return null;
 
     try {
         const url = `https://api.coingecko.com/api/v3/simple/price?ids=${geckoId}&vs_currencies=usd`;
-        const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+        const res = await fetch(url, {
+            headers: demoKey ? { 'x-cg-demo-api-key': demoKey } : undefined,
+            signal: AbortSignal.timeout(5000),
+        });
         if (!res.ok) return null;
         const validated = CoinGeckoSimplePriceSchema.safeParse(await res.json());
         if (!validated.success) return null;
@@ -371,6 +452,51 @@ async function fetchCoinGeckoPrice(symbol: string): Promise<number | null> {
     } catch {
         return null;
     }
+}
+
+/** USD prices of several CoinGecko ids in one request (the keyless tier allows only a few calls a minute). */
+async function fetchCoinGeckoBatch(ids: string[], demoKey?: string | null): Promise<Record<string, number>> {
+    const valid = [...new Set(ids)].filter(id => /^[a-z0-9-]{1,100}$/.test(id));
+    if (valid.length === 0) return {};
+    try {
+        const url = `https://api.coingecko.com/api/v3/simple/price?ids=${valid.join(',')}&vs_currencies=usd`;
+        const request = (): Promise<Response> => fetch(url, {
+            headers: demoKey ? { 'x-cg-demo-api-key': demoKey } : undefined,
+            signal: AbortSignal.timeout(5000),
+        });
+        let res = await request();
+        // The keyless tier refuses bursts: one more try a moment later
+        if (res.status === 429) {
+            await new Promise(resolve => setTimeout(resolve, COINGECKO_RETRY_MS));
+            res = await request();
+        }
+        if (!res.ok) return {};
+        const validated = CoinGeckoSimplePriceSchema.safeParse(await res.json());
+        if (!validated.success) return {};
+        return Object.fromEntries(
+            Object.entries(validated.data)
+                .filter(([, quote]) => typeof quote.usd === 'number')
+                .map(([id, quote]) => [id, quote.usd as number])
+        );
+    } catch {
+        return {};
+    }
+}
+
+/** CoinGecko ids recorded on the instruments of crypto positions, by Yahoo-style ticker. */
+function coingeckoIdsByTicker(tickerToPositions: Map<string, Position[]>): Map<string, string> {
+    const ids = new Map<string, string>();
+    for (const [ticker, positions] of tickerToPositions) {
+        for (const pos of positions) {
+            if (pos.type !== 'Crypto' || !pos.instrumentId) continue;
+            const geckoId = db.getInstrumentById(pos.instrumentId)?.marketIdentifier.coingeckoId;
+            if (geckoId) {
+                ids.set(ticker, geckoId);
+                break;
+            }
+        }
+    }
+    return ids;
 }
 
 // ---------------------------------------------------------------------------
@@ -408,15 +534,31 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
     if (missingTickers.length > 0) {
         const fetchedPrices: Record<string, number> = {};
         const fetchedCurrencies: Record<string, string> = {};
+        const geckoIds = coingeckoIdsByTicker(tickerToPositions);
+        const demoKey = geckoIds.size > 0 || missingTickers.some(t => t.endsWith('-USD'))
+            ? await secretsService.getSecretByProvider('coingecko').catch(() => null)
+            : null;
 
-        // Fetch missing tickers in parallel
+        // Known CoinGecko ids first, all in one request; what it does not price goes through the per-ticker path
+        const batch = await fetchCoinGeckoBatch(missingTickers.map(ticker => geckoIds.get(ticker)).filter((id): id is string => Boolean(id)), demoKey);
+        for (const ticker of missingTickers) {
+            const usd = geckoIds.has(ticker) ? batch[geckoIds.get(ticker) as string] : undefined;
+            if (usd !== undefined) {
+                fetchedPrices[ticker] = usd;
+                fetchedCurrencies[ticker] = 'USD';
+            }
+        }
+
+        // Fetch the remaining tickers in parallel
         const results = await Promise.allSettled(
-            missingTickers.map(async (ticker) => {
+            missingTickers.filter(ticker => !(ticker in fetchedPrices)).map(async (ticker) => {
+                // Tickers with a CoinGecko id were already asked in the batch: Yahoo is their fallback
+                const geckoId = geckoIds.get(ticker);
                 let quote = await fetchYahooTickerPrice(ticker);
 
-                // If Yahoo fails and it's a crypto, attempt CoinGecko fallback (quoted in USD)
-                if (quote === null && ticker.endsWith('-USD')) {
-                    const usd = await fetchCoinGeckoPrice(ticker);
+                // If Yahoo fails and it's a crypto, attempt CoinGecko fallback by symbol (quoted in USD)
+                if (quote === null && !geckoId && ticker.endsWith('-USD')) {
+                    const usd = await fetchCoinGeckoPrice(ticker, undefined, demoKey);
                     quote = usd === null ? null : { price: usd, currency: 'USD' };
                 }
 
@@ -435,6 +577,29 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
             prices = { ...prices, ...fetchedPrices };
             currencies = { ...currencies, ...fetchedCurrencies };
             writeCache(prices, currencies);
+        }
+
+        // A source that failed (rate limit, network): the provider's own quote (a bank's last price), else the
+        // last known market price, rather than 0
+        const stale = readCache(true);
+        lastRefreshUsedProviderQuotes = false;
+        for (const ticker of missingTickers) {
+            if (ticker in prices) continue;
+            const holder = tickerToPositions.get(ticker)?.[0];
+            const quote = [holder?.isin, holder?.symbol, ticker]
+                .map(key => (key ? stale?.providerQuotes?.[key.trim().toUpperCase()] : undefined))
+                .find(Boolean);
+            if (quote) {
+                prices[ticker] = quote.price;
+                currencies[ticker] = quote.currency;
+                lastRefreshUsedProviderQuotes = true;
+                continue;
+            }
+            const last = stale?.lastKnown?.[ticker] ?? stale?.data[ticker];
+            if (!last) continue;
+            prices[ticker] = last;
+            const lastCurrency = stale?.currencies?.[ticker];
+            if (lastCurrency) currencies[ticker] = lastCurrency;
         }
     }
 
@@ -594,17 +759,10 @@ export async function fetchRealPriceHistory(
     let quoteCurrency: string | undefined;
 
     // 2. Fetch from Yahoo Finance
-    const base = yahooFinanceUrl(`/v8/finance/chart/${encodeURIComponent(ticker)}`);
-
-    const url = `${base}?range=${rangeParam}&interval=${intervalParam}`;
-
     try {
-        const res = await fetch(url, {
-            headers: { 'Accept': 'application/json' },
-            signal: AbortSignal.timeout(6000)
-        });
+        const res = await fetchYahoo(`/v8/finance/chart/${encodeURIComponent(ticker)}`, `range=${rangeParam}&interval=${intervalParam}`, 6000);
 
-        if (res.ok) {
+        if (res?.ok) {
             const json = await res.json();
             const timestamps: number[] = json.chart?.result?.[0]?.timestamp || [];
             const closes: (number | null)[] = json.chart?.result?.[0]?.indicators?.quote?.[0]?.close || [];

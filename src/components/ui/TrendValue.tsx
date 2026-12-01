@@ -1,10 +1,13 @@
 import React from 'react';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
-import { getTrendTokens } from '../../constants/themeTokens';
+import { getTrendTokens, type TrendDirection } from '../../constants/themeTokens';
 import { formatCurrency } from '../../utils/currency';
 import { useCountUp } from '../../hooks/useCountUp';
 import { ANIMATION_DURATION_MS } from '../../constants/animations';
 import StableNumber from './StableNumber';
+
+const FONT_WEIGHT_CLASS = /(^|\s)font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)(\s|$)/;
+const TEXT_COLOUR_CLASS = /(^|\s)text-(positive|negative|warning|neutral|brand|primary|secondary|tertiary|white)(\s|$)/;
 
 export interface TrendValueProps {
   value: number;
@@ -18,6 +21,8 @@ export interface TrendValueProps {
   iconSize?: number;
   animated?: boolean;
   duration?: number;
+  /** 'down' colours a rise in red (spending); the sign and icon keep following the value. */
+  goodDirection?: TrendDirection;
 }
 
 export const TrendValue: React.FC<TrendValueProps> = ({
@@ -32,8 +37,9 @@ export const TrendValue: React.FC<TrendValueProps> = ({
   iconSize = 16,
   animated = false,
   duration = ANIMATION_DURATION_MS,
+  goodDirection,
 }) => {
-  const tokens = getTrendTokens(value);
+  const tokens = getTrendTokens(value, goodDirection === 'down' ? 'down' : 'up');
   const animatedValue = useCountUp(value, animated ? duration : 0);
   const countValue = animated ? animatedValue : value;
 
@@ -75,9 +81,14 @@ export const TrendValue: React.FC<TrendValueProps> = ({
 
   const IconComponent = value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus;
 
+  // The caller's weight and colour win: with both classes on the element, the order of the generated CSS
+  // decided, so a "font-extrabold" headline figure was drawn semibold next to its bold neighbours.
+  const weight = FONT_WEIGHT_CLASS.test(className) ? '' : 'font-semibold';
+  const colour = TEXT_COLOUR_CLASS.test(className) ? '' : tokens.text;
+
   return (
     <span
-      className={`inline-flex items-center gap-1 font-semibold ${tokens.text} ${className}`}
+      className={`inline-flex items-center gap-1 ${weight} ${colour} ${className}`}
       role={animated ? 'status' : undefined}
       aria-label={animated ? formattedFinal : undefined}
     >

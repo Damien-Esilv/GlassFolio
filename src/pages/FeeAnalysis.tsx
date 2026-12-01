@@ -1,8 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ResponsiveContainer, AreaChart, Area, LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import {
-   ArrowLeft,
    Coins,
    ExternalLink,
    Scale,
@@ -25,7 +23,6 @@ import { CHART_SERIES_PALETTE } from '../constants/themeTokens';
 
 const FeeAnalysis: React.FC = () => {
    const { t } = useTranslation();
-   const navigate = useNavigate();
    const { user } = useAuth();
    const { positions } = useData();
    const locale = user?.preferences?.language === 'fr' ? 'fr-FR' : 'en-US';
@@ -185,19 +182,11 @@ const FeeAnalysis: React.FC = () => {
 
    return (
       <div className="space-y-8">
-         {/* Top Header & Back Button */}
+         {/* Top Header */}
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-subtle">
             <div className="flex items-center gap-4">
-               <button
-                  onClick={() => navigate('/analytics')}
-                  className="p-2.5 rounded-xl bg-subtle hover:bg-subtle/80 text-secondary hover:text-primary transition-colors"
-                  title={t('reports:backToReports')}
-               >
-                  <ArrowLeft size={20} />
-               </button>
                <div>
-                  <h1 className="text-3xl font-bold text-primary mb-1">{t('reports:feeAnalysis.title')}</h1>
-                  <p className="text-secondary text-sm">{t('reports:feeAnalysis.subtitle')}</p>
+                  <h1 className="text-3xl font-bold text-primary">{t('reports:feeAnalysis.title')}</h1>
                </div>
             </div>
          </div>
@@ -572,7 +561,7 @@ const FeeAnalysis: React.FC = () => {
                            <th className="pb-3 px-3">{t('reports:feeAnalysis.etfHeader')}</th>
                            <th className="pb-3 px-3">{t('reports:feeAnalysis.category')}</th>
                            <th className="pb-3 px-3">{t('reports:feeAnalysis.isin')}</th>
-                           <th className="pb-3 px-3">{t('reports:feeAnalysis.terHeader')}</th>
+                           <th className="pb-3 px-3 text-right">{t('reports:feeAnalysis.terHeader')}</th>
                            <th className="pb-3 px-3">{t('reports:feeAnalysis.viewOnYahoo')}</th>
                         </tr>
                      </thead>
@@ -589,7 +578,7 @@ const FeeAnalysis: React.FC = () => {
                                  </td>
                                  <td className="py-3 px-3 font-semibold text-secondary">{info.category}</td>
                                  <td className="py-3 px-3 text-xs text-tertiary font-mono">{info.isin || t('reports:feeAnalysis.notAvailable')}</td>
-                                 <td className="py-3 px-3 font-bold">
+                                 <td className="py-3 px-3 font-bold text-right">
                                     <span className={`px-2 py-0.5 rounded text-xs ${
                                        info.ter <= 0.20 ? 'bg-accent-green/10 text-accent-green' : 'bg-subtle text-primary'
                                     }`}>
@@ -825,8 +814,8 @@ const FeeAnalysis: React.FC = () => {
                {feeDragPoints.length === 0 ? (
                   <p className="h-full flex items-center justify-center text-sm text-tertiary">{t('reports:noData')}</p>
                ) : (
-               <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart key={horizonYears} data={feeDragPoints} margin={{ top: 10, right: 30, left: 20, bottom: 25 }}>
+               <ResponsiveContainer key={horizonYears} width="100%" height="100%">
+                  <AreaChart data={feeDragPoints} margin={{ top: 10, right: 30, left: 20, bottom: 25 }}>
                      <defs>
                         <linearGradient id="colorOptimized" x1="0" y1="0" x2="0" y2="1">
                            <stop offset="5%" stopColor="var(--color-accent-green)" stopOpacity={0.3} />

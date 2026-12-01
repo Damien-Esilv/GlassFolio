@@ -15,11 +15,14 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createLocalVaultHandler, createLocalVaultStore, isLocalVaultPath } from './localVault.mjs';
+import { CLIENT_HEADER, createLocalVaultHandler, createLocalVaultStore, isAllowedHost, isLocalVaultPath, isSameOrigin } from './localVault.mjs';
+import { createLocalConnectorRelayHandler, isConnectorRelayPath } from './connectorRelay.mjs';
 import { createAccessControl } from './accessControl.mjs';
 import { buildSecurityHeaders } from './securityHeaders.mjs';
 import { handleYahooProxy, isYahooProxyPath } from './yahooProxy.mjs';
 import { createLocalMcpBridge } from './mcpBridgeSetup.mjs';
+import { createLocalWoobHandler, createWoobWorker, isWoobPath, resolveWoobRuntime } from './woobBridge.mjs';
+import { evaluateNetworkExposure } from './networkExposure.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,6 +35,15 @@ const ALLOWED_HOSTS = (process.env.ALLOWED_HOSTS || '')
   .split(',')
   .map((host) => host.trim().toLowerCase())
   .filter(Boolean);
+
+// The compose files pass the host address they publish the port on (GLASSFOLIO_BIND): exposing GlassFolio beyond
+// the machine without an access token is refused here too, since a pulled image starts without `npm run docker:up`
+// and its guard (TGLA-265). Unset outside Docker (desktop app, tests): loopback.
+const exposureProblem = evaluateNetworkExposure({ bind: process.env.PUBLISHED_BIND || '127.0.0.1', token: process.env.ACCESS_TOKEN || '' });
+if (exposureProblem) {
+  console.error(`[docker-server] Refusing to start:\n${exposureProblem}`);
+  process.exit(1);
+}
 
 // Optional login (HTTP Basic) for network exposure; /health stays open for the container healthcheck.
 const access = createAccessControl({ token: process.env.ACCESS_TOKEN || '' });
@@ -69,6 +81,23 @@ const SECURITY_HEADERS = buildSecurityHeaders('local', { extraConnectSrc: EXTRA_
 const DEMO = process.env.GLASSFOLIO_DEMO === '1';
 const mcpBridge = createLocalMcpBridge({ dataDir: DATA_DIR, headers: SECURITY_HEADERS, allowedHosts: ALLOWED_HOSTS });
 const handleLocalVault = createLocalVaultHandler(vaultStore, { securityHeaders: SECURITY_HEADERS, allowedHosts: ALLOWED_HOSTS, demo: DEMO });
+const handleConnectorRelay = createLocalConnectorRelayHandler({
+  securityHeaders: SECURITY_HEADERS,
+  allowedHosts: ALLOWED_HOSTS,
+  isAllowedHost,
+  isSameOrigin,
+  clientHeader: CLIENT_HEADER,
+});
+// French banks through Woob (TGLA-236): worker shipped with the desktop app, or the `woob` Docker container
+const woobWorker = createWoobWorker(resolveWoobRuntime({ env: process.env }), { dataDir: path.join(DATA_DIR, 'woob') });
+const handleWoob = createLocalWoobHandler({
+  worker: woobWorker,
+  securityHeaders: SECURITY_HEADERS,
+  allowedHosts: ALLOWED_HOSTS,
+  isAllowedHost,
+  isSameOrigin,
+  clientHeader: CLIENT_HEADER,
+});
 
 /** Hashed build output (Vite `assets/`): its name changes with its content, so it can be cached for good. */
 const isFingerprintedAsset = (pathname) => pathname.startsWith('/assets/');
@@ -119,6 +148,18 @@ async function handleRequest(req, res) {
   // 2. Market data proxy (same-origin /yf/*)
   if (isYahooProxyPath(pathname)) {
     await handleYahooProxy(req, res, parsedUrl, { securityHeaders: SECURITY_HEADERS });
+    return;
+  }
+
+  // 2b. Connector relay: allowlisted, signed sync requests to providers that refuse browser calls (TGLA-221)
+  if (isConnectorRelayPath(pathname)) {
+    await handleConnectorRelay(req, res);
+    return;
+  }
+
+  // 2c. French banks through the local Woob worker (TGLA-236)
+  if (isWoobPath(pathname)) {
+    await handleWoob(req, res, pathname);
     return;
   }
 

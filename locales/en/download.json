@@ -1,0 +1,149 @@
+{
+  "title": "Download GlassFolio for your computer",
+  "intro": "A real desktop app for Mac, Windows and Linux: install it, open it, and your portfolio lives in its own window. No Docker, no terminal, and your data stays on your machine, encrypted.",
+  "hero": {
+    "eyebrow": "Desktop app",
+    "recommended": "Recommended for your computer",
+    "heading": "GlassFolio for {{os}}",
+    "headingAny": "GlassFolio for Mac, Windows and Linux",
+    "anySpec": "Pick your system to get the installer.",
+    "mobileNote": "GlassFolio installs on a computer. Open this page on your Mac, Windows PC or Linux machine, or pick a system below.",
+    "download": "Download for {{os}}",
+    "choose": "Choose your system",
+    "showAll": "Other systems and versions",
+    "switchToIntel": "Mac with an Intel chip? Download the Intel version.",
+    "switchToSilicon": "Mac with an Apple chip (M1 or later)? Download that version.",
+    "windowTitle": "GlassFolio"
+  },
+  "comingSoon": {
+    "body": "The desktop app is built and tested; the first installers are about to be published on GitHub. Until then you can run GlassFolio with Docker, or try the cloud version.",
+    "docker": "Install with Docker",
+    "cloud": "Try the cloud version"
+  },
+  "all": {
+    "title": "All systems and versions",
+    "subtitle": "macOS, Windows and Linux, with the steps for the first launch",
+    "tabsLabel": "Operating system",
+    "yours": "Your system"
+  },
+  "platforms": {
+    "mac": {
+      "name": "macOS",
+      "requirements": "Apple Silicon and Intel Macs",
+      "hint": "Not sure which one? Apple menu > About This Mac: if the chip starts with “Apple M”, pick Apple Silicon; otherwise pick Intel.",
+      "variants": {
+        "mac-arm64": "Apple Silicon (M1 and later)",
+        "mac-x64": "Intel"
+      }
+    },
+    "win": {
+      "name": "Windows",
+      "requirements": "Windows 10 or later, 64-bit",
+      "hint": "The installer sets GlassFolio up for your account only: no administrator rights needed.",
+      "variants": {
+        "win-x64": "Installer (64-bit)"
+      }
+    },
+    "linux": {
+      "name": "Linux",
+      "requirements": "64-bit distributions",
+      "hint": "The AppImage runs on most distributions and updates itself. The .deb package is for Debian and Ubuntu and is updated from the download page.",
+      "variants": {
+        "linux-appimage": "AppImage",
+        "linux-deb": "Debian / Ubuntu package"
+      }
+    }
+  },
+  "card": {
+    "get": "Download",
+    "soon": "Coming soon"
+  },
+  "benefits": {
+    "title": "Why the desktop app",
+    "window": {
+      "title": "Its own window",
+      "body": "GlassFolio opens like any other app, with no browser tab and no address to remember."
+    },
+    "local": {
+      "title": "Your data stays here",
+      "body": "Your portfolio is encrypted with your master password and saved on your computer. Nothing leaves it unless you connect a service yourself."
+    },
+    "updates": {
+      "title": "Updates, with your say",
+      "body": "GlassFolio tells you when a new version is out and installs it when you click, then restarts. You can turn the check off."
+    },
+    "ai": {
+      "title": "Ready for your AI tools",
+      "body": "The MCP bridge works as in the Docker edition, so Claude, Cursor and others can read your portfolio once you allow it."
+    }
+  },
+  "firstLaunch": {
+    "title": "The first time you open it",
+    "intro": "GlassFolio is free and source-available, and it is not signed with a paid developer certificate yet. Your system therefore asks you to confirm the first launch. This is expected; here is how, once.",
+    "mac": {
+      "title": "On a Mac",
+      "steps": {
+        "s1": "Open the .dmg and drag GlassFolio into Applications.",
+        "s2": "Open GlassFolio from Applications. macOS says it cannot verify the app: close that message.",
+        "s3": "Open System Settings > Privacy & Security, scroll to Security, click “Open Anyway” next to GlassFolio and confirm. On macOS 14 and earlier, right-click the app and choose Open instead."
+      },
+      "after": "Later launches, and updates installed from inside the app, open normally."
+    },
+    "win": {
+      "title": "On Windows",
+      "steps": {
+        "s1": "Run the installer. If “Windows protected your PC” appears, click “More info”.",
+        "s2": "Click “Run anyway”, then follow the installer."
+      }
+    },
+    "linux": {
+      "title": "On Linux",
+      "steps": {
+        "s1": "AppImage: make it executable (chmod +x GlassFolio-linux-x64.AppImage), then run it.",
+        "s2": "Debian or Ubuntu: sudo apt install ./GlassFolio-linux-x64.deb"
+      }
+    }
+  },
+  "ways": {
+    "title": "Three ways to use GlassFolio",
+    "intro": "The same app and the same encryption everywhere. Automatic sync of French banks needs the app to run on your own computer: here is what each version offers.",
+    "recommended": "Recommended",
+    "goodToKnow": "Good to know",
+    "desktop": {
+      "title": "Desktop app",
+      "body": "The simplest way to keep everything on your computer: install it like any other app.",
+      "points": {
+        "p1": "Its own window, with no Docker and no terminal",
+        "p2": "Your data stays on your computer, encrypted",
+        "p3": "New versions offered inside the app"
+      },
+      "note": "French banks included: Woob comes with the app, nothing else to install. The app unlocks with your master password: password-manager autofill (browser extensions) is not available in it, and neither are passkeys on a Mac. Both work in the browser versions (Docker and cloud).",
+      "cta": "Choose your download"
+    },
+    "docker": {
+      "title": "Docker",
+      "body": "Run GlassFolio as a container on your computer or on a home server, and open it in your browser. The same local, encrypted vault.",
+      "note": "The most complete edition: every feature, French banks included (their worker starts with the app), and since it opens in your browser, your password manager's autofill and passkeys work.",
+      "cta": "Read the Docker guide",
+      "image": "A ready-made image is published on GitHub, the install commands download it:",
+      "build": "Or build it from the source."
+    },
+    "cloud": {
+      "title": "Cloud version",
+      "body": "Nothing to install: create a free account and use GlassFolio from any browser, with your data end-to-end encrypted.",
+      "note": "It runs in your browser and follows you on all your devices. Brokers (SnapTrade) and crypto wallets sync here too; French banks do not, they are read only from your own computer (desktop app or Docker).",
+      "cta": "Create a free account"
+    },
+    "mostComplete": "Most complete"
+  },
+  "updates": {
+    "title": "How updates work",
+    "body": "When GlassFolio starts, and every few hours after, it asks GitHub for the latest release. GitHub therefore sees your IP address, like for any web request; nothing about you or your data is sent. The update information is signed, and every download is checked against its fingerprint before anything is installed. If a new version exists, you choose: update now, or later. You can turn the check off in Settings."
+  },
+  "verify": {
+    "title": "Check what you download",
+    "body": "Each release lists the SHA-256 fingerprint of every installer. Compare it with the one of your download if you want to be sure.",
+    "checksums": "SHA-256 fingerprints",
+    "releases": "All releases on GitHub"
+  }
+}

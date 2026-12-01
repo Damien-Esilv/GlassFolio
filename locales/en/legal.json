@@ -89,7 +89,7 @@
         "title": "1. Data Controller",
         "paragraphs": [
           "In cloud mode (app.glassfolio.dev), the data controller is the GlassFolio publisher (see Legal Notice), reachable at {{email}}. No Data Protection Officer (DPO) is appointed, as appointment is not mandatory for this processing.",
-          "In self-hosted mode (local Docker container), no data is sent to the publisher: you alone are responsible for the data stored on your machine."
+          "In self-hosted mode (desktop app or local Docker container), no data is sent to the publisher: you alone are responsible for the data stored on your machine. The only exchange is the desktop app's update check, described in section 2."
         ]
       },
       {
@@ -114,7 +114,9 @@
           "Security data: two-factor authentication factors (TOTP, passkeys) and authentication logs kept by Supabase (sign-in dates, IP address, browser).",
           "Encrypted vault: vault header (salt, derivation parameters) and encrypted envelopes holding your financial data, unreadable on the server side.",
           "Interface preferences (theme, language) stored locally in your browser.",
-          "Local mode (Docker): none of this data leaves your machine."
+          "Local mode (desktop app or Docker): none of this data leaves your machine.",
+          "French banks (local mode only, optional): when you link a bank, your computer signs in to the bank's website itself with Woob, a library published under the LGPL licence. Your bank credentials stay encrypted in your vault; the bank session (cookies) is kept in the app's data folder on your machine and deleted when you remove the bank. Nothing goes through the publisher.",
+          "Desktop app update check: at start-up and every few hours, unless you turn it off in Settings, the app asks GitHub for the latest release. GitHub receives the request and therefore your IP address, like for any web request. Nothing about you or your data is sent, and nothing is installed without your confirmation."
         ]
       },
       {
@@ -166,7 +168,7 @@
           "Technical authentication and email-delivery logs: kept by Supabase and Resend for service security, for a limited period set by each provider.",
           "Backups: after deletion, encrypted copies may remain with the host until the end of their rotation cycle, then are permanently erased.",
           "Cookie consent choice: 13 months maximum, then asked again.",
-          "Local mode: until you purge the vault or delete the Docker volume."
+          "Local mode: until you purge the vault or delete the Docker volume or the data folder of the desktop app."
         ]
       },
       {
@@ -406,10 +408,10 @@
         "lifespan": "Removed when sign-in completes"
       },
       "marketCaches": {
-        "key": "gf_price_cache / gf_fx_rates_cache / gf_historical_price_cache / glassfolio_price_cache",
+        "key": "gf_price_cache / gf_fx_rates_cache / gf_historical_price_cache / glassfolio_price_cache / gf_isin_symbol_cache",
         "category": "Strictly Necessary (Public cache)",
-        "purpose": "Locally caches public prices and exchange rates to limit network calls. Holds no personal data.",
-        "lifespan": "Minutes to hours, then refreshed"
+        "purpose": "Locally caches public prices, exchange rates and the market symbol of each ISIN to limit network calls. Holds no personal data.",
+        "lifespan": "Minutes to hours, then refreshed (ISIN symbols: 30 days)"
       },
       "assetLookup": {
         "key": "gf_asset_class_cache / gf_asset_lookup",
@@ -418,9 +420,9 @@
         "lifespan": "Up to 30 days, then refreshed; the choice stays until you change it"
       },
       "uiState": {
-        "key": "gf_sidebar_collapsed / glassfolio_manual_price_history / gf_manual_price_history",
+        "key": "gf_sidebar_collapsed / gf_sidebar_width / gf_ai_panel_open / gf_ai_panel_width / glassfolio_manual_price_history / gf_manual_price_history",
         "category": "Strictly Necessary (Preferences & Data)",
-        "purpose": "Sidebar state (local) and manual price history (end-to-end encrypted inside your vault).",
+        "purpose": "Sidebar and AI assistant panel state and widths (local), plus manual price history (end-to-end encrypted inside your vault).",
         "lifespan": "Persistent until account deletion or cache clearing"
       },
       "passkeyRpId": {
@@ -440,6 +442,12 @@
         "category": "Strictly Necessary (Preferences)",
         "purpose": "Remembers on this device whether you allowed AI clients, the address of the MCP bridge on this computer and its token. It stays in this browser.",
         "lifespan": "Persistent until you turn it off or clear site data"
+      },
+      "aiModelsCache": {
+        "key": "gf_ai_openrouter_models_cache",
+        "category": "Strictly Necessary (Public cache)",
+        "purpose": "Temporarily caches the public list of OpenRouter model multimodal capabilities (images, PDFs) to avoid repeated network requests.",
+        "lifespan": "24 hours, then refreshed"
       }
     },
     "managerTitle": "Interactive Analytics Consent Manager",
