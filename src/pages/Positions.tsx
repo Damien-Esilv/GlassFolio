@@ -19,6 +19,7 @@ import { ASSET_CLASSES_CONFIG } from '../constants/assetClasses';
 import { isMarketValued, positionValuationMode } from '../services/portfolio/valuationMode';
 import { isSharedProperty, realEstateDetailsOf } from '../services/portfolio/realEstate';
 import { instrumentService } from '../services/instrumentService';
+import { metalReferenceOf } from '../services/portfolio/metalValuation';
 import { STAGGER_DELAY_MS } from '../constants/animations';
 
 const Positions: React.FC = () => {
@@ -211,7 +212,10 @@ const Positions: React.FC = () => {
                 // A metal-backed ETC counted with precious metals, priced by the market ("paper gold")
                 const paperMetal = pos.type === 'PreciousMetal' && valuation === 'market' ? paperMetalOf({ isin: pos.isin, symbol: pos.symbol, name: pos.instrument }) : null;
                 // A property is held by a share of the whole: 0.5 reads 50 % (TGLA-278)
-                const sharedProperty = pos.type === 'RealEstate' && isSharedProperty(realEstateDetailsOf(instrumentService.findInstrumentForPosition(pos)));
+                const rowInstrument = pos.type === 'RealEstate' || pos.type === 'PreciousMetal' ? instrumentService.findInstrumentForPosition(pos) : undefined;
+                const sharedProperty = pos.type === 'RealEstate' && isSharedProperty(realEstateDetailsOf(rowInstrument));
+                // A piece of jewellery with a stone not estimated yet is worth at least its metal (TGLA-294)
+                const partialValue = valuation === 'reference' && Boolean(metalReferenceOf(rowInstrument)?.partial);
                 const valuedOn = isManualPriced && pos.valuedAt && pos.valuedAt !== today ? pos.valuedAt : null;
                 const isUntracked = pos.type !== 'Cash' && (isManualPriced
                   ? pos.lastPrice === 0
@@ -245,6 +249,7 @@ const Positions: React.FC = () => {
                             : valuation === 'estimate'
                             ? <span className="bg-subtle text-secondary px-1 rounded" title={t('positions.badges.estimateTooltip')}>{t('positions.badges.estimate')}</span>
                             : <span className="bg-subtle text-secondary px-1 rounded" title={t('positions.badges.manualPriceTooltip')}>{t('positions.badges.manualPrice')}</span>)}
+                          {partialValue && <span className="bg-warning/10 text-warning px-1 rounded" title={t('positions.badges.partialValueTooltip')}>{t('positions.badges.partialValue')}</span>}
                           {paperMetal && <span className="bg-accent-gold/10 text-accent-gold px-1 rounded" title={t('positions.badges.paperMetalTooltip')}>{t(`positions.badges.paperMetal.${paperMetal}`)}</span>}
                         </div>
                       </div>

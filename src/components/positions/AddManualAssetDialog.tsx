@@ -199,8 +199,8 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                         </select>
                     </div>
 
-                    {isMetal && <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass={labelClass} />}
-                    {type === 'collectible' && <CollectibleDetailsFields value={object} onChange={setObject} fieldClass={fieldClass} labelClass={labelClass} />}
+                    {isMetal && <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass={labelClass} currency={currency} />}
+                    {type === 'collectible' && <CollectibleDetailsFields value={object} onChange={setObject} fieldClass={fieldClass} labelClass={labelClass} currency={currency} />}
                     {isVehicle && <VehicleDetailsFields value={vehicle} onChange={setVehicle} fieldClass={fieldClass} labelClass={labelClass} />}
                     {isProperty && <RealEstateDetailsFields value={property} onChange={setProperty} fieldClass={fieldClass} labelClass={labelClass} showCosts currency={currency} />}
 

@@ -4,15 +4,19 @@
  */
 import React, { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { MetalForm, PreciousMetal } from '../../types';
+import type { MetalForm, PreciousMetal, PreciousMetalDetails } from '../../types';
 import { JEWELLERY_FINENESS, METAL_FORMS, METAL_PRODUCTS, PRECIOUS_METALS } from '../../constants/metalCatalog';
 import { buildMetalDetails, type MetalDetailsInput } from '../../services/portfolio/metalValuation';
+import { GemstonesEditor } from './GemstonesEditor';
+import type { Gemstone } from '../../types';
 
 interface MetalDetailsFieldsProps {
     value: MetalDetailsInput;
     onChange: (value: MetalDetailsInput) => void;
     fieldClass: string;
     labelClass: string;
+    /** Currency of the making and stone values of a piece of jewellery */
+    currency: string;
 }
 
 /** Text of a number field: empty when absent. */
@@ -22,7 +26,7 @@ const parseNumber = (text: string): number | undefined => {
     return Number.isFinite(value) ? value : undefined;
 };
 
-export const MetalDetailsFields: React.FC<MetalDetailsFieldsProps> = ({ value, onChange, fieldClass, labelClass }) => {
+export const MetalDetailsFields: React.FC<MetalDetailsFieldsProps> = ({ value, onChange, fieldClass, labelClass, currency }) => {
     const { t, i18n } = useTranslation('portfolio');
     const id = useId();
     const products = METAL_PRODUCTS.filter(product => product.metal === value.metal && product.form === value.form);
@@ -41,6 +45,8 @@ export const MetalDetailsFields: React.FC<MetalDetailsFieldsProps> = ({ value, o
             productId: form === 'jewellery' ? undefined : product?.id,
             fineness: form === 'jewellery' ? JEWELLERY_FINENESS[metal][0] : value.fineness,
             premiumPercent: form === 'jewellery' ? undefined : value.premiumPercent,
+            // Stones and making belong to jewellery only
+            ...(form === 'jewellery' ? {} : { stones: undefined, makingValue: undefined }),
         });
     };
 
@@ -138,6 +144,27 @@ export const MetalDetailsFields: React.FC<MetalDetailsFieldsProps> = ({ value, o
             )}
             {!isJewellery && <p id={`${id}-premium-hint`} className="text-[11px] text-tertiary">{t('metals.premiumHint')}</p>}
 
+            {isJewellery && (
+                <>
+                    <div>
+                        <label htmlFor={`${id}-making`} className={labelClass}>{t('gemstones.makingValue', { currency })}</label>
+                        <input
+                            id={`${id}-making`}
+                            type="number"
+                            inputMode="decimal"
+                            min="0"
+                            step="any"
+                            value={numberText(value.makingValue)}
+                            onChange={event => set({ makingValue: parseNumber(event.target.value) })}
+                            aria-describedby={`${id}-making-hint`}
+                            className={`${fieldClass} font-mono`}
+                        />
+                        <p id={`${id}-making-hint`} className="text-[11px] text-tertiary mt-1">{t('gemstones.makingHint')}</p>
+                    </div>
+                    <GemstonesEditor stones={value.stones ?? []} onChange={(stones: Gemstone[]) => set({ stones })} fieldClass={fieldClass} labelClass={labelClass} withValue currency={currency} />
+                </>
+            )}
+
             <p className="text-xs text-secondary" aria-live="polite">
                 {built.ok === false
                     ? t(`metals.errors.${built.error}`)
@@ -148,7 +175,11 @@ export const MetalDetailsFields: React.FC<MetalDetailsFieldsProps> = ({ value, o
 };
 
 /** Form values of a precious metal from stored details, or a Napoléon by default. */
-export const metalInputFrom = (details: { metal: PreciousMetal; form: MetalForm; productId?: string; grossWeightGrams?: number; fineness: number; premiumPercent?: number; hasInvoice?: boolean } | undefined): MetalDetailsInput =>
+export const metalInputFrom = (details: PreciousMetalDetails | undefined): MetalDetailsInput =>
     details
-        ? { metal: details.metal, form: details.form, productId: details.productId, grossWeightGrams: details.grossWeightGrams, fineness: details.fineness, premiumPercent: details.premiumPercent, hasInvoice: details.hasInvoice }
+        ? {
+            metal: details.metal, form: details.form, productId: details.productId, grossWeightGrams: details.grossWeightGrams,
+            fineness: details.fineness, premiumPercent: details.premiumPercent, hasInvoice: details.hasInvoice,
+            stones: details.stones, makingValue: details.makingValue,
+        }
         : { metal: 'gold', form: 'coin', productId: 'napoleon_20f' };

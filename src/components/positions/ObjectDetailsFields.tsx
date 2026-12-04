@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { CollectibleCategory, CollectibleDetails, VehicleDetails } from '../../types';
 import { COLLECTIBLE_CATEGORIES, buildCollectibleDetails, type CollectibleInput } from '../../services/portfolio/collectibles';
 import { DEFAULT_DEPRECIATION, buildVehicleDetails, type VehicleInput } from '../../services/portfolio/vehicleValuation';
+import { GemstonesEditor } from './GemstonesEditor';
 
 interface FieldsProps<T> {
     value: T;
@@ -53,7 +54,7 @@ const TextField: React.FC<TextFieldProps> = ({ id, label, value, onChange, class
     </div>
 );
 
-export const CollectibleDetailsFields: React.FC<FieldsProps<CollectibleInput>> = ({ value, onChange, fieldClass, labelClass }) => {
+export const CollectibleDetailsFields: React.FC<FieldsProps<CollectibleInput> & { currency: string }> = ({ value, onChange, fieldClass, labelClass, currency }) => {
     const { t } = useTranslation('portfolio');
     const id = useId();
     const set = (patch: Partial<CollectibleInput>): void => onChange({ ...value, ...patch });
@@ -80,6 +81,18 @@ export const CollectibleDetailsFields: React.FC<FieldsProps<CollectibleInput>> =
                     {t('objects.certificate')}
                 </label>
             </div>
+            {/* A loose stone, or the stones of a piece of jewellery valued as a whole (TGLA-294) */}
+            {(value.category === 'gemstone' || value.category === 'jewellery') && (
+                <GemstonesEditor
+                    stones={value.stones ?? []}
+                    onChange={stones => set({ stones })}
+                    fieldClass={fieldClass}
+                    labelClass={labelClass}
+                    withValue={false}
+                    single={value.category === 'gemstone'}
+                    currency={currency}
+                />
+            )}
             {built.ok === false && <p className="text-xs text-error" aria-live="polite">{t(`objects.errors.${built.error}`)}</p>}
         </fieldset>
     );
@@ -115,7 +128,7 @@ export const VehicleDetailsFields: React.FC<FieldsProps<VehicleInput>> = ({ valu
 /** Form values of an object from stored details, or a watch by default. */
 export const collectibleInputFrom = (details: CollectibleDetails | null | undefined): CollectibleInput =>
     details
-        ? { category: details.category, brand: details.brand, model: details.model, year: details.year, hasCertificate: details.hasCertificate }
+        ? { category: details.category, brand: details.brand, model: details.model, year: details.year, hasCertificate: details.hasCertificate, stones: details.stones }
         : { category: 'watch' };
 
 /** Form values of a vehicle from stored details. */

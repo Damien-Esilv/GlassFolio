@@ -3,7 +3,8 @@
  * wine, collections. No free public price list exists for them: they are valued by dated estimates (mode
  * `manual`), kept in their valuation history.
  */
-import type { CollectibleCategory, CollectibleDetails, Instrument } from '../../types';
+import type { CollectibleCategory, CollectibleDetails, Gemstone, Instrument } from '../../types';
+import { buildGemstones } from './gemstones';
 
 export const COLLECTIBLE_CATEGORIES: readonly CollectibleCategory[] = ['watch', 'jewellery', 'gemstone', 'art', 'wine', 'collection', 'other'];
 
@@ -13,9 +14,14 @@ export interface CollectibleInput {
     model?: string;
     year?: number;
     hasCertificate?: boolean;
+    /** A loose stone, or the stones of a piece of jewellery */
+    stones?: Gemstone[];
 }
 
-export type CollectibleError = 'invalid_category' | 'invalid_year';
+export type CollectibleError = 'invalid_category' | 'invalid_year' | 'invalid_stones';
+
+/** Categories that describe their stones */
+const WITH_STONES: ReadonlySet<CollectibleCategory> = new Set<CollectibleCategory>(['gemstone', 'jewellery']);
 
 const MAX_TEXT = 80;
 /** Oldest year accepted: a coin or a painting can be centuries old */
@@ -33,6 +39,13 @@ export const isValidYear = (year: number | undefined): boolean =>
 export function buildCollectibleDetails(input: CollectibleInput): { ok: true; details: CollectibleDetails } | { ok: false; error: CollectibleError } {
     if (!COLLECTIBLE_CATEGORIES.includes(input.category)) return { ok: false, error: 'invalid_category' };
     if (!isValidYear(input.year)) return { ok: false, error: 'invalid_year' };
+    // A loose stone is one line of stones; jewellery may list several; other objects none. Values come from
+    // the object's own dated estimates, never from the lines
+    const lines = WITH_STONES.has(input.category)
+        ? (input.category === 'gemstone' ? (input.stones ?? []).slice(0, 1) : input.stones ?? []).map(({ value: _value, valuedAt: _day, ...stone }) => stone)
+        : [];
+    const stones = buildGemstones(lines);
+    if (stones.ok === false) return { ok: false, error: 'invalid_stones' };
     const brand = cleanText(input.brand);
     const model = cleanText(input.model);
     return {
@@ -44,6 +57,7 @@ export function buildCollectibleDetails(input: CollectibleInput): { ok: true; de
             ...(model ? { model } : {}),
             ...(input.year !== undefined ? { year: input.year } : {}),
             ...(input.hasCertificate ? { hasCertificate: true } : {}),
+            ...(stones.stones.length > 0 ? { stones: stones.stones } : {}),
         },
     };
 }

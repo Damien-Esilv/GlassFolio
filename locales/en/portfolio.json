@@ -82,7 +82,9 @@
             "valuedOnTooltip": "Date of the last known value of this asset.",
             "propertyShareTooltip": "Share of the property you hold: the value and cost shown are those of the whole property.",
             "estimate": "Estimate",
-            "estimateTooltip": "Value estimated automatically (depreciation curve); a value you enter replaces it."
+            "estimateTooltip": "Value estimated automatically (depreciation curve); a value you enter replaces it.",
+            "partialValue": "Partial value",
+            "partialValueTooltip": "A stone has no value yet: the piece counts at least its metal at the market price."
         },
         "manualModal": {
             "title": "Manual Price Entry",
@@ -328,8 +330,36 @@
             "unknown_product": "This coin or bar does not match the chosen metal.",
             "invalid_weight": "Enter the weight in grams.",
             "invalid_fineness": "Fineness goes from 1 to 1000 ‰.",
-            "invalid_premium": "The premium goes from 0 to 200 %."
+            "invalid_premium": "The premium goes from 0 to 200 %.",
+            "invalid_making_value": "The making value must be positive.",
+            "invalid_stones": "Check the stones: whole number, positive carats and value."
         }
+    },
+    "gemstones": {
+        "legend": "Set stones",
+        "legendSingle": "The stone",
+        "type": "Stone",
+        "types": {
+            "diamond": "Diamond",
+            "ruby": "Ruby",
+            "sapphire": "Sapphire",
+            "emerald": "Emerald",
+            "pearl": "Pearl",
+            "other": "Other stone"
+        },
+        "name": "Name of the stone",
+        "count": "Number",
+        "carats": "Carats (one stone)",
+        "color": "Colour",
+        "clarity": "Clarity",
+        "lab": "Certificate laboratory",
+        "certificate": "Certificate no.",
+        "value": "Estimated value of these stones ({{currency}})",
+        "noValueHint": "Without a value, the piece is worth at least its metal and shows as \"partial value\".",
+        "add": "Add stones",
+        "remove": "Remove these stones",
+        "makingValue": "Making or brand ({{currency}})",
+        "makingHint": "Optional. What a buyer would pay on top of the metal and stones (signature, craftsmanship)."
     },
     "realEstate": {
         "legend": "Property details",
@@ -378,7 +408,8 @@
         "certificate": "Invoice or certificate",
         "errors": {
             "invalid_category": "Choose a category.",
-            "invalid_year": "The year is not valid."
+            "invalid_year": "The year is not valid.",
+            "invalid_stones": "Check the stone: whole number and positive carats."
         }
     },
     "vehicles": {

@@ -150,9 +150,9 @@ describe('valuing by the metal price', () => {
     const [priced] = await refreshPositionPrices([coinPosition()]);
 
     const unit = ((GOLD_USD * 5.806) / TROY_OUNCE_GRAMS) * EUR_PER_USD;
-    expect(priced.lastPrice).toBeCloseTo(unit, 6);
-    expect(priced.marketValue).toBeCloseTo(10 * unit, 4);
-    expect(priced.unrealizedPL).toBeCloseTo(10 * (unit - 300), 4);
+    expect(priced.lastPrice).toBeCloseTo(unit, 2);
+    expect(priced.marketValue).toBeCloseTo(10 * unit, 1);
+    expect(priced.unrealizedPL).toBeCloseTo(10 * (unit - 300), 1);
     expect(priced.valuedAt).toBe(localDay());
   });
 

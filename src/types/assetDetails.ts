@@ -10,6 +10,31 @@ export type PreciousMetal = 'gold' | 'silver' | 'platinum' | 'palladium';
 /** Coin, bar, or jewellery (valued at its metal content only: a floor value). */
 export type MetalForm = 'coin' | 'bar' | 'jewellery';
 
+/** Kinds of gemstone (TGLA-294); "other" takes a free name. */
+export type GemstoneType = 'diamond' | 'ruby' | 'sapphire' | 'emerald' | 'pearl' | 'other';
+
+/** Stones of one kind set on a piece of jewellery, or a loose stone. No free price list exists: values are entered. */
+export interface Gemstone {
+    type: GemstoneType;
+    /** Name of an "other" stone (aquamarine, opal…) */
+    name?: string;
+    /** Number of identical stones */
+    count: number;
+    /** Weight of one stone, in carats */
+    caratWeight?: number;
+    /** Colour grade (D to Z for a diamond) or colour */
+    color?: string;
+    /** Clarity grade (IF, VVS1…) */
+    clarity?: string;
+    /** Laboratory of the certificate (GIA, HRD, IGI…) */
+    lab?: string;
+    certificateNumber?: string;
+    /** Estimated value of all these stones, in the asset's currency; absent when not estimated yet */
+    value?: number;
+    /** Day of that estimate (YYYY-MM-DD) */
+    valuedAt?: string;
+}
+
 /** A precious metal held physically: one unit is one coin, one bar or one piece of jewellery. */
 export interface PreciousMetalDetails {
     kind: 'precious_metal';
@@ -27,6 +52,10 @@ export interface PreciousMetalDetails {
     premiumPercent?: number;
     /** An invoice or certificate exists: it decides the tax regime at sale (TGLA-284) */
     hasInvoice?: boolean;
+    /** Stones set on a piece of jewellery (TGLA-294): their values add to the metal's */
+    stones?: Gemstone[];
+    /** Value of the making or the brand of a piece of jewellery, in the asset's currency, added to the metal's */
+    makingValue?: number;
 }
 
 /** Kinds of property (TGLA-278); SCPI parts are bought by the unit, the others by a share of the whole. */
@@ -65,6 +94,8 @@ export interface CollectibleDetails {
     year?: number;
     /** An invoice or certificate exists: it decides the tax regime at sale (TGLA-284) */
     hasCertificate?: boolean;
+    /** A loose gemstone, or the stones of a piece of jewellery without weighed metal (TGLA-294) */
+    stones?: Gemstone[];
 }
 
 /** How a vehicle loses value: a share the first year, then a share of what is left each year after. */

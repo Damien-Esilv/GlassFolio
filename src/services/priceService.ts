@@ -20,7 +20,7 @@ import { secretsService } from './security/secretsService';
 import { currencyService } from './currencyService';
 import { isMarketValued, positionValuationMode } from './portfolio/valuationMode';
 import { dayTime, getValuationPoints, groupValuationPoints, latestValuation, localDay, recordValuation, sampleCurve, valuationAnchors } from './portfolio/valuationHistory';
-import { METAL_REFERENCE_CURRENCY, metalReferenceOf, type MetalReference } from './portfolio/metalValuation';
+import { METAL_REFERENCE_CURRENCY, metalReferenceOf, unitValueFromOuncePrice, type MetalReference } from './portfolio/metalValuation';
 import { estimateUnitValue, firstPurchase } from './portfolio/estimateValuation';
 import {
     CoinGeckoSimplePriceSchema,
@@ -649,7 +649,7 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
         const referencePrice = reference && prices[reference.ticker] && !staleTickers.has(reference.ticker) ? prices[reference.ticker] : undefined;
         if (reference && referencePrice) {
             const rate = await quoteToPositionRate(quoteCurrencyOf(reference.ticker, currencies) ?? METAL_REFERENCE_CURRENCY, pos);
-            const unitValue = referencePrice * reference.ouncesPerUnit * rate;
+            const unitValue = unitValueFromOuncePrice(referencePrice * rate, reference);
             recordReferenceValue(reference.instrumentId, unitValue, (pos.currency || 'EUR').trim().toUpperCase());
             return valued(pos, unitValue, today);
         }
@@ -664,7 +664,7 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
         // No dated value yet and no fresh metal price: the last known metal price, without a date
         if (!valuation && reference && prices[reference.ticker]) {
             const rate = await quoteToPositionRate(quoteCurrencyOf(reference.ticker, currencies) ?? METAL_REFERENCE_CURRENCY, pos);
-            return valued(pos, prices[reference.ticker] * reference.ouncesPerUnit * rate, undefined);
+            return valued(pos, unitValueFromOuncePrice(prices[reference.ticker] * rate, reference), undefined);
         }
         const quotedPrice = valuation?.value ?? prices[priceKey];
 
@@ -743,7 +743,7 @@ export function getValuationHistory(pos: Position, timeRange: string = '1Y', now
 
 /** A price-per-ounce series (already in the position's currency) turned into the value of one unit. */
 const scaleToUnit = (series: HistoricalPricePoint[], reference: MetalReference): HistoricalPricePoint[] =>
-    series.map(point => ({ timestamp: point.timestamp, price: Math.round(point.price * reference.ouncesPerUnit * 100) / 100 }));
+    series.map(point => ({ timestamp: point.timestamp, price: unitValueFromOuncePrice(point.price, reference) }));
 
 interface HistoricalPriceCache {
     data: Record<string, HistoricalPricePoint[]>;

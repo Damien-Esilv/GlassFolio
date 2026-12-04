@@ -180,10 +180,10 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                             <p className="text-[11px] text-tertiary mt-1">{t(`positions.editAsset.valuationHints.${mode}`)}</p>
                         </div>
                         {type === 'precious_metal' && (
-                            <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />
+                            <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" currency={currency} />
                         )}
                         {type === 'collectible' && (
-                            <CollectibleDetailsFields value={object} onChange={setObject} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />
+                            <CollectibleDetailsFields value={object} onChange={setObject} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" currency={currency} />
                         )}
                         {type === 'vehicle' && (
                             <VehicleDetailsFields value={vehicle} onChange={setVehicle} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />

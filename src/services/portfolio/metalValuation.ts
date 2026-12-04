@@ -2,10 +2,11 @@
  * Precious metals valued by a reference price (Epic E34, TGLA-277): the value of one coin, bar or piece of
  * jewellery is its fine metal times the metal's price, plus the coin's resale premium. The prices are the
  * gold, silver, platinum and palladium futures quoted by Yahoo Finance in US dollars per troy ounce, then
- * converted to the position's currency like any other USD quote. A piece of jewellery counts its metal only:
- * a floor value, without premium.
+ * converted to the position's currency like any other USD quote. A piece of jewellery counts its metal without
+ * premium (a floor value), plus the stones set on it and its making, entered by hand (TGLA-294).
  */
-import type { Instrument, MetalForm, PreciousMetal, PreciousMetalDetails } from '../../types';
+import type { Gemstone, Instrument, MetalForm, PreciousMetal, PreciousMetalDetails } from '../../types';
+import { buildGemstones, jewelleryAddOn } from './gemstones';
 import { JEWELLERY_FINENESS, METAL_FORMS, PRECIOUS_METALS, TROY_OUNCE_GRAMS, metalProductById } from '../../constants/metalCatalog';
 import { valuationModeOf } from './valuationMode';
 
@@ -27,9 +28,15 @@ export interface MetalReference {
     ticker: string;
     /** Troy ounces of reference price that one unit is worth (fine metal, premium included) */
     ouncesPerUnit: number;
+    /** Value added to the metal's, in the asset's currency: stones and making of a piece of jewellery */
+    addOnValue: number;
+    /** A stone has no value yet: the value shown is at least the metal's */
+    partial: boolean;
 }
 
-export type MetalDetailsError = 'invalid_metal' | 'invalid_form' | 'unknown_product' | 'invalid_weight' | 'invalid_fineness' | 'invalid_premium';
+export type MetalDetailsError =
+    | 'invalid_metal' | 'invalid_form' | 'unknown_product' | 'invalid_weight' | 'invalid_fineness' | 'invalid_premium'
+    | 'invalid_making_value' | 'invalid_stones';
 
 export interface MetalDetailsInput {
     metal: PreciousMetal;
@@ -41,6 +48,10 @@ export interface MetalDetailsInput {
     fineness?: number;
     premiumPercent?: number;
     hasInvoice?: boolean;
+    /** Jewellery only: stones set on it */
+    stones?: Gemstone[];
+    /** Jewellery only: value of its making or brand */
+    makingValue?: number;
 }
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -78,6 +89,15 @@ export function buildMetalDetails(input: MetalDetailsInput): { ok: true; details
         };
     }
 
+    // Stones and making belong to a piece of jewellery only
+    const stones = buildGemstones(input.stones);
+    if (stones.ok === false) return { ok: false, error: 'invalid_stones' };
+    const making = input.makingValue;
+    if (making !== undefined && !(finite(making) && making >= 0 && making <= 1e12)) return { ok: false, error: 'invalid_making_value' };
+    const jewellery = input.form === 'jewellery'
+        ? { ...(stones.stones.length > 0 ? { stones: stones.stones } : {}), ...(making ? { makingValue: making } : {}) }
+        : {};
+
     const gross = input.grossWeightGrams;
     if (!finite(gross) || gross <= 0 || gross > MAX_GRAMS) return { ok: false, error: 'invalid_weight' };
     const fineness = input.fineness ?? (input.form === 'jewellery' ? JEWELLERY_FINENESS[input.metal][0] : 999.9);
@@ -92,6 +112,7 @@ export function buildMetalDetails(input: MetalDetailsInput): { ok: true; details
             fineness,
             fineWeightGrams: Math.round(gross * fineness * 1000) / 1_000_000,
             ...extras,
+            ...jewellery,
         },
     };
 }
@@ -115,9 +136,13 @@ export function metalReferenceOf(instrument: Pick<Instrument, 'type' | 'valuatio
     if (!instrument || valuationModeOf(instrument) !== 'reference') return null;
     const details = metalDetailsOf(instrument);
     if (!details) return null;
-    return { ticker: METAL_REFERENCE_TICKERS[details.metal], ouncesPerUnit: ouncesPerUnit(details) };
+    const addOn = details.form === 'jewellery' ? jewelleryAddOn(details) : { value: 0, partial: false };
+    return { ticker: METAL_REFERENCE_TICKERS[details.metal], ouncesPerUnit: ouncesPerUnit(details), addOnValue: addOn.value, partial: addOn.partial };
 }
 
-/** Value of one unit from a price per troy ounce, rounded to the cent. */
-export const unitValueFromOuncePrice = (pricePerOunce: number, reference: MetalReference): number =>
-    Math.round(pricePerOunce * reference.ouncesPerUnit * 100) / 100;
+/**
+ * Value of one unit from a price per troy ounce already in the asset's currency, rounded to the cent: the metal,
+ * plus the stones and making of a piece of jewellery.
+ */
+export const unitValueFromOuncePrice = (pricePerOunce: number, reference: Pick<MetalReference, 'ouncesPerUnit' | 'addOnValue'>): number =>
+    Math.round((pricePerOunce * reference.ouncesPerUnit + reference.addOnValue) * 100) / 100;

@@ -82,7 +82,9 @@
             "valuedOnTooltip": "Date de la dernière valeur connue de cet actif.",
             "propertyShareTooltip": "Quote-part du bien que vous détenez : la valeur et le coût affichés sont ceux du bien entier.",
             "estimate": "Estimation",
-            "estimateTooltip": "Valeur estimée automatiquement (courbe de dépréciation) ; une valeur saisie la remplace."
+            "estimateTooltip": "Valeur estimée automatiquement (courbe de dépréciation) ; une valeur saisie la remplace.",
+            "partialValue": "Valeur partielle",
+            "partialValueTooltip": "Une pierre n'a pas encore de valeur : le bijou compte au moins son métal au cours."
         },
         "manualModal": {
             "title": "Saisie Manuelle du Prix",
@@ -328,8 +330,36 @@
             "unknown_product": "Cette pièce ou ce lingot ne correspond pas au métal choisi.",
             "invalid_weight": "Saisissez le poids en grammes.",
             "invalid_fineness": "Le titre va de 1 à 1000 ‰.",
-            "invalid_premium": "La prime va de 0 à 200 %."
+            "invalid_premium": "La prime va de 0 à 200 %.",
+            "invalid_making_value": "La valeur de façon doit être positive.",
+            "invalid_stones": "Vérifiez les pierres : nombre entier, carats et valeur positifs."
         }
+    },
+    "gemstones": {
+        "legend": "Pierres serties",
+        "legendSingle": "La pierre",
+        "type": "Pierre",
+        "types": {
+            "diamond": "Diamant",
+            "ruby": "Rubis",
+            "sapphire": "Saphir",
+            "emerald": "Émeraude",
+            "pearl": "Perle",
+            "other": "Autre pierre"
+        },
+        "name": "Nom de la pierre",
+        "count": "Nombre",
+        "carats": "Carats (une pierre)",
+        "color": "Couleur",
+        "clarity": "Pureté",
+        "lab": "Laboratoire du certificat",
+        "certificate": "N° de certificat",
+        "value": "Valeur estimée de ces pierres ({{currency}})",
+        "noValueHint": "Sans valeur, le bijou vaut au moins son métal et s'affiche en « valeur partielle ».",
+        "add": "Ajouter des pierres",
+        "remove": "Retirer ces pierres",
+        "makingValue": "Façon ou marque ({{currency}})",
+        "makingHint": "Facultatif. Ce qu'un acheteur paierait en plus du métal et des pierres (signature, travail)."
     },
     "realEstate": {
         "legend": "Caractéristiques du bien",
@@ -378,7 +408,8 @@
         "certificate": "Facture ou certificat",
         "errors": {
             "invalid_category": "Choisissez une catégorie.",
-            "invalid_year": "L'année n'est pas valide."
+            "invalid_year": "L'année n'est pas valide.",
+            "invalid_stones": "Vérifiez la pierre : nombre entier et carats positifs."
         }
     },
     "vehicles": {
