@@ -25,6 +25,9 @@ import { buildMetalDetails } from '../../services/portfolio/metalValuation';
 import { localDay } from '../../services/portfolio/valuationHistory';
 import { MetalDetailsFields, metalInputFrom } from './MetalDetailsFields';
 import { RealEstateDetailsFields, realEstateInputFrom } from './RealEstateDetailsFields';
+import { CollectibleDetailsFields, VehicleDetailsFields, collectibleInputFrom, vehicleInputFrom } from './ObjectDetailsFields';
+import { buildCollectibleDetails } from '../../services/portfolio/collectibles';
+import { buildVehicleDetails } from '../../services/portfolio/vehicleValuation';
 import { buildRealEstateDetails, isSharedProperty, isValidShare, propertyPurchase } from '../../services/portfolio/realEstate';
 import { formatCurrency } from '../../utils/currency';
 
@@ -64,6 +67,8 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
     const [property, setProperty] = useState(() => realEstateInputFrom(undefined));
     // Share of the property held, in percent (50 for a property bought as a couple)
     const [share, setShare] = useState('100');
+    const [object, setObject] = useState(() => collectibleInputFrom(undefined));
+    const [vehicle, setVehicle] = useState(() => vehicleInputFrom(undefined));
     const [name, setName] = useState('');
     const [nameEdited, setNameEdited] = useState(false);
     const [accounts, setAccounts] = useState<AccountOption[] | null>(null);
@@ -81,11 +86,13 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
         let cancelled = false;
         void accountService.getAccounts().then(list => {
             if (cancelled) return;
-            const options = list
-                .filter(item => item.isActive !== false && item.type !== 'checking')
+            const usable = list.filter(item => item.isActive !== false && item.type !== 'checking');
+            // Accounts that hold physical assets come first: a brokerage account is rarely where a house belongs
+            const holding = usable.filter(item => item.type === 'other');
+            const options = [...holding, ...usable.filter(item => item.type !== 'other')]
                 .map(item => ({ id: item.id, name: item.name, currency: (item.defaultCurrency || 'EUR').toUpperCase() }));
             setAccounts(options);
-            setAccountId(current => current || options[0]?.id || NEW_ACCOUNT);
+            setAccountId(current => current || holding[0]?.id || NEW_ACCOUNT);
         });
         return () => { cancelled = true; };
     }, []);
@@ -97,8 +104,15 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
     // A property is bought by a share of the whole; SCPI parts by the unit
     const shared = isProperty && isSharedProperty(property);
     const sharePercent = parseNumber(share);
-    // A coin or bar of the catalog names the asset until the user types a name
-    const suggestedName = isMetal && metal.productId && metal.form !== 'jewellery' ? t(`metals.products.${metal.productId}`) : '';
+    const isVehicle = type === 'vehicle';
+    // Details of an object or a vehicle (TGLA-280)
+    const builtOther = type === 'collectible' ? buildCollectibleDetails(object) : isVehicle ? buildVehicleDetails(vehicle) : null;
+    const builtDetails = builtMetal ?? builtOther;
+    // A coin or bar of the catalog, or a brand and model, names the asset until the user types a name
+    const brandAndModel = type === 'collectible' ? [object.brand, object.model] : isVehicle ? [vehicle.make, vehicle.model] : [];
+    const suggestedName = isMetal && metal.productId && metal.form !== 'jewellery'
+        ? t(`metals.products.${metal.productId}`)
+        : brandAndModel.map(part => part?.trim()).filter(Boolean).join(' ');
     const shownName = nameEdited ? name : suggestedName || name;
     const currency = accounts?.find(item => item.id === accountId)?.currency ?? prefCurrency;
 
@@ -133,12 +147,12 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
             unitPrice: price,
             currency,
             ...(fee ? { fees: fee } : {}),
-            ...(isMetal && builtMetal?.ok ? { details: builtMetal.details } : {}),
+            ...(builtDetails?.ok ? { details: builtDetails.details } : {}),
             ...(!isMetal && value !== undefined ? { currentValue: value } : {}),
         };
-    }, [type, shownName, accountId, purchaseDate, quantity, unitPrice, currency, fees, currentValue, isMetal, builtMetal, isProperty, builtProperty, shared, sharePercent]);
+    }, [type, shownName, accountId, purchaseDate, quantity, unitPrice, currency, fees, currentValue, isMetal, builtDetails, isProperty, builtProperty, shared, sharePercent]);
 
-    const canSave = Boolean(input && shownName.trim() && (!isMetal || builtMetal?.ok) && (!isProperty || builtProperty?.ok) && accountId && !saving);
+    const canSave = Boolean(input && shownName.trim() && builtDetails?.ok !== false && (!isProperty || builtProperty?.ok) && accountId && !saving);
 
     const save = async (event: React.FormEvent): Promise<void> => {
         event.preventDefault();
@@ -186,6 +200,8 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                     </div>
 
                     {isMetal && <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass={labelClass} />}
+                    {type === 'collectible' && <CollectibleDetailsFields value={object} onChange={setObject} fieldClass={fieldClass} labelClass={labelClass} />}
+                    {isVehicle && <VehicleDetailsFields value={vehicle} onChange={setVehicle} fieldClass={fieldClass} labelClass={labelClass} />}
                     {isProperty && <RealEstateDetailsFields value={property} onChange={setProperty} fieldClass={fieldClass} labelClass={labelClass} showCosts currency={currency} />}
 
                     <div>
@@ -258,7 +274,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                         <div>
                             <label htmlFor={`${id}-value`} className={labelClass}>{t(shared ? 'positions.addAsset.propertyValue' : 'positions.addAsset.currentValue', { currency })}</label>
                             <input id={`${id}-value`} type="number" inputMode="decimal" min="0" step="any" value={currentValue} onChange={event => setCurrentValue(event.target.value)} aria-describedby={`${id}-value-hint`} className={`${fieldClass} font-mono`} />
-                            <p id={`${id}-value-hint`} className="text-[11px] text-tertiary mt-1">{t('positions.addAsset.currentValueHint')}</p>
+                            <p id={`${id}-value-hint`} className="text-[11px] text-tertiary mt-1">{t(isVehicle ? 'positions.addAsset.vehicleValueHint' : 'positions.addAsset.currentValueHint')}</p>
                         </div>
                     )}
 

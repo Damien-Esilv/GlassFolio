@@ -9,8 +9,8 @@ import type { Instrument, InstrumentType, Position, ValuationMode } from '../../
 
 export const VALUATION_MODES: readonly ValuationMode[] = ['market', 'reference', 'estimate', 'manual'];
 
-/** Modes that have an engine today: `reference` values precious metals (TGLA-277); `estimate` comes with TGLA-279/280. */
-const IMPLEMENTED_MODES: ReadonlySet<ValuationMode> = new Set<ValuationMode>(['market', 'manual', 'reference']);
+/** Modes that have an engine today: `reference` values precious metals (TGLA-277), `estimate` vehicles (TGLA-280). */
+const IMPLEMENTED_MODES: ReadonlySet<ValuationMode> = new Set<ValuationMode>(['market', 'manual', 'reference', 'estimate']);
 
 /** Modes that make sense for each type, the default first. */
 const MODES_BY_TYPE: Record<InstrumentType, readonly ValuationMode[]> = {
@@ -22,8 +22,10 @@ const MODES_BY_TYPE: Record<InstrumentType, readonly ValuationMode[]> = {
     bond: ['manual', 'market'],
     other: ['manual'],
     precious_metal: ['manual', 'reference'],
-    real_estate: ['manual', 'estimate'],
-    vehicle: ['manual', 'estimate'],
+    // The local price estimate of a property comes with TGLA-279
+    real_estate: ['manual'],
+    // A vehicle follows its depreciation curve unless the user prefers values entered by hand
+    vehicle: ['estimate', 'manual'],
     collectible: ['manual'],
     private_equity: ['manual'],
 };

@@ -80,7 +80,9 @@
             "paperMetalTooltip": "Produit coté adossé à du métal physique : compté avec les métaux précieux, valorisé par son cours de bourse.",
             "valuedOn": "au {{date}}",
             "valuedOnTooltip": "Date de la dernière valeur connue de cet actif.",
-            "propertyShareTooltip": "Quote-part du bien que vous détenez : la valeur et le coût affichés sont ceux du bien entier."
+            "propertyShareTooltip": "Quote-part du bien que vous détenez : la valeur et le coût affichés sont ceux du bien entier.",
+            "estimate": "Estimation",
+            "estimateTooltip": "Valeur estimée automatiquement (courbe de dépréciation) ; une valeur saisie la remplace."
         },
         "manualModal": {
             "title": "Saisie Manuelle du Prix",
@@ -223,7 +225,8 @@
             "partPrice": "Prix d'une part ({{currency}})",
             "otherFees": "Autres frais (agence…)",
             "propertyCost": "Coût d'acquisition de votre part ({{share}} %) : {{amount}}",
-            "propertyValue": "Valeur actuelle du bien entier ({{currency}})"
+            "propertyValue": "Valeur actuelle du bien entier ({{currency}})",
+            "vehicleValueHint": "Facultatif. Sans valeur, le véhicule suit sa courbe de dépréciation depuis son prix d'achat."
         }
     },
     "hub": {
@@ -352,6 +355,45 @@
             "invalid_amount": "Les frais de notaire et les travaux doivent être positifs.",
             "invalid_postal_code": "Le code postal compte 5 chiffres.",
             "invalid_insee_code": "Le code Insee de la commune n'est pas valide."
+        }
+    },
+    "objects": {
+        "legend": "Caractéristiques de l'objet",
+        "category": "Catégorie",
+        "categories": {
+            "watch": "Montre",
+            "jewellery": "Bijou (sans métal pesé)",
+            "gemstone": "Pierre précieuse",
+            "art": "Œuvre d'art",
+            "wine": "Vin",
+            "collection": "Objet de collection",
+            "other": "Autre objet"
+        },
+        "brand": "Marque",
+        "model": "Modèle",
+        "artist": "Artiste",
+        "title": "Titre de l'œuvre",
+        "year": "Année",
+        "vintage": "Millésime",
+        "certificate": "Facture ou certificat",
+        "errors": {
+            "invalid_category": "Choisissez une catégorie.",
+            "invalid_year": "L'année n'est pas valide."
+        }
+    },
+    "vehicles": {
+        "legend": "Caractéristiques du véhicule",
+        "make": "Marque",
+        "model": "Modèle",
+        "year": "Année de première immatriculation",
+        "mileage": "Kilométrage",
+        "firstYear": "Perte la 1re année (%)",
+        "yearly": "Perte par an ensuite (%)",
+        "curveHint": "La valeur suit cette courbe depuis le prix d'achat. Une valeur saisie la remplace à sa date, puis la courbe reprend à partir d'elle.",
+        "errors": {
+            "invalid_year": "L'année n'est pas valide.",
+            "invalid_mileage": "Le kilométrage n'est pas valide.",
+            "invalid_depreciation": "Les pertes sont comprises entre 0 et 95 %."
         }
     }
 }

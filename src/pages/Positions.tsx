@@ -242,6 +242,8 @@ const Positions: React.FC = () => {
                           {pos.type === 'Cash' && <span className="bg-success/10 text-success px-1 rounded">{t('positions.badges.cash')}</span>}
                           {isManualPriced && !isUntracked && (valuation === 'reference'
                             ? <span className="bg-accent-gold/10 text-accent-gold px-1 rounded" title={t('positions.badges.referencePriceTooltip')}>{t('positions.badges.referencePrice')}</span>
+                            : valuation === 'estimate'
+                            ? <span className="bg-subtle text-secondary px-1 rounded" title={t('positions.badges.estimateTooltip')}>{t('positions.badges.estimate')}</span>
                             : <span className="bg-subtle text-secondary px-1 rounded" title={t('positions.badges.manualPriceTooltip')}>{t('positions.badges.manualPrice')}</span>)}
                           {paperMetal && <span className="bg-accent-gold/10 text-accent-gold px-1 rounded" title={t('positions.badges.paperMetalTooltip')}>{t(`positions.badges.paperMetal.${paperMetal}`)}</span>}
                         </div>

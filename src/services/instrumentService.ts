@@ -360,8 +360,8 @@ export function validateInstrumentDraft(draft: Instrument, others: Instrument[])
     }
 
     const draftMode = valuationModeOf(draft);
-    if (draftMode === 'reference') {
-        // Valued by a reference price: nothing to look up for the asset itself, nothing to type either
+    if (draftMode === 'reference' || draftMode === 'estimate') {
+        // Valued by a reference price or an estimate: nothing to look up for the asset itself, nothing to type either
     } else if (!isMarketValued(draftMode)) {
         issues.push({ code: 'INSTRUMENT_MANUAL_PRICE_ONLY', field: 'marketData', severity: 'info' });
     } else if (INSTRUMENT_TYPES.includes(draft.type) && symbol && !validateMarketReadiness(draft.type, draft.marketIdentifier).isMarketReady) {

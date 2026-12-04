@@ -52,4 +52,39 @@ export interface RealEstateDetails {
     worksCost?: number;
 }
 
-export type AssetDetails = PreciousMetalDetails | RealEstateDetails;
+/** Kinds of object held for its value (TGLA-280); a loose gemstone is one too (TGLA-294). */
+export type CollectibleCategory = 'watch' | 'jewellery' | 'gemstone' | 'art' | 'wine' | 'collection' | 'other';
+
+/** An object valued by dated estimates: a watch, a painting, a case of wine… */
+export interface CollectibleDetails {
+    kind: 'collectible';
+    category: CollectibleCategory;
+    brand?: string;
+    model?: string;
+    /** Year it was made, or the vintage of a wine */
+    year?: number;
+    /** An invoice or certificate exists: it decides the tax regime at sale (TGLA-284) */
+    hasCertificate?: boolean;
+}
+
+/** How a vehicle loses value: a share the first year, then a share of what is left each year after. */
+export interface DepreciationCurve {
+    /** Percent lost during the first year (20 by default) */
+    firstYearPercent: number;
+    /** Percent of the remaining value lost each following year (15 by default) */
+    yearlyPercent: number;
+}
+
+/** A car, a motorbike, a boat: estimated by its depreciation curve, or by a value entered by hand. */
+export interface VehicleDetails {
+    kind: 'vehicle';
+    make?: string;
+    model?: string;
+    /** Year of first registration: the curve counts the vehicle's age from it */
+    year?: number;
+    mileageKm?: number;
+    /** The curve of this vehicle; the default curve when absent */
+    depreciation?: DepreciationCurve;
+}
+
+export type AssetDetails = PreciousMetalDetails | RealEstateDetails | CollectibleDetails | VehicleDetails;

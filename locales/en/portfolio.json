@@ -80,7 +80,9 @@
             "paperMetalTooltip": "Listed product backed by physical metal: counted with precious metals, valued at its market price.",
             "valuedOn": "as of {{date}}",
             "valuedOnTooltip": "Date of the last known value of this asset.",
-            "propertyShareTooltip": "Share of the property you hold: the value and cost shown are those of the whole property."
+            "propertyShareTooltip": "Share of the property you hold: the value and cost shown are those of the whole property.",
+            "estimate": "Estimate",
+            "estimateTooltip": "Value estimated automatically (depreciation curve); a value you enter replaces it."
         },
         "manualModal": {
             "title": "Manual Price Entry",
@@ -223,7 +225,8 @@
             "partPrice": "Price of one share ({{currency}})",
             "otherFees": "Other fees (agency…)",
             "propertyCost": "Acquisition cost of your share ({{share}}%): {{amount}}",
-            "propertyValue": "Current value of the whole property ({{currency}})"
+            "propertyValue": "Current value of the whole property ({{currency}})",
+            "vehicleValueHint": "Optional. Without a value, the vehicle follows its depreciation curve from its purchase price."
         }
     },
     "hub": {
@@ -352,6 +355,45 @@
             "invalid_amount": "Notary fees and works must be positive.",
             "invalid_postal_code": "The postal code has 5 digits.",
             "invalid_insee_code": "The town's Insee code is not valid."
+        }
+    },
+    "objects": {
+        "legend": "Object details",
+        "category": "Category",
+        "categories": {
+            "watch": "Watch",
+            "jewellery": "Jewellery (metal not weighed)",
+            "gemstone": "Gemstone",
+            "art": "Artwork",
+            "wine": "Wine",
+            "collection": "Collectible",
+            "other": "Other object"
+        },
+        "brand": "Brand",
+        "model": "Model",
+        "artist": "Artist",
+        "title": "Title of the work",
+        "year": "Year",
+        "vintage": "Vintage",
+        "certificate": "Invoice or certificate",
+        "errors": {
+            "invalid_category": "Choose a category.",
+            "invalid_year": "The year is not valid."
+        }
+    },
+    "vehicles": {
+        "legend": "Vehicle details",
+        "make": "Make",
+        "model": "Model",
+        "year": "Year of first registration",
+        "mileage": "Mileage (km)",
+        "firstYear": "Loss in year 1 (%)",
+        "yearly": "Loss per year after (%)",
+        "curveHint": "The value follows this curve from the purchase price. A value you enter replaces it from its date, and the curve goes on from there.",
+        "errors": {
+            "invalid_year": "The year is not valid.",
+            "invalid_mileage": "The mileage is not valid.",
+            "invalid_depreciation": "Losses are between 0 and 95%."
         }
     }
 }

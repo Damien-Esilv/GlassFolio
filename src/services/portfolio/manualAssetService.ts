@@ -12,6 +12,8 @@ import { isValuationModeAllowed, valuationModeOf } from './valuationMode';
 import { recordValuation, toDay, localDay, ValuationError } from './valuationHistory';
 import { metalDetailsOf } from './metalValuation';
 import { isSharedProperty, realEstateDetailsOf } from './realEstate';
+import { collectibleDetailsOf } from './collectibles';
+import { buildVehicleDetails, vehicleDetailsOf } from './vehicleValuation';
 
 /** Classes held outside the market, created by this service. */
 export type ManualAssetType = Extract<InstrumentType, 'precious_metal' | 'real_estate' | 'collectible' | 'vehicle' | 'private_equity' | 'other'>;
@@ -111,6 +113,12 @@ export function checkManualAsset(input: ManualAssetInput): ManualAssetError | nu
         if (!property) return 'invalid_details';
         // One unit is the whole property: no one holds more than all of it
         if (isSharedProperty(property) && Number.isFinite(input.quantity) && input.quantity > 1) return 'invalid_share';
+    }
+    if (input.type === 'collectible' && input.details && !collectibleDetailsOf({ details: input.details })) return 'invalid_details';
+    if (input.type === 'vehicle' && input.details) {
+        const vehicle = vehicleDetailsOf({ details: input.details });
+        const checked = vehicle && buildVehicleDetails({ ...vehicle, ...vehicle.depreciation });
+        if (!checked || checked.ok === false) return 'invalid_details';
     }
     if (input.currentValue !== undefined && (!Number.isFinite(input.currentValue) || input.currentValue <= 0)) return 'invalid_value';
     if (input.currentValueDate !== undefined) {

@@ -28,10 +28,16 @@ describe('valuation mode', () => {
     });
 
     it('values the new classes by hand until their engines exist', () => {
-        for (const type of ['real_estate', 'collectible', 'vehicle', 'private_equity'] as const) {
+        for (const type of ['real_estate', 'collectible', 'private_equity'] as const) {
             expect(defaultValuationMode(type)).toBe('manual');
             expect(availableValuationModes(type)).toEqual(['manual']);
         }
+    });
+
+    it('estimates a vehicle by its depreciation curve by default (TGLA-280), or by hand', () => {
+        expect(defaultValuationMode('vehicle')).toBe('estimate');
+        expect(availableValuationModes('vehicle')).toEqual(['estimate', 'manual']);
+        expect(valuationModeOf(instrument({ type: 'vehicle', valuationMode: 'manual' }))).toBe('manual');
     });
 
     it('lets a precious metal follow its reference price (TGLA-277), by hand by default', () => {

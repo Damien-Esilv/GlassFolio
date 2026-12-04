@@ -21,6 +21,7 @@ import { currencyService } from './currencyService';
 import { isMarketValued, positionValuationMode } from './portfolio/valuationMode';
 import { dayTime, getValuationPoints, groupValuationPoints, latestValuation, localDay, recordValuation, sampleCurve, valuationAnchors } from './portfolio/valuationHistory';
 import { METAL_REFERENCE_CURRENCY, metalReferenceOf, type MetalReference } from './portfolio/metalValuation';
+import { estimateUnitValue, firstPurchase } from './portfolio/estimateValuation';
 import {
     CoinGeckoSimplePriceSchema,
     PriceCacheSchema,
@@ -616,9 +617,32 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
         }
     };
 
+    // Assets estimated without a market (vehicles, TGLA-280): their purchases, read once when one is held
+    let journal: ReturnType<typeof db.getUnifiedTransactions> | null = null;
+    const purchasesJournal = (): ReturnType<typeof db.getUnifiedTransactions> => (journal ??= db.getUnifiedTransactions());
+
     // Apply resolved prices to positions
     return Promise.all(positions.map(async pos => {
         if (pos.type === 'Cash') return pos;
+
+        // An estimated asset: worked out from its purchase or the last value entered, kept once a day
+        if (positionValuationMode(pos) === 'estimate') {
+            const instrumentId = instrumentIdOf(pos, idsBySymbol);
+            const instrument = instrumentId ? db.getInstrumentById(instrumentId) : undefined;
+            if (instrument && instrumentId) {
+                const currency = (pos.currency || 'EUR').trim().toUpperCase();
+                const estimate = estimateUnitValue({
+                    instrument,
+                    points: valuations?.get(instrumentId) ?? [],
+                    purchase: firstPurchase(purchasesJournal(), instrumentId, currency, pos.accountId),
+                });
+                if (estimate) {
+                    const unitValue = estimate.value * await quoteToPositionRate(estimate.currency, pos);
+                    recordReferenceValue(instrumentId, unitValue, currency);
+                    return valued(pos, unitValue, today);
+                }
+            }
+        }
 
         // A precious metal valued by its reference price: today's price, else its last dated value (offline)
         const reference = references.get(pos.id);
