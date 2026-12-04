@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
-import { Search, Download, AlertTriangle, Edit2, CirclePlus, CircleMinus } from 'lucide-react';
+import { Search, Download, AlertTriangle, Edit2, CirclePlus, CircleMinus, Gem } from 'lucide-react';
 import { portfolioService } from '../services/portfolioService';
 import { Position } from '../types';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,9 @@ import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/currency';
 import { currencyService } from '../services/currencyService';
 import { EditAssetModal } from '../components/positions/EditAssetModal';
+import { AddManualAssetDialog } from '../components/positions/AddManualAssetDialog';
+import { paperMetalOf } from '../constants/paperMetals';
+import { localDay } from '../services/portfolio/valuationHistory';
 import ManualEntryDialog from '../components/import/ManualEntryDialog';
 import type { ManualEntryInput } from '../services/import/manualEntryService';
 import { ASSET_CLASSES_CONFIG } from '../constants/assetClasses';
@@ -35,6 +38,10 @@ const Positions: React.FC = () => {
   const [editingPosition, setEditingPosition] = useState<Position | null>(null);
   // Buy or sell shortcut (TGLA-273): the entry form prefilled from the position
   const [trade, setTrade] = useState<{ mode: 'buy' | 'sell'; initial: ManualEntryInput } | null>(null);
+  // An asset held outside the market: coins, bars, property… (E34)
+  const [addingAsset, setAddingAsset] = useState(false);
+  const today = localDay();
+  const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }), [locale]);
 
   const openTrade = (pos: Position, mode: 'buy' | 'sell') => {
     setTrade({
@@ -95,12 +102,18 @@ const Positions: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-subtle">
         <h1 className="text-3xl font-bold text-primary">{t('navigation:menu.positions')}</h1>
-        <Link to="/import">
-          <Button className="flex items-center gap-2 bg-primary text-white hover:bg-primary/90">
-            <Download size={16} />
-            {t('common:buttons.import')}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" className="flex items-center gap-2" onClick={() => setAddingAsset(true)}>
+            <Gem size={16} />
+            {t('positions.addAsset.button')}
           </Button>
-        </Link>
+          <Link to="/import">
+            <Button className="flex items-center gap-2 bg-primary text-white hover:bg-primary/90">
+              <Download size={16} />
+              {t('common:buttons.import')}
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Filters and Search */}
@@ -191,7 +204,11 @@ const Positions: React.FC = () => {
                 // Untracked price detection (detect non-standard symbols like emojis, random text, or un-resolvable Yahoo tickers)
                 const isStandardTicker = /^[A-Za-z0-9.-]+$/.test(pos.symbol.trim());
                 // Assets not valued by the market take a price entered by hand, so a missing price is what to flag.
-                const isManualPriced = !isMarketValued(positionValuationMode(pos));
+                const valuation = positionValuationMode(pos);
+                const isManualPriced = !isMarketValued(valuation);
+                // A metal-backed ETC counted with precious metals, priced by the market ("paper gold")
+                const paperMetal = pos.type === 'PreciousMetal' && valuation === 'market' ? paperMetalOf({ isin: pos.isin, symbol: pos.symbol, name: pos.instrument }) : null;
+                const valuedOn = isManualPriced && pos.valuedAt && pos.valuedAt !== today ? pos.valuedAt : null;
                 const isUntracked = pos.type !== 'Cash' && (isManualPriced
                   ? pos.lastPrice === 0
                   : (!isStandardTicker || pos.symbol.startsWith('UNTRACKED') || pos.lastPrice === 0 || pos.symbol.includes('MANUAL')));
@@ -219,7 +236,10 @@ const Positions: React.FC = () => {
                         <div className="flex gap-2 text-xs text-secondary items-center mt-0.5">
                           <span>{pos.symbol}</span>
                           {pos.type === 'Cash' && <span className="bg-success/10 text-success px-1 rounded">{t('positions.badges.cash')}</span>}
-                          {isManualPriced && !isUntracked && <span className="bg-subtle text-secondary px-1 rounded" title={t('positions.badges.manualPriceTooltip')}>{t('positions.badges.manualPrice')}</span>}
+                          {isManualPriced && !isUntracked && (valuation === 'reference'
+                            ? <span className="bg-accent-gold/10 text-accent-gold px-1 rounded" title={t('positions.badges.referencePriceTooltip')}>{t('positions.badges.referencePrice')}</span>
+                            : <span className="bg-subtle text-secondary px-1 rounded" title={t('positions.badges.manualPriceTooltip')}>{t('positions.badges.manualPrice')}</span>)}
+                          {paperMetal && <span className="bg-accent-gold/10 text-accent-gold px-1 rounded" title={t('positions.badges.paperMetalTooltip')}>{t(`positions.badges.paperMetal.${paperMetal}`)}</span>}
                         </div>
                       </div>
                     </td>
@@ -237,6 +257,11 @@ const Positions: React.FC = () => {
                     <td className="px-6 py-4 text-right">{formatCurrency(pos.avgCost, posCurr, locale)}</td>
                     <td className="px-6 py-4 text-right text-tertiary">
                       <span>{formatCurrency(pos.lastPrice, posCurr, locale)}</span>
+                      {valuedOn && (
+                        <div className="text-xs" title={t('positions.badges.valuedOnTooltip')}>
+                          {t('positions.badges.valuedOn', { date: dateFormat.format(new Date(`${valuedOn}T00:00:00`)) })}
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="font-semibold text-primary">{formatCurrency(pos.marketValue, posCurr, locale)}</div>
@@ -313,6 +338,8 @@ const Positions: React.FC = () => {
           onSaved={refreshData}
         />
       )}
+
+      {addingAsset && <AddManualAssetDialog onClose={() => setAddingAsset(false)} />}
 
       {trade && (
         <ManualEntryDialog

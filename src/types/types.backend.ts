@@ -8,6 +8,8 @@
  * Use a library like decimal.js or bignumber.js for arithmetic operations.
  */
 
+import type { AssetDetails } from './assetDetails';
+
 // ============================================================================
 // ENUMS & CONSTANTS
 // ============================================================================
@@ -217,6 +219,9 @@ export interface Instrument {
      * (`valuationModeOf` in src/services/portfolio/valuationMode.ts), so stored instruments need no migration.
      */
     valuationMode?: ValuationMode;
+
+    /** Facts the value is worked out from (metal weight, property, vehicle…), by asset class (E34) */
+    details?: AssetDetails;
 
     /** Market identifiers for price resolution */
     marketIdentifier: MarketIdentifier;

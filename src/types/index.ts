@@ -7,4 +7,5 @@ export * from './domain';
 export * from './connections';
 export * from './cashflow';
 export * from './valuation';
+export * from './assetDetails';
 export type { AssetClass } from '../constants/assetClasses';

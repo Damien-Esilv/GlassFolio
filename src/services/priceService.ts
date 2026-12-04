@@ -19,7 +19,8 @@ import { db } from './db';
 import { secretsService } from './security/secretsService';
 import { currencyService } from './currencyService';
 import { isMarketValued, positionValuationMode } from './portfolio/valuationMode';
-import { dayTime, getValuationPoints, groupValuationPoints, latestValuation, sampleCurve, valuationAnchors } from './portfolio/valuationHistory';
+import { dayTime, getValuationPoints, groupValuationPoints, latestValuation, localDay, recordValuation, sampleCurve, valuationAnchors } from './portfolio/valuationHistory';
+import { METAL_REFERENCE_CURRENCY, metalReferenceOf, type MetalReference } from './portfolio/metalValuation';
 import {
     CoinGeckoSimplePriceSchema,
     PriceCacheSchema,
@@ -233,6 +234,25 @@ function lazyInstrumentIdsBySymbol(): () => Map<string, string> {
         return map;
     };
 }
+
+/** The reference price a position is valued by (precious metals, TGLA-277), or null. */
+function referenceOfPosition(pos: Position, bySymbol: () => Map<string, string>): (MetalReference & { instrumentId: string }) | null {
+    if (pos.type === 'Cash' || positionValuationMode(pos) !== 'reference') return null;
+    const instrumentId = instrumentIdOf(pos, bySymbol);
+    const reference = instrumentId ? metalReferenceOf(db.getInstrumentById(instrumentId)) : null;
+    return reference && instrumentId ? { ...reference, instrumentId } : null;
+}
+
+/** A position standing for the reference price itself, so its market history can be read like any ticker. */
+const referencePosition = (pos: Position, ticker: string): Position => ({
+    ...pos,
+    symbol: ticker,
+    type: 'Other',
+    valuationMode: 'market',
+    instrumentId: undefined,
+    isin: undefined,
+    exchange: undefined,
+});
 
 /** The price cache; an expired one only when `allowStale` (last known prices, when a source fails). */
 function readCache(allowStale = false): PriceCache | null {
@@ -482,6 +502,16 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
         tickerToPositions.set(ticker, list);
     }
 
+    // Precious metals valued by a reference price: the metal's price is fetched like a ticker (TGLA-277)
+    const idsBySymbol = lazyInstrumentIdsBySymbol();
+    const references = new Map<string, MetalReference & { instrumentId: string }>();
+    for (const pos of positions) {
+        const reference = referenceOfPosition(pos, idsBySymbol);
+        if (!reference) continue;
+        references.set(pos.id, reference);
+        tickerToPositions.set(reference.ticker, [...(tickerToPositions.get(reference.ticker) ?? []), pos]);
+    }
+
     const tickers = Array.from(tickerToPositions.keys());
     // Assets valued by hand have no ticker but still take their hand-entered price below
     if (tickers.length === 0 && !positions.some(p => p.type !== 'Cash' && !isMarketValued(positionValuationMode(p)))) return positions;
@@ -492,6 +522,8 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
     let currencies: Record<string, string> = cached?.currencies ?? {};
 
     const missingTickers = tickers.filter(t => !(t in prices));
+    /** Tickers priced from a fallback (a bank's quote, the last known price): not today's price */
+    const staleTickers = new Set<string>();
 
     if (missingTickers.length > 0) {
         const fetchedPrices: Record<string, number> = {};
@@ -555,11 +587,13 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
                 prices[ticker] = quote.price;
                 currencies[ticker] = quote.currency;
                 lastRefreshUsedProviderQuotes = true;
+                staleTickers.add(ticker);
                 continue;
             }
             const last = stale?.lastKnown?.[ticker] ?? stale?.data[ticker];
             if (!last) continue;
             prices[ticker] = last;
+            staleTickers.add(ticker);
             const lastCurrency = stale?.currencies?.[ticker];
             if (lastCurrency) currencies[ticker] = lastCurrency;
         }
@@ -567,11 +601,35 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
 
     // Assets not valued by the market: their dated values (TGLA-276), read once for all positions
     const valuations = positions.some(p => p.type !== 'Cash' && !isMarketValued(positionValuationMode(p))) ? groupValuationPoints() : null;
-    const idsBySymbol = lazyInstrumentIdsBySymbol();
+    const today = localDay();
+    /** Assets whose metal value was recorded today in this refresh (one per day, several accounts may hold it) */
+    const recordedToday = new Set<string>();
+    const recordReferenceValue = (instrumentId: string, value: number, currency: string): void => {
+        if (recordedToday.has(instrumentId)) return;
+        recordedToday.add(instrumentId);
+        // One value a day: the first price of the day dates the value kept for offline use and for the curve
+        if ((valuations?.get(instrumentId) ?? []).some(point => point.date === today)) return;
+        try {
+            recordValuation({ instrumentId, value: Math.round(value * 100) / 100, currency, origin: 'estimate' });
+        } catch {
+            // A currency the history refuses: the value is still shown, just not kept
+        }
+    };
 
     // Apply resolved prices to positions
     return Promise.all(positions.map(async pos => {
         if (pos.type === 'Cash') return pos;
+
+        // A precious metal valued by its reference price: today's price, else its last dated value (offline)
+        const reference = references.get(pos.id);
+        const referencePrice = reference && prices[reference.ticker] && !staleTickers.has(reference.ticker) ? prices[reference.ticker] : undefined;
+        if (reference && referencePrice) {
+            const rate = await quoteToPositionRate(quoteCurrencyOf(reference.ticker, currencies) ?? METAL_REFERENCE_CURRENCY, pos);
+            const unitValue = referencePrice * reference.ouncesPerUnit * rate;
+            recordReferenceValue(reference.instrumentId, unitValue, (pos.currency || 'EUR').trim().toUpperCase());
+            return valued(pos, unitValue, today);
+        }
+
         const ticker = toYahooTicker(pos);
         // Not valued by the market: the latest value of its valuation history (the 15-minute price cache
         // would drop it); valued by the market: the fetched or cached market price.
@@ -579,6 +637,11 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
         const valuation = instrumentId ? latestValuation(valuations?.get(instrumentId) ?? []) : undefined;
         const symbolKey = pos.symbol.trim().toUpperCase();
         const priceKey = ticker && prices[ticker] ? ticker : symbolKey;
+        // No dated value yet and no fresh metal price: the last known metal price, without a date
+        if (!valuation && reference && prices[reference.ticker]) {
+            const rate = await quoteToPositionRate(quoteCurrencyOf(reference.ticker, currencies) ?? METAL_REFERENCE_CURRENCY, pos);
+            return valued(pos, prices[reference.ticker] * reference.ouncesPerUnit * rate, undefined);
+        }
         const quotedPrice = valuation?.value ?? prices[priceKey];
 
         if (!quotedPrice) return pos;
@@ -586,21 +649,25 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
         // The cost basis is in the position's currency, so the market price must be too
         // (a BTC-USD or AAPL quote held on a EUR account, a value typed in another currency).
         const rate = await quoteToPositionRate(valuation ? valuation.currency.toUpperCase() : quoteCurrencyOf(priceKey, currencies), pos);
-        const resolvedPrice = quotedPrice * rate;
-
-        const marketValue = pos.quantity * resolvedPrice;
-        const costBasis = pos.quantity * pos.avgCost;
-        const unrealizedPL = marketValue - costBasis;
-        const unrealizedPLPercent = costBasis > 0 ? (unrealizedPL / costBasis) * 100 : 0;
-
-        return {
-            ...pos,
-            lastPrice: resolvedPrice,
-            marketValue,
-            unrealizedPL,
-            unrealizedPLPercent
-        };
+        return valued(pos, quotedPrice * rate, valuation?.date);
     }));
+}
+
+/** A position at a unit value, with its gains and the day the value dates from (none for a market price). */
+function valued(pos: Position, unitValue: number, valuedAt: string | undefined): Position {
+    const marketValue = pos.quantity * unitValue;
+    const costBasis = pos.quantity * pos.avgCost;
+    const unrealizedPL = marketValue - costBasis;
+    const unrealizedPLPercent = costBasis > 0 ? (unrealizedPL / costBasis) * 100 : 0;
+    const { valuedAt: _previous, ...rest } = pos;
+    return {
+        ...rest,
+        lastPrice: unitValue,
+        marketValue,
+        unrealizedPL,
+        unrealizedPLPercent,
+        ...(valuedAt ? { valuedAt } : {}),
+    };
 }
 
 // ---------------------------------------------------------------------------
@@ -650,6 +717,10 @@ export function getValuationHistory(pos: Position, timeRange: string = '1Y', now
     return sampleCurve(anchors, start, now, VALUATION_SAMPLES[timeRange] ?? VALUATION_SAMPLES['1Y']);
 }
 
+/** A price-per-ounce series (already in the position's currency) turned into the value of one unit. */
+const scaleToUnit = (series: HistoricalPricePoint[], reference: MetalReference): HistoricalPricePoint[] =>
+    series.map(point => ({ timestamp: point.timestamp, price: Math.round(point.price * reference.ouncesPerUnit * 100) / 100 }));
+
 interface HistoricalPriceCache {
     data: Record<string, HistoricalPricePoint[]>;
     /** Quote currency of each cached series; absent means the position's own currency. */
@@ -676,6 +747,11 @@ export function getCachedRealPriceHistory(
     options: { allowEstimate?: boolean } = {}
 ): HistoricalPricePoint[] | null {
     if (!pos || pos.type === 'Cash') return null;
+    const reference = referenceOfPosition(pos, lazyInstrumentIdsBySymbol());
+    if (reference) {
+        const series = getCachedRealPriceHistory(referencePosition(pos, reference.ticker), timeRange, { allowEstimate: false });
+        return series && series.length > 0 ? scaleToUnit(series, reference) : getValuationHistory(pos, timeRange);
+    }
     if (!isMarketValued(positionValuationMode(pos))) return getValuationHistory(pos, timeRange);
     const allowEstimate = options.allowEstimate ?? true;
     const ticker = toYahooTicker(pos) || pos.symbol.trim().toUpperCase();
@@ -717,6 +793,12 @@ export async function fetchRealPriceHistory(
 ): Promise<HistoricalPricePoint[]> {
     const allowEstimate = options.allowEstimate ?? true;
     if (!pos || pos.type === 'Cash') return [];
+    // A precious metal: the metal's price series times the metal in one unit; offline, its dated values
+    const reference = referenceOfPosition(pos, lazyInstrumentIdsBySymbol());
+    if (reference) {
+        const series = await fetchRealPriceHistory(referencePosition(pos, reference.ticker), timeRange, { allowEstimate: false });
+        return series.length > 0 ? scaleToUnit(series, reference) : getValuationHistory(pos, timeRange);
+    }
     // Dated values, not a market series: real data, so returned even when estimates are refused
     if (!isMarketValued(positionValuationMode(pos))) return getValuationHistory(pos, timeRange);
 

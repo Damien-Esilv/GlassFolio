@@ -12,6 +12,7 @@
 
 import {
     AccountType,
+    AssetDetails,
     Instrument,
     InstrumentType,
     MarketIdentifier,
@@ -27,6 +28,7 @@ import { taxService } from './fiscal/taxService';
 import { forgetCachedPrices } from './priceService';
 import { classifyAsset } from './assetClassifier';
 import { isMarketValued, isValuationModeAllowed, valuationModeOf } from './portfolio/valuationMode';
+import { metalDetailsOf } from './portfolio/metalValuation';
 import { moveValuations } from './portfolio/valuationHistory';
 
 // ============================================================================
@@ -220,6 +222,8 @@ export interface InstrumentPatch {
     denominationCurrency?: string;
     /** How the asset is valued; null goes back to the default of its type (E34, TGLA-275). */
     valuationMode?: ValuationMode | null;
+    /** Facts the value is worked out from (metal weight…); null removes them (E34, TGLA-277). */
+    details?: AssetDetails | null;
 }
 
 export type InstrumentIssueCode =
@@ -231,11 +235,13 @@ export type InstrumentIssueCode =
     | 'INSTRUMENT_DUPLICATE'
     | 'INSTRUMENT_MARKET_DATA_MISSING'
     | 'INSTRUMENT_MANUAL_PRICE_ONLY'
-    | 'INSTRUMENT_VALUATION_MODE_INVALID';
+    | 'INSTRUMENT_VALUATION_MODE_INVALID'
+    | 'INSTRUMENT_DETAILS_MISMATCH'
+    | 'INSTRUMENT_REFERENCE_DETAILS_MISSING';
 
 export interface InstrumentIssue {
     code: InstrumentIssueCode;
-    field: 'symbol' | 'type' | 'isin' | 'denominationCurrency' | 'marketData' | 'valuationMode';
+    field: 'symbol' | 'type' | 'isin' | 'denominationCurrency' | 'marketData' | 'valuationMode' | 'details';
     severity: 'error' | 'warning' | 'info';
     params?: Record<string, string>;
 }
@@ -280,11 +286,15 @@ export function applyInstrumentPatch(current: Instrument, patch: InstrumentPatch
     // The mode: the one asked for (null: back to the type's default); a stored mode the new type does not allow is dropped
     const askedMode = patch.valuationMode === undefined ? current.valuationMode : patch.valuationMode ?? undefined;
     const keepMode = askedMode !== undefined && (patch.valuationMode !== undefined || isValuationModeAllowed(type, askedMode));
-    const { valuationMode: _previousMode, ...rest } = current;
+    const { valuationMode: _previousMode, details: currentDetails, ...rest } = current;
+    // Details belong to one class: changing the type drops those of the old one
+    const askedDetails = patch.details === undefined ? currentDetails : patch.details ?? undefined;
+    const keepDetails = askedDetails !== undefined && (patch.details !== undefined || detailsFitType(type, askedDetails));
 
     return {
         ...rest,
         ...(keepMode ? { valuationMode: askedMode } : {}),
+        ...(keepDetails ? { details: askedDetails } : {}),
         name: clean(patch.name) ?? (patch.name !== undefined ? identifier.symbol : current.name),
         type,
         marketIdentifier: identifier,
@@ -305,6 +315,9 @@ export function findDuplicateInstruments(draft: Instrument, others: Instrument[]
         )
     );
 }
+
+/** Details describe one class of asset: metal details only on a precious metal. */
+export const detailsFitType = (type: InstrumentType, details: AssetDetails): boolean => details.kind === type;
 
 /** Integrity checks of an instrument as edited (pure, shown live in the editor). */
 export function validateInstrumentDraft(draft: Instrument, others: Instrument[]): InstrumentIssue[] {
@@ -339,7 +352,17 @@ export function validateInstrumentDraft(draft: Instrument, others: Instrument[])
         issues.push({ code: 'INSTRUMENT_VALUATION_MODE_INVALID', field: 'valuationMode', severity: 'error', params: { mode: draft.valuationMode } });
     }
 
-    if (!isMarketValued(valuationModeOf(draft))) {
+    if (draft.details && INSTRUMENT_TYPES.includes(draft.type) && !detailsFitType(draft.type, draft.details)) {
+        issues.push({ code: 'INSTRUMENT_DETAILS_MISMATCH', field: 'details', severity: 'error' });
+    }
+    if (valuationModeOf(draft) === 'reference' && !metalDetailsOf(draft)) {
+        issues.push({ code: 'INSTRUMENT_REFERENCE_DETAILS_MISSING', field: 'details', severity: 'warning' });
+    }
+
+    const draftMode = valuationModeOf(draft);
+    if (draftMode === 'reference') {
+        // Valued by a reference price: nothing to look up for the asset itself, nothing to type either
+    } else if (!isMarketValued(draftMode)) {
         issues.push({ code: 'INSTRUMENT_MANUAL_PRICE_ONLY', field: 'marketData', severity: 'info' });
     } else if (INSTRUMENT_TYPES.includes(draft.type) && symbol && !validateMarketReadiness(draft.type, draft.marketIdentifier).isMarketReady) {
         issues.push({ code: 'INSTRUMENT_MARKET_DATA_MISSING', field: 'marketData', severity: 'warning' });

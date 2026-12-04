@@ -65,6 +65,7 @@ export const PositionSchema = z.object({
   type: z.string(),
   /** How the position is valued (E34): without it, a real estate line would be read as market-priced */
   valuationMode: z.enum(VALUATION_MODE_VALUES).optional(),
+  valuedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   source: z.string().optional(),
   bankName: z.string().optional(),
   accountId: z.string().optional(),
@@ -229,6 +230,7 @@ export function repairPosition(raw: unknown): ValidatedPosition | null {
     currency: typeof item.currency === 'string' && item.currency ? item.currency : 'EUR',
     type: typeof item.type === 'string' && item.type ? item.type : 'Equity',
     valuationMode: VALUATION_MODE_VALUES.includes(item.valuationMode as ValuationModeValue) ? item.valuationMode as ValuationModeValue : undefined,
+    valuedAt: typeof item.valuedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.valuedAt) ? item.valuedAt : undefined,
     source: typeof item.source === 'string' ? item.source : undefined,
     bankName: typeof item.bankName === 'string' ? item.bankName : undefined,
     accountId: typeof item.accountId === 'string' ? item.accountId : undefined,

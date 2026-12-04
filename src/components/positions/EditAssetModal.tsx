@@ -13,6 +13,8 @@ import {
 } from '../../services/instrumentService';
 import { setProvisionalPrice } from '../../services/priceService';
 import { ValuationHistoryEditor } from './ValuationHistoryEditor';
+import { MetalDetailsFields, metalInputFrom } from './MetalDetailsFields';
+import { buildMetalDetails, metalDetailsOf } from '../../services/portfolio/metalValuation';
 import { availableValuationModes, defaultValuationMode, isMarketValued, valuationModeOf } from '../../services/portfolio/valuationMode';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -50,6 +52,9 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     // A type that does not allow the chosen mode falls back to its default
     const mode: ValuationMode = modes.includes(valuationMode) ? valuationMode : defaultValuationMode(type);
     const [price, setPrice] = useState('');
+    // Weight and fineness of a precious metal, what its reference price applies to (TGLA-277)
+    const [metal, setMetal] = useState(() => metalInputFrom(metalDetailsOf(instrument)));
+    const builtMetal = type === 'precious_metal' ? buildMetalDetails(metal) : null;
     const [saving, setSaving] = useState(false);
     const [saveIssues, setSaveIssues] = useState<InstrumentIssue[]>([]);
     const [failed, setFailed] = useState(false);
@@ -67,11 +72,12 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     const patch: InstrumentPatch = {
         name, symbol, type, isin, exchange, network, contractAddress, denominationCurrency: currency,
         valuationMode: mode === defaultValuationMode(type) ? null : mode,
+        ...(builtMetal?.ok ? { details: builtMetal.details } : {}),
     };
     const liveIssues = useMemo(
         () => (instrument ? instrumentService.previewInstrumentIssues(instrument.id, patch) : []),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- patch is rebuilt from these fields
-        [instrument, name, symbol, type, isin, exchange, network, contractAddress, currency, mode]
+        [instrument, name, symbol, type, isin, exchange, network, contractAddress, currency, mode, metal]
     );
     const issues = saveIssues.length > 0 ? saveIssues : liveIssues;
     const duplicates = issues.filter(i => i.code === 'INSTRUMENT_DUPLICATE');
@@ -160,6 +166,9 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                             </select>
                             <p className="text-[11px] text-tertiary mt-1">{t(`positions.editAsset.valuationHints.${mode}`)}</p>
                         </div>
+                        {type === 'precious_metal' && (
+                            <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />
+                        )}
                         <div className="grid grid-cols-2 gap-3">
                             {field('asset-isin', t('positions.editAsset.isin'), isin, setIsin, { mono: true })}
                             {field('asset-currency', t('positions.editAsset.currency'), currency, setCurrency, { mono: true })}

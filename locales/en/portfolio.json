@@ -68,7 +68,18 @@
             "untracked": "Untracked",
             "untrackedTooltip": "Price is not automatically updated via Yahoo Finance",
             "manualPrice": "Manual price",
-            "manualPriceTooltip": "No price tracker for this asset: its price is the one you enter by hand."
+            "manualPriceTooltip": "No price tracker for this asset: its price is the one you enter by hand.",
+            "referencePrice": "Metal price",
+            "referencePriceTooltip": "Its value follows the metal price, converted to the position currency, from the fine metal it holds.",
+            "paperMetal": {
+                "gold": "Paper gold",
+                "silver": "Paper silver",
+                "platinum": "Paper platinum",
+                "palladium": "Paper palladium"
+            },
+            "paperMetalTooltip": "Listed product backed by physical metal: counted with precious metals, valued at its market price.",
+            "valuedOn": "as of {{date}}",
+            "valuedOnTooltip": "Date of the last known value of this asset."
         },
         "manualModal": {
             "title": "Manual Price Entry",
@@ -120,7 +131,9 @@
                 "INSTRUMENT_DUPLICATE": "{{name}} ({{symbol}}) is already recorded with the same symbol or ISIN. Merge into it to keep a single asset.",
                 "INSTRUMENT_MARKET_DATA_MISSING": "Not enough identifiers to fetch a market price automatically (ISIN, or symbol and exchange; for crypto an exchange, network or contract). You can still enter the price by hand.",
                 "INSTRUMENT_MANUAL_PRICE_ONLY": "Valued by hand: the value comes from the price you enter, with no automatic price.",
-                "INSTRUMENT_VALUATION_MODE_INVALID": "This valuation mode is not available for this type of asset."
+                "INSTRUMENT_VALUATION_MODE_INVALID": "This valuation mode is not available for this type of asset.",
+                "INSTRUMENT_DETAILS_MISMATCH": "The details entered do not match this asset type.",
+                "INSTRUMENT_REFERENCE_DETAILS_MISSING": "To follow the metal price, give the metal, weight and fineness."
             },
             "valuation": "Valuation",
             "valuationModes": {
@@ -165,6 +178,43 @@
                 "not_found": "This value no longer exists.",
                 "failed": "The value could not be saved. Nothing was changed."
             }
+        },
+        "addAsset": {
+            "button": "Add an asset",
+            "title": "Add an asset",
+            "subtitle": "An asset held outside the market: coins and bars, jewellery, property, collectibles, vehicles, unlisted.",
+            "type": "Class",
+            "name": "Name",
+            "account": "Account",
+            "newAccount": "New account…",
+            "newAccountName": "New account name",
+            "defaultInstitute": "My assets",
+            "defaultAccount": "Physical assets",
+            "purchaseDate": "Purchase date",
+            "units": "Number",
+            "quantity": "Quantity",
+            "unitPrice": "Unit purchase price ({{currency}})",
+            "fees": "Fees",
+            "currentValue": "Current value of one unit ({{currency}})",
+            "currentValueHint": "Optional. Without one, the asset is worth its purchase price until your first update.",
+            "metalValueHint": "Its value will follow the metal price. Offline, the last known value shows with its date.",
+            "save": "Add",
+            "errors": {
+                "account_not_found": "This account no longer exists.",
+                "invalid_name": "Give the asset a name (120 characters at most).",
+                "invalid_type": "Choose a class.",
+                "invalid_mode": "This valuation mode is not available for this class.",
+                "invalid_details": "Check the metal, weight and fineness.",
+                "invalid_value": "The current value must be positive.",
+                "invalid_date": "The purchase date is not valid.",
+                "future_date": "The purchase date cannot be in the future.",
+                "invalid_quantity": "The quantity must be positive.",
+                "invalid_price": "The purchase price must be zero or more.",
+                "invalid_fees": "Fees must be positive.",
+                "invalid_currency": "The account's currency is not recognised.",
+                "duplicate": "The same purchase is already recorded on this account on that date.",
+                "save_failed": "Adding failed. Try again."
+            }
         }
     },
     "hub": {
@@ -184,6 +234,89 @@
                 "title": "Transaction History",
                 "desc": "Complete chronological log of buy, sell, withdrawal, deposit operations, and cash balance adjustments."
             }
+        }
+    },
+    "metals": {
+        "legend": "Metal details",
+        "metal": "Metal",
+        "metals": {
+            "gold": "Gold",
+            "silver": "Silver",
+            "platinum": "Platinum",
+            "palladium": "Palladium"
+        },
+        "form": "Form",
+        "forms": {
+            "coin": "Coin",
+            "bar": "Bar",
+            "jewellery": "Jewellery"
+        },
+        "product": "Coin or bar",
+        "products": {
+            "napoleon_20f": "Napoléon 20 francs",
+            "napoleon_10f": "Napoléon 10 francs",
+            "vreneli_20f": "Swiss 20 francs (Vreneli)",
+            "sovereign": "Sovereign",
+            "half_sovereign": "Half sovereign",
+            "krugerrand_1oz": "Krugerrand 1 oz",
+            "maple_leaf_gold_1oz": "Gold Maple Leaf 1 oz",
+            "philharmonic_gold_1oz": "Gold Philharmonic 1 oz",
+            "american_eagle_gold_1oz": "Gold American Eagle 1 oz",
+            "britannia_gold_1oz": "Gold Britannia 1 oz",
+            "mexican_50_pesos": "Mexican 50 pesos",
+            "us_20_dollars": "US 20 dollars (Double Eagle)",
+            "maple_leaf_silver_1oz": "Silver Maple Leaf 1 oz",
+            "philharmonic_silver_1oz": "Silver Philharmonic 1 oz",
+            "american_eagle_silver_1oz": "Silver American Eagle 1 oz",
+            "britannia_silver_1oz": "Silver Britannia 1 oz",
+            "hercule_50f": "50 francs Hercule",
+            "hercule_10f": "10 francs Hercule",
+            "semeuse_5f": "5 francs Semeuse",
+            "maple_leaf_platinum_1oz": "Platinum Maple Leaf 1 oz",
+            "gold_bar_1000g": "Gold bar 1 kg",
+            "gold_bar_500g": "Gold bar 500 g",
+            "gold_bar_250g": "Gold bar 250 g",
+            "gold_bar_100g": "Gold bar 100 g",
+            "gold_bar_50g": "Gold bar 50 g",
+            "gold_bar_20g": "Gold bar 20 g",
+            "gold_bar_10g": "Gold bar 10 g",
+            "gold_bar_5g": "Gold bar 5 g",
+            "gold_bar_1oz": "Gold bar 1 oz",
+            "silver_bar_1000g": "Silver bar 1 kg",
+            "silver_bar_500g": "Silver bar 500 g",
+            "silver_bar_100g": "Silver bar 100 g",
+            "platinum_bar_1oz": "Platinum bar 1 oz"
+        },
+        "otherWeight": "Other (enter weight and fineness)",
+        "grossWeight": "Weight of one unit (g)",
+        "fineness": "Fineness (‰)",
+        "thousandths": "{{value}} ‰",
+        "hallmarks": {
+            "gold": {
+                "750": "18 carat (750 ‰)",
+                "585": "14 carat (585 ‰)",
+                "375": "9 carat (375 ‰)",
+                "916": "22 carat (916 ‰)",
+                "999": "24 carat (999 ‰)"
+            },
+            "silver": {
+                "925": "Sterling silver (925 ‰)",
+                "800": "800 ‰",
+                "999": "Fine silver (999 ‰)"
+            }
+        },
+        "premium": "Resale premium (%)",
+        "premiumHint": "What a coin sells for above its metal weight. Leave empty for the metal value alone.",
+        "invoice": "I have the invoice",
+        "fineWeight": "Fine metal per unit: {{grams}} g",
+        "fineWeightFloor": "Fine metal per piece: {{grams}} g. Floor value: the metal alone, without workmanship or brand.",
+        "errors": {
+            "invalid_metal": "Choose a metal.",
+            "invalid_form": "Choose a form.",
+            "unknown_product": "This coin or bar does not match the chosen metal.",
+            "invalid_weight": "Enter the weight in grams.",
+            "invalid_fineness": "Fineness goes from 1 to 1000 ‰.",
+            "invalid_premium": "The premium goes from 0 to 200 %."
         }
     }
 }

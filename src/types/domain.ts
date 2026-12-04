@@ -68,6 +68,8 @@ export interface Position {
   type: AssetClass | 'Cash' | string;
   /** How the position is valued (absent on positions cached before E34: derived from its type). */
   valuationMode?: ValuationMode;
+  /** Day (YYYY-MM-DD) the value of an asset not priced by the market dates from: its last dated value */
+  valuedAt?: string;
   source?: string;
   bankName?: string;
   /** Account holding the position (absent on positions cached before it existed). */

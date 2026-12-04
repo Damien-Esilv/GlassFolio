@@ -7,13 +7,13 @@ import { formatChartDate, DateFormatPattern } from '../utils/date';
 import { roundCurrency } from '../utils/currency';
 import { ASSET_CLASSES, isAssetClassMatch } from '../constants/assetClasses';
 import { portfolioRepository, transactionRepository } from './repositories';
-import { instrumentTypeToPositionType } from './portfolio/assetTypeMapping';
+import { instrumentPositionType } from './portfolio/assetTypeMapping';
 import { isMarketValued, positionValuationMode, valuationModeOf } from './portfolio/valuationMode';
 import { groupValuationPoints, valuationAnchors, valueOnCurve, ValuationAnchor } from './portfolio/valuationHistory';
 import { buildLedger, buildRealizedEvents, applyTransaction, defaultLedgerKey, emptyLedgerState, overdraftRule, rowSymbol, sortChronologically, LedgerState } from './portfolio/positionLedger';
 
 /** Asset class shown for a position, from its instrument (no instrument: equity) */
-const positionTypeOf = (instrument: Instrument | undefined): Position['type'] => instrumentTypeToPositionType(instrument?.type);
+const positionTypeOf = (instrument: Instrument | undefined): Position['type'] => instrumentPositionType(instrument);
 
 export const portfolioService = {
     getPositions: async (filter?: PositionFilter): Promise<Position[]> => {

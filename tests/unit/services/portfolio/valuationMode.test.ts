@@ -28,10 +28,17 @@ describe('valuation mode', () => {
     });
 
     it('values the new classes by hand until their engines exist', () => {
-        for (const type of ['precious_metal', 'real_estate', 'collectible', 'vehicle', 'private_equity'] as const) {
+        for (const type of ['real_estate', 'collectible', 'vehicle', 'private_equity'] as const) {
             expect(defaultValuationMode(type)).toBe('manual');
             expect(availableValuationModes(type)).toEqual(['manual']);
         }
+    });
+
+    it('lets a precious metal follow its reference price (TGLA-277), by hand by default', () => {
+        expect(defaultValuationMode('precious_metal')).toBe('manual');
+        expect(availableValuationModes('precious_metal')).toEqual(['manual', 'reference']);
+        expect(valuationModeOf(instrument({ type: 'precious_metal', valuationMode: 'reference' }))).toBe('reference');
+        expect(availableValuationModes('stock')).not.toContain('reference');
     });
 
     it('lets a listed asset be valued by hand, but never cash', () => {

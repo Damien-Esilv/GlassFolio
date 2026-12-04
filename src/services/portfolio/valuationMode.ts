@@ -9,8 +9,8 @@ import type { Instrument, InstrumentType, Position, ValuationMode } from '../../
 
 export const VALUATION_MODES: readonly ValuationMode[] = ['market', 'reference', 'estimate', 'manual'];
 
-/** Modes that have an engine today. `reference` comes with precious metals (TGLA-277), `estimate` with TGLA-279/280. */
-const IMPLEMENTED_MODES: ReadonlySet<ValuationMode> = new Set<ValuationMode>(['market', 'manual']);
+/** Modes that have an engine today: `reference` values precious metals (TGLA-277); `estimate` comes with TGLA-279/280. */
+const IMPLEMENTED_MODES: ReadonlySet<ValuationMode> = new Set<ValuationMode>(['market', 'manual', 'reference']);
 
 /** Modes that make sense for each type, the default first. */
 const MODES_BY_TYPE: Record<InstrumentType, readonly ValuationMode[]> = {

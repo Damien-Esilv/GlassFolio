@@ -1,4 +1,5 @@
-import type { InstrumentType } from '../../types';
+import type { Instrument, InstrumentType } from '../../types';
+import { paperMetalOf } from '../../constants/paperMetals';
 
 /** Asset class shown for a position and carried by a transaction. */
 export type PositionAssetType =
@@ -28,3 +29,16 @@ export const instrumentTypeToPositionType = (type: InstrumentType | undefined): 
         default: return 'Equity';
     }
 };
+
+/** True when an exchange-traded product holds physical metal ("paper gold"): counted with precious metals. */
+export const isPaperMetal = (instrument: Pick<Instrument, 'type' | 'name' | 'marketIdentifier'> | undefined): boolean =>
+    Boolean(instrument)
+    && (instrument?.type === 'etf' || instrument?.type === 'fund')
+    && paperMetalOf({ isin: instrument?.marketIdentifier.isin, symbol: instrument?.marketIdentifier.symbol, name: instrument?.name }) !== null;
+
+/**
+ * The class shown for an instrument: its type, except a gold or silver ETC, counted with precious metals
+ * while it stays priced by the market (TGLA-277).
+ */
+export const instrumentPositionType = (instrument: Instrument | undefined): PositionAssetType =>
+    isPaperMetal(instrument) ? 'PreciousMetal' : instrumentTypeToPositionType(instrument?.type);

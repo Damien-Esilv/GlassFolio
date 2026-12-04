@@ -68,7 +68,18 @@
             "untracked": "Non tracké",
             "untrackedTooltip": "Le prix n'est pas mis à jour automatiquement via Yahoo Finance",
             "manualPrice": "Prix manuel",
-            "manualPriceTooltip": "Cet actif n’a pas de suivi de prix : son prix est celui que vous saisissez à la main."
+            "manualPriceTooltip": "Cet actif n’a pas de suivi de prix : son prix est celui que vous saisissez à la main.",
+            "referencePrice": "Cours du métal",
+            "referencePriceTooltip": "Sa valeur suit le cours du métal, converti dans la devise de la position, à partir du métal fin qu'il contient.",
+            "paperMetal": {
+                "gold": "Or papier",
+                "silver": "Argent papier",
+                "platinum": "Platine papier",
+                "palladium": "Palladium papier"
+            },
+            "paperMetalTooltip": "Produit coté adossé à du métal physique : compté avec les métaux précieux, valorisé par son cours de bourse.",
+            "valuedOn": "au {{date}}",
+            "valuedOnTooltip": "Date de la dernière valeur connue de cet actif."
         },
         "manualModal": {
             "title": "Saisie Manuelle du Prix",
@@ -120,7 +131,9 @@
                 "INSTRUMENT_DUPLICATE": "{{name}} ({{symbol}}) existe déjà avec le même symbole ou ISIN. Fusionnez avec lui pour ne garder qu’un seul actif.",
                 "INSTRUMENT_MARKET_DATA_MISSING": "Identifiants insuffisants pour récupérer un cours automatiquement (ISIN, ou symbole et place de marché ; pour une crypto, une place, un réseau ou un contrat). Vous pouvez saisir le prix à la main.",
                 "INSTRUMENT_MANUAL_PRICE_ONLY": "Valorisation à la main : la valeur vient du prix que vous saisissez, sans cours automatique.",
-                "INSTRUMENT_VALUATION_MODE_INVALID": "Ce mode de valorisation n'est pas disponible pour ce type d'actif."
+                "INSTRUMENT_VALUATION_MODE_INVALID": "Ce mode de valorisation n'est pas disponible pour ce type d'actif.",
+                "INSTRUMENT_DETAILS_MISMATCH": "Les caractéristiques saisies ne correspondent pas à ce type d'actif.",
+                "INSTRUMENT_REFERENCE_DETAILS_MISSING": "Pour suivre le cours du métal, indiquez le métal, le poids et le titre."
             },
             "valuation": "Valorisation",
             "valuationModes": {
@@ -165,6 +178,43 @@
                 "not_found": "Cette valeur n'existe plus.",
                 "failed": "La valeur n'a pas pu être enregistrée. Rien n'a été modifié."
             }
+        },
+        "addAsset": {
+            "button": "Ajouter un bien",
+            "title": "Ajouter un bien",
+            "subtitle": "Un actif détenu hors marché : pièces et lingots, bijoux, immobilier, objets, véhicules, non coté.",
+            "type": "Classe",
+            "name": "Nom",
+            "account": "Compte",
+            "newAccount": "Nouveau compte…",
+            "newAccountName": "Nom du nouveau compte",
+            "defaultInstitute": "Mes biens",
+            "defaultAccount": "Biens physiques",
+            "purchaseDate": "Date d'achat",
+            "units": "Nombre",
+            "quantity": "Quantité",
+            "unitPrice": "Prix d'achat unitaire ({{currency}})",
+            "fees": "Frais",
+            "currentValue": "Valeur actuelle d'une unité ({{currency}})",
+            "currentValueHint": "Facultatif. Sans valeur, le bien vaut son prix d'achat jusqu'à votre première mise à jour.",
+            "metalValueHint": "La valeur suivra le cours du métal. Hors ligne, la dernière valeur connue s'affiche avec sa date.",
+            "save": "Ajouter",
+            "errors": {
+                "account_not_found": "Ce compte n'existe plus.",
+                "invalid_name": "Donnez un nom au bien (120 caractères au plus).",
+                "invalid_type": "Choisissez une classe.",
+                "invalid_mode": "Ce mode de valorisation n'est pas disponible pour cette classe.",
+                "invalid_details": "Vérifiez le métal, le poids et le titre.",
+                "invalid_value": "La valeur actuelle doit être positive.",
+                "invalid_date": "La date d'achat n'est pas valide.",
+                "future_date": "La date d'achat ne peut pas être dans le futur.",
+                "invalid_quantity": "La quantité doit être positive.",
+                "invalid_price": "Le prix d'achat doit être positif ou nul.",
+                "invalid_fees": "Les frais doivent être positifs.",
+                "invalid_currency": "La devise du compte n'est pas reconnue.",
+                "duplicate": "Le même achat est déjà enregistré sur ce compte à cette date.",
+                "save_failed": "L'ajout a échoué. Réessayez."
+            }
         }
     },
     "hub": {
@@ -184,6 +234,89 @@
                 "title": "Historique des Transactions",
                 "desc": "Journal chronologique complet de vos opérations d'achat, de vente, retraits, dépôts et ajustements de trésorerie."
             }
+        }
+    },
+    "metals": {
+        "legend": "Caractéristiques du métal",
+        "metal": "Métal",
+        "metals": {
+            "gold": "Or",
+            "silver": "Argent",
+            "platinum": "Platine",
+            "palladium": "Palladium"
+        },
+        "form": "Forme",
+        "forms": {
+            "coin": "Pièce",
+            "bar": "Lingot",
+            "jewellery": "Bijou"
+        },
+        "product": "Pièce ou lingot",
+        "products": {
+            "napoleon_20f": "Napoléon 20 francs",
+            "napoleon_10f": "Napoléon 10 francs",
+            "vreneli_20f": "20 francs suisse (Vreneli)",
+            "sovereign": "Souverain",
+            "half_sovereign": "Demi-souverain",
+            "krugerrand_1oz": "Krugerrand 1 once",
+            "maple_leaf_gold_1oz": "Maple Leaf or 1 once",
+            "philharmonic_gold_1oz": "Philharmonique or 1 once",
+            "american_eagle_gold_1oz": "American Eagle or 1 once",
+            "britannia_gold_1oz": "Britannia or 1 once",
+            "mexican_50_pesos": "50 pesos mexicain",
+            "us_20_dollars": "20 dollars américain (Double Eagle)",
+            "maple_leaf_silver_1oz": "Maple Leaf argent 1 once",
+            "philharmonic_silver_1oz": "Philharmonique argent 1 once",
+            "american_eagle_silver_1oz": "American Eagle argent 1 once",
+            "britannia_silver_1oz": "Britannia argent 1 once",
+            "hercule_50f": "50 francs Hercule",
+            "hercule_10f": "10 francs Hercule",
+            "semeuse_5f": "5 francs Semeuse",
+            "maple_leaf_platinum_1oz": "Maple Leaf platine 1 once",
+            "gold_bar_1000g": "Lingot d'or 1 kg",
+            "gold_bar_500g": "Lingot d'or 500 g",
+            "gold_bar_250g": "Lingot d'or 250 g",
+            "gold_bar_100g": "Lingot d'or 100 g",
+            "gold_bar_50g": "Lingot d'or 50 g",
+            "gold_bar_20g": "Lingot d'or 20 g",
+            "gold_bar_10g": "Lingot d'or 10 g",
+            "gold_bar_5g": "Lingot d'or 5 g",
+            "gold_bar_1oz": "Lingot d'or 1 once",
+            "silver_bar_1000g": "Lingot d'argent 1 kg",
+            "silver_bar_500g": "Lingot d'argent 500 g",
+            "silver_bar_100g": "Lingot d'argent 100 g",
+            "platinum_bar_1oz": "Lingot de platine 1 once"
+        },
+        "otherWeight": "Autre (poids et titre à saisir)",
+        "grossWeight": "Poids d'une unité (g)",
+        "fineness": "Titre (‰)",
+        "thousandths": "{{value}} ‰",
+        "hallmarks": {
+            "gold": {
+                "750": "18 carats (750 ‰)",
+                "585": "14 carats (585 ‰)",
+                "375": "9 carats (375 ‰)",
+                "916": "22 carats (916 ‰)",
+                "999": "24 carats (999 ‰)"
+            },
+            "silver": {
+                "925": "Argent massif (925 ‰)",
+                "800": "800 ‰",
+                "999": "Argent fin (999 ‰)"
+            }
+        },
+        "premium": "Prime à la revente (%)",
+        "premiumHint": "Ce qu'une pièce se revend au-dessus de son poids de métal. Laissez vide pour la valeur du métal seul.",
+        "invoice": "J'ai la facture",
+        "fineWeight": "Métal fin par unité : {{grams}} g",
+        "fineWeightFloor": "Métal fin par bijou : {{grams}} g. Valeur plancher : le métal seul, sans façon ni marque.",
+        "errors": {
+            "invalid_metal": "Choisissez un métal.",
+            "invalid_form": "Choisissez une forme.",
+            "unknown_product": "Cette pièce ou ce lingot ne correspond pas au métal choisi.",
+            "invalid_weight": "Saisissez le poids en grammes.",
+            "invalid_fineness": "Le titre va de 1 à 1000 ‰.",
+            "invalid_premium": "La prime va de 0 à 200 %."
         }
     }
 }
