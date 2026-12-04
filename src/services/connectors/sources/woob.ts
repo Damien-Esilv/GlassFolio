@@ -43,7 +43,12 @@ function bankAccounts(ctx: AdapterContext): Promise<WoobAccountHoldings[]> {
     const key = cacheKey(ctx);
     const cached = runCache.get(key);
     if (cached && Date.now() - cached.at < RUN_CACHE_MS) return cached.accounts;
-    const accounts = woobClient.holdings(sessionRequest(ctx), ctx.operationsSince ? { since: ctx.operationsSince } : undefined);
+    const read = woobClient.holdingsAndLoans(sessionRequest(ctx), ctx.operationsSince ? { since: ctx.operationsSince } : undefined);
+    const accounts = read.then(result => result.accounts);
+    // Loans and credits read in the same bank session update the loans section (TGLA-288); never fails the sync
+    void read.then(result => (result.loans.length
+        ? import('../../liabilities/bankLoans').then(module => module.applyBankLoans(ctx.connectionId, result.loans))
+        : undefined)).catch(() => undefined);
     runCache.set(key, { at: Date.now(), accounts });
     accounts.catch(() => runCache.delete(key));
     return accounts;

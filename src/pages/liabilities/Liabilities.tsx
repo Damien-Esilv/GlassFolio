@@ -467,7 +467,7 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, money2, date, onClose, onChan
                     <h3 className="text-sm font-bold text-primary">{t('liabilities:detail.schedule')}</h3>
                     <button type="button" className={ghostButton} onClick={() => setShowAll(value => !value)}>{showAll ? t('liabilities:detail.showNext') : t('liabilities:detail.showAll')}</button>
                 </div>
-                <div className="overflow-x-auto max-h-96 overflow-y-auto">
+                <div className="overflow-x-auto max-h-96 overflow-y-auto" tabIndex={0} role="region" aria-label={t('liabilities:detail.schedule')}>
                     <table className="w-full text-sm" data-testid="schedule">
                         <thead>
                             <tr className="text-left text-[11px] uppercase tracking-wider text-tertiary">

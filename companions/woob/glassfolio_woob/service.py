@@ -29,7 +29,7 @@ from typing import Any, Callable
 from . import __version__
 from .catalog import candidate_bank_modules, describe_banks
 from .updates import ModuleSource, UpdateError
-from .normalize import normalize_account, normalize_holdings, normalize_transaction
+from .normalize import normalize_account, normalize_holdings, normalize_loan, normalize_transaction
 
 
 KEY_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
@@ -71,6 +71,8 @@ class KeyState:
     day: str = ""
     sessions: int = 0
     positions: tuple[float, list[dict[str, Any]]] | None = None
+    #: Loans read with `positions` (TGLA-288)
+    loans: list[dict[str, Any]] = field(default_factory=list)
     #: First day of the operations kept with `positions` (None: positions read without history)
     history_since: str | None = None
 
@@ -507,13 +509,14 @@ class WoobService:
             # A cached read serves a history request only when it already covers the days asked for
             covers = since is None or (state.history_since is not None and state.history_since <= since)
             if state.positions and now - state.positions[0] < POSITIONS_TTL_S and covers:
-                return {"accounts": self._select(state.positions[1], wanted_ids), "cached": True}
+                return {"accounts": self._select(state.positions[1], wanted_ids), "loans": state.loans, "cached": True}
 
             self._count_session(state)
             backend = None
             try:
                 backend = self._build(key, bank, credentials, interactive=False)
                 synced: list[dict[str, Any]] = []
+                loans: list[dict[str, Any]] = []
                 from woob.capabilities.bank import Account
                 from woob.capabilities.bank.wealth import CapBankWealth
 
@@ -521,6 +524,9 @@ class WoobService:
                 for account in self._accounts(backend):
                     listed = normalize_account(account)
                     if listed is None:
+                        loan = None if only_list else normalize_loan(account)
+                        if loan is not None:
+                            loans.append(loan)
                         # A deferred-debit card is not synced itself: its payments go to its checking account
                         if since is not None and not only_list and getattr(account, "type", None) == Account.TYPE_CARD:
                             cards.append(account)
@@ -543,8 +549,9 @@ class WoobService:
 
             if not only_list and wanted_ids is None:
                 state.positions = (now, synced)
+                state.loans = loans
                 state.history_since = since
-            return {"accounts": self._select(synced, wanted_ids), "cached": False}
+            return {"accounts": self._select(synced, wanted_ids), "loans": loans, "cached": False}
         finally:
             state.lock.release()
 

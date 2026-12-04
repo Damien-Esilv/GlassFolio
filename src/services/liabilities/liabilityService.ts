@@ -72,9 +72,15 @@ function validateEvent(event: LiabilityEvent): LiabilityError | null {
     return null;
 }
 
+/** Capital due at a date: the bank's last figure once read (TGLA-288), else the schedule's. */
+export function capitalDue(liability: Liability, on: string, schedule: ScheduleSummary = buildSchedule(liability)): number {
+    if (liability.syncedRemaining !== undefined && liability.syncedAt && on >= liability.syncedAt.slice(0, 10)) return liability.syncedRemaining;
+    return remainingAt(liability, on, schedule);
+}
+
 export function overviewOf(liability: Liability, on: string = today()): LiabilityOverview {
     const schedule = buildSchedule(liability);
-    const remaining = remainingAt(liability, on, schedule);
+    const remaining = capitalDue(liability, on, schedule);
     const next = nextPayment(schedule, on);
     return {
         liability,
@@ -267,7 +273,7 @@ export const liabilityService = {
         let totalLiabilities = 0;
         const debtByInstrument = new Map<string, number>();
         for (const liability of liabilities) {
-            const debt = toBase(remainingAt(liability, on) * liability.share, liability.currency);
+            const debt = toBase(capitalDue(liability, on) * liability.share, liability.currency);
             totalLiabilities += debt;
             if (liability.linkedInstrumentId) debtByInstrument.set(liability.linkedInstrumentId, (debtByInstrument.get(liability.linkedInstrumentId) ?? 0) + debt);
         }
