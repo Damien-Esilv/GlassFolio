@@ -2,8 +2,7 @@
  * AI / MCP tools for loans and liabilities (Epic E09, TGLA-292). Writes require confirmation.
  */
 import { AIToolDefinition } from '../types';
-import { liabilityService, overviewOf } from '../../liabilities/liabilityService';
-import { buildSchedule, earlyRepaymentPenalty, remainingAt } from '../../liabilities/amortization';
+import { liabilityService, overviewOf, simulateEarlyRepayment } from '../../liabilities/liabilityService';
 import type { EarlyRepaymentMode, LiabilityKind } from '../../../types/liabilities';
 import { LIABILITY_KINDS } from '../../../types/liabilities';
 
@@ -84,20 +83,7 @@ export const simulateEarlyRepaymentTool: AIToolDefinition<{ liabilityId: string;
         const amount = Number(params.amount);
         if (params.mode !== 'full' && (!Number.isFinite(amount) || amount <= 0)) return { success: false, error: 'The amount must be a positive number.' };
         const date = params.date || new Date().toISOString().slice(0, 10);
-        const mode = params.mode ?? 'reduce_duration';
-        const before = buildSchedule(loan);
-        const after = buildSchedule({ ...loan, events: [...loan.events, { id: 'simulation', date, type: 'early_repayment', amount, mode }] });
-        const due = remainingAt(loan, date, before);
-        const lastPayment = (rows: typeof before.rows): number => rows.find(row => row.date > date && row.payment > 0)?.payment ?? 0;
-        return {
-            success: true,
-            penalty: earlyRepaymentPenalty(mode === 'full' ? due : Math.min(amount, due), due, loan.annualRate),
-            paymentBefore: lastPayment(before.rows),
-            paymentAfter: lastPayment(after.rows),
-            endDateBefore: before.endDate,
-            endDateAfter: after.endDate,
-            interestSaved: Math.round((before.totalInterest - after.totalInterest) * 100) / 100,
-        };
+        return { success: true, ...simulateEarlyRepayment(loan, amount, date, params.mode ?? 'reduce_duration') };
     },
 };
 

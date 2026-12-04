@@ -3,11 +3,11 @@
  * Schedules come from the pure engine in ./amortization.
  */
 
-import type { Liability, LiabilityEvent, LiabilityKind, NewLiabilityEvent, ScheduleSummary } from '../../types/liabilities';
+import type { EarlyRepaymentMode, Liability, LiabilityEvent, LiabilityKind, NewLiabilityEvent, ScheduleSummary } from '../../types/liabilities';
 import { LIABILITY_KINDS } from '../../types/liabilities';
 import { db, delay } from '../db';
 import { currencyService } from '../currencyService';
-import { annualPercentageRate, buildSchedule, nextPayment, remainingAt } from './amortization';
+import { annualPercentageRate, buildSchedule, earlyRepaymentPenalty, nextPayment, paymentDate, remainingAt } from './amortization';
 
 export type LiabilityError =
     | 'invalid_name'
@@ -86,6 +86,57 @@ export function overviewOf(liability: Liability, on: string = today()): Liabilit
     };
 }
 
+export interface EarlyRepaymentSimulation {
+    penalty: number;
+    paymentBefore: number;
+    paymentAfter: number;
+    endDateBefore: string;
+    endDateAfter: string;
+    interestSaved: number;
+    /** Interest saved minus the penalty */
+    netGain: number;
+}
+
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+/** What an early repayment would change, without saving it (TGLA-291). */
+export function simulateEarlyRepayment(loan: Liability, amount: number, date: string, mode: EarlyRepaymentMode): EarlyRepaymentSimulation {
+    const before = buildSchedule(loan);
+    const after = buildSchedule({ ...loan, events: [...loan.events, { id: 'simulation', date, type: 'early_repayment', amount, mode }] });
+    const due = remainingAt(loan, date, before);
+    const firstPaymentAfter = (rows: ScheduleSummary['rows']): number => rows.find(row => row.date > date && row.payment > 0)?.payment ?? 0;
+    const penalty = earlyRepaymentPenalty(mode === 'full' ? due : Math.min(amount, due), due, loan.annualRate);
+    const interestSaved = round2(before.totalInterest - after.totalInterest);
+    return {
+        penalty,
+        paymentBefore: firstPaymentAfter(before.rows),
+        paymentAfter: firstPaymentAfter(after.rows),
+        endDateBefore: before.endDate,
+        endDateAfter: after.endDate,
+        interestSaved,
+        netGain: round2(interestSaved - penalty),
+    };
+}
+
+/** Monthly payments (the user's share, insurance included) over net monthly income, in percent; null without income. */
+export function debtRatio(overviews: LiabilityOverview[], monthlyIncome: number): number | null {
+    if (!finite(monthlyIncome) || monthlyIncome <= 0) return null;
+    const payments = overviews.reduce((sum, item) => sum + item.monthlyPayment * item.liability.share, 0);
+    return Math.round((payments / monthlyIncome) * 1000) / 10;
+}
+
+/** The user's share of the capital due at each month end, from `from` for `months` months (the debt curve). */
+export function debtCurve(liabilities: Liability[], from: string, months: number): Array<{ date: string; debt: number }> {
+    const schedules = liabilities.map(item => ({ item, schedule: buildSchedule(item) }));
+    const points: Array<{ date: string; debt: number }> = [];
+    for (let index = 0; index <= months; index += 1) {
+        const date = paymentDate(from, index);
+        const debt = schedules.reduce((sum, { item, schedule }) => sum + remainingAt(item, date, schedule) * item.share, 0);
+        points.push({ date, debt: round2(debt) });
+    }
+    return points;
+}
+
 export const liabilityService = {
     async list(): Promise<LiabilityOverview[]> {
         await delay(150);
@@ -156,6 +207,16 @@ export const liabilityService = {
         if (!list.some(item => item.id === id)) return { success: false, error: 'not_found' };
         db.saveLiabilities(list.filter(item => item.id !== id));
         return { success: true, value: true };
+    },
+
+    async getMonthlyIncome(): Promise<number | null> {
+        await delay(50);
+        return db.getLiabilitySettings().monthlyIncome;
+    },
+
+    async setMonthlyIncome(income: number | null): Promise<void> {
+        await delay(50);
+        db.saveLiabilitySettings({ monthlyIncome: income !== null && Number.isFinite(income) && income > 0 ? income : null });
     },
 
     /** Assets (positions) minus the user's share of the capital due, in the base currency. */

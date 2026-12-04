@@ -1,0 +1,114 @@
+{
+    "title": "Emprunts",
+    "subtitle": "Vos emprunts, leurs échéanciers et ce qu'ils retirent de votre patrimoine net.",
+    "kpi": {
+        "assets": "Actifs",
+        "debt": "Capital restant dû (votre part)",
+        "netWorth": "Patrimoine net",
+        "monthly": "Mensualités",
+        "debtRatio": "Taux d'endettement",
+        "debtRatioHint": "Mensualités sur revenus nets mensuels ; les banques le limitent en général à 35 %."
+    },
+    "income": "Revenus nets mensuels",
+    "add": "Ajouter un emprunt",
+    "empty": "Aucun emprunt pour l'instant. Ajoutez-en un pour voir son échéancier et son poids dans votre patrimoine net.",
+    "curve": "Capital restant dû dans le temps",
+    "list": {
+        "remaining": "Capital restant dû",
+        "monthly": "Mensualité",
+        "end": "Fin",
+        "apr": "TAEG",
+        "cost": "Coût total",
+        "share": "Votre part"
+    },
+    "kinds": {
+        "amortizing": "Amortissable",
+        "in_fine": "In fine",
+        "zero_rate": "Prêt à taux zéro",
+        "step": "Prêt lissé",
+        "bridge": "Prêt relais",
+        "consumer": "Crédit à la consommation",
+        "auto": "Crédit auto",
+        "family": "Prêt familial",
+        "revolving": "Crédit renouvelable"
+    },
+    "form": {
+        "name": "Nom",
+        "kind": "Type",
+        "principal": "Capital emprunté",
+        "rate": "Taux annuel (%)",
+        "startDate": "Fonds débloqués le",
+        "duration": "Durée (mois)",
+        "deferral": "Différé (mois)",
+        "currency": "Devise",
+        "share": "Votre part (%)",
+        "insurance": "Assurance (% par an du capital)",
+        "fees": "Frais de dossier",
+        "lender": "Prêteur",
+        "linked": "Bien financé",
+        "none": "Aucun",
+        "save": "Enregistrer l'emprunt",
+        "cancel": "Annuler"
+    },
+    "errors": {
+        "invalid_name": "Donnez un nom à l'emprunt.",
+        "invalid_kind": "Choisissez un type d'emprunt.",
+        "invalid_principal": "Le capital doit être supérieur à zéro.",
+        "invalid_rate": "Le taux doit être compris entre 0 et 30 %.",
+        "invalid_duration": "La durée doit être comprise entre 1 et 600 mois, différé compris.",
+        "invalid_date": "Saisissez une date valide.",
+        "invalid_share": "Votre part doit être comprise entre 1 et 100 %.",
+        "invalid_event": "Vérifiez la date et les montants.",
+        "not_found": "Cet emprunt n'existe plus."
+    },
+    "detail": {
+        "schedule": "Échéancier",
+        "showAll": "Afficher tous les mois",
+        "showNext": "Afficher les 12 prochains mois",
+        "date": "Date",
+        "payment": "Échéance",
+        "interest": "Intérêts",
+        "principal": "Capital",
+        "insurance": "Assurance",
+        "remaining": "Capital restant dû",
+        "totals": "Intérêts {{interest}} · assurance {{insurance}} · pénalités {{penalties}}",
+        "delete": "Supprimer l'emprunt",
+        "deleteConfirm": "Supprimer cet emprunt et son échéancier ?",
+        "close": "Fermer"
+    },
+    "events": {
+        "title": "Changements à partir d'une date",
+        "hint": "Nouveau taux, remboursement anticipé ou nouvelle assurance : les mois précédents restent inchangés.",
+        "none": "Aucun changement enregistré.",
+        "type": "Changement",
+        "rate": "Nouveau taux",
+        "early_repayment": "Remboursement anticipé",
+        "insurance": "Nouvelle assurance",
+        "date": "À partir du",
+        "value": "Taux (%)",
+        "amount": "Montant",
+        "mode": "Effet",
+        "modes": {
+            "reduce_duration": "Réduire la durée",
+            "reduce_payment": "Baisser la mensualité",
+            "full": "Tout rembourser"
+        },
+        "add": "Enregistrer le changement",
+        "remove": "Retirer ce changement"
+    },
+    "simulator": {
+        "title": "Simulateur de remboursement anticipé",
+        "run": "Simuler",
+        "penalty": "Pénalités (IRA)",
+        "interestSaved": "Intérêts économisés",
+        "netGain": "Gain net",
+        "payment": "Mensualité",
+        "end": "Date de fin",
+        "arrow": "{{before}} → {{after}}"
+    },
+    "widget": {
+        "title": "Patrimoine net",
+        "open": "Voir les emprunts",
+        "equity": "{{value}} − {{debt}} = {{equity}} net"
+    }
+}

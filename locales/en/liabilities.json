@@ -1,0 +1,114 @@
+{
+    "title": "Loans",
+    "subtitle": "Your loans, their schedules and what they take off your net worth.",
+    "kpi": {
+        "assets": "Assets",
+        "debt": "Capital due (your share)",
+        "netWorth": "Net worth",
+        "monthly": "Monthly payments",
+        "debtRatio": "Debt ratio",
+        "debtRatioHint": "Payments over net monthly income; banks usually cap it at 35 %."
+    },
+    "income": "Net monthly income",
+    "add": "Add a loan",
+    "empty": "No loan yet. Add one to see its schedule and its weight in your net worth.",
+    "curve": "Capital due over time",
+    "list": {
+        "remaining": "Capital due",
+        "monthly": "Monthly",
+        "end": "Ends",
+        "apr": "APR",
+        "cost": "Total cost",
+        "share": "Your share"
+    },
+    "kinds": {
+        "amortizing": "Amortizing",
+        "in_fine": "Interest only (in fine)",
+        "zero_rate": "Zero-rate loan",
+        "step": "Smoothed loan",
+        "bridge": "Bridge loan",
+        "consumer": "Consumer credit",
+        "auto": "Car loan",
+        "family": "Family loan",
+        "revolving": "Revolving credit"
+    },
+    "form": {
+        "name": "Name",
+        "kind": "Kind",
+        "principal": "Capital borrowed",
+        "rate": "Annual rate (%)",
+        "startDate": "Funds released on",
+        "duration": "Duration (months)",
+        "deferral": "Deferral (months)",
+        "currency": "Currency",
+        "share": "Your share (%)",
+        "insurance": "Insurance (% a year of the capital)",
+        "fees": "Application fees",
+        "lender": "Lender",
+        "linked": "Asset financed",
+        "none": "None",
+        "save": "Save the loan",
+        "cancel": "Cancel"
+    },
+    "errors": {
+        "invalid_name": "Give the loan a name.",
+        "invalid_kind": "Choose a kind of loan.",
+        "invalid_principal": "The capital must be above zero.",
+        "invalid_rate": "The rate must be between 0 and 30 %.",
+        "invalid_duration": "The duration must be between 1 and 600 months, deferral included.",
+        "invalid_date": "Enter a valid date.",
+        "invalid_share": "Your share must be between 1 and 100 %.",
+        "invalid_event": "Check the date and the amounts.",
+        "not_found": "This loan no longer exists."
+    },
+    "detail": {
+        "schedule": "Schedule",
+        "showAll": "Show every month",
+        "showNext": "Show the next 12 months",
+        "date": "Date",
+        "payment": "Payment",
+        "interest": "Interest",
+        "principal": "Capital",
+        "insurance": "Insurance",
+        "remaining": "Capital due",
+        "totals": "Interest {{interest}} · insurance {{insurance}} · penalties {{penalties}}",
+        "delete": "Delete the loan",
+        "deleteConfirm": "Delete this loan and its schedule?",
+        "close": "Close"
+    },
+    "events": {
+        "title": "Changes from a date",
+        "hint": "A new rate, an early repayment or new insurance: the months before stay as they were.",
+        "none": "No change recorded.",
+        "type": "Change",
+        "rate": "New rate",
+        "early_repayment": "Early repayment",
+        "insurance": "New insurance",
+        "date": "From",
+        "value": "Rate (%)",
+        "amount": "Amount",
+        "mode": "Effect",
+        "modes": {
+            "reduce_duration": "Shorten the loan",
+            "reduce_payment": "Lower the payment",
+            "full": "Repay it all"
+        },
+        "add": "Record the change",
+        "remove": "Remove this change"
+    },
+    "simulator": {
+        "title": "Early repayment simulator",
+        "run": "Simulate",
+        "penalty": "Penalty",
+        "interestSaved": "Interest saved",
+        "netGain": "Net gain",
+        "payment": "Monthly payment",
+        "end": "End date",
+        "arrow": "{{before}} → {{after}}"
+    },
+    "widget": {
+        "title": "Net worth",
+        "open": "See the loans",
+        "equity": "{{value}} − {{debt}} = {{equity}} net"
+    }
+}

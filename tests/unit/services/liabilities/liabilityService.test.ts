@@ -12,7 +12,7 @@ vi.mock('../../../../src/services/currencyService', () => ({
 }));
 
 import { db } from '../../../../src/services/db';
-import { liabilityService, type LiabilityInput } from '../../../../src/services/liabilities/liabilityService';
+import { debtCurve, debtRatio, liabilityService, simulateEarlyRepayment, type LiabilityInput } from '../../../../src/services/liabilities/liabilityService';
 import { createLiabilityTool, recordLiabilityEventTool, simulateEarlyRepaymentTool, listLiabilitiesTool } from '../../../../src/services/ai/tools/liabilityTools';
 
 const home: LiabilityInput = { name: 'Home', kind: 'amortizing', currency: 'EUR', principal: 200000, annualRate: 3, startDate: '2025-01-15', durationMonths: 240, share: 0.5, linkedInstrumentId: 'inst-flat' };
@@ -77,5 +77,33 @@ describe('liability AI tools (TGLA-292)', () => {
         expect(simulation.interestSaved).toBeGreaterThan(0);
         expect(simulation.penalty).toBeGreaterThan(0);
         expect((await listLiabilitiesTool.execute({}, {}))).toHaveLength(1);
+    });
+});
+
+describe('loan analysis (TGLA-291)', () => {
+    beforeEach(() => { localStorage.clear(); db.saveLiabilities([]); });
+
+    it('simulates an early repayment, rates the debt and draws the debt curve', async () => {
+        const created = await liabilityService.create({ ...home, share: 1 });
+        if (!created.success) throw new Error('create');
+        const simulation = simulateEarlyRepayment(created.value, 30000, '2026-12-04', 'reduce_duration');
+        expect(simulation.penalty).toBe(450);
+        expect(simulation.netGain).toBe(Math.round((simulation.interestSaved - 450) * 100) / 100);
+        expect(simulation.endDateAfter < simulation.endDateBefore).toBe(true);
+
+        const overviews = await liabilityService.list();
+        expect(debtRatio(overviews, 0)).toBeNull();
+        expect(debtRatio(overviews, 4000)).toBeGreaterThan(0);
+
+        const curve = debtCurve([created.value], '2025-01-15', 240);
+        expect(curve[0].debt).toBe(200000);
+        expect(curve[240].debt).toBe(0);
+    });
+
+    it('keeps the monthly income for the debt ratio', async () => {
+        await liabilityService.setMonthlyIncome(3500);
+        expect(await liabilityService.getMonthlyIncome()).toBe(3500);
+        await liabilityService.setMonthlyIncome(-1);
+        expect(await liabilityService.getMonthlyIncome()).toBeNull();
     });
 });

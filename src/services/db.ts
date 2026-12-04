@@ -87,7 +87,8 @@ const STORAGE_KEYS = {
     CASHFLOW_BUDGETS: 'glassfolio_cashflow_budgets',
     CASHFLOW_SETTINGS: 'glassfolio_cashflow_settings',
     // Loans and liabilities (Epic E09)
-    LIABILITIES: 'glassfolio_liabilities'
+    LIABILITIES: 'glassfolio_liabilities',
+    LIABILITY_SETTINGS: 'glassfolio_liability_settings'
 };
 
 /**
@@ -629,6 +630,21 @@ class MockDB {
         appStorage.setItem(STORAGE_KEYS.LIABILITIES, JSON.stringify(data));
     }
 
+    /** Net monthly income the user entered for the debt ratio (TGLA-291) */
+    getLiabilitySettings(): { monthlyIncome: number | null } {
+        try {
+            const parsed: unknown = JSON.parse(appStorage.getItem(STORAGE_KEYS.LIABILITY_SETTINGS) || 'null');
+            const income = parsed && typeof parsed === 'object' ? (parsed as { monthlyIncome?: unknown }).monthlyIncome : null;
+            return { monthlyIncome: typeof income === 'number' && Number.isFinite(income) && income > 0 ? income : null };
+        } catch {
+            return { monthlyIncome: null };
+        }
+    }
+
+    saveLiabilitySettings(settings: { monthlyIncome: number | null }) {
+        appStorage.setItem(STORAGE_KEYS.LIABILITY_SETTINGS, JSON.stringify(settings));
+    }
+
     getCashflowSettings(): CashflowSettings {
         const fallback: CashflowSettings = { ...DEFAULT_CASHFLOW_SETTINGS, updatedAt: new Date(0).toISOString() };
         const stored = appStorage.getItem(STORAGE_KEYS.CASHFLOW_SETTINGS);
@@ -823,6 +839,7 @@ class MockDB {
             STORAGE_KEYS.CASHFLOW_RECURRING,
             STORAGE_KEYS.CASHFLOW_BUDGETS,
             STORAGE_KEYS.LIABILITIES,
+            STORAGE_KEYS.LIABILITY_SETTINGS,
         ];
         zeroKeys.forEach(key => appStorage.setItem(key, '[]'));
         this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));
