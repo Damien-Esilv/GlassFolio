@@ -42,7 +42,6 @@
         "deferral": "Différé (mois)",
         "currency": "Devise",
         "share": "Votre part (%)",
-        "insurance": "Assurance (% par an du capital)",
         "fees": "Frais de dossier",
         "lender": "Prêteur",
         "linked": "Bien financé",
@@ -60,7 +59,8 @@
         "invalid_date": "Saisissez une date valide.",
         "invalid_share": "Votre part doit être comprise entre 1 et 100 %.",
         "invalid_event": "Vérifiez la date et les montants.",
-        "not_found": "Cet emprunt n'existe plus."
+        "not_found": "Cet emprunt n'existe plus.",
+        "invalid_insurance": "Assurance : un taux de 0 à 10 % par an, ou un montant mensuel."
     },
     "detail": {
         "schedule": "Échéancier",
@@ -78,7 +78,12 @@
         "close": "Fermer",
         "status": "Banque",
         "paid": "Payée",
-        "missing": "Non trouvée"
+        "missing": "Non trouvée",
+        "installment_missing": "Échéance non trouvée",
+        "insurance_missing": "Prime non trouvée",
+        "split": "Prochain prélèvement : échéance {{installment}} + assurance {{premium}}",
+        "splitNoInsurance": "Prochaine échéance : {{installment}}, sans assurance",
+        "insuranceCost": "Assurance sur toute la durée : {{total}}, comptée dans le coût total et le TAEG, pas dans la dette."
     },
     "events": {
         "title": "Changements à partir d'une date",
@@ -98,7 +103,10 @@
             "full": "Tout rembourser"
         },
         "add": "Enregistrer le changement",
-        "remove": "Retirer ce changement"
+        "remove": "Retirer ce changement",
+        "penalty": "Pénalité facturée",
+        "penaltyDefault": "Maximum légal",
+        "penaltyCharged": "pénalité {{amount}}"
     },
     "simulator": {
         "title": "Simulateur de remboursement anticipé",
@@ -108,7 +116,12 @@
         "netGain": "Gain net",
         "payment": "Mensualité",
         "end": "Date de fin",
-        "arrow": "{{before}} → {{after}}"
+        "arrow": "{{before}} → {{after}}",
+        "rules": {
+            "property": "Prêt immobilier : au plus 6 mois d'intérêts sur la somme remboursée, dans la limite de 3 % du capital restant dû.",
+            "consumer": "Crédit à la consommation : 1 % de la somme (0,5 % s'il reste un an ou moins), rien jusqu'à 10 000 remboursés sur 12 mois, jamais plus que les intérêts restant à courir.",
+            "none": "Pas de pénalité légale pour ce type de prêt ; saisissez le montant si votre contrat en prévoit une."
+        }
     },
     "widget": {
         "title": "Patrimoine net",
@@ -135,5 +148,25 @@
         "worthwhile": "À demander à votre banque : {{gain}} économisés après pénalités et environ {{costs}} de frais de nouveau prêt.",
         "notWorthwhile": "Pas intéressant aujourd'hui : écart de {{gap}} point(s), net {{gain}}.",
         "rule": "Règle : écart d'au moins 0,7 point, au moins 70 000 restant dus, moins de la moitié du prêt écoulée."
+    },
+    "insurance": {
+        "title": "Assurance emprunteur",
+        "add": "Ajouter une assurance emprunteur",
+        "mode": "Prime calculée sur",
+        "modes": {
+            "initial": "% du capital emprunté",
+            "remaining": "% du capital restant dû",
+            "fixed": "Montant mensuel fixe"
+        },
+        "rate": "Taux (% par an)",
+        "monthly": "Prime mensuelle",
+        "insurer": "Assureur (si ce n'est pas le prêteur)",
+        "separate": "Prélevée à part de l'échéance",
+        "account": "Compte de prélèvement de la prime",
+        "sameAccount": "Le même que le prêt",
+        "perMonth": "{{amount}} par mois",
+        "apart": "prélevée à part",
+        "ended": "plus d'assurance",
+        "eventHint": "Un changement d'assureur reprend tout le nouveau contrat à partir de cette date. Laissez la prime vide pour arrêter l'assurance."
     }
 }

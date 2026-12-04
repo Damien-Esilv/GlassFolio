@@ -1,6 +1,7 @@
 /**
  * Loans page (Epic E09 — TGLA-036, TGLA-289, TGLA-291): net worth, debt curve and ratio, the loans, and for one loan
- * its schedule, its dated changes and an early repayment simulator.
+ * its schedule, its dated changes and an early repayment simulator. Borrower insurance takes one of three bases and
+ * may come from another insurer, debited apart; consumer-type loans get a shorter form.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,12 +23,23 @@ import {
     type LiabilityOverview,
     type NetWorthSummary,
 } from '../../services/liabilities/liabilityService';
-import { buildSchedule, paymentDate } from '../../services/liabilities/amortization';
+import { buildSchedule, nextPayment, paymentDate } from '../../services/liabilities/amortization';
 import { cashflowService } from '../../services/cashflow/cashflowService';
 import type { PaymentStatus } from '../../services/liabilities/cashflowLink';
 import type { RecurringSeries } from '../../types/cashflow';
 import { renegotiationAdvice } from '../../services/liabilities/rateWatch';
-import { LIABILITY_KINDS, type EarlyRepaymentMode, type Liability, type LiabilityKind, type MarketRate } from '../../types/liabilities';
+import {
+    CONSUMER_LOAN_KINDS,
+    LIABILITY_KINDS,
+    PROPERTY_LOAN_KINDS,
+    SIMPLE_LOAN_KINDS,
+    type EarlyRepaymentMode,
+    type InsuranceMode,
+    type Liability,
+    type LiabilityInsurance,
+    type LiabilityKind,
+    type MarketRate,
+} from '../../types/liabilities';
 
 const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
 const field = 'w-full rounded-lg px-3 py-2 text-sm bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
@@ -36,23 +48,74 @@ const primaryButton = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-
 const ghostButton = 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm border border-subtle text-secondary hover:text-primary hover:bg-subtle';
 const today = (): string => new Date().toISOString().slice(0, 10);
 const MODES: EarlyRepaymentMode[] = ['reduce_duration', 'reduce_payment', 'full'];
+const INSURANCE_MODES: InsuranceMode[] = ['initial', 'remaining', 'fixed'];
+
+const num = (value: string): number => Number(value.replace(',', '.'));
+const isSimple = (kind: LiabilityKind): boolean => SIMPLE_LOAN_KINDS.includes(kind);
+const defaultDuration = (kind: LiabilityKind): string => (isSimple(kind) ? '24' : '240');
+
+/** Borrower insurance as typed in a form: a basis, its rate or monthly amount, the insurer and who debits it. */
+interface InsuranceState { mode: InsuranceMode; value: string; insurer: string; separate: boolean; account: string }
+
+const emptyInsurance = (): InsuranceState => ({ mode: 'initial', value: '', insurer: '', separate: false, account: '' });
+
+const fromInsurance = (insurance: LiabilityInsurance | null | undefined): InsuranceState => (insurance ? {
+    mode: insurance.mode,
+    value: String(insurance.mode === 'fixed' ? insurance.monthlyAmount ?? '' : insurance.annualRate ?? ''),
+    insurer: insurance.insurer ?? '',
+    separate: insurance.paidSeparately === true,
+    account: insurance.paymentAccountId ?? '',
+} : emptyInsurance());
+
+/** The contract typed, or null when no premium is given (no insurance, or the insurance ends). */
+function toInsurance(state: InsuranceState): LiabilityInsurance | null {
+    const value = num(state.value);
+    if (!(value > 0)) return null;
+    return {
+        mode: state.mode,
+        ...(state.mode === 'fixed' ? { monthlyAmount: value } : { annualRate: value }),
+        ...(state.insurer.trim() ? { insurer: state.insurer.trim() } : {}),
+        ...(state.separate ? { paidSeparately: true, ...(state.account ? { paymentAccountId: state.account } : {}) } : {}),
+    };
+}
+
+/** Insurance in force on a day: the loan's, replaced by each insurance change dated up to that day. */
+function insuranceOn(loan: Liability, day: string): LiabilityInsurance | null {
+    let current: LiabilityInsurance | null = loan.insurance ?? null;
+    for (const event of [...loan.events].sort((a, b) => a.date.localeCompare(b.date))) {
+        if (event.date.slice(0, 10) > day) break;
+        if (event.type === 'insurance') current = event.insurance;
+    }
+    return current;
+}
+
+/** Which early repayment rule applies to a kind of loan (see penaltyFor in the engine). */
+const penaltyRule = (kind: LiabilityKind): 'property' | 'consumer' | 'none' =>
+    PROPERTY_LOAN_KINDS.includes(kind) ? 'property' : CONSUMER_LOAN_KINDS.includes(kind) ? 'consumer' : 'none';
 
 interface FormState {
     name: string; kind: LiabilityKind; principal: string; rate: string; startDate: string; duration: string; deferral: string;
-    currency: string; share: string; insurance: string; fees: string; lender: string; linked: string; account: string;
+    currency: string; share: string; fees: string; lender: string; linked: string; account: string;
+    insurance: InsuranceState;
+    /** Consumer-type loans hide the insurance until asked */
+    insuranceOpen: boolean;
 }
 
+type TextField = Exclude<keyof FormState, 'kind' | 'insurance' | 'insuranceOpen'>;
+
 const emptyForm = (currency: string): FormState => ({
-    name: '', kind: 'amortizing', principal: '', rate: '', startDate: today(), duration: '240', deferral: '',
-    currency, share: '100', insurance: '', fees: '', lender: '', linked: '', account: '',
+    name: '', kind: 'amortizing', principal: '', rate: '', startDate: today(), duration: defaultDuration('amortizing'), deferral: '',
+    currency, share: '100', fees: '', lender: '', linked: '', account: '', insurance: emptyInsurance(), insuranceOpen: false,
 });
 
-const num = (value: string): number => Number(value.replace(',', '.'));
+/** The insurance block shows for property loans, and for the others once asked for or already filled. */
+const insuranceShown = (form: FormState): boolean => !isSimple(form.kind) || form.insuranceOpen || form.insurance.value.trim() !== '';
 
 function toInput(form: FormState): LiabilityInput {
-    const insurance = num(form.insurance);
+    const simple = isSimple(form.kind);
+    const insurance = insuranceShown(form) ? toInsurance(form.insurance) : null;
     const fees = num(form.fees);
-    const deferral = Math.round(num(form.deferral));
+    const deferral = simple ? 0 : Math.round(num(form.deferral));
     return {
         name: form.name,
         kind: form.kind,
@@ -63,13 +126,52 @@ function toInput(form: FormState): LiabilityInput {
         currency: form.currency,
         share: num(form.share) / 100,
         ...(deferral > 0 ? { deferralMonths: deferral, deferralType: 'partial' as const } : {}),
-        ...(insurance > 0 ? { insurance: { mode: 'initial' as const, annualRate: insurance } } : {}),
+        ...(insurance ? { insurance } : {}),
         ...(fees > 0 ? { fees } : {}),
         ...(form.lender.trim() ? { lender: form.lender.trim() } : {}),
         ...(form.linked ? { linkedInstrumentId: form.linked } : {}),
         ...(form.account ? { paymentAccountId: form.account } : {}),
     };
 }
+
+interface InsuranceFieldsProps {
+    value: InsuranceState;
+    onChange: (next: InsuranceState) => void;
+    accounts: Array<{ id: string; name: string }>;
+}
+
+/** Basis and premium of the borrower insurance, its insurer, and the account a separate premium leaves from. */
+const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ value, onChange, accounts }) => {
+    const { t } = useTranslation();
+    const set = <K extends keyof InsuranceState>(key: K, next: InsuranceState[K]): void => onChange({ ...value, [key]: next });
+    return (
+        <>
+            <label><span className={label}>{t('liabilities:insurance.mode')}</span>
+                <select className={field} value={value.mode} onChange={event => set('mode', event.target.value as InsuranceMode)}>
+                    {INSURANCE_MODES.map(mode => <option key={mode} value={mode}>{t(`liabilities:insurance.modes.${mode}`)}</option>)}
+                </select>
+            </label>
+            <label><span className={label}>{value.mode === 'fixed' ? t('liabilities:insurance.monthly') : t('liabilities:insurance.rate')}</span>
+                <input className={field} inputMode="decimal" value={value.value} onChange={event => set('value', event.target.value)} />
+            </label>
+            <label><span className={label}>{t('liabilities:insurance.insurer')}</span>
+                <input className={field} value={value.insurer} maxLength={140} onChange={event => set('insurer', event.target.value)} />
+            </label>
+            <label className="flex items-center gap-2 self-end pb-2 text-sm text-secondary">
+                <input type="checkbox" className="rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary" checked={value.separate} onChange={event => set('separate', event.target.checked)} />
+                {t('liabilities:insurance.separate')}
+            </label>
+            {value.separate && (
+                <label><span className={label}>{t('liabilities:insurance.account')}</span>
+                    <select className={field} value={value.account} onChange={event => set('account', event.target.value)}>
+                        <option value="">{t('liabilities:insurance.sameAccount')}</option>
+                        {accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}
+                    </select>
+                </label>
+            )}
+        </>
+    );
+};
 
 const Kpi: React.FC<{ title: string; value: string; tone?: string; hint?: string }> = ({ title, value, tone = 'text-primary', hint }) => (
     <div className="rounded-xl bg-subtle border border-subtle px-4 py-3 space-y-1" title={hint}>
@@ -155,8 +257,14 @@ const Liabilities: React.FC = () => {
         void liabilityService.setMonthlyIncome(Number.isFinite(parsed) && parsed > 0 ? parsed : null);
     };
 
-    const setField = (key: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>): void => {
+    const setField = (key: TextField) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>): void => {
         setForm(current => (current ? { ...current, [key]: event.target.value } : current));
+    };
+
+    /** A new kind keeps the duration typed, but moves an untouched default (240 months) to the kind's (24 for consumer credit). */
+    const setKind = (event: React.ChangeEvent<HTMLSelectElement>): void => {
+        const kind = event.target.value as LiabilityKind;
+        setForm(current => (current ? { ...current, kind, duration: current.duration === defaultDuration(current.kind) ? defaultDuration(kind) : current.duration } : current));
     };
 
     return (
@@ -231,7 +339,7 @@ const Liabilities: React.FC = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <label><span className={label}>{t('liabilities:form.name')}</span><input className={field} value={form.name} onChange={setField('name')} /></label>
                         <label><span className={label}>{t('liabilities:form.kind')}</span>
-                            <select className={field} value={form.kind} onChange={setField('kind')}>
+                            <select className={field} value={form.kind} onChange={setKind}>
                                 {LIABILITY_KINDS.map(kind => <option key={kind} value={kind}>{t(`liabilities:kinds.${kind}`)}</option>)}
                             </select>
                         </label>
@@ -239,10 +347,11 @@ const Liabilities: React.FC = () => {
                         <label><span className={label}>{t('liabilities:form.rate')}</span><input className={field} inputMode="decimal" value={form.rate} onChange={setField('rate')} /></label>
                         <label><span className={label}>{t('liabilities:form.startDate')}</span><input className={field} type="date" value={form.startDate} onChange={setField('startDate')} /></label>
                         <label><span className={label}>{t('liabilities:form.duration')}</span><input className={field} inputMode="numeric" value={form.duration} onChange={setField('duration')} /></label>
-                        <label><span className={label}>{t('liabilities:form.deferral')}</span><input className={field} inputMode="numeric" value={form.deferral} onChange={setField('deferral')} /></label>
+                        {!isSimple(form.kind) && (
+                            <label><span className={label}>{t('liabilities:form.deferral')}</span><input className={field} inputMode="numeric" value={form.deferral} onChange={setField('deferral')} /></label>
+                        )}
                         <label><span className={label}>{t('liabilities:form.currency')}</span><input className={field} value={form.currency} maxLength={3} onChange={setField('currency')} /></label>
                         <label><span className={label}>{t('liabilities:form.share')}</span><input className={field} inputMode="decimal" value={form.share} onChange={setField('share')} /></label>
-                        <label><span className={label}>{t('liabilities:form.insurance')}</span><input className={field} inputMode="decimal" value={form.insurance} onChange={setField('insurance')} /></label>
                         <label><span className={label}>{t('liabilities:form.fees')}</span><input className={field} inputMode="decimal" value={form.fees} onChange={setField('fees')} /></label>
                         <label><span className={label}>{t('liabilities:form.lender')}</span><input className={field} value={form.lender} onChange={setField('lender')} /></label>
                         <label className="sm:col-span-2"><span className={label}>{t('liabilities:form.linked')}</span>
@@ -257,6 +366,18 @@ const Liabilities: React.FC = () => {
                                 {accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}
                             </select>
                         </label>
+                        {insuranceShown(form) ? (
+                            <fieldset className="sm:col-span-2 lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 rounded-xl border border-subtle p-3" data-testid="insurance-fields">
+                                <legend className="px-1 text-xs font-semibold text-secondary">{t('liabilities:insurance.title')}</legend>
+                                <InsuranceFields value={form.insurance} accounts={accounts} onChange={insurance => setForm(current => (current ? { ...current, insurance } : current))} />
+                            </fieldset>
+                        ) : (
+                            <div className="sm:col-span-2 lg:col-span-4">
+                                <button type="button" className={ghostButton} onClick={() => setForm(current => (current ? { ...current, insuranceOpen: true } : current))}>
+                                    <Plus size={16} />{t('liabilities:insurance.add')}
+                                </button>
+                            </div>
+                        )}
                     </div>
                     {formError && <p role="alert" className={`mt-3 text-sm ${THEME_INTENT.negative.text}`}>{t(`liabilities:errors.${formError}`)}</p>}
                     <div className="mt-4 flex gap-2">
@@ -321,6 +442,7 @@ const Liabilities: React.FC = () => {
                     key={selected.liability.id}
                     loan={selected.liability}
                     market={market}
+                    accounts={accounts}
                     money2={money2}
                     date={date}
                     onClose={() => setSelectedId(null)}
@@ -334,6 +456,7 @@ const Liabilities: React.FC = () => {
 interface DetailProps {
     loan: Liability;
     market: MarketRate | null;
+    accounts: Array<{ id: string; name: string }>;
     money2: (value: number, currency: string) => string;
     date: (day: string) => string;
     onClose: () => void;
@@ -342,17 +465,20 @@ interface DetailProps {
 
 type EventKind = 'rate' | 'early_repayment' | 'insurance';
 
-const LoanDetail: React.FC<DetailProps> = ({ loan, market, money2, date, onClose, onChanged }) => {
+const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, date, onClose, onChanged }) => {
     const { t } = useTranslation();
     const [showAll, setShowAll] = useState(false);
     const [eventKind, setEventKind] = useState<EventKind>('rate');
     const [eventDate, setEventDate] = useState(today());
     const [eventValue, setEventValue] = useState('');
     const [eventMode, setEventMode] = useState<EarlyRepaymentMode>('reduce_duration');
+    const [eventPenalty, setEventPenalty] = useState('');
+    const [eventInsurance, setEventInsurance] = useState<InsuranceState>(() => fromInsurance(insuranceOn(loan, today())));
     const [eventError, setEventError] = useState<LiabilityError | null>(null);
     const [simAmount, setSimAmount] = useState('');
     const [simDate, setSimDate] = useState(today());
     const [simMode, setSimMode] = useState<EarlyRepaymentMode>('reduce_duration');
+    const [simPenalty, setSimPenalty] = useState('');
     const [simulation, setSimulation] = useState<EarlyRepaymentSimulation | null>(null);
 
     const schedule = useMemo(() => buildSchedule(loan), [loan]);
@@ -370,18 +496,24 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, money2, date, onClose
     }, [schedule, showAll]);
     const c = loan.currency;
     const advice = useMemo(() => (market ? renegotiationAdvice(loan, market, today()) : null), [loan, market]);
+    const next = useMemo(() => nextPayment(schedule, today()), [schedule]);
+    const insurance = useMemo(() => insuranceOn(loan, today()), [loan]);
 
     const addEvent = async (): Promise<void> => {
         const value = num(eventValue);
         const event = eventKind === 'rate'
             ? { date: eventDate, type: 'rate' as const, annualRate: value }
             : eventKind === 'insurance'
-                ? { date: eventDate, type: 'insurance' as const, insurance: value > 0 ? { mode: 'initial' as const, annualRate: value } : null }
-                : { date: eventDate, type: 'early_repayment' as const, amount: eventMode === 'full' ? 0 : value, mode: eventMode };
+                ? { date: eventDate, type: 'insurance' as const, insurance: toInsurance(eventInsurance) }
+                : {
+                    date: eventDate, type: 'early_repayment' as const, amount: eventMode === 'full' ? 0 : value, mode: eventMode,
+                    ...(eventPenalty.trim() ? { penalty: num(eventPenalty) } : {}),
+                };
         const result = await liabilityService.addEvent(loan.id, event);
         if (result.success === false) { setEventError(result.error); return; }
         setEventError(null);
         setEventValue('');
+        setEventPenalty('');
         await onChanged();
     };
 
@@ -400,13 +532,22 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, money2, date, onClose
     const simulate = (): void => {
         const amount = num(simAmount);
         if (simMode !== 'full' && !(amount > 0)) return;
-        setSimulation(simulateEarlyRepayment(loan, amount, simDate, simMode));
+        setSimulation(simulateEarlyRepayment(loan, amount, simDate, simMode, simPenalty.trim() ? num(simPenalty) : undefined));
+    };
+
+    const insuranceLabel = (contract: LiabilityInsurance | null): string => {
+        if (!contract) return t('liabilities:insurance.ended');
+        const premium = contract.mode === 'fixed'
+            ? t('liabilities:insurance.perMonth', { amount: money2(contract.monthlyAmount ?? 0, c) })
+            : `${contract.annualRate ?? 0} % · ${t(`liabilities:insurance.modes.${contract.mode}`)}`;
+        return [premium, contract.insurer, contract.paidSeparately ? t('liabilities:insurance.apart') : ''].filter(Boolean).join(' · ');
     };
 
     const eventLabel = (event: Liability['events'][number]): string => {
         if (event.type === 'rate') return `${t('liabilities:events.rate')} · ${event.annualRate} %`;
-        if (event.type === 'insurance') return `${t('liabilities:events.insurance')} · ${event.insurance?.annualRate ?? 0} %`;
-        return `${t('liabilities:events.early_repayment')} · ${event.mode === 'full' ? t('liabilities:events.modes.full') : `${money2(event.amount, c)} · ${t(`liabilities:events.modes.${event.mode}`)}`}`;
+        if (event.type === 'insurance') return `${t('liabilities:events.insurance')} · ${insuranceLabel(event.insurance)}`;
+        const charged = event.penalty !== undefined ? ` · ${t('liabilities:events.penaltyCharged', { amount: money2(event.penalty, c) })}` : '';
+        return `${t('liabilities:events.early_repayment')} · ${event.mode === 'full' ? t('liabilities:events.modes.full') : `${money2(event.amount, c)} · ${t(`liabilities:events.modes.${event.mode}`)}`}${charged}`;
     };
 
     return (
@@ -415,6 +556,15 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, money2, date, onClose
                 <div>
                     <h2 className="text-lg font-bold text-primary">{loan.name}</h2>
                     <p className="text-xs text-tertiary">{t('liabilities:detail.totals', { interest: money2(schedule.totalInterest, c), insurance: money2(schedule.totalInsurance, c), penalties: money2(schedule.totalPenalties, c) })}</p>
+                    {next && (
+                        <p className="text-xs text-tertiary" data-testid="payment-split">
+                            {next.insurance > 0
+                                ? t('liabilities:detail.split', { installment: money2(next.payment, c), premium: money2(next.insurance, c) })
+                                : t('liabilities:detail.splitNoInsurance', { installment: money2(next.payment, c) })}
+                            {insurance && ` · ${insuranceLabel(insurance)}`}
+                        </p>
+                    )}
+                    {schedule.totalInsurance > 0 && <p className="text-xs text-tertiary">{t('liabilities:detail.insuranceCost', { total: money2(schedule.totalInsurance, c) })}</p>}
                 </div>
                 <div className="flex gap-2">
                     <button type="button" className={ghostButton} onClick={() => void removeLoan()}><Trash2 size={16} />{t('liabilities:detail.delete')}</button>
@@ -454,24 +604,29 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, money2, date, onClose
                             </select>
                         </label>
                         <label><span className={label}>{t('liabilities:events.date')}</span><input className={field} type="date" value={eventDate} onChange={event => setEventDate(event.target.value)} /></label>
-                        {!(eventKind === 'early_repayment' && eventMode === 'full') && (
+                        {eventKind !== 'insurance' && !(eventKind === 'early_repayment' && eventMode === 'full') && (
                             <label><span className={label}>{eventKind === 'early_repayment' ? t('liabilities:events.amount') : t('liabilities:events.value')}</span><input className={field} inputMode="decimal" value={eventValue} onChange={event => setEventValue(event.target.value)} /></label>
                         )}
                         {eventKind === 'early_repayment' && (
-                            <label><span className={label}>{t('liabilities:events.mode')}</span>
-                                <select className={field} value={eventMode} onChange={event => setEventMode(event.target.value as EarlyRepaymentMode)}>
-                                    {MODES.map(mode => <option key={mode} value={mode}>{t(`liabilities:events.modes.${mode}`)}</option>)}
-                                </select>
-                            </label>
+                            <>
+                                <label><span className={label}>{t('liabilities:events.mode')}</span>
+                                    <select className={field} value={eventMode} onChange={event => setEventMode(event.target.value as EarlyRepaymentMode)}>
+                                        {MODES.map(mode => <option key={mode} value={mode}>{t(`liabilities:events.modes.${mode}`)}</option>)}
+                                    </select>
+                                </label>
+                                <label><span className={label}>{t('liabilities:events.penalty')}</span><input className={field} inputMode="decimal" value={eventPenalty} placeholder={t('liabilities:events.penaltyDefault')} onChange={event => setEventPenalty(event.target.value)} /></label>
+                            </>
                         )}
+                        {eventKind === 'insurance' && <InsuranceFields value={eventInsurance} accounts={accounts} onChange={setEventInsurance} />}
                     </div>
+                    {eventKind === 'insurance' && <p className="text-xs text-tertiary">{t('liabilities:insurance.eventHint')}</p>}
                     {eventError && <p role="alert" className={`text-sm ${THEME_INTENT.negative.text}`}>{t(`liabilities:errors.${eventError}`)}</p>}
                     <button type="button" className={primaryButton} onClick={() => void addEvent()}>{t('liabilities:events.add')}</button>
                 </div>
 
                 <div className="space-y-3">
                     <h3 className="text-sm font-bold text-primary">{t('liabilities:simulator.title')}</h3>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-2 gap-3">
                         <label><span className={label}>{t('liabilities:events.amount')}</span><input className={field} inputMode="decimal" value={simAmount} onChange={event => setSimAmount(event.target.value)} disabled={simMode === 'full'} /></label>
                         <label><span className={label}>{t('liabilities:events.date')}</span><input className={field} type="date" value={simDate} onChange={event => setSimDate(event.target.value)} /></label>
                         <label><span className={label}>{t('liabilities:events.mode')}</span>
@@ -479,7 +634,9 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, money2, date, onClose
                                 {MODES.map(mode => <option key={mode} value={mode}>{t(`liabilities:events.modes.${mode}`)}</option>)}
                             </select>
                         </label>
+                        <label><span className={label}>{t('liabilities:events.penalty')}</span><input className={field} inputMode="decimal" value={simPenalty} placeholder={t('liabilities:events.penaltyDefault')} onChange={event => setSimPenalty(event.target.value)} /></label>
                     </div>
+                    <p className="text-xs text-tertiary">{t(`liabilities:simulator.rules.${penaltyRule(loan.kind)}`)}</p>
                     <button type="button" className={ghostButton} onClick={simulate}>{t('liabilities:simulator.run')}</button>
                     {simulation && (
                         <dl className="grid grid-cols-2 gap-2 text-sm" data-testid="simulation">

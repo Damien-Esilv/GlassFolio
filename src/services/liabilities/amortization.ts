@@ -6,7 +6,8 @@
  * each month and the last payment settles what is left.
  */
 
-import type { Liability, LiabilityEvent, LiabilityInsurance, ScheduleRow, ScheduleSummary } from '../../types/liabilities';
+import type { Liability, LiabilityEvent, LiabilityInsurance, LiabilityKind, ScheduleRow, ScheduleSummary } from '../../types/liabilities';
+import { CONSUMER_LOAN_KINDS, PROPERTY_LOAN_KINDS } from '../../types/liabilities';
 
 const round = (value: number): number => Math.round(value * 100) / 100;
 
@@ -27,10 +28,48 @@ export function monthsToRepay(principal: number, annualRate: number, payment: nu
     return Math.ceil(-Math.log(1 - (principal * r) / payment) / Math.log(1 + r));
 }
 
-/** Legal cap on early repayment penalties (France): 6 months of interest on the repaid amount, at most 3 % of the capital due. */
+/** Legal cap on property loan penalties (R313-25): 6 months of interest on the repaid amount, at most 3 % of the capital due. */
 export function earlyRepaymentPenalty(amount: number, remainingBefore: number, annualRate: number): number {
     const sixMonths = amount * (annualRate / 100 / 12) * 6;
     return round(Math.max(0, Math.min(sixMonths, remainingBefore * 0.03)));
+}
+
+/** Consumer credit: early repayments up to this total over twelve months owe nothing (D312-15). */
+export const CONSUMER_PENALTY_THRESHOLD = 10_000;
+
+export interface PenaltyContext {
+    kind: LiabilityKind;
+    /** Amount repaid early */
+    amount: number;
+    /** Capital due just before the repayment */
+    remainingBefore: number;
+    annualRate: number;
+    /** Day of the repayment and originally agreed end of the loan */
+    date: string;
+    originalEndDate: string;
+    /** Monthly payments left until the originally agreed end */
+    monthsLeft: number;
+    /** Early repayments made in the twelve months before this one */
+    repaidLast12Months: number;
+}
+
+/**
+ * Highest penalty the law allows for an early repayment, by loan kind (France):
+ * property loans (R313-25): min(6 months of interest on the amount at the loan rate, 3 % of the capital due);
+ * consumer and auto credit (L312-34, D312-15): none when early repayments over 12 months total 10 000 or less,
+ * else 1 % of the amount with more than a year left to the agreed end, 0.5 % otherwise, never more than the
+ * interest the amount would still have borne; revolving, zero rate (PTZ) and family loans: none.
+ */
+export function penaltyFor(context: PenaltyContext): number {
+    const { kind, amount, remainingBefore, annualRate } = context;
+    if (amount <= 0) return 0;
+    if (PROPERTY_LOAN_KINDS.includes(kind)) return earlyRepaymentPenalty(amount, remainingBefore, annualRate);
+    if (!CONSUMER_LOAN_KINDS.includes(kind)) return 0;
+    if (context.repaidLast12Months + amount <= CONSUMER_PENALTY_THRESHOLD) return 0;
+    const share = paymentDate(context.date, 12) < context.originalEndDate.slice(0, 10) ? 0.01 : 0.005;
+    const months = Math.max(0, context.monthsLeft);
+    const interestLeft = months > 0 ? Math.max(0, monthlyPayment(amount, annualRate, months) * months - amount) : 0;
+    return round(Math.max(0, Math.min(amount * share, interestLeft)));
 }
 
 /** Date of the n-th monthly payment (n = 1 is one month after the start), clamped to the month's last day. */
@@ -65,6 +104,8 @@ export function buildSchedule(loan: Liability): ScheduleSummary {
     let endMonth = loan.durationMonths;
     let payment: number | null = null;
     let totalPenalties = 0;
+    const originalEndDate = paymentDate(loan.startDate, loan.durationMonths);
+    const repayments: Array<{ date: string; amount: number }> = [];
 
     const recompute = (month: number): void => {
         payment = monthlyPayment(remaining, rate, endMonth - month + 1);
@@ -85,7 +126,16 @@ export function buildSchedule(loan: Liability): ScheduleSummary {
                 insurance = event.insurance;
             } else {
                 const amount = event.mode === 'full' ? remaining : Math.min(Math.max(0, event.amount), remaining);
-                const fee = event.penalty ?? earlyRepaymentPenalty(amount, remaining, rate);
+                const day = event.date.slice(0, 10);
+                const yearBefore = paymentDate(day, -12);
+                const fee = event.penalty !== undefined && Number.isFinite(event.penalty)
+                    ? round(Math.max(0, event.penalty))
+                    : penaltyFor({
+                        kind: loan.kind, amount, remainingBefore: remaining, annualRate: rate, date: day, originalEndDate,
+                        monthsLeft: loan.durationMonths - month + 1,
+                        repaidLast12Months: repayments.filter(item => item.date > yearBefore).reduce((sum, item) => sum + item.amount, 0),
+                    });
+                repayments.push({ date: day, amount });
                 remaining = round(remaining - amount);
                 prepayment += amount;
                 penalty += fee;
@@ -106,6 +156,8 @@ export function buildSchedule(loan: Liability): ScheduleSummary {
 
         const interest = round(remaining * (rate / 100 / 12));
         const premium = insuranceOf(insurance, loan.principal, remaining);
+        const separate = premium > 0 && insurance?.paidSeparately === true;
+        const premiumAccount = insurance?.paymentAccountId || loan.paymentAccountId;
         let capital: number;
         let paid: number;
 
@@ -144,6 +196,7 @@ export function buildSchedule(loan: Liability): ScheduleSummary {
             interest,
             principal: round(capital),
             insurance: premium,
+            ...(separate ? { insuranceSeparate: true, ...(premiumAccount ? { insuranceAccountId: premiumAccount } : {}) } : {}),
             remaining,
             ...(prepayment > 0 ? { prepayment: round(prepayment), penalty: round(penalty) } : {}),
             rate,

@@ -152,7 +152,13 @@
       "lender": "Prêteur",
       "liabilityId": "Emprunt",
       "kind": "Type",
-      "mode": "Effet"
+      "mode": "Effet",
+      "insuranceMode": "Base de l'assurance",
+      "insuranceMonthly": "Prime mensuelle",
+      "insurer": "Assureur",
+      "insurancePaidSeparately": "Prime prélevée à part",
+      "insuranceAccountId": "Compte de la prime",
+      "penalty": "Pénalité facturée"
     }
   },
   "settings": {

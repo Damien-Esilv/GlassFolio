@@ -191,7 +191,7 @@
     },
     {
       "name": "create_liability",
-      "description": "Add a loan (amortizing by default) so net worth counts it: capital, annual rate in percent, start date, duration in months, optional borrower insurance rate on the initial capital and the user's share (0.5 for two borrowers). Requires explicit human confirmation before execution.",
+      "description": "Add a loan (amortizing by default; consumer for a short purchase credit) so net worth counts it: capital, annual rate in percent, start date, duration in months, the user's share (0.5 for two borrowers) and optional borrower insurance, from the lender or from another insurer and then possibly debited apart. Requires explicit human confirmation before execution.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -238,9 +238,34 @@
             "type": "number",
             "description": "Share borne by the user, 0 to 1 (default 1)"
           },
+          "insuranceMode": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "remaining",
+              "fixed"
+            ],
+            "description": "Borrower insurance premium: annual percent of the capital borrowed (initial), of the capital still due (remaining), or a fixed monthly amount (fixed). Default initial, or fixed when only insuranceMonthly is given"
+          },
           "insuranceRate": {
             "type": "number",
-            "description": "Borrower insurance, annual percent of the initial capital"
+            "description": "Insurance, annual percent (initial and remaining modes)"
+          },
+          "insuranceMonthly": {
+            "type": "number",
+            "description": "Insurance, monthly premium (fixed mode)"
+          },
+          "insurer": {
+            "type": "string",
+            "description": "Insurer, when the cover is not the lender's own (délégation d'assurance)"
+          },
+          "insurancePaidSeparately": {
+            "type": "boolean",
+            "description": "True when the premium is debited apart from the loan installment"
+          },
+          "insuranceAccountId": {
+            "type": "string",
+            "description": "Account the separate premium is debited from (default the loan's account)"
           },
           "fees": {
             "type": "number",
@@ -945,7 +970,7 @@
     },
     {
       "name": "list_liabilities",
-      "description": "List the user's loans and debts: kind, capital borrowed, rate, capital due today (whole loan and the user's share), next monthly payment, end date, APR (TAEG) and total cost.",
+      "description": "List the user's loans and debts: kind, capital borrowed, rate, capital due today (whole loan and the user's share), next monthly payment (and apart its installment and insurance premium), borrower insurance, end date, APR (TAEG) and total cost.",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -1411,7 +1436,7 @@
     },
     {
       "name": "record_liability_event",
-      "description": "Record a change on a loan from a date, leaving the months before untouched: a new rate (renegotiation), an early repayment (with mode) or a new insurance rate. Requires explicit human confirmation before execution.",
+      "description": "Record a change on a loan from a date, leaving the months before untouched: a new rate (renegotiation), an early repayment (with mode, and the penalty actually charged if known) or a new insurance contract (a change of insurer carries the whole new contract; no premium ends the insurance). Requires explicit human confirmation before execution.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1449,9 +1474,38 @@
             ],
             "description": "Effect of the early repayment"
           },
+          "penalty": {
+            "type": "number",
+            "description": "Penalty actually charged (early_repayment); omit for the legal maximum of the loan kind, 0 when the contract waives it"
+          },
+          "insuranceMode": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "remaining",
+              "fixed"
+            ],
+            "description": "Borrower insurance premium: annual percent of the capital borrowed (initial), of the capital still due (remaining), or a fixed monthly amount (fixed). Default initial, or fixed when only insuranceMonthly is given"
+          },
           "insuranceRate": {
             "type": "number",
-            "description": "New annual insurance percent on the initial capital (insurance)"
+            "description": "Insurance, annual percent (initial and remaining modes)"
+          },
+          "insuranceMonthly": {
+            "type": "number",
+            "description": "Insurance, monthly premium (fixed mode)"
+          },
+          "insurer": {
+            "type": "string",
+            "description": "Insurer, when the cover is not the lender's own (délégation d'assurance)"
+          },
+          "insurancePaidSeparately": {
+            "type": "boolean",
+            "description": "True when the premium is debited apart from the loan installment"
+          },
+          "insuranceAccountId": {
+            "type": "string",
+            "description": "Account the separate premium is debited from (default the loan's account)"
           }
         },
         "required": [
@@ -1753,7 +1807,7 @@
     },
     {
       "name": "simulate_early_repayment",
-      "description": "Simulate an early repayment on a loan without saving it: penalty (at most 6 months of interest and 3 % of the capital due), new payment or end date, and interest saved.",
+      "description": "Simulate an early repayment on a loan without saving it: penalty, new payment or end date, and interest saved. The penalty defaults to the French legal maximum for the loan kind: property loans 6 months of interest capped at 3 % of the capital due; consumer and car credit 1 % (0.5 % with a year or less left), none up to 10 000 repaid over 12 months, never above the interest still to come; none for revolving, zero-rate and family loans. Pass penalty to use the amount the lender actually charges (0 when the contract waives it).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1777,6 +1831,10 @@
               "full"
             ],
             "description": "Lower the monthly payment, shorten the loan, or repay it all"
+          },
+          "penalty": {
+            "type": "number",
+            "description": "Penalty actually charged, if known (0 when waived); default the legal maximum"
           }
         },
         "required": [

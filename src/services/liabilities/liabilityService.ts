@@ -3,13 +3,13 @@
  * Schedules come from the pure engine in ./amortization.
  */
 
-import type { EarlyRepaymentMode, Liability, MarketRate, LiabilityEvent, LiabilityKind, NewLiabilityEvent, ScheduleSummary } from '../../types/liabilities';
+import type { EarlyRepaymentMode, InsuranceMode, Liability, LiabilityInsurance, MarketRate, LiabilityEvent, LiabilityKind, NewLiabilityEvent, ScheduleSummary } from '../../types/liabilities';
 import { LIABILITY_KINDS } from '../../types/liabilities';
 import { db, delay } from '../db';
 import { currencyService } from '../currencyService';
 import type { RecurringSeries } from '../../types/cashflow';
 import { loanSuggestions, matchPayments, type PaymentStatus } from './cashflowLink';
-import { annualPercentageRate, buildSchedule, earlyRepaymentPenalty, nextPayment, paymentDate, remainingAt } from './amortization';
+import { annualPercentageRate, buildSchedule, nextPayment, paymentDate, remainingAt } from './amortization';
 
 export type LiabilityError =
     | 'invalid_name'
@@ -20,6 +20,7 @@ export type LiabilityError =
     | 'invalid_date'
     | 'invalid_share'
     | 'invalid_event'
+    | 'invalid_insurance'
     | 'not_found';
 
 export type LiabilityResult<T> = { success: true; value: T } | { success: false; error: LiabilityError };
@@ -31,7 +32,10 @@ export interface LiabilityOverview {
     /** Capital due today, whole loan and the user's share */
     remaining: number;
     remainingShare: number;
+    /** Next debit, insurance included, then its two parts (the premium is not debt, it is shown apart) */
     monthlyPayment: number;
+    installment: number;
+    insurancePremium: number;
     nextPaymentDate: string | null;
     endDate: string;
     apr: number | null;
@@ -61,6 +65,7 @@ function validate(input: LiabilityInput): LiabilityError | null {
     if ((input.deferralMonths ?? 0) < 0 || (input.deferralMonths ?? 0) >= input.durationMonths) return 'invalid_duration';
     if (!ISO_DAY.test(input.startDate) || Number.isNaN(new Date(input.startDate).getTime())) return 'invalid_date';
     if (!finite(input.share) || input.share <= 0 || input.share > 1) return 'invalid_share';
+    if (input.insurance && !validInsurance(input.insurance)) return 'invalid_insurance';
     for (const event of input.events ?? []) if (validateEvent(event)) return 'invalid_event';
     return null;
 }
@@ -69,7 +74,19 @@ function validateEvent(event: LiabilityEvent): LiabilityError | null {
     if (!ISO_DAY.test(event.date)) return 'invalid_event';
     if (event.type === 'rate' && (!finite(event.annualRate) || event.annualRate < 0 || event.annualRate > 30)) return 'invalid_event';
     if (event.type === 'early_repayment' && event.mode !== 'full' && (!finite(event.amount) || event.amount <= 0)) return 'invalid_event';
+    if (event.type === 'early_repayment' && event.penalty !== undefined && (!finite(event.penalty) || event.penalty < 0)) return 'invalid_event';
+    if (event.type === 'insurance' && event.insurance && !validInsurance(event.insurance)) return 'invalid_insurance';
     return null;
+}
+
+const INSURANCE_MODES: readonly InsuranceMode[] = ['initial', 'remaining', 'fixed'];
+
+/** A rate for the two percentage modes (0 to 10 % a year), an amount for the fixed one, a short insurer name. */
+function validInsurance(insurance: LiabilityInsurance): boolean {
+    if (!INSURANCE_MODES.includes(insurance.mode)) return false;
+    if (insurance.mode === 'fixed' ? !finite(insurance.monthlyAmount) || insurance.monthlyAmount < 0 : !finite(insurance.annualRate) || insurance.annualRate < 0 || insurance.annualRate > 10) return false;
+    if (insurance.insurer !== undefined && (typeof insurance.insurer !== 'string' || insurance.insurer.length > 140)) return false;
+    return true;
 }
 
 /** Capital due at a date: the bank's last figure once read (TGLA-288), else the schedule's. */
@@ -87,6 +104,8 @@ export function overviewOf(liability: Liability, on: string = today()): Liabilit
         remaining,
         remainingShare: Math.round(remaining * liability.share * 100) / 100,
         monthlyPayment: next ? next.payment + next.insurance : 0,
+        installment: next?.payment ?? 0,
+        insurancePremium: next?.insurance ?? 0,
         nextPaymentDate: next?.date ?? null,
         endDate: schedule.endDate,
         apr: annualPercentageRate(liability, schedule),
@@ -107,22 +126,28 @@ export interface EarlyRepaymentSimulation {
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
-/** What an early repayment would change, without saving it (TGLA-291). */
-export function simulateEarlyRepayment(loan: Liability, amount: number, date: string, mode: EarlyRepaymentMode): EarlyRepaymentSimulation {
+/**
+ * What an early repayment would change, without saving it (TGLA-291). The penalty is the legal maximum for the loan
+ * kind unless `penalty` gives the amount the lender actually charges (0 when the contract waives it).
+ */
+export function simulateEarlyRepayment(loan: Liability, amount: number, date: string, mode: EarlyRepaymentMode, penalty?: number): EarlyRepaymentSimulation {
     const before = buildSchedule(loan);
-    const after = buildSchedule({ ...loan, events: [...loan.events, { id: 'simulation', date, type: 'early_repayment', amount, mode }] });
-    const due = remainingAt(loan, date, before);
+    const simulated = { id: 'simulation', date, type: 'early_repayment' as const, amount, mode, ...(penalty !== undefined && Number.isFinite(penalty) ? { penalty } : {}) };
+    const after = buildSchedule({ ...loan, events: [...loan.events, simulated] });
     const firstPaymentAfter = (rows: ScheduleSummary['rows']): number => rows.find(row => row.date > date && row.payment > 0)?.payment ?? 0;
-    const penalty = earlyRepaymentPenalty(mode === 'full' ? due : Math.min(amount, due), due, loan.annualRate);
+    // Penalty of the simulated repayment only: the month it lands in, minus what that month already carried
+    const landing = after.rows.find(row => row.date >= date.slice(0, 10));
+    const already = landing ? before.rows.find(row => row.index === landing.index)?.penalty ?? 0 : 0;
+    const charged = round2(Math.max(0, (landing?.penalty ?? 0) - already));
     const interestSaved = round2(before.totalInterest - after.totalInterest);
     return {
-        penalty,
+        penalty: charged,
         paymentBefore: firstPaymentAfter(before.rows),
         paymentAfter: firstPaymentAfter(after.rows),
         endDateBefore: before.endDate,
         endDateAfter: after.endDate,
         interestSaved,
-        netGain: round2(interestSaved - penalty),
+        netGain: round2(interestSaved - charged),
     };
 }
 
@@ -234,7 +259,11 @@ export const liabilityService = {
         const { cashflowService } = await import('../cashflow/cashflowService');
         const schedule = buildSchedule(loan);
         const first = schedule.rows[0]?.date ?? on;
-        const operations = await cashflowService.listOperations({ currency: loan.currency, start: paymentDate(first, -1), ...(loan.paymentAccountId ? { accountIds: [loan.paymentAccountId] } : {}) });
+        // The premium of a delegated insurance may leave from another account than the installment
+        const accountIds = loan.paymentAccountId
+            ? [...new Set([loan.paymentAccountId, ...schedule.rows.flatMap(row => (row.insuranceAccountId ? [row.insuranceAccountId] : []))])]
+            : null;
+        const operations = await cashflowService.listOperations({ currency: loan.currency, start: paymentDate(first, -1), ...(accountIds ? { accountIds } : {}) });
         return matchPayments(loan, schedule.rows, operations, on);
     },
 

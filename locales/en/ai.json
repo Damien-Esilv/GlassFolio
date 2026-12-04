@@ -152,7 +152,13 @@
       "lender": "Lender",
       "liabilityId": "Loan",
       "kind": "Kind",
-      "mode": "Effect"
+      "mode": "Effect",
+      "insuranceMode": "Insurance basis",
+      "insuranceMonthly": "Monthly premium",
+      "insurer": "Insurer",
+      "insurancePaidSeparately": "Premium debited apart",
+      "insuranceAccountId": "Premium account",
+      "penalty": "Penalty charged"
     }
   },
   "settings": {

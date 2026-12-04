@@ -42,7 +42,6 @@
         "deferral": "Deferral (months)",
         "currency": "Currency",
         "share": "Your share (%)",
-        "insurance": "Insurance (% a year of the capital)",
         "fees": "Application fees",
         "lender": "Lender",
         "linked": "Asset financed",
@@ -60,7 +59,8 @@
         "invalid_date": "Enter a valid date.",
         "invalid_share": "Your share must be between 1 and 100 %.",
         "invalid_event": "Check the date and the amounts.",
-        "not_found": "This loan no longer exists."
+        "not_found": "This loan no longer exists.",
+        "invalid_insurance": "Insurance: a rate from 0 to 10 % a year, or a monthly amount."
     },
     "detail": {
         "schedule": "Schedule",
@@ -78,7 +78,12 @@
         "close": "Close",
         "status": "Bank",
         "paid": "Paid",
-        "missing": "Not found"
+        "missing": "Not found",
+        "installment_missing": "Installment not found",
+        "insurance_missing": "Premium not found",
+        "split": "Next debit: installment {{installment}} + insurance {{premium}}",
+        "splitNoInsurance": "Next installment: {{installment}}, no insurance",
+        "insuranceCost": "Insurance over the loan: {{total}}, counted in the total cost and the APR, not in the debt."
     },
     "events": {
         "title": "Changes from a date",
@@ -98,7 +103,10 @@
             "full": "Repay it all"
         },
         "add": "Record the change",
-        "remove": "Remove this change"
+        "remove": "Remove this change",
+        "penalty": "Penalty charged",
+        "penaltyDefault": "Legal maximum",
+        "penaltyCharged": "penalty {{amount}}"
     },
     "simulator": {
         "title": "Early repayment simulator",
@@ -108,7 +116,12 @@
         "netGain": "Net gain",
         "payment": "Monthly payment",
         "end": "End date",
-        "arrow": "{{before}} → {{after}}"
+        "arrow": "{{before}} → {{after}}",
+        "rules": {
+            "property": "Property loan: at most 6 months of interest on the amount repaid, capped at 3 % of the capital due.",
+            "consumer": "Consumer credit: 1 % of the amount (0.5 % with a year or less left), none up to 10 000 repaid over 12 months, never more than the interest still to come.",
+            "none": "No legal penalty for this kind of loan; type the amount if your contract sets one."
+        }
     },
     "widget": {
         "title": "Net worth",
@@ -135,5 +148,25 @@
         "worthwhile": "Worth asking your bank: {{gain}} saved net of the penalty and an estimated {{costs}} of new loan costs.",
         "notWorthwhile": "Not worth it today: gap {{gap}} point(s), net {{gain}}.",
         "rule": "Rule: a gap of 0.7 point or more, 70 000 or more still due, under half the loan elapsed."
+    },
+    "insurance": {
+        "title": "Borrower insurance",
+        "add": "Add borrower insurance",
+        "mode": "Premium based on",
+        "modes": {
+            "initial": "% of the capital borrowed",
+            "remaining": "% of the capital due",
+            "fixed": "Fixed monthly amount"
+        },
+        "rate": "Rate (% a year)",
+        "monthly": "Monthly premium",
+        "insurer": "Insurer (if not the lender)",
+        "separate": "Debited apart from the installment",
+        "account": "Account the premium leaves from",
+        "sameAccount": "Same as the loan",
+        "perMonth": "{{amount}} a month",
+        "apart": "debited apart",
+        "ended": "no insurance",
+        "eventHint": "A change of insurer carries the whole new contract from that date. Leave the premium empty to end the insurance."
     }
 }

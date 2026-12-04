@@ -28,7 +28,20 @@ export interface LiabilityInsurance {
     annualRate?: number;
     /** Monthly premium, for 'fixed' */
     monthlyAmount?: number;
+    /** Insurer, when the cover is not the lender's group contract (délégation d'assurance) */
+    insurer?: string;
+    /** Premium debited apart from the loan installment */
+    paidSeparately?: boolean;
+    /** Account the separate premium leaves from; the loan's account when absent */
+    paymentAccountId?: string;
 }
+
+/** Kinds under the property credit rules (Code de la consommation, R313-25 for early repayment). */
+export const PROPERTY_LOAN_KINDS: readonly LiabilityKind[] = ['amortizing', 'in_fine', 'step', 'bridge'];
+/** Kinds under the consumer credit rules (L312-34, D312-15). */
+export const CONSUMER_LOAN_KINDS: readonly LiabilityKind[] = ['consumer', 'auto'];
+/** Short loans whose form hides deferral (consumer, auto, family, revolving). */
+export const SIMPLE_LOAN_KINDS: readonly LiabilityKind[] = ['consumer', 'auto', 'family', 'revolving'];
 
 /** A payment step of a smoothed loan: from this month (1-based) the monthly payment is this amount. */
 export interface PaymentStep {
@@ -42,6 +55,7 @@ export type EarlyRepaymentMode = 'reduce_payment' | 'reduce_duration' | 'full';
 export type LiabilityEvent =
     | { id: string; date: string; type: 'rate'; annualRate: number }
     | { id: string; date: string; type: 'insurance'; insurance: LiabilityInsurance | null }
+    /** penalty: the amount actually charged (0 when the contract waives it); computed from the loan kind when absent */
     | { id: string; date: string; type: 'early_repayment'; amount: number; mode: EarlyRepaymentMode; penalty?: number };
 
 export interface Liability {
@@ -93,6 +107,9 @@ export interface ScheduleRow {
     interest: number;
     principal: number;
     insurance: number;
+    /** Set when this month's premium is debited apart from the installment, with the account it leaves from */
+    insuranceSeparate?: boolean;
+    insuranceAccountId?: string;
     /** Capital still due after this payment */
     remaining: number;
     /** Early repayment and its penalty, when one took place before this payment */

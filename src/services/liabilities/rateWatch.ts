@@ -3,8 +3,8 @@
  * (keyless, public, monthly MIR series), and the renegotiation rule applied to a loan.
  */
 import type { Liability, MarketRate } from '../../types/liabilities';
-import { buildSchedule, earlyRepaymentPenalty } from './amortization';
-import { capitalDue } from './liabilityService';
+import { buildSchedule } from './amortization';
+import { capitalDue, simulateEarlyRepayment } from './liabilityService';
 
 /** Bank interest rates on loans to households for house purchase, new business, France (monthly) */
 export const ECB_MORTGAGE_RATE_URL = 'https://data-api.ecb.europa.eu/service/data/MIR/M.FR.B.A2C.A.R.A.2250.EUR.N?lastNObservations=1&format=csvdata';
@@ -61,7 +61,8 @@ export function renegotiationAdvice(loan: Liability, market: MarketRate, on: str
     const after = buildSchedule({ ...loan, events: [...loan.events, { id: 'watch', date: on, type: 'rate', annualRate: market.value }] });
     const round = (value: number): number => Math.round(value * 100) / 100;
     const interestSaved = round(schedule.totalInterest - after.totalInterest);
-    const penalty = earlyRepaymentPenalty(remaining, remaining, current);
+    // Moving the loan elsewhere repays it in full: the penalty follows the loan kind (none for a PTZ or a family loan)
+    const penalty = simulateEarlyRepayment(loan, remaining, on, 'full').penalty;
     const estimatedCosts = round(remaining * NEW_LOAN_COST_SHARE);
     const gap = round(current - market.value);
     const netGain = round(interestSaved - penalty - estimatedCosts);
