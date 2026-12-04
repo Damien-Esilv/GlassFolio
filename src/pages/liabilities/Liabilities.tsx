@@ -22,7 +22,10 @@ import {
     type LiabilityOverview,
     type NetWorthSummary,
 } from '../../services/liabilities/liabilityService';
-import { buildSchedule } from '../../services/liabilities/amortization';
+import { buildSchedule, paymentDate } from '../../services/liabilities/amortization';
+import { cashflowService } from '../../services/cashflow/cashflowService';
+import type { PaymentStatus } from '../../services/liabilities/cashflowLink';
+import type { RecurringSeries } from '../../types/cashflow';
 import { LIABILITY_KINDS, type EarlyRepaymentMode, type Liability, type LiabilityKind } from '../../types/liabilities';
 
 const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
@@ -35,12 +38,12 @@ const MODES: EarlyRepaymentMode[] = ['reduce_duration', 'reduce_payment', 'full'
 
 interface FormState {
     name: string; kind: LiabilityKind; principal: string; rate: string; startDate: string; duration: string; deferral: string;
-    currency: string; share: string; insurance: string; fees: string; lender: string; linked: string;
+    currency: string; share: string; insurance: string; fees: string; lender: string; linked: string; account: string;
 }
 
 const emptyForm = (currency: string): FormState => ({
     name: '', kind: 'amortizing', principal: '', rate: '', startDate: today(), duration: '240', deferral: '',
-    currency, share: '100', insurance: '', fees: '', lender: '', linked: '',
+    currency, share: '100', insurance: '', fees: '', lender: '', linked: '', account: '',
 });
 
 const num = (value: string): number => Number(value.replace(',', '.'));
@@ -63,6 +66,7 @@ function toInput(form: FormState): LiabilityInput {
         ...(fees > 0 ? { fees } : {}),
         ...(form.lender.trim() ? { lender: form.lender.trim() } : {}),
         ...(form.linked ? { linkedInstrumentId: form.linked } : {}),
+        ...(form.account ? { paymentAccountId: form.account } : {}),
     };
 }
 
@@ -89,16 +93,20 @@ const Liabilities: React.FC = () => {
     const [form, setForm] = useState<FormState | null>(null);
     const [formError, setFormError] = useState<LiabilityError | null>(null);
     const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [suggestions, setSuggestions] = useState<RecurringSeries[]>([]);
+    const [accounts, setAccounts] = useState<Array<{ id: string; name: string }>>([]);
 
     const reload = useCallback(async (): Promise<void> => {
         const [list, worth] = await Promise.all([liabilityService.list(), liabilityService.getNetWorth(baseCurrency)]);
         setOverviews(list);
         setNetWorth(worth);
+        setSuggestions(await liabilityService.listSuggestions(baseCurrency));
     }, [baseCurrency]);
 
     useEffect(() => {
         void reload();
         void liabilityService.getMonthlyIncome().then(value => setIncome(value ? String(value) : ''));
+        void cashflowService.listCashAccounts().then(list => setAccounts(list.map(item => ({ id: item.id, name: item.instituteName ? `${item.instituteName} · ${item.name}` : item.name }))));
     }, [reload]);
 
     const ratio = useMemo(() => debtRatio(overviews, num(income)), [overviews, income]);
@@ -125,6 +133,16 @@ const Liabilities: React.FC = () => {
         setFormError(null);
         setSelectedId(result.value.id);
         await reload();
+    };
+
+    const createFrom = (series: RecurringSeries): void => {
+        setForm({ ...emptyForm(baseCurrency), name: series.label, lender: series.label, startDate: paymentDate(series.firstDate, -1) });
+        setFormError(null);
+    };
+
+    const dismiss = async (series: RecurringSeries): Promise<void> => {
+        await liabilityService.dismissSuggestion(series.key);
+        setSuggestions(current => current.filter(item => item.key !== series.key));
     };
 
     const saveIncome = (value: string): void => {
@@ -166,6 +184,29 @@ const Liabilities: React.FC = () => {
                 </section>
             )}
 
+            {suggestions.length > 0 && (
+                <section className={`${card} space-y-3`} data-testid="loan-suggestions">
+                    <div>
+                        <h2 className="text-sm font-bold text-primary">{t('liabilities:suggestions.title')}</h2>
+                        <p className="text-xs text-tertiary">{t('liabilities:suggestions.hint')}</p>
+                    </div>
+                    <ul className="space-y-2">
+                        {suggestions.map(series => (
+                            <li key={series.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-subtle px-3 py-2 text-sm">
+                                <span>
+                                    <span className="font-semibold text-primary">{series.label}</span>
+                                    <span className="block text-xs text-tertiary">{t('liabilities:suggestions.amount', { amount: money2(series.averageAmount, baseCurrency), date: date(series.firstDate) })}</span>
+                                </span>
+                                <span className="flex gap-2">
+                                    <button type="button" className={primaryButton} onClick={() => createFrom(series)}>{t('liabilities:suggestions.create')}</button>
+                                    <button type="button" className={ghostButton} onClick={() => void dismiss(series)}>{t('liabilities:suggestions.dismiss')}</button>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+
             {form && (
                 <section className={card} aria-label={t('liabilities:add')}>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -189,6 +230,12 @@ const Liabilities: React.FC = () => {
                             <select className={field} value={form.linked} onChange={setField('linked')}>
                                 <option value="">{t('liabilities:form.none')}</option>
                                 {instruments.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                            </select>
+                        </label>
+                        <label className="sm:col-span-2"><span className={label}>{t('liabilities:form.account')}</span>
+                            <select className={field} value={form.account} onChange={setField('account')}>
+                                <option value="">{t('liabilities:form.none')}</option>
+                                {accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}
                             </select>
                         </label>
                     </div>
@@ -288,10 +335,17 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, money2, date, onClose, onChan
     const [simulation, setSimulation] = useState<EarlyRepaymentSimulation | null>(null);
 
     const schedule = useMemo(() => buildSchedule(loan), [loan]);
+    const [statuses, setStatuses] = useState<Map<number, PaymentStatus>>(new Map());
+    useEffect(() => {
+        let alive = true;
+        void liabilityService.getPaymentStatus(loan.id).then(result => { if (alive) setStatuses(result); });
+        return () => { alive = false; };
+    }, [loan]);
     const rows = useMemo(() => {
         if (showAll) return schedule.rows;
         const now = today();
-        return schedule.rows.filter(row => row.date >= now).slice(0, 12);
+        const lastPast = schedule.rows.filter(row => row.date < now).slice(-3);
+        return [...lastPast, ...schedule.rows.filter(row => row.date >= now).slice(0, 12)];
     }, [schedule, showAll]);
     const c = loan.currency;
 
@@ -422,7 +476,8 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, money2, date, onClose, onChan
                                 <th className="py-2 pr-4 text-right">{t('liabilities:detail.interest')}</th>
                                 <th className="py-2 pr-4 text-right">{t('liabilities:detail.principal')}</th>
                                 <th className="py-2 pr-4 text-right">{t('liabilities:detail.insurance')}</th>
-                                <th className="py-2 text-right">{t('liabilities:detail.remaining')}</th>
+                                <th className="py-2 pr-4 text-right">{t('liabilities:detail.remaining')}</th>
+                                <th className="py-2 text-right">{t('liabilities:detail.status')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -433,7 +488,10 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, money2, date, onClose, onChan
                                     <td className="py-1.5 pr-4 text-right">{money2(row.interest, c)}</td>
                                     <td className="py-1.5 pr-4 text-right">{money2(row.principal, c)}</td>
                                     <td className="py-1.5 pr-4 text-right">{money2(row.insurance, c)}</td>
-                                    <td className="py-1.5 text-right">{money2(row.remaining, c)}</td>
+                                    <td className="py-1.5 pr-4 text-right">{money2(row.remaining, c)}</td>
+                                    <td className={`py-1.5 text-right text-xs font-semibold ${statuses.get(row.index) === 'paid' ? THEME_INTENT.positive.text : THEME_INTENT.warning.text}`}>
+                                        {statuses.has(row.index) ? t(`liabilities:detail.${statuses.get(row.index)}`) : ''}
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>

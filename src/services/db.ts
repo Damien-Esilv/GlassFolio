@@ -53,7 +53,7 @@ import {
     buildDemoCashflowBudgets
 } from './mockData.backend';
 import { appStorage } from './storage/appStorage';
-import type { Liability } from '../types/liabilities';
+import type { Liability, LiabilitySettings } from '../types/liabilities';
 import { getDeploymentMode } from '../config/deployment';
 import { CONNECTIONS_STORAGE_KEY, LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY, VAULT_HEADER_KEY } from './storage/storageKeys';
 
@@ -630,18 +630,20 @@ class MockDB {
         appStorage.setItem(STORAGE_KEYS.LIABILITIES, JSON.stringify(data));
     }
 
-    /** Net monthly income the user entered for the debt ratio (TGLA-291) */
-    getLiabilitySettings(): { monthlyIncome: number | null } {
+    /** Net monthly income the user entered for the debt ratio (TGLA-291) and loan suggestions set aside (TGLA-290) */
+    getLiabilitySettings(): LiabilitySettings {
         try {
             const parsed: unknown = JSON.parse(appStorage.getItem(STORAGE_KEYS.LIABILITY_SETTINGS) || 'null');
-            const income = parsed && typeof parsed === 'object' ? (parsed as { monthlyIncome?: unknown }).monthlyIncome : null;
-            return { monthlyIncome: typeof income === 'number' && Number.isFinite(income) && income > 0 ? income : null };
+            const record = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as { monthlyIncome?: unknown; dismissedSuggestions?: unknown } : {};
+            const income = record.monthlyIncome;
+            const dismissed = Array.isArray(record.dismissedSuggestions) ? record.dismissedSuggestions.filter((key): key is string => typeof key === 'string') : [];
+            return { monthlyIncome: typeof income === 'number' && Number.isFinite(income) && income > 0 ? income : null, dismissedSuggestions: dismissed };
         } catch {
-            return { monthlyIncome: null };
+            return { monthlyIncome: null, dismissedSuggestions: [] };
         }
     }
 
-    saveLiabilitySettings(settings: { monthlyIncome: number | null }) {
+    saveLiabilitySettings(settings: LiabilitySettings) {
         appStorage.setItem(STORAGE_KEYS.LIABILITY_SETTINGS, JSON.stringify(settings));
     }
 

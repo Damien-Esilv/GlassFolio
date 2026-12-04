@@ -346,7 +346,9 @@ jobs:
             #               when a cash flow list shows a merchant; no request leaves the device
             # 5184 -> 5216: texts of the public site's new pages (landing namespace, EN and FR, shipped with the app's
             #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
-            limit_kb: 5216
+            # 5216 -> 5312: the loans section (page, schedule, simulator, net worth card, lazily loaded EN/FR texts) and
+            #               its engine and AI tools (TGLA-034..036, TGLA-289..291): the build crossed the limit by 52 KB
+            limit_kb: 5312
             landing: absent
             smoke: false
           - label: cloud-app
@@ -375,7 +377,9 @@ jobs:
             #               when a cash flow list shows a merchant; no request leaves the device
             # 5184 -> 5216: texts of the public site's new pages (landing namespace, EN and FR, shipped with the app's
             #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
-            limit_kb: 5216
+            # 5216 -> 5312: the loans section (page, schedule, simulator, net worth card, lazily loaded EN/FR texts) and
+            #               its engine and AI tools (TGLA-034..036, TGLA-289..291): the build crossed the limit by 52 KB
+            limit_kb: 5312
             landing: absent
             smoke: false
           - label: showcase

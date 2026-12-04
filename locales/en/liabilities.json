@@ -48,7 +48,8 @@
         "linked": "Asset financed",
         "none": "None",
         "save": "Save the loan",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "account": "Payment account"
     },
     "errors": {
         "invalid_name": "Give the loan a name.",
@@ -74,7 +75,10 @@
         "totals": "Interest {{interest}} · insurance {{insurance}} · penalties {{penalties}}",
         "delete": "Delete the loan",
         "deleteConfirm": "Delete this loan and its schedule?",
-        "close": "Close"
+        "close": "Close",
+        "status": "Bank",
+        "paid": "Paid",
+        "missing": "Not found"
     },
     "events": {
         "title": "Changes from a date",
@@ -110,5 +114,12 @@
         "title": "Net worth",
         "open": "See the loans",
         "equity": "{{value}} − {{debt}} = {{equity}} net"
+    },
+    "suggestions": {
+        "title": "Loan payments without a loan",
+        "hint": "These monthly debits look like loan payments. Add the loan to count it in your net worth.",
+        "amount": "{{amount}} a month since {{date}}",
+        "create": "Create a loan",
+        "dismiss": "Not a loan"
     }
 }

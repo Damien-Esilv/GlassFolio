@@ -113,3 +113,10 @@ export interface ScheduleSummary {
 
 /** An event before it gets its id (Omit kept per variant of the union). */
 export type NewLiabilityEvent = LiabilityEvent extends infer E ? (E extends LiabilityEvent ? Omit<E, 'id'> : never) : never;
+
+/** Settings of the loans section, stored under glassfolio_liability_settings. */
+export interface LiabilitySettings {
+    monthlyIncome: number | null;
+    /** Keys of recurring debits the user said are not a loan */
+    dismissedSuggestions: string[];
+}

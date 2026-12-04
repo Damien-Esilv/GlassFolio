@@ -7,6 +7,8 @@ import type { EarlyRepaymentMode, Liability, LiabilityEvent, LiabilityKind, NewL
 import { LIABILITY_KINDS } from '../../types/liabilities';
 import { db, delay } from '../db';
 import { currencyService } from '../currencyService';
+import type { RecurringSeries } from '../../types/cashflow';
+import { loanSuggestions, matchPayments, type PaymentStatus } from './cashflowLink';
 import { annualPercentageRate, buildSchedule, earlyRepaymentPenalty, nextPayment, paymentDate, remainingAt } from './amortization';
 
 export type LiabilityError =
@@ -216,7 +218,33 @@ export const liabilityService = {
 
     async setMonthlyIncome(income: number | null): Promise<void> {
         await delay(50);
-        db.saveLiabilitySettings({ monthlyIncome: income !== null && Number.isFinite(income) && income > 0 ? income : null });
+        db.saveLiabilitySettings({ ...db.getLiabilitySettings(), monthlyIncome: income !== null && Number.isFinite(income) && income > 0 ? income : null });
+    },
+
+    /** Paid or missing, for each payment due by today, from the bank operations of the payment account (TGLA-290). */
+    async getPaymentStatus(id: string, on: string = today()): Promise<Map<number, PaymentStatus>> {
+        const loan = this.get(id);
+        if (!loan) return new Map();
+        const { cashflowService } = await import('../cashflow/cashflowService');
+        const schedule = buildSchedule(loan);
+        const first = schedule.rows[0]?.date ?? on;
+        const operations = await cashflowService.listOperations({ currency: loan.currency, start: paymentDate(first, -1), ...(loan.paymentAccountId ? { accountIds: [loan.paymentAccountId] } : {}) });
+        return matchPayments(loan, schedule.rows, operations, on);
+    },
+
+    /** Monthly debits that look like a loan with no loan behind them (TGLA-290). */
+    async listSuggestions(currency: string = 'EUR'): Promise<RecurringSeries[]> {
+        const { cashflowService } = await import('../cashflow/cashflowService');
+        const series = await cashflowService.getRecurringSeries(currency);
+        const loans = db.getLiabilities().map(item => overviewOf(item));
+        return loanSuggestions(series, loans, db.getLiabilitySettings().dismissedSuggestions);
+    },
+
+    /** "Not a loan": the suggestion does not come back. */
+    async dismissSuggestion(key: string): Promise<void> {
+        await delay(50);
+        const settings = db.getLiabilitySettings();
+        if (!settings.dismissedSuggestions.includes(key)) db.saveLiabilitySettings({ ...settings, dismissedSuggestions: [...settings.dismissedSuggestions, key] });
     },
 
     /** Assets (positions) minus the user's share of the capital due, in the base currency. */

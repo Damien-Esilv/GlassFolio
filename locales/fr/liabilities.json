@@ -48,7 +48,8 @@
         "linked": "Bien financé",
         "none": "Aucun",
         "save": "Enregistrer l'emprunt",
-        "cancel": "Annuler"
+        "cancel": "Annuler",
+        "account": "Compte de prélèvement"
     },
     "errors": {
         "invalid_name": "Donnez un nom à l'emprunt.",
@@ -74,7 +75,10 @@
         "totals": "Intérêts {{interest}} · assurance {{insurance}} · pénalités {{penalties}}",
         "delete": "Supprimer l'emprunt",
         "deleteConfirm": "Supprimer cet emprunt et son échéancier ?",
-        "close": "Fermer"
+        "close": "Fermer",
+        "status": "Banque",
+        "paid": "Payée",
+        "missing": "Non trouvée"
     },
     "events": {
         "title": "Changements à partir d'une date",
@@ -110,5 +114,12 @@
         "title": "Patrimoine net",
         "open": "Voir les emprunts",
         "equity": "{{value}} − {{debt}} = {{equity}} net"
+    },
+    "suggestions": {
+        "title": "Échéances de prêt sans emprunt",
+        "hint": "Ces prélèvements mensuels ressemblent à des échéances de prêt. Ajoutez l'emprunt pour le compter dans votre patrimoine net.",
+        "amount": "{{amount}} par mois depuis le {{date}}",
+        "create": "Créer un emprunt",
+        "dismiss": "Ce n'est pas un prêt"
     }
 }
