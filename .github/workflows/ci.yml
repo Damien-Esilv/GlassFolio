@@ -350,7 +350,9 @@ jobs:
             #               the import history, with their EN/FR texts (TGLA-268, TGLA-269): the build crossed the limit by 12 KB
             # 5248 -> 5280: new asset classes (Epic E34): the dated valuation history, its editor in the asset
             #               dialog, its AI tools and EN/FR texts (TGLA-276), ~16 KB; the Mac measures 5232 KB, CI ~12 KB more
-            limit_kb: 5280
+            # 5280 -> 5344: precious metals and properties (TGLA-277, TGLA-278): the catalog of 33 coins and bars, the
+            #               "add an asset" dialog and their EN/FR texts; TGLA-277 alone measured 5292 KB in CI
+            limit_kb: 5344
             landing: absent
             smoke: false
           - label: cloud-app
@@ -383,7 +385,9 @@ jobs:
             #               the import history, with their EN/FR texts (TGLA-268, TGLA-269): the build crossed the limit by 12 KB
             # 5248 -> 5280: new asset classes (Epic E34): the dated valuation history, its editor in the asset
             #               dialog, its AI tools and EN/FR texts (TGLA-276), ~16 KB; the Mac measures 5232 KB, CI ~12 KB more
-            limit_kb: 5280
+            # 5280 -> 5344: precious metals and properties (TGLA-277, TGLA-278): the catalog of 33 coins and bars, the
+            #               "add an asset" dialog and their EN/FR texts; TGLA-277 alone measured 5292 KB in CI
+            limit_kb: 5344
             landing: absent
             smoke: false
           - label: showcase
@@ -408,7 +412,9 @@ jobs:
             #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
             # 2112 -> 2128: EN/FR texts of the manual entry and of the grouped import history (TGLA-268, TGLA-269),
             #               shipped with the shared transactions namespace: the build crossed the limit by 4 KB
-            limit_kb: 2128
+            # 2128 -> 2160: EN/FR texts of precious metals and properties (TGLA-277, TGLA-278) in the shared
+            #               portfolio namespace: TGLA-277 alone measured 2136 KB
+            limit_kb: 2160
             landing: present
             smoke: false
           - label: vercel-parity
@@ -433,7 +439,9 @@ jobs:
             #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
             # 2112 -> 2128: EN/FR texts of the manual entry and of the grouped import history (TGLA-268, TGLA-269),
             #               shipped with the shared transactions namespace: the build crossed the limit by 4 KB
-            limit_kb: 2128
+            # 2128 -> 2160: EN/FR texts of precious metals and properties (TGLA-277, TGLA-278) in the shared
+            #               portfolio namespace: TGLA-277 alone measured 2136 KB
+            limit_kb: 2160
             landing: present
             smoke: true
     steps:
