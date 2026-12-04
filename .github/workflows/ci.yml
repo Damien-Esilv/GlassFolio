@@ -346,7 +346,9 @@ jobs:
             #               when a cash flow list shows a merchant; no request leaves the device
             # 5184 -> 5216: texts of the public site's new pages (landing namespace, EN and FR, shipped with the app's
             #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
-            limit_kb: 5216
+            # 5216 -> 5248: manual entry in the Import menu, its online ticker search and the grouped manual entries of
+            #               the import history, with their EN/FR texts (TGLA-268, TGLA-269): the build crossed the limit by 12 KB
+            limit_kb: 5248
             landing: absent
             smoke: false
           - label: cloud-app
@@ -375,7 +377,9 @@ jobs:
             #               when a cash flow list shows a merchant; no request leaves the device
             # 5184 -> 5216: texts of the public site's new pages (landing namespace, EN and FR, shipped with the app's
             #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
-            limit_kb: 5216
+            # 5216 -> 5248: manual entry in the Import menu, its online ticker search and the grouped manual entries of
+            #               the import history, with their EN/FR texts (TGLA-268, TGLA-269): the build crossed the limit by 12 KB
+            limit_kb: 5248
             landing: absent
             smoke: false
           - label: showcase
@@ -398,7 +402,9 @@ jobs:
             # 1920 -> 2112: official icons of 36 banks, brokers and networks on /sync and the home page (64 px
             #               WebP, ~40 KB, one 4 KB disk block each), the AI examples and the brand tags; the app-only
             #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
-            limit_kb: 2112
+            # 2112 -> 2128: EN/FR texts of the manual entry and of the grouped import history (TGLA-268, TGLA-269),
+            #               shipped with the shared transactions namespace: the build crossed the limit by 4 KB
+            limit_kb: 2128
             landing: present
             smoke: false
           - label: vercel-parity
@@ -421,7 +427,9 @@ jobs:
             # 1920 -> 2112: official icons of 36 banks, brokers and networks on /sync and the home page (64 px
             #               WebP, ~40 KB, one 4 KB disk block each), the AI examples and the brand tags; the app-only
             #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
-            limit_kb: 2112
+            # 2112 -> 2128: EN/FR texts of the manual entry and of the grouped import history (TGLA-268, TGLA-269),
+            #               shipped with the shared transactions namespace: the build crossed the limit by 4 KB
+            limit_kb: 2128
             landing: present
             smoke: true
     steps:
