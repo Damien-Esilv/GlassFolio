@@ -1,7 +1,14 @@
 import { AIToolDefinition } from '../types';
 import { transactionService } from '../../transactionService';
-import { Transaction } from '../../../types/domain';
 import { db } from '../../db';
+import { ManualEntryKind, recordManualEntry } from '../../import/manualEntryService';
+
+const KIND_BY_TYPE: Record<'Buy' | 'Sell' | 'Deposit' | 'Withdrawal', ManualEntryKind> = {
+  Buy: 'buy',
+  Sell: 'sell',
+  Deposit: 'deposit',
+  Withdrawal: 'withdrawal',
+};
 
 export const listTransactionsTool: AIToolDefinition<
   { symbol?: string; type?: string; limit?: number },
@@ -77,12 +84,13 @@ export const recordTransactionTool: AIToolDefinition<
     date?: string;
     fees?: number;
     account?: string;
+    allow_duplicate?: boolean;
   },
   { success: boolean; transactionId?: string; message?: string; error?: string }
 > = {
   name: 'record_transaction',
   description:
-    'Record a new financial transaction (Buy, Sell, Deposit, Withdrawal). Requires explicit human confirmation before execution.',
+    'Record a new financial transaction (Buy, Sell, Deposit, Withdrawal) on an investment account. It is saved as its own import batch, so the user can undo it from the import history. Refuses an exact duplicate unless allow_duplicate is true. Requires explicit human confirmation before execution.',
   requiresConfirmation: true,
   parameters: {
     type: 'object',
@@ -124,6 +132,10 @@ export const recordTransactionTool: AIToolDefinition<
         type: 'string',
         description: 'Name of the account it belongs to (defaults to an account in that currency, else the first one)',
       },
+      allow_duplicate: {
+        type: 'boolean',
+        description: 'Record it even if the same operation is already on the account (only after the user confirms it happened twice)',
+      },
     },
     required: ['instrument', 'symbol', 'type', 'amount', 'price'],
   },
@@ -150,32 +162,42 @@ export const recordTransactionTool: AIToolDefinition<
       return { success: false, error: `No account is named "${params.account}".` };
     }
 
-    const total = Math.round(amount * price * 100) / 100;
     const currency = (params.currency || context.currency || 'EUR').toUpperCase();
-    const id = `tx-ai-${Date.now()}`;
+    const accounts = db.getAccounts();
+    const named = params.account?.trim().toLowerCase();
+    const account = (named ? accounts.find(a => a.name.trim().toLowerCase() === named) : undefined)
+      ?? accounts.find(a => a.defaultCurrency?.toUpperCase() === currency)
+      ?? accounts[0];
+    if (!account) return { success: false, error: 'No account exists yet: create one first.' };
 
-    const newTx: Transaction = {
-      id,
-      date,
-      type: params.type,
-      instrument: params.instrument,
-      symbol: params.symbol.trim().toUpperCase(),
-      amount,
-      price,
-      total,
-      currency,
-      source: 'AI Assistant',
-      fees,
-      status: 'Completed',
-      ...(params.account ? { accountName: params.account } : {}),
-    };
-
-    await transactionService.addTransactions([newTx]);
+    // Same path as the form of the Import page: its own batch, undone from the import history (TGLA-268)
+    const isTrade = params.type === 'Buy' || params.type === 'Sell';
+    const result = await recordManualEntry(
+      {
+        accountId: account.id,
+        kind: KIND_BY_TYPE[params.type],
+        date,
+        ...(isTrade
+          ? { symbol: params.symbol.trim().toUpperCase(), name: params.instrument, quantity: amount, price }
+          : { amount: Math.round(amount * (price || 1) * 100) / 100 }),
+        ...(fees > 0 ? { fees } : {}),
+        currency,
+      },
+      { allowDuplicate: params.allow_duplicate === true }
+    );
+    if (result.success === false) {
+      return {
+        success: false,
+        error: result.error === 'duplicate'
+          ? 'The same operation is already recorded on this account (same date, amount, asset and fees). Ask the user, then call again with allow_duplicate: true if it really happened twice.'
+          : `The operation was refused (${result.error}).`,
+      };
+    }
 
     return {
       success: true,
-      transactionId: id,
-      message: `Transaction of ${amount} ${params.symbol} successfully recorded.`,
+      transactionId: result.transactionId,
+      message: `Transaction of ${amount} ${params.symbol} recorded on ${account.name}. It can be undone from the import history.`,
     };
   },
 };

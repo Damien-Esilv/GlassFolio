@@ -130,8 +130,17 @@ interface CoinGeckoSearchResponse {
  * Recherche des actifs en temps réel via l'API Yahoo Finance avec fallback CoinGecko
  */
 export async function searchLiveAssets(query: string): Promise<SearchResultItem[]> {
+  return (await searchLiveAssetsWithStatus(query)).results;
+}
+
+/**
+ * Same search, telling whether the market search answered. `answered: false` (rate limit, offline, outage)
+ * means an empty list proves nothing: the asset may exist.
+ */
+export async function searchLiveAssetsWithStatus(query: string): Promise<{ results: SearchResultItem[]; answered: boolean }> {
   const cleanQuery = query.trim();
-  if (!cleanQuery) return [];
+  if (!cleanQuery) return { results: [], answered: true };
+  let answered = false;
 
   const results: SearchResultItem[] = [];
   const seenSymbols = new Set<string>();
@@ -146,6 +155,7 @@ export async function searchLiveAssets(query: string): Promise<SearchResultItem[
     });
 
     if (response.ok) {
+      answered = true;
       const parsed = YahooSearchResponseSchema.safeParse(await response.json());
       const quotes = parsed.success ? parsed.data.quotes : null;
       if (quotes && Array.isArray(quotes)) {
@@ -210,7 +220,7 @@ export async function searchLiveAssets(query: string): Promise<SearchResultItem[
     }
   }
 
-  return results.slice(0, 8);
+  return { results: results.slice(0, 8), answered: answered || results.length > 0 };
 }
 
 // ---------------------------------------------------------------------------

@@ -16,6 +16,7 @@ import { ImportAssetsTable } from '../components/import/ImportAssetsTable';
 import { ACCOUNT_KINDS, AccountKind, accountKindToFields, fieldsToAccountKind } from '../constants/accountKinds';
 import SnapshotWizard from '../components/SnapshotWizard';
 import CashImportWizard from '../components/CashImportWizard';
+import ManualEntryForm from '../components/import/ManualEntryForm';
 import {
   Upload,
   FileText,
@@ -40,6 +41,7 @@ import {
   CheckCircle2,
   Landmark,
   PiggyBank,
+  PenLine,
   TrendingUp
 } from 'lucide-react';
 import { useImportWizard, WizardStep } from '../hooks/importHooks';
@@ -278,6 +280,8 @@ const Step1ContextSelection: React.FC<{
   const [newAccountKind, setNewAccountKind] = useState<AccountKind>('CTO');
   const takes = accountTakes(wizard.selectedAccount?.type);
   const [newAccountCurrency, setNewAccountCurrency] = useState('EUR');
+  // An investment account takes a file (history or snapshot) or one operation typed by hand (Epic E35)
+  const [manualEntry, setManualEntry] = useState(false);
 
   const handleCreateInstitute = async () => {
     if (!newInstituteName.trim()) return;
@@ -547,15 +551,16 @@ const Step1ContextSelection: React.FC<{
           </div>
           <p className="text-sm text-secondary mb-4">{t('importWizard.accountTakes.investment.body')}</p>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <button
-              onClick={() => wizard.setImportMode('history')}
-              className={`p-6 rounded-xl border-2 transition-all text-left ${wizard.importMode === 'history'
+              onClick={() => { setManualEntry(false); wizard.setImportMode('history'); }}
+              aria-pressed={!manualEntry && wizard.importMode === 'history'}
+              className={`p-6 rounded-xl border-2 transition-all text-left ${!manualEntry && wizard.importMode === 'history'
                 ? 'border-brand bg-brand/10'
                 : 'border-subtle bg-subtle hover:bg-card-hover'
                 }`}
             >
-              <History className={wizard.importMode === 'history' ? 'text-brand' : 'text-secondary'} size={28} />
+              <History className={!manualEntry && wizard.importMode === 'history' ? 'text-brand' : 'text-secondary'} size={28} />
               <div className="mt-3">
                 <span className="text-primary font-bold">{t('importWizard.mode.historyTitle')}</span>
                 <p className="text-secondary text-sm mt-1">{t('importWizard.mode.historyDescription')}</p>
@@ -563,21 +568,37 @@ const Step1ContextSelection: React.FC<{
             </button>
 
             <button
-              onClick={() => wizard.setImportMode('snapshot')}
-              className={`p-6 rounded-xl border-2 transition-all text-left ${wizard.importMode === 'snapshot'
+              onClick={() => { setManualEntry(false); wizard.setImportMode('snapshot'); }}
+              aria-pressed={!manualEntry && wizard.importMode === 'snapshot'}
+              className={`p-6 rounded-xl border-2 transition-all text-left ${!manualEntry && wizard.importMode === 'snapshot'
                 ? 'border-brand bg-brand/10'
                 : 'border-subtle bg-subtle hover:bg-card-hover'
                 }`}
             >
-              <Camera className={wizard.importMode === 'snapshot' ? 'text-brand' : 'text-secondary'} size={28} />
+              <Camera className={!manualEntry && wizard.importMode === 'snapshot' ? 'text-brand' : 'text-secondary'} size={28} />
               <div className="mt-3">
                 <span className="text-primary font-bold">{t('importWizard.mode.snapshotTitle')}</span>
                 <p className="text-secondary text-sm mt-1">{t('importWizard.mode.snapshotDescription')}</p>
               </div>
             </button>
+
+            <button
+              onClick={() => { setManualEntry(true); wizard.setImportMode('history'); }}
+              aria-pressed={manualEntry}
+              className={`p-6 rounded-xl border-2 transition-all text-left ${manualEntry
+                ? 'border-brand bg-brand/10'
+                : 'border-subtle bg-subtle hover:bg-card-hover'
+                }`}
+            >
+              <PenLine className={manualEntry ? 'text-brand' : 'text-secondary'} size={28} />
+              <div className="mt-3">
+                <span className="text-primary font-bold">{t('importWizard.mode.manualTitle')}</span>
+                <p className="text-secondary text-sm mt-1">{t('importWizard.mode.manualDescription')}</p>
+              </div>
+            </button>
           </div>
 
-          {wizard.importMode === 'snapshot' && (
+          {!manualEntry && wizard.importMode === 'snapshot' && (
             <div className="mt-4 bg-warning/10 border border-warning/20 rounded-lg p-3 text-warning text-sm">
               <AlertTriangle size={16} className="inline mr-2" />
               {t('importWizard.mode.snapshotWarning')}
@@ -619,16 +640,25 @@ const Step1ContextSelection: React.FC<{
             <p className="text-xs text-tertiary mt-1">{t('importWizard.costBasis.taxNote')}</p>
           </fieldset>
 
-          {/* Continue Button */}
-          <div className="mt-6 flex justify-end">
-            <Button
-              size="lg"
-              onClick={() => wizard.goToStep(2)}
-              disabled={!wizard.canProceedFromStep1}
-            >
-              {t('common:buttons.continue')} <ArrowRight size={18} className="ml-2" />
-            </Button>
-          </div>
+          {manualEntry && wizard.selectedAccount ? (
+            <ManualEntryForm
+              key={wizard.selectedAccount.id}
+              accountId={wizard.selectedAccount.id}
+              accountName={wizard.selectedAccount.name}
+              accountCurrency={wizard.selectedAccount.defaultCurrency || 'EUR'}
+            />
+          ) : (
+            /* Continue Button */
+            <div className="mt-6 flex justify-end">
+              <Button
+                size="lg"
+                onClick={() => wizard.goToStep(2)}
+                disabled={!wizard.canProceedFromStep1}
+              >
+                {t('common:buttons.continue')} <ArrowRight size={18} className="ml-2" />
+              </Button>
+            </div>
+          )}
         </div>
       )}
 

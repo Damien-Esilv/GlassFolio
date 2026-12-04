@@ -266,8 +266,8 @@ export function validateCurrency(
     } else {
         // Permissive mode: accept known currencies and crypto, warn on unknown
         if (!VALID_CURRENCIES.includes(normalized as typeof VALID_CURRENCIES[number])) {
-            // Check if it looks like a stock ticker (2-5 uppercase letters)
-            if (!/^[A-Z]{1,5}$/.test(normalized) && !/^[A-Z]{2,10}\d*$/.test(normalized)) {
+            // Check if it looks like a stock ticker (2-5 uppercase letters), or a Yahoo ticker with its market suffix (AIR.PA, VOD.L)
+            if (!/^[A-Z]{1,5}$/.test(normalized) && !/^[A-Z]{2,10}\d*$/.test(normalized) && !/^[A-Z0-9]{1,10}\.[A-Z]{1,3}$/.test(normalized)) {
                 errors.push({
                     field: fieldName,
                     message: `Unknown currency/asset code: ${normalized}`,

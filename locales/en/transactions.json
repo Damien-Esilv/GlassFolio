@@ -148,7 +148,9 @@
             "snapshotDescription": "Import current holdings with average prices",
             "snapshotWarning": "Snapshot mode creates synthetic BUY transactions based on Quantity × Average Price",
             "history": "History",
-            "snapshot": "Snapshot"
+            "snapshot": "Snapshot",
+            "manualTitle": "Manual entry",
+            "manualDescription": "Add one operation by hand, without a file"
         },
         "upload": {
             "importingTo": "Importing to:",
@@ -377,6 +379,82 @@
                 "short": "Trades and holdings",
                 "body": "Investment account: trades, dividends and holdings (shares, ETF, crypto). A statement of a checking account goes to a checking account."
             }
+        },
+        "manualEntry": {
+            "title": "Add an operation",
+            "intro": "The operation is saved to {{account}}. You can undo it from the import history.",
+            "kindLabel": "Operation type",
+            "kinds": {
+                "buy": "Buy",
+                "sell": "Sell",
+                "dividend": "Dividend",
+                "interest": "Interest",
+                "fee": "Fee",
+                "deposit": "Deposit",
+                "withdrawal": "Withdrawal"
+            },
+            "date": "Date",
+            "currency": "Currency",
+            "symbol": "Symbol or ISIN",
+            "symbolPlaceholder": "AIR.PA, AAPL, FR0000120073…",
+            "symbolHint": "An asset not yet in the portfolio is created when you save.",
+            "name": "Asset name (optional)",
+            "namePlaceholder": "Airbus",
+            "quantity": "Quantity",
+            "price": "Unit price",
+            "fees": "Fees",
+            "amount": "Amount",
+            "grossAmount": "Gross amount",
+            "tax": "Tax withheld",
+            "note": "Label (optional)",
+            "notePlaceholder": "E.g. monthly top-up",
+            "totalLabel": {
+                "buy": "Total paid, fees included",
+                "sell": "Total received, fees deducted",
+                "dividend": "Net received",
+                "interest": "Amount received",
+                "fee": "Amount paid",
+                "deposit": "Amount deposited",
+                "withdrawal": "Amount withdrawn"
+            },
+            "newAsset": "New asset: it will be added to the portfolio.",
+            "duplicateHint": "The same operation is already on this account (same date, amount, asset and fees).",
+            "duplicateConfirm": "This operation is already recorded. If it really happened twice, save it anyway.",
+            "save": "Save the operation",
+            "saveAnyway": "Save anyway",
+            "saved": "Operation saved: {{kind}}.",
+            "seeTransactions": "See transactions",
+            "undoHint": "Undo from the import history",
+            "errors": {
+                "account_not_found": "This account no longer exists.",
+                "invalid_kind": "Unknown operation type.",
+                "invalid_date": "The date is not valid.",
+                "future_date": "The date cannot be in the future.",
+                "missing_asset": "Enter the asset's symbol or ISIN.",
+                "invalid_quantity": "The quantity must be a positive number.",
+                "invalid_price": "The price must be a positive number or zero.",
+                "invalid_amount": "The amount must be a positive number.",
+                "invalid_fees": "Fees must be a positive number.",
+                "invalid_tax": "Tax must be a positive number.",
+                "invalid_currency": "Unknown currency.",
+                "invalid_row": "The operation is not valid.",
+                "duplicate": "This operation is already recorded.",
+                "commit_failed": "Saving failed. Try again."
+            },
+            "search": {
+                "held": "Held",
+                "searching": "Searching online…",
+                "noMatch": "No asset found online for \"{{symbol}}\". It will be created without an automatic price: check the ticker (AIR.PA for Euronext Paris, BTC-USD for bitcoin).",
+                "pickHint": "Pick a suggestion so the asset gets an automatic price.",
+                "offline": "Offline: only the assets you hold are suggested.",
+                "types": {
+                    "stock": "Stock",
+                    "etf": "ETF",
+                    "crypto": "Crypto",
+                    "index": "Index"
+                },
+                "unavailable": "The online search is not answering right now. You can still save: check the ticker (AIR.PA for Euronext Paris, BTC-USD for bitcoin)."
+            }
         }
     },
     "cashWizard": {
@@ -441,7 +519,25 @@
         "rollbackError": "Failed to rollback import batch. Please try again.",
         "viewAll": "View all history",
         "unknown": "Unknown",
-        "syncBadge": "Auto sync"
+        "syncBadge": "Auto sync",
+        "manualBadge": "Manual entry",
+        "group": {
+            "since": "since {{date}}",
+            "moreAccounts_one": "and {{count}} other account",
+            "moreAccounts_other": "and {{count}} other accounts",
+            "entries_one": "{{count}} entry",
+            "entries_other": "{{count}} entries",
+            "open": "View details",
+            "title": "Manual entries",
+            "span": "From {{from}} to {{to}}",
+            "trade": "{{quantity}} {{symbol}} at {{price}}",
+            "amountOn": "{{amount}} · {{symbol}}",
+            "operationDate": "Operation on {{date}}",
+            "recordedAt": "entered on {{date}}",
+            "undoneEntry": "Entry undone",
+            "undoAll": "Undo all {{count}} entries",
+            "undoAllConfirm": "Delete these {{count}} operations?"
+        }
     },
     "snapshotWizard": {
         "title": "Snapshot Import",

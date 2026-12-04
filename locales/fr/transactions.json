@@ -148,7 +148,9 @@
             "snapshotDescription": "Importer les positions actuelles avec prix moyens",
             "snapshotWarning": "Le mode snapshot crée des transactions BUY synthétiques basées sur Quantité × Prix moyen",
             "history": "Historique",
-            "snapshot": "Snapshot"
+            "snapshot": "Snapshot",
+            "manualTitle": "Saisie manuelle",
+            "manualDescription": "Ajouter une opération à la main, sans fichier"
         },
         "upload": {
             "importingTo": "Importation vers :",
@@ -377,6 +379,82 @@
                 "short": "Ordres et positions",
                 "body": "Compte d’investissement : ordres, dividendes et positions (actions, ETF, crypto). Un relevé de compte courant va dans un compte courant."
             }
+        },
+        "manualEntry": {
+            "title": "Ajouter une opération",
+            "intro": "L'opération est enregistrée sur {{account}}. Vous pourrez l'annuler depuis l'historique des imports.",
+            "kindLabel": "Type d'opération",
+            "kinds": {
+                "buy": "Achat",
+                "sell": "Vente",
+                "dividend": "Dividende",
+                "interest": "Intérêts",
+                "fee": "Frais",
+                "deposit": "Dépôt",
+                "withdrawal": "Retrait"
+            },
+            "date": "Date",
+            "currency": "Devise",
+            "symbol": "Symbole ou ISIN",
+            "symbolPlaceholder": "AIR.PA, AAPL, FR0000120073…",
+            "symbolHint": "Un actif absent du portefeuille est créé à l'enregistrement.",
+            "name": "Nom de l'actif (facultatif)",
+            "namePlaceholder": "Airbus",
+            "quantity": "Quantité",
+            "price": "Prix unitaire",
+            "fees": "Frais",
+            "amount": "Montant",
+            "grossAmount": "Montant brut",
+            "tax": "Impôt retenu à la source",
+            "note": "Libellé (facultatif)",
+            "notePlaceholder": "Ex. renforcement mensuel",
+            "totalLabel": {
+                "buy": "Total payé, frais compris",
+                "sell": "Total reçu, frais déduits",
+                "dividend": "Net reçu",
+                "interest": "Montant reçu",
+                "fee": "Montant payé",
+                "deposit": "Montant déposé",
+                "withdrawal": "Montant retiré"
+            },
+            "newAsset": "Nouvel actif : il sera ajouté au portefeuille.",
+            "duplicateHint": "La même opération existe déjà sur ce compte (même date, montant, actif et frais).",
+            "duplicateConfirm": "Cette opération est déjà enregistrée. Si elle a vraiment eu lieu deux fois, enregistrez-la quand même.",
+            "save": "Enregistrer l'opération",
+            "saveAnyway": "Enregistrer quand même",
+            "saved": "Opération enregistrée : {{kind}}.",
+            "seeTransactions": "Voir les transactions",
+            "undoHint": "Annuler depuis l'historique des imports",
+            "errors": {
+                "account_not_found": "Ce compte n'existe plus.",
+                "invalid_kind": "Type d'opération inconnu.",
+                "invalid_date": "La date n'est pas valide.",
+                "future_date": "La date ne peut pas être dans le futur.",
+                "missing_asset": "Indiquez le symbole ou l'ISIN de l'actif.",
+                "invalid_quantity": "La quantité doit être un nombre positif.",
+                "invalid_price": "Le prix doit être un nombre positif ou zéro.",
+                "invalid_amount": "Le montant doit être un nombre positif.",
+                "invalid_fees": "Les frais doivent être un nombre positif.",
+                "invalid_tax": "L'impôt doit être un nombre positif.",
+                "invalid_currency": "Devise non reconnue.",
+                "invalid_row": "L'opération n'est pas valide.",
+                "duplicate": "Cette opération est déjà enregistrée.",
+                "commit_failed": "L'enregistrement a échoué. Réessayez."
+            },
+            "search": {
+                "held": "Détenu",
+                "searching": "Recherche en ligne…",
+                "noMatch": "Aucun actif trouvé en ligne pour « {{symbol}} ». Il sera créé sans cours automatique : vérifiez le ticker (AIR.PA pour Euronext Paris, BTC-USD pour le bitcoin).",
+                "pickHint": "Choisissez une suggestion pour que l'actif ait un cours automatique.",
+                "offline": "Hors ligne : seuls vos actifs détenus sont proposés.",
+                "types": {
+                    "stock": "Action",
+                    "etf": "ETF",
+                    "crypto": "Crypto",
+                    "index": "Indice"
+                },
+                "unavailable": "La recherche en ligne ne répond pas pour le moment. Vous pouvez enregistrer quand même : vérifiez le ticker (AIR.PA pour Euronext Paris, BTC-USD pour le bitcoin)."
+            }
         }
     },
     "cashWizard": {
@@ -441,7 +519,25 @@
         "rollbackError": "Échec de l'annulation de l'import. Veuillez réessayer.",
         "viewAll": "Voir tout l'historique",
         "unknown": "Inconnu",
-        "syncBadge": "Synchro auto"
+        "syncBadge": "Synchro auto",
+        "manualBadge": "Saisie manuelle",
+        "group": {
+            "since": "depuis le {{date}}",
+            "moreAccounts_one": "et {{count}} autre compte",
+            "moreAccounts_other": "et {{count}} autres comptes",
+            "entries_one": "{{count}} saisie",
+            "entries_other": "{{count}} saisies",
+            "open": "Voir le détail",
+            "title": "Saisies manuelles",
+            "span": "Du {{from}} au {{to}}",
+            "trade": "{{quantity}} {{symbol}} à {{price}}",
+            "amountOn": "{{amount}} · {{symbol}}",
+            "operationDate": "Opération du {{date}}",
+            "recordedAt": "saisie le {{date}}",
+            "undoneEntry": "Saisie annulée",
+            "undoAll": "Annuler les {{count}} saisies",
+            "undoAllConfirm": "Supprimer ces {{count}} opérations ?"
+        }
     },
     "snapshotWizard": {
         "title": "Import snapshot",

@@ -48,6 +48,7 @@ import { portfolioService } from '../portfolioService';
 import { buildLedger, resolveQuantity, sortChronologically } from '../portfolio/positionLedger';
 import { validateCSVRow } from '../../types/schemas';
 import { buildRowContext, normalizeRow } from './rowNormalizer';
+import { attachLegacyManualRows } from './legacyManualRows';
 
 // ============================================================================
 // TYPES
@@ -426,7 +427,7 @@ export function flagDuplicates(candidates: StagedTransaction[], storedCounts: Ma
  * Warn (never reject) when a sell exceeds what the account holds at that date: earlier imports
  * plus earlier rows of this file. Partial histories are normal, so this stays a warning.
  */
-function flagOversells(candidates: StagedTransaction[], accountId: string): void {
+export function flagOversells(candidates: StagedTransaction[], accountId: string): void {
     const held = new Map<string, number>();
     for (const [key, entry] of buildLedger(db.getUnifiedTransactionsByAccount(accountId))) {
         held.set(key, entry.state.quantity);
@@ -801,6 +802,8 @@ async function recalculatePositions(): Promise<void> {
  */
 export async function getImportHistory(): Promise<ImportBatch[]> {
     await delay(100);
+    // Manual rows of older versions get their own batch, so they show here and can be undone (TGLA-268)
+    attachLegacyManualRows();
     return db.getImportBatches();
 }
 
