@@ -228,6 +228,7 @@ function writeResetData(data: Record<string, any[]>): void {
     if (data.mappingTemplates) db.saveMappingTemplates(data.mappingTemplates);
     if (data.assetPositions) db.saveAssetPositions(data.assetPositions);
     if (data.instruments) db.saveInstruments(data.instruments);
+    if (data.valuationPoints) db.saveValuationPoints(data.valuationPoints);
     if (data.quests && typeof (db as any).saveQuests === 'function') {
         (db as any).saveQuests(data.quests);
     }
@@ -299,6 +300,7 @@ export async function mergeBackupData(data: Record<string, any[]>): Promise<{ im
     if (data.mappingTemplates) db.saveMappingTemplates(mergeEntityList(db.getMappingTemplates(), data.mappingTemplates));
     if (data.assetPositions) db.saveAssetPositions(mergeEntityList(db.getAssetPositions(), data.assetPositions));
     if (data.instruments) db.saveInstruments(mergeEntityList(db.getInstruments(), data.instruments));
+    if (data.valuationPoints) db.saveValuationPoints(mergeEntityList(db.getValuationPoints(), data.valuationPoints));
     if (data.quests && typeof (db as any).saveQuests === 'function' && typeof (db as any).getQuests === 'function') {
         (db as any).saveQuests(mergeEntityList((db as any).getQuests(), data.quests));
     }

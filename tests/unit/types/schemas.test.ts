@@ -6,7 +6,8 @@ import {
     CSVRowSchema,
     safeParseTransaction,
     safeParseGoal,
-    safeParsePosition
+    safeParsePosition,
+    repairPosition
 } from '../../../src/types/schemas';
 
 describe('Domain Schemas (Zod)', () => {
@@ -81,6 +82,16 @@ describe('Domain Schemas (Zod)', () => {
 
             const result = safeParsePosition(validPosition);
             expect(result.success).toBe(true);
+        });
+
+        it('keeps the valuation mode of a position, and drops an unknown one (E34)', () => {
+            const flat = {
+                id: 'pos-2', symbol: 'FLAT', instrument: 'Flat', quantity: 1, avgCost: 1, lastPrice: 1,
+                marketValue: 1, unrealizedPL: 0, unrealizedPLPercent: 0, type: 'RealEstate', currency: 'EUR',
+                valuationMode: 'manual',
+            };
+            expect(repairPosition(flat)?.valuationMode).toBe('manual');
+            expect(repairPosition({ ...flat, valuationMode: 'guess' })?.valuationMode).toBeUndefined();
         });
     });
 

@@ -35,7 +35,8 @@ import {
     CashflowUpcoming,
     CashflowRecurringDecision,
     CashflowBudget,
-    CashflowSettings
+    CashflowSettings,
+    ValuationPoint
 } from '../types';
 import {
     institutes as initialInstitutes,
@@ -84,7 +85,9 @@ const STORAGE_KEYS = {
     CASHFLOW_UPCOMING: 'glassfolio_cashflow_upcoming',
     CASHFLOW_RECURRING: 'glassfolio_cashflow_recurring',
     CASHFLOW_BUDGETS: 'glassfolio_cashflow_budgets',
-    CASHFLOW_SETTINGS: 'glassfolio_cashflow_settings'
+    CASHFLOW_SETTINGS: 'glassfolio_cashflow_settings',
+    // Dated values of the assets not priced by the market (Epic E34, TGLA-276)
+    VALUATION_POINTS: 'glassfolio_valuation_points'
 };
 
 /**
@@ -590,6 +593,15 @@ class MockDB {
         appStorage.setItem(STORAGE_KEYS.CASHFLOW_TOMBSTONES, JSON.stringify(data));
     }
 
+    /** Dated values of the assets not priced by the market (TGLA-276). */
+    getValuationPoints(): ValuationPoint[] {
+        return this.readList<ValuationPoint>(STORAGE_KEYS.VALUATION_POINTS, () => []);
+    }
+
+    saveValuationPoints(data: ValuationPoint[]) {
+        appStorage.setItem(STORAGE_KEYS.VALUATION_POINTS, JSON.stringify(data));
+    }
+
     /** Operations the banks announce as coming (TGLA-254), outside the journal. */
     getCashflowUpcoming(): CashflowUpcoming[] {
         return this.readList<CashflowUpcoming>(STORAGE_KEYS.CASHFLOW_UPCOMING, () => []);
@@ -756,6 +768,7 @@ class MockDB {
             cashflowUpcoming: pick(() => this.getCashflowUpcoming(), STORAGE_KEYS.CASHFLOW_UPCOMING),
             cashflowRecurring: pick(() => this.getCashflowRecurring(), STORAGE_KEYS.CASHFLOW_RECURRING),
             cashflowBudgets: pick(() => this.getCashflowBudgets(), STORAGE_KEYS.CASHFLOW_BUDGETS),
+            valuationPoints: pick(() => this.getValuationPoints(), STORAGE_KEYS.VALUATION_POINTS),
             cashflowSettings: persistedOnly
                 ? this.readPersistedList(STORAGE_KEYS.CASHFLOW_SETTINGS)
                 : [this.getCashflowSettings()],
@@ -809,6 +822,7 @@ class MockDB {
             STORAGE_KEYS.CASHFLOW_UPCOMING,
             STORAGE_KEYS.CASHFLOW_RECURRING,
             STORAGE_KEYS.CASHFLOW_BUDGETS,
+            STORAGE_KEYS.VALUATION_POINTS,
         ];
         zeroKeys.forEach(key => appStorage.setItem(key, '[]'));
         this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));

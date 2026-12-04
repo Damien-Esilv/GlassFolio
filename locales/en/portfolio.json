@@ -134,6 +134,36 @@
                 "reference": "The value follows a reference price (for example the gold price).",
                 "estimate": "The value is estimated automatically; you can correct it.",
                 "manual": "The value is the one you enter below, until your next update."
+            },
+            "provisionalPriceHint": "Optional. Used only until the next automatic price."
+        },
+        "valuationHistory": {
+            "title": "Valuation history",
+            "hint": "The value of one unit at a date. The latest one is the asset's current value; the charts follow these values. Each change is saved at once.",
+            "date": "Date",
+            "value": "Value per unit ({{currency}})",
+            "add": "Add",
+            "empty": "No value yet: the asset is shown at its purchase price.",
+            "edit": "Edit this value",
+            "delete": "Delete this value",
+            "save": "Save this value",
+            "deleteConfirm": "Delete the value of {{date}}?",
+            "deleteYes": "Delete",
+            "origins": {
+                "entry": "Entered",
+                "estimate": "Estimate",
+                "confirmed": "Confirmed"
+            },
+            "errors": {
+                "instrument_not_found": "This asset no longer exists.",
+                "invalid_date": "Enter a valid date.",
+                "future_date": "The date cannot be in the future.",
+                "invalid_value": "Enter a value greater than zero.",
+                "invalid_currency": "The currency must be a 3-letter code (EUR, USD…).",
+                "invalid_origin": "Unknown origin for this value.",
+                "date_taken": "There is already a value on that date: edit it instead.",
+                "not_found": "This value no longer exists.",
+                "failed": "The value could not be saved. Nothing was changed."
             }
         }
     },

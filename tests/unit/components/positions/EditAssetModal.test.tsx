@@ -64,11 +64,39 @@ describe('EditAssetModal', () => {
     expect(db.getInstruments().map(i => i.id)).toEqual(['i2']);
   });
 
-  it('tells that an "Other" asset is valued by hand', () => {
+  it('shows the dated values of an "Other" asset, valued by hand', () => {
     render(<EditAssetModal position={position()} onClose={vi.fn()} onSaved={vi.fn()} />);
     fireEvent.change(screen.getByLabelText('Asset type'), { target: { value: 'other' } });
-    expect(screen.getAllByText(/No automatic price/).length).toBeGreaterThan(0);
+    expect(screen.getByText('Valuation history')).toBeDefined();
+    expect(screen.queryByLabelText(/Manual Current Price/)).toBeNull();
     expect((screen.getByLabelText('Valuation') as HTMLSelectElement).value).toBe('manual');
+  });
+
+  it('adds a value at a date at once, and values the positions again when the dialog closes (TGLA-276)', async () => {
+    db.saveInstruments([instrument('i1', 'NEAR', { type: 'real_estate' })]);
+    const onSaved = vi.fn();
+    const onClose = vi.fn();
+    render(<EditAssetModal position={position({ type: 'RealEstate', valuationMode: 'manual' })} onClose={onClose} onSaved={onSaved} />);
+
+    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2025-06-01' } });
+    fireEvent.change(screen.getByLabelText('Value per unit (EUR)'), { target: { value: '250000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(db.getValuationPoints()).toEqual([expect.objectContaining({ instrumentId: 'i1', date: '2025-06-01', value: 250000 })]));
+    expect(await screen.findByText('01/06/2025')).toBeDefined();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' }).at(-1) as HTMLElement);
+    expect(onSaved).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('refuses a value dated in the future', async () => {
+    db.saveInstruments([instrument('i1', 'NEAR', { type: 'collectible' })]);
+    render(<EditAssetModal position={position({ type: 'Collectible', valuationMode: 'manual' })} onClose={vi.fn()} onSaved={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2999-01-01' } });
+    fireEvent.change(screen.getByLabelText('Value per unit (EUR)'), { target: { value: '10' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(await screen.findByText('The date cannot be in the future.')).toBeDefined();
+    expect(db.getValuationPoints()).toEqual([]);
   });
 
   it('lets the user value a listed share by hand, and stores only that choice (E34, TGLA-275)', async () => {

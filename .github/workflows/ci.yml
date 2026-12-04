@@ -348,7 +348,9 @@ jobs:
             #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
             # 5216 -> 5248: manual entry in the Import menu, its online ticker search and the grouped manual entries of
             #               the import history, with their EN/FR texts (TGLA-268, TGLA-269): the build crossed the limit by 12 KB
-            limit_kb: 5248
+            # 5248 -> 5280: new asset classes (Epic E34): the dated valuation history, its editor in the asset
+            #               dialog, its AI tools and EN/FR texts (TGLA-276), ~16 KB; the Mac measures 5232 KB, CI ~12 KB more
+            limit_kb: 5280
             landing: absent
             smoke: false
           - label: cloud-app
@@ -379,7 +381,9 @@ jobs:
             #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
             # 5216 -> 5248: manual entry in the Import menu, its online ticker search and the grouped manual entries of
             #               the import history, with their EN/FR texts (TGLA-268, TGLA-269): the build crossed the limit by 12 KB
-            limit_kb: 5248
+            # 5248 -> 5280: new asset classes (Epic E34): the dated valuation history, its editor in the asset
+            #               dialog, its AI tools and EN/FR texts (TGLA-276), ~16 KB; the Mac measures 5232 KB, CI ~12 KB more
+            limit_kb: 5280
             landing: absent
             smoke: false
           - label: showcase

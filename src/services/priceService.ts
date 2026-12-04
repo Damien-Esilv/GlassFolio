@@ -18,8 +18,8 @@ import { appStorage } from './storage/appStorage';
 import { db } from './db';
 import { secretsService } from './security/secretsService';
 import { currencyService } from './currencyService';
-import { LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY } from './storage/storageKeys';
 import { isMarketValued, positionValuationMode } from './portfolio/valuationMode';
+import { dayTime, getValuationPoints, groupValuationPoints, latestValuation, sampleCurve, valuationAnchors } from './portfolio/valuationHistory';
 import {
     CoinGeckoSimplePriceSchema,
     PriceCacheSchema,
@@ -193,15 +193,14 @@ function toYahooTicker(pos: Position): string | null {
 }
 
 
-export interface ManualPricePoint {
-    date: string; // ISO 8601 string
-    price: number;
-}
-
-export function saveManualPrice(symbol: string, price: number): void {
+/**
+ * A price typed by hand for an asset priced by the market: kept in the price cache until the next market
+ * fetch, and used only when the market has no price for it. An asset not priced by the market keeps its
+ * values in its dated valuation history instead (TGLA-276).
+ */
+export function setProvisionalPrice(symbol: string, price: number): void {
     const cleanSymbol = symbol.trim().toUpperCase();
-
-    // 1. Update active cache
+    if (!cleanSymbol || !Number.isFinite(price) || price <= 0) return;
     try {
         const raw = appStorage.getItem(CACHE_KEY);
         const parsed: PriceCache = raw ? JSON.parse(raw) : { data: {}, fetchedAt: new Date().toISOString() };
@@ -213,63 +212,26 @@ export function saveManualPrice(symbol: string, price: number): void {
     } catch {
         // Storage fallback
     }
-
-    // 2. Record historical price point
-    try {
-        let rawHistory = appStorage.getItem(MANUAL_PRICE_HISTORY_KEY);
-        if (!rawHistory) {
-            const legacy = appStorage.getBacking().getItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
-            if (legacy) {
-                rawHistory = legacy;
-                appStorage.getBacking().removeItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
-            }
-        }
-        const historyMap: Record<string, ManualPricePoint[]> = rawHistory ? JSON.parse(rawHistory) : {};
-        const symbolHistory = historyMap[cleanSymbol] ?? [];
-
-        symbolHistory.push({
-            date: new Date().toISOString(),
-            price
-        });
-
-        historyMap[cleanSymbol] = symbolHistory;
-        appStorage.setItem(MANUAL_PRICE_HISTORY_KEY, JSON.stringify(historyMap));
-        appStorage.getBacking().removeItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
-    } catch {
-        // Storage fallback
-    }
 }
 
-export function getManualPriceHistory(symbol: string): ManualPricePoint[] {
-    try {
-        const cleanSymbol = symbol.trim().toUpperCase();
-        let rawHistory = appStorage.getItem(MANUAL_PRICE_HISTORY_KEY);
-        if (!rawHistory) {
-            const legacy = appStorage.getBacking().getItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
-            if (legacy) {
-                rawHistory = legacy;
-                try {
-                    appStorage.setItem(MANUAL_PRICE_HISTORY_KEY, legacy);
-                    appStorage.getBacking().removeItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
-                } catch {
-                    // Ignore storage error
-                }
-            }
-        }
-        if (!rawHistory) return [];
-        const historyMap: Record<string, ManualPricePoint[]> = JSON.parse(rawHistory);
-        return historyMap[cleanSymbol] ?? [];
-    } catch {
-        return [];
-    }
+/** The asset id of a position: its own, else the asset with its symbol (positions saved by older builds). */
+function instrumentIdOf(pos: Position, bySymbol: () => Map<string, string>): string | undefined {
+    return pos.instrumentId ?? bySymbol().get(pos.symbol.trim().toUpperCase());
 }
 
-/** Latest price the user entered by hand for a symbol, if any. */
-function latestManualPrice(symbol: string): number | undefined {
-    const points = getManualPriceHistory(symbol);
-    if (points.length === 0) return undefined;
-    const latest = points.reduce((a, b) => (new Date(b.date).getTime() >= new Date(a.date).getTime() ? b : a));
-    return latest.price > 0 ? latest.price : undefined;
+/** Lazily built map of asset ids by symbol. */
+function lazyInstrumentIdsBySymbol(): () => Map<string, string> {
+    let map: Map<string, string> | null = null;
+    return () => {
+        if (!map) {
+            map = new Map();
+            for (const instrument of db.getInstruments()) {
+                const symbol = instrument.marketIdentifier.symbol.trim().toUpperCase();
+                if (symbol && !map.has(symbol)) map.set(symbol, instrument.id);
+            }
+        }
+        return map;
+    };
 }
 
 /** The price cache; an expired one only when `allowStale` (last known prices, when a source fails). */
@@ -354,9 +316,8 @@ export function clearPriceCache(): void {
     // A full reset (the user forces a refresh) also lifts a Yahoo rate-limit pause
     resetYahooPause();
     lastRefreshUsedProviderQuotes = false;
+    // Values typed by hand are user data (the valuation history), never part of the price cache
     appStorage.removeItem(CACHE_KEY);
-    appStorage.removeItem(MANUAL_PRICE_HISTORY_KEY);
-    appStorage.getBacking().removeItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
 }
 
 /**
@@ -604,22 +565,27 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
         }
     }
 
+    // Assets not valued by the market: their dated values (TGLA-276), read once for all positions
+    const valuations = positions.some(p => p.type !== 'Cash' && !isMarketValued(positionValuationMode(p))) ? groupValuationPoints() : null;
+    const idsBySymbol = lazyInstrumentIdsBySymbol();
+
     // Apply resolved prices to positions
     return Promise.all(positions.map(async pos => {
         if (pos.type === 'Cash') return pos;
         const ticker = toYahooTicker(pos);
-        // Not valued by the market: the latest price entered by hand, kept in the manual price history (the
-        // 15-minute price cache would drop it); valued by the market: the fetched or cached market price.
-        const manualPrice = isMarketValued(positionValuationMode(pos)) ? undefined : latestManualPrice(pos.symbol);
+        // Not valued by the market: the latest value of its valuation history (the 15-minute price cache
+        // would drop it); valued by the market: the fetched or cached market price.
+        const instrumentId = valuations && !isMarketValued(positionValuationMode(pos)) ? instrumentIdOf(pos, idsBySymbol) : undefined;
+        const valuation = instrumentId ? latestValuation(valuations?.get(instrumentId) ?? []) : undefined;
         const symbolKey = pos.symbol.trim().toUpperCase();
         const priceKey = ticker && prices[ticker] ? ticker : symbolKey;
-        const quotedPrice = manualPrice ?? prices[priceKey];
+        const quotedPrice = valuation?.value ?? prices[priceKey];
 
         if (!quotedPrice) return pos;
 
         // The cost basis is in the position's currency, so the market price must be too
-        // (a BTC-USD or AAPL quote held on a EUR account).
-        const rate = manualPrice !== undefined ? 1 : await quoteToPositionRate(quoteCurrencyOf(priceKey, currencies), pos);
+        // (a BTC-USD or AAPL quote held on a EUR account, a value typed in another currency).
+        const rate = await quoteToPositionRate(valuation ? valuation.currency.toUpperCase() : quoteCurrencyOf(priceKey, currencies), pos);
         const resolvedPrice = quotedPrice * rate;
 
         const marketValue = pos.quantity * resolvedPrice;
@@ -648,6 +614,42 @@ export interface HistoricalPricePoint {
 
 export const HISTORICAL_PRICE_CACHE_KEY = 'gf_historical_price_cache';
 
+const DAY_MS = 24 * 3600 * 1000;
+
+/** Number of values drawn for a time range of a valuation history (one a day at most). */
+const VALUATION_SAMPLES: Record<string, number> = { '1D': 2, '1W': 8, '1M': 31, '3M': 46, 'YTD': 53, '1Y': 53, 'ALL': 60 };
+
+/**
+ * The curve of an asset not valued by the market over a time range, in the position's currency: straight
+ * from one dated value to the next, flat after the last (TGLA-276). Without any dated value, a flat line
+ * at its current value. Never a synthetic series.
+ */
+export function getValuationHistory(pos: Position, timeRange: string = '1Y', now: number = Date.now()): HistoricalPricePoint[] {
+    const instrumentId = instrumentIdOf(pos, lazyInstrumentIdsBySymbol());
+    const points = instrumentId ? getValuationPoints(instrumentId) : [];
+    const posCurrency = (pos.currency || 'EUR').trim().toUpperCase();
+    const anchors = points.length > 0
+        ? valuationAnchors(points, point => currencyService.convertAmount(point.value, point.currency, posCurrency))
+        : pos.lastPrice > 0 ? [{ time: now, value: pos.lastPrice }] : [];
+    if (anchors.length === 0) return [];
+
+    let start: number;
+    switch (timeRange) {
+        case '1D': start = now - DAY_MS; break;
+        case '1W': start = now - 7 * DAY_MS; break;
+        case '1M': start = now - 30 * DAY_MS; break;
+        case '3M': start = now - 90 * DAY_MS; break;
+        case 'YTD': start = new Date(new Date(now).getFullYear(), 0, 1).getTime(); break;
+        case 'ALL': {
+            const first = points.length > 0 ? dayTime(points[0].date) : NaN;
+            start = Number.isFinite(first) && first < now - 30 * DAY_MS ? first : now - 365 * DAY_MS;
+            break;
+        }
+        default: start = now - 365 * DAY_MS;
+    }
+    return sampleCurve(anchors, start, now, VALUATION_SAMPLES[timeRange] ?? VALUATION_SAMPLES['1Y']);
+}
+
 interface HistoricalPriceCache {
     data: Record<string, HistoricalPricePoint[]>;
     /** Quote currency of each cached series; absent means the position's own currency. */
@@ -673,7 +675,8 @@ export function getCachedRealPriceHistory(
     timeRange: '1D' | '1W' | '1M' | '3M' | '1Y' | 'ALL' | string = '1Y',
     options: { allowEstimate?: boolean } = {}
 ): HistoricalPricePoint[] | null {
-    if (!pos || pos.type === 'Cash' || !isMarketValued(positionValuationMode(pos))) return null;
+    if (!pos || pos.type === 'Cash') return null;
+    if (!isMarketValued(positionValuationMode(pos))) return getValuationHistory(pos, timeRange);
     const allowEstimate = options.allowEstimate ?? true;
     const ticker = toYahooTicker(pos) || pos.symbol.trim().toUpperCase();
     const cacheKey = `${ticker}_${timeRange}`;
@@ -713,7 +716,9 @@ export async function fetchRealPriceHistory(
     options: { allowEstimate?: boolean } = {}
 ): Promise<HistoricalPricePoint[]> {
     const allowEstimate = options.allowEstimate ?? true;
-    if (!pos || pos.type === 'Cash' || !isMarketValued(positionValuationMode(pos))) return [];
+    if (!pos || pos.type === 'Cash') return [];
+    // Dated values, not a market series: real data, so returned even when estimates are refused
+    if (!isMarketValued(positionValuationMode(pos))) return getValuationHistory(pos, timeRange);
 
     const ticker = toYahooTicker(pos) || pos.symbol.trim().toUpperCase();
     const cacheKey = `${ticker}_${timeRange}`;

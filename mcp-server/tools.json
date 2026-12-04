@@ -212,6 +212,28 @@
       }
     },
     {
+      "name": "delete_valuation",
+      "description": "Delete one dated value of an asset (its id comes from list_valuation_history). The asset is then valued with its previous value. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pointId": {
+            "type": "string",
+            "description": "Id of the value to delete (from list_valuation_history)"
+          }
+        },
+        "required": [
+          "pointId"
+        ]
+      },
+      "annotations": {
+        "title": "delete_valuation",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "export_gdpr_archive",
       "description": "Download the GDPR access / portability archive (profile, consent, JSON backup and CSV files) of the current real account in the browser. Not available for the demo account. Requires explicit user confirmation. The archive content is never returned to the assistant.",
       "inputSchema": {
@@ -967,6 +989,29 @@
       }
     },
     {
+      "name": "list_valuation_history",
+      "description": "List the dated values of an asset that is not priced by the market (real estate, precious metal, collectible, vehicle, private equity, delisted share…): each point is the value of one unit at a date, entered by hand, estimated or confirmed. The latest point is the current value. Identify the asset with instrumentId (see list_instruments) or its symbol.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Id of the asset (from list_instruments)"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Symbol of the asset, when the id is not known"
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_valuation_history",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "list_vault_secrets",
       "description": "List all configured external API providers in the encrypted secrets vault (masked values only).",
       "inputSchema": {
@@ -1335,6 +1380,48 @@
       },
       "annotations": {
         "title": "record_transaction",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "record_valuation",
+      "description": "Record the value of one unit of an asset not priced by the market at a date (today when no date is given), for example the estimated value of a flat or of a gold coin. A value already recorded on that date is replaced. The date cannot be in the future. Positions are valued with the latest value. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Id of the asset (from list_instruments)"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Symbol of the asset, when the id is not known"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date of the value (YYYY-MM-DD); today when absent"
+          },
+          "value": {
+            "type": "number",
+            "description": "Value of one unit, greater than zero"
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency code; the asset currency when absent"
+          },
+          "note": {
+            "type": "string",
+            "description": "Where the value comes from (appraisal, ad, notary…)"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "annotations": {
+        "title": "record_valuation",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false

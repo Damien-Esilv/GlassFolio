@@ -11,7 +11,8 @@ import {
     InstrumentValidationError,
     instrumentService,
 } from '../../services/instrumentService';
-import { saveManualPrice } from '../../services/priceService';
+import { setProvisionalPrice } from '../../services/priceService';
+import { ValuationHistoryEditor } from './ValuationHistoryEditor';
 import { availableValuationModes, defaultValuationMode, isMarketValued, valuationModeOf } from '../../services/portfolio/valuationMode';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -32,7 +33,6 @@ const fieldClass =
  */
 export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClose, onSaved }) => {
     const dialogRef = useRef<HTMLDivElement>(null);
-    useEscapeKey(onClose);
     useFocusTrap(dialogRef, true);
     const { t } = useTranslation('portfolio');
     const instrument = useMemo(() => instrumentService.findInstrumentForPosition(position), [position]);
@@ -53,6 +53,15 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     const [saving, setSaving] = useState(false);
     const [saveIssues, setSaveIssues] = useState<InstrumentIssue[]>([]);
     const [failed, setFailed] = useState(false);
+    // Dated values are saved at once: the positions are valued again when the dialog closes
+    const [historyChanged, setHistoryChanged] = useState(false);
+    const close = (): void => {
+        if (historyChanged) void onSaved();
+        onClose();
+    };
+    useEscapeKey(close);
+
+    const showHistory = Boolean(instrument) && !isMarketValued(mode);
 
     // Only a choice that differs from the type's default is stored: the default follows the type
     const patch: InstrumentPatch = {
@@ -81,8 +90,9 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                 const res = await instrumentService.updateInstrument(instrument.id, patch, { mergeInto });
                 finalSymbol = res.instrument.marketIdentifier.symbol;
             }
+            // A market-priced asset (or one without a record) takes a provisional price; the others keep dated values
             const newPrice = parseFloat(price);
-            if (!isNaN(newPrice) && newPrice > 0) saveManualPrice(finalSymbol, newPrice);
+            if (!showHistory && !isNaN(newPrice) && newPrice > 0) setProvisionalPrice(finalSymbol, newPrice);
             await onSaved();
             onClose();
         } catch (err: unknown) {
@@ -116,7 +126,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                         <h3 className="text-lg font-bold text-primary">{t('positions.editAsset.title')}</h3>
                         <p className="text-xs text-tertiary">{position.instrument} ({position.symbol})</p>
                     </div>
-                    <button onClick={onClose} className="p-1 rounded-lg hover:bg-subtle text-secondary" aria-label={t('positions.manualModal.cancel')}>
+                    <button onClick={close} className="p-1 rounded-lg hover:bg-subtle text-secondary" aria-label={t('positions.manualModal.cancel')}>
                         <X size={18} />
                     </button>
                 </div>
@@ -167,22 +177,26 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                     </p>
                 )}
 
-                <div>
-                    <label htmlFor="asset-price" className="block text-xs font-medium text-secondary mb-1">
-                        {t('positions.manualModal.priceLabel', { currency: position.currency || 'EUR' })}
-                    </label>
-                    <input
-                        id="asset-price"
-                        type="number"
-                        step="any"
-                        min="0"
-                        placeholder={position.lastPrice.toString()}
-                        value={price}
-                        onChange={e => setPrice(e.target.value)}
-                        className={`${fieldClass} font-mono`}
-                    />
-                    {!isMarketValued(mode) && <p className="text-[11px] text-tertiary mt-1">{t('positions.editAsset.otherPriceHint')}</p>}
-                </div>
+                {showHistory && instrument ? (
+                    <ValuationHistoryEditor instrument={instrument} onChanged={() => setHistoryChanged(true)} />
+                ) : (
+                    <div>
+                        <label htmlFor="asset-price" className="block text-xs font-medium text-secondary mb-1">
+                            {t('positions.manualModal.priceLabel', { currency: position.currency || 'EUR' })}
+                        </label>
+                        <input
+                            id="asset-price"
+                            type="number"
+                            step="any"
+                            min="0"
+                            placeholder={position.lastPrice.toString()}
+                            value={price}
+                            onChange={e => setPrice(e.target.value)}
+                            className={`${fieldClass} font-mono`}
+                        />
+                        <p className="text-[11px] text-tertiary mt-1">{t(isMarketValued(mode) ? 'positions.editAsset.provisionalPriceHint' : 'positions.editAsset.otherPriceHint')}</p>
+                    </div>
+                )}
 
                 {issues.length > 0 && (
                     <ul className="space-y-1.5" aria-live="polite">
@@ -205,7 +219,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                             {t('positions.editAsset.mergeInto', { name: dup.params?.name, symbol: dup.params?.symbol })}
                         </Button>
                     ))}
-                    <Button variant="ghost" size="sm" onClick={onClose}>{t('positions.manualModal.cancel')}</Button>
+                    <Button variant="ghost" size="sm" onClick={close}>{t('positions.manualModal.cancel')}</Button>
                     <Button size="sm" disabled={saving || blocking || duplicates.length > 0} onClick={() => void save()}>
                         {t('positions.editAsset.save')}
                     </Button>

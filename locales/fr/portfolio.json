@@ -134,6 +134,36 @@
                 "reference": "La valeur suit un cours de référence (par exemple le cours de l'or).",
                 "estimate": "La valeur est estimée automatiquement ; vous pouvez la corriger.",
                 "manual": "La valeur est celle que vous saisissez ci-dessous, jusqu'à votre prochaine mise à jour."
+            },
+            "provisionalPriceHint": "Facultatif. Utilisé seulement jusqu'au prochain cours automatique."
+        },
+        "valuationHistory": {
+            "title": "Historique des valeurs",
+            "hint": "La valeur d'une unité à une date. La plus récente est la valeur actuelle de l'actif ; les graphiques suivent ces valeurs. Chaque modification est enregistrée aussitôt.",
+            "date": "Date",
+            "value": "Valeur unitaire ({{currency}})",
+            "add": "Ajouter",
+            "empty": "Aucune valeur pour l'instant : l'actif est compté à son prix d'achat.",
+            "edit": "Modifier cette valeur",
+            "delete": "Supprimer cette valeur",
+            "save": "Enregistrer cette valeur",
+            "deleteConfirm": "Supprimer la valeur du {{date}} ?",
+            "deleteYes": "Supprimer",
+            "origins": {
+                "entry": "Saisie",
+                "estimate": "Estimation",
+                "confirmed": "Confirmée"
+            },
+            "errors": {
+                "instrument_not_found": "Cet actif n'existe plus.",
+                "invalid_date": "Saisissez une date valide.",
+                "future_date": "La date ne peut pas être dans le futur.",
+                "invalid_value": "Saisissez une valeur supérieure à zéro.",
+                "invalid_currency": "La devise doit être un code de 3 lettres (EUR, USD…).",
+                "invalid_origin": "Origine inconnue pour cette valeur.",
+                "date_taken": "Il y a déjà une valeur à cette date : modifiez-la plutôt.",
+                "not_found": "Cette valeur n'existe plus.",
+                "failed": "La valeur n'a pas pu être enregistrée. Rien n'a été modifié."
             }
         }
     },

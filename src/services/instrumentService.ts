@@ -27,6 +27,7 @@ import { taxService } from './fiscal/taxService';
 import { forgetCachedPrices } from './priceService';
 import { classifyAsset } from './assetClassifier';
 import { isMarketValued, isValuationModeAllowed, valuationModeOf } from './portfolio/valuationMode';
+import { moveValuations } from './portfolio/valuationHistory';
 
 // ============================================================================
 // TYPES
@@ -398,6 +399,8 @@ function mergeInstrumentRecords(sourceId: string, targetId: string): Instrument 
             : tx
     ));
     db.saveInstruments(all.filter(i => i.id !== source.id).map(i => (i.id === target.id ? merged : i)));
+    // Its dated values follow it (TGLA-276)
+    moveValuations(source.id, target.id);
     return merged;
 }
 

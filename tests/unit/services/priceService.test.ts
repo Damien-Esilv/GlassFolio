@@ -16,11 +16,14 @@ import {
   refreshPositionPrices,
   clearPriceCache,
   getLastPriceFetchTime,
-  getManualPriceHistory,
-  saveManualPrice,
+  setProvisionalPrice,
   getCachedRealPriceHistory,
+  fetchRealPriceHistory,
   HISTORICAL_PRICE_CACHE_KEY,
 } from '../../../src/services/priceService';
+import { db } from '../../../src/services/db';
+import { recordValuation } from '../../../src/services/portfolio/valuationHistory';
+import type { Instrument, InstrumentType } from '../../../src/types';
 import {
   MANUAL_PRICE_HISTORY_KEY,
   LEGACY_MANUAL_PRICE_HISTORY_KEY,
@@ -43,6 +46,17 @@ const makePosition = (overrides: Partial<Position> = {}): Position => ({
   source: 'TestBroker',
   ...overrides,
 });
+
+/** Stores an asset with this symbol and returns its id (the valuation history is keyed by asset). */
+const addInstrument = (symbol: string, type: InstrumentType = 'other', currency = 'USD'): string => {
+  const id = `instr-${symbol.toLowerCase()}`;
+  const instrument: Instrument = {
+    id, ownerId: 'user-test', name: symbol, type, marketIdentifier: { symbol }, isMarketReady: false,
+    denominationCurrency: currency, createdAt: '2025-01-01T00:00:00.000Z', updatedAt: '2025-01-01T00:00:00.000Z',
+  };
+  db.saveInstruments([...db.getInstruments().filter(item => item.id !== id), instrument]);
+  return id;
+};
 
 const makeYahooResponse = (symbol: string, price: number) => ({
   [symbol]: {
@@ -127,9 +141,10 @@ describe('priceService.refreshPositionPrices', () => {
     expect(result).toHaveLength(1);
   });
 
-  it('never queries a price tracker for "Other" assets: the price is the latest one entered by hand', async () => {
-    saveManualPrice('ARTWORK', 11000);
-    saveManualPrice('ARTWORK', 12500);
+  it('never queries a price tracker for "Other" assets: the price is the latest dated value', async () => {
+    const id = addInstrument('ARTWORK');
+    recordValuation({ instrumentId: id, date: '2025-06-01', value: 12500 });
+    recordValuation({ instrumentId: id, date: '2025-01-01', value: 11000 });
     // even once the 15-minute price cache is gone, the hand-entered price stays
     clearCacheOnly();
     const positions = [makePosition({ type: 'Other', symbol: 'ARTWORK', quantity: 2, avgCost: 10000, lastPrice: 10000, marketValue: 20000 })];
@@ -143,7 +158,7 @@ describe('priceService.refreshPositionPrices', () => {
   });
 
   it('values a listed share switched to "manual" by hand, without querying the market (E34, TGLA-275)', async () => {
-    saveManualPrice('DELISTED', 3.2);
+    recordValuation({ instrumentId: addInstrument('DELISTED', 'stock'), value: 3.2 });
     clearCacheOnly();
     const positions = [makePosition({ type: 'Equity', valuationMode: 'manual', symbol: 'DELISTED', quantity: 100, avgCost: 5, lastPrice: 5, marketValue: 500 })];
 
@@ -155,7 +170,7 @@ describe('priceService.refreshPositionPrices', () => {
   });
 
   it('values a property (new E34 class) from the price entered by hand', async () => {
-    saveManualPrice('APPART-LYON', 310000);
+    recordValuation({ instrumentId: addInstrument('APPART-LYON', 'real_estate'), value: 310000 });
     clearCacheOnly();
     const positions = [makePosition({ type: 'RealEstate', valuationMode: 'manual', symbol: 'APPART-LYON', quantity: 1, avgCost: 280000, lastPrice: 0, marketValue: 0 })];
 
@@ -164,6 +179,35 @@ describe('priceService.refreshPositionPrices', () => {
     expect(mockFetch).not.toHaveBeenCalled();
     expect(result[0].marketValue).toBe(310000);
     expect(result[0].unrealizedPL).toBe(30000);
+  });
+
+  it('converts a value typed in another currency into the position currency', async () => {
+    const id = addInstrument('CHALET', 'real_estate', 'EUR');
+    recordValuation({ instrumentId: id, value: 200000, currency: 'CHF' });
+    clearCacheOnly();
+    const positions = [makePosition({ type: 'RealEstate', valuationMode: 'manual', instrumentId: id, symbol: 'CHALET', currency: 'EUR', quantity: 1, avgCost: 150000, lastPrice: 150000, marketValue: 150000 })];
+
+    const result = await refreshPositionPrices(positions);
+
+    expect(result[0].lastPrice).toBeGreaterThan(0);
+    expect(result[0].lastPrice).not.toBe(200000);
+  });
+
+  it('uses the value of the asset id rather than another asset with the same symbol', async () => {
+    const id = addInstrument('LINGOT');
+    recordValuation({ instrumentId: id, value: 70000 });
+    clearCacheOnly();
+    const positions = [makePosition({ type: 'Other', instrumentId: id, symbol: 'LINGOT', quantity: 1, avgCost: 60000, lastPrice: 60000, marketValue: 60000 })];
+    const result = await refreshPositionPrices(positions);
+    expect(result[0].marketValue).toBe(70000);
+  });
+
+  it('a provisional price of a market asset is used only while the market has none', async () => {
+    mockFetch.mockRejectedValue(new Error('Network error'));
+    setProvisionalPrice('NEWCO', 12);
+    const positions = [makePosition({ symbol: 'NEWCO', lastPrice: 10, marketValue: 100, quantity: 10, avgCost: 10 })];
+    const result = await refreshPositionPrices(positions);
+    expect(result[0].lastPrice).toBe(12);
   });
 
   it('leaves an "Other" asset without a manual price untouched and offline', async () => {
@@ -272,40 +316,50 @@ describe('priceService.refreshPositionPrices', () => {
   });
 });
 
-describe('priceService manual price encryption & migration (Finding #8)', () => {
+describe('priceService and the valuation history (TGLA-276)', () => {
   beforeEach(() => {
     localStorage.removeItem(MANUAL_PRICE_HISTORY_KEY);
     localStorage.removeItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
+    db.saveValuationPoints([]);
   });
 
-  it('stores manual prices under the encrypted glassfolio_manual_price_history key', () => {
-    saveManualPrice('TEST.PA', 123.45);
-    const history = getManualPriceHistory('TEST.PA');
-    expect(history).toHaveLength(1);
-    expect(history[0].price).toBe(123.45);
-    expect(localStorage.getItem(MANUAL_PRICE_HISTORY_KEY)).toBeTruthy();
-  });
-
-  it('transparently migrates legacy gf_manual_price_history into glassfolio_manual_price_history and deletes plaintext', () => {
-    const legacyData = { 'AIR.PA': [{ date: '2026-01-01T00:00:00.000Z', price: 140 }] };
-    localStorage.setItem(LEGACY_MANUAL_PRICE_HISTORY_KEY, JSON.stringify(legacyData));
-
-    const history = getManualPriceHistory('AIR.PA');
-    expect(history).toHaveLength(1);
-    expect(history[0].price).toBe(140);
-
-    // Legacy plaintext key was purged from storage
-    expect(localStorage.getItem(LEGACY_MANUAL_PRICE_HISTORY_KEY)).toBeNull();
-    // New key holds the data
-    expect(localStorage.getItem(MANUAL_PRICE_HISTORY_KEY)).toBeTruthy();
-  });
-
-  it('clearPriceCache purges both modern and legacy manual price keys', () => {
-    localStorage.setItem(MANUAL_PRICE_HISTORY_KEY, '{"X":[]}');
-    localStorage.setItem(LEGACY_MANUAL_PRICE_HISTORY_KEY, '{"Y":[]}');
+  it('clearPriceCache never deletes values typed by hand', () => {
+    const id = addInstrument('KEEPME');
+    recordValuation({ instrumentId: id, value: 5 });
+    localStorage.setItem(MANUAL_PRICE_HISTORY_KEY, '{"NOASSETYET":[{"date":"2026-01-01T00:00:00.000Z","price":3}]}');
     clearPriceCache();
-    expect(localStorage.getItem(MANUAL_PRICE_HISTORY_KEY)).toBeNull();
-    expect(localStorage.getItem(LEGACY_MANUAL_PRICE_HISTORY_KEY)).toBeNull();
+    expect(db.getValuationPoints()).toHaveLength(1);
+    expect(localStorage.getItem(MANUAL_PRICE_HISTORY_KEY)).toBeTruthy();
+  });
+
+  it('draws the curve of an asset valued by hand from its dated values, without noise', async () => {
+    const id = addInstrument('FLAT', 'real_estate', 'EUR');
+    const now = new Date();
+    const day = (offset: number): string => {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    recordValuation({ instrumentId: id, date: day(200), value: 100000 });
+    recordValuation({ instrumentId: id, date: day(100), value: 120000 });
+    const pos = makePosition({ type: 'RealEstate', valuationMode: 'manual', instrumentId: id, symbol: 'FLAT', currency: 'EUR', quantity: 1, lastPrice: 120000 });
+
+    const series = await fetchRealPriceHistory(pos, '1Y', { allowEstimate: false });
+
+    expect(series.length).toBeGreaterThan(10);
+    expect(mockFetch).not.toHaveBeenCalled();
+    // Flat before the first value and after the last one, straight in between
+    expect(series[0].price).toBe(100000);
+    expect(series.at(-1)?.price).toBe(120000);
+    const prices = series.map(point => point.price);
+    for (let i = 1; i < prices.length; i++) expect(prices[i]).toBeGreaterThanOrEqual(prices[i - 1]);
+    expect(getCachedRealPriceHistory(pos, '1Y')).toEqual(series.map(point => ({ ...point, timestamp: expect.any(Number) })));
+  });
+
+  it('draws a flat line at the current value for an asset with no dated value', async () => {
+    const pos = makePosition({ type: 'Other', valuationMode: 'manual', symbol: 'NOVALUE', lastPrice: 42 });
+    const series = await fetchRealPriceHistory(pos, '1M');
+    expect(series.length).toBeGreaterThan(1);
+    expect(new Set(series.map(point => point.price))).toEqual(new Set([42]));
   });
 });
 
@@ -340,10 +394,11 @@ describe('priceService.getCachedRealPriceHistory', () => {
     expect(result![0].price).toBe(60000);
   });
 
-  it('returns null for Cash or Other positions', () => {
+  it('returns null for Cash, and the valuation curve (never a market series) for Other positions', () => {
     const cashPos = makePosition({ type: 'Cash' });
-    const otherPos = makePosition({ type: 'Other' });
+    const otherPos = makePosition({ type: 'Other', symbol: 'NOTMARKET' });
     expect(getCachedRealPriceHistory(cashPos, '1Y')).toBeNull();
-    expect(getCachedRealPriceHistory(otherPos, '1Y')).toBeNull();
+    const curve = getCachedRealPriceHistory(otherPos, '1Y');
+    expect(curve?.every(point => point.price === otherPos.lastPrice)).toBe(true);
   });
 });
