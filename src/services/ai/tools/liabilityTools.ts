@@ -87,6 +87,29 @@ export const simulateEarlyRepaymentTool: AIToolDefinition<{ liabilityId: string;
     },
 };
 
+export const getRateWatchTool: AIToolDefinition<{ refresh?: boolean; marketRate?: number }, unknown> = {
+    name: 'get_rate_watch',
+    description: 'Rate watch: the market rate for house purchase loans in France (latest monthly ECB figure, or the rate the user entered) and, for each loan, whether renegotiating is worth it (gap of 0.7 point or more, 70 000 or more due, under half the loan elapsed, net gain after penalty and estimated new loan costs). A marketRate parameter tests another rate without saving it.',
+    parameters: {
+        type: 'object',
+        properties: {
+            refresh: { type: 'boolean', description: 'Read the ECB figure again' },
+            marketRate: { type: 'number', description: 'A rate to test instead, annual percent (not saved)' },
+        },
+    },
+    execute: async params => {
+        const tested = Number(params.marketRate);
+        const market = Number.isFinite(tested) && tested >= 0 && tested <= 30
+            ? { value: tested, period: new Date().toISOString().slice(0, 10), source: 'manual' as const }
+            : await liabilityService.getMarketRate(Boolean(params.refresh));
+        if (!market) return { success: false, error: 'No market rate: the ECB could not be reached and none was entered.' };
+        const { renegotiationAdvice } = await import('../../liabilities/rateWatch');
+        const on = new Date().toISOString().slice(0, 10);
+        const loans = await liabilityService.list();
+        return { success: true, marketRate: market, loans: loans.map(item => ({ id: item.liability.id, name: item.liability.name, ...renegotiationAdvice(item.liability, market, on) })) };
+    },
+};
+
 export const createLiabilityTool: AIToolDefinition<{
     name: string; kind?: LiabilityKind; principal: number; annualRate: number; startDate: string; durationMonths: number;
     currency?: string; share?: number; insuranceRate?: number; fees?: number; lender?: string;

@@ -637,7 +637,10 @@ class MockDB {
             const record = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as { monthlyIncome?: unknown; dismissedSuggestions?: unknown } : {};
             const income = record.monthlyIncome;
             const dismissed = Array.isArray(record.dismissedSuggestions) ? record.dismissedSuggestions.filter((key): key is string => typeof key === 'string') : [];
-            return { monthlyIncome: typeof income === 'number' && Number.isFinite(income) && income > 0 ? income : null, dismissedSuggestions: dismissed };
+            const rate = (record as { marketRate?: unknown }).marketRate as { value?: unknown; period?: unknown; source?: unknown } | undefined;
+            const marketRate = rate && typeof rate.value === 'number' && Number.isFinite(rate.value) && typeof rate.period === 'string' && (rate.source === 'ecb' || rate.source === 'manual')
+                ? { value: rate.value, period: rate.period, source: rate.source as 'ecb' | 'manual' } : undefined;
+            return { monthlyIncome: typeof income === 'number' && Number.isFinite(income) && income > 0 ? income : null, dismissedSuggestions: dismissed, ...(marketRate ? { marketRate } : {}) };
         } catch {
             return { monthlyIncome: null, dismissedSuggestions: [] };
         }

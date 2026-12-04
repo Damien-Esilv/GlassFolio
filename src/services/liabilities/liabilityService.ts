@@ -3,7 +3,7 @@
  * Schedules come from the pure engine in ./amortization.
  */
 
-import type { EarlyRepaymentMode, Liability, LiabilityEvent, LiabilityKind, NewLiabilityEvent, ScheduleSummary } from '../../types/liabilities';
+import type { EarlyRepaymentMode, Liability, MarketRate, LiabilityEvent, LiabilityKind, NewLiabilityEvent, ScheduleSummary } from '../../types/liabilities';
 import { LIABILITY_KINDS } from '../../types/liabilities';
 import { db, delay } from '../db';
 import { currencyService } from '../currencyService';
@@ -244,6 +244,27 @@ export const liabilityService = {
         const series = await cashflowService.getRecurringSeries(currency);
         const loans = db.getLiabilities().map(item => overviewOf(item));
         return loanSuggestions(series, loans, db.getLiabilitySettings().dismissedSuggestions);
+    },
+
+    /** Market rate of the rate watch: the ECB's latest monthly figure (refreshed on demand), else the user's. */
+    async getMarketRate(refresh: boolean = false): Promise<MarketRate | null> {
+        await delay(50);
+        const stored = db.getLiabilitySettings().marketRate;
+        if (stored && !refresh) return stored;
+        const { fetchEcbMortgageRate } = await import('./rateWatch');
+        const fetched = await fetchEcbMortgageRate();
+        if (!fetched) return stored ?? null;
+        db.saveLiabilitySettings({ ...db.getLiabilitySettings(), marketRate: fetched });
+        return fetched;
+    },
+
+    /** A rate the user saw offered: it replaces the ECB figure until the next refresh. */
+    async setManualMarketRate(value: number): Promise<MarketRate | null> {
+        await delay(50);
+        if (!finite(value) || value < 0 || value > 30) return null;
+        const marketRate: MarketRate = { value, period: today(), source: 'manual' };
+        db.saveLiabilitySettings({ ...db.getLiabilitySettings(), marketRate });
+        return marketRate;
     },
 
     /** "Not a loan": the suggestion does not come back. */

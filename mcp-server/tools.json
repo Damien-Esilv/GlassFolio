@@ -560,6 +560,29 @@
       }
     },
     {
+      "name": "get_rate_watch",
+      "description": "Rate watch: the market rate for house purchase loans in France (latest monthly ECB figure, or the rate the user entered) and, for each loan, whether renegotiating is worth it (gap of 0.7 point or more, 70 000 or more due, under half the loan elapsed, net gain after penalty and estimated new loan costs). A marketRate parameter tests another rate without saving it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "refresh": {
+            "type": "boolean",
+            "description": "Read the ECB figure again"
+          },
+          "marketRate": {
+            "type": "number",
+            "description": "A rate to test instead, annual percent (not saved)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_rate_watch",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_security_status",
       "description": "Inspect the current E2EE security posture of GlassFolio (vault lock state, encryption algorithm, 2FA/TOTP status, registered passkeys count, and recent security audit events with sanitized details).",
       "inputSchema": {

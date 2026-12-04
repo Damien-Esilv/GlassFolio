@@ -121,5 +121,19 @@
         "amount": "{{amount}} a month since {{date}}",
         "create": "Create a loan",
         "dismiss": "Not a loan"
+    },
+    "rates": {
+        "title": "Rate watch",
+        "market": "Market rate (France, house purchase)",
+        "sourceEcb": "ECB, {{period}}",
+        "sourceManual": "Entered on {{period}}",
+        "none": "No market rate yet.",
+        "refresh": "Read the ECB rate",
+        "manual": "Rate offered to you (%)",
+        "apply": "Use this rate",
+        "advice": "Renegotiation",
+        "worthwhile": "Worth asking your bank: {{gain}} saved net of the penalty and an estimated {{costs}} of new loan costs.",
+        "notWorthwhile": "Not worth it today: gap {{gap}} point(s), net {{gain}}.",
+        "rule": "Rule: a gap of 0.7 point or more, 70 000 or more still due, under half the loan elapsed."
     }
 }

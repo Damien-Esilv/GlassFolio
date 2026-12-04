@@ -121,5 +121,19 @@
         "amount": "{{amount}} par mois depuis le {{date}}",
         "create": "Créer un emprunt",
         "dismiss": "Ce n'est pas un prêt"
+    },
+    "rates": {
+        "title": "Veille des taux",
+        "market": "Taux du marché (France, achat immobilier)",
+        "sourceEcb": "BCE, {{period}}",
+        "sourceManual": "Saisi le {{period}}",
+        "none": "Pas encore de taux du marché.",
+        "refresh": "Lire le taux de la BCE",
+        "manual": "Taux qu'on vous propose (%)",
+        "apply": "Utiliser ce taux",
+        "advice": "Renégociation",
+        "worthwhile": "À demander à votre banque : {{gain}} économisés après pénalités et environ {{costs}} de frais de nouveau prêt.",
+        "notWorthwhile": "Pas intéressant aujourd'hui : écart de {{gap}} point(s), net {{gain}}.",
+        "rule": "Règle : écart d'au moins 0,7 point, au moins 70 000 restant dus, moins de la moitié du prêt écoulée."
     }
 }

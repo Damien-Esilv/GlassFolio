@@ -26,7 +26,8 @@ import { buildSchedule, paymentDate } from '../../services/liabilities/amortizat
 import { cashflowService } from '../../services/cashflow/cashflowService';
 import type { PaymentStatus } from '../../services/liabilities/cashflowLink';
 import type { RecurringSeries } from '../../types/cashflow';
-import { LIABILITY_KINDS, type EarlyRepaymentMode, type Liability, type LiabilityKind } from '../../types/liabilities';
+import { renegotiationAdvice } from '../../services/liabilities/rateWatch';
+import { LIABILITY_KINDS, type EarlyRepaymentMode, type Liability, type LiabilityKind, type MarketRate } from '../../types/liabilities';
 
 const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
 const field = 'w-full rounded-lg px-3 py-2 text-sm bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
@@ -95,6 +96,8 @@ const Liabilities: React.FC = () => {
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [suggestions, setSuggestions] = useState<RecurringSeries[]>([]);
     const [accounts, setAccounts] = useState<Array<{ id: string; name: string }>>([]);
+    const [market, setMarket] = useState<MarketRate | null>(null);
+    const [manualRate, setManualRate] = useState('');
 
     const reload = useCallback(async (): Promise<void> => {
         const [list, worth] = await Promise.all([liabilityService.list(), liabilityService.getNetWorth(baseCurrency)]);
@@ -106,6 +109,7 @@ const Liabilities: React.FC = () => {
     useEffect(() => {
         void reload();
         void liabilityService.getMonthlyIncome().then(value => setIncome(value ? String(value) : ''));
+        void liabilityService.getMarketRate().then(setMarket);
         void cashflowService.listCashAccounts().then(list => setAccounts(list.map(item => ({ id: item.id, name: item.instituteName ? `${item.instituteName} · ${item.name}` : item.name }))));
     }, [reload]);
 
@@ -181,6 +185,21 @@ const Liabilities: React.FC = () => {
                             <input className={`${field} mt-1 py-1`} inputMode="decimal" value={income} onChange={event => saveIncome(event.target.value)} aria-label={t('liabilities:income')} />
                         </label>
                     </div>
+                </section>
+            )}
+
+            {overviews.length > 0 && (
+                <section className={`${card} flex flex-wrap items-end gap-4`} data-testid="rate-watch">
+                    <div className="flex-1 min-w-[12rem]">
+                        <h2 className="text-sm font-bold text-primary">{t('liabilities:rates.title')}</h2>
+                        <p className="text-xs text-tertiary">{t('liabilities:rates.market')}</p>
+                        <p className="text-xl font-bold tabular-nums text-primary">{market ? `${market.value.toFixed(2)} %` : '—'}</p>
+                        <p className="text-xs text-tertiary">{market ? t(market.source === 'ecb' ? 'liabilities:rates.sourceEcb' : 'liabilities:rates.sourceManual', { period: market.period }) : t('liabilities:rates.none')}</p>
+                    </div>
+                    <button type="button" className={ghostButton} onClick={() => void liabilityService.getMarketRate(true).then(setMarket)}>{t('liabilities:rates.refresh')}</button>
+                    <label><span className={label}>{t('liabilities:rates.manual')}</span><input className={field} inputMode="decimal" value={manualRate} onChange={event => setManualRate(event.target.value)} /></label>
+                    <button type="button" className={ghostButton} onClick={() => void liabilityService.setManualMarketRate(num(manualRate)).then(value => { if (value) setMarket(value); })}>{t('liabilities:rates.apply')}</button>
+                    <p className="w-full text-xs text-tertiary">{t('liabilities:rates.rule')}</p>
                 </section>
             )}
 
@@ -301,6 +320,7 @@ const Liabilities: React.FC = () => {
                 <LoanDetail
                     key={selected.liability.id}
                     loan={selected.liability}
+                    market={market}
                     money2={money2}
                     date={date}
                     onClose={() => setSelectedId(null)}
@@ -313,6 +333,7 @@ const Liabilities: React.FC = () => {
 
 interface DetailProps {
     loan: Liability;
+    market: MarketRate | null;
     money2: (value: number, currency: string) => string;
     date: (day: string) => string;
     onClose: () => void;
@@ -321,7 +342,7 @@ interface DetailProps {
 
 type EventKind = 'rate' | 'early_repayment' | 'insurance';
 
-const LoanDetail: React.FC<DetailProps> = ({ loan, money2, date, onClose, onChanged }) => {
+const LoanDetail: React.FC<DetailProps> = ({ loan, market, money2, date, onClose, onChanged }) => {
     const { t } = useTranslation();
     const [showAll, setShowAll] = useState(false);
     const [eventKind, setEventKind] = useState<EventKind>('rate');
@@ -348,6 +369,7 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, money2, date, onClose, onChan
         return [...lastPast, ...schedule.rows.filter(row => row.date >= now).slice(0, 12)];
     }, [schedule, showAll]);
     const c = loan.currency;
+    const advice = useMemo(() => (market ? renegotiationAdvice(loan, market, today()) : null), [loan, market]);
 
     const addEvent = async (): Promise<void> => {
         const value = num(eventValue);
@@ -399,6 +421,15 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, money2, date, onClose, onChan
                     <button type="button" className={ghostButton} onClick={onClose} aria-label={t('liabilities:detail.close')}><X size={16} /></button>
                 </div>
             </header>
+
+            {advice && (
+                <p className={`rounded-lg px-3 py-2 text-sm ${advice.worthwhile ? `${THEME_INTENT.positive.bgSubtle} ${THEME_INTENT.positive.text}` : 'bg-subtle text-secondary'}`} data-testid="renegotiation">
+                    <span className="font-semibold">{t('liabilities:rates.advice')} · </span>
+                    {advice.worthwhile
+                        ? t('liabilities:rates.worthwhile', { gain: money2(advice.netGain, c), costs: money2(advice.penalty + advice.estimatedCosts, c) })
+                        : t('liabilities:rates.notWorthwhile', { gap: advice.gap.toFixed(2), gain: money2(advice.netGain, c) })}
+                </p>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="space-y-3">

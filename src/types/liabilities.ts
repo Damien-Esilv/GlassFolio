@@ -119,4 +119,14 @@ export interface LiabilitySettings {
     monthlyIncome: number | null;
     /** Keys of recurring debits the user said are not a loan */
     dismissedSuggestions: string[];
+    /** Market rate for the rate watch (TGLA-037): read from the ECB or entered by the user */
+    marketRate?: MarketRate;
+}
+
+export interface MarketRate {
+    /** Annual percent */
+    value: number;
+    /** Month of the figure, YYYY-MM, or the day it was entered */
+    period: string;
+    source: 'ecb' | 'manual';
 }

@@ -10,6 +10,7 @@ import {
   getAmortizationScheduleTool,
   getNetWorthTool,
   simulateEarlyRepaymentTool,
+  getRateWatchTool,
   createLiabilityTool,
   recordLiabilityEventTool,
 } from './liabilityTools';
@@ -87,6 +88,7 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(getAmortizationScheduleTool);
   aiToolRegistry.registerTool(getNetWorthTool);
   aiToolRegistry.registerTool(simulateEarlyRepaymentTool);
+  aiToolRegistry.registerTool(getRateWatchTool);
   aiToolRegistry.registerTool(createLiabilityTool);
   aiToolRegistry.registerTool(recordLiabilityEventTool);
   aiToolRegistry.registerTool(getGamificationStatusTool);

@@ -7,7 +7,7 @@
  */
 
 /** Tools registered by `registerAllStandardTools()` (in-app assistant + MCP clients). */
-export const AI_TOOL_COUNT = 66;
+export const AI_TOOL_COUNT = 67;
 
 export interface SupportedBroker {
   name: string;
