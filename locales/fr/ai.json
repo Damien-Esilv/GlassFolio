@@ -102,7 +102,9 @@
       "set_recurring_status": "Confirmer ou écarter un paiement récurrent",
       "set_cash_account_kind": "Passer un compte en compte courant ou en livret",
       "set_budget": "Fixer un budget mensuel",
-      "update_cashflow_operation": "Modifier la note ou le libellé d’une opération"
+      "update_cashflow_operation": "Modifier la note ou le libellé d’une opération",
+      "create_liability": "Ajouter un emprunt",
+      "record_liability_event": "Modifier un emprunt à partir d'une date"
     },
     "importPreview": {
       "account": "Compte cible",
@@ -139,7 +141,18 @@
       "maxAmount": "Montant maximum",
       "date": "Date",
       "label": "Libellé",
-      "note": "Note"
+      "note": "Note",
+      "principal": "Capital emprunté",
+      "annualRate": "Taux annuel (%)",
+      "startDate": "Date de début",
+      "durationMonths": "Durée (mois)",
+      "share": "Votre quote-part",
+      "insuranceRate": "Taux d'assurance (%)",
+      "fees": "Frais",
+      "lender": "Prêteur",
+      "liabilityId": "Emprunt",
+      "kind": "Type",
+      "mode": "Effet"
     }
   },
   "settings": {

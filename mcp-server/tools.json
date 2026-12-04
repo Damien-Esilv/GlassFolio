@@ -190,6 +190,83 @@
       }
     },
     {
+      "name": "create_liability",
+      "description": "Add a loan (amortizing by default) so net worth counts it: capital, annual rate in percent, start date, duration in months, optional borrower insurance rate on the initial capital and the user's share (0.5 for two borrowers). Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name, e.g. Home loan"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "amortizing",
+              "in_fine",
+              "zero_rate",
+              "step",
+              "bridge",
+              "consumer",
+              "auto",
+              "family",
+              "revolving"
+            ],
+            "description": "Kind of loan"
+          },
+          "principal": {
+            "type": "number",
+            "description": "Capital borrowed"
+          },
+          "annualRate": {
+            "type": "number",
+            "description": "Nominal annual rate in percent, e.g. 3.2"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Date the funds were released, YYYY-MM-DD"
+          },
+          "durationMonths": {
+            "type": "number",
+            "description": "Number of monthly payments"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency, default EUR"
+          },
+          "share": {
+            "type": "number",
+            "description": "Share borne by the user, 0 to 1 (default 1)"
+          },
+          "insuranceRate": {
+            "type": "number",
+            "description": "Borrower insurance, annual percent of the initial capital"
+          },
+          "fees": {
+            "type": "number",
+            "description": "Application fees"
+          },
+          "lender": {
+            "type": "string",
+            "description": "Bank or lender"
+          }
+        },
+        "required": [
+          "name",
+          "principal",
+          "annualRate",
+          "startDate",
+          "durationMonths"
+        ]
+      },
+      "annotations": {
+        "title": "create_liability",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "export_gdpr_archive",
       "description": "Download the GDPR access / portability archive (profile, consent, JSON backup and CSV files) of the current real account in the browser. Not available for the demo account. Requires explicit user confirmation. The archive content is never returned to the assistant.",
       "inputSchema": {
@@ -199,6 +276,36 @@
       "annotations": {
         "title": "export_gdpr_archive",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_amortization_schedule",
+      "description": "Amortization schedule of one loan (id from list_liabilities): monthly payment, interest, capital, insurance and capital due, from a date (default today).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liabilityId": {
+            "type": "string",
+            "description": "Loan id"
+          },
+          "from": {
+            "type": "string",
+            "description": "First date, YYYY-MM-DD (default today)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Number of months (default 12, at most 600)"
+          }
+        },
+        "required": [
+          "liabilityId"
+        ]
+      },
+      "annotations": {
+        "title": "get_amortization_schedule",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }
@@ -381,6 +488,25 @@
       },
       "annotations": {
         "title": "get_gamification_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_net_worth",
+      "description": "Net worth: total assets minus the user's share of the capital due on loans, with the net equity of each asset a loan is linked to.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Base currency (default the user's)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_net_worth",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -789,6 +915,20 @@
       },
       "annotations": {
         "title": "list_instruments",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_liabilities",
+      "description": "List the user's loans and debts: kind, capital borrowed, rate, capital due today (whole loan and the user's share), next monthly payment, end date, APR (TAEG) and total cost.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "list_liabilities",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -1247,6 +1387,64 @@
       }
     },
     {
+      "name": "record_liability_event",
+      "description": "Record a change on a loan from a date, leaving the months before untouched: a new rate (renegotiation), an early repayment (with mode) or a new insurance rate. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liabilityId": {
+            "type": "string",
+            "description": "Loan id"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date it takes effect, YYYY-MM-DD"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rate",
+              "early_repayment",
+              "insurance"
+            ],
+            "description": "Kind of change"
+          },
+          "annualRate": {
+            "type": "number",
+            "description": "New rate in percent (rate)"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount repaid (early_repayment)"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "reduce_payment",
+              "reduce_duration",
+              "full"
+            ],
+            "description": "Effect of the early repayment"
+          },
+          "insuranceRate": {
+            "type": "number",
+            "description": "New annual insurance percent on the initial capital (insurance)"
+          }
+        },
+        "required": [
+          "liabilityId",
+          "date",
+          "type"
+        ]
+      },
+      "annotations": {
+        "title": "record_liability_event",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "record_transaction",
       "description": "Record a new financial transaction (Buy, Sell, Deposit, Withdrawal). Requires explicit human confirmation before execution.",
       "inputSchema": {
@@ -1526,6 +1724,46 @@
       "annotations": {
         "title": "set_transaction_category",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "simulate_early_repayment",
+      "description": "Simulate an early repayment on a loan without saving it: penalty (at most 6 months of interest and 3 % of the capital due), new payment or end date, and interest saved.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liabilityId": {
+            "type": "string",
+            "description": "Loan id"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount repaid early"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date, YYYY-MM-DD (default today)"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "reduce_payment",
+              "reduce_duration",
+              "full"
+            ],
+            "description": "Lower the monthly payment, shorten the loan, or repay it all"
+          }
+        },
+        "required": [
+          "liabilityId",
+          "amount"
+        ]
+      },
+      "annotations": {
+        "title": "simulate_early_repayment",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }

@@ -102,7 +102,9 @@
       "set_recurring_status": "Confirm or set aside a recurring payment",
       "set_cash_account_kind": "Change an account between checking and savings",
       "set_budget": "Set a monthly budget",
-      "update_cashflow_operation": "Change a bank operation's note or label"
+      "update_cashflow_operation": "Change a bank operation's note or label",
+      "create_liability": "Add a loan",
+      "record_liability_event": "Change a loan from a date"
     },
     "importPreview": {
       "account": "Target account",
@@ -139,7 +141,18 @@
       "maxAmount": "Maximum amount",
       "date": "Date",
       "label": "Label",
-      "note": "Note"
+      "note": "Note",
+      "principal": "Capital borrowed",
+      "annualRate": "Annual rate (%)",
+      "startDate": "Start date",
+      "durationMonths": "Duration (months)",
+      "share": "Your share",
+      "insuranceRate": "Insurance rate (%)",
+      "fees": "Fees",
+      "lender": "Lender",
+      "liabilityId": "Loan",
+      "kind": "Kind",
+      "mode": "Effect"
     }
   },
   "settings": {

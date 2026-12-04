@@ -53,6 +53,7 @@ import {
     buildDemoCashflowBudgets
 } from './mockData.backend';
 import { appStorage } from './storage/appStorage';
+import type { Liability } from '../types/liabilities';
 import { getDeploymentMode } from '../config/deployment';
 import { CONNECTIONS_STORAGE_KEY, LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY, VAULT_HEADER_KEY } from './storage/storageKeys';
 
@@ -84,7 +85,9 @@ const STORAGE_KEYS = {
     CASHFLOW_UPCOMING: 'glassfolio_cashflow_upcoming',
     CASHFLOW_RECURRING: 'glassfolio_cashflow_recurring',
     CASHFLOW_BUDGETS: 'glassfolio_cashflow_budgets',
-    CASHFLOW_SETTINGS: 'glassfolio_cashflow_settings'
+    CASHFLOW_SETTINGS: 'glassfolio_cashflow_settings',
+    // Loans and liabilities (Epic E09)
+    LIABILITIES: 'glassfolio_liabilities'
 };
 
 /**
@@ -617,6 +620,15 @@ class MockDB {
         appStorage.setItem(STORAGE_KEYS.CASHFLOW_BUDGETS, JSON.stringify(data));
     }
 
+    /** Loans and other debts (Epic E09, TGLA-034); their schedules are computed, never stored. */
+    getLiabilities(): Liability[] {
+        return this.readList<Liability>(STORAGE_KEYS.LIABILITIES, () => []);
+    }
+
+    saveLiabilities(data: Liability[]) {
+        appStorage.setItem(STORAGE_KEYS.LIABILITIES, JSON.stringify(data));
+    }
+
     getCashflowSettings(): CashflowSettings {
         const fallback: CashflowSettings = { ...DEFAULT_CASHFLOW_SETTINGS, updatedAt: new Date(0).toISOString() };
         const stored = appStorage.getItem(STORAGE_KEYS.CASHFLOW_SETTINGS);
@@ -756,6 +768,7 @@ class MockDB {
             cashflowUpcoming: pick(() => this.getCashflowUpcoming(), STORAGE_KEYS.CASHFLOW_UPCOMING),
             cashflowRecurring: pick(() => this.getCashflowRecurring(), STORAGE_KEYS.CASHFLOW_RECURRING),
             cashflowBudgets: pick(() => this.getCashflowBudgets(), STORAGE_KEYS.CASHFLOW_BUDGETS),
+            liabilities: pick(() => this.getLiabilities(), STORAGE_KEYS.LIABILITIES),
             cashflowSettings: persistedOnly
                 ? this.readPersistedList(STORAGE_KEYS.CASHFLOW_SETTINGS)
                 : [this.getCashflowSettings()],
@@ -809,6 +822,7 @@ class MockDB {
             STORAGE_KEYS.CASHFLOW_UPCOMING,
             STORAGE_KEYS.CASHFLOW_RECURRING,
             STORAGE_KEYS.CASHFLOW_BUDGETS,
+            STORAGE_KEYS.LIABILITIES,
         ];
         zeroKeys.forEach(key => appStorage.setItem(key, '[]'));
         this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));

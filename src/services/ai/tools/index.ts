@@ -5,6 +5,14 @@ import { listInstrumentsTool, updateInstrumentTool } from './instrumentTools';
 import { listTransactionsTool, recordTransactionTool } from './transactionTools';
 import { getTaxSummaryTool, simulateTaxImpactTool } from './fiscalTools';
 import { listGoalsTool, createGoalTool } from './goalTools';
+import {
+  listLiabilitiesTool,
+  getAmortizationScheduleTool,
+  getNetWorthTool,
+  simulateEarlyRepaymentTool,
+  createLiabilityTool,
+  recordLiabilityEventTool,
+} from './liabilityTools';
 import { 
   getGamificationStatusTool, 
   suggestNextMilestoneTool, 
@@ -75,6 +83,12 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(simulateTaxImpactTool);
   aiToolRegistry.registerTool(listGoalsTool);
   aiToolRegistry.registerTool(createGoalTool);
+  aiToolRegistry.registerTool(listLiabilitiesTool);
+  aiToolRegistry.registerTool(getAmortizationScheduleTool);
+  aiToolRegistry.registerTool(getNetWorthTool);
+  aiToolRegistry.registerTool(simulateEarlyRepaymentTool);
+  aiToolRegistry.registerTool(createLiabilityTool);
+  aiToolRegistry.registerTool(recordLiabilityEventTool);
   aiToolRegistry.registerTool(getGamificationStatusTool);
   aiToolRegistry.registerTool(suggestNextMilestoneTool);
   aiToolRegistry.registerTool(listQuestsTool);
