@@ -402,7 +402,9 @@ jobs:
             # 1920 -> 2112: official icons of 36 banks, brokers and networks on /sync and the home page (64 px
             #               WebP, ~40 KB, one 4 KB disk block each), the AI examples and the brand tags; the app-only
             #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
-            limit_kb: 2112
+            # 2112 -> 2144: the MCP docs list the loan tools and their insurance and penalty fields (TGLA-292):
+            #               the parity build measured 2116 KB
+            limit_kb: 2144
             landing: present
             smoke: false
           - label: vercel-parity
@@ -425,7 +427,9 @@ jobs:
             # 1920 -> 2112: official icons of 36 banks, brokers and networks on /sync and the home page (64 px
             #               WebP, ~40 KB, one 4 KB disk block each), the AI examples and the brand tags; the app-only
             #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
-            limit_kb: 2112
+            # 2112 -> 2144: the MCP docs list the loan tools and their insurance and penalty fields (TGLA-292):
+            #               the parity build measured 2116 KB
+            limit_kb: 2144
             landing: present
             smoke: true
     steps:
