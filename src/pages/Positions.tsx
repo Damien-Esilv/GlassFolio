@@ -17,6 +17,8 @@ import ManualEntryDialog from '../components/import/ManualEntryDialog';
 import type { ManualEntryInput } from '../services/import/manualEntryService';
 import { ASSET_CLASSES_CONFIG } from '../constants/assetClasses';
 import { isMarketValued, positionValuationMode } from '../services/portfolio/valuationMode';
+import { isSharedProperty, realEstateDetailsOf } from '../services/portfolio/realEstate';
+import { instrumentService } from '../services/instrumentService';
 import { STAGGER_DELAY_MS } from '../constants/animations';
 
 const Positions: React.FC = () => {
@@ -208,6 +210,8 @@ const Positions: React.FC = () => {
                 const isManualPriced = !isMarketValued(valuation);
                 // A metal-backed ETC counted with precious metals, priced by the market ("paper gold")
                 const paperMetal = pos.type === 'PreciousMetal' && valuation === 'market' ? paperMetalOf({ isin: pos.isin, symbol: pos.symbol, name: pos.instrument }) : null;
+                // A property is held by a share of the whole: 0.5 reads 50 % (TGLA-278)
+                const sharedProperty = pos.type === 'RealEstate' && isSharedProperty(realEstateDetailsOf(instrumentService.findInstrumentForPosition(pos)));
                 const valuedOn = isManualPriced && pos.valuedAt && pos.valuedAt !== today ? pos.valuedAt : null;
                 const isUntracked = pos.type !== 'Cash' && (isManualPriced
                   ? pos.lastPrice === 0
@@ -253,7 +257,11 @@ const Positions: React.FC = () => {
                         pos.source || t('positions.fallback.noSource')
                       )}
                     </td>
-                    <td className="px-6 py-4 text-right">{pos.quantity.toLocaleString(locale, { maximumFractionDigits: 8 })}</td>
+                    <td className="px-6 py-4 text-right" title={sharedProperty ? t('positions.badges.propertyShareTooltip') : undefined}>
+                      {sharedProperty
+                        ? pos.quantity.toLocaleString(locale, { style: 'percent', maximumFractionDigits: 2 })
+                        : pos.quantity.toLocaleString(locale, { maximumFractionDigits: 8 })}
+                    </td>
                     <td className="px-6 py-4 text-right">{formatCurrency(pos.avgCost, posCurr, locale)}</td>
                     <td className="px-6 py-4 text-right text-tertiary">
                       <span>{formatCurrency(pos.lastPrice, posCurr, locale)}</span>

@@ -15,6 +15,8 @@ import { setProvisionalPrice } from '../../services/priceService';
 import { ValuationHistoryEditor } from './ValuationHistoryEditor';
 import { MetalDetailsFields, metalInputFrom } from './MetalDetailsFields';
 import { buildMetalDetails, metalDetailsOf } from '../../services/portfolio/metalValuation';
+import { RealEstateDetailsFields, realEstateInputFrom } from './RealEstateDetailsFields';
+import { buildRealEstateDetails, realEstateDetailsOf } from '../../services/portfolio/realEstate';
 import { availableValuationModes, defaultValuationMode, isMarketValued, valuationModeOf } from '../../services/portfolio/valuationMode';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -55,6 +57,10 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     // Weight and fineness of a precious metal, what its reference price applies to (TGLA-277)
     const [metal, setMetal] = useState(() => metalInputFrom(metalDetailsOf(instrument)));
     const builtMetal = type === 'precious_metal' ? buildMetalDetails(metal) : null;
+    // Kind, commune and area of a property; its price, notary fees and works stay with its buy operation (TGLA-278)
+    const [property, setProperty] = useState(() => realEstateInputFrom(realEstateDetailsOf(instrument)));
+    const builtProperty = type === 'real_estate' ? buildRealEstateDetails(property) : null;
+    const builtDetails = builtMetal ?? builtProperty;
     const [saving, setSaving] = useState(false);
     const [saveIssues, setSaveIssues] = useState<InstrumentIssue[]>([]);
     const [failed, setFailed] = useState(false);
@@ -72,16 +78,16 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     const patch: InstrumentPatch = {
         name, symbol, type, isin, exchange, network, contractAddress, denominationCurrency: currency,
         valuationMode: mode === defaultValuationMode(type) ? null : mode,
-        ...(builtMetal?.ok ? { details: builtMetal.details } : {}),
+        ...(builtDetails?.ok ? { details: builtDetails.details } : {}),
     };
     const liveIssues = useMemo(
         () => (instrument ? instrumentService.previewInstrumentIssues(instrument.id, patch) : []),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- patch is rebuilt from these fields
-        [instrument, name, symbol, type, isin, exchange, network, contractAddress, currency, mode, metal]
+        [instrument, name, symbol, type, isin, exchange, network, contractAddress, currency, mode, metal, property]
     );
     const issues = saveIssues.length > 0 ? saveIssues : liveIssues;
     const duplicates = issues.filter(i => i.code === 'INSTRUMENT_DUPLICATE');
-    const blocking = issues.some(i => i.severity === 'error' && i.code !== 'INSTRUMENT_DUPLICATE');
+    const blocking = issues.some(i => i.severity === 'error' && i.code !== 'INSTRUMENT_DUPLICATE') || builtDetails?.ok === false;
 
     const describe = (issue: InstrumentIssue): string =>
         t(`positions.editAsset.issues.${issue.code}`, issue.params);
@@ -168,6 +174,12 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                         </div>
                         {type === 'precious_metal' && (
                             <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />
+                        )}
+                        {type === 'real_estate' && (
+                            <>
+                                <RealEstateDetailsFields value={property} onChange={setProperty} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" showCosts={false} currency={currency} />
+                                <p className="text-[11px] text-tertiary">{t('realEstate.costsInPurchase')}</p>
+                            </>
                         )}
                         <div className="grid grid-cols-2 gap-3">
                             {field('asset-isin', t('positions.editAsset.isin'), isin, setIsin, { mono: true })}

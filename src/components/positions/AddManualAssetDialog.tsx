@@ -24,6 +24,9 @@ import {
 import { buildMetalDetails } from '../../services/portfolio/metalValuation';
 import { localDay } from '../../services/portfolio/valuationHistory';
 import { MetalDetailsFields, metalInputFrom } from './MetalDetailsFields';
+import { RealEstateDetailsFields, realEstateInputFrom } from './RealEstateDetailsFields';
+import { buildRealEstateDetails, isSharedProperty, isValidShare, propertyPurchase } from '../../services/portfolio/realEstate';
+import { formatCurrency } from '../../utils/currency';
 
 interface AddManualAssetDialogProps {
     onClose: () => void;
@@ -47,7 +50,7 @@ interface AccountOption {
 }
 
 export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onClose, initialType = 'precious_metal' }) => {
-    const { t } = useTranslation('portfolio');
+    const { t, i18n } = useTranslation('portfolio');
     const { refreshData } = useData();
     const { user } = useAuth();
     const prefCurrency = (user?.preferences?.currency || 'EUR').toUpperCase();
@@ -58,6 +61,9 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
 
     const [type, setType] = useState<ManualAssetType>(initialType);
     const [metal, setMetal] = useState(() => metalInputFrom(undefined));
+    const [property, setProperty] = useState(() => realEstateInputFrom(undefined));
+    // Share of the property held, in percent (50 for a property bought as a couple)
+    const [share, setShare] = useState('100');
     const [name, setName] = useState('');
     const [nameEdited, setNameEdited] = useState(false);
     const [accounts, setAccounts] = useState<AccountOption[] | null>(null);
@@ -86,6 +92,11 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
 
     const isMetal = type === 'precious_metal';
     const builtMetal = isMetal ? buildMetalDetails(metal) : null;
+    const isProperty = type === 'real_estate';
+    const builtProperty = isProperty ? buildRealEstateDetails(property) : null;
+    // A property is bought by a share of the whole; SCPI parts by the unit
+    const shared = isProperty && isSharedProperty(property);
+    const sharePercent = parseNumber(share);
     // A coin or bar of the catalog names the asset until the user types a name
     const suggestedName = isMetal && metal.productId && metal.form !== 'jewellery' ? t(`metals.products.${metal.productId}`) : '';
     const shownName = nameEdited ? name : suggestedName || name;
@@ -97,6 +108,22 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
         if (qty === undefined || price === undefined) return null;
         const value = parseNumber(currentValue);
         const fee = parseNumber(fees);
+        if (isProperty) {
+            if (!builtProperty?.ok || (shared && !isValidShare(sharePercent))) return null;
+            const purchase = propertyPurchase({ details: builtProperty.details, price, sharePercent, parts: qty, fees: fee });
+            return {
+                type,
+                name: shownName,
+                accountId,
+                purchaseDate,
+                quantity: purchase.quantity,
+                unitPrice: purchase.unitPrice,
+                currency,
+                ...(purchase.fees ? { fees: purchase.fees } : {}),
+                details: builtProperty.details,
+                ...(value !== undefined ? { currentValue: value } : {}),
+            };
+        }
         return {
             type,
             name: shownName,
@@ -109,9 +136,9 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
             ...(isMetal && builtMetal?.ok ? { details: builtMetal.details } : {}),
             ...(!isMetal && value !== undefined ? { currentValue: value } : {}),
         };
-    }, [type, shownName, accountId, purchaseDate, quantity, unitPrice, currency, fees, currentValue, isMetal, builtMetal]);
+    }, [type, shownName, accountId, purchaseDate, quantity, unitPrice, currency, fees, currentValue, isMetal, builtMetal, isProperty, builtProperty, shared, sharePercent]);
 
-    const canSave = Boolean(input && shownName.trim() && (!isMetal || builtMetal?.ok) && accountId && !saving);
+    const canSave = Boolean(input && shownName.trim() && (!isMetal || builtMetal?.ok) && (!isProperty || builtProperty?.ok) && accountId && !saving);
 
     const save = async (event: React.FormEvent): Promise<void> => {
         event.preventDefault();
@@ -159,6 +186,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                     </div>
 
                     {isMetal && <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass={labelClass} />}
+                    {isProperty && <RealEstateDetailsFields value={property} onChange={setProperty} fieldClass={fieldClass} labelClass={labelClass} showCosts currency={currency} />}
 
                     <div>
                         <label htmlFor={`${id}-name`} className={labelClass}>{t('positions.addAsset.name')}</label>
@@ -194,25 +222,41 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                     )}
 
                     <div className="grid grid-cols-3 gap-3">
+                        {shared ? (
+                            <div>
+                                <label htmlFor={`${id}-share`} className={labelClass}>{t('positions.addAsset.share')}</label>
+                                <input id={`${id}-share`} type="number" inputMode="decimal" min="0" max="100" step="any" value={share} onChange={event => setShare(event.target.value)} className={`${fieldClass} font-mono`} required />
+                            </div>
+                        ) : (
+                            <div>
+                                <label htmlFor={`${id}-quantity`} className={labelClass}>{t(isMetal ? 'positions.addAsset.units' : isProperty ? 'positions.addAsset.parts' : 'positions.addAsset.quantity')}</label>
+                                <input id={`${id}-quantity`} type="number" inputMode="decimal" min="0" step="any" value={quantity} onChange={event => setQuantity(event.target.value)} className={`${fieldClass} font-mono`} required />
+                            </div>
+                        )}
                         <div>
-                            <label htmlFor={`${id}-quantity`} className={labelClass}>{t(isMetal ? 'positions.addAsset.units' : 'positions.addAsset.quantity')}</label>
-                            <input id={`${id}-quantity`} type="number" inputMode="decimal" min="0" step="any" value={quantity} onChange={event => setQuantity(event.target.value)} className={`${fieldClass} font-mono`} required />
-                        </div>
-                        <div>
-                            <label htmlFor={`${id}-price`} className={labelClass}>{t('positions.addAsset.unitPrice', { currency })}</label>
+                            <label htmlFor={`${id}-price`} className={labelClass}>{t(shared ? 'positions.addAsset.propertyPrice' : isProperty ? 'positions.addAsset.partPrice' : 'positions.addAsset.unitPrice', { currency })}</label>
                             <input id={`${id}-price`} type="number" inputMode="decimal" min="0" step="any" value={unitPrice} onChange={event => setUnitPrice(event.target.value)} className={`${fieldClass} font-mono`} required />
                         </div>
                         <div>
-                            <label htmlFor={`${id}-fees`} className={labelClass}>{t('positions.addAsset.fees')}</label>
+                            <label htmlFor={`${id}-fees`} className={labelClass}>{t(shared ? 'positions.addAsset.otherFees' : 'positions.addAsset.fees')}</label>
                             <input id={`${id}-fees`} type="number" inputMode="decimal" min="0" step="any" value={fees} onChange={event => setFees(event.target.value)} className={`${fieldClass} font-mono`} />
                         </div>
                     </div>
+
+                    {shared && input && (
+                        <p className="text-xs text-secondary" aria-live="polite">
+                            {t('positions.addAsset.propertyCost', {
+                                share: (input.quantity * 100).toLocaleString(i18n.language, { maximumFractionDigits: 2 }),
+                                amount: formatCurrency(input.quantity * input.unitPrice + (input.fees ?? 0), currency, i18n.language),
+                            })}
+                        </p>
+                    )}
 
                     {isMetal ? (
                         <p className="text-[11px] text-tertiary">{t('positions.addAsset.metalValueHint')}</p>
                     ) : (
                         <div>
-                            <label htmlFor={`${id}-value`} className={labelClass}>{t('positions.addAsset.currentValue', { currency })}</label>
+                            <label htmlFor={`${id}-value`} className={labelClass}>{t(shared ? 'positions.addAsset.propertyValue' : 'positions.addAsset.currentValue', { currency })}</label>
                             <input id={`${id}-value`} type="number" inputMode="decimal" min="0" step="any" value={currentValue} onChange={event => setCurrentValue(event.target.value)} aria-describedby={`${id}-value-hint`} className={`${fieldClass} font-mono`} />
                             <p id={`${id}-value-hint`} className="text-[11px] text-tertiary mt-1">{t('positions.addAsset.currentValueHint')}</p>
                         </div>

@@ -79,7 +79,8 @@
             },
             "paperMetalTooltip": "Produit coté adossé à du métal physique : compté avec les métaux précieux, valorisé par son cours de bourse.",
             "valuedOn": "au {{date}}",
-            "valuedOnTooltip": "Date de la dernière valeur connue de cet actif."
+            "valuedOnTooltip": "Date de la dernière valeur connue de cet actif.",
+            "propertyShareTooltip": "Quote-part du bien que vous détenez : la valeur et le coût affichés sont ceux du bien entier."
         },
         "manualModal": {
             "title": "Saisie Manuelle du Prix",
@@ -204,7 +205,7 @@
                 "invalid_name": "Donnez un nom au bien (120 caractères au plus).",
                 "invalid_type": "Choisissez une classe.",
                 "invalid_mode": "Ce mode de valorisation n'est pas disponible pour cette classe.",
-                "invalid_details": "Vérifiez le métal, le poids et le titre.",
+                "invalid_details": "Vérifiez les caractéristiques du bien.",
                 "invalid_value": "La valeur actuelle doit être positive.",
                 "invalid_date": "La date d'achat n'est pas valide.",
                 "future_date": "La date d'achat ne peut pas être dans le futur.",
@@ -213,8 +214,16 @@
                 "invalid_fees": "Les frais doivent être positifs.",
                 "invalid_currency": "La devise du compte n'est pas reconnue.",
                 "duplicate": "Le même achat est déjà enregistré sur ce compte à cette date.",
-                "save_failed": "L'ajout a échoué. Réessayez."
-            }
+                "save_failed": "L'ajout a échoué. Réessayez.",
+                "invalid_share": "La quote-part est comprise entre 0 et 100 %."
+            },
+            "share": "Quote-part détenue (%)",
+            "parts": "Nombre de parts",
+            "propertyPrice": "Prix d'achat du bien entier ({{currency}})",
+            "partPrice": "Prix d'une part ({{currency}})",
+            "otherFees": "Autres frais (agence…)",
+            "propertyCost": "Coût d'acquisition de votre part ({{share}} %) : {{amount}}",
+            "propertyValue": "Valeur actuelle du bien entier ({{currency}})"
         }
     },
     "hub": {
@@ -317,6 +326,32 @@
             "invalid_weight": "Saisissez le poids en grammes.",
             "invalid_fineness": "Le titre va de 1 à 1000 ‰.",
             "invalid_premium": "La prime va de 0 à 200 %."
+        }
+    },
+    "realEstate": {
+        "legend": "Caractéristiques du bien",
+        "propertyType": "Type de bien",
+        "propertyTypes": {
+            "main_residence": "Résidence principale",
+            "rental": "Bien locatif",
+            "secondary": "Résidence secondaire",
+            "land": "Terrain",
+            "parking": "Parking ou box",
+            "scpi": "Parts de SCPI"
+        },
+        "commune": "Commune",
+        "postalCode": "Code postal",
+        "surface": "Surface habitable (m²)",
+        "landArea": "Surface du terrain (m²)",
+        "notaryFees": "Frais de notaire ({{currency}})",
+        "worksCost": "Travaux ({{currency}})",
+        "costsInPurchase": "Le prix, les frais de notaire et les travaux font partie de l'opération d'achat : modifiez-la depuis la page Transactions pour les corriger.",
+        "errors": {
+            "invalid_property_type": "Choisissez un type de bien.",
+            "invalid_surface": "La surface doit être positive.",
+            "invalid_amount": "Les frais de notaire et les travaux doivent être positifs.",
+            "invalid_postal_code": "Le code postal compte 5 chiffres.",
+            "invalid_insee_code": "Le code Insee de la commune n'est pas valide."
         }
     }
 }

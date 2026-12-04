@@ -11,6 +11,7 @@ import { accountService, instituteService } from '../instituteService';
 import { isValuationModeAllowed, valuationModeOf } from './valuationMode';
 import { recordValuation, toDay, localDay, ValuationError } from './valuationHistory';
 import { metalDetailsOf } from './metalValuation';
+import { isSharedProperty, realEstateDetailsOf } from './realEstate';
 
 /** Classes held outside the market, created by this service. */
 export type ManualAssetType = Extract<InstrumentType, 'precious_metal' | 'real_estate' | 'collectible' | 'vehicle' | 'private_equity' | 'other'>;
@@ -23,7 +24,7 @@ export interface ManualAssetInput {
     accountId: string;
     /** Day of purchase (YYYY-MM-DD or ISO 8601) */
     purchaseDate: string;
-    /** Units bought: coins, bars, or a share of a property (0.5 for half) */
+    /** Units bought: coins, bars, SCPI parts, or the share of a property held (0.5 for half, at most 1) */
     quantity: number;
     /** Price paid for one unit, in `currency` */
     unitPrice: number;
@@ -44,6 +45,7 @@ export type ManualAssetError =
     | 'invalid_name'
     | 'invalid_mode'
     | 'invalid_details'
+    | 'invalid_share'
     | 'invalid_value';
 
 export type ManualAssetResult =
@@ -77,7 +79,9 @@ export function manualAssetSymbol(type: ManualAssetType, details: AssetDetails |
         if (details.productId) return `${code}-${details.productId.toUpperCase().replace(/_/g, '-')}`;
         return `${code}-${details.form.toUpperCase()}-${details.grossWeightGrams ?? details.fineWeightGrams}G-${details.fineness}`;
     }
-    const prefix = type === 'precious_metal' && details?.kind === 'precious_metal' ? `${METAL_CODES[details.metal]}-JEWEL` : PREFIXES[type];
+    const prefix = type === 'precious_metal' && details?.kind === 'precious_metal'
+        ? `${METAL_CODES[details.metal]}-JEWEL`
+        : type === 'real_estate' && details?.kind === 'real_estate' && details.propertyType === 'scpi' ? 'SCPI' : PREFIXES[type];
     return `${prefix}-${shortId()}`;
 }
 
@@ -102,6 +106,12 @@ export function checkManualAsset(input: ManualAssetInput): ManualAssetError | nu
     if (input.details && !detailsFitType(input.type, input.details)) return 'invalid_details';
     if (input.type === 'precious_metal' && input.details && !metalDetailsOf({ details: input.details })) return 'invalid_details';
     if (mode === 'reference' && !metalDetailsOf({ details: input.details })) return 'invalid_details';
+    if (input.type === 'real_estate' && input.details) {
+        const property = realEstateDetailsOf({ details: input.details });
+        if (!property) return 'invalid_details';
+        // One unit is the whole property: no one holds more than all of it
+        if (isSharedProperty(property) && Number.isFinite(input.quantity) && input.quantity > 1) return 'invalid_share';
+    }
     if (input.currentValue !== undefined && (!Number.isFinite(input.currentValue) || input.currentValue <= 0)) return 'invalid_value';
     if (input.currentValueDate !== undefined) {
         const day = toDay(input.currentValueDate);

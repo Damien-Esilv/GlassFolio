@@ -79,7 +79,8 @@
             },
             "paperMetalTooltip": "Listed product backed by physical metal: counted with precious metals, valued at its market price.",
             "valuedOn": "as of {{date}}",
-            "valuedOnTooltip": "Date of the last known value of this asset."
+            "valuedOnTooltip": "Date of the last known value of this asset.",
+            "propertyShareTooltip": "Share of the property you hold: the value and cost shown are those of the whole property."
         },
         "manualModal": {
             "title": "Manual Price Entry",
@@ -204,7 +205,7 @@
                 "invalid_name": "Give the asset a name (120 characters at most).",
                 "invalid_type": "Choose a class.",
                 "invalid_mode": "This valuation mode is not available for this class.",
-                "invalid_details": "Check the metal, weight and fineness.",
+                "invalid_details": "Check the asset's details.",
                 "invalid_value": "The current value must be positive.",
                 "invalid_date": "The purchase date is not valid.",
                 "future_date": "The purchase date cannot be in the future.",
@@ -213,8 +214,16 @@
                 "invalid_fees": "Fees must be positive.",
                 "invalid_currency": "The account's currency is not recognised.",
                 "duplicate": "The same purchase is already recorded on this account on that date.",
-                "save_failed": "Adding failed. Try again."
-            }
+                "save_failed": "Adding failed. Try again.",
+                "invalid_share": "The share is between 0 and 100%."
+            },
+            "share": "Share held (%)",
+            "parts": "Number of shares",
+            "propertyPrice": "Purchase price of the whole property ({{currency}})",
+            "partPrice": "Price of one share ({{currency}})",
+            "otherFees": "Other fees (agency…)",
+            "propertyCost": "Acquisition cost of your share ({{share}}%): {{amount}}",
+            "propertyValue": "Current value of the whole property ({{currency}})"
         }
     },
     "hub": {
@@ -317,6 +326,32 @@
             "invalid_weight": "Enter the weight in grams.",
             "invalid_fineness": "Fineness goes from 1 to 1000 ‰.",
             "invalid_premium": "The premium goes from 0 to 200 %."
+        }
+    },
+    "realEstate": {
+        "legend": "Property details",
+        "propertyType": "Kind of property",
+        "propertyTypes": {
+            "main_residence": "Main residence",
+            "rental": "Rental property",
+            "secondary": "Second home",
+            "land": "Land",
+            "parking": "Parking space or garage",
+            "scpi": "SCPI shares"
+        },
+        "commune": "Town",
+        "postalCode": "Postal code",
+        "surface": "Living area (m²)",
+        "landArea": "Land area (m²)",
+        "notaryFees": "Notary fees ({{currency}})",
+        "worksCost": "Works ({{currency}})",
+        "costsInPurchase": "The price, notary fees and works belong to the purchase: edit it from the Transactions page to correct them.",
+        "errors": {
+            "invalid_property_type": "Choose a kind of property.",
+            "invalid_surface": "The area must be positive.",
+            "invalid_amount": "Notary fees and works must be positive.",
+            "invalid_postal_code": "The postal code has 5 digits.",
+            "invalid_insee_code": "The town's Insee code is not valid."
         }
     }
 }

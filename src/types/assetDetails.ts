@@ -29,4 +29,27 @@ export interface PreciousMetalDetails {
     hasInvoice?: boolean;
 }
 
-export type AssetDetails = PreciousMetalDetails;
+/** Kinds of property (TGLA-278); SCPI parts are bought by the unit, the others by a share of the whole. */
+export type PropertyType = 'main_residence' | 'rental' | 'secondary' | 'land' | 'parking' | 'scpi';
+
+/**
+ * A property. One unit is the whole property: the purchase's quantity is the share held (0.5 for half), so the
+ * position is worth value × share. For SCPI one unit is one part.
+ */
+export interface RealEstateDetails {
+    kind: 'real_estate';
+    propertyType: PropertyType;
+    /** Commune name, as typed or as found by its Insee code */
+    commune?: string;
+    postalCode?: string;
+    /** Insee code of the commune (5 characters, 2A/2B for Corsica): what the local price estimate needs (TGLA-279) */
+    inseeCode?: string;
+    /** Living area (or land area for a plot), in square metres */
+    surfaceM2?: number;
+    /** Notary fees paid for the whole property, in the asset's currency */
+    notaryFees?: number;
+    /** Works paid for the whole property, in the asset's currency */
+    worksCost?: number;
+}
+
+export type AssetDetails = PreciousMetalDetails | RealEstateDetails;
