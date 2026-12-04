@@ -19,6 +19,7 @@ import { db } from './db';
 import { secretsService } from './security/secretsService';
 import { currencyService } from './currencyService';
 import { LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY } from './storage/storageKeys';
+import { isMarketValued, positionValuationMode } from './portfolio/valuationMode';
 import {
     CoinGeckoSimplePriceSchema,
     PriceCacheSchema,
@@ -162,8 +163,8 @@ const COINGECKO_MAP: Record<string, string> = {
 // ---------------------------------------------------------------------------
 
 function toYahooTicker(pos: Position): string | null {
-    // Cash has no price; "Other" has no price tracker either: its price is entered by hand.
-    if (pos.type === 'Cash' || pos.type === 'Other') return null;
+    // Cash has no price; an asset not valued by the market (hand-entered value, estimate) has no ticker either.
+    if (pos.type === 'Cash' || !isMarketValued(positionValuationMode(pos))) return null;
     const clean = pos.symbol.trim().toUpperCase();
 
     if (pos.type === 'Crypto') {
@@ -521,8 +522,8 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
     }
 
     const tickers = Array.from(tickerToPositions.keys());
-    // "Other" assets have no ticker but still take their hand-entered price below
-    if (tickers.length === 0 && !positions.some(p => p.type === 'Other')) return positions;
+    // Assets valued by hand have no ticker but still take their hand-entered price below
+    if (tickers.length === 0 && !positions.some(p => p.type !== 'Cash' && !isMarketValued(positionValuationMode(p)))) return positions;
 
     // Check cache
     const cached = readCache();
@@ -607,9 +608,9 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
     return Promise.all(positions.map(async pos => {
         if (pos.type === 'Cash') return pos;
         const ticker = toYahooTicker(pos);
-        // "Other": the latest price entered by hand, kept in the manual price history (the 15-minute
-        // price cache would drop it); every other class: the fetched or cached market price.
-        const manualPrice = pos.type === 'Other' ? latestManualPrice(pos.symbol) : undefined;
+        // Not valued by the market: the latest price entered by hand, kept in the manual price history (the
+        // 15-minute price cache would drop it); valued by the market: the fetched or cached market price.
+        const manualPrice = isMarketValued(positionValuationMode(pos)) ? undefined : latestManualPrice(pos.symbol);
         const symbolKey = pos.symbol.trim().toUpperCase();
         const priceKey = ticker && prices[ticker] ? ticker : symbolKey;
         const quotedPrice = manualPrice ?? prices[priceKey];
@@ -672,7 +673,7 @@ export function getCachedRealPriceHistory(
     timeRange: '1D' | '1W' | '1M' | '3M' | '1Y' | 'ALL' | string = '1Y',
     options: { allowEstimate?: boolean } = {}
 ): HistoricalPricePoint[] | null {
-    if (!pos || pos.type === 'Cash' || pos.type === 'Other') return null;
+    if (!pos || pos.type === 'Cash' || !isMarketValued(positionValuationMode(pos))) return null;
     const allowEstimate = options.allowEstimate ?? true;
     const ticker = toYahooTicker(pos) || pos.symbol.trim().toUpperCase();
     const cacheKey = `${ticker}_${timeRange}`;
@@ -712,7 +713,7 @@ export async function fetchRealPriceHistory(
     options: { allowEstimate?: boolean } = {}
 ): Promise<HistoricalPricePoint[]> {
     const allowEstimate = options.allowEstimate ?? true;
-    if (!pos || pos.type === 'Cash' || pos.type === 'Other') return [];
+    if (!pos || pos.type === 'Cash' || !isMarketValued(positionValuationMode(pos))) return [];
 
     const ticker = toYahooTicker(pos) || pos.symbol.trim().toUpperCase();
     const cacheKey = `${ticker}_${timeRange}`;

@@ -1,4 +1,4 @@
-import { TrendingUp, Coins, Building2, HelpCircle, LucideIcon } from 'lucide-react';
+import { TrendingUp, Coins, Building2, HelpCircle, Landmark, Gem, House, Palette, Car, BriefcaseBusiness, LucideIcon } from 'lucide-react';
 import { getAssetStableColor } from './themeTokens';
 
 export interface AssetClassConfig {
@@ -20,8 +20,33 @@ export const DEFAULT_OTHER_CONFIG: AssetClassConfig = {
     hex: 'var(--color-accent-cyan)',
     bgClass: 'bg-accent-cyan/10',
     textClass: 'text-accent-cyan',
-    matchingTypes: ['Other', 'other', 'Autre', 'autre', 'Divers', 'divers', 'RealEstate', 'Immobilier', 'Bond', 'Bonds', 'Commodity', 'Commodities']
+    matchingTypes: ['Other', 'other', 'Autre', 'autre', 'Divers', 'divers', 'Commodity', 'Commodities']
 };
+
+/** A class with its own accent token (declared once per theme in src/index.css). */
+const accentClass = (id: string, i18nKey: string, icon: LucideIcon, accent: string, matchingTypes: string[]): AssetClassConfig => ({
+    id,
+    i18nKey,
+    icon,
+    color: `accent-${accent}`,
+    hex: `var(--color-accent-${accent})`,
+    bgClass: `bg-accent-${accent}/10`,
+    textClass: `text-accent-${accent}`,
+    matchingTypes,
+});
+
+/**
+ * Classes added with E34 (TGLA-275): what an asset is. How it is valued (market, reference price, estimate,
+ * value entered by hand) is a separate axis: src/services/portfolio/valuationMode.ts.
+ */
+const E34_ASSET_CLASSES: AssetClassConfig[] = [
+    accentClass('Bonds', 'bonds', Landmark, 'indigo', ['Bonds', 'Bond', 'bond', 'Obligation', 'Obligations']),
+    accentClass('PreciousMetals', 'preciousMetals', Gem, 'gold', ['PreciousMetals', 'PreciousMetal', 'precious_metal', 'Gold', 'Or', 'Métaux précieux']),
+    accentClass('RealEstate', 'realEstate', House, 'orange', ['RealEstate', 'real_estate', 'Immobilier', 'SCPI']),
+    accentClass('Collectibles', 'collectibles', Palette, 'fuchsia', ['Collectibles', 'Collectible', 'collectible', 'Collection']),
+    accentClass('Vehicles', 'vehicles', Car, 'slate', ['Vehicles', 'Vehicle', 'vehicle', 'Véhicule', 'Véhicules']),
+    accentClass('PrivateEquity', 'privateEquity', BriefcaseBusiness, 'teal', ['PrivateEquity', 'private_equity', 'Unlisted', 'Non coté', 'Crowdfunding']),
+];
 
 export const ASSET_CLASSES_CONFIG: AssetClassConfig[] = [
     { 
@@ -64,6 +89,7 @@ export const ASSET_CLASSES_CONFIG: AssetClassConfig[] = [
         textClass: 'text-accent-green',
         matchingTypes: ['Cash', 'cash', 'Livret', 'Savings']
     },
+    ...E34_ASSET_CLASSES,
     DEFAULT_OTHER_CONFIG
 ];
 

@@ -8,6 +8,7 @@ import { roundCurrency } from '../utils/currency';
 import { ASSET_CLASSES, isAssetClassMatch } from '../constants/assetClasses';
 import { portfolioRepository, transactionRepository } from './repositories';
 import { instrumentTypeToPositionType } from './portfolio/assetTypeMapping';
+import { valuationModeOf } from './portfolio/valuationMode';
 import { buildLedger, buildRealizedEvents, applyTransaction, defaultLedgerKey, emptyLedgerState, overdraftRule, rowSymbol, sortChronologically, LedgerState } from './portfolio/positionLedger';
 
 /** Asset class shown for a position, from its instrument (no instrument: equity) */
@@ -138,6 +139,7 @@ export const portfolioService = {
                 // The fee asset (e.g. BNB) is not the currency the position is priced in
                 currency: instrument?.denominationCurrency || account?.defaultCurrency || 'EUR',
                 type: positionTypeOf(instrument),
+                valuationMode: isCash ? 'market' : valuationModeOf(instrument),
                 source: institute?.name || 'Unknown',
                 bankName: institute?.name,
                 accountId: account?.id,

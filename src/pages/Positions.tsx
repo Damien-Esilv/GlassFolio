@@ -13,6 +13,7 @@ import { EditAssetModal } from '../components/positions/EditAssetModal';
 import ManualEntryDialog from '../components/import/ManualEntryDialog';
 import type { ManualEntryInput } from '../services/import/manualEntryService';
 import { ASSET_CLASSES_CONFIG } from '../constants/assetClasses';
+import { isMarketValued, positionValuationMode } from '../services/portfolio/valuationMode';
 import { STAGGER_DELAY_MS } from '../constants/animations';
 
 const Positions: React.FC = () => {
@@ -189,8 +190,8 @@ const Positions: React.FC = () => {
 
                 // Untracked price detection (detect non-standard symbols like emojis, random text, or un-resolvable Yahoo tickers)
                 const isStandardTicker = /^[A-Za-z0-9.-]+$/.test(pos.symbol.trim());
-                // "Other" assets have no price tracker: the price is entered by hand, so a missing price is what to flag.
-                const isManualPriced = pos.type === 'Other';
+                // Assets not valued by the market take a price entered by hand, so a missing price is what to flag.
+                const isManualPriced = !isMarketValued(positionValuationMode(pos));
                 const isUntracked = pos.type !== 'Cash' && (isManualPriced
                   ? pos.lastPrice === 0
                   : (!isStandardTicker || pos.symbol.startsWith('UNTRACKED') || pos.lastPrice === 0 || pos.symbol.includes('MANUAL')));

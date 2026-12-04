@@ -64,10 +64,22 @@ describe('EditAssetModal', () => {
     expect(db.getInstruments().map(i => i.id)).toEqual(['i2']);
   });
 
-  it('tells that an "Other" asset has no price tracker', () => {
+  it('tells that an "Other" asset is valued by hand', () => {
     render(<EditAssetModal position={position()} onClose={vi.fn()} onSaved={vi.fn()} />);
     fireEvent.change(screen.getByLabelText('Asset type'), { target: { value: 'other' } });
-    expect(screen.getAllByText(/No price tracker/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/No automatic price/).length).toBeGreaterThan(0);
+    expect((screen.getByLabelText('Valuation') as HTMLSelectElement).value).toBe('manual');
+  });
+
+  it('lets the user value a listed share by hand, and stores only that choice (E34, TGLA-275)', async () => {
+    const onClose = vi.fn();
+    render(<EditAssetModal position={position()} onClose={onClose} onSaved={vi.fn()} />);
+    expect((screen.getByLabelText('Valuation') as HTMLSelectElement).value).toBe('market');
+
+    fireEvent.change(screen.getByLabelText('Valuation'), { target: { value: 'manual' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save asset' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(db.getInstrumentById('i1')?.valuationMode).toBe('manual');
   });
 
   it('only offers the price when the position is not linked to an asset record', () => {

@@ -5,7 +5,8 @@ import {
   InstrumentValidationError,
   instrumentService,
 } from '../../instrumentService';
-import type { InstrumentType } from '../../../types';
+import { VALUATION_MODES, availableValuationModes, valuationModeOf } from '../../portfolio/valuationMode';
+import type { InstrumentType, ValuationMode } from '../../../types';
 
 export const listInstrumentsTool: AIToolDefinition<
   { searchQuery?: string },
@@ -19,11 +20,13 @@ export const listInstrumentsTool: AIToolDefinition<
     network?: string;
     currency: string;
     isMarketReady: boolean;
+    valuationMode: ValuationMode;
+    availableValuationModes: ValuationMode[];
   }>
 > = {
   name: 'list_instruments',
   description:
-    'List the assets (instruments) known to the portfolio with their id, symbol, type (stock, etf, fund, crypto, cash, bond, other), ISIN and market identifiers. Use it to find the id before editing an asset.',
+    'List the assets (instruments) known to the portfolio with their id, symbol, type (stock, etf, fund, crypto, cash, bond, precious_metal, real_estate, collectible, vehicle, private_equity, other), ISIN, market identifiers and valuation mode (market: automatic price; manual: value entered by hand), with the modes the asset can switch to. Use it to find the id before editing an asset.',
   parameters: {
     type: 'object',
     properties: {
@@ -50,6 +53,8 @@ export const listInstrumentsTool: AIToolDefinition<
         network: i.marketIdentifier.network,
         currency: i.denominationCurrency,
         isMarketReady: i.isMarketReady,
+        valuationMode: valuationModeOf(i),
+        availableValuationModes: availableValuationModes(i.type),
       }));
   },
 };
@@ -65,13 +70,14 @@ interface UpdateInstrumentParams {
   network?: string;
   contractAddress?: string;
   currency?: string;
+  valuationMode?: ValuationMode;
   mergeIntoId?: string;
 }
 
 export const updateInstrumentTool: AIToolDefinition<UpdateInstrumentParams, { success: boolean; message: string }> = {
   name: 'update_instrument',
   description:
-    'Edit the metadata of an asset (name, symbol, type, ISIN, exchange, network, contract address, currency), for example to move a token from stocks to crypto. Positions and tax figures are recomputed. Identify the asset with instrumentId (see list_instruments) or its current symbol. Requires explicit human confirmation before execution.',
+    'Edit the metadata of an asset (name, symbol, type, ISIN, exchange, network, contract address, currency, valuation mode), for example to move a token from stocks to crypto, or to value a delisted share by hand. Only the valuation modes listed by list_instruments for the asset are accepted. Positions and tax figures are recomputed. Identify the asset with instrumentId (see list_instruments) or its current symbol. Requires explicit human confirmation before execution.',
   requiresConfirmation: true,
   parameters: {
     type: 'object',
@@ -86,6 +92,7 @@ export const updateInstrumentTool: AIToolDefinition<UpdateInstrumentParams, { su
       network: { type: 'string', description: 'Blockchain network for crypto (empty string clears it)' },
       contractAddress: { type: 'string', description: 'Token contract address for crypto (empty string clears it)' },
       currency: { type: 'string', description: 'Denomination currency code' },
+      valuationMode: { type: 'string', description: 'How the asset is valued: market (automatic price) or manual (value entered by hand); reference and estimate come later', enum: [...VALUATION_MODES] },
       mergeIntoId: { type: 'string', description: 'Id of a duplicate asset to merge this one into (moves its transactions)' },
     },
   },
@@ -106,10 +113,11 @@ export const updateInstrumentTool: AIToolDefinition<UpdateInstrumentParams, { su
       network: params.network,
       contractAddress: params.contractAddress,
       denominationCurrency: params.currency,
+      valuationMode: params.valuationMode,
     };
     try {
       const { instrument } = await instrumentService.updateInstrument(target.id, patch, { mergeInto: params.mergeIntoId });
-      return { success: true, message: `Asset ${instrument.marketIdentifier.symbol} updated (${instrument.type}).` };
+      return { success: true, message: `Asset ${instrument.marketIdentifier.symbol} updated (${instrument.type}, valued: ${valuationModeOf(instrument)}).` };
     } catch (err: unknown) {
       if (err instanceof InstrumentValidationError) {
         return { success: false, message: `Not saved: ${err.issues.filter(i => i.severity === 'error').map(i => i.code).join(', ')}.` };

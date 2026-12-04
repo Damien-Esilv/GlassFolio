@@ -1,5 +1,5 @@
 import { AssetClass } from '../constants/assetClasses';
-import { FiscalProfile } from './types.backend';
+import { FiscalProfile, ValuationMode } from './types.backend';
 
 export type NotificationCategory = 'portfolio' | 'fiscal' | 'goals' | 'security' | 'system' | 'cashflow';
 
@@ -66,6 +66,8 @@ export interface Position {
   unrealizedPLPercent: number;
   currency: string;
   type: AssetClass | 'Cash' | string;
+  /** How the position is valued (absent on positions cached before E34: derived from its type). */
+  valuationMode?: ValuationMode;
   source?: string;
   bankName?: string;
   /** Account holding the position (absent on positions cached before it existed). */

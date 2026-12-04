@@ -142,6 +142,30 @@ describe('priceService.refreshPositionPrices', () => {
     expect(result[0].unrealizedPL).toBe(5000);
   });
 
+  it('values a listed share switched to "manual" by hand, without querying the market (E34, TGLA-275)', async () => {
+    saveManualPrice('DELISTED', 3.2);
+    clearCacheOnly();
+    const positions = [makePosition({ type: 'Equity', valuationMode: 'manual', symbol: 'DELISTED', quantity: 100, avgCost: 5, lastPrice: 5, marketValue: 500 })];
+
+    const result = await refreshPositionPrices(positions);
+
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(result[0].lastPrice).toBe(3.2);
+    expect(result[0].marketValue).toBeCloseTo(320);
+  });
+
+  it('values a property (new E34 class) from the price entered by hand', async () => {
+    saveManualPrice('APPART-LYON', 310000);
+    clearCacheOnly();
+    const positions = [makePosition({ type: 'RealEstate', valuationMode: 'manual', symbol: 'APPART-LYON', quantity: 1, avgCost: 280000, lastPrice: 0, marketValue: 0 })];
+
+    const result = await refreshPositionPrices(positions);
+
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(result[0].marketValue).toBe(310000);
+    expect(result[0].unrealizedPL).toBe(30000);
+  });
+
   it('leaves an "Other" asset without a manual price untouched and offline', async () => {
     const positions = [makePosition({ type: 'Other', symbol: 'WINE', lastPrice: 0, marketValue: 0 })];
     const result = await refreshPositionPrices(positions);

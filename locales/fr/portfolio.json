@@ -8,7 +8,13 @@
         "crypto": "Crypto",
         "cash": "Liquidités",
         "stocks": "Actions & Fonds",
-        "other": "Autres actifs"
+        "other": "Autres actifs",
+        "bonds": "Obligations",
+        "preciousMetals": "Métaux précieux",
+        "realEstate": "Immobilier",
+        "collectibles": "Objets de collection",
+        "vehicles": "Véhicules",
+        "privateEquity": "Non coté"
     },
     "allocation": "Répartition des actifs",
     "topHoldings": "Principales positions",
@@ -87,7 +93,7 @@
             "network": "Réseau (crypto)",
             "contractAddress": "Adresse du contrat (crypto)",
             "noInstrument": "Cette position n’est pas encore liée à une fiche d’actif : seul son prix est modifiable ici. Rechargez après un recalcul, ou modifiez l’actif depuis une transaction.",
-            "otherPriceHint": "Les actifs « Autre » n’ont pas de suivi de prix : le prix saisi ici est celui utilisé.",
+            "otherPriceHint": "Pas de cours automatique pour cet actif : le prix saisi ici est celui utilisé.",
             "saveFailed": "L’actif n’a pas pu être enregistré. Rien n’a été modifié.",
             "mergeInto": "Fusionner avec {{name}} ({{symbol}})",
             "save": "Enregistrer l’actif",
@@ -98,7 +104,12 @@
                 "crypto": "Crypto",
                 "cash": "Cash",
                 "bond": "Obligation",
-                "other": "Autre (prix manuel)"
+                "other": "Autre (prix manuel)",
+                "precious_metal": "Métal précieux",
+                "real_estate": "Immobilier",
+                "collectible": "Objet de collection",
+                "vehicle": "Véhicule",
+                "private_equity": "Non coté"
             },
             "issues": {
                 "INSTRUMENT_SYMBOL_REQUIRED": "Le symbole est obligatoire.",
@@ -108,7 +119,21 @@
                 "INSTRUMENT_CURRENCY_INVALID": "La devise doit être un code de 2 à 10 lettres ou chiffres (EUR, USD, USDT…).",
                 "INSTRUMENT_DUPLICATE": "{{name}} ({{symbol}}) existe déjà avec le même symbole ou ISIN. Fusionnez avec lui pour ne garder qu’un seul actif.",
                 "INSTRUMENT_MARKET_DATA_MISSING": "Identifiants insuffisants pour récupérer un cours automatiquement (ISIN, ou symbole et place de marché ; pour une crypto, une place, un réseau ou un contrat). Vous pouvez saisir le prix à la main.",
-                "INSTRUMENT_MANUAL_PRICE_ONLY": "Pas de suivi de prix pour cette classe : la valeur vient du prix saisi à la main."
+                "INSTRUMENT_MANUAL_PRICE_ONLY": "Valorisation à la main : la valeur vient du prix que vous saisissez, sans cours automatique.",
+                "INSTRUMENT_VALUATION_MODE_INVALID": "Ce mode de valorisation n'est pas disponible pour ce type d'actif."
+            },
+            "valuation": "Valorisation",
+            "valuationModes": {
+                "market": "Cours de marché (automatique)",
+                "reference": "Cours de référence",
+                "estimate": "Estimation automatique",
+                "manual": "Valeur saisie à la main"
+            },
+            "valuationHints": {
+                "market": "Le prix vient de Yahoo Finance ou de CoinGecko et se met à jour seul.",
+                "reference": "La valeur suit un cours de référence (par exemple le cours de l'or).",
+                "estimate": "La valeur est estimée automatiquement ; vous pouvez la corriger.",
+                "manual": "La valeur est celle que vous saisissez ci-dessous, jusqu'à votre prochaine mise à jour."
             }
         }
     },

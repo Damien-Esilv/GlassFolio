@@ -10,6 +10,7 @@ import {
     InstrumentPatch,
     InstrumentValidationError,
 } from '../../services/instrumentService';
+import { isMarketValued, valuationModeOf } from '../../services/portfolio/valuationMode';
 
 interface ImportAssetsTableProps {
     instruments: ImportInstrumentSummary[];
@@ -153,7 +154,7 @@ export const ImportAssetsTable: React.FC<ImportAssetsTableProps> = ({ instrument
                         {instruments.map(summary => {
                             const { instrument } = summary;
                             const id = instrument.marketIdentifier;
-                            const manualPrice = instrument.type === 'other' || !instrument.isMarketReady;
+                            const manualPrice = !isMarketValued(valuationModeOf(instrument)) || !instrument.isMarketReady;
                             return (
                                 <React.Fragment key={instrument.id}>
                                     <tr>

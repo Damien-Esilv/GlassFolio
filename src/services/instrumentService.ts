@@ -15,6 +15,7 @@ import {
     Instrument,
     InstrumentType,
     MarketIdentifier,
+    ValuationMode,
     VALID_FIAT_CURRENCIES,
     VALID_CRYPTO_SYMBOLS,
     ISIN_REGEX
@@ -25,6 +26,7 @@ import { portfolioService } from './portfolioService';
 import { taxService } from './fiscal/taxService';
 import { forgetCachedPrices } from './priceService';
 import { classifyAsset } from './assetClassifier';
+import { isMarketValued, isValuationModeAllowed, valuationModeOf } from './portfolio/valuationMode';
 
 // ============================================================================
 // TYPES
@@ -200,7 +202,10 @@ export function validateMarketReadiness(
 // EDITING: PATCH, INTEGRITY CHECKS, DUPLICATES
 // ============================================================================
 
-export const INSTRUMENT_TYPES: readonly InstrumentType[] = ['stock', 'etf', 'fund', 'crypto', 'cash', 'bond', 'other'];
+export const INSTRUMENT_TYPES: readonly InstrumentType[] = [
+    'stock', 'etf', 'fund', 'crypto', 'cash', 'bond',
+    'precious_metal', 'real_estate', 'collectible', 'vehicle', 'private_equity', 'other',
+];
 
 /** Fields of an instrument the user can change. `null` clears an optional field. */
 export interface InstrumentPatch {
@@ -212,6 +217,8 @@ export interface InstrumentPatch {
     network?: string | null;
     contractAddress?: string | null;
     denominationCurrency?: string;
+    /** How the asset is valued; null goes back to the default of its type (E34, TGLA-275). */
+    valuationMode?: ValuationMode | null;
 }
 
 export type InstrumentIssueCode =
@@ -222,11 +229,12 @@ export type InstrumentIssueCode =
     | 'INSTRUMENT_CURRENCY_INVALID'
     | 'INSTRUMENT_DUPLICATE'
     | 'INSTRUMENT_MARKET_DATA_MISSING'
-    | 'INSTRUMENT_MANUAL_PRICE_ONLY';
+    | 'INSTRUMENT_MANUAL_PRICE_ONLY'
+    | 'INSTRUMENT_VALUATION_MODE_INVALID';
 
 export interface InstrumentIssue {
     code: InstrumentIssueCode;
-    field: 'symbol' | 'type' | 'isin' | 'denominationCurrency' | 'marketData';
+    field: 'symbol' | 'type' | 'isin' | 'denominationCurrency' | 'marketData' | 'valuationMode';
     severity: 'error' | 'warning' | 'info';
     params?: Record<string, string>;
 }
@@ -268,8 +276,14 @@ export function applyInstrumentPatch(current: Instrument, patch: InstrumentPatch
     const type = patch.type ?? current.type;
     if (type === 'cash') identifier.currencyCode = identifier.currencyCode || identifier.symbol;
 
+    // The mode: the one asked for (null: back to the type's default); a stored mode the new type does not allow is dropped
+    const askedMode = patch.valuationMode === undefined ? current.valuationMode : patch.valuationMode ?? undefined;
+    const keepMode = askedMode !== undefined && (patch.valuationMode !== undefined || isValuationModeAllowed(type, askedMode));
+    const { valuationMode: _previousMode, ...rest } = current;
+
     return {
-        ...current,
+        ...rest,
+        ...(keepMode ? { valuationMode: askedMode } : {}),
         name: clean(patch.name) ?? (patch.name !== undefined ? identifier.symbol : current.name),
         type,
         marketIdentifier: identifier,
@@ -320,7 +334,11 @@ export function validateInstrumentDraft(draft: Instrument, others: Instrument[])
         });
     }
 
-    if (draft.type === 'other') {
+    if (draft.valuationMode && INSTRUMENT_TYPES.includes(draft.type) && !isValuationModeAllowed(draft.type, draft.valuationMode)) {
+        issues.push({ code: 'INSTRUMENT_VALUATION_MODE_INVALID', field: 'valuationMode', severity: 'error', params: { mode: draft.valuationMode } });
+    }
+
+    if (!isMarketValued(valuationModeOf(draft))) {
         issues.push({ code: 'INSTRUMENT_MANUAL_PRICE_ONLY', field: 'marketData', severity: 'info' });
     } else if (INSTRUMENT_TYPES.includes(draft.type) && symbol && !validateMarketReadiness(draft.type, draft.marketIdentifier).isMarketReady) {
         issues.push({ code: 'INSTRUMENT_MARKET_DATA_MISSING', field: 'marketData', severity: 'warning' });
@@ -329,9 +347,9 @@ export function validateInstrumentDraft(draft: Instrument, others: Instrument[])
     return issues;
 }
 
-/** An "other" instrument has no market data to look up, so it is always ready. */
+/** An instrument not valued by the market has no market data to look up, so it is always ready. */
 export const isInstrumentMarketReady = (instrument: Instrument): boolean =>
-    instrument.type === 'other' || validateMarketReadiness(instrument.type, instrument.marketIdentifier).isMarketReady;
+    !isMarketValued(valuationModeOf(instrument)) || validateMarketReadiness(instrument.type, instrument.marketIdentifier).isMarketReady;
 
 /** What must be refreshed once an instrument changed (positions, tax summary, stale prices, groups). */
 async function afterInstrumentChange(opts: { forgetSymbols: string[]; renamed?: { from: string; to: string } }): Promise<void> {

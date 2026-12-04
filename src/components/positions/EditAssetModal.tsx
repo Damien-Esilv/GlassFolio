@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Info, X } from 'lucide-react';
 import Button from '../Button';
-import type { InstrumentType, Position } from '../../types';
+import type { InstrumentType, Position, ValuationMode } from '../../types';
 import {
     INSTRUMENT_TYPES,
     InstrumentIssue,
@@ -12,6 +12,7 @@ import {
     instrumentService,
 } from '../../services/instrumentService';
 import { saveManualPrice } from '../../services/priceService';
+import { availableValuationModes, defaultValuationMode, isMarketValued, valuationModeOf } from '../../services/portfolio/valuationMode';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 
@@ -44,16 +45,24 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     const [network, setNetwork] = useState(instrument?.marketIdentifier.network ?? '');
     const [contractAddress, setContractAddress] = useState(instrument?.marketIdentifier.contractAddress ?? '');
     const [currency, setCurrency] = useState(instrument?.denominationCurrency ?? position.currency);
+    const [valuationMode, setValuationMode] = useState<ValuationMode>(instrument ? valuationModeOf(instrument) : 'market');
+    const modes = availableValuationModes(type);
+    // A type that does not allow the chosen mode falls back to its default
+    const mode: ValuationMode = modes.includes(valuationMode) ? valuationMode : defaultValuationMode(type);
     const [price, setPrice] = useState('');
     const [saving, setSaving] = useState(false);
     const [saveIssues, setSaveIssues] = useState<InstrumentIssue[]>([]);
     const [failed, setFailed] = useState(false);
 
-    const patch: InstrumentPatch = { name, symbol, type, isin, exchange, network, contractAddress, denominationCurrency: currency };
+    // Only a choice that differs from the type's default is stored: the default follows the type
+    const patch: InstrumentPatch = {
+        name, symbol, type, isin, exchange, network, contractAddress, denominationCurrency: currency,
+        valuationMode: mode === defaultValuationMode(type) ? null : mode,
+    };
     const liveIssues = useMemo(
         () => (instrument ? instrumentService.previewInstrumentIssues(instrument.id, patch) : []),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- patch is rebuilt from these fields
-        [instrument, name, symbol, type, isin, exchange, network, contractAddress, currency]
+        [instrument, name, symbol, type, isin, exchange, network, contractAddress, currency, mode]
     );
     const issues = saveIssues.length > 0 ? saveIssues : liveIssues;
     const duplicates = issues.filter(i => i.code === 'INSTRUMENT_DUPLICATE');
@@ -126,6 +135,21 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                                 </select>
                             </div>
                         </div>
+                        <div>
+                            <label htmlFor="asset-valuation" className="block text-xs font-medium text-secondary mb-1">{t('positions.editAsset.valuation')}</label>
+                            <select
+                                id="asset-valuation"
+                                value={mode}
+                                onChange={e => setValuationMode(e.target.value as ValuationMode)}
+                                disabled={modes.length < 2}
+                                className={`${fieldClass} disabled:opacity-70`}
+                            >
+                                {modes.map(value => (
+                                    <option key={value} value={value}>{t(`positions.editAsset.valuationModes.${value}`)}</option>
+                                ))}
+                            </select>
+                            <p className="text-[11px] text-tertiary mt-1">{t(`positions.editAsset.valuationHints.${mode}`)}</p>
+                        </div>
                         <div className="grid grid-cols-2 gap-3">
                             {field('asset-isin', t('positions.editAsset.isin'), isin, setIsin, { mono: true })}
                             {field('asset-currency', t('positions.editAsset.currency'), currency, setCurrency, { mono: true })}
@@ -157,7 +181,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                         onChange={e => setPrice(e.target.value)}
                         className={`${fieldClass} font-mono`}
                     />
-                    {type === 'other' && <p className="text-[11px] text-tertiary mt-1">{t('positions.editAsset.otherPriceHint')}</p>}
+                    {!isMarketValued(mode) && <p className="text-[11px] text-tertiary mt-1">{t('positions.editAsset.otherPriceHint')}</p>}
                 </div>
 
                 {issues.length > 0 && (

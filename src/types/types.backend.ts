@@ -89,8 +89,21 @@ export type InstituteType = 'bank' | 'exchange' | 'wallet' | 'broker' | 'other';
  *   crypto          → symbol + (exchange OR network OR contractAddress) mandatory
  *   cash            → currencyCode ISO 4217 mandatory
  *   bond/other      → best-effort identification
+ *   precious_metal, real_estate, collectible, vehicle, private_equity (E34) → no market identifier needed:
+ *                     valued by hand (or, later, by a reference price or an estimate)
  */
-export type InstrumentType = 'stock' | 'etf' | 'fund' | 'crypto' | 'cash' | 'bond' | 'other';
+export type InstrumentType =
+    | 'stock' | 'etf' | 'fund' | 'crypto' | 'cash' | 'bond' | 'other'
+    | 'precious_metal' | 'real_estate' | 'collectible' | 'vehicle' | 'private_equity';
+
+/**
+ * How an instrument gets its value (E34, TGLA-275), independent of what it is:
+ *   market    → quoted price from a market data provider (Yahoo Finance, CoinGecko)
+ *   reference → quantity × a reference price (e.g. fine weight × gold price), TGLA-277
+ *   estimate  → automatic estimate the user can correct (property index, vehicle depreciation), TGLA-279/280
+ *   manual    → a value entered by hand at a date
+ */
+export type ValuationMode = 'market' | 'reference' | 'estimate' | 'manual';
 
 /**
  * Market identifier structure for price resolution.
@@ -198,6 +211,12 @@ export interface Instrument {
 
     /** Instrument classification — drives validation rules */
     type: InstrumentType;
+
+    /**
+     * How the instrument is valued, when the user chose it. Absent: the default of its type
+     * (`valuationModeOf` in src/services/portfolio/valuationMode.ts), so stored instruments need no migration.
+     */
+    valuationMode?: ValuationMode;
 
     /** Market identifiers for price resolution */
     marketIdentifier: MarketIdentifier;

@@ -8,7 +8,13 @@
         "crypto": "Crypto",
         "cash": "Cash",
         "stocks": "Stocks & Funds",
-        "other": "Other Assets"
+        "other": "Other Assets",
+        "bonds": "Bonds",
+        "preciousMetals": "Precious metals",
+        "realEstate": "Real estate",
+        "collectibles": "Collectibles",
+        "vehicles": "Vehicles",
+        "privateEquity": "Unlisted"
     },
     "allocation": "Asset Allocation",
     "topHoldings": "Top Holdings",
@@ -87,7 +93,7 @@
             "network": "Network (crypto)",
             "contractAddress": "Contract address (crypto)",
             "noInstrument": "This position is not linked to an asset record yet, so only its price can be edited here. Reload after a recalculation, or edit the asset from a transaction.",
-            "otherPriceHint": "“Other” assets have no price tracker: the price you enter here is the one used.",
+            "otherPriceHint": "No automatic price for this asset: the price you enter here is the one used.",
             "saveFailed": "The asset could not be saved. Nothing was changed.",
             "mergeInto": "Merge into {{name}} ({{symbol}})",
             "save": "Save asset",
@@ -98,7 +104,12 @@
                 "crypto": "Crypto",
                 "cash": "Cash",
                 "bond": "Bond",
-                "other": "Other (manual price)"
+                "other": "Other (manual price)",
+                "precious_metal": "Precious metal",
+                "real_estate": "Real estate",
+                "collectible": "Collectible",
+                "vehicle": "Vehicle",
+                "private_equity": "Unlisted"
             },
             "issues": {
                 "INSTRUMENT_SYMBOL_REQUIRED": "The symbol is required.",
@@ -108,7 +119,21 @@
                 "INSTRUMENT_CURRENCY_INVALID": "The currency must be a code of 2 to 10 letters or digits (EUR, USD, USDT…).",
                 "INSTRUMENT_DUPLICATE": "{{name}} ({{symbol}}) is already recorded with the same symbol or ISIN. Merge into it to keep a single asset.",
                 "INSTRUMENT_MARKET_DATA_MISSING": "Not enough identifiers to fetch a market price automatically (ISIN, or symbol and exchange; for crypto an exchange, network or contract). You can still enter the price by hand.",
-                "INSTRUMENT_MANUAL_PRICE_ONLY": "No price tracker for this class: the value comes from the price you enter by hand."
+                "INSTRUMENT_MANUAL_PRICE_ONLY": "Valued by hand: the value comes from the price you enter, with no automatic price.",
+                "INSTRUMENT_VALUATION_MODE_INVALID": "This valuation mode is not available for this type of asset."
+            },
+            "valuation": "Valuation",
+            "valuationModes": {
+                "market": "Market price (automatic)",
+                "reference": "Reference price",
+                "estimate": "Automatic estimate",
+                "manual": "Value entered by hand"
+            },
+            "valuationHints": {
+                "market": "The price comes from Yahoo Finance or CoinGecko and updates on its own.",
+                "reference": "The value follows a reference price (for example the gold price).",
+                "estimate": "The value is estimated automatically; you can correct it.",
+                "manual": "The value is the one you enter below, until your next update."
             }
         }
     },
