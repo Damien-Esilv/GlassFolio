@@ -228,7 +228,16 @@
             "otherFees": "Other fees (agency…)",
             "propertyCost": "Acquisition cost of your share ({{share}}%): {{amount}}",
             "propertyValue": "Current value of the whole property ({{currency}})",
-            "vehicleValueHint": "Optional. Without a value, the vehicle follows its depreciation curve from its purchase price."
+            "vehicleValueHint": "Optional. Without a value, the vehicle follows its depreciation curve from its purchase price.",
+            "shares": "Number of shares",
+            "subscriptionPrice": "Subscription price of one share ({{currency}})",
+            "amountLent": "Amount invested ({{currency}})",
+            "claimValue": "Current value of your claim ({{currency}})",
+            "basisValue": {
+                "last_round": "Price of one share at the last round ({{currency}})",
+                "nav": "Net asset value of one share ({{currency}})",
+                "estimate": "Estimated value of one share ({{currency}})"
+            }
         }
     },
     "hub": {
@@ -425,6 +434,39 @@
             "invalid_year": "The year is not valid.",
             "invalid_mileage": "The mileage is not valid.",
             "invalid_depreciation": "Losses are between 0 and 95%."
+        }
+    },
+    "unlisted": {
+        "legend": "Holding details",
+        "vehicle": "Kind of holding",
+        "vehicles": {
+            "startup": "Start-up shares",
+            "fcpr": "FCPR (private equity fund)",
+            "fcpi": "FCPI (innovation fund)",
+            "fip": "FIP (local investment fund)",
+            "crowdfunding_equity": "Equity crowdfunding",
+            "crowdfunding_real_estate": "Property crowdfunding",
+            "crowdfunding_loan": "Crowdlending loan",
+            "other": "Other unlisted"
+        },
+        "basis": "Basis of the values",
+        "bases": {
+            "last_round": "Last funding round price",
+            "nav": "Net asset value",
+            "estimate": "Estimate"
+        },
+        "company": "Company or fund",
+        "project": "Project financed",
+        "platform": "Platform or fund manager",
+        "rate": "Yearly rate (%)",
+        "maturity": "Maturity",
+        "sharesHint": "Values are entered per share, dated at each funding round or net asset value. Record distributions with the position's \"Distribution\" button.",
+        "lentHint": "Enter the amount lent. A capital repayment is a sale at a price of 1; record interest with the position's \"Distribution\" button.",
+        "errors": {
+            "invalid_vehicle": "Choose a kind of holding.",
+            "invalid_basis": "Choose the basis of the values.",
+            "invalid_rate": "The rate is between 0 and 100%.",
+            "invalid_maturity": "The maturity date is not valid."
         }
     }
 }

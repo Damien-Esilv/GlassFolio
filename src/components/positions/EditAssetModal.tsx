@@ -17,7 +17,10 @@ import { MetalDetailsFields, metalInputFrom } from './MetalDetailsFields';
 import { buildMetalDetails, metalDetailsOf } from '../../services/portfolio/metalValuation';
 import { RealEstateDetailsFields, realEstateInputFrom } from './RealEstateDetailsFields';
 import { buildRealEstateDetails, realEstateDetailsOf } from '../../services/portfolio/realEstate';
-import { CollectibleDetailsFields, VehicleDetailsFields, collectibleInputFrom, vehicleInputFrom } from './ObjectDetailsFields';
+import {
+    CollectibleDetailsFields, PrivateEquityDetailsFields, VehicleDetailsFields, collectibleInputFrom, privateEquityInputFrom, vehicleInputFrom,
+} from './ObjectDetailsFields';
+import { buildPrivateEquityDetails, privateEquityDetailsOf } from '../../services/portfolio/privateAssets';
 import { buildCollectibleDetails, collectibleDetailsOf } from '../../services/portfolio/collectibles';
 import { buildVehicleDetails, vehicleDetailsOf } from '../../services/portfolio/vehicleValuation';
 import { availableValuationModes, defaultValuationMode, isMarketValued, valuationModeOf } from '../../services/portfolio/valuationMode';
@@ -66,7 +69,10 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     // Category, brand and model of an object; make, year, mileage and curve of a vehicle (TGLA-280)
     const [object, setObject] = useState(() => collectibleInputFrom(collectibleDetailsOf(instrument)));
     const [vehicle, setVehicle] = useState(() => vehicleInputFrom(vehicleDetailsOf(instrument)));
-    const builtOther = type === 'collectible' ? buildCollectibleDetails(object) : type === 'vehicle' ? buildVehicleDetails(vehicle) : null;
+    const [holding, setHolding] = useState(() => privateEquityInputFrom(privateEquityDetailsOf(instrument)));
+    const builtOther = type === 'collectible'
+        ? buildCollectibleDetails(object)
+        : type === 'vehicle' ? buildVehicleDetails(vehicle) : type === 'private_equity' ? buildPrivateEquityDetails(holding) : null;
     const builtDetails = builtMetal ?? builtProperty ?? builtOther;
     const [saving, setSaving] = useState(false);
     const [saveIssues, setSaveIssues] = useState<InstrumentIssue[]>([]);
@@ -90,7 +96,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     const liveIssues = useMemo(
         () => (instrument ? instrumentService.previewInstrumentIssues(instrument.id, patch) : []),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- patch is rebuilt from these fields
-        [instrument, name, symbol, type, isin, exchange, network, contractAddress, currency, mode, metal, property, object, vehicle]
+        [instrument, name, symbol, type, isin, exchange, network, contractAddress, currency, mode, metal, property, object, vehicle, holding]
     );
     const issues = saveIssues.length > 0 ? saveIssues : liveIssues;
     const duplicates = issues.filter(i => i.code === 'INSTRUMENT_DUPLICATE');
@@ -184,6 +190,9 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                         )}
                         {type === 'collectible' && (
                             <CollectibleDetailsFields value={object} onChange={setObject} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" currency={currency} />
+                        )}
+                        {type === 'private_equity' && (
+                            <PrivateEquityDetailsFields value={holding} onChange={setHolding} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />
                         )}
                         {type === 'vehicle' && (
                             <VehicleDetailsFields value={vehicle} onChange={setVehicle} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />

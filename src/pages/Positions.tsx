@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
-import { Search, Download, AlertTriangle, Edit2, CirclePlus, CircleMinus, Gem } from 'lucide-react';
+import { Search, Download, AlertTriangle, Edit2, CirclePlus, CircleMinus, Gem, HandCoins } from 'lucide-react';
 import { portfolioService } from '../services/portfolioService';
 import { Position } from '../types';
 import { useTranslation } from 'react-i18next';
@@ -40,13 +40,21 @@ const Positions: React.FC = () => {
   // Manual price update state
   const [editingPosition, setEditingPosition] = useState<Position | null>(null);
   // Buy or sell shortcut (TGLA-273): the entry form prefilled from the position
-  const [trade, setTrade] = useState<{ mode: 'buy' | 'sell'; initial: ManualEntryInput } | null>(null);
+  const [trade, setTrade] = useState<{ mode: 'buy' | 'sell' | 'distribution'; initial: ManualEntryInput } | null>(null);
   // An asset held outside the market: coins, bars, property… (E34)
   const [addingAsset, setAddingAsset] = useState(false);
   const today = localDay();
   const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }), [locale]);
 
-  const openTrade = (pos: Position, mode: 'buy' | 'sell') => {
+  const openTrade = (pos: Position, mode: 'buy' | 'sell' | 'distribution') => {
+    // A distribution of an unlisted holding (TGLA-281) is entered as a dividend on the asset
+    if (mode === 'distribution') {
+      setTrade({
+        mode,
+        initial: { accountId: pos.accountId ?? '', kind: 'dividend', date: localDay(), symbol: pos.symbol, name: pos.instrument, currency: pos.currency },
+      });
+      return;
+    }
     setTrade({
       mode,
       initial: {
@@ -321,6 +329,17 @@ const Positions: React.FC = () => {
                             >
                               <CircleMinus size={16} />
                             </button>
+                            {pos.type === 'PrivateEquity' && (
+                              <button
+                                type="button"
+                                onClick={() => openTrade(pos, 'distribution')}
+                                className="p-1.5 rounded-lg text-tertiary hover:text-positive hover:bg-subtle transition-colors"
+                                title={t('transactions:operationDialog.distributionAction')}
+                                aria-label={`${t('transactions:operationDialog.distributionAction')} ${pos.symbol}`}
+                              >
+                                <HandCoins size={16} />
+                              </button>
+                            )}
                           </>
                         )}
                         <button

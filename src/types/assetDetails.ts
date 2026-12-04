@@ -118,4 +118,27 @@ export interface VehicleDetails {
     depreciation?: DepreciationCurve;
 }
 
-export type AssetDetails = PreciousMetalDetails | RealEstateDetails | CollectibleDetails | VehicleDetails;
+/** Kinds of unlisted holding (TGLA-281). Crowdfunding loans and property crowdfunding are bought by the euro lent. */
+export type PrivateVehicle =
+    | 'startup' | 'fcpr' | 'fcpi' | 'fip'
+    | 'crowdfunding_equity' | 'crowdfunding_real_estate' | 'crowdfunding_loan' | 'other';
+
+/** What the dated values of an unlisted holding are: the price of the last funding round, a fund's NAV, an estimate. */
+export type PrivateValuationBasis = 'last_round' | 'nav' | 'estimate';
+
+/** Shares of a start-up, parts of a private equity fund, a crowdfunding investment. */
+export interface PrivateEquityDetails {
+    kind: 'private_equity';
+    vehicle: PrivateVehicle;
+    /** Company invested in, or the fund's name */
+    company?: string;
+    /** Crowdfunding platform or fund manager */
+    platform?: string;
+    valuationBasis?: PrivateValuationBasis;
+    /** Crowdfunding loan: yearly interest rate, in percent */
+    annualRatePercent?: number;
+    /** Crowdfunding loan: day the capital is due back (YYYY-MM-DD) */
+    maturityDate?: string;
+}
+
+export type AssetDetails = PreciousMetalDetails | RealEstateDetails | CollectibleDetails | VehicleDetails | PrivateEquityDetails;

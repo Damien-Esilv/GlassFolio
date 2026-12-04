@@ -25,7 +25,10 @@ import { buildMetalDetails } from '../../services/portfolio/metalValuation';
 import { localDay } from '../../services/portfolio/valuationHistory';
 import { MetalDetailsFields, metalInputFrom } from './MetalDetailsFields';
 import { RealEstateDetailsFields, realEstateInputFrom } from './RealEstateDetailsFields';
-import { CollectibleDetailsFields, VehicleDetailsFields, collectibleInputFrom, vehicleInputFrom } from './ObjectDetailsFields';
+import {
+    CollectibleDetailsFields, PrivateEquityDetailsFields, VehicleDetailsFields, collectibleInputFrom, privateEquityInputFrom, vehicleInputFrom,
+} from './ObjectDetailsFields';
+import { buildPrivateEquityDetails, isLentAmount, valuationBasisOf } from '../../services/portfolio/privateAssets';
 import { buildCollectibleDetails } from '../../services/portfolio/collectibles';
 import { buildVehicleDetails } from '../../services/portfolio/vehicleValuation';
 import { buildRealEstateDetails, isSharedProperty, isValidShare, propertyPurchase } from '../../services/portfolio/realEstate';
@@ -69,6 +72,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
     const [share, setShare] = useState('100');
     const [object, setObject] = useState(() => collectibleInputFrom(undefined));
     const [vehicle, setVehicle] = useState(() => vehicleInputFrom(undefined));
+    const [holding, setHolding] = useState(() => privateEquityInputFrom(undefined));
     const [name, setName] = useState('');
     const [nameEdited, setNameEdited] = useState(false);
     const [accounts, setAccounts] = useState<AccountOption[] | null>(null);
@@ -106,10 +110,18 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
     const sharePercent = parseNumber(share);
     const isVehicle = type === 'vehicle';
     // Details of an object or a vehicle (TGLA-280)
-    const builtOther = type === 'collectible' ? buildCollectibleDetails(object) : isVehicle ? buildVehicleDetails(vehicle) : null;
+    const isUnlisted = type === 'private_equity';
+    const builtOther = type === 'collectible'
+        ? buildCollectibleDetails(object)
+        : isVehicle ? buildVehicleDetails(vehicle) : isUnlisted ? buildPrivateEquityDetails(holding) : null;
+    // A crowdfunding loan is bought by the amount lent: quantity = amount, unit price = 1 (TGLA-281)
+    const lent = isUnlisted && isLentAmount(holding.vehicle);
+    const basis = isUnlisted && builtOther?.ok && builtOther.details.kind === 'private_equity' ? valuationBasisOf(builtOther.details) : null;
     const builtDetails = builtMetal ?? builtOther;
     // A coin or bar of the catalog, or a brand and model, names the asset until the user types a name
-    const brandAndModel = type === 'collectible' ? [object.brand, object.model] : isVehicle ? [vehicle.make, vehicle.model] : [];
+    const brandAndModel = type === 'collectible'
+        ? [object.brand, object.model]
+        : isVehicle ? [vehicle.make, vehicle.model] : isUnlisted ? [holding.company] : [];
     const suggestedName = isMetal && metal.productId && metal.form !== 'jewellery'
         ? t(`metals.products.${metal.productId}`)
         : brandAndModel.map(part => part?.trim()).filter(Boolean).join(' ');
@@ -117,10 +129,12 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
     const currency = accounts?.find(item => item.id === accountId)?.currency ?? prefCurrency;
 
     const input = useMemo((): ManualAssetInput | null => {
-        const qty = parseNumber(quantity);
         const price = parseNumber(unitPrice);
+        // An amount lent counts in units of 1: its value is entered for the whole claim
+        const qty = lent ? price : parseNumber(quantity);
         if (qty === undefined || price === undefined) return null;
-        const value = parseNumber(currentValue);
+        const entered = parseNumber(currentValue);
+        const value = lent && entered !== undefined ? (qty > 0 ? entered / qty : undefined) : entered;
         const fee = parseNumber(fees);
         if (isProperty) {
             if (!builtProperty?.ok || (shared && !isValidShare(sharePercent))) return null;
@@ -144,13 +158,13 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
             accountId,
             purchaseDate,
             quantity: qty,
-            unitPrice: price,
+            unitPrice: lent ? 1 : price,
             currency,
             ...(fee ? { fees: fee } : {}),
             ...(builtDetails?.ok ? { details: builtDetails.details } : {}),
             ...(!isMetal && value !== undefined ? { currentValue: value } : {}),
         };
-    }, [type, shownName, accountId, purchaseDate, quantity, unitPrice, currency, fees, currentValue, isMetal, builtDetails, isProperty, builtProperty, shared, sharePercent]);
+    }, [type, shownName, accountId, purchaseDate, quantity, unitPrice, currency, fees, currentValue, isMetal, builtDetails, isProperty, builtProperty, shared, sharePercent, lent]);
 
     const canSave = Boolean(input && shownName.trim() && builtDetails?.ok !== false && (!isProperty || builtProperty?.ok) && accountId && !saving);
 
@@ -202,6 +216,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                     {isMetal && <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass={labelClass} currency={currency} />}
                     {type === 'collectible' && <CollectibleDetailsFields value={object} onChange={setObject} fieldClass={fieldClass} labelClass={labelClass} currency={currency} />}
                     {isVehicle && <VehicleDetailsFields value={vehicle} onChange={setVehicle} fieldClass={fieldClass} labelClass={labelClass} />}
+                    {isUnlisted && <PrivateEquityDetailsFields value={holding} onChange={setHolding} fieldClass={fieldClass} labelClass={labelClass} />}
                     {isProperty && <RealEstateDetailsFields value={property} onChange={setProperty} fieldClass={fieldClass} labelClass={labelClass} showCosts currency={currency} />}
 
                     <div>
@@ -243,14 +258,14 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                                 <label htmlFor={`${id}-share`} className={labelClass}>{t('positions.addAsset.share')}</label>
                                 <input id={`${id}-share`} type="number" inputMode="decimal" min="0" max="100" step="any" value={share} onChange={event => setShare(event.target.value)} className={`${fieldClass} font-mono`} required />
                             </div>
-                        ) : (
+                        ) : lent ? null : (
                             <div>
-                                <label htmlFor={`${id}-quantity`} className={labelClass}>{t(isMetal ? 'positions.addAsset.units' : isProperty ? 'positions.addAsset.parts' : 'positions.addAsset.quantity')}</label>
+                                <label htmlFor={`${id}-quantity`} className={labelClass}>{t(isMetal ? 'positions.addAsset.units' : isProperty ? 'positions.addAsset.parts' : isUnlisted ? 'positions.addAsset.shares' : 'positions.addAsset.quantity')}</label>
                                 <input id={`${id}-quantity`} type="number" inputMode="decimal" min="0" step="any" value={quantity} onChange={event => setQuantity(event.target.value)} className={`${fieldClass} font-mono`} required />
                             </div>
                         )}
-                        <div>
-                            <label htmlFor={`${id}-price`} className={labelClass}>{t(shared ? 'positions.addAsset.propertyPrice' : isProperty ? 'positions.addAsset.partPrice' : 'positions.addAsset.unitPrice', { currency })}</label>
+                        <div className={lent ? 'col-span-2' : undefined}>
+                            <label htmlFor={`${id}-price`} className={labelClass}>{t(shared ? 'positions.addAsset.propertyPrice' : isProperty ? 'positions.addAsset.partPrice' : lent ? 'positions.addAsset.amountLent' : isUnlisted ? 'positions.addAsset.subscriptionPrice' : 'positions.addAsset.unitPrice', { currency })}</label>
                             <input id={`${id}-price`} type="number" inputMode="decimal" min="0" step="any" value={unitPrice} onChange={event => setUnitPrice(event.target.value)} className={`${fieldClass} font-mono`} required />
                         </div>
                         <div>
@@ -272,7 +287,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                         <p className="text-[11px] text-tertiary">{t('positions.addAsset.metalValueHint')}</p>
                     ) : (
                         <div>
-                            <label htmlFor={`${id}-value`} className={labelClass}>{t(shared ? 'positions.addAsset.propertyValue' : 'positions.addAsset.currentValue', { currency })}</label>
+                            <label htmlFor={`${id}-value`} className={labelClass}>{t(shared ? 'positions.addAsset.propertyValue' : lent ? 'positions.addAsset.claimValue' : basis ? `positions.addAsset.basisValue.${basis}` : 'positions.addAsset.currentValue', { currency })}</label>
                             <input id={`${id}-value`} type="number" inputMode="decimal" min="0" step="any" value={currentValue} onChange={event => setCurrentValue(event.target.value)} aria-describedby={`${id}-value-hint`} className={`${fieldClass} font-mono`} />
                             <p id={`${id}-value-hint`} className="text-[11px] text-tertiary mt-1">{t(isVehicle ? 'positions.addAsset.vehicleValueHint' : 'positions.addAsset.currentValueHint')}</p>
                         </div>

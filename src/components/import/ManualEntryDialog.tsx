@@ -15,7 +15,7 @@ import type { ManualEntryInput } from '../../services/import/manualEntryService'
 import { deleteOperation, getEditableOperation } from '../../services/import/operationEditService';
 import ManualEntryForm, { ManualEntryAccount } from './ManualEntryForm';
 
-export type ManualEntryDialogMode = 'edit' | 'duplicate' | 'buy' | 'sell';
+export type ManualEntryDialogMode = 'edit' | 'duplicate' | 'buy' | 'sell' | 'distribution';
 
 interface ManualEntryDialogProps {
     mode: ManualEntryDialogMode;

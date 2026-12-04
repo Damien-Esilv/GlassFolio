@@ -166,7 +166,8 @@ export const portfolioService = {
 
     /**
      * Realized gains and losses from the journal: every sale replayed through the ledger of its
-     * account (WAC or FIFO), converted to the base currency.
+     * account (WAC or FIFO), converted to the base currency. An unlisted holding (TGLA-281) also realizes
+     * its distributions and interest: that is how a fund, a start-up or a crowdfunding loan pays back.
      */
     getRealizedPL: async (baseCurrency: string = 'EUR'): Promise<RealizedPLSummary> => {
         await delay(100);
@@ -175,7 +176,17 @@ export const portfolioService = {
         const instrumentById = new Map(db.getInstruments().map(i => [i.id, i]));
         const txById = new Map(journal.map(tx => [tx.id, tx]));
 
-        const events = buildRealizedEvents(journal, { methodFor: accountId => methodByAccount.get(accountId) ?? 'WAC' });
+        const sales = buildRealizedEvents(journal, { methodFor: accountId => methodByAccount.get(accountId) ?? 'WAC' })
+            .map(event => ({ txId: event.txId, date: event.date, realizedPL: event.realizedPL }));
+        const distributions = journal
+            .filter(tx => tx.type === 'INCOME' && instrumentById.get(tx.instrumentId)?.type === 'private_equity')
+            .map(tx => ({
+                txId: tx.id,
+                date: tx.transactionDate,
+                // What reached the account: the distribution less its fees and withheld tax
+                realizedPL: Math.abs(parseFloat(tx.amountPrimary) || 0) - (parseFloat(tx.feeAmount ?? '') || 0) - (parseFloat(tx.taxAmount ?? '') || 0),
+            }));
+        const events = [...sales, ...distributions];
         if (events.length === 0) return { total: 0, byMonth: [], entries: [] };
 
         const currencyOf = (txId: string): string => {

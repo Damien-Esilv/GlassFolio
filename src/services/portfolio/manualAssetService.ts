@@ -14,6 +14,7 @@ import { metalDetailsOf } from './metalValuation';
 import { isSharedProperty, realEstateDetailsOf } from './realEstate';
 import { collectibleDetailsOf } from './collectibles';
 import { buildVehicleDetails, vehicleDetailsOf } from './vehicleValuation';
+import { buildPrivateEquityDetails, privateEquityDetailsOf } from './privateAssets';
 
 /** Classes held outside the market, created by this service. */
 export type ManualAssetType = Extract<InstrumentType, 'precious_metal' | 'real_estate' | 'collectible' | 'vehicle' | 'private_equity' | 'other'>;
@@ -115,6 +116,10 @@ export function checkManualAsset(input: ManualAssetInput): ManualAssetError | nu
         if (isSharedProperty(property) && Number.isFinite(input.quantity) && input.quantity > 1) return 'invalid_share';
     }
     if (input.type === 'collectible' && input.details && !collectibleDetailsOf({ details: input.details })) return 'invalid_details';
+    if (input.type === 'private_equity' && input.details) {
+        const holding = privateEquityDetailsOf({ details: input.details });
+        if (!holding || buildPrivateEquityDetails(holding).ok === false) return 'invalid_details';
+    }
     if (input.type === 'vehicle' && input.details) {
         const vehicle = vehicleDetailsOf({ details: input.details });
         const checked = vehicle && buildVehicleDetails({ ...vehicle, ...vehicle.depreciation });

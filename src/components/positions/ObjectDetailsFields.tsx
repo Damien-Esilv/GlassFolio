@@ -9,6 +9,10 @@ import type { CollectibleCategory, CollectibleDetails, VehicleDetails } from '..
 import { COLLECTIBLE_CATEGORIES, buildCollectibleDetails, type CollectibleInput } from '../../services/portfolio/collectibles';
 import { DEFAULT_DEPRECIATION, buildVehicleDetails, type VehicleInput } from '../../services/portfolio/vehicleValuation';
 import { GemstonesEditor } from './GemstonesEditor';
+import type { PrivateEquityDetails, PrivateValuationBasis, PrivateVehicle } from '../../types';
+import {
+    PRIVATE_VALUATION_BASES, PRIVATE_VEHICLES, buildPrivateEquityDetails, defaultValuationBasis, isLentAmount, type PrivateEquityInput,
+} from '../../services/portfolio/privateAssets';
 
 interface FieldsProps<T> {
     value: T;
@@ -124,6 +128,59 @@ export const VehicleDetailsFields: React.FC<FieldsProps<VehicleInput>> = ({ valu
         </fieldset>
     );
 };
+
+export const PrivateEquityDetailsFields: React.FC<FieldsProps<PrivateEquityInput>> = ({ value, onChange, fieldClass, labelClass }) => {
+    const { t } = useTranslation('portfolio');
+    const id = useId();
+    const set = (patch: Partial<PrivateEquityInput>): void => onChange({ ...value, ...patch });
+    const built = buildPrivateEquityDetails(value);
+    const lent = isLentAmount(value.vehicle);
+    const basis = value.valuationBasis ?? defaultValuationBasis(value.vehicle);
+
+    return (
+        <fieldset className="space-y-3">
+            <legend className={labelClass}>{t('unlisted.legend')}</legend>
+            <div className="grid grid-cols-2 gap-3">
+                <div>
+                    <label htmlFor={`${id}-vehicle`} className={labelClass}>{t('unlisted.vehicle')}</label>
+                    <select id={`${id}-vehicle`} value={value.vehicle} onChange={event => set({ vehicle: event.target.value as PrivateVehicle, valuationBasis: undefined })} className={fieldClass}>
+                        {PRIVATE_VEHICLES.map(vehicle => <option key={vehicle} value={vehicle}>{t(`unlisted.vehicles.${vehicle}`)}</option>)}
+                    </select>
+                </div>
+                <div>
+                    <label htmlFor={`${id}-basis`} className={labelClass}>{t('unlisted.basis')}</label>
+                    <select id={`${id}-basis`} value={basis} onChange={event => set({ valuationBasis: event.target.value as PrivateValuationBasis })} className={fieldClass}>
+                        {PRIVATE_VALUATION_BASES.map(item => <option key={item} value={item}>{t(`unlisted.bases.${item}`)}</option>)}
+                    </select>
+                </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+                <TextField id={`${id}-company`} label={t(lent ? 'unlisted.project' : 'unlisted.company')} value={value.company ?? ''} onChange={company => set({ company })} className={fieldClass} labelClass={labelClass} />
+                <TextField id={`${id}-platform`} label={t('unlisted.platform')} value={value.platform ?? ''} onChange={platform => set({ platform })} className={fieldClass} labelClass={labelClass} />
+            </div>
+            {lent && (
+                <div className="grid grid-cols-2 gap-3">
+                    <TextField id={`${id}-rate`} label={t('unlisted.rate')} value={numberText(value.annualRatePercent)} onChange={rate => set({ annualRatePercent: parseNumber(rate) })} className={fieldClass} labelClass={labelClass} numeric="decimal" />
+                    <div>
+                        <label htmlFor={`${id}-maturity`} className={labelClass}>{t('unlisted.maturity')}</label>
+                        <input id={`${id}-maturity`} type="date" value={value.maturityDate ?? ''} onChange={event => set({ maturityDate: event.target.value || undefined })} className={fieldClass} />
+                    </div>
+                </div>
+            )}
+            <p className="text-[11px] text-tertiary">{t(lent ? 'unlisted.lentHint' : 'unlisted.sharesHint')}</p>
+            {built.ok === false && <p className="text-xs text-error" aria-live="polite">{t(`unlisted.errors.${built.error}`)}</p>}
+        </fieldset>
+    );
+};
+
+/** Form values of an unlisted holding from stored details, or start-up shares by default. */
+export const privateEquityInputFrom = (details: PrivateEquityDetails | null | undefined): PrivateEquityInput =>
+    details
+        ? {
+            vehicle: details.vehicle, company: details.company, platform: details.platform, valuationBasis: details.valuationBasis,
+            annualRatePercent: details.annualRatePercent, maturityDate: details.maturityDate,
+        }
+        : { vehicle: 'startup' };
 
 /** Form values of an object from stored details, or a watch by default. */
 export const collectibleInputFrom = (details: CollectibleDetails | null | undefined): CollectibleInput =>

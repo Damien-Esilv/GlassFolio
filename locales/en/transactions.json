@@ -698,13 +698,15 @@
             "edit": "Edit operation",
             "duplicate": "Duplicate operation",
             "buy": "Buy",
-            "sell": "Sell"
+            "sell": "Sell",
+            "distribution": "Record a distribution"
         },
         "intros": {
             "edit": "Changes go through the same checks as an entry: duplicate, oversell, total with fees.",
             "duplicate": "A new operation filled in from this one, dated today. Adjust it, then save.",
             "buy": "Add to this position: the asset, account and currency are filled in.",
-            "sell": "Sell all or part of this position: the quantity held is filled in."
+            "sell": "Sell all or part of this position: the quantity held is filled in.",
+            "distribution": "A distribution, dividend or interest paid by this unlisted holding: it counts in the realized P&L."
         },
         "delete": "Delete operation",
         "deleteConfirm": "Delete this operation for good?",
@@ -715,6 +717,7 @@
         "duplicateAction": "Duplicate",
         "buyAction": "Buy",
         "sellAction": "Sell",
-        "noAccount": "No investment account yet: create one from the Import page."
+        "noAccount": "No investment account yet: create one from the Import page.",
+        "distributionAction": "Distribution"
     }
 }

@@ -228,7 +228,16 @@
             "otherFees": "Autres frais (agence…)",
             "propertyCost": "Coût d'acquisition de votre part ({{share}} %) : {{amount}}",
             "propertyValue": "Valeur actuelle du bien entier ({{currency}})",
-            "vehicleValueHint": "Facultatif. Sans valeur, le véhicule suit sa courbe de dépréciation depuis son prix d'achat."
+            "vehicleValueHint": "Facultatif. Sans valeur, le véhicule suit sa courbe de dépréciation depuis son prix d'achat.",
+            "shares": "Nombre de parts ou actions",
+            "subscriptionPrice": "Prix de souscription d'une part ({{currency}})",
+            "amountLent": "Montant investi ({{currency}})",
+            "claimValue": "Valeur actuelle de votre créance ({{currency}})",
+            "basisValue": {
+                "last_round": "Prix d'une part à la dernière levée ({{currency}})",
+                "nav": "Valeur liquidative d'une part ({{currency}})",
+                "estimate": "Valeur estimée d'une part ({{currency}})"
+            }
         }
     },
     "hub": {
@@ -425,6 +434,39 @@
             "invalid_year": "L'année n'est pas valide.",
             "invalid_mileage": "Le kilométrage n'est pas valide.",
             "invalid_depreciation": "Les pertes sont comprises entre 0 et 95 %."
+        }
+    },
+    "unlisted": {
+        "legend": "Caractéristiques du placement",
+        "vehicle": "Type de placement",
+        "vehicles": {
+            "startup": "Actions de start-up",
+            "fcpr": "FCPR",
+            "fcpi": "FCPI",
+            "fip": "FIP",
+            "crowdfunding_equity": "Crowdfunding en capital",
+            "crowdfunding_real_estate": "Crowdfunding immobilier",
+            "crowdfunding_loan": "Prêt participatif (crowdlending)",
+            "other": "Autre non coté"
+        },
+        "basis": "Base des valeurs",
+        "bases": {
+            "last_round": "Prix de la dernière levée",
+            "nav": "Valeur liquidative",
+            "estimate": "Estimation"
+        },
+        "company": "Société ou fonds",
+        "project": "Projet financé",
+        "platform": "Plateforme ou société de gestion",
+        "rate": "Taux annuel (%)",
+        "maturity": "Échéance",
+        "sharesHint": "Les valeurs se saisissent par part, à la date de chaque levée ou valeur liquidative. Les distributions s'enregistrent avec le bouton « Distribution » de la position.",
+        "lentHint": "Saisissez le montant prêté. Un remboursement de capital est une vente au prix de 1 ; les intérêts s'enregistrent avec le bouton « Distribution » de la position.",
+        "errors": {
+            "invalid_vehicle": "Choisissez un type de placement.",
+            "invalid_basis": "Choisissez la base des valeurs.",
+            "invalid_rate": "Le taux est compris entre 0 et 100 %.",
+            "invalid_maturity": "La date d'échéance n'est pas valide."
         }
     }
 }
