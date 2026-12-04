@@ -5,7 +5,6 @@
         "dateRange": "Date Range",
         "all": "All",
         "last30Days": "Last 30 Days",
-        "defaultAccountName": "{{broker}} main account",
         "last90Days": "Last 90 Days",
         "ytd": "YTD",
         "class": "Class",
@@ -47,26 +46,6 @@
         "fee": "Fee",
         "feeCurrency": "Fee Ccy",
         "actions": "Actions"
-    },
-    "editModal": {
-        "title": "Edit Transaction",
-        "id": "ID",
-        "instrument": "Instrument",
-        "symbol": "Symbol / Ticker",
-        "type": "Action Type",
-        "broker": "Broker / Institution",
-        "account": "Account",
-        "quantity": "Quantity",
-        "price": "Unit Price",
-        "fees": "Fees",
-        "currency": "Currency",
-        "date": "Date (YYYY-MM-DD)",
-        "cancel": "Cancel",
-        "save": "Save Changes",
-        "buy": "Buy",
-        "sell": "Sell",
-        "deposit": "Deposit",
-        "withdrawal": "Withdrawal"
     },
     "summary": {
         "showing": "Showing",
@@ -395,6 +374,7 @@
             },
             "date": "Date",
             "currency": "Currency",
+            "account": "Account",
             "symbol": "Symbol or ISIN",
             "symbolPlaceholder": "AIR.PA, AAPL, FR0000120073…",
             "symbolHint": "An asset not yet in the portfolio is created when you save.",
@@ -421,6 +401,7 @@
             "duplicateHint": "The same operation is already on this account (same date, amount, asset and fees).",
             "duplicateConfirm": "This operation is already recorded. If it really happened twice, save it anyway.",
             "save": "Save the operation",
+            "saveChanges": "Save changes",
             "saveAnyway": "Save anyway",
             "saved": "Operation saved: {{kind}}.",
             "seeTransactions": "See transactions",
@@ -439,7 +420,9 @@
                 "invalid_currency": "Unknown currency.",
                 "invalid_row": "The operation is not valid.",
                 "duplicate": "This operation is already recorded.",
-                "commit_failed": "Saving failed. Try again."
+                "commit_failed": "Saving failed. Try again.",
+                "not_found": "This operation no longer exists.",
+                "not_editable": "This operation (transfer, adjustment…) cannot be edited with the form. You can delete it."
             },
             "search": {
                 "held": "Held",
@@ -709,5 +692,29 @@
         "cancelRename": "Cancel rename",
         "namePlaceholder": "Profile name (e.g. Bourso PEA)",
         "save": "Save profile"
+    },
+    "operationDialog": {
+        "titles": {
+            "edit": "Edit operation",
+            "duplicate": "Duplicate operation",
+            "buy": "Buy",
+            "sell": "Sell"
+        },
+        "intros": {
+            "edit": "Changes go through the same checks as an entry: duplicate, oversell, total with fees.",
+            "duplicate": "A new operation filled in from this one, dated today. Adjust it, then save.",
+            "buy": "Add to this position: the asset, account and currency are filled in.",
+            "sell": "Sell all or part of this position: the quantity held is filled in."
+        },
+        "delete": "Delete operation",
+        "deleteConfirm": "Delete this operation for good?",
+        "deleteSynced": "It will not come back at the next sync.",
+        "deleteYes": "Delete",
+        "deleting": "Deleting…",
+        "deleteFailed": "Deleting failed. Try again.",
+        "duplicateAction": "Duplicate",
+        "buyAction": "Buy",
+        "sellAction": "Sell",
+        "noAccount": "No investment account yet: create one from the Import page."
     }
 }

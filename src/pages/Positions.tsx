@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
-import { Search, Download, AlertTriangle, Edit2 } from 'lucide-react';
+import { Search, Download, AlertTriangle, Edit2, CirclePlus, CircleMinus } from 'lucide-react';
 import { portfolioService } from '../services/portfolioService';
 import { Position } from '../types';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,8 @@ import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/currency';
 import { currencyService } from '../services/currencyService';
 import { EditAssetModal } from '../components/positions/EditAssetModal';
+import ManualEntryDialog from '../components/import/ManualEntryDialog';
+import type { ManualEntryInput } from '../services/import/manualEntryService';
 import { ASSET_CLASSES_CONFIG } from '../constants/assetClasses';
 import { STAGGER_DELAY_MS } from '../constants/animations';
 
@@ -30,6 +32,25 @@ const Positions: React.FC = () => {
 
   // Manual price update state
   const [editingPosition, setEditingPosition] = useState<Position | null>(null);
+  // Buy or sell shortcut (TGLA-273): the entry form prefilled from the position
+  const [trade, setTrade] = useState<{ mode: 'buy' | 'sell'; initial: ManualEntryInput } | null>(null);
+
+  const openTrade = (pos: Position, mode: 'buy' | 'sell') => {
+    setTrade({
+      mode,
+      initial: {
+        accountId: pos.accountId ?? '',
+        kind: mode,
+        date: new Date().toISOString().slice(0, 10),
+        symbol: pos.symbol,
+        name: pos.instrument,
+        // A sale proposes the quantity held; both propose the last price
+        ...(mode === 'sell' ? { quantity: pos.quantity } : {}),
+        ...(pos.lastPrice > 0 ? { price: pos.lastPrice } : {}),
+        currency: pos.currency,
+      },
+    });
+  };
 
   const typeTabs = useMemo(() => ([
     { value: 'All', label: t('positions.filters.all') },
@@ -238,13 +259,38 @@ const Positions: React.FC = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button 
-                        onClick={() => setEditingPosition(pos)}
-                        className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors"
-                        title={t('common:buttons.edit')}
-                      >
-                        <Edit2 size={16} />
-                      </button>
+                      <div className="inline-flex items-center gap-1">
+                        {pos.type !== 'Cash' && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openTrade(pos, 'buy')}
+                              className="p-1.5 rounded-lg text-tertiary hover:text-positive hover:bg-subtle transition-colors"
+                              title={t('transactions:operationDialog.buyAction')}
+                              aria-label={`${t('transactions:operationDialog.buyAction')} ${pos.symbol}`}
+                            >
+                              <CirclePlus size={16} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openTrade(pos, 'sell')}
+                              className="p-1.5 rounded-lg text-tertiary hover:text-negative hover:bg-subtle transition-colors"
+                              title={t('transactions:operationDialog.sellAction')}
+                              aria-label={`${t('transactions:operationDialog.sellAction')} ${pos.symbol}`}
+                            >
+                              <CircleMinus size={16} />
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setEditingPosition(pos)}
+                          className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors"
+                          title={t('common:buttons.edit')}
+                        >
+                          <Edit2 size={16} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -264,6 +310,14 @@ const Positions: React.FC = () => {
           position={editingPosition}
           onClose={() => setEditingPosition(null)}
           onSaved={refreshData}
+        />
+      )}
+
+      {trade && (
+        <ManualEntryDialog
+          mode={trade.mode}
+          initial={trade.initial}
+          onClose={() => setTrade(null)}
         />
       )}
     </div>

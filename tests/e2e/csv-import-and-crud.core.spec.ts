@@ -1,22 +1,4 @@
-import { test, expect, expectAccessible, navigateSpa } from './fixtures';
-
-async function onboardQuickLocalVault(page: import('@playwright/test').Page): Promise<void> {
-  await page.goto('/signup');
-  await page.locator('#signup-name').fill('Portfolio Trader');
-  await page.locator('#signup-password').fill('Trader-Vault-Passphrase-2026!');
-  await page.locator('form button[type="submit"]').click();
-
-  const recoveryKeyBox = page.locator('.font-mono.tracking-widest.break-all');
-  await expect(recoveryKeyBox).toBeVisible({ timeout: 15_000 });
-  const recoveryKey = (await recoveryKeyBox.innerText()).trim();
-  const last4 = recoveryKey.replace(/-/g, '').slice(-4).toUpperCase();
-
-  await page.locator('input[type="checkbox"]').check();
-  await page.locator('#recovery-key-confirmation').fill(last4);
-  const continueBtn = page.locator('#recovery-key-confirmation').locator('..').locator('..').locator('button').last();
-  await continueBtn.click();
-  await expect(page.locator('header button svg.lucide-lock').locator('..')).toBeVisible({ timeout: 15_000 });
-}
+import { test, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
 
 test.describe('Critical Journey 2 — CSV Import Pipeline & Accessible Transactions Ledger', () => {
   test('walks through CSV import wizard and verifies accessible Transactions filters', async ({

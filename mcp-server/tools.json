@@ -190,6 +190,28 @@
       }
     },
     {
+      "name": "delete_transaction",
+      "description": "Delete one operation of an investment account (id from list_transactions). It cannot be undone; positions are recalculated. An operation that came from a bank or broker sync is remembered, so the next sync does not bring it back. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "description": "Operation id from list_transactions"
+          }
+        },
+        "required": [
+          "transactionId"
+        ]
+      },
+      "annotations": {
+        "title": "delete_transaction",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "export_gdpr_archive",
       "description": "Download the GDPR access / portability archive (profile, consent, JSON backup and CSV files) of the current real account in the browser. Not available for the demo account. Requires explicit user confirmation. The archive content is never returned to the assistant.",
       "inputSchema": {
@@ -894,7 +916,7 @@
     },
     {
       "name": "list_transactions",
-      "description": "List recent financial transactions with optional filtering by asset ticker or operation type (Buy, Sell, Deposit, Withdrawal).",
+      "description": "List recent financial transactions with optional filtering by asset ticker or operation type (Buy, Sell, Deposit, Withdrawal). Each id can be passed to update_transaction or delete_transaction.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1248,7 +1270,7 @@
     },
     {
       "name": "record_transaction",
-      "description": "Record a new financial transaction (Buy, Sell, Deposit, Withdrawal) on an investment account. It is saved as its own import batch, so the user can undo it from the import history. Refuses an exact duplicate unless allow_duplicate is true. Requires explicit human confirmation before execution.",
+      "description": "Record a new operation on an investment account: Buy, Sell, Dividend, Interest, Fee, Deposit or Withdrawal. For Buy and Sell, amount is the quantity and price the unit price; for the others, amount is the cash amount (price omitted or 1). A dividend names its asset. It is saved as its own import batch, so the user can undo it from the import history. Refuses an exact duplicate unless allow_duplicate is true. Requires explicit human confirmation before execution.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1265,6 +1287,9 @@
             "enum": [
               "Buy",
               "Sell",
+              "Dividend",
+              "Interest",
+              "Fee",
               "Deposit",
               "Withdrawal"
             ],
@@ -1272,11 +1297,11 @@
           },
           "amount": {
             "type": "number",
-            "description": "Quantity bought or sold"
+            "description": "Quantity bought or sold (Buy, Sell), otherwise the cash amount"
           },
           "price": {
             "type": "number",
-            "description": "Unit price of the asset"
+            "description": "Unit price of the asset (Buy, Sell)"
           },
           "currency": {
             "type": "string",
@@ -1290,6 +1315,10 @@
             "type": "number",
             "description": "Transaction fees if any (defaults to 0)"
           },
+          "tax": {
+            "type": "number",
+            "description": "Tax withheld on a dividend, if any"
+          },
           "account": {
             "type": "string",
             "description": "Name of the account it belongs to (defaults to an account in that currency, else the first one)"
@@ -1300,11 +1329,8 @@
           }
         },
         "required": [
-          "instrument",
-          "symbol",
           "type",
-          "amount",
-          "price"
+          "amount"
         ]
       },
       "annotations": {
@@ -1701,6 +1727,89 @@
       },
       "annotations": {
         "title": "update_instrument",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_transaction",
+      "description": "Correct one operation of an investment account (id from list_transactions): only the fields given change. Buy and Sell use quantity and price; Dividend, Interest, Fee, Deposit and Withdrawal use cashAmount. A sale keeps its sign, fees count in the total, positions are recalculated. Transfers and adjustments cannot be edited, only deleted. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "description": "Operation id from list_transactions"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Buy",
+              "Sell",
+              "Dividend",
+              "Interest",
+              "Fee",
+              "Deposit",
+              "Withdrawal"
+            ],
+            "description": "New operation type, if it was recorded with the wrong one"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Asset ticker symbol (Buy, Sell, Dividend)"
+          },
+          "instrument": {
+            "type": "string",
+            "description": "Asset name, used when the symbol names a new asset"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Quantity bought or sold (Buy, Sell)"
+          },
+          "price": {
+            "type": "number",
+            "description": "Unit price (Buy, Sell)"
+          },
+          "cashAmount": {
+            "type": "number",
+            "description": "Cash amount (Dividend, Interest, Fee, Deposit, Withdrawal), always positive"
+          },
+          "fees": {
+            "type": "number",
+            "description": "Broker fees, 0 removes them"
+          },
+          "tax": {
+            "type": "number",
+            "description": "Tax withheld on a dividend, 0 removes it"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code of the price or amount"
+          },
+          "account": {
+            "type": "string",
+            "description": "Name of the investment account to move the operation to"
+          },
+          "label": {
+            "type": "string",
+            "description": "Free note shown as the operation label, empty removes it"
+          },
+          "allow_duplicate": {
+            "type": "boolean",
+            "description": "Save it even if the same operation is already on the account (only after the user confirms it happened twice)"
+          }
+        },
+        "required": [
+          "transactionId"
+        ]
+      },
+      "annotations": {
+        "title": "update_transaction",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false

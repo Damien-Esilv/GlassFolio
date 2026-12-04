@@ -5,7 +5,6 @@
         "dateRange": "Plage de dates",
         "all": "Tout",
         "last30Days": "30 derniers jours",
-        "defaultAccountName": "Compte principal {{broker}}",
         "last90Days": "90 derniers jours",
         "ytd": "Année en cours",
         "class": "Classe",
@@ -47,26 +46,6 @@
         "fee": "Frais",
         "feeCurrency": "Devise des frais",
         "actions": "Actions"
-    },
-    "editModal": {
-        "title": "Modifier la transaction",
-        "id": "ID",
-        "instrument": "Instrument",
-        "symbol": "Symbole / Ticker",
-        "type": "Type d'action",
-        "broker": "Établissement / Broker",
-        "account": "Compte",
-        "quantity": "Quantité",
-        "price": "Prix unitaire",
-        "fees": "Frais",
-        "currency": "Devise",
-        "date": "Date (AAAA-MM-JJ)",
-        "cancel": "Annuler",
-        "save": "Enregistrer les modifications",
-        "buy": "Achat (Buy)",
-        "sell": "Vente (Sell)",
-        "deposit": "Dépôt (Deposit)",
-        "withdrawal": "Retrait (Withdrawal)"
     },
     "summary": {
         "showing": "Affichage de",
@@ -395,6 +374,7 @@
             },
             "date": "Date",
             "currency": "Devise",
+            "account": "Compte",
             "symbol": "Symbole ou ISIN",
             "symbolPlaceholder": "AIR.PA, AAPL, FR0000120073…",
             "symbolHint": "Un actif absent du portefeuille est créé à l'enregistrement.",
@@ -421,6 +401,7 @@
             "duplicateHint": "La même opération existe déjà sur ce compte (même date, montant, actif et frais).",
             "duplicateConfirm": "Cette opération est déjà enregistrée. Si elle a vraiment eu lieu deux fois, enregistrez-la quand même.",
             "save": "Enregistrer l'opération",
+            "saveChanges": "Enregistrer les modifications",
             "saveAnyway": "Enregistrer quand même",
             "saved": "Opération enregistrée : {{kind}}.",
             "seeTransactions": "Voir les transactions",
@@ -439,7 +420,9 @@
                 "invalid_currency": "Devise non reconnue.",
                 "invalid_row": "L'opération n'est pas valide.",
                 "duplicate": "Cette opération est déjà enregistrée.",
-                "commit_failed": "L'enregistrement a échoué. Réessayez."
+                "commit_failed": "L'enregistrement a échoué. Réessayez.",
+                "not_found": "Cette opération n'existe plus.",
+                "not_editable": "Cette opération (virement, ajustement…) ne se modifie pas avec le formulaire. Vous pouvez la supprimer."
             },
             "search": {
                 "held": "Détenu",
@@ -709,5 +692,29 @@
         "cancelRename": "Annuler le renommage",
         "namePlaceholder": "Nom du profil (ex. Bourso PEA)",
         "save": "Enregistrer le profil"
+    },
+    "operationDialog": {
+        "titles": {
+            "edit": "Modifier l'opération",
+            "duplicate": "Dupliquer l'opération",
+            "buy": "Acheter",
+            "sell": "Vendre"
+        },
+        "intros": {
+            "edit": "Les modifications passent par les mêmes contrôles qu'une saisie : doublon, survente, total avec frais.",
+            "duplicate": "Une nouvelle opération préremplie, datée d'aujourd'hui. Ajustez-la puis enregistrez.",
+            "buy": "Renforcer cette position : l'actif, le compte et la devise sont préremplis.",
+            "sell": "Vendre tout ou partie de cette position : la quantité détenue est proposée."
+        },
+        "delete": "Supprimer l'opération",
+        "deleteConfirm": "Supprimer définitivement cette opération ?",
+        "deleteSynced": "Elle ne reviendra pas à la prochaine synchronisation.",
+        "deleteYes": "Supprimer",
+        "deleting": "Suppression…",
+        "deleteFailed": "La suppression a échoué. Réessayez.",
+        "duplicateAction": "Dupliquer",
+        "buyAction": "Acheter",
+        "sellAction": "Vendre",
+        "noAccount": "Aucun compte d'investissement : créez-en un depuis la page Import."
     }
 }

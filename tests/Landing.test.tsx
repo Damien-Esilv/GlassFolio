@@ -9,6 +9,7 @@ import * as deploymentModule from '../src/config/deployment';
 import { demoAvailability } from '../src/services/demoAvailability';
 import { SHOWCASE_NAV_PAGES } from '../src/config/publicNav';
 import '../src/i18n';
+import { AI_TOOL_COUNT } from '../src/constants/productFacts';
 
 // Mock contexts
 const mockLogin = vi.fn().mockResolvedValue(undefined);
@@ -58,7 +59,7 @@ describe('<Landing /> & Dual-Mode Access Suite', () => {
     const cardLinks = within(overview).getAllByRole('link').map((link) => link.getAttribute('href'));
     // Every page of the main menu but the FAQ, which has its own block below
     expect(cardLinks).toEqual(SHOWCASE_NAV_PAGES.filter((page) => page.key !== 'faq').map((page) => `/welcome${page.path}`));
-    expect(within(overview).getByText('60 tools on your own data')).toBeTruthy();
+    expect(within(overview).getByText(`${AI_TOOL_COUNT} tools on your own data`)).toBeTruthy();
     // The subjects themselves now live on their pages
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'And also' })).toBeNull();

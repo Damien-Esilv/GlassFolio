@@ -1,6 +1,8 @@
 /**
- * Manual entry form of the Import page (Epic E35, TGLA-268): one investment operation typed by hand,
- * saved as its own import batch (undone from the import history) through manualEntryService.
+ * Manual entry form (Epic E35): one investment operation typed by hand, saved as its own import batch
+ * (undone from the import history) through manualEntryService. The Import page shows it for its chosen
+ * account (TGLA-268); dialogs reuse it to edit a stored operation (TGLA-271), duplicate one, or buy and
+ * sell from a position (TGLA-273), with the account to choose.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -20,6 +22,7 @@ import {
     previewManualEntry,
     recordManualEntry,
 } from '../../services/import/manualEntryService';
+import { previewOperationUpdate, updateOperation } from '../../services/import/operationEditService';
 import { formatFieldError } from './formatFieldError';
 import AssetSymbolField from './AssetSymbolField';
 
@@ -33,28 +36,52 @@ const readNumber = (raw: string): number | undefined => {
     return text === '' ? undefined : Number(text);
 };
 
+/** An investment account the form can record on (dialogs let the user pick it). */
+export interface ManualEntryAccount {
+    id: string;
+    name: string;
+    currency: string;
+}
+
 interface ManualEntryFormProps {
     accountId: string;
     accountName: string;
     accountCurrency: string;
+    /** Values to start from: an operation to edit or duplicate, a position to buy or sell */
+    initial?: ManualEntryInput;
+    /** Edits this stored operation instead of recording a new one */
+    editingId?: string;
+    /** Accounts to choose from; without it the form records on `accountId` */
+    accounts?: ManualEntryAccount[];
+    /** Inside a dialog: no heading, and called once saved */
+    onSaved?: () => void;
+    /** Actions shown at the start of the button row (delete, in a dialog) */
+    footerStart?: React.ReactNode;
 }
 
-const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountName, accountCurrency }) => {
+/** A number as the form shows it (empty when absent). */
+const text = (value: number | undefined): string => (value === undefined || !Number.isFinite(value) ? '' : String(value));
+
+const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountName, accountCurrency, initial, editingId, accounts, onSaved, footerStart }) => {
     const { t, i18n } = useTranslation('transactions');
     const { positions, refreshData } = useData();
     const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+    const inDialog = onSaved !== undefined;
 
-    const [kind, setKind] = useState<ManualEntryKind>('buy');
-    const [date, setDate] = useState(today);
-    const [symbol, setSymbol] = useState('');
-    const [name, setName] = useState('');
-    const [quantity, setQuantity] = useState('');
-    const [price, setPrice] = useState('');
-    const [amount, setAmount] = useState('');
-    const [fees, setFees] = useState('');
-    const [tax, setTax] = useState('');
-    const [currency, setCurrency] = useState(accountCurrency.toUpperCase());
-    const [label, setLabel] = useState('');
+    const [account, setAccount] = useState(initial?.accountId ?? accountId);
+    const [kind, setKind] = useState<ManualEntryKind>(initial?.kind ?? 'buy');
+    const [date, setDate] = useState(initial?.date?.slice(0, 10) ?? today);
+    const [symbol, setSymbol] = useState(initial?.symbol ?? '');
+    const [name, setName] = useState(initial?.name ?? '');
+    const [quantity, setQuantity] = useState(text(initial?.quantity));
+    const [price, setPrice] = useState(text(initial?.price));
+    const [amount, setAmount] = useState(text(initial?.amount));
+    const [fees, setFees] = useState(text(initial?.fees));
+    const [tax, setTax] = useState(text(initial?.tax));
+    const chosenAccount = accounts?.find(item => item.id === account);
+    const currentCurrency = (chosenAccount?.currency ?? accountCurrency).toUpperCase();
+    const [currency, setCurrency] = useState((initial?.currency ?? currentCurrency).toUpperCase());
+    const [label, setLabel] = useState(initial?.label ?? '');
     const [preview, setPreview] = useState<ManualEntryPreview | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<ManualEntryError | null>(null);
@@ -64,8 +91,8 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
     const isTrade = TRADE_ENTRY_KINDS.has(kind);
     const needsAsset = ASSET_ENTRY_KINDS.has(kind);
     const currencies = useMemo(
-        () => Array.from(new Set([accountCurrency.toUpperCase(), ...CURRENCIES])),
-        [accountCurrency]
+        () => Array.from(new Set([currentCurrency, currency, ...CURRENCIES])),
+        [currentCurrency, currency]
     );
     /** Assets already held, offered while typing the symbol */
     const knownAssets = useMemo(() => {
@@ -79,7 +106,7 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
     }, [positions]);
 
     const input: ManualEntryInput = useMemo(() => ({
-        accountId,
+        accountId: account,
         kind,
         date,
         ...(needsAsset ? { symbol: symbol.trim(), name: name.trim() || undefined } : {}),
@@ -90,7 +117,7 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
         ...(kind === 'dividend' ? { tax: readNumber(tax) } : {}),
         currency,
         label: label.trim() || undefined,
-    }), [accountId, kind, date, needsAsset, symbol, name, isTrade, quantity, price, amount, fees, tax, currency, label]);
+    }), [account, kind, date, needsAsset, symbol, name, isTrade, quantity, price, amount, fees, tax, currency, label]);
 
     const complete = (!needsAsset || symbol.trim() !== '')
         && (isTrade ? quantity.trim() !== '' && price.trim() !== '' : amount.trim() !== '');
@@ -105,10 +132,18 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
         }
         let cancelled = false;
         const timer = window.setTimeout(() => {
-            void previewManualEntry(input).then(result => { if (!cancelled) setPreview(result); });
+            const check = editingId ? previewOperationUpdate(editingId, input) : previewManualEntry(input);
+            void check.then(result => { if (!cancelled) setPreview(result); });
         }, 300);
         return () => { cancelled = true; window.clearTimeout(timer); };
-    }, [input, complete]);
+    }, [input, complete, editingId]);
+
+    /** A new account brings its currency, unless another one was chosen */
+    const changeAccount = (id: string): void => {
+        const next = accounts?.find(item => item.id === id);
+        if (next && currency === currentCurrency) setCurrency(next.currency.toUpperCase());
+        setAccount(id);
+    };
 
     const resetFields = () => {
         setSymbol('');
@@ -128,11 +163,18 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
         setSaving(true);
         setError(null);
         setSaved(null);
-        const result = await recordManualEntry(input, { allowDuplicate: confirmDuplicate });
+        const result = editingId
+            ? await updateOperation(editingId, input, { allowDuplicate: confirmDuplicate })
+            : await recordManualEntry(input, { allowDuplicate: confirmDuplicate });
         setSaving(false);
         if (result.success === false) {
             if (result.error === 'duplicate') setConfirmDuplicate(true);
             else setError(result.error);
+            return;
+        }
+        if (onSaved) {
+            await refreshData();
+            onSaved();
             return;
         }
         setSaved(t(`importWizard.manualEntry.kinds.${kind}`));
@@ -145,14 +187,25 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
     const previewError = preview?.success === false ? preview : null;
 
     return (
-        <form onSubmit={submit} className="mt-6 space-y-5 border-t border-subtle pt-6" aria-label={t('importWizard.manualEntry.title')}>
-            <div className="flex items-start gap-3">
-                <PenLine className="text-brand shrink-0 mt-0.5" size={20} aria-hidden="true" />
-                <div>
-                    <h3 className="text-base font-bold text-primary">{t('importWizard.manualEntry.title')}</h3>
-                    <p className="text-sm text-secondary">{t('importWizard.manualEntry.intro', { account: accountName })}</p>
+        <form onSubmit={submit} className={inDialog ? 'space-y-5' : 'mt-6 space-y-5 border-t border-subtle pt-6'} aria-label={t('importWizard.manualEntry.title')}>
+            {!inDialog && (
+                <div className="flex items-start gap-3">
+                    <PenLine className="text-brand shrink-0 mt-0.5" size={20} aria-hidden="true" />
+                    <div>
+                        <h3 className="text-base font-bold text-primary">{t('importWizard.manualEntry.title')}</h3>
+                        <p className="text-sm text-secondary">{t('importWizard.manualEntry.intro', { account: accountName })}</p>
+                    </div>
                 </div>
-            </div>
+            )}
+
+            {accounts && accounts.length > 0 && (
+                <label className={LABEL}>
+                    <span>{t('importWizard.manualEntry.account')}</span>
+                    <select value={account} onChange={e => changeAccount(e.target.value)} className={FIELD}>
+                        {accounts.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                    </select>
+                </label>
+            )}
 
             <div role="group" aria-label={t('importWizard.manualEntry.kindLabel')} className="flex flex-wrap gap-2">
                 {MANUAL_ENTRY_KINDS.map(option => (
@@ -290,9 +343,12 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
                 </div>
             )}
 
-            <div className="flex justify-end">
+            <div className={`flex items-center gap-3 ${footerStart ? 'justify-between' : 'justify-end'}`}>
+                {footerStart}
                 <Button type="submit" size="lg" disabled={saving || !complete || previewError !== null}>
-                    {t(confirmDuplicate ? 'importWizard.manualEntry.saveAnyway' : 'importWizard.manualEntry.save')}
+                    {t(confirmDuplicate
+                        ? 'importWizard.manualEntry.saveAnyway'
+                        : editingId ? 'importWizard.manualEntry.saveChanges' : 'importWizard.manualEntry.save')}
                 </Button>
             </div>
         </form>

@@ -78,7 +78,8 @@ export function convertToLegacyTransaction(
         price: price || (qty !== 0 ? Math.abs(amount / qty) : 0),
         total: Math.abs(amount),
         fees: Math.abs(fee),
-        currency: instrument?.denominationCurrency || unified.feeAsset || 'USD',
+        // A row's amounts are in its own currency, else in its account's (as the tax engine reads them)
+        currency: (unified.originalCurrency || account?.defaultCurrency || instrument?.denominationCurrency || unified.feeAsset || 'USD').toUpperCase(),
         assetClass,
         status: 'Completed',
         bankName: institute?.name,

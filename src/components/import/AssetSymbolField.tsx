@@ -103,7 +103,13 @@ const AssetSymbolField: React.FC<AssetSymbolFieldProps> = ({ value, onChange, on
     };
 
     const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
-        if (!open || suggestions.length === 0) return;
+        if (!open) return;
+        // Escape closes the list even while the search is still running
+        if (event.key === 'Escape') {
+            setOpen(false);
+            return;
+        }
+        if (suggestions.length === 0) return;
         if (event.key === 'ArrowDown') {
             event.preventDefault();
             setActive(index => (index + 1) % suggestions.length);
@@ -113,8 +119,6 @@ const AssetSymbolField: React.FC<AssetSymbolFieldProps> = ({ value, onChange, on
         } else if (event.key === 'Enter' && active >= 0) {
             event.preventDefault();
             pick(suggestions[active]);
-        } else if (event.key === 'Escape') {
-            setOpen(false);
         }
     };
 
@@ -146,7 +150,9 @@ const AssetSymbolField: React.FC<AssetSymbolFieldProps> = ({ value, onChange, on
                     {searching ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
                 </span>
                 {showList && (
-                    <ul id={listId} role="listbox" className="absolute z-20 mt-1 w-full max-h-72 overflow-y-auto bg-card border border-subtle rounded-lg shadow-xl">
+                    <div className="absolute z-20 mt-1 w-full max-h-72 overflow-y-auto bg-card border border-subtle rounded-lg shadow-xl">
+                    {/* Only options in the listbox: the search status is announced beside it */}
+                    <ul id={listId} role="listbox" aria-label={t('importWizard.manualEntry.symbol')} aria-busy={searching}>
                         {suggestions.map((asset, index) => (
                             <li
                                 key={`${asset.source}-${asset.symbol}`}
@@ -167,13 +173,14 @@ const AssetSymbolField: React.FC<AssetSymbolFieldProps> = ({ value, onChange, on
                                 </span>
                             </li>
                         ))}
-                        {searching && (
-                            <li className="px-3 py-2 text-tertiary font-normal flex items-center gap-2">
-                                <Loader2 size={14} className="animate-spin" />
-                                {t('importWizard.manualEntry.search.searching')}
-                            </li>
-                        )}
                     </ul>
+                    {searching && (
+                        <div role="status" className="px-3 py-2 text-tertiary font-normal flex items-center gap-2">
+                            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                            {t('importWizard.manualEntry.search.searching')}
+                        </div>
+                    )}
+                    </div>
                 )}
             </div>
             {unavailable ? (

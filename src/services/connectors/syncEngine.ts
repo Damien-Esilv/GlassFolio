@@ -207,9 +207,15 @@ async function stageActivities(
     return staged;
 }
 
-/** Marks activities already in the journal: by provider id first, then by row-hash occurrences. */
+/**
+ * Marks activities already in the journal: by provider id first, then by row-hash occurrences. An
+ * operation the user deleted (TGLA-270) is remembered by its provider id and stays skipped.
+ */
 export function markAlreadyStored(staged: StagedTransaction[], accountId: string): void {
     const knownIds = getExistingExternalIds(accountId);
+    for (const tombstone of db.getCashflowTombstones()) {
+        if (tombstone.accountId === accountId && tombstone.externalId) knownIds.add(tombstone.externalId);
+    }
     const remaining: StagedTransaction[] = [];
     for (const row of staged) {
         if (row.status === 'error') continue;

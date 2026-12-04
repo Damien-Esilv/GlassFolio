@@ -427,9 +427,11 @@ export function flagDuplicates(candidates: StagedTransaction[], storedCounts: Ma
  * Warn (never reject) when a sell exceeds what the account holds at that date: earlier imports
  * plus earlier rows of this file. Partial histories are normal, so this stays a warning.
  */
-export function flagOversells(candidates: StagedTransaction[], accountId: string): void {
+export function flagOversells(candidates: StagedTransaction[], accountId: string, excludeIds?: ReadonlySet<string>): void {
     const held = new Map<string, number>();
-    for (const [key, entry] of buildLedger(db.getUnifiedTransactionsByAccount(accountId))) {
+    // An operation being edited is left out: the candidate replaces it
+    const stored = db.getUnifiedTransactionsByAccount(accountId).filter(tx => !excludeIds?.has(tx.id));
+    for (const [key, entry] of buildLedger(stored)) {
         held.set(key, entry.state.quantity);
     }
 

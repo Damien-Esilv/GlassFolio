@@ -191,16 +191,51 @@ class TransactionManager {
     }
 
     /**
+     * Replace one stored transaction (same id) with its edited version
+     */
+    replaceTransaction(transaction: UnifiedTransaction): void {
+        if (!this.activeContext) {
+            throw new Error('No active transaction. Call begin() first.');
+        }
+        this.activeContext.operations.push({
+            type: 'transactions',
+            action: 'update',
+            data: transaction
+        });
+    }
+
+    /**
+     * Mark single transactions for deletion by ID
+     */
+    deleteTransactions(ids: string[]): void {
+        if (!this.activeContext) {
+            throw new Error('No active transaction. Call begin() first.');
+        }
+        this.activeContext.operations.push({
+            type: 'transactions',
+            action: 'delete',
+            data: { ids }
+        });
+    }
+
+    /**
      * Update batch status
      */
     updateBatchStatus(batchId: string, status: ImportBatchStatus): void {
+        this.updateBatch(batchId, { status });
+    }
+
+    /**
+     * Update fields of a batch record (status, count of transactions left, account)
+     */
+    updateBatch(batchId: string, patch: Partial<Pick<ImportBatch, 'status' | 'transactionCount' | 'accountId'>>): void {
         if (!this.activeContext) {
             throw new Error('No active transaction. Call begin() first.');
         }
         this.activeContext.operations.push({
             type: 'batches',
             action: 'update',
-            data: { batchId, status }
+            data: { batchId, patch }
         });
     }
 
@@ -231,10 +266,22 @@ class TransactionManager {
                             const newTxs = op.data as UnifiedTransaction[];
                             currentTxs = [...newTxs, ...currentTxs];
                             transactionCount += newTxs.length;
+                        } else if (op.action === 'update') {
+                            const replacement = op.data as UnifiedTransaction;
+                            if (!currentTxs.some(tx => tx.id === replacement.id)) {
+                                throw new Error(`Transaction ${replacement.id} not found`);
+                            }
+                            currentTxs = currentTxs.map(tx => (tx.id === replacement.id ? replacement : tx));
+                            transactionCount += 1;
                         } else if (op.action === 'delete') {
-                            const { batchId: targetBatchId } = op.data as { batchId: string };
+                            const target = op.data as { batchId: string } | { ids: string[] };
                             const before = currentTxs.length;
-                            currentTxs = currentTxs.filter(tx => tx.batchId !== targetBatchId);
+                            if ('ids' in target) {
+                                const ids = new Set(target.ids);
+                                currentTxs = currentTxs.filter(tx => !ids.has(tx.id));
+                            } else {
+                                currentTxs = currentTxs.filter(tx => tx.batchId !== target.batchId);
+                            }
                             transactionCount = before - currentTxs.length;
                         }
                         break;
@@ -245,9 +292,9 @@ class TransactionManager {
                             currentBatches = [batch, ...currentBatches];
                             batchId = batch.id;
                         } else if (op.action === 'update') {
-                            const { batchId: targetId, status } = op.data as { batchId: string; status: ImportBatchStatus };
+                            const { batchId: targetId, patch } = op.data as { batchId: string; patch: Partial<ImportBatch> };
                             currentBatches = currentBatches.map(b =>
-                                b.id === targetId ? { ...b, status } : b
+                                b.id === targetId ? { ...b, ...patch } : b
                             );
                         }
                         break;

@@ -72,7 +72,10 @@ export type ManualEntryError =
     | 'invalid_currency'
     | 'invalid_row'
     | 'duplicate'
-    | 'commit_failed';
+    | 'commit_failed'
+    /** Editing a stored operation (TGLA-271): it is gone, or the form cannot express it */
+    | 'not_found'
+    | 'not_editable';
 
 export interface ManualEntryCheck {
     /** Same operation already recorded on the account (same date, amount, asset, type and fees) */
@@ -136,7 +139,7 @@ const toIsoDay = (date: string): string | null => {
     return parsed.toISOString();
 };
 
-interface BuiltEntry {
+export interface BuiltEntry {
     staged: StagedTransaction;
     instrument: Instrument;
     total: number;
@@ -144,8 +147,24 @@ interface BuiltEntry {
     newAsset: boolean;
 }
 
+export interface BuildEntryOptions {
+    /** The stored operation this entry replaces (an edit): left out of the duplicate and oversell checks, and its asset is kept while the symbol is unchanged */
+    replacing?: UnifiedTransaction;
+}
+
+/** The asset of the operation being edited, when the entry still names it. */
+function keptInstrument(replacing: UnifiedTransaction | undefined, symbol: string | undefined, isin: string | undefined): Instrument | undefined {
+    if (!replacing?.instrumentId) return undefined;
+    const instrument = db.getInstrumentById(replacing.instrumentId);
+    if (!instrument || instrument.type === 'cash') return undefined;
+    const names = [instrument.marketIdentifier.symbol, instrument.marketIdentifier.isin, replacing.assetSymbol, replacing.assetIsin]
+        .filter((value): value is string => Boolean(value))
+        .map(value => value.toUpperCase());
+    return (symbol && names.includes(symbol)) || (!symbol && isin && names.includes(isin)) ? instrument : undefined;
+}
+
 /** Checks the input and builds the staged row (with its asset, a draft when new). */
-async function buildEntry(input: ManualEntryInput): Promise<{ ok: true; entry: BuiltEntry } | { ok: false; error: ManualEntryError; errors?: FieldError[] }> {
+export async function buildEntry(input: ManualEntryInput, options: BuildEntryOptions = {}): Promise<{ ok: true; entry: BuiltEntry } | { ok: false; error: ManualEntryError; errors?: FieldError[] }> {
     const account = db.getAccountById(input.accountId);
     if (!account) return { ok: false, error: 'account_not_found' };
     if (!(MANUAL_ENTRY_KINDS as readonly string[]).includes(input.kind)) return { ok: false, error: 'invalid_kind' };
@@ -180,7 +199,8 @@ async function buildEntry(input: ManualEntryInput): Promise<{ ok: true; entry: B
     // The asset: the security for a trade or dividend, the currency's cash line otherwise
     const context = getAccountContext(account.id);
     const cashCurrency = concernsAsset ? undefined : currency;
-    const instrument = await instrumentService.findOrCreateInstrument(
+    const kept = concernsAsset ? keptInstrument(options.replacing, symbol, isin) : undefined;
+    const instrument = kept ?? await instrumentService.findOrCreateInstrument(
         cashCurrency
             ? { symbol: cashCurrency, name: cashCurrency, currencyCode: cashCurrency, denominationCurrency: cashCurrency }
             : {
@@ -245,12 +265,20 @@ async function buildEntry(input: ManualEntryInput): Promise<{ ok: true; entry: B
     if (staged.status === 'error') return { ok: false, error: 'invalid_row', errors: staged.errors };
 
     const rows = [staged];
-    flagDuplicates(rows, getExistingRowHashCounts(account.id));
-    flagOversells(rows, account.id);
+    const counts = getExistingRowHashCounts(account.id);
+    const { replacing } = options;
+    if (replacing && replacing.accountId === account.id && replacing.rowHash) {
+        // The operation being edited does not count as its own duplicate
+        const stored = counts.get(replacing.rowHash) ?? 0;
+        if (stored > 1) counts.set(replacing.rowHash, stored - 1);
+        else counts.delete(replacing.rowHash);
+    }
+    flagDuplicates(rows, counts);
+    flagOversells(rows, account.id, replacing ? new Set([replacing.id]) : undefined);
     return { ok: true, entry: { staged: rows[0], instrument, total, currency, newAsset } };
 }
 
-const checkOf = (entry: BuiltEntry): ManualEntryCheck => ({
+export const checkOf = (entry: BuiltEntry): ManualEntryCheck => ({
     duplicate: entry.staged.status === 'duplicate',
     warnings: entry.staged.errors.filter(e => e.severity === 'warning'),
     total: entry.total,
