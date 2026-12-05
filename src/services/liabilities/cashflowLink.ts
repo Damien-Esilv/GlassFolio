@@ -21,10 +21,12 @@ const LOAN_LABEL = /\b(pr[eê]t|cr[eé]dit|emprunt|[eé]ch[eé]ance|loan|mortgag
 const dayNumber = (iso: string): number => Math.floor(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / DAY_MS);
 const close = (a: number, b: number): boolean => Math.abs(a - b) <= Math.max(1, Math.abs(b) * AMOUNT_TOLERANCE);
 
-/** Status of each payment due by `on`, keyed by row index; each operation pays one row at most. */
-export function matchPayments(loan: Liability, rows: ScheduleRow[], operations: CashflowOperation[], on: string): Map<number, PaymentStatus> {
+/**
+ * Status of each payment due by `on`, keyed by row index; each operation pays one row at most. Pass the same `used`
+ * set across several loans so that one debit never pays two loans (two loans of the same amount, same account).
+ */
+export function matchPayments(loan: Liability, rows: ScheduleRow[], operations: CashflowOperation[], on: string, used: Set<string> = new Set()): Map<number, PaymentStatus> {
     const outgoing = operations.filter(op => op.direction === 'out' && !op.excluded);
-    const used = new Set<string>();
     const take = (amount: number, day: number, accountId: string | undefined): boolean => {
         const match = outgoing.find(op => !used.has(op.id)
             && (!accountId || op.accountId === accountId)

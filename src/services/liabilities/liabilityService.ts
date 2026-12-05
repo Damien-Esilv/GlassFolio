@@ -252,19 +252,29 @@ export const liabilityService = {
         db.saveLiabilitySettings({ ...db.getLiabilitySettings(), monthlyIncome: income !== null && Number.isFinite(income) && income > 0 ? income : null });
     },
 
-    /** Paid or missing, for each payment due by today, from the bank operations of the payment account (TGLA-290). */
+    /**
+     * Paid or missing, for each payment due by today, from the bank operations of the payment accounts (TGLA-290).
+     * Every loan is matched in the same pass, oldest first, so a debit already paying one loan is not counted for another.
+     */
     async getPaymentStatus(id: string, on: string = today()): Promise<Map<number, PaymentStatus>> {
         const loan = this.get(id);
         if (!loan) return new Map();
         const { cashflowService } = await import('../cashflow/cashflowService');
-        const schedule = buildSchedule(loan);
-        const first = schedule.rows[0]?.date ?? on;
+        const loans = db.getLiabilities().filter(item => item.currency === loan.currency).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+        const schedules = new Map(loans.map(item => [item.id, buildSchedule(item)]));
+        const first = loans.map(item => schedules.get(item.id)?.rows[0]?.date ?? on).sort()[0] ?? on;
         // The premium of a delegated insurance may leave from another account than the installment
-        const accountIds = loan.paymentAccountId
-            ? [...new Set([loan.paymentAccountId, ...schedule.rows.flatMap(row => (row.insuranceAccountId ? [row.insuranceAccountId] : []))])]
+        const accountIds = loans.every(item => item.paymentAccountId)
+            ? [...new Set(loans.flatMap(item => [item.paymentAccountId as string, ...(schedules.get(item.id)?.rows ?? []).flatMap(row => (row.insuranceAccountId ? [row.insuranceAccountId] : []))]))]
             : null;
         const operations = await cashflowService.listOperations({ currency: loan.currency, start: paymentDate(first, -1), ...(accountIds ? { accountIds } : {}) });
-        return matchPayments(loan, schedule.rows, operations, on);
+        const used = new Set<string>();
+        let result = new Map<number, PaymentStatus>();
+        for (const item of loans) {
+            const statuses = matchPayments(item, schedules.get(item.id)?.rows ?? [], operations, on, used);
+            if (item.id === id) result = statuses;
+        }
+        return result;
     },
 
     /** Monthly debits that look like a loan with no loan behind them (TGLA-290). */

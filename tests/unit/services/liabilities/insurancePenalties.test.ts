@@ -208,3 +208,16 @@ describe('services and AI tools', () => {
         expect(renegotiationAdvice({ ...family, kind: 'amortizing' }, { value: 3, period: '2026-10', source: 'ecb' }, '2026-11-01').penalty).toBeGreaterThan(0);
     });
 });
+
+describe('several loans at once', () => {
+    it('never lets one debit pay two loans of the same amount', () => {
+        const first = loan({ id: 'a' });
+        const second = loan({ id: 'b' });
+        const operations = [op('x', '2025-02-15', 1109.2), op('y', '2025-03-15', 1109.2), op('z', '2025-03-16', 1109.2)];
+        const used = new Set<string>();
+        const a = matchPayments(first, buildSchedule(first).rows, operations, '2025-03-20', used);
+        const b = matchPayments(second, buildSchedule(second).rows, operations, '2025-03-20', used);
+        expect([...a.values()]).toEqual(['paid', 'paid']);
+        expect([...b.values()]).toEqual(['missing', 'paid']);
+    });
+});
