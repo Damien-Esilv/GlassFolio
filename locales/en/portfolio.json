@@ -84,7 +84,9 @@
             "estimate": "Estimate",
             "estimateTooltip": "Value estimated automatically (depreciation curve); a value you enter replaces it.",
             "partialValue": "Partial value",
-            "partialValueTooltip": "A stone has no value yet: the piece counts at least its metal at the market price."
+            "partialValueTooltip": "A stone has no value yet: the piece counts at least its metal at the market price.",
+            "valueAge_one": "{{count}} month old",
+            "valueAge_other": "{{count}} months old"
         },
         "manualModal": {
             "title": "Manual Price Entry",

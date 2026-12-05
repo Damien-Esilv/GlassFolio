@@ -21,6 +21,7 @@ import { isSharedProperty, realEstateDetailsOf } from '../services/portfolio/rea
 import { instrumentService } from '../services/instrumentService';
 import { metalReferenceOf } from '../services/portfolio/metalValuation';
 import { STAGGER_DELAY_MS } from '../constants/animations';
+import { monthsBetween } from '../services/portfolio/revaluationReminders';
 
 const Positions: React.FC = () => {
   const { t } = useTranslation('portfolio');
@@ -296,6 +297,12 @@ const Positions: React.FC = () => {
                       {valuedOn && (
                         <div className="text-xs" title={t('positions.badges.valuedOnTooltip')}>
                           {t('positions.badges.valuedOn', { date: dateFormat.format(new Date(`${valuedOn}T00:00:00`)) })}
+                          {/* Age of the value (TGLA-283): a value a year old or more is flagged */}
+                          {monthsBetween(valuedOn, today) >= 1 && (
+                            <span className={`ml-1 px-1 rounded ${monthsBetween(valuedOn, today) >= 12 ? 'bg-warning/10 text-warning' : 'bg-subtle text-secondary'}`}>
+                              {t('positions.badges.valueAge', { count: monthsBetween(valuedOn, today) })}
+                            </span>
+                          )}
                         </div>
                       )}
                     </td>

@@ -240,10 +240,12 @@ export class MockProvider implements AIProvider {
       }
 
       if (toolMsg.toolName === 'get_asset_allocation') {
-        const list = Array.isArray(data) ? data : [];
+        // The tool returns { currency, allocation: [...] } since TGLA-283 (an array before)
+        const list = Array.isArray(data) ? data : Array.isArray(data?.allocation) ? data.allocation : [];
+        const unit = typeof data?.currency === 'string' ? data.currency : '€';
         const rows = list
           .map((item: { assetClass: string; value: number; percentage: number }) =>
-            `- **${item.assetClass}**: ${num(item.value)} € (${item.percentage}%)`
+            `- **${item.assetClass}**: ${num(item.value)} ${unit} (${item.percentage}%)`
           )
           .join('\n');
 

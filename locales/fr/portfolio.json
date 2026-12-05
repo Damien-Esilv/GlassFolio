@@ -84,7 +84,9 @@
             "estimate": "Estimation",
             "estimateTooltip": "Valeur estimée automatiquement (courbe de dépréciation) ; une valeur saisie la remplace.",
             "partialValue": "Valeur partielle",
-            "partialValueTooltip": "Une pierre n'a pas encore de valeur : le bijou compte au moins son métal au cours."
+            "partialValueTooltip": "Une pierre n'a pas encore de valeur : le bijou compte au moins son métal au cours.",
+            "valueAge_one": "il y a {{count}} mois",
+            "valueAge_other": "il y a {{count}} mois"
         },
         "manualModal": {
             "title": "Saisie Manuelle du Prix",

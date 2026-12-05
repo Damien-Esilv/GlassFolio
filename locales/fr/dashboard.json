@@ -43,5 +43,21 @@
         "streak": "Objectif : {{goal}} semaines",
         "xp": "Objectif : {{goal}} XP"
     },
-    "weeklyGoalReached": "Objectif atteint"
+    "weeklyGoalReached": "Objectif atteint",
+    "wealth": {
+        "financial": "Patrimoine financier",
+        "financialHint": "Actifs avec un cours de marché : titres cotés, liquidités et métaux physiques au cours du métal.",
+        "estimated": "Biens estimés",
+        "estimatedHint": "Immobilier, objets, véhicules, non coté et toute valeur saisie à la main.",
+        "includeUnquoted": "Inclure le non coté",
+        "includeUnquotedHint": "Afficher dans la répartition les biens valorisés à la main ou estimés.",
+        "liquidity": "Liquidité",
+        "liquidityHint": "En combien de temps votre patrimoine pourrait devenir des liquidités.",
+        "liquidShare": "{{percent}} % disponibles en quelques jours",
+        "levels": {
+            "liquid": "Jours",
+            "semi_liquid": "Semaines",
+            "illiquid": "Mois"
+        }
+    }
 }

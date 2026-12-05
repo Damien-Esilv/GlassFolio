@@ -27,9 +27,17 @@ import { computeWeeklyStats } from '../services/progressStatsService';
 import { gamificationService } from '../services/gamificationService';
 import WeeklyProgressCard from '../components/progress/WeeklyProgressCard';
 import { alertText } from '../utils/alertText';
+import { getComparisonSeriesTokens } from '../constants/themeTokens';
+import { isFinancial, shareOf, wealthBreakdown, type Liquidity } from '../services/portfolio/wealthBreakdown';
 
 /** Cash flow and budgets row (Epic E52): its code, services and texts load apart from the main bundle */
 const CashflowWidget = lazy(() => import('../components/dashboard/CashflowWidget'));
+
+const LIQUIDITY_ORDER: readonly Liquidity[] = ['liquid', 'semi_liquid', 'illiquid'];
+/** Within days, within weeks, within months */
+const LIQUIDITY_TONE: Record<Liquidity, string> = Object.fromEntries(
+  LIQUIDITY_ORDER.map((level, index) => [level, getComparisonSeriesTokens(index).bg])
+) as Record<Liquidity, string>;
 
 /** Longest the loading screen waits for the performer charts' data before showing the page anyway. */
 const HISTORY_WAIT_MAX_MS = 4000;
@@ -84,8 +92,22 @@ const Dashboard: React.FC = () => {
   // This week's figures: transactions of the week, current streak, XP earned this week
   const weeklyStats = useMemo(() => computeWeeklyStats(transactions, xpEvents), [transactions, xpEvents]);
 
+  // Financial wealth (a market price) against assets valued by hand or estimated, and liquidity (TGLA-283)
+  const wealth = useMemo(
+    () => wealthBreakdown(positions ?? [], (amount, from) => currencyService.convertAmount(amount, from, currency)),
+    [positions, currency]
+  );
+  const hasEstimated = wealth.estimated > 0;
+  const [includeUnquoted, setIncludeUnquoted] = useState(true);
+  const financialPLPercent = wealth.financialCost > 0 ? ((wealth.financial - wealth.financialCost) / wealth.financialCost) * 100 : 0;
+
   // Dynamic Asset Allocation Breakdown for Donut Chart
+  const allocationPositions = useMemo(
+    () => (includeUnquoted ? positions : positions.filter(isFinancial)),
+    [positions, includeUnquoted]
+  );
   const assetAllocation = useMemo(() => {
+    const positions = allocationPositions;
     if (!positions || positions.length === 0) return [];
     
     // Calculate total converted to user base currency
@@ -114,7 +136,8 @@ const Dashboard: React.FC = () => {
         color: config?.hex || 'var(--color-accent-blue)'
       };
     }).sort((a, b) => b.value - a.value);
-  }, [positions, currency, t]);
+  }, [allocationPositions, currency, t]);
+  const allocationTotal = includeUnquoted ? summary?.totalValue ?? 0 : wealth.financial;
 
   // Calculate Best and Worst Performing positions (excluding pure cash)
   const nonCashPositions = useMemo(() => positions.filter(p => p.type !== 'Cash'), [positions]);
@@ -214,6 +237,19 @@ const Dashboard: React.FC = () => {
                 <TrendBadge value={summary.plPercent} isPercent showIcon animated className="text-xs font-bold" />
               </div>
               <p className="text-tertiary text-[10px] mt-1">{t('dashboard:realTimeEstimate')}</p>
+              {hasEstimated && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs">
+                  <span className="text-secondary" title={t('dashboard:wealth.financialHint')}>
+                    {t('dashboard:wealth.financial')}{' '}
+                    <span className="font-semibold text-primary font-mono">{formatCurrency(wealth.financial, currency, locale)}</span>
+                  </span>
+                  {wealth.financialCost > 0 && <TrendBadge value={financialPLPercent} isPercent className="text-[10px] font-bold" />}
+                  <span className="text-secondary" title={t('dashboard:wealth.estimatedHint')}>
+                    {t('dashboard:wealth.estimated')}{' '}
+                    <span className="font-semibold text-primary font-mono">{formatCurrency(wealth.estimated, currency, locale)}</span>
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -291,7 +327,15 @@ const Dashboard: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Donut Asset Allocation Card */}
         <div className={`${cardStyle} flex flex-col justify-between`}>
-          <h3 className="text-secondary text-sm font-medium mb-2">{t('dashboard:assetAllocation')}</h3>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-2">
+            <h3 className="text-secondary text-sm font-medium">{t('dashboard:assetAllocation')}</h3>
+            {hasEstimated && (
+              <label className="flex items-center gap-1.5 text-[10px] font-semibold text-tertiary cursor-pointer whitespace-nowrap" title={t('dashboard:wealth.includeUnquotedHint')}>
+                <input type="checkbox" checked={includeUnquoted} onChange={event => setIncludeUnquoted(event.target.checked)} className="rounded border-subtle" />
+                {t('dashboard:wealth.includeUnquoted')}
+              </label>
+            )}
+          </div>
           {assetAllocation.length === 0 ? (
             <p className="text-tertiary text-xs my-auto text-center">{t('dashboard:noAssetsAllocation')}</p>
           ) : (
@@ -320,7 +364,7 @@ const Dashboard: React.FC = () => {
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-2">
                   <span className="text-xs font-bold text-primary truncate max-w-full">
-                    <AnimatedCounter value={summary.totalValue} currency={currency} locale={locale} options={{ maximumFractionDigits: 0 }} />
+                    <AnimatedCounter value={allocationTotal} currency={currency} locale={locale} options={{ maximumFractionDigits: 0 }} />
                   </span>
                   <span className="text-[10px] text-tertiary uppercase font-bold tracking-wider">{t('dashboard:total')}</span>
                 </div>
@@ -346,6 +390,27 @@ const Dashboard: React.FC = () => {
                       />
                     </div>
                   </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {wealth.total > 0 && (
+            <div className="mt-4 space-y-1.5" title={t('dashboard:wealth.liquidityHint')}>
+              <div className="flex flex-wrap justify-between gap-x-3 text-[10px] font-bold text-tertiary uppercase tracking-wider">
+                <span>{t('dashboard:wealth.liquidity')}</span>
+                <span className="text-secondary normal-case">{t('dashboard:wealth.liquidShare', { percent: Math.round(shareOf(wealth.liquidity.liquid, wealth.total)) })}</span>
+              </div>
+              <div className="flex w-full h-1.5 rounded-full overflow-hidden bg-subtle">
+                {LIQUIDITY_ORDER.map(level => (
+                  <div key={level} className={LIQUIDITY_TONE[level]} style={{ width: `${shareOf(wealth.liquidity[level], wealth.total)}%` }} />
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-tertiary">
+                {LIQUIDITY_ORDER.filter(level => wealth.liquidity[level] > 0).map(level => (
+                  <span key={level} className="flex items-center gap-1">
+                    <span className={`w-2 h-2 rounded-full ${LIQUIDITY_TONE[level]}`} aria-hidden="true" />
+                    {t(`dashboard:wealth.levels.${level}`)} {Math.round(shareOf(wealth.liquidity[level], wealth.total))} %
+                  </span>
                 ))}
               </div>
             </div>
