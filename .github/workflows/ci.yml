@@ -352,7 +352,10 @@ jobs:
             #               dialog, its AI tools and EN/FR texts (TGLA-276), ~16 KB; the Mac measures 5232 KB, CI ~12 KB more
             # 5280 -> 5344: precious metals and properties (TGLA-277, TGLA-278): the catalog of 33 coins and bars, the
             #               "add an asset" dialog and their EN/FR texts; TGLA-277 alone measured 5292 KB in CI
-            limit_kb: 5344
+            # 5344 -> 5408: objects, vehicles, unlisted holdings, revaluation reminders, the wealth split and its
+            #               liquidity bar, the manual asset AI tools (TGLA-280..285): CI measured 5348 KB at TGLA-283,
+            #               the Mac 5340 KB at TGLA-285; room for the property estimate (TGLA-279)
+            limit_kb: 5408
             landing: absent
             smoke: false
           - label: cloud-app
@@ -387,7 +390,10 @@ jobs:
             #               dialog, its AI tools and EN/FR texts (TGLA-276), ~16 KB; the Mac measures 5232 KB, CI ~12 KB more
             # 5280 -> 5344: precious metals and properties (TGLA-277, TGLA-278): the catalog of 33 coins and bars, the
             #               "add an asset" dialog and their EN/FR texts; TGLA-277 alone measured 5292 KB in CI
-            limit_kb: 5344
+            # 5344 -> 5408: objects, vehicles, unlisted holdings, revaluation reminders, the wealth split and its
+            #               liquidity bar, the manual asset AI tools (TGLA-280..285): CI measured 5348 KB at TGLA-283,
+            #               the Mac 5340 KB at TGLA-285; room for the property estimate (TGLA-279)
+            limit_kb: 5408
             landing: absent
             smoke: false
           - label: showcase
