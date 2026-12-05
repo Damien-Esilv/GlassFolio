@@ -113,7 +113,12 @@ export interface Alert {
   titleKey?: string;
   messageKey?: string;
   params?: Record<string, string | number>;
+  /** Buttons the notification offers besides its link, run in place (TGLA-282) */
+  quickActions?: AlertQuickAction[];
 }
+
+/** "Keep the value" confirms an asset's value today; "Don't remind me again" stops its reminders. */
+export type AlertQuickAction = 'revaluation_keep' | 'revaluation_off';
 
 export type AlertRuleMetric =
   | 'price_above'

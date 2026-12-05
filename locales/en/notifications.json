@@ -125,6 +125,17 @@
     "newSubscriptionTitle": "New subscription detected",
     "newSubscription": "{{merchant}} comes back regularly: {{amount}} {{currency}} each time.",
     "priceRiseTitle": "Price rise",
-    "priceRise": "{{merchant}} went up {{percent}}%: now {{amount}} {{currency}}."
+    "priceRise": "{{merchant}} went up {{percent}}%: now {{amount}} {{currency}}.",
+    "revaluationTitle": "Time to update a value",
+    "revaluation_one": "{{asset}} was last valued {{count}} month ago.",
+    "revaluation_other": "{{asset}} was last valued {{count}} months ago.",
+    "revaluationUpdate": "Update",
+    "stonesValueTitle": "Stones without a value",
+    "stonesValue": "{{asset}} counts its metal only: add the value of its stones."
+  },
+  "quickActions": {
+    "revaluation_keep": "Keep the value",
+    "revaluation_off": "Don't remind me again",
+    "failed": "That did not work. Open the asset to update it."
   }
 }

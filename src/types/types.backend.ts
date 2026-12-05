@@ -107,6 +107,14 @@ export type InstrumentType =
  */
 export type ValuationMode = 'market' | 'reference' | 'estimate' | 'manual';
 
+/** The reminder to update a value (E34, TGLA-282): every N months from the last value, or never. */
+export interface RevaluationReminder {
+    /** 1 to 60; absent: the default of the asset class */
+    intervalMonths?: number;
+    /** "Don't remind me again": switched back on from the asset's form */
+    off?: boolean;
+}
+
 /**
  * Market identifier structure for price resolution.
  * Contains all the information needed to join an instrument to a market data provider.
@@ -222,6 +230,9 @@ export interface Instrument {
 
     /** Facts the value is worked out from (metal weight, property, vehicle…), by asset class (E34) */
     details?: AssetDetails;
+
+    /** When to remind the user to update a value entered by hand or estimated (E34, TGLA-282); absent: the class default */
+    revaluationReminder?: RevaluationReminder;
 
     /** Market identifiers for price resolution */
     marketIdentifier: MarketIdentifier;

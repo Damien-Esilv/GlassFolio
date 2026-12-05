@@ -13,6 +13,7 @@
 import {
     AccountType,
     AssetDetails,
+    RevaluationReminder,
     Instrument,
     InstrumentType,
     MarketIdentifier,
@@ -224,6 +225,8 @@ export interface InstrumentPatch {
     valuationMode?: ValuationMode | null;
     /** Facts the value is worked out from (metal weight…); null removes them (E34, TGLA-277). */
     details?: AssetDetails | null;
+    /** The reminder to update the value; null goes back to the class default (E34, TGLA-282). */
+    revaluationReminder?: RevaluationReminder | null;
 }
 
 export type InstrumentIssueCode =
@@ -286,7 +289,8 @@ export function applyInstrumentPatch(current: Instrument, patch: InstrumentPatch
     // The mode: the one asked for (null: back to the type's default); a stored mode the new type does not allow is dropped
     const askedMode = patch.valuationMode === undefined ? current.valuationMode : patch.valuationMode ?? undefined;
     const keepMode = askedMode !== undefined && (patch.valuationMode !== undefined || isValuationModeAllowed(type, askedMode));
-    const { valuationMode: _previousMode, details: currentDetails, ...rest } = current;
+    const { valuationMode: _previousMode, details: currentDetails, revaluationReminder: currentReminder, ...rest } = current;
+    const reminder = patch.revaluationReminder === undefined ? currentReminder : patch.revaluationReminder ?? undefined;
     // Details belong to one class: changing the type drops those of the old one
     const askedDetails = patch.details === undefined ? currentDetails : patch.details ?? undefined;
     const keepDetails = askedDetails !== undefined && (patch.details !== undefined || detailsFitType(type, askedDetails));
@@ -295,6 +299,7 @@ export function applyInstrumentPatch(current: Instrument, patch: InstrumentPatch
         ...rest,
         ...(keepMode ? { valuationMode: askedMode } : {}),
         ...(keepDetails ? { details: askedDetails } : {}),
+        ...(reminder ? { revaluationReminder: reminder } : {}),
         name: clean(patch.name) ?? (patch.name !== undefined ? identifier.symbol : current.name),
         type,
         marketIdentifier: identifier,

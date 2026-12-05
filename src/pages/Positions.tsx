@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
 import { Search, Download, AlertTriangle, Edit2, CirclePlus, CircleMinus, Gem, HandCoins } from 'lucide-react';
@@ -44,6 +44,19 @@ const Positions: React.FC = () => {
   // An asset held outside the market: coins, bars, property… (E34)
   const [addingAsset, setAddingAsset] = useState(false);
   const today = localDay();
+
+  // "Update" in a reminder (TGLA-282) opens the asset's form: /positions?revalue=<instrument id>
+  const [searchParams, setSearchParams] = useSearchParams();
+  const revalueId = searchParams.get('revalue');
+  useEffect(() => {
+    if (!revalueId || globalPositions.length === 0) return;
+    const target = globalPositions.find(pos => pos.instrumentId === revalueId && pos.quantity > 0);
+    if (target) setEditingPosition(target);
+    const next = new URLSearchParams(searchParams);
+    next.delete('revalue');
+    setSearchParams(next, { replace: true });
+  }, [revalueId, globalPositions, searchParams, setSearchParams]);
+
   const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }), [locale]);
 
   const openTrade = (pos: Position, mode: 'buy' | 'sell' | 'distribution') => {

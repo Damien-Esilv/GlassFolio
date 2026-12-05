@@ -99,6 +99,7 @@ export const AlertSchema = z.object({
   titleKey: z.string().optional(),
   messageKey: z.string().optional(),
   params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+  quickActions: z.array(z.enum(['revaluation_keep', 'revaluation_off'])).optional(),
 });
 
 export type ValidatedAlert = z.infer<typeof AlertSchema>;

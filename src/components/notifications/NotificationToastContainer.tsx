@@ -5,6 +5,7 @@ import { X, ExternalLink, AlertTriangle, CheckCircle, Info, ShieldAlert } from '
 import { useData } from '../../context/DataContext';
 import { Alert, NotificationCategory } from '../../types';
 import { alertText } from '../../utils/alertText';
+import { AlertQuickActions } from './AlertQuickActions';
 
 function getToastIcon(type: string, category?: NotificationCategory) {
   if (category === 'security') {
@@ -60,7 +61,8 @@ const ToastItem: React.FC<{ alert: Alert; onDismiss: () => void }> = ({ alert, o
         <p className="text-xs text-secondary mt-1 line-clamp-2">{alertText(alert, t).message}</p>
 
         {alert.actionUrl && (
-          <div className="mt-2 flex items-center justify-end">
+          <div className="mt-2 flex flex-wrap items-center justify-end gap-3">
+            <AlertQuickActions alert={alert} onDone={onDismiss} />
             <Link
               to={alert.actionUrl}
               onClick={onDismiss}

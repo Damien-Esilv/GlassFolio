@@ -125,6 +125,17 @@
     "newSubscriptionTitle": "Nouvel abonnement détecté",
     "newSubscription": "{{merchant}} revient régulièrement : {{amount}} {{currency}} à chaque fois.",
     "priceRiseTitle": "Hausse de prix",
-    "priceRise": "{{merchant}} a augmenté de {{percent}} % : {{amount}} {{currency}} désormais."
+    "priceRise": "{{merchant}} a augmenté de {{percent}} % : {{amount}} {{currency}} désormais.",
+    "revaluationTitle": "Une valeur à mettre à jour",
+    "revaluation_one": "{{asset}} a été évalué il y a {{count}} mois.",
+    "revaluation_other": "{{asset}} a été évalué il y a {{count}} mois.",
+    "revaluationUpdate": "Mettre à jour",
+    "stonesValueTitle": "Des pierres sans valeur",
+    "stonesValue": "{{asset}} ne compte que son métal : ajoutez la valeur de ses pierres."
+  },
+  "quickActions": {
+    "revaluation_keep": "Garder la valeur",
+    "revaluation_off": "Ne plus me rappeler",
+    "failed": "L'action n'a pas abouti. Ouvrez l'actif pour le mettre à jour."
   }
 }

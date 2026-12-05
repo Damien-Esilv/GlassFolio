@@ -468,5 +468,16 @@
             "invalid_rate": "The rate is between 0 and 100%.",
             "invalid_maturity": "The maturity date is not valid."
         }
+    },
+    "reminders": {
+        "label": "Remind me to update the value",
+        "every_one": "Every month",
+        "every_other": "Every {{count}} months",
+        "custom": "Another interval",
+        "months": "Months between reminders",
+        "off": "Don't remind me",
+        "hint": "Counted from the last value you entered or confirmed. Closing a reminder brings it back only at the next interval.",
+        "offHint": "No reminder for this asset. You can switch it back on here.",
+        "invalid": "Enter a whole number of months from {{min}} to {{max}}."
     }
 }

@@ -24,6 +24,8 @@ import { buildPrivateEquityDetails, privateEquityDetailsOf } from '../../service
 import { buildCollectibleDetails, collectibleDetailsOf } from '../../services/portfolio/collectibles';
 import { buildVehicleDetails, vehicleDetailsOf } from '../../services/portfolio/vehicleValuation';
 import { availableValuationModes, defaultValuationMode, isMarketValued, valuationModeOf } from '../../services/portfolio/valuationMode';
+import { isValidInterval, reminderOf, reminderToStore, remindersApply } from '../../services/portfolio/revaluationReminders';
+import { RevaluationReminderField, reminderChoiceFrom, type ReminderChoice } from './RevaluationReminderField';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 
@@ -74,6 +76,8 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
         ? buildCollectibleDetails(object)
         : type === 'vehicle' ? buildVehicleDetails(vehicle) : type === 'private_equity' ? buildPrivateEquityDetails(holding) : null;
     const builtDetails = builtMetal ?? builtProperty ?? builtOther;
+    // How often a value entered by hand or estimated asks to be updated (TGLA-282)
+    const [reminder, setReminder] = useState<ReminderChoice>(() => reminderChoiceFrom(reminderOf(instrument ?? { type: 'other' })));
     const [saving, setSaving] = useState(false);
     const [saveIssues, setSaveIssues] = useState<InstrumentIssue[]>([]);
     const [failed, setFailed] = useState(false);
@@ -86,12 +90,14 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     useEscapeKey(close);
 
     const showHistory = Boolean(instrument) && !isMarketValued(mode);
+    const showReminder = Boolean(instrument) && remindersApply({ type, valuationMode: mode });
 
     // Only a choice that differs from the type's default is stored: the default follows the type
     const patch: InstrumentPatch = {
         name, symbol, type, isin, exchange, network, contractAddress, denominationCurrency: currency,
         valuationMode: mode === defaultValuationMode(type) ? null : mode,
         ...(builtDetails?.ok ? { details: builtDetails.details } : {}),
+        ...(showReminder ? { revaluationReminder: reminderToStore(type, reminder) } : {}),
     };
     const liveIssues = useMemo(
         () => (instrument ? instrumentService.previewInstrumentIssues(instrument.id, patch) : []),
@@ -100,7 +106,8 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     );
     const issues = saveIssues.length > 0 ? saveIssues : liveIssues;
     const duplicates = issues.filter(i => i.code === 'INSTRUMENT_DUPLICATE');
-    const blocking = issues.some(i => i.severity === 'error' && i.code !== 'INSTRUMENT_DUPLICATE') || builtDetails?.ok === false;
+    const blocking = issues.some(i => i.severity === 'error' && i.code !== 'INSTRUMENT_DUPLICATE') || builtDetails?.ok === false
+        || (showReminder && !reminder.off && !isValidInterval(reminder.intervalMonths));
 
     const describe = (issue: InstrumentIssue): string =>
         t(`positions.editAsset.issues.${issue.code}`, issue.params);
@@ -221,7 +228,12 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                 )}
 
                 {showHistory && instrument ? (
-                    <ValuationHistoryEditor instrument={instrument} onChanged={() => setHistoryChanged(true)} />
+                    <>
+                        <ValuationHistoryEditor instrument={instrument} onChanged={() => setHistoryChanged(true)} />
+                        {showReminder && (
+                            <RevaluationReminderField value={reminder} onChange={setReminder} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />
+                        )}
+                    </>
                 ) : (
                     <div>
                         <label htmlFor="asset-price" className="block text-xs font-medium text-secondary mb-1">

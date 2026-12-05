@@ -17,6 +17,7 @@ import {
 import { useData } from '../../context/DataContext';
 import { Alert, NotificationCategory } from '../../types';
 import { alertText } from '../../utils/alertText';
+import { AlertQuickActions } from './AlertQuickActions';
 
 interface NotificationBellDropdownProps {
   className?: string;
@@ -225,6 +226,7 @@ export const NotificationBellDropdown: React.FC<NotificationBellDropdownProps> =
                           <ExternalLink size={10} />
                         </Link>
                       )}
+                      <AlertQuickActions alert={alert} />
                     </div>
                   </div>
 

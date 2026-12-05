@@ -468,5 +468,16 @@
             "invalid_rate": "Le taux est compris entre 0 et 100 %.",
             "invalid_maturity": "La date d'échéance n'est pas valide."
         }
+    },
+    "reminders": {
+        "label": "Me rappeler de mettre à jour la valeur",
+        "every_one": "Tous les mois",
+        "every_other": "Tous les {{count}} mois",
+        "custom": "Autre intervalle",
+        "months": "Mois entre deux rappels",
+        "off": "Ne pas me rappeler",
+        "hint": "Compté depuis la dernière valeur saisie ou confirmée. Un rappel fermé ne revient qu'à l'intervalle suivant.",
+        "offHint": "Aucun rappel pour ce bien. Vous pouvez le réactiver ici.",
+        "invalid": "Saisissez un nombre entier de mois entre {{min}} et {{max}}."
     }
 }
