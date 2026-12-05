@@ -5,8 +5,9 @@
  */
 import i18n from 'i18next';
 import { AIToolDefinition } from '../types';
-import type { AssetDetails, Instrument, PropertyEstimate, ValuationMode } from '../../../types';
+import type { AssetDetails, Instrument, PropertyEstimate, ValuationMode, WatchPrice } from '../../../types';
 import { PropertyEstimateFailure, refreshPropertyEstimate } from '../../portfolio/propertyEstimate';
+import { WatchPriceFailure, refreshWatchPrice } from '../../portfolio/watchPrice';
 import { db } from '../../db';
 import { METAL_PRODUCTS, metalProductById } from '../../../constants/metalCatalog';
 import { instrumentService } from '../../instrumentService';
@@ -371,5 +372,30 @@ export const simulatePreciousSaleTool: AIToolDefinition<
         hasProof: params.hasProof === true,
       }),
     };
+  },
+};
+
+export const getWatchMarketPriceTool: AIToolDefinition<
+  { instrumentId: string },
+  { success: true; price: WatchPrice; note: string } | { success: false; error: string }
+> = {
+  name: 'get_watch_market_price',
+  description:
+    "Read the current market price of a watch held (collectible of category watch, brand and reference in its model field) from WatchCharts, with the user's own WatchCharts API key stored in the vault (provider watchcharts, paid plan). Returns the market (private party) price of a used watch with box and papers, the dealer price when given, the currency and the day; it is kept on the asset but not recorded as a value (use record_valuation for that). Each call spends the user's WatchCharts credits, so it requires explicit human confirmation. Errors: no_key, missing_reference, not_found, no_price, unauthorized, rate_limited, network, not_a_watch.",
+  requiresConfirmation: true,
+  parameters: {
+    type: 'object',
+    properties: {
+      instrumentId: { type: 'string', description: 'Id of the watch (from list_manual_assets)' },
+    },
+    required: ['instrumentId'],
+  },
+  execute: async ({ instrumentId }) => {
+    try {
+      const price = await refreshWatchPrice(instrumentId);
+      return { success: true, price, note: 'WatchCharts market price; not recorded as a value until record_valuation is called.' };
+    } catch (error: unknown) {
+      return { success: false, error: error instanceof WatchPriceFailure ? error.code : 'network' };
+    }
   },
 };

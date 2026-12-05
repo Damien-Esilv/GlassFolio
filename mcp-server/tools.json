@@ -666,6 +666,28 @@
       }
     },
     {
+      "name": "get_watch_market_price",
+      "description": "Read the current market price of a watch held (collectible of category watch, brand and reference in its model field) from WatchCharts, with the user's own WatchCharts API key stored in the vault (provider watchcharts, paid plan). Returns the market (private party) price of a used watch with box and papers, the dealer price when given, the currency and the day; it is kept on the asset but not recorded as a value (use record_valuation for that). Each call spends the user's WatchCharts credits, so it requires explicit human confirmation. Errors: no_key, missing_reference, not_found, no_price, unauthorized, rate_limited, network, not_a_watch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Id of the watch (from list_manual_assets)"
+          }
+        },
+        "required": [
+          "instrumentId"
+        ]
+      },
+      "annotations": {
+        "title": "get_watch_market_price",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "import_snapshot",
       "description": "Import a holdings snapshot CSV into an account so its positions match the file exactly (non-fiscal adjustments, re-importing the same file changes nothing). Requires explicit human confirmation before execution. Use preview_snapshot_import first.",
       "inputSchema": {

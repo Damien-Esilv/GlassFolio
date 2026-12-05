@@ -46,6 +46,14 @@ export const PUBLIC_DATA_ORIGINS = Object.freeze([
 ]);
 
 /**
+ * Paid services the user reaches with their own API key, kept in the vault (TGLA-287): the WatchCharts watch price
+ * API (CORS open, `x-api-key` header). Nothing is called without a key.
+ */
+export const USER_KEY_ORIGINS = Object.freeze([
+  'https://api.watchcharts.com',
+]);
+
+/**
  * Trusted Types policies the client registers (src/services/security/trustedTypes.ts). Any other
  * policy name, and any raw string reaching an HTML/script sink, is refused by the browser.
  * A test keeps this list and the client code in sync.
@@ -62,7 +70,7 @@ export const CSP_PROFILES = Object.freeze({
   /** Self-hosted Docker image / `npm run dev`: market data goes through the same-origin /yf proxy. */
   local: Object.freeze({
     scriptSrc: Object.freeze(["'self'"]),
-    connectSrc: Object.freeze(["'self'", ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...LOCAL_AI_ORIGINS]),
+    connectSrc: Object.freeze(["'self'", ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...USER_KEY_ORIGINS, ...LOCAL_AI_ORIGINS]),
     imgSrc: Object.freeze(["'self'", 'data:', 'blob:']),
     frameSrc: Object.freeze(["'none'"]),
   }),
@@ -78,6 +86,7 @@ export const CSP_PROFILES = Object.freeze({
       ...AI_AND_MARKET_ORIGINS,
       ...CONNECTOR_DIRECT_ORIGINS,
       ...PUBLIC_DATA_ORIGINS,
+      ...USER_KEY_ORIGINS,
       ...LOCAL_AI_ORIGINS,
     ]),
     // Google OAuth profile pictures

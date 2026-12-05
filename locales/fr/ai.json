@@ -109,7 +109,8 @@
       "delete_valuation": "Supprimer une valeur datée",
       "create_manual_asset": "Ajouter un actif hors marché",
       "set_revaluation_reminder": "Changer la fréquence des rappels d'un actif",
-      "confirm_asset_value": "Garder la valeur actuelle d'un actif"
+      "confirm_asset_value": "Garder la valeur actuelle d'un actif",
+      "get_watch_market_price": "Obtenir la cote d'une montre sur WatchCharts (consomme vos crédits)"
     },
     "importPreview": {
       "account": "Compte cible",

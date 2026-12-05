@@ -542,5 +542,29 @@
         "cheapest": "Cheapest",
         "form": "Form {{form}}, to file within the month of the sale. You would keep {{net}}.",
         "disclaimer": "Rough estimate, before selling fees. After 22 years held, the capital gains regime costs nothing."
+    },
+    "watchPrice": {
+        "title": "WatchCharts price",
+        "hint": "Market price of a used watch with box and papers, from the brand and the reference typed in the Model field. Each lookup spends credits of your plan.",
+        "noKey": "Add your WatchCharts API key (paid plan) in Settings > Security & Access > Secrets vault to get this watch's price.",
+        "run": "Get the price",
+        "refresh": "Update",
+        "detail": "Private party price, read on {{date}}",
+        "dealer": "dealer price {{price}}",
+        "use": "Use",
+        "used": "Added",
+        "note": "WatchCharts price of {{date}}",
+        "source": "Source: WatchCharts, with your own key. GlassFolio provides no key and is not affiliated with WatchCharts.",
+        "errors": {
+            "not_a_watch": "Prices exist for watches only.",
+            "missing_reference": "Enter the brand and the reference (for example 126610LN) in the Model field.",
+            "no_key": "No WatchCharts key in the vault.",
+            "unauthorized": "WatchCharts refuses the key: check it or your plan.",
+            "not_found": "No watch found for this brand and reference.",
+            "no_price": "WatchCharts gives no market price for this watch.",
+            "rate_limited": "Too many requests: try again in a few seconds.",
+            "network": "WatchCharts did not answer. Try again later.",
+            "record": "The value could not be saved."
+        }
     }
 }

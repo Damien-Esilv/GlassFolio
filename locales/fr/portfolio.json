@@ -542,5 +542,29 @@
         "cheapest": "Le moins cher",
         "form": "Formulaire {{form}}, à déposer dans le mois de la vente. Il vous resterait {{net}}.",
         "disclaimer": "Estimation indicative, hors frais de vente. Au-delà de 22 ans de détention, le régime des plus-values ne coûte rien."
+    },
+    "watchPrice": {
+        "title": "Cote WatchCharts",
+        "hint": "Prix de marché d'une montre d'occasion avec boîte et papiers, d'après la marque et la référence saisie dans le champ Modèle. Chaque recherche consomme des crédits de votre abonnement.",
+        "noKey": "Ajoutez votre clé d'API WatchCharts (abonnement payant) dans Paramètres > Sécurité & Accès > Coffre de secrets pour obtenir la cote de cette montre.",
+        "run": "Obtenir la cote",
+        "refresh": "Mettre à jour",
+        "detail": "Prix entre particuliers, lu le {{date}}",
+        "dealer": "prix marchand {{price}}",
+        "use": "Utiliser",
+        "used": "Ajoutée",
+        "note": "Cote WatchCharts du {{date}}",
+        "source": "Source : WatchCharts, avec votre propre clé. GlassFolio ne fournit pas de clé et n'est pas affilié à WatchCharts.",
+        "errors": {
+            "not_a_watch": "La cote n'existe que pour les montres.",
+            "missing_reference": "Indiquez la marque et la référence (par exemple 126610LN) dans le champ Modèle.",
+            "no_key": "Aucune clé WatchCharts dans le coffre.",
+            "unauthorized": "WatchCharts refuse la clé : vérifiez-la ou votre abonnement.",
+            "not_found": "Aucune montre trouvée pour cette marque et cette référence.",
+            "no_price": "WatchCharts ne donne pas de prix de marché pour cette montre.",
+            "rate_limited": "Trop de demandes : réessayez dans quelques secondes.",
+            "network": "WatchCharts n'a pas répondu. Réessayez plus tard.",
+            "record": "La valeur n'a pas pu être enregistrée."
+        }
     }
 }

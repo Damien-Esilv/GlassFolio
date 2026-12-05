@@ -15,6 +15,7 @@ import { setProvisionalPrice } from '../../services/priceService';
 import { ValuationHistoryEditor } from './ValuationHistoryEditor';
 import { PropertyEstimatePanel } from './PropertyEstimatePanel';
 import { PreciousSaleTaxPanel } from './PreciousSaleTaxPanel';
+import { WatchPricePanel } from './WatchPricePanel';
 import { MetalDetailsFields, metalInputFrom } from './MetalDetailsFields';
 import { buildMetalDetails, metalDetailsOf } from '../../services/portfolio/metalValuation';
 import { RealEstateDetailsFields, realEstateInputFrom } from './RealEstateDetailsFields';
@@ -241,6 +242,16 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                             <PropertyEstimatePanel
                                 instrument={instrument}
                                 details={builtProperty.details}
+                                onRecorded={() => {
+                                    setHistoryChanged(true);
+                                    setHistoryVersion(version => version + 1);
+                                }}
+                            />
+                        )}
+                        {builtOther?.ok && builtOther.details.kind === 'collectible' && builtOther.details.category === 'watch' && (
+                            <WatchPricePanel
+                                instrument={instrument}
+                                details={builtOther.details}
                                 onRecorded={() => {
                                     setHistoryChanged(true);
                                     setHistoryVersion(version => version + 1);

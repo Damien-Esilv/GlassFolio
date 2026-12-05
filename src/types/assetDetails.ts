@@ -178,4 +178,23 @@ export interface PropertyEstimate {
     };
 }
 
+/** Last market price of a watch read with the user's own WatchCharts key (TGLA-287). */
+export interface WatchPrice {
+    /** Day it was read (YYYY-MM-DD) */
+    date: string;
+    /** WatchCharts id of the model, kept to skip the search next time */
+    uuid: string;
+    /** Brand and reference it was found from: another one triggers a new search */
+    brand: string;
+    reference: string;
+    /** Market (private party) price of a used watch with box and papers */
+    marketPrice: number;
+    /** Same appraisal at dealer price, when given */
+    dealerPrice?: number;
+    /** Currency of the prices: USD unless the answer names another */
+    currency: string;
+    /** Name of the model as WatchCharts gives it */
+    name?: string;
+}
+
 export type AssetDetails = PreciousMetalDetails | RealEstateDetails | CollectibleDetails | VehicleDetails | PrivateEquityDetails;

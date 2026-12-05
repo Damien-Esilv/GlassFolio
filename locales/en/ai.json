@@ -109,7 +109,8 @@
       "delete_valuation": "Delete a dated value",
       "create_manual_asset": "Add an asset held outside the market",
       "set_revaluation_reminder": "Change how often an asset asks for a new value",
-      "confirm_asset_value": "Keep the current value of an asset"
+      "confirm_asset_value": "Keep the current value of an asset",
+      "get_watch_market_price": "Get a watch's price from WatchCharts (spends your credits)"
     },
     "importPreview": {
       "account": "Target account",

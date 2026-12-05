@@ -8,7 +8,7 @@
  * Use a library like decimal.js or bignumber.js for arithmetic operations.
  */
 
-import type { AssetDetails, PropertyEstimate } from './assetDetails';
+import type { AssetDetails, PropertyEstimate, WatchPrice } from './assetDetails';
 
 // ============================================================================
 // ENUMS & CONSTANTS
@@ -235,6 +235,8 @@ export interface Instrument {
     revaluationReminder?: RevaluationReminder;
     /** Last automatic estimate of a property (E34, TGLA-279), shown again without network */
     propertyEstimate?: PropertyEstimate;
+    /** Last WatchCharts price of a watch, read with the user's key (TGLA-287) */
+    watchPrice?: WatchPrice;
 
     /** Market identifiers for price resolution */
     marketIdentifier: MarketIdentifier;
