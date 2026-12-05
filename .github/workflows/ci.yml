@@ -420,7 +420,9 @@ jobs:
             #               shipped with the shared transactions namespace: the build crossed the limit by 4 KB
             # 2128 -> 2160: EN/FR texts of precious metals and properties (TGLA-277, TGLA-278) in the shared
             #               portfolio namespace: TGLA-277 alone measured 2136 KB
-            limit_kb: 2160
+            # 2160 -> 2208: EN/FR texts of the property estimate (TGLA-279, measured 2164 KB), with room for the sale
+            #               tax of precious goods and the watch price key (TGLA-284, TGLA-287) in the same namespace
+            limit_kb: 2208
             landing: present
             smoke: false
           - label: vercel-parity
@@ -447,7 +449,9 @@ jobs:
             #               shipped with the shared transactions namespace: the build crossed the limit by 4 KB
             # 2128 -> 2160: EN/FR texts of precious metals and properties (TGLA-277, TGLA-278) in the shared
             #               portfolio namespace: TGLA-277 alone measured 2136 KB
-            limit_kb: 2160
+            # 2160 -> 2208: EN/FR texts of the property estimate (TGLA-279, measured 2164 KB), with room for the sale
+            #               tax of precious goods and the watch price key (TGLA-284, TGLA-287) in the same namespace
+            limit_kb: 2208
             landing: present
             smoke: true
     steps:
