@@ -13,7 +13,7 @@
  * - DGFiP formulaires et notices officielles
  */
 
-import { TAX_FORMS, CGI_ARTICLES } from '../../constants/fiscalConstants';
+import { TAX_FORMS, CGI_ARTICLES, BOFIP_REFS } from '../../constants/fiscalConstants';
 import { getEffectiveCalendar, computeFrenchTaxCalendar } from './taxCalendarService';
 
 // ============================================================================
@@ -77,6 +77,29 @@ export interface FiscalYearRules {
         irRate: number;
         /** Social contributions component */
         socialRate: number;
+    };
+
+    // --- Sale of precious metals and precious objects (TGLA-284) ---
+    preciousGoods: {
+        /** Taxe forfaitaire on the sale price of gold, silver, platinum coins and bars (art. 150 VI) */
+        metalsRate: number;
+        /** Taxe forfaitaire on the sale price of jewellery, art, collection items and antiques */
+        objectsRate: number;
+        /** CRDS added to the taxe forfaitaire */
+        crdsRate: number;
+        /** Objects, and other movables, sold for at most this price per object are exempt (art. 150 VJ, 150 UA) */
+        exemptionThreshold: number;
+        /** Income tax on the gain when the gains regime applies (art. 200 B) */
+        gainsIncomeTaxRate: number;
+        /**
+         * Social levies on that gain. Assumed to be the year's capital-gains rate: whether the LFSS 2026 increase
+         * reaches gains under art. 150 UA could not be checked on Légifrance.
+         */
+        gainsSocialRate: number;
+        /** Abatement on the gain for each full year held beyond `abatementAfterYears` (art. 150 VL) */
+        abatementPerYear: number;
+        abatementAfterYears: number;
+        legalReference: string;
     };
 
     // --- Social Contributions breakdown ---
@@ -217,6 +240,18 @@ const RULES_2024: FiscalYearRules = {
         crdsRate: 0.005,
         solidarityRate: 0.075,
         deductibleCSGRate: 0.068,
+    },
+
+    preciousGoods: {
+        metalsRate: 0.11,
+        objectsRate: 0.06,
+        crdsRate: 0.005,
+        exemptionThreshold: 5000,
+        gainsIncomeTaxRate: 0.19,
+        gainsSocialRate: 0.172,
+        abatementPerYear: 0.05,
+        abatementAfterYears: 2,
+        legalReference: `${CGI_ARTICLES.ART_150_VI}, ${CGI_ARTICLES.ART_150_UA} — ${BOFIP_REFS.TAXE_METAUX_OBJETS}, ${BOFIP_REFS.OPTION_PLUS_VALUES_METAUX_OBJETS}`,
     },
 
     irBrackets: [
@@ -397,6 +432,18 @@ const RULES_2025: FiscalYearRules = {
     },
 
     // Income 2025, declared in 2026 (loi de finances pour 2026: +0.9 %)
+    preciousGoods: {
+        metalsRate: 0.11,
+        objectsRate: 0.06,
+        crdsRate: 0.005,
+        exemptionThreshold: 5000,
+        gainsIncomeTaxRate: 0.19,
+        gainsSocialRate: 0.186,
+        abatementPerYear: 0.05,
+        abatementAfterYears: 2,
+        legalReference: `${CGI_ARTICLES.ART_150_VI}, ${CGI_ARTICLES.ART_150_UA} — ${BOFIP_REFS.TAXE_METAUX_OBJETS}, ${BOFIP_REFS.OPTION_PLUS_VALUES_METAUX_OBJETS}`,
+    },
+
     irBrackets: [
         { min: 0, max: 11600, rate: 0 },
         { min: 11600, max: 29579, rate: 0.11 },

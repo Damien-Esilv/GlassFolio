@@ -521,5 +521,26 @@
         "hint": "Compté depuis la dernière valeur saisie ou confirmée. Un rappel fermé ne revient qu'à l'intervalle suivant.",
         "offHint": "Aucun rappel pour ce bien. Vous pouvez le réactiver ici.",
         "invalid": "Saisissez un nombre entier de mois entre {{min}} et {{max}}."
+    },
+    "saleTax": {
+        "title": "Impôt si vous vendiez aujourd'hui",
+        "hint": "Vente de toute la position à sa valeur actuelle, {{value}}, selon les règles françaises de l'année.",
+        "euroOnly": "Le calcul se fait en euros : changez la devise de l'actif pour le voir.",
+        "exempt": "Exonéré : chaque objet se vend {{threshold}} ou moins.",
+        "flat": "Taxe forfaitaire",
+        "flatDetail": {
+            "metal": "{{rate}} du prix de vente (métaux précieux), même sans plus-value",
+            "object": "{{rate}} du prix de vente (bijoux, art, collection, antiquités)"
+        },
+        "gains": "Régime des plus-values",
+        "gainsDetail_one": "Plus-value {{gain}}, détenu {{count}} an, abattement {{abatement}}, impôt {{incomeTax}} + prélèvements sociaux {{social}}",
+        "gainsDetail_other": "Plus-value {{gain}}, détenu {{count}} ans, abattement {{abatement}}, impôt {{incomeTax}} + prélèvements sociaux {{social}}",
+        "unavailable": {
+            "no_proof": "Possible seulement avec une facture ou un certificat qui prouve la date et le prix d'achat. Cochez-le dans la fiche s'il existe.",
+            "no_acquisition": "Prix ou date d'achat inconnus : ajoutez l'achat pour le calculer."
+        },
+        "cheapest": "Le moins cher",
+        "form": "Formulaire {{form}}, à déposer dans le mois de la vente. Il vous resterait {{net}}.",
+        "disclaimer": "Estimation indicative, hors frais de vente. Au-delà de 22 ans de détention, le régime des plus-values ne coûte rien."
     }
 }

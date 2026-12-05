@@ -15,7 +15,7 @@ import { LocalAuthProvider } from '../../../../../src/services/security/authServ
 import { aiToolRegistry } from '../../../../../src/services/ai/aiToolRegistry';
 import '../../../../../src/services/ai/tools';
 import {
-  confirmAssetValueTool, createManualAssetTool, listManualAssetsTool, setRevaluationReminderTool,
+  confirmAssetValueTool, createManualAssetTool, listManualAssetsTool, setRevaluationReminderTool, simulatePreciousSaleTool,
 } from '../../../../../src/services/ai/tools/manualAssetTools';
 import { getValuationPoints } from '../../../../../src/services/portfolio/valuationHistory';
 import { updateInstrumentTool } from '../../../../../src/services/ai/tools/instrumentTools';
@@ -150,5 +150,30 @@ describe('manual asset AI tools', () => {
     expect(getValuationPoints(instrumentId)).toMatchObject([{ date: '2025-02-01', value: 200_000, origin: 'confirmed' }]);
     expect((await listManualAssetsTool.execute({})).assets[0].reminder).toMatchObject({ lastValueDay: '2025-02-01', nextDueDay: '2026-02-01' });
     expect((await confirmAssetValueTool.execute({ instrumentId: 'nope' })).success).toBe(false);
+  });
+});
+
+describe('simulate_precious_sale', () => {
+  it('is read-only and simulates a hypothetical sale of gold coins', async () => {
+    expect(aiToolRegistry.getTool('simulate_precious_sale')?.requiresConfirmation).toBeFalsy();
+    const result = await simulatePreciousSaleTool.execute({ category: 'metal', salePrice: 10_000, saleDate: '2025-06-01' });
+    expect(result).toMatchObject({ success: true, simulation: { best: 'flat', tax: 1_150, form: '2091' } });
+    expect((await simulatePreciousSaleTool.execute({})).success).toBe(false);
+  });
+
+  it('sells the Napoléons held at their value, with the invoice recorded on them', async () => {
+    const coins = await createManualAssetTool.execute({
+      type: 'precious_metal', name: 'Napoléon 20 F', accountId: ACCOUNT, purchaseDate: '2005-03-01', quantity: 5, unitPrice: 100,
+      details: { kind: 'precious_metal', metal: 'gold', form: 'coin', productId: 'napoleon_20f', fineness: 900, fineWeightGrams: 5.806, hasInvoice: true },
+    });
+    if (coins.success === false) throw new Error(coins.error);
+    // Held 19 full years on 2025-02-01: 85 % abatement makes the gains regime the cheaper one
+    const result = await simulatePreciousSaleTool.execute({ instrumentId: coins.instrumentId, salePrice: 2_500 });
+    expect(result).toMatchObject({ success: true, simulation: { category: 'metal', salePrice: 2_500, best: 'gains', gains: { yearsHeld: 19, gain: 2_000 } } });
+    const flat = await simulatePreciousSaleTool.execute({ instrumentId: coins.instrumentId, salePrice: 2_500, hasProof: false });
+    expect(flat).toMatchObject({ success: true, simulation: { best: 'flat', tax: 287.5 } });
+
+    const { instrumentId } = await addFlat();
+    expect(await simulatePreciousSaleTool.execute({ instrumentId })).toMatchObject({ success: false, error: 'not_a_precious_good' });
   });
 });

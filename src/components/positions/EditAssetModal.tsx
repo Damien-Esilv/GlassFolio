@@ -14,6 +14,7 @@ import {
 import { setProvisionalPrice } from '../../services/priceService';
 import { ValuationHistoryEditor } from './ValuationHistoryEditor';
 import { PropertyEstimatePanel } from './PropertyEstimatePanel';
+import { PreciousSaleTaxPanel } from './PreciousSaleTaxPanel';
 import { MetalDetailsFields, metalInputFrom } from './MetalDetailsFields';
 import { buildMetalDetails, metalDetailsOf } from '../../services/portfolio/metalValuation';
 import { RealEstateDetailsFields, realEstateInputFrom } from './RealEstateDetailsFields';
@@ -228,6 +229,10 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                         <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                         <span>{t('positions.editAsset.noInstrument')}</span>
                     </p>
+                )}
+
+                {instrument && (type === 'precious_metal' || type === 'collectible') && builtDetails?.ok && (
+                    <PreciousSaleTaxPanel position={position} instrumentId={instrument.id} details={builtDetails.details} />
                 )}
 
                 {showHistory && instrument ? (

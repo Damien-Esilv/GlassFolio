@@ -17,7 +17,11 @@ import {
   ensureHoldingAccount,
   type ManualAssetType,
 } from '../../portfolio/manualAssetService';
-import { getValuationPoints, latestValuation } from '../../portfolio/valuationHistory';
+import { getValuationPoints, latestValuation, localDay } from '../../portfolio/valuationHistory';
+import {
+  hasAcquisitionProof, preciousGoodsCategoryOf, simulatePreciousPosition, simulatePreciousSale,
+  type PreciousGoodsCategory, type PreciousSaleSimulation,
+} from '../../fiscal/preciousGoodsTax';
 import { VALUATION_MODES, valuationModeOf } from '../../portfolio/valuationMode';
 import {
   MAX_INTERVAL_MONTHS,
@@ -296,5 +300,76 @@ export const estimatePropertyValueTool: AIToolDefinition<
       const code = err instanceof PropertyEstimateFailure ? err.code : 'network';
       return { success: false, error: code, message: `No estimate: ${code}.` };
     }
+  },
+};
+
+type PreciousSaleParams = {
+  instrumentId?: string;
+  category?: PreciousGoodsCategory;
+  salePrice?: number;
+  acquisitionPrice?: number;
+  acquisitionDate?: string;
+  hasProof?: boolean;
+  saleDate?: string;
+};
+
+export const simulatePreciousSaleTool: AIToolDefinition<
+  PreciousSaleParams,
+  { success: true; simulation: PreciousSaleSimulation } | { success: false; error: string }
+> = {
+  name: 'simulate_precious_sale',
+  description:
+    'French tax on selling precious metals (coins, bars) or precious objects (jewellery, loose stones, watches, art, collection items, antiques) or other movables (wine): the flat tax on the sale price (metals 11 % + 0.5 % CRDS on any sale; objects 6 % + 0.5 % above 5 000 € per object, exempt at or below) against the capital gains regime (income tax 19 % + social levies on the gain, 5 % abatement per full year held beyond the 2nd, nothing after 22 years), which metals and objects may choose only with an invoice or certificate. Returns both, the cheaper one (best), the tax, what the seller keeps and the form (2091 or 2092, within the month). Give instrumentId (from list_manual_assets) to sell a whole position held at its current value, or category and salePrice for a hypothetical sale. Read-only.',
+  parameters: {
+    type: 'object',
+    properties: {
+      instrumentId: { type: 'string', description: 'Asset held (from list_manual_assets): its value, cost, purchase day and invoice are used' },
+      category: { type: 'string', enum: ['metal', 'object', 'movable'], description: 'Without instrumentId: metal = gold/silver/platinum coins or bars; object = jewellery, stones, watches, art, collection, antiques; movable = wine and other goods' },
+      salePrice: { type: 'number', description: 'Sale price in EUR (without instrumentId, or to override the current value)' },
+      acquisitionPrice: { type: 'number', description: 'Price paid in EUR, fees included' },
+      acquisitionDate: { type: 'string', description: 'Purchase day, YYYY-MM-DD' },
+      hasProof: { type: 'boolean', description: 'An invoice or certificate proves the purchase date and price' },
+      saleDate: { type: 'string', description: 'Sale day, YYYY-MM-DD; today by default. Its year picks the rates' },
+    },
+  },
+  execute: async params => {
+    const saleDate = params.saleDate ?? localDay();
+    if (params.instrumentId) {
+      const instrument = await instrumentService.getInstrumentById(params.instrumentId);
+      if (!instrument) return { success: false, error: 'instrument_not_found' };
+      const category = preciousGoodsCategoryOf(instrument.details);
+      if (!category) return { success: false, error: 'not_a_precious_good' };
+      const held = (await portfolioService.getPositions()).filter(position => position.instrumentId === instrument.id);
+      const quantity = held.reduce((sum, position) => sum + position.quantity, 0);
+      if (quantity <= 0) return { success: false, error: 'not_held' };
+      const currency = held[0]?.currency || instrument.denominationCurrency || 'EUR';
+      if (currency !== 'EUR') return { success: false, error: 'euro_only' };
+      const costBasis = held.reduce((sum, position) => sum + position.quantity * position.avgCost, 0);
+      const acquisitionDate = params.acquisitionDate ?? firstPurchaseDays().get(instrument.id);
+      const simulation = simulatePreciousPosition({
+        category,
+        quantity,
+        value: params.salePrice ?? held.reduce((sum, position) => sum + (position.marketValue || 0), 0),
+        costBasis: params.acquisitionPrice ?? costBasis,
+        ...(acquisitionDate ? { acquisitionDate } : {}),
+        saleDate,
+        hasProof: params.hasProof ?? hasAcquisitionProof(instrument.details),
+      });
+      return { success: true, simulation };
+    }
+    if (!params.category || params.salePrice === undefined || !(params.salePrice >= 0)) {
+      return { success: false, error: 'category_and_sale_price_required' };
+    }
+    return {
+      success: true,
+      simulation: simulatePreciousSale({
+        category: params.category,
+        salePrice: params.salePrice,
+        ...(params.acquisitionPrice !== undefined ? { acquisitionPrice: params.acquisitionPrice } : {}),
+        ...(params.acquisitionDate ? { acquisitionDate: params.acquisitionDate } : {}),
+        saleDate,
+        hasProof: params.hasProof === true,
+      }),
+    };
   },
 };

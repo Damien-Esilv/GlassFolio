@@ -1845,6 +1845,54 @@
       }
     },
     {
+      "name": "simulate_precious_sale",
+      "description": "French tax on selling precious metals (coins, bars) or precious objects (jewellery, loose stones, watches, art, collection items, antiques) or other movables (wine): the flat tax on the sale price (metals 11 % + 0.5 % CRDS on any sale; objects 6 % + 0.5 % above 5 000 € per object, exempt at or below) against the capital gains regime (income tax 19 % + social levies on the gain, 5 % abatement per full year held beyond the 2nd, nothing after 22 years), which metals and objects may choose only with an invoice or certificate. Returns both, the cheaper one (best), the tax, what the seller keeps and the form (2091 or 2092, within the month). Give instrumentId (from list_manual_assets) to sell a whole position held at its current value, or category and salePrice for a hypothetical sale. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Asset held (from list_manual_assets): its value, cost, purchase day and invoice are used"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "metal",
+              "object",
+              "movable"
+            ],
+            "description": "Without instrumentId: metal = gold/silver/platinum coins or bars; object = jewellery, stones, watches, art, collection, antiques; movable = wine and other goods"
+          },
+          "salePrice": {
+            "type": "number",
+            "description": "Sale price in EUR (without instrumentId, or to override the current value)"
+          },
+          "acquisitionPrice": {
+            "type": "number",
+            "description": "Price paid in EUR, fees included"
+          },
+          "acquisitionDate": {
+            "type": "string",
+            "description": "Purchase day, YYYY-MM-DD"
+          },
+          "hasProof": {
+            "type": "boolean",
+            "description": "An invoice or certificate proves the purchase date and price"
+          },
+          "saleDate": {
+            "type": "string",
+            "description": "Sale day, YYYY-MM-DD; today by default. Its year picks the rates"
+          }
+        }
+      },
+      "annotations": {
+        "title": "simulate_precious_sale",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "simulate_tax_impact",
       "description": "Simulate French flat-tax (PFU: income tax + social contributions, at the rates of the fiscal year) impact for a hypothetical capital gain.",
       "inputSchema": {

@@ -3,7 +3,7 @@ import { getPortfolioSummaryTool, getAssetAllocationTool } from './portfolioTool
 import { listPositionsTool } from './positionTools';
 import { listInstrumentsTool, updateInstrumentTool } from './instrumentTools';
 import { listValuationHistoryTool, recordValuationTool, deleteValuationTool } from './valuationTools';
-import { createManualAssetTool, listManualAssetsTool, setRevaluationReminderTool, confirmAssetValueTool, estimatePropertyValueTool } from './manualAssetTools';
+import { createManualAssetTool, listManualAssetsTool, setRevaluationReminderTool, confirmAssetValueTool, estimatePropertyValueTool, simulatePreciousSaleTool } from './manualAssetTools';
 import { listTransactionsTool, recordTransactionTool, updateTransactionTool, deleteTransactionTool } from './transactionTools';
 import { getTaxSummaryTool, simulateTaxImpactTool } from './fiscalTools';
 import { listGoalsTool, createGoalTool } from './goalTools';
@@ -79,6 +79,7 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(setRevaluationReminderTool);
   aiToolRegistry.registerTool(confirmAssetValueTool);
   aiToolRegistry.registerTool(estimatePropertyValueTool);
+  aiToolRegistry.registerTool(simulatePreciousSaleTool);
   aiToolRegistry.registerTool(listTransactionsTool);
   aiToolRegistry.registerTool(recordTransactionTool);
   aiToolRegistry.registerTool(updateTransactionTool);

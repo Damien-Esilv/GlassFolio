@@ -521,5 +521,26 @@
         "hint": "Counted from the last value you entered or confirmed. Closing a reminder brings it back only at the next interval.",
         "offHint": "No reminder for this asset. You can switch it back on here.",
         "invalid": "Enter a whole number of months from {{min}} to {{max}}."
+    },
+    "saleTax": {
+        "title": "Tax if you sold today",
+        "hint": "Selling the whole position at its current value, {{value}}, under the French rules of the year.",
+        "euroOnly": "The calculation is in euros: change the asset's currency to see it.",
+        "exempt": "Exempt: each object sells for {{threshold}} or less.",
+        "flat": "Flat tax",
+        "flatDetail": {
+            "metal": "{{rate}} of the sale price (precious metals), even without a gain",
+            "object": "{{rate}} of the sale price (jewellery, art, collection items, antiques)"
+        },
+        "gains": "Capital gains regime",
+        "gainsDetail_one": "Gain {{gain}}, held {{count}} year, abatement {{abatement}}, income tax {{incomeTax}} + social levies {{social}}",
+        "gainsDetail_other": "Gain {{gain}}, held {{count}} years, abatement {{abatement}}, income tax {{incomeTax}} + social levies {{social}}",
+        "unavailable": {
+            "no_proof": "Only with an invoice or a certificate proving the purchase date and price. Tick it on the asset if you have one.",
+            "no_acquisition": "Purchase price or date unknown: add the purchase to compute it."
+        },
+        "cheapest": "Cheapest",
+        "form": "Form {{form}}, to file within the month of the sale. You would keep {{net}}.",
+        "disclaimer": "Rough estimate, before selling fees. After 22 years held, the capital gains regime costs nothing."
     }
 }
