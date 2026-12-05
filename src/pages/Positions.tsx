@@ -160,6 +160,7 @@ const Positions: React.FC = () => {
         {/* Right: Dropdowns & Search */}
         <div className="flex flex-col sm:flex-row gap-3">
           <select
+            aria-label={t('positions.filters.sourceLabel')}
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
             className="bg-subtle border border-subtle text-primary text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5"
@@ -172,6 +173,7 @@ const Positions: React.FC = () => {
           </select>
 
           <select
+            aria-label={t('positions.filters.currencyLabel')}
             value={currencyFilter}
             onChange={(e) => setCurrencyFilter(e.target.value)}
             className="bg-subtle border border-subtle text-primary text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5"

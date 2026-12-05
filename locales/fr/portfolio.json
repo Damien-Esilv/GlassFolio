@@ -50,7 +50,9 @@
             "crypto": "Crypto",
             "cash": "Liquidités",
             "allSources": "Toutes les sources",
-            "allCurrencies": "Toutes les devises"
+            "allCurrencies": "Toutes les devises",
+            "sourceLabel": "Filtrer par source",
+            "currencyLabel": "Filtrer par devise"
         },
         "table": {
             "instrument": "Instrument",
