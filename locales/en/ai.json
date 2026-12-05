@@ -104,7 +104,12 @@
       "set_recurring_status": "Confirm or set aside a recurring payment",
       "set_cash_account_kind": "Change an account between checking and savings",
       "set_budget": "Set a monthly budget",
-      "update_cashflow_operation": "Change a bank operation's note or label"
+      "update_cashflow_operation": "Change a bank operation's note or label",
+      "record_valuation": "Record the value of an asset",
+      "delete_valuation": "Delete a dated value",
+      "create_manual_asset": "Add an asset held outside the market",
+      "set_revaluation_reminder": "Change how often an asset asks for a new value",
+      "confirm_asset_value": "Keep the current value of an asset"
     },
     "importPreview": {
       "account": "Target account",

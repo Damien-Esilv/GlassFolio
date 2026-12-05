@@ -103,17 +103,57 @@ export function hasUnvaluedStones(instrument: Pick<Instrument, 'details'>): bool
 
 const revalueUrl = (instrumentId: string): string => `/positions?revalue=${encodeURIComponent(instrumentId)}`;
 
-/** The reminders due now for the assets held, for the alert engine. */
-export function revaluationAlertCandidates(nowIso: string = new Date().toISOString()): Alert[] {
-    const today = localDay(new Date(nowIso));
-    const held = new Set(db.getPositions().filter(position => position.quantity > 0 && position.instrumentId).map(position => position.instrumentId as string));
-    if (held.size === 0) return [];
+/** The first day each asset appears in a transaction (its purchase), by instrument id. */
+export function firstPurchaseDays(): Map<string, string> {
     const firstBuy = new Map<string, string>();
     for (const tx of db.getUnifiedTransactions()) {
         const day = tx.transactionDate.slice(0, 10);
         const known = firstBuy.get(tx.instrumentId);
         if (!known || day < known) firstBuy.set(tx.instrumentId, day);
     }
+    return firstBuy;
+}
+
+/** The first reminder day strictly after `today`. */
+export function nextDueDay(baseDay: string, intervalMonths: number, today: string): string {
+    let step = Math.max(1, Math.floor(monthsBetween(baseDay, today) / intervalMonths));
+    let day = addMonths(baseDay, step * intervalMonths);
+    while (day <= today) {
+        step += 1;
+        day = addMonths(baseDay, step * intervalMonths);
+    }
+    return day;
+}
+
+export interface ReminderStatus {
+    /** The asset is valued by hand or estimated, so it can be reminded */
+    applies: boolean;
+    intervalMonths: number;
+    off: boolean;
+    /** Day of the last value the user entered or confirmed, else of the purchase */
+    lastValueDay?: string;
+    /** A reminder is due (or was dismissed) since that day */
+    dueDay?: string;
+    /** Day of the next reminder */
+    nextDueDay?: string;
+}
+
+/** Where the reminders of an asset stand today. */
+export function reminderStatus(instrument: Instrument, purchaseDay: string | undefined, today: string = localDay()): ReminderStatus {
+    const applies = remindersApply(instrument);
+    const { intervalMonths, off } = reminderOf(instrument);
+    const lastValueDay = lastUserValueDay(instrument.id, purchaseDay);
+    if (!applies || off || !lastValueDay) return { applies, intervalMonths, off, ...(lastValueDay ? { lastValueDay } : {}) };
+    const due = dueDay(lastValueDay, intervalMonths, today);
+    return { applies, intervalMonths, off, lastValueDay, ...(due ? { dueDay: due } : {}), nextDueDay: nextDueDay(lastValueDay, intervalMonths, today) };
+}
+
+/** The reminders due now for the assets held, for the alert engine. */
+export function revaluationAlertCandidates(nowIso: string = new Date().toISOString()): Alert[] {
+    const today = localDay(new Date(nowIso));
+    const held = new Set(db.getPositions().filter(position => position.quantity > 0 && position.instrumentId).map(position => position.instrumentId as string));
+    if (held.size === 0) return [];
+    const firstBuy = firstPurchaseDays();
 
     const alerts: Alert[] = [];
     for (const instrument of db.getInstruments()) {

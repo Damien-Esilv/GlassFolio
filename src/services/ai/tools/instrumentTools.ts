@@ -6,7 +6,8 @@ import {
   instrumentService,
 } from '../../instrumentService';
 import { VALUATION_MODES, availableValuationModes, valuationModeOf } from '../../portfolio/valuationMode';
-import type { InstrumentType, ValuationMode } from '../../../types';
+import type { AssetDetails, InstrumentType, ValuationMode } from '../../../types';
+import { DETAILS_HELP, withCatalogProduct } from './manualAssetTools';
 
 export const listInstrumentsTool: AIToolDefinition<
   { searchQuery?: string },
@@ -71,13 +72,14 @@ interface UpdateInstrumentParams {
   contractAddress?: string;
   currency?: string;
   valuationMode?: ValuationMode;
+  details?: AssetDetails | null;
   mergeIntoId?: string;
 }
 
 export const updateInstrumentTool: AIToolDefinition<UpdateInstrumentParams, { success: boolean; message: string }> = {
   name: 'update_instrument',
   description:
-    'Edit the metadata of an asset (name, symbol, type, ISIN, exchange, network, contract address, currency, valuation mode), for example to move a token from stocks to crypto, or to value a delisted share by hand. Only the valuation modes listed by list_instruments for the asset are accepted. Positions and tax figures are recomputed. Identify the asset with instrumentId (see list_instruments) or its current symbol. Requires explicit human confirmation before execution.',
+    'Edit the metadata of an asset (name, symbol, type, ISIN, exchange, network, contract address, currency, valuation mode, details), for example to move a token from stocks to crypto, or to value a delisted share by hand, or to add the stones of a jewel and their value (details replace the old ones whole: send them all). Only the valuation modes listed by list_instruments for the asset are accepted. Positions and tax figures are recomputed. Identify the asset with instrumentId (see list_instruments) or its current symbol. Requires explicit human confirmation before execution.',
   requiresConfirmation: true,
   parameters: {
     type: 'object',
@@ -92,7 +94,8 @@ export const updateInstrumentTool: AIToolDefinition<UpdateInstrumentParams, { su
       network: { type: 'string', description: 'Blockchain network for crypto (empty string clears it)' },
       contractAddress: { type: 'string', description: 'Token contract address for crypto (empty string clears it)' },
       currency: { type: 'string', description: 'Denomination currency code' },
-      valuationMode: { type: 'string', description: 'How the asset is valued: market (automatic price) or manual (value entered by hand); reference and estimate come later', enum: [...VALUATION_MODES] },
+      valuationMode: { type: 'string', description: 'How the asset is valued: market (automatic price), reference (metal weight × metal price), estimate (automatic estimate, such as a vehicle\'s depreciation) or manual (dated values entered by hand)', enum: [...VALUATION_MODES] },
+      details: { type: 'object', description: `Facts the value is worked out from; null removes them. ${DETAILS_HELP}`, additionalProperties: true },
       mergeIntoId: { type: 'string', description: 'Id of a duplicate asset to merge this one into (moves its transactions)' },
     },
   },
@@ -114,6 +117,7 @@ export const updateInstrumentTool: AIToolDefinition<UpdateInstrumentParams, { su
       contractAddress: params.contractAddress,
       denominationCurrency: params.currency,
       valuationMode: params.valuationMode,
+      ...(params.details !== undefined ? { details: params.details === null ? null : withCatalogProduct(params.details) } : {}),
     };
     try {
       const { instrument } = await instrumentService.updateInstrument(target.id, patch, { mergeInto: params.mergeIntoId });

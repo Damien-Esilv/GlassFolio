@@ -58,6 +58,11 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
     set_cash_account_kind: t('ai:actionCard.types.set_cash_account_kind'),
     set_budget: t('ai:actionCard.types.set_budget'),
     update_cashflow_operation: t('ai:actionCard.types.update_cashflow_operation'),
+    record_valuation: t('ai:actionCard.types.record_valuation'),
+    delete_valuation: t('ai:actionCard.types.delete_valuation'),
+    create_manual_asset: t('ai:actionCard.types.create_manual_asset'),
+    set_revaluation_reminder: t('ai:actionCard.types.set_revaluation_reminder'),
+    confirm_asset_value: t('ai:actionCard.types.confirm_asset_value'),
   };
   const typeLabel = typeLabelMap[proposal.type] ?? proposal.type;
 
