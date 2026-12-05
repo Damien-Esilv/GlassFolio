@@ -36,6 +36,16 @@ export const CONNECTOR_DIRECT_ORIGINS = Object.freeze([
 ]);
 
 /**
+ * French public data the browser reads directly for the property estimate (TGLA-279), CORS open and no key:
+ * commune lookup, DVF sale statistics (data.gouv.fr tabular API), Notaires-Insee price index (Insee BDM).
+ */
+export const PUBLIC_DATA_ORIGINS = Object.freeze([
+  'https://geo.api.gouv.fr',
+  'https://tabular-api.data.gouv.fr',
+  'https://bdm.insee.fr',
+]);
+
+/**
  * Trusted Types policies the client registers (src/services/security/trustedTypes.ts). Any other
  * policy name, and any raw string reaching an HTML/script sink, is refused by the browser.
  * A test keeps this list and the client code in sync.
@@ -52,7 +62,7 @@ export const CSP_PROFILES = Object.freeze({
   /** Self-hosted Docker image / `npm run dev`: market data goes through the same-origin /yf proxy. */
   local: Object.freeze({
     scriptSrc: Object.freeze(["'self'"]),
-    connectSrc: Object.freeze(["'self'", ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...LOCAL_AI_ORIGINS]),
+    connectSrc: Object.freeze(["'self'", ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...LOCAL_AI_ORIGINS]),
     imgSrc: Object.freeze(["'self'", 'data:', 'blob:']),
     frameSrc: Object.freeze(["'none'"]),
   }),
@@ -67,6 +77,7 @@ export const CSP_PROFILES = Object.freeze({
       'https://www.googleapis.com',
       ...AI_AND_MARKET_ORIGINS,
       ...CONNECTOR_DIRECT_ORIGINS,
+      ...PUBLIC_DATA_ORIGINS,
       ...LOCAL_AI_ORIGINS,
     ]),
     // Google OAuth profile pictures

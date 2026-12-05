@@ -61,6 +61,9 @@ export interface PreciousMetalDetails {
 /** Kinds of property (TGLA-278); SCPI parts are bought by the unit, the others by a share of the whole. */
 export type PropertyType = 'main_residence' | 'rental' | 'secondary' | 'land' | 'parking' | 'scpi';
 
+/** Kind of dwelling, for the local price per m² and the price index (TGLA-279). */
+export type DwellingType = 'apartment' | 'house';
+
 /**
  * A property. One unit is the whole property: the purchase's quantity is the share held (0.5 for half), so the
  * position is worth value × share. For SCPI one unit is one part.
@@ -68,6 +71,8 @@ export type PropertyType = 'main_residence' | 'rental' | 'secondary' | 'land' | 
 export interface RealEstateDetails {
     kind: 'real_estate';
     propertyType: PropertyType;
+    /** Flat or house, for a dwelling (main residence, rental, secondary home) */
+    dwelling?: DwellingType;
     /** Commune name, as typed or as found by its Insee code */
     commune?: string;
     postalCode?: string;
@@ -139,6 +144,38 @@ export interface PrivateEquityDetails {
     annualRatePercent?: number;
     /** Crowdfunding loan: day the capital is due back (YYYY-MM-DD) */
     maturityDate?: string;
+}
+
+/** Where the local price per m² comes from: the arrondissement, the commune, or the department when too few sold. */
+export type DvfArea = 'arrondissement' | 'commune' | 'department';
+
+/**
+ * The automatic estimates of a property (TGLA-279), for the whole property, in euros, kept on the asset so the
+ * last one still shows without network. Public data only: DVF sales (data.gouv.fr) and the Notaires-Insee index.
+ */
+export interface PropertyEstimate {
+    /** Day the estimates were worked out (YYYY-MM-DD) */
+    date: string;
+    /** Median price per m² of the recent sales around the property, times its area */
+    dvf?: {
+        value: number;
+        pricePerM2: number;
+        sales: number;
+        area: DvfArea;
+        areaName: string;
+    };
+    /** Price paid, moved along the Notaires-Insee index of older dwellings from the purchase quarter */
+    index?: {
+        value: number;
+        fromPeriod: string;
+        toPeriod: string;
+        fromIndex: number;
+        toIndex: number;
+        /** Insee series (idbank) */
+        idbank: string;
+        /** The last quarter is provisional */
+        provisional: boolean;
+    };
 }
 
 export type AssetDetails = PreciousMetalDetails | RealEstateDetails | CollectibleDetails | VehicleDetails | PrivateEquityDetails;

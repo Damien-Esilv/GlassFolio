@@ -383,6 +383,12 @@
             "parking": "Parking ou box",
             "scpi": "Parts de SCPI"
         },
+        "dwelling": "Type de logement",
+        "dwellingAny": "Non précisé",
+        "dwellings": {
+            "apartment": "Appartement",
+            "house": "Maison"
+        },
         "commune": "Commune",
         "postalCode": "Code postal",
         "surface": "Surface habitable (m²)",
@@ -395,7 +401,41 @@
             "invalid_surface": "La surface doit être positive.",
             "invalid_amount": "Les frais de notaire et les travaux doivent être positifs.",
             "invalid_postal_code": "Le code postal compte 5 chiffres.",
-            "invalid_insee_code": "Le code Insee de la commune n'est pas valide."
+            "invalid_insee_code": "Le code Insee de la commune n'est pas valide.",
+            "invalid_dwelling": "Choisissez appartement ou maison."
+        },
+        "estimate": {
+            "title": "Estimation automatique",
+            "hint": "D'après les ventes publiques (DVF, data.gouv.fr) et l'indice Notaires-Insee. Seuls le code postal et le code de la commune quittent votre appareil.",
+            "run": "Estimer",
+            "refresh": "Mettre à jour l'estimation",
+            "asOf": "Estimation du {{date}}",
+            "dvf": "Prix médian local au m² × surface",
+            "dvfDetail_one": "{{price}}/m² × {{surface}} m², {{sales}} vente sur 5 ans ({{area}})",
+            "dvfDetail_other": "{{price}}/m² × {{surface}} m², {{sales}} ventes sur 5 ans ({{area}})",
+            "areas": {
+                "arrondissement": "arrondissement",
+                "commune": "commune",
+                "department": "département, trop peu de ventes dans la commune"
+            },
+            "index": "Prix d'achat indexé",
+            "indexDetail": "Indice Notaires-Insee {{from}} → {{to}} ({{change}})",
+            "provisional": "dernier trimestre provisoire",
+            "use": "Utiliser",
+            "used": "Enregistrée",
+            "showingLast": "La dernière estimation reste affichée.",
+            "noteDvf": "Estimation DVF ({{area}}, {{date}})",
+            "noteIndex": "Prix d'achat indexé Notaires-Insee ({{from}} → {{to}})",
+            "sources": "Sources : statistiques des ventes DVF (Etalab, data.gouv.fr), indice Notaires-Insee des logements anciens (Insee). Une estimation, pas une expertise.",
+            "errors": {
+                "not_a_property": "Cet actif n'est pas un bien immobilier.",
+                "not_a_dwelling": "Seul un appartement ou une maison peut être estimé.",
+                "missing_location": "Saisissez le code postal, et la surface ou l'achat, pour estimer.",
+                "commune_not_found": "Plusieurs communes ont ce code postal : saisissez le nom de la commune.",
+                "no_data": "Pas assez de données publiques pour ce lieu.",
+                "network": "Les données publiques sont injoignables.",
+                "record": "La valeur n'a pas pu être enregistrée."
+            }
         }
     },
     "objects": {

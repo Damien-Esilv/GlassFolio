@@ -383,6 +383,12 @@
             "parking": "Parking space or garage",
             "scpi": "SCPI shares"
         },
+        "dwelling": "Kind of dwelling",
+        "dwellingAny": "Not specified",
+        "dwellings": {
+            "apartment": "Flat",
+            "house": "House"
+        },
         "commune": "Town",
         "postalCode": "Postal code",
         "surface": "Living area (m²)",
@@ -395,7 +401,41 @@
             "invalid_surface": "The area must be positive.",
             "invalid_amount": "Notary fees and works must be positive.",
             "invalid_postal_code": "The postal code has 5 digits.",
-            "invalid_insee_code": "The town's Insee code is not valid."
+            "invalid_insee_code": "The town's Insee code is not valid.",
+            "invalid_dwelling": "Choose a flat or a house."
+        },
+        "estimate": {
+            "title": "Automatic estimate",
+            "hint": "From public sales (DVF, data.gouv.fr) and the Notaires-Insee price index. Only the postal code and the commune code leave your device.",
+            "run": "Estimate",
+            "refresh": "Update the estimate",
+            "asOf": "Estimate of {{date}}",
+            "dvf": "Local median price per m² × area",
+            "dvfDetail_one": "{{price}}/m² × {{surface}} m², {{sales}} sale over 5 years ({{area}})",
+            "dvfDetail_other": "{{price}}/m² × {{surface}} m², {{sales}} sales over 5 years ({{area}})",
+            "areas": {
+                "arrondissement": "arrondissement",
+                "commune": "commune",
+                "department": "department, too few sales in the commune"
+            },
+            "index": "Price paid, indexed",
+            "indexDetail": "Notaires-Insee index {{from}} → {{to}} ({{change}})",
+            "provisional": "last quarter provisional",
+            "use": "Use",
+            "used": "Recorded",
+            "showingLast": "The last estimate is shown.",
+            "noteDvf": "DVF estimate ({{area}}, {{date}})",
+            "noteIndex": "Price paid indexed on Notaires-Insee ({{from}} → {{to}})",
+            "sources": "Sources: DVF sale statistics (Etalab, data.gouv.fr), Notaires-Insee index of older dwellings (Insee). An estimate, not an appraisal.",
+            "errors": {
+                "not_a_property": "This asset is not a property.",
+                "not_a_dwelling": "Only a flat or a house can be estimated.",
+                "missing_location": "Enter the postal code, and the area or the purchase, to estimate.",
+                "commune_not_found": "Several communes share this postal code: enter the commune name.",
+                "no_data": "Not enough public data for this place.",
+                "network": "The public data could not be reached.",
+                "record": "The value could not be recorded."
+            }
         }
     },
     "objects": {

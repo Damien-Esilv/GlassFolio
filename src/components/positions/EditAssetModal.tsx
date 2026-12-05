@@ -13,10 +13,11 @@ import {
 } from '../../services/instrumentService';
 import { setProvisionalPrice } from '../../services/priceService';
 import { ValuationHistoryEditor } from './ValuationHistoryEditor';
+import { PropertyEstimatePanel } from './PropertyEstimatePanel';
 import { MetalDetailsFields, metalInputFrom } from './MetalDetailsFields';
 import { buildMetalDetails, metalDetailsOf } from '../../services/portfolio/metalValuation';
 import { RealEstateDetailsFields, realEstateInputFrom } from './RealEstateDetailsFields';
-import { buildRealEstateDetails, realEstateDetailsOf } from '../../services/portfolio/realEstate';
+import { buildRealEstateDetails, isDwelling, realEstateDetailsOf } from '../../services/portfolio/realEstate';
 import {
     CollectibleDetailsFields, PrivateEquityDetailsFields, VehicleDetailsFields, collectibleInputFrom, privateEquityInputFrom, vehicleInputFrom,
 } from './ObjectDetailsFields';
@@ -83,6 +84,8 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     const [failed, setFailed] = useState(false);
     // Dated values are saved at once: the positions are valued again when the dialog closes
     const [historyChanged, setHistoryChanged] = useState(false);
+    // Bumped when an estimate is recorded, so the history shows the new value
+    const [historyVersion, setHistoryVersion] = useState(0);
     const close = (): void => {
         if (historyChanged) void onSaved();
         onClose();
@@ -229,7 +232,17 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
 
                 {showHistory && instrument ? (
                     <>
-                        <ValuationHistoryEditor instrument={instrument} onChanged={() => setHistoryChanged(true)} />
+                        {type === 'real_estate' && builtProperty?.ok && isDwelling(builtProperty.details.propertyType) && (
+                            <PropertyEstimatePanel
+                                instrument={instrument}
+                                details={builtProperty.details}
+                                onRecorded={() => {
+                                    setHistoryChanged(true);
+                                    setHistoryVersion(version => version + 1);
+                                }}
+                            />
+                        )}
+                        <ValuationHistoryEditor key={historyVersion} instrument={instrument} onChanged={() => setHistoryChanged(true)} />
                         {showReminder && (
                             <RevaluationReminderField value={reminder} onChange={setReminder} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />
                         )}

@@ -5,7 +5,8 @@
  */
 import i18n from 'i18next';
 import { AIToolDefinition } from '../types';
-import type { AssetDetails, Instrument, ValuationMode } from '../../../types';
+import type { AssetDetails, Instrument, PropertyEstimate, ValuationMode } from '../../../types';
+import { PropertyEstimateFailure, refreshPropertyEstimate } from '../../portfolio/propertyEstimate';
 import { db } from '../../db';
 import { METAL_PRODUCTS, metalProductById } from '../../../constants/metalCatalog';
 import { instrumentService } from '../../instrumentService';
@@ -37,7 +38,7 @@ const STONES_HELP =
 export const DETAILS_HELP =
   'Details by type (the "kind" must match the type): '
   + `precious_metal {kind:"precious_metal", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: ${METAL_PRODUCTS.map(product => product.id).join(', ')}; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), ${STONES_HELP}}; `
-  + 'real_estate {kind:"real_estate", propertyType: main_residence|rental|secondary|land|parking|scpi, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; '
+  + 'real_estate {kind:"real_estate", propertyType: main_residence|rental|secondary|land|parking|scpi, dwelling?: apartment|house, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; '
   + `collectible {kind:"collectible", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, ${STONES_HELP}}; `
   + 'vehicle {kind:"vehicle", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; '
   + 'private_equity {kind:"private_equity", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}.';
@@ -270,5 +271,30 @@ export const confirmAssetValueTool: AIToolDefinition<{ instrumentId: string }, {
       return { success: false, message: result.error === 'instrument_not_found' ? 'Asset not found.' : 'This asset has no value to keep: record one with record_valuation.' };
     }
     return { success: true, message: 'Value confirmed as of today.' };
+  },
+};
+
+export const estimatePropertyValueTool: AIToolDefinition<
+  { instrumentId: string },
+  { success: true; currency: 'EUR'; estimate: PropertyEstimate; note: string } | { success: false; error: string; message: string }
+> = {
+  name: 'estimate_property_value',
+  description:
+    'Estimate a flat or a house held (real_estate asset, main residence, rental or secondary home) from French public data: the local median price per m² of the sales of the last five years (DVF, data.gouv.fr; arrondissement, commune, or department when too few sold) times its area, and the price paid moved along the Notaires-Insee index of older dwellings since the purchase quarter. Values are in euros for the whole property (the position counts the share held). Nothing is recorded: to keep one, use record_valuation. Only the postal code and the commune code leave the device.',
+  parameters: {
+    type: 'object',
+    properties: {
+      instrumentId: { type: 'string', description: 'Id of the property (from list_manual_assets)' },
+    },
+    required: ['instrumentId'],
+  },
+  execute: async ({ instrumentId }) => {
+    try {
+      const estimate = await refreshPropertyEstimate(instrumentId);
+      return { success: true, currency: 'EUR', estimate, note: 'An estimate from public data, not an appraisal.' };
+    } catch (err: unknown) {
+      const code = err instanceof PropertyEstimateFailure ? err.code : 'network';
+      return { success: false, error: code, message: `No estimate: ${code}.` };
+    }
   },
 };

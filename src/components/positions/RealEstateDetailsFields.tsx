@@ -4,8 +4,8 @@
  */
 import React, { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PropertyType, RealEstateDetails } from '../../types';
-import { PROPERTY_TYPES, buildRealEstateDetails, type RealEstateInput } from '../../services/portfolio/realEstate';
+import type { DwellingType, PropertyType, RealEstateDetails } from '../../types';
+import { DWELLING_TYPES, PROPERTY_TYPES, buildRealEstateDetails, isDwelling, type RealEstateInput } from '../../services/portfolio/realEstate';
 
 interface RealEstateDetailsFieldsProps {
     value: RealEstateInput;
@@ -56,16 +56,30 @@ export const RealEstateDetailsFields: React.FC<RealEstateDetailsFieldsProps> = (
                     {PROPERTY_TYPES.map(kind => <option key={kind} value={kind}>{t(`realEstate.propertyTypes.${kind}`)}</option>)}
                 </select>
             </div>
+            {isDwelling(value.propertyType) && (
+                <div>
+                    <label htmlFor={`${id}-dwelling`} className={labelClass}>{t('realEstate.dwelling')}</label>
+                    <select
+                        id={`${id}-dwelling`}
+                        value={value.dwelling ?? ''}
+                        onChange={event => set({ dwelling: (event.target.value || undefined) as DwellingType | undefined })}
+                        className={fieldClass}
+                    >
+                        <option value="">{t('realEstate.dwellingAny')}</option>
+                        {DWELLING_TYPES.map(kind => <option key={kind} value={kind}>{t(`realEstate.dwellings.${kind}`)}</option>)}
+                    </select>
+                </div>
+            )}
             {!scpi && (
                 <>
                     <div className="grid grid-cols-3 gap-3">
                         <div className="col-span-2">
                             <label htmlFor={`${id}-commune`} className={labelClass}>{t('realEstate.commune')}</label>
-                            <input id={`${id}-commune`} type="text" maxLength={80} autoComplete="address-level2" value={value.commune ?? ''} onChange={event => set({ commune: event.target.value })} className={fieldClass} />
+                            <input id={`${id}-commune`} type="text" maxLength={80} autoComplete="address-level2" value={value.commune ?? ''} onChange={event => set({ commune: event.target.value, inseeCode: undefined })} className={fieldClass} />
                         </div>
                         <div>
                             <label htmlFor={`${id}-postal`} className={labelClass}>{t('realEstate.postalCode')}</label>
-                            <input id={`${id}-postal`} type="text" inputMode="numeric" maxLength={5} autoComplete="postal-code" value={value.postalCode ?? ''} onChange={event => set({ postalCode: event.target.value })} className={`${fieldClass} font-mono`} />
+                            <input id={`${id}-postal`} type="text" inputMode="numeric" maxLength={5} autoComplete="postal-code" value={value.postalCode ?? ''} onChange={event => set({ postalCode: event.target.value, inseeCode: undefined })} className={`${fieldClass} font-mono`} />
                         </div>
                     </div>
                     {numberField('surfaceM2', t(value.propertyType === 'land' ? 'realEstate.landArea' : 'realEstate.surface'))}
@@ -87,6 +101,7 @@ export const realEstateInputFrom = (details: RealEstateDetails | null | undefine
     details
         ? {
             propertyType: details.propertyType,
+            dwelling: details.dwelling,
             commune: details.commune,
             postalCode: details.postalCode,
             inseeCode: details.inseeCode,
