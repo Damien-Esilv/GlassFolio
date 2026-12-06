@@ -13,7 +13,7 @@ RUN git init -q . \
  && test "$(git rev-parse HEAD)" = "$WOOB_COMMIT"
 
 # 2. Locked dependencies (wheels only, hashes checked), Woob, the worker and the shipped bank modules
-FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df AS build
+FROM python:3.15-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c AS build
 WORKDIR /build
 COPY companions/woob/requirements.lock companions/woob/woob-source.json ./
 # chompjs (Caisse d'Épargne only) ships no Linux ARM wheel: left out there, the worker then simply does not
@@ -37,7 +37,7 @@ RUN for name in $(python catalog.py closure /build/all-modules); do cp -r "/buil
  && python -m compileall -q -j 0 --invalidation-mode unchecked-hash /opt/woob/site /opt/woob/woob-modules
 
 # 3. Runtime: no build tools, unprivileged user, read-only file system (see docker-compose.yml)
-FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+FROM python:3.15-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c
 COPY --from=build /opt/woob /opt/woob
 # `python -I` ignores PYTHONPATH: the worker's packages are added through a .pth file of the site directory
 RUN echo /opt/woob/site > "$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/glassfolio-woob.pth" \
