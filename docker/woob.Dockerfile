@@ -4,7 +4,7 @@
 # Supply chain: base images pinned by digest, Woob pinned by commit (git checks it), Python packages by hash.
 
 # 1. Woob source at its pinned commit
-FROM alpine/git@sha256:29cff25811f790b9f72fc266bf8009a5a911714c0e03c31c47339c50909d9aef AS woob-source
+FROM alpine/git@sha256:e4b3f90659bd0bb4f68a3ebbefe976ec5d7b65e9299ec7f11448ecb876b719ec AS woob-source
 ARG WOOB_COMMIT=49f267fe1d3890d994ed511acac3d77dcd884e60
 WORKDIR /src
 RUN git init -q . \
