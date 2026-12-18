@@ -32,7 +32,7 @@ function getCategoryIcon(category?: NotificationCategory, type?: string) {
     case 'goals':
       return <Trophy size={16} className="text-warning" />;
     case 'security':
-      return <ShieldAlert size={16} className={type === 'warning' ? 'text-warning' : 'text-negative'} />;
+      return <ShieldAlert size={16} className={type === 'error' ? 'text-negative' : type === 'warning' ? 'text-warning' : 'text-brand'} />;
     default:
       return <Info size={16} className="text-secondary" />;
   }

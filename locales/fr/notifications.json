@@ -37,14 +37,16 @@
     "statusAll": "Toutes",
     "statusUnread": "Non lues uniquement",
     "clearRead": "Nettoyer les lues",
-    "clearReadConfirm": "Supprimer toutes les notifications lues ?"
+    "clearReadConfirm": "Supprimer toutes les notifications lues ?",
+    "cashflow": "Cash flow"
   },
   "categories": {
     "portfolio": "Patrimoine",
     "fiscal": "Fiscalité",
     "goals": "Objectifs",
     "security": "Sécurité",
-    "system": "Système"
+    "system": "Système",
+    "cashflow": "Cash flow"
   },
   "rules": {
     "title": "Règles d'alertes personnalisées",
@@ -139,5 +141,77 @@
     "revaluation_keep": "Garder la valeur",
     "revaluation_off": "Ne plus me rappeler",
     "failed": "L'action n'a pas abouti. Ouvrez l'actif pour le mettre à jour."
+  },
+  "security": {
+    "action": "Voir la sécurité",
+    "login_failed": {
+      "title": "Échecs de connexion",
+      "message_one": "{{count}} tentative échouée d’ouverture de votre compte. Si ce n’était pas vous, changez votre mot de passe.",
+      "message_other": "{{count}} tentatives échouées d’ouverture de votre compte. Si ce n’était pas vous, changez votre mot de passe."
+    },
+    "lockout_triggered": {
+      "title": "Connexion bloquée",
+      "message": "Trop d’essais erronés : la connexion a été suspendue un moment."
+    },
+    "password_changed": {
+      "title": "Mot de passe modifié",
+      "message": "Votre mot de passe a été modifié. Si ce n’était pas vous, utilisez tout de suite votre clé de secours."
+    },
+    "password_reset_requested": {
+      "title": "Réinitialisation demandée",
+      "message": "Un lien de réinitialisation du mot de passe a été demandé pour votre compte."
+    },
+    "totp_enabled": {
+      "title": "Double authentification activée",
+      "message": "Un code de votre application d’authentification est désormais demandé à la connexion."
+    },
+    "totp_disabled": {
+      "title": "Double authentification désactivée",
+      "message": "Une application d’authentification a été retirée de votre compte."
+    },
+    "passkey_registered": {
+      "title": "Clé d’accès ajoutée",
+      "message": "Une nouvelle clé d’accès peut désormais ouvrir votre compte."
+    },
+    "passkey_deleted": {
+      "title": "Clé d’accès supprimée",
+      "message": "Une clé d’accès a été retirée de votre compte."
+    },
+    "recovery_key_used": {
+      "title": "Clé de secours utilisée",
+      "message": "Votre clé de secours a servi à réinitialiser votre mot de passe."
+    },
+    "recovery_key_rotated": {
+      "title": "Nouvelle clé de secours",
+      "message": "Une nouvelle clé de secours a été créée ; l’ancienne ne fonctionne plus."
+    },
+    "email_change_requested": {
+      "title": "Changement d’e-mail demandé",
+      "message": "Un changement de l’adresse e-mail du compte attend sa confirmation."
+    },
+    "email_change_completed": {
+      "title": "Adresse e-mail modifiée",
+      "message": "Votre compte utilise désormais une nouvelle adresse e-mail."
+    },
+    "dek_rotated": {
+      "title": "Clé de chiffrement renouvelée",
+      "message": "Vos données ont été chiffrées à nouveau avec une nouvelle clé."
+    },
+    "account_conflict_blocked": {
+      "title": "Autre compte bloqué",
+      "message": "Une connexion à un autre compte a été arrêtée sur cet appareil."
+    },
+    "data_exported": {
+      "title": "Données exportées",
+      "message": "Une copie de vos données a été téléchargée depuis cet appareil."
+    },
+    "sessions_revoked": {
+      "title": "Autres appareils déconnectés",
+      "message": "Toutes les autres sessions de votre compte ont été fermées."
+    },
+    "new_device_sign_in": {
+      "title": "Connexion depuis un nouvel appareil",
+      "message": "Votre compte a été ouvert depuis un appareil jamais vu auparavant."
+    }
   }
 }

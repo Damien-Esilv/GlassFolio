@@ -363,7 +363,9 @@ jobs:
             #               5504 KB for both, CI about 12 KB more
             # 5568 -> 5632: dependency updates (TGLA-304): recharts 3.6 -> 3.11, lucide 1.94, react-i18next 18,
             #               motion 15; the Mac measures 5576 KB (develop: 5504)
-            limit_kb: 5632
+            # 5632 -> 5696: security notifications and audit names in EN/FR, 2 more AI tools (E27, TGLA-307..311):
+            #               CI measured 5636 KB
+            limit_kb: 5696
             landing: absent
             smoke: false
           - label: cloud-app
@@ -409,7 +411,9 @@ jobs:
             #               5504 KB for both, CI about 12 KB more
             # 5568 -> 5632: dependency updates (TGLA-304): recharts 3.6 -> 3.11, lucide 1.94, react-i18next 18,
             #               motion 15; the Mac measures 5576 KB (develop: 5504)
-            limit_kb: 5632
+            # 5632 -> 5696: security notifications and audit names in EN/FR, 2 more AI tools (E27, TGLA-307..311):
+            #               CI measured 5636 KB
+            limit_kb: 5696
             landing: absent
             smoke: false
           - label: showcase
@@ -441,7 +445,9 @@ jobs:
             # 2112 -> 2144: the MCP docs list the loan tools and their insurance and penalty fields (TGLA-292):
             #               the parity build measured 2116 KB
             # 2144 / 2208 merged: E34's limit kept, the Mac measures 2156 KB with E09's MCP docs added
-            limit_kb: 2208
+            # 2208 -> 2272: the MCP docs list list_security_events and sign_out_other_sessions (E27):
+            #               the parity build measured 2220 KB
+            limit_kb: 2272
             landing: present
             smoke: false
           - label: vercel-parity
@@ -473,7 +479,9 @@ jobs:
             # 2112 -> 2144: the MCP docs list the loan tools and their insurance and penalty fields (TGLA-292):
             #               the parity build measured 2116 KB
             # 2144 / 2208 merged: E34's limit kept, the Mac measures 2156 KB with E09's MCP docs added
-            limit_kb: 2208
+            # 2208 -> 2272: the MCP docs list list_security_events and sign_out_other_sessions (E27):
+            #               the parity build measured 2220 KB
+            limit_kb: 2272
             landing: present
             smoke: true
     steps:

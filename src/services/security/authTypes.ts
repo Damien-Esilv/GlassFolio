@@ -125,6 +125,8 @@ export interface IAuthProvider {
     unenrollMfa?(factorId: string): Promise<void>;
     listMfaFactors?(): Promise<Array<{ id: string; factor_type: string; friendly_name?: string; created_at?: string }>>;
     deleteAccountPermanently?(options?: { password?: string; confirmationText?: string }): Promise<void>;
+    /** Cloud: ends every session of the account except this one (E27, TGLA-309). */
+    signOutOtherSessions?(): Promise<void>;
     /**
      * Step-up before a sensitive action. Local: vault password + local factor. Cloud: a fresh
      * sign-in with the password, raised to AAL2 by TOTP or confirmed by a Supabase passkey.

@@ -10,6 +10,9 @@
  *   - get_email_verification_status (read-only): email verification state of the account (Epic E25).
  *   - resend_verification_email (mutation, requiresConfirmation: true): re-sends verification email.
  *   - get_storage_status (read-only): where local-mode data is stored and whether saves are healthy (Epic E33).
+ *   - list_security_events (read-only): the security audit log, filtered by severity, event and count (Epic E27).
+ *   - sign_out_other_sessions (mutation, requiresConfirmation: true, always confirmed): ends the account's other
+ *     sessions, cloud accounts only (Epic E27).
  *
  * Design Note: Enrollment or deletion of passkeys and TOTP factors are intentionally NOT
  * exposed as AI tools. In line with the security architecture, factor modification strictly
@@ -21,7 +24,7 @@ import { vaultService } from '../../security/vaultService';
 import { mfaService } from '../../security/mfaService';
 import { passkeyService } from '../../security/passkeyService';
 import { secretsService, SafeSecretItem } from '../../security/secretsService';
-import { auditLogService, AuditLogEntry } from '../../security/auditLogService';
+import { auditLogService, AuditLogEntry, AuditEventType, AuditSeverity } from '../../security/auditLogService';
 import { userRepository } from '../../repositories';
 import { authService } from '../../security/authService';
 import { getAuthCapabilities } from '../../security/authCapabilities';
@@ -243,6 +246,62 @@ export const lockVaultTool: AIToolDefinition<
       success: true,
       message: 'Encrypted vault locked successfully. Financial data is now protected.',
     };
+  },
+};
+
+const AUDIT_SEVERITIES: readonly AuditSeverity[] = ['info', 'warning', 'critical'];
+const MAX_SECURITY_EVENTS = 100;
+
+export const listSecurityEventsTool: AIToolDefinition<
+  { severity?: AuditSeverity; event?: AuditEventType; limit?: number },
+  { total: number; events: Array<{ timestamp: string; event: AuditEventType; severity: AuditSeverity; details: string }> }
+> = {
+  name: 'list_security_events',
+  description:
+    'List the security audit log of this account, newest first: sign-ins, failed attempts and lockouts, changes of password, two-factor authentication, passkeys, recovery key or email, data exports and signed-out devices. Optional filters: severity (info, warning, critical), one event type, and how many entries (default 20, at most 100). Email addresses in the details are masked.',
+  requiresConfirmation: false,
+  parameters: {
+    type: 'object',
+    properties: {
+      severity: { type: 'string', enum: [...AUDIT_SEVERITIES], description: 'Only entries of this severity.' },
+      event: { type: 'string', description: 'Only entries of this event type, e.g. login_failed, password_changed, data_exported.' },
+      limit: { type: 'number', description: 'Maximum entries to return (1 to 100, default 20).' },
+    },
+  },
+  execute: async (params) => {
+    const limit = Math.min(MAX_SECURITY_EVENTS, Math.max(1, Math.floor(Number(params?.limit) || 20)));
+    const entries = await auditLogService.getEntries(500, params?.event);
+    const filtered = params?.severity ? entries.filter(entry => entry.severity === params.severity) : entries;
+    return {
+      total: filtered.length,
+      events: filtered.slice(0, limit).map(entry => ({
+        timestamp: entry.timestamp,
+        event: entry.event,
+        severity: entry.severity,
+        details: sanitizeAuditDetails(entry.details),
+      })),
+    };
+  },
+};
+
+export const signOutOtherSessionsTool: AIToolDefinition<
+  Record<string, never>,
+  { success: boolean; message: string }
+> = {
+  name: 'sign_out_other_sessions',
+  description:
+    'Sign out every other device of this cloud account (other browsers, phones, the desktop app); the current one stays signed in. Use it when the user suspects someone else uses the account. Local vaults have no remote session. Always requires the user\'s explicit confirmation.',
+  requiresConfirmation: true,
+  parameters: {
+    type: 'object',
+    properties: {},
+  },
+  execute: async () => {
+    if (typeof authService.signOutOtherSessions !== 'function') {
+      return { success: false, message: 'This is a local vault: there is no other session to sign out.' };
+    }
+    await authService.signOutOtherSessions();
+    return { success: true, message: 'Every other session of the account was signed out. This device stays signed in.' };
   },
 };
 

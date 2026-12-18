@@ -13,6 +13,7 @@ import { currencyService } from '../services/currencyService';
 import { db } from '../services/db';
 import CelebrationModal, { CelebrationData } from '../components/CelebrationModal';
 import { isDemoAccount } from '../services/security/demoAccount';
+import { ALERTS_CHANGED_EVENT, type AlertsChangedDetail } from '../services/security/securityAlerts';
 
 interface DataContextType {
   transactions: Transaction[];
@@ -242,6 +243,21 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (timer) clearTimeout(timer);
     };
   }, [refreshData]);
+
+  // A service of this tab created notifications (security events, E27): show them now, with a toast when allowed
+  useEffect(() => {
+    const onAlertsChanged = (event: Event) => {
+      const created = (event as CustomEvent<AlertsChangedDetail>).detail?.created ?? [];
+      void alertService.getAlerts().then(setAlerts).catch(() => undefined);
+      const prefs = userRef.current?.preferences;
+      const toastsEnabled = prefs?.notifications !== false && prefs?.notificationPreferences?.inAppToasts !== false;
+      if (created.length > 0 && toastsEnabled) {
+        setActiveToasts(prev => [...created, ...prev.filter(toast => !created.some(alert => alert.id === toast.id))].slice(0, 3));
+      }
+    };
+    window.addEventListener(ALERTS_CHANGED_EVENT, onAlertsChanged);
+    return () => window.removeEventListener(ALERTS_CHANGED_EVENT, onAlertsChanged);
+  }, []);
 
   const addTransactions = useCallback(async (newTxs: Transaction[]) => {
     await transactionService.addTransactions(newTxs);

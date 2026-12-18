@@ -27,6 +27,8 @@ import {
   listAuthMethodsTool,
   listVaultSecretsTool,
   lockVaultTool,
+  listSecurityEventsTool,
+  signOutOtherSessionsTool,
   rotateEncryptionKeyTool,
   getEmailVerificationStatusTool,
   resendVerificationEmailTool,
@@ -113,6 +115,8 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(listAuthMethodsTool);
   aiToolRegistry.registerTool(listVaultSecretsTool);
   aiToolRegistry.registerTool(lockVaultTool);
+  aiToolRegistry.registerTool(listSecurityEventsTool);
+  aiToolRegistry.registerTool(signOutOtherSessionsTool);
   aiToolRegistry.registerTool(rotateEncryptionKeyTool);
   aiToolRegistry.registerTool(getEmailVerificationStatusTool);
   aiToolRegistry.registerTool(resendVerificationEmailTool);
@@ -180,6 +184,8 @@ export {
   listAuthMethodsTool,
   listVaultSecretsTool,
   lockVaultTool,
+  listSecurityEventsTool,
+  signOutOtherSessionsTool,
   rotateEncryptionKeyTool,
   getEmailVerificationStatusTool,
   resendVerificationEmailTool,

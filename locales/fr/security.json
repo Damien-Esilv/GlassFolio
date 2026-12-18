@@ -203,6 +203,40 @@
             "info": "Information",
             "warning": "Avertissement",
             "critical": "Critique"
+        },
+        "events": {
+            "auth_login": "Connexion",
+            "vault_unlocked": "Coffre déverrouillé",
+            "vault_locked": "Coffre verrouillé",
+            "vault_created": "Coffre créé",
+            "vault_migrated": "Coffre migré",
+            "password_changed": "Mot de passe modifié",
+            "dek_rotated": "Clé de chiffrement renouvelée",
+            "vault_reset": "Coffre réinitialisé",
+            "totp_enabled": "Double authentification activée",
+            "totp_disabled": "Double authentification désactivée",
+            "passkey_registered": "Clé d’accès ajoutée",
+            "passkey_deleted": "Clé d’accès supprimée",
+            "secret_created": "Secret enregistré",
+            "secret_deleted": "Secret supprimé",
+            "login_failed": "Échec de connexion",
+            "lockout_triggered": "Connexion bloquée",
+            "oauth_google_login": "Connexion avec Google",
+            "email_verified": "E-mail vérifié",
+            "email_change_requested": "Changement d’e-mail demandé",
+            "email_change_completed": "E-mail modifié",
+            "recovery_key_used": "Clé de secours utilisée",
+            "recovery_key_rotated": "Nouvelle clé de secours",
+            "password_reset_requested": "Réinitialisation du mot de passe demandée",
+            "account_conflict_blocked": "Autre compte bloqué",
+            "antibot_blocked": "Tentative automatisée bloquée",
+            "totp_verified": "Code de double authentification accepté",
+            "passkey_authenticated": "Connexion par clé d’accès",
+            "connection_created": "Connexion bancaire ajoutée",
+            "connection_deleted": "Connexion bancaire supprimée",
+            "data_exported": "Données exportées",
+            "sessions_revoked": "Autres appareils déconnectés",
+            "new_device_sign_in": "Connexion depuis un nouvel appareil"
         }
     },
     "localPersistence": {
@@ -290,5 +324,14 @@
                 "quotaExceeded": "Quota atteint"
             }
         }
+    },
+    "sessions": {
+        "signOutOthersTitle": "Autres appareils",
+        "signOutOthersDesc": "Fermez toutes les sessions de votre compte sur les autres navigateurs, téléphones et l’application de bureau. Cet appareil reste connecté.",
+        "signOutOthers": "Déconnecter les autres appareils",
+        "signOutOthersConfirm": "Tous les autres appareils devront se reconnecter.",
+        "signOutOthersConfirmButton": "Les déconnecter",
+        "signOutOthersDone": "Les autres appareils sont déconnectés.",
+        "signOutOthersFailed": "Les autres appareils n’ont pas pu être déconnectés. Réessayez."
     }
 }

@@ -37,7 +37,7 @@ function getCategoryIcon(category?: NotificationCategory, type?: string) {
     case 'goals':
       return <Trophy size={16} className="text-warning" />;
     case 'security':
-      return <ShieldAlert size={16} className={type === 'warning' ? 'text-warning' : 'text-negative'} />;
+      return <ShieldAlert size={16} className={type === 'error' ? 'text-negative' : type === 'warning' ? 'text-warning' : 'text-brand'} />;
     case 'cashflow':
       return <Wallet size={16} className={type === 'warning' ? 'text-warning' : 'text-brand'} />;
     default:
@@ -217,6 +217,8 @@ export const Notifications: React.FC = () => {
               <option value="fiscal">{t('notifications:filters.fiscal')}</option>
               <option value="goals">{t('notifications:filters.goals')}</option>
               <option value="security">{t('notifications:filters.security')}</option>
+              <option value="cashflow">{t('notifications:filters.cashflow')}</option>
+              <option value="system">{t('notifications:filters.system')}</option>
             </select>
 
             {/* Status Select */}

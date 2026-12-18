@@ -9,7 +9,8 @@ import { AlertQuickActions } from './AlertQuickActions';
 
 function getToastIcon(type: string, category?: NotificationCategory) {
   if (category === 'security') {
-    return <ShieldAlert size={18} className="text-negative shrink-0" />;
+    const tone = type === 'error' ? 'text-negative' : type === 'warning' ? 'text-warning' : 'text-brand';
+    return <ShieldAlert size={18} className={`${tone} shrink-0`} />;
   }
   switch (type) {
     case 'warning':

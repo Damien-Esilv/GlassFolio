@@ -1,12 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { History, Trash2, AlertTriangle, Info, AlertOctagon } from 'lucide-react';
+import { History, Trash2, AlertTriangle, Info, AlertOctagon, LogOut } from 'lucide-react';
+import Button from '../Button';
 import { auditLogService, AuditLogEntry, AuditSeverity } from '../../services/security/auditLogService';
+import { authService } from '../../services/security/authService';
+import { mapAuthErrorMessage } from '../../services/security/authErrorMapper';
 
 export const SessionAuditPanel: React.FC = () => {
     const { t } = useTranslation();
     const [entries, setEntries] = useState<AuditLogEntry[]>([]);
     const [filterSeverity, setFilterSeverity] = useState<AuditSeverity | 'all'>('all');
+    // Cloud accounts only: a local vault has no remote session to end (E27, TGLA-309)
+    const canSignOutOthers = typeof authService.signOutOtherSessions === 'function';
+    const [confirmSignOutOthers, setConfirmSignOutOthers] = useState(false);
+    const [signingOutOthers, setSigningOutOthers] = useState(false);
+    const [signOutResult, setSignOutResult] = useState<{ ok: boolean; message: string } | null>(null);
 
     const loadEntries = async () => {
         try {
@@ -29,6 +37,21 @@ export const SessionAuditPanel: React.FC = () => {
             } catch (err) {
                 console.error('Failed to clear audit entries', err);
             }
+        }
+    };
+
+    const handleSignOutOthers = async () => {
+        setSigningOutOthers(true);
+        setSignOutResult(null);
+        try {
+            await authService.signOutOtherSessions?.();
+            setSignOutResult({ ok: true, message: t('security:sessions.signOutOthersDone') });
+            await loadEntries();
+        } catch (err: unknown) {
+            setSignOutResult({ ok: false, message: mapAuthErrorMessage(err, t, 'security:sessions.signOutOthersFailed') });
+        } finally {
+            setSigningOutOthers(false);
+            setConfirmSignOutOthers(false);
         }
     };
 
@@ -104,24 +127,57 @@ export const SessionAuditPanel: React.FC = () => {
                 )}
             </div>
 
+            {canSignOutOthers && (
+                <div className="p-3 bg-subtle border border-subtle rounded-xl space-y-2" data-testid="sign-out-others">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className="text-xs font-semibold text-primary">{t('security:sessions.signOutOthersTitle')}</p>
+                            <p className="text-[11px] text-secondary mt-0.5">{t('security:sessions.signOutOthersDesc')}</p>
+                        </div>
+                        {!confirmSignOutOthers && (
+                            <Button type="button" variant="outline" size="sm" onClick={() => { setSignOutResult(null); setConfirmSignOutOthers(true); }}>
+                                <LogOut size={14} />
+                                {t('security:sessions.signOutOthers')}
+                            </Button>
+                        )}
+                    </div>
+                    {confirmSignOutOthers && (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-subtle">
+                            <p className="text-[11px] text-warning">{t('security:sessions.signOutOthersConfirm')}</p>
+                            <div className="flex items-center gap-2 shrink-0">
+                                <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmSignOutOthers(false)} disabled={signingOutOthers}>
+                                    {t('common:actions.cancel')}
+                                </Button>
+                                <Button type="button" variant="danger" size="sm" onClick={handleSignOutOthers} isLoading={signingOutOthers}>
+                                    {t('security:sessions.signOutOthersConfirmButton')}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                    {signOutResult && (
+                        <p role="status" className={`text-[11px] ${signOutResult.ok ? 'text-positive' : 'text-negative'}`}>{signOutResult.message}</p>
+                    )}
+                </div>
+            )}
+
             {filtered.length === 0 ? (
                 <div className="p-4 bg-subtle border border-subtle rounded-xl text-center text-xs text-secondary">
                     {t('security:audit.noEvents')}
                 </div>
             ) : (
-                <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                <div className="@container space-y-1.5 max-h-72 overflow-y-auto pr-1">
                     {filtered.map((item) => (
                         <div
                             key={item.id}
-                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-2.5 bg-subtle border border-subtle rounded-xl text-xs hover:border-border transition-colors"
+                            className="flex flex-col @md:flex-row @md:items-center justify-between gap-1 p-2.5 bg-subtle border border-subtle rounded-xl text-xs hover:border-border transition-colors"
                         >
                             <div className="flex items-center gap-2 min-w-0">
-                                {getSeverityBadge(item.severity)}
-                                <span className="font-mono text-xs font-semibold text-primary shrink-0">
-                                    {item.event}
+                                <span className="shrink-0">{getSeverityBadge(item.severity)}</span>
+                                <span className="text-xs font-semibold text-primary truncate" title={item.details ? `${item.event} · ${item.details}` : item.event}>
+                                    {t(`security:audit.events.${item.event}`, { defaultValue: item.event })}
                                 </span>
                                 {item.details && (
-                                    <span className="text-secondary truncate text-[11px]">
+                                    <span className="hidden 2xl:inline text-secondary truncate text-[11px]">
                                         {item.details}
                                     </span>
                                 )}
