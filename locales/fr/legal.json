@@ -443,6 +443,12 @@
         "purpose": "Mémorise sur cet appareil si vous avez autorisé les clients IA, l’adresse du pont MCP sur cet ordinateur et son jeton. Il reste dans ce navigateur.",
         "lifespan": "Persistant jusqu’à la désactivation ou l’effacement des données du site"
       },
+      "updateCheck": {
+        "key": "gf_update_check",
+        "category": "Strictement nécessaire (Préférences)",
+        "purpose": "Docker ou auto-hébergé uniquement : mémorise la dernière version de GlassFolio publiée sur GitHub et la date de vérification, pour n’interroger GitHub qu’au plus toutes les 6 heures. Aucune donnée personnelle ; rien n’est envoyé à GitHub hormis la requête elle-même.",
+        "lifespan": "Persistant jusqu’à la vérification suivante ou l’effacement des données du site"
+      },
       "aiModelsCache": {
         "key": "gf_ai_openrouter_models_cache",
         "category": "Strictement nécessaire (Cache public)",

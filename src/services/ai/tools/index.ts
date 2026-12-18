@@ -8,6 +8,7 @@ import { listTransactionsTool, recordTransactionTool, updateTransactionTool, del
 import { getTaxSummaryTool, simulateTaxImpactTool } from './fiscalTools';
 import { listGoalsTool, createGoalTool } from './goalTools';
 import { projectPortfolioTool, compareProjectionScenariosTool, estimateRetirementAgeTool } from './projectionTools';
+import { checkForUpdateTool, getReleaseNotesTool } from './releaseTools';
 import {
   listLiabilitiesTool,
   getAmortizationScheduleTool,
@@ -105,6 +106,8 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(projectPortfolioTool);
   aiToolRegistry.registerTool(compareProjectionScenariosTool);
   aiToolRegistry.registerTool(estimateRetirementAgeTool);
+  aiToolRegistry.registerTool(getReleaseNotesTool);
+  aiToolRegistry.registerTool(checkForUpdateTool);
   aiToolRegistry.registerTool(getAmortizationScheduleTool);
   aiToolRegistry.registerTool(getNetWorthTool);
   aiToolRegistry.registerTool(simulateEarlyRepaymentTool);

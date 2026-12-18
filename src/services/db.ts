@@ -101,7 +101,8 @@ const STORAGE_KEYS = {
     // Loans and liabilities (Epic E09)
     LIABILITIES: 'glassfolio_liabilities',
     LIABILITY_SETTINGS: 'glassfolio_liability_settings',
-    PROJECTION_SETTINGS: 'glassfolio_projection_settings'
+    PROJECTION_SETTINGS: 'glassfolio_projection_settings',
+    LAST_SEEN_RELEASE: 'glassfolio_last_seen_release'
 };
 
 /**
@@ -683,6 +684,16 @@ class MockDB {
 
     saveProjectionSettings(settings: unknown) {
         appStorage.setItem(STORAGE_KEYS.PROJECTION_SETTINGS, JSON.stringify(settings));
+    }
+
+    /** Id of the newest changelog entry this vault has seen (Epic E44), or null before the first check */
+    getLastSeenRelease(): string | null {
+        const value = appStorage.getItem(STORAGE_KEYS.LAST_SEEN_RELEASE);
+        return value && /^[a-z0-9-]{1,40}$/.test(value) ? value : null;
+    }
+
+    saveLastSeenRelease(id: string) {
+        appStorage.setItem(STORAGE_KEYS.LAST_SEEN_RELEASE, id);
     }
 
     getCashflowSettings(): CashflowSettings {

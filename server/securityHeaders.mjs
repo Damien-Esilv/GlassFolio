@@ -56,6 +56,12 @@ export const USER_KEY_ORIGINS = Object.freeze([
 ]);
 
 /**
+ * Latest GlassFolio release (Epic E44): a self-hosted installation asks GitHub's public API whether a newer version
+ * exists (src/services/updates/updateCheckService.ts). Local profile only: the hosted app updates itself.
+ */
+export const RELEASE_CHECK_ORIGINS = Object.freeze(['https://api.github.com']);
+
+/**
  * Trusted Types policies the client registers (src/services/security/trustedTypes.ts). Any other
  * policy name, and any raw string reaching an HTML/script sink, is refused by the browser.
  * A test keeps this list and the client code in sync.
@@ -72,7 +78,7 @@ export const CSP_PROFILES = Object.freeze({
   /** Self-hosted Docker image / `npm run dev`: market data goes through the same-origin /yf proxy. */
   local: Object.freeze({
     scriptSrc: Object.freeze(["'self'"]),
-    connectSrc: Object.freeze(["'self'", ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...USER_KEY_ORIGINS, ...LOCAL_AI_ORIGINS]),
+    connectSrc: Object.freeze(["'self'", ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...USER_KEY_ORIGINS, ...RELEASE_CHECK_ORIGINS, ...LOCAL_AI_ORIGINS]),
     imgSrc: Object.freeze(["'self'", 'data:', 'blob:']),
     frameSrc: Object.freeze(["'none'"]),
   }),

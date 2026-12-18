@@ -213,5 +213,11 @@
       "title": "Connexion depuis un nouvel appareil",
       "message": "Votre compte a été ouvert depuis un appareil jamais vu auparavant."
     }
+  },
+  "release": {
+    "title": "GlassFolio {{version}} est disponible",
+    "message_one": "{{count}} nouveauté dans cette version : découvrez-la.",
+    "message_other": "{{count}} nouveautés dans cette version : découvrez-les.",
+    "action": "Voir les nouveautés"
   }
 }

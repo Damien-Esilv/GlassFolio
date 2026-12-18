@@ -41,6 +41,20 @@
       }
     },
     {
+      "name": "check_for_update",
+      "description": "Whether a newer GlassFolio version exists for this installation and how to get it. Hosted app: always up to date (new versions are live at the next page load). Desktop app: the new version downloads in the background, then the round \"Restart to update\" button in the header installs it. Docker: compares with the latest GitHub release; the update is the command `docker compose pull && docker compose up -d` next to the compose file. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "check_for_update",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "compare_projection_scenarios",
       "description": "Compare the scenarios of the Projection page over the same amounts: typical bank offers (livret_a, fonds_euros, bank_cautious, bank_balanced, bank_dynamic) and optimised ones (etf_pea, etf_life_insurance, etf_cto). Uses the assumptions saved on the page unless given. Returns for each scenario its wrapper, return and fees, its net value at each horizon and the gap with the bank offer it improves on. Read-only. Ids: livret_a, fonds_euros, bank_cautious, bank_balanced, bank_dynamic, etf_pea, etf_life_insurance, etf_cto.",
       "inputSchema": {
@@ -868,6 +882,25 @@
       },
       "annotations": {
         "title": "get_rate_watch",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_release_notes",
+      "description": "What changed in GlassFolio, newest version first: version, date, title and each highlight (new or improved), in the language of the interface. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "Number of versions, newest first. Default 3."
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_release_notes",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false

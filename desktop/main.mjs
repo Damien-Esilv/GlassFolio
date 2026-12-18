@@ -207,6 +207,8 @@ function setUpUpdates() {
     pid: process.pid,
     workRoot: app.getPath('temp'),
     standardUpdater: autoUpdater,
+    // A found update is downloaded and verified right away; the round button then only restarts the app
+    downloadInBackground: true,
     quitApp: () => {
       quitting = true;
       app.quit();

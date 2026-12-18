@@ -213,5 +213,11 @@
       "title": "Sign-in from a new device",
       "message": "Your account was opened from a device it had not seen before."
     }
+  },
+  "release": {
+    "title": "GlassFolio {{version}} is out",
+    "message_one": "{{count}} change in this version: see what is new.",
+    "message_other": "{{count}} changes in this version: see what is new.",
+    "action": "See what’s new"
   }
 }

@@ -167,5 +167,16 @@
         "all": "Tout",
         "week": "Semaine",
         "lvl": "Niv"
+    },
+    "update": {
+        "pill": "Mise à jour",
+        "desktopLabel": "Installer GlassFolio {{version}} maintenant",
+        "selfHostedLabel": "GlassFolio {{version}} est disponible : comment mettre à jour",
+        "selfHostedTitle": "GlassFolio {{version}} est disponible",
+        "selfHostedBody": "Lancez cette commande à côté de votre fichier compose : Docker télécharge les nouvelles images et redémarre GlassFolio. Vos données restent dans leur volume.",
+        "copy": "Copier la commande",
+        "releaseNotes": "Nouveautés",
+        "restart": "Redémarrer pour mettre à jour",
+        "desktopReadyLabel": "GlassFolio {{version}} est téléchargé : redémarrer pour l’installer"
     }
 }

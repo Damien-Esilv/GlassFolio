@@ -7,7 +7,7 @@
  */
 
 export type DesktopPlatform = 'mac' | 'win' | 'linux';
-export type DesktopUpdateStatus = 'idle' | 'checking' | 'upToDate' | 'available' | 'downloading' | 'restarting' | 'error';
+export type DesktopUpdateStatus = 'idle' | 'checking' | 'upToDate' | 'available' | 'downloading' | 'ready' | 'restarting' | 'error';
 /** How the new version gets installed: by the app itself, by our own macOS swap, through the release page, or not at all. */
 export type DesktopUpdateStrategy = 'standard' | 'mac-guided' | 'manual' | 'disabled';
 

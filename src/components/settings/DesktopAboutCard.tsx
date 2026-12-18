@@ -34,18 +34,18 @@ export const DesktopAboutCard: React.FC = () => {
             <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-secondary" role="status" aria-live="polite">
-                        {status === 'available' && update?.version
-                            ? t('desktop:about.status.available', { version: update.version })
+                        {(status === 'available' || status === 'ready') && update?.version
+                            ? t(`desktop:about.status.${status}`, { version: update.version })
                             : t(`desktop:about.status.${statusKey}`)}
                     </p>
                     <div className="flex gap-2">
-                        {status === 'available' && update?.version ? (
+                        {(status === 'available' || status === 'ready') && update?.version ? (
                             <button
                                 type="button"
                                 onClick={() => (update.strategy === 'manual' ? void openDesktopReleasePage() : void install())}
                                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors"
                             >
-                                {t(update.strategy === 'manual' ? 'desktop:update.openReleasePage' : 'desktop:update.now')}
+                                {t(update.strategy === 'manual' ? 'desktop:update.openReleasePage' : status === 'ready' ? 'desktop:update.restartNow' : 'desktop:update.now')}
                             </button>
                         ) : (
                             <button
