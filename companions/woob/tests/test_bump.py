@@ -45,3 +45,17 @@ def test_stops_on_a_missing_package_or_version(tmp_path, capsys, deps, module, e
 def test_pin_refuses_what_is_not_a_commit(tmp_path):
     with pytest.raises(SystemExit):
         bump.pin(str(tmp_path / "x.json"), "master")
+
+
+def test_pin_dockerfile_moves_the_image_to_the_same_commit(tmp_path):
+    dockerfile = tmp_path / "woob.Dockerfile"
+    dockerfile.write_text("FROM x AS woob-source\nARG WOOB_COMMIT=" + "1" * 40 + "\nRUN true\n")
+    bump.pin_dockerfile(str(dockerfile), "2" * 40)
+    assert "ARG WOOB_COMMIT=" + "2" * 40 + "\n" in dockerfile.read_text()
+
+
+def test_pin_dockerfile_refuses_a_file_without_the_arg(tmp_path):
+    dockerfile = tmp_path / "woob.Dockerfile"
+    dockerfile.write_text("FROM x\n")
+    with pytest.raises(SystemExit):
+        bump.pin_dockerfile(str(dockerfile), "2" * 40)

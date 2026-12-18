@@ -62,7 +62,7 @@ jobs:
         if: steps.woob.outputs.changed == 'true'
         env:
           LATEST: ${{ steps.woob.outputs.latest }}
-        run: python companions/woob/tools/bump.py pin companions/woob/woob-source.json "$LATEST"
+        run: python companions/woob/tools/bump.py pin companions/woob/woob-source.json "$LATEST" docker/woob.Dockerfile
 
       - name: Check the lock still covers Woob and its bank modules
         if: steps.woob.outputs.changed == 'true'
@@ -95,7 +95,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add companions/woob/woob-source.json
+          git add companions/woob/woob-source.json docker/woob.Dockerfile
           git commit -q -m "chore(woob): bump Woob to ${LATEST:0:12} (${date})" -m "Weekly bump: the worker tests passed on the real bank modules of this commit."
           git push -q origin "$BRANCH"
           title="chore(woob): bump Woob to ${LATEST:0:12} (${date})"

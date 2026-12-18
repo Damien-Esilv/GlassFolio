@@ -5,7 +5,7 @@
 
 # 1. Woob source at its pinned commit
 FROM alpine/git@sha256:e4b3f90659bd0bb4f68a3ebbefe976ec5d7b65e9299ec7f11448ecb876b719ec AS woob-source
-ARG WOOB_COMMIT=49f267fe1d3890d994ed511acac3d77dcd884e60
+ARG WOOB_COMMIT=45672f722f38be718f3637030734c6a18638dd86
 WORKDIR /src
 RUN git init -q . \
  && git fetch -q --depth 1 https://gitlab.com/woob/woob.git "$WOOB_COMMIT" \
