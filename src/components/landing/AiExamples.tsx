@@ -54,7 +54,7 @@ export const AiExamples: React.FC = () => {
                   aria-selected={selected}
                   aria-controls="ai-example-panel"
                   onClick={() => setActive(index)}
-                  className={`text-left flex items-start gap-3 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`text-left flex items-start gap-3 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${
                     selected ? 'border-brand/40 bg-brand/10 text-primary' : 'border-subtle bg-canvas text-secondary hover:text-primary hover:border-brand/30'
                   }`}
                 >
@@ -69,7 +69,7 @@ export const AiExamples: React.FC = () => {
             id="ai-example-panel"
             role="tabpanel"
             aria-labelledby={`ai-example-tab-${example.key}`}
-            className="rounded-2xl border border-subtle bg-canvas p-5 sm:p-6 min-h-[22rem] shadow-lg"
+            className="rounded-2xl border border-subtle bg-canvas p-5 sm:p-6 min-h-88 shadow-lg"
           >
             <AnimatePresence mode="wait" initial={false}>
               <m.div key={example.key} className="space-y-4" exit={{ opacity: 0 }} transition={{ duration: LANDING_STAGGER_S * 2 }}>

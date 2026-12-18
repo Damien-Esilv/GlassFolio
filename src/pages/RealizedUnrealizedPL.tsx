@@ -188,7 +188,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                         onClick={() => setPlMode(mode.id as 'ALL' | 'REALIZED' | 'UNREALIZED')}
                         className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                            plMode === mode.id
-                              ? 'bg-card text-brand shadow-sm border border-subtle font-bold'
+                              ? 'bg-card text-brand shadow-xs border border-subtle font-bold'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -205,7 +205,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                         onClick={() => setTimeRange(range)}
                         className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                            timeRange === range
-                              ? 'bg-card text-brand shadow-sm border border-subtle font-bold'
+                              ? 'bg-card text-brand shadow-xs border border-subtle font-bold'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -273,7 +273,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                onClick={() => setSelectedCategories([])}
                className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
                   selectedCategories.length === 0
-                     ? 'bg-brand/10 text-brand border-brand/30 shadow-sm'
+                     ? 'bg-brand/10 text-brand border-brand/30 shadow-xs'
                      : 'bg-card text-tertiary border-subtle hover:text-primary'
                }`}
             >
@@ -295,7 +295,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                      }}
                      className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
                         isSelected
-                           ? 'bg-brand/10 text-brand border-brand/30 shadow-sm'
+                           ? 'bg-brand/10 text-brand border-brand/30 shadow-xs'
                            : 'bg-card text-tertiary border-subtle hover:text-primary'
                      }`}
                   >

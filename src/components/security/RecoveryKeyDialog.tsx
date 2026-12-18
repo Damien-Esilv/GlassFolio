@@ -118,7 +118,7 @@ export const RecoveryKeyDialog: React.FC<RecoveryKeyDialogProps> = ({ recoveryKe
                         type="checkbox"
                         checked={hasConfirmed}
                         onChange={(e) => setHasConfirmed(e.target.checked)}
-                        className="mt-0.5 rounded border-subtle text-brand focus:ring-brand/30 w-4 h-4"
+                        className="mt-0.5 rounded-sm border-subtle text-brand focus:ring-brand/30 w-4 h-4"
                     />
                     <span>{t('auth:recoveryDialog.confirmCheckbox')}</span>
                 </label>

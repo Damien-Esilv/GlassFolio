@@ -15,7 +15,7 @@ This project is an advanced financial dashboard ("GlassFolio"). Homogeneity, aes
 *   **ENFORCEMENT:** Automated CI gates `npm run check:theming` and `npm run check:standards` scan all source files. Any violation will fail the build immediately.
 
 ### 1.2. Design System & Tokens
-*   **Technology:** Tailwind CSS 3 compiled at build time (`tailwind.config.ts`, theme variables in `src/index.css`, no third-party script) + CSS Variables + typed token registry (`src/constants/themeTokens.ts`).
+*   **Technology:** Tailwind CSS 4 compiled at build time (`@tailwindcss/postcss`; `src/index.css` imports Tailwind and loads `tailwind.config.ts` with `@config`; global rules live in `@layer base`/`components` so utilities still win; no third-party script) + CSS Variables + typed token registry (`src/constants/themeTokens.ts`).
 *   **Semantic Intent Tokens (`THEME_INTENT`):**
     Represent financial and contextual meaning. Declare each color once, as a CSS variable in `src/index.css` — `tailwind.config.ts` derives its utilities from those variables automatically (`--color-x`, `--text-x`, `--bg-x`, `--border-x`; see `src/config/tailwindTheme.mjs`) and must never list colors by hand. Changing `--color-positive` in `src/index.css` cascades across all screens, badges, and charts:
     *   `positive` (`text-positive`, `bg-positive`, `bg-positive-subtle`, `border-positive`): Gains, profits, outperformance, success.

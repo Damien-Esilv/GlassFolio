@@ -50,7 +50,7 @@ const WoobBanksInfo: React.FC = () => {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={t('landing:sync.banks.infoLabel')}
-        className="w-8 h-8 rounded-full border border-subtle bg-subtle text-secondary hover:text-primary hover:border-brand/40 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="w-8 h-8 rounded-full border border-subtle bg-subtle text-secondary hover:text-primary hover:border-brand/40 flex items-center justify-center transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Info size={16} aria-hidden="true" />
       </button>
@@ -68,7 +68,7 @@ const WoobBanksInfo: React.FC = () => {
             type="button"
             onClick={() => setOpen(false)}
             aria-label={t('landing:sync.banks.infoClose')}
-            className="text-secondary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+            className="text-secondary hover:text-primary focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
           >
             <X size={16} aria-hidden="true" />
           </button>

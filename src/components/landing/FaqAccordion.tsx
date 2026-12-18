@@ -54,7 +54,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ keys = FAQ_KEYS, tit
             return (
               <div
                 key={key}
-                className="bg-card border border-subtle rounded-2xl overflow-hidden transition-all shadow-sm"
+                className="bg-card border border-subtle rounded-2xl overflow-hidden transition-all shadow-xs"
               >
                 <button
                   type="button"
@@ -62,7 +62,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ keys = FAQ_KEYS, tit
                   aria-expanded={isOpen}
                   aria-controls={contentId}
                   onClick={() => toggle(idx)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 hover:bg-subtle/50 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full p-5 text-left flex items-center justify-between gap-4 hover:bg-subtle/50 transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
                 >
                   <span className="text-sm sm:text-base font-bold text-primary">
                     {t(`landing:faq.items.${key}.question`)}
@@ -91,7 +91,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ keys = FAQ_KEYS, tit
                         type="button"
                         onClick={() => launchDemo('/')}
                         disabled={isLaunchingDemo}
-                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-full border border-brand/30 bg-brand/10 hover:bg-brand/15 text-brand text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-60 cursor-pointer"
+                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-full border border-brand/30 bg-brand/10 hover:bg-brand/15 text-brand text-sm font-semibold transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary disabled:opacity-60 cursor-pointer"
                       >
                         <Sparkles size={15} className="shrink-0 transition-transform duration-300 group-hover:rotate-12" />
                         <span>{isLaunchingDemo ? t('landing:hero.demoCard.ctaLoading') : t('landing:hero.demoCard.cta')}</span>

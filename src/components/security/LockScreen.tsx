@@ -146,8 +146,8 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
         <div className="min-h-screen flex items-center justify-center bg-canvas p-4 relative overflow-hidden">
             {/* Background Atmosphere */}
             <div className="fixed inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-brand/10 blur-[100px]" />
-                <div className="absolute top-[40%] -right-[10%] w-[40%] h-[40%] rounded-full bg-brand/10 blur-[100px]" />
+                <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-brand/10 blur-[100px]" />
+                <div className="absolute top-[40%] right-[-10%] w-[40%] h-[40%] rounded-full bg-brand/10 blur-[100px]" />
             </div>
 
             <div className="relative w-full max-w-md bg-card/60 border border-subtle backdrop-blur-xl rounded-2xl p-8 shadow-2xl">
@@ -228,7 +228,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
                                 type="button"
                                 onClick={handleUnlockWithPasskey}
                                 disabled={isLoading}
-                                className="w-full flex items-center justify-center gap-2 bg-subtle hover:bg-card-hover text-primary px-4 py-2.5 rounded-lg border border-subtle transition-colors text-xs font-semibold shadow-sm"
+                                className="w-full flex items-center justify-center gap-2 bg-subtle hover:bg-card-hover text-primary px-4 py-2.5 rounded-lg border border-subtle transition-colors text-xs font-semibold shadow-xs"
                             >
                                 <Fingerprint size={16} className="text-brand" />
                                 {t('security:lockScreen.unlockWithPasskey')}
@@ -334,7 +334,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
 
             {/* Confirmation Modal for Reset Vault */}
             {showResetConfirm && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
                     <div className="w-full max-w-md bg-card border border-error/30 rounded-2xl p-6 shadow-2xl">
                         <div className="flex items-center gap-3 text-error mb-3">
                             <div className="w-10 h-10 rounded-xl bg-error/15 flex items-center justify-center shrink-0">

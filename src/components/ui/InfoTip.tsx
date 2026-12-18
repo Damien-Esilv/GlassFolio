@@ -23,7 +23,7 @@ export const InfoTip: React.FC<InfoTipProps> = ({ label, children }) => {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex items-center justify-center w-5 h-5 shrink-0 rounded-full text-tertiary hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
+        className="inline-flex items-center justify-center w-5 h-5 shrink-0 rounded-full text-tertiary hover:text-primary focus:outline-hidden focus:ring-2 focus:ring-primary transition-colors"
       >
         <Info size={14} aria-hidden="true" />
       </button>

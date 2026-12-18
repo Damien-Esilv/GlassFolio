@@ -43,7 +43,7 @@ const MappingProfilesPanel: React.FC<MappingProfilesPanelProps> = ({
     };
 
     return (
-        <div className="bg-card border border-subtle rounded-xl p-4 shadow-sm space-y-3">
+        <div className="bg-card border border-subtle rounded-xl p-4 shadow-xs space-y-3">
             <div className="flex items-center gap-2">
                 <Bookmark size={16} className="text-brand" />
                 <h3 className="text-sm font-bold text-primary">{t('mappingProfiles.title')}</h3>
@@ -126,7 +126,7 @@ const MappingProfilesPanel: React.FC<MappingProfilesPanelProps> = ({
                         onKeyDown={e => { if (e.key === 'Enter') void handleSave(); }}
                         placeholder={t('mappingProfiles.namePlaceholder')}
                         aria-label={t('mappingProfiles.namePlaceholder')}
-                        className={`${inputClass} flex-1 min-w-[12rem]`}
+                        className={`${inputClass} flex-1 min-w-48`}
                     />
                     <Button size="sm" variant="secondary" onClick={() => void handleSave()} disabled={!newName.trim()}>
                         <Save size={14} className="mr-1" /> {t('mappingProfiles.save')}

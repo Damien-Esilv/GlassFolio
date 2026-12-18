@@ -1,8 +1,37 @@
 /*
  * Global styles: theme tokens (CSS variables per data-theme) and app-wide rules.
- * Order matters and mirrors the former index.html setup: these rules first, then Tailwind
- * (preflight + utilities), so utilities keep winning over same-specificity rules above.
+ * Tailwind 4 puts preflight and utilities in native cascade layers (base < components < utilities), and a rule
+ * outside any layer beats every layered one. So the theme variables stay unlayered, while the element and class
+ * rules below live in @layer base / components: utilities keep winning over them, as they did in Tailwind 3.
+ * Colors are derived from these variables by tailwind.config.ts (@config below), never listed twice.
  */
+
+@import "tailwindcss";
+@config "../tailwind.config.ts";
+
+/* Same dark strategy as Tailwind 3 (darkMode: class): .dark sits on <html>, set by AuthContext with data-theme. */
+@custom-variant dark (&:is(.dark *));
+
+/* Tailwind 3 defaults kept, so the 800+ bare `border` classes and buttons look the same (official compatibility block). */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border-subtle, currentColor);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-tertiary);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 :root {
   /* Base Palette - Light (Default) */
@@ -475,249 +504,252 @@
   --color-cashflow-ramp-7: #d74553;
 }
 
-body {
-  font-family: 'Inter', sans-serif;
-  /* Same grayscale smoothing on every screen: without it macOS draws light text on dark
-     themes thicker and rougher than the rest of the interface (TGLA-296). */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' on, 'cv05' on;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-/* Utilities */
-.card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 0.75rem;
-  /* 12px */
-}
-
-/* Custom Animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+/* Element and class rules: in the components layer, so any utility on the same element still wins. */
+@layer components {
+  body {
+    font-family: 'Inter', sans-serif;
+    /* Same grayscale smoothing on every screen: without it macOS draws light text on dark
+       themes thicker and rougher than the rest of the interface (TGLA-296). */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' on, 'cv05' on;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
-  to {
-    opacity: 1;
+
+  /* Utilities */
+  .card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    /* 12px */
   }
-}
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
+  /* Custom Animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
-}
 
-@keyframes scaleUp {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
+  @keyframes scaleUp {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
+
+  @keyframes growWidth {
+    from {
+      width: 0%;
+    }
+    to {
+      width: var(--target-width, 100%);
+    }
   }
-}
 
-@keyframes growWidth {
-  from {
-    width: 0%;
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
   }
-  to {
-    width: var(--target-width, 100%);
+
+  .animate-fade-in {
+    animation: fadeIn var(--anim-duration, 1200ms) ease-in-out both;
   }
-}
 
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
+  .animate-fade-in-up {
+    animation: fadeInUp var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  to {
-    opacity: 1;
-    transform: translateX(0);
+
+  /* Durations come from src/constants/animations.ts (ANIMATION_CSS_VARIABLES); the fallbacks hold the same values.
+     Faster variant for table rows — appears quickly one by one */
+  .animate-row-in {
+    animation: fadeInUp var(--anim-row-duration, 350ms) cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-}
 
-.animate-fade-in {
-  animation: fadeIn var(--anim-duration, 1200ms) ease-in-out both;
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Durations come from src/constants/animations.ts (ANIMATION_CSS_VARIABLES); the fallbacks hold the same values.
-   Faster variant for table rows — appears quickly one by one */
-.animate-row-in {
-  animation: fadeInUp var(--anim-row-duration, 350ms) cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-scale-up {
-  animation: scaleUp var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-slide-in-left {
-  animation: slideInLeft var(--anim-slide-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-grow-width {
-  animation: growWidth var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Cash flow Sankey ribbons (pathLength 1): drawn from their source to their target */
-@keyframes flowDraw {
-  from {
-    stroke-dashoffset: 1;
+  .animate-scale-up {
+    animation: scaleUp var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  to {
-    stroke-dashoffset: 0;
+
+  .animate-slide-in-left {
+    animation: slideInLeft var(--anim-slide-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-}
 
-.animate-flow-draw {
-  stroke-dasharray: 1;
-  animation: flowDraw var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Custom Scrollbar */
-/* Public showcase surfaces (landing + self-host guide). Colors come from theme tokens only. */
-@keyframes auroraDrift {
-  0% {
-    transform: translate3d(-4%, -2%, 0) scale(1);
+  .animate-grow-width {
+    animation: growWidth var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
-  50% {
-    transform: translate3d(3%, 2%, 0) scale(1.06);
+
+  /* Cash flow Sankey ribbons (pathLength 1): drawn from their source to their target */
+  @keyframes flowDraw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
   }
-  100% {
-    transform: translate3d(-2%, 4%, 0) scale(0.98);
+
+  .animate-flow-draw {
+    stroke-dasharray: 1;
+    animation: flowDraw var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-}
 
-.landing-aurora {
-  position: absolute;
-  inset: -20% -10% auto;
-  height: 120%;
-  pointer-events: none;
-  background:
-    radial-gradient(38% 46% at 22% 32%, color-mix(in srgb, var(--color-brand) 30%, transparent), transparent 70%),
-    radial-gradient(32% 40% at 78% 22%, color-mix(in srgb, var(--color-accent-cyan) 18%, transparent), transparent 70%),
-    radial-gradient(30% 36% at 60% 70%, color-mix(in srgb, var(--color-accent-indigo) 16%, transparent), transparent 70%);
-  filter: blur(48px);
-  /* First keyframe as resting position, composited from first paint: otherwise its start counts as a layout shift */
-  transform: translate3d(-4%, -2%, 0);
-  will-change: transform;
-  animation: auroraDrift 22s ease-in-out infinite alternate;
-}
-
-.landing-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--border-strong) 45%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--border-strong) 45%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 75%);
-}
-
-.landing-header-glass {
-  background-color: color-mix(in srgb, var(--bg-card) 78%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-}
-
-.landing-terminal {
-  background-color: color-mix(in srgb, var(--bg-canvas) 88%, var(--text-primary) 4%);
-}
-
-.landing-caret {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.1em;
-  margin-left: 2px;
-  vertical-align: text-bottom;
-  background-color: var(--color-brand);
-  animation: caretBlink 1s steps(1) infinite;
-}
-
-@keyframes caretBlink {
-  50% {
-    opacity: 0;
+  /* Custom Scrollbar */
+  /* Public showcase surfaces (landing + self-host guide). Colors come from theme tokens only. */
+  @keyframes auroraDrift {
+    0% {
+      transform: translate3d(-4%, -2%, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(3%, 2%, 0) scale(1.06);
+    }
+    100% {
+      transform: translate3d(-2%, 4%, 0) scale(0.98);
+    }
   }
-}
 
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  .landing-aurora {
+    position: absolute;
+    inset: -20% -10% auto;
+    height: 120%;
+    pointer-events: none;
+    background:
+      radial-gradient(38% 46% at 22% 32%, color-mix(in srgb, var(--color-brand) 30%, transparent), transparent 70%),
+      radial-gradient(32% 40% at 78% 22%, color-mix(in srgb, var(--color-accent-cyan) 18%, transparent), transparent 70%),
+      radial-gradient(30% 36% at 60% 70%, color-mix(in srgb, var(--color-accent-indigo) 16%, transparent), transparent 70%);
+    filter: blur(48px);
+    /* First keyframe as resting position, composited from first paint: otherwise its start counts as a layout shift */
+    transform: translate3d(-4%, -2%, 0);
+    will-change: transform;
+    animation: auroraDrift 22s ease-in-out infinite alternate;
+  }
 
-::-webkit-scrollbar-track {
-  background: var(--bg-canvas);
-}
+  .landing-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--border-strong) 45%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--border-strong) 45%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 75%);
+  }
 
-::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 4px;
-}
+  .landing-header-glass {
+    background-color: color-mix(in srgb, var(--bg-card) 78%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-tertiary);
-}
+  .landing-terminal {
+    background-color: color-mix(in srgb, var(--bg-canvas) 88%, var(--text-primary) 4%);
+  }
 
-/* Refined Global Text Selection: Transparent Background (No Rectangles), Single Semantic Token */
-::selection {
-  background-color: transparent;
-  color: var(--color-primary);
-}
+  .landing-caret {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background-color: var(--color-brand);
+    animation: caretBlink 1s steps(1) infinite;
+  }
 
-/* Preserve Full Readability on Blue / Brand Surfaces (e.g. Buttons & Badges) */
-.bg-primary ::selection,
-.bg-primary::selection,
-.bg-brand ::selection,
-.bg-brand::selection,
-.bg-brand-static ::selection,
-.bg-brand-static::selection,
-[class*="bg-primary"] ::selection,
-[class*="bg-primary"]::selection,
-[class*="bg-brand"] ::selection,
-[class*="bg-brand"]::selection {
-  background-color: rgba(255, 255, 255, 0.25) !important;
-  color: inherit !important;
-  text-shadow: none !important;
-}
+  @keyframes caretBlink {
+    50% {
+      opacity: 0;
+    }
+  }
 
-/* Interactive Elements: Non-selectable to Prevent Selection Traps and Drag Glitches */
-button,
-a,
-nav,
-[role="button"],
-[role="tab"] {
-  -webkit-user-select: none;
-  user-select: none;
-}
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
-input,
-textarea {
-  -webkit-user-select: text;
-  user-select: text;
-}
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
 
-input::selection,
-textarea::selection {
-  background-color: var(--border-strong);
-  color: inherit;
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-tertiary);
+  }
+
+  /* Refined Global Text Selection: Transparent Background (No Rectangles), Single Semantic Token */
+  ::selection {
+    background-color: transparent;
+    color: var(--color-primary);
+  }
+
+  /* Preserve Full Readability on Blue / Brand Surfaces (e.g. Buttons & Badges) */
+  .bg-primary ::selection,
+  .bg-primary::selection,
+  .bg-brand ::selection,
+  .bg-brand::selection,
+  .bg-brand-static ::selection,
+  .bg-brand-static::selection,
+  [class*="bg-primary"] ::selection,
+  [class*="bg-primary"]::selection,
+  [class*="bg-brand"] ::selection,
+  [class*="bg-brand"]::selection {
+    background-color: rgba(255, 255, 255, 0.25) !important;
+    color: inherit !important;
+    text-shadow: none !important;
+  }
+
+  /* Interactive Elements: Non-selectable to Prevent Selection Traps and Drag Glitches */
+  button,
+  a,
+  nav,
+  [role="button"],
+  [role="tab"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  input::selection,
+  textarea::selection {
+    background-color: var(--border-strong);
+    color: inherit;
+  }
 }
 
 /* Accessibility: Respect Reduced Motion */
@@ -731,10 +763,6 @@ textarea::selection {
     scroll-behavior: auto !important;
   }
 }
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 @layer base {
   /* Dropdowns keep the field's rounding in every browser: Safari draws native selects square unless their native

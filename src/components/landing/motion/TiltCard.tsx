@@ -37,7 +37,7 @@ export const TiltCard: React.FC<TiltCardProps> = ({ children, className, maxTilt
   }
 
   return (
-    <div className="[perspective:1400px] h-full w-full">
+    <div className="perspective-[1400px] h-full w-full">
       <m.div
         className={className}
         style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}

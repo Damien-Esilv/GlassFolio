@@ -274,7 +274,7 @@ const Signup: React.FC = () => {
                isExternalShowcase ? (
                   <a
                      href={showcaseDestination}
-                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-sm"
+                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-xs"
                   >
                      <ArrowLeft size={14} />
                      <span className="hidden sm:inline">{t('navigation:brandName')}</span>
@@ -282,7 +282,7 @@ const Signup: React.FC = () => {
                ) : (
                   <Link
                      to="/welcome"
-                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-sm"
+                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-xs"
                   >
                      <ArrowLeft size={14} />
                      <span className="hidden sm:inline">{t('navigation:brandName')}</span>
@@ -298,8 +298,8 @@ const Signup: React.FC = () => {
 
          {/* Background Elements */}
          <div className="fixed inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute -bottom-[20%] -right-[10%] w-[50%] h-[50%] rounded-full bg-brand/10 blur-[100px]"></div>
-            <div className="absolute top-[20%] -left-[10%] w-[40%] h-[40%] rounded-full bg-brand/10 blur-[100px]"></div>
+            <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-brand/10 blur-[100px]"></div>
+            <div className="absolute top-[20%] left-[-10%] w-[40%] h-[40%] rounded-full bg-brand/10 blur-[100px]"></div>
          </div>
 
          <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-8 shadow-2xl">
@@ -441,7 +441,7 @@ const Signup: React.FC = () => {
                         required
                         checked={acceptedLegal}
                         onChange={(e) => setAcceptedLegal(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
                      />
                      <span>
                         <Trans

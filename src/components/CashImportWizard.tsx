@@ -148,7 +148,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
     <div className="space-y-8 max-w-3xl mx-auto">
       {/* Loading overlay */}
       {isLoading && (
-        <div className="fixed inset-0 bg-canvas/80 z-50 flex items-center justify-center backdrop-blur-sm">
+        <div className="fixed inset-0 bg-canvas/80 z-50 flex items-center justify-center backdrop-blur-xs">
           <div className="text-center">
             <div className="w-12 h-12 border-4 border-success border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-primary">{t('common:labels.processing')}</p>
@@ -226,7 +226,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
       )}
 
       {step === 'manual' && (
-        <div className="animate-fade-in-up space-y-6 bg-card border border-subtle rounded-xl p-6 shadow-sm">
+        <div className="animate-fade-in-up space-y-6 bg-card border border-subtle rounded-xl p-6 shadow-xs">
           <h3 className="text-lg font-bold text-primary">{t('cashWizard.manualForm.title')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -299,7 +299,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
 
       {step === 'csv_mapping' && (
         <div className="animate-fade-in-up space-y-6">
-          <div className="bg-card border border-subtle rounded-xl p-6 shadow-sm space-y-4">
+          <div className="bg-card border border-subtle rounded-xl p-6 shadow-xs space-y-4">
             <h3 className="text-lg font-bold text-primary">{t('cashWizard.csvMapping.title')}</h3>
             <p className="text-secondary text-sm">{t('cashWizard.csvMapping.description')}</p>
 
@@ -335,7 +335,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
           </div>
 
           {/* Preview rows */}
-          <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-sm">
+          <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-xs">
             <div className="px-4 py-3 border-b border-subtle bg-subtle/50">
               <h3 className="text-sm font-bold text-primary">{t('snapshotWizard.preview.title')}</h3>
             </div>
@@ -375,7 +375,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
       )}
 
       {step === 'success' && (
-        <div className="animate-fade-in-up max-w-md mx-auto text-center space-y-6 bg-card border border-subtle rounded-xl p-8 shadow-sm">
+        <div className="animate-fade-in-up max-w-md mx-auto text-center space-y-6 bg-card border border-subtle rounded-xl p-8 shadow-xs">
           <div className="w-20 h-20 bg-success/20 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle className="text-success" size={48} />
           </div>

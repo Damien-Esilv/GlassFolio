@@ -81,7 +81,7 @@ export const BrandChip: React.FC<BrandChipProps> = ({ name, icon, size = 'md', s
       {name}
     </span>
   ) : (
-    <span className={`inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full border border-strong ${MD_SURFACE[surface]} text-sm font-semibold text-primary whitespace-nowrap shadow-sm`}>
+    <span className={`inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full border border-strong ${MD_SURFACE[surface]} text-sm font-semibold text-primary whitespace-nowrap shadow-xs`}>
       <BrandAvatar icon={icon} size={32} />
       {name}
     </span>

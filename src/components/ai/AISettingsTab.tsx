@@ -250,7 +250,7 @@ export const AISettingsTab: React.FC = () => {
                 onClick={() => handleCategorySelect(c.id)}
                 className={`cursor-pointer p-4 rounded-xl border transition-all text-left space-y-2 ${
                   isSelected
-                    ? 'bg-primary/10 border-primary shadow-sm'
+                    ? 'bg-primary/10 border-primary shadow-xs'
                     : 'bg-subtle/50 hover:bg-subtle border-subtle'
                 }`}
               >
@@ -522,7 +522,7 @@ export const AISettingsTab: React.FC = () => {
               onChange={(e) => updateAISettings({ ...settings, enableThinking: e.target.checked })}
               className="sr-only peer"
             />
-            <div className="w-9 h-5 bg-card border border-subtle peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-secondary after:border-subtle after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary peer-checked:after:bg-white" />
+            <div className="w-9 h-5 bg-card border border-subtle peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-secondary after:border-subtle after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary peer-checked:after:bg-white" />
           </label>
         </div>
       </div>

@@ -45,7 +45,7 @@ export const PerformerClassesSetting: React.FC = () => {
                             type="button"
                             aria-pressed={selected}
                             onClick={() => toggle(id)}
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${
                                 selected
                                     ? `border-transparent ${config.bgClass} text-primary`
                                     : 'border-subtle text-tertiary hover:text-secondary'

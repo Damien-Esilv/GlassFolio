@@ -150,7 +150,7 @@ export const CashflowSettingsDialog: React.FC<{
                                         type="checkbox"
                                         checked={account.included}
                                         onChange={() => toggleAccount(account.id)}
-                                        className="rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
+                                        className="rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
                                     />
                                     <span className="flex-1 truncate">{account.instituteName ? `${account.instituteName} · ${account.name}` : account.name}</span>
                                 </label>
@@ -166,7 +166,7 @@ export const CashflowSettingsDialog: React.FC<{
                                 type="checkbox"
                                 checked={settings.includeInvestmentIncome}
                                 onChange={e => void save({ includeInvestmentIncome: e.target.checked })}
-                                className="rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
+                                className="rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
                             />
                             {t('cashflow:settings.investmentIncome')}
                         </label>
@@ -181,7 +181,7 @@ export const CashflowSettingsDialog: React.FC<{
                                 type="checkbox"
                                 checked={settings.merchantLogos !== false}
                                 onChange={e => void save({ merchantLogos: e.target.checked })}
-                                className="mt-0.5 rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
+                                className="mt-0.5 rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
                             />
                             <span className="space-y-0.5">
                                 <span className="block">{t('cashflow:settings.merchantLogos')}</span>
@@ -235,7 +235,7 @@ export const CashflowSettingsDialog: React.FC<{
                                 {parents.map(parent => <option key={parent.id} value={parent.id}>{labels.categoryName(parent.id)}</option>)}
                             </select>
                         </label>
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-secondary flex-1 min-w-[10rem]">
+                        <label className="flex flex-col gap-1 text-xs font-semibold text-secondary flex-1 min-w-40">
                             <span>{t('cashflow:settings.name')}</span>
                             <input ref={nameRef} type="text" value={name} maxLength={40} onChange={e => setName(e.target.value)} className={`${field} w-full`} />
                         </label>

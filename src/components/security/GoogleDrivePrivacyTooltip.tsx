@@ -38,7 +38,7 @@ export const GoogleDrivePrivacyTooltip: React.FC = () => {
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 onMouseEnter={() => setIsOpen(true)}
-                className="inline-flex items-center gap-1.5 text-xs text-secondary hover:text-primary transition-colors focus:outline-none focus:ring-1 focus:ring-primary rounded px-1.5 py-0.5"
+                className="inline-flex items-center gap-1.5 text-xs text-secondary hover:text-primary transition-colors focus:outline-hidden focus:ring-1 focus:ring-primary rounded-sm px-1.5 py-0.5"
                 aria-expanded={isOpen}
                 aria-label={t('auth:googleDrivePrivacy.buttonLabel', "Pourquoi l'accès au Drive ?")}
             >
@@ -60,7 +60,7 @@ export const GoogleDrivePrivacyTooltip: React.FC = () => {
                         <button
                             type="button"
                             onClick={() => setIsOpen(false)}
-                            className="text-secondary hover:text-primary transition-colors p-0.5 rounded"
+                            className="text-secondary hover:text-primary transition-colors p-0.5 rounded-sm"
                             aria-label={t('common:close', 'Fermer')}
                         >
                             <X size={14} />

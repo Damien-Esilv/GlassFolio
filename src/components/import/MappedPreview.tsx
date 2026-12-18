@@ -20,7 +20,7 @@ const MappedPreview: React.FC<MappedPreviewProps> = ({ rows, ready }) => {
     const shown = rows.slice(0, MAPPED_PREVIEW_ROWS);
 
     return (
-        <section aria-labelledby={headingId} className="bg-card border border-subtle rounded-xl p-4 sm:p-6 space-y-4 shadow-sm">
+        <section aria-labelledby={headingId} className="bg-card border border-subtle rounded-xl p-4 sm:p-6 space-y-4 shadow-xs">
             <header>
                 <h2 id={headingId} className="text-lg font-bold text-primary">{t('importWizard.mappedPreview.title')}</h2>
                 <p className="text-secondary text-sm mt-1">{t('importWizard.mappedPreview.hint')}</p>

@@ -131,7 +131,7 @@ const DynamicCalendarSection: React.FC = () => {
     return (
         <div className="space-y-6 animate-fade-in">
             {/* Top controls: Year, Department, Internet refresh */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-subtle p-5 rounded-2xl shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-subtle p-5 rounded-2xl shadow-xs">
                 <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-2">
                         <label className="text-xs font-semibold text-secondary uppercase tracking-wider">
@@ -177,7 +177,7 @@ const DynamicCalendarSection: React.FC = () => {
             </div>
 
             {/* Personalized Deadline Hero Banner */}
-            <div className="relative overflow-hidden rounded-2xl border border-subtle bg-gradient-to-br from-card via-card to-brand/5 p-6 shadow-md">
+            <div className="relative overflow-hidden rounded-2xl border border-subtle bg-linear-to-br from-card via-card to-brand/5 p-6 shadow-md">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-2">
                         <div className="flex items-center gap-2">
@@ -242,13 +242,13 @@ const DynamicCalendarSection: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div className={`p-4 rounded-xl border transition-all ${
                         userDeadlines.userZone === 'zone_1'
-                            ? 'bg-brand/10 border-brand shadow-sm ring-1 ring-brand'
+                            ? 'bg-brand/10 border-brand shadow-xs ring-1 ring-brand'
                             : 'bg-card border-subtle'
                     }`}>
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-bold uppercase text-primary">{t('tax:guide.calendar.zone1Title')}</span>
                             {userDeadlines.userZone === 'zone_1' && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand text-white">
+                                <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-brand text-white">
                                     {t('tax:guide.calendar.activeZoneBadge')}
                                 </span>
                             )}
@@ -261,13 +261,13 @@ const DynamicCalendarSection: React.FC = () => {
 
                     <div className={`p-4 rounded-xl border transition-all ${
                         userDeadlines.userZone === 'zone_2'
-                            ? 'bg-brand/10 border-brand shadow-sm ring-1 ring-brand'
+                            ? 'bg-brand/10 border-brand shadow-xs ring-1 ring-brand'
                             : 'bg-card border-subtle'
                     }`}>
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-bold uppercase text-primary">{t('tax:guide.calendar.zone2Title')}</span>
                             {userDeadlines.userZone === 'zone_2' && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand text-white">
+                                <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-brand text-white">
                                     {t('tax:guide.calendar.activeZoneBadge')}
                                 </span>
                             )}
@@ -280,13 +280,13 @@ const DynamicCalendarSection: React.FC = () => {
 
                     <div className={`p-4 rounded-xl border transition-all ${
                         userDeadlines.userZone === 'zone_3'
-                            ? 'bg-brand/10 border-brand shadow-sm ring-1 ring-brand'
+                            ? 'bg-brand/10 border-brand shadow-xs ring-1 ring-brand'
                             : 'bg-card border-subtle'
                     }`}>
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-bold uppercase text-primary">{t('tax:guide.calendar.zone3Title')}</span>
                             {userDeadlines.userZone === 'zone_3' && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand text-white">
+                                <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-brand text-white">
                                     {t('tax:guide.calendar.activeZoneBadge')}
                                 </span>
                             )}
@@ -548,7 +548,7 @@ const TaxGuide: React.FC = () => {
                             <button
                                 key={c}
                                 onClick={() => setActiveCountry(c)}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeCountry === c ? 'bg-card text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeCountry === c ? 'bg-card text-primary shadow-xs' : 'text-secondary hover:text-primary'}`}
                             >
                                 {t(`tax:common.country.${c}`, { defaultValue: c })}
                             </button>
@@ -570,7 +570,7 @@ const TaxGuide: React.FC = () => {
                     value={search}
                     onChange={e => setSearch(e.target.value)}
                     placeholder={t('tax:guide.searchPlaceholder')}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle border border-subtle text-primary placeholder:text-tertiary text-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle border border-subtle text-primary placeholder:text-tertiary text-sm focus:outline-hidden focus:ring-2 focus:ring-brand focus:border-brand transition-all"
                 />
             </div>
 
@@ -617,7 +617,7 @@ const TaxGuide: React.FC = () => {
                                 <button
                                     key={c}
                                     onClick={() => setActiveCountry(c)}
-                                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${activeCountry === c ? 'bg-card text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
+                                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${activeCountry === c ? 'bg-card text-primary shadow-xs' : 'text-secondary hover:text-primary'}`}
                                 >
                                     {t(`tax:common.country.${c}`, { defaultValue: c })}
                                 </button>

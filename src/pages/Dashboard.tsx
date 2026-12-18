@@ -205,7 +205,7 @@ const Dashboard: React.FC = () => {
                     {t('dashboard:wealth.financial')}{' '}
                     <span className="font-semibold text-primary font-mono">{formatCurrency(wealth.financial, currency, locale)}</span>
                   </span>
-                  {wealth.financialCost > 0 && <TrendBadge value={financialPLPercent} isPercent className="text-[10px] font-bold" />}
+                  {wealth.financialCost > 0 && <TrendBadge value={financialPLPercent} isPercent className="font-bold" />}
                   <span className="text-secondary" title={t('dashboard:wealth.estimatedHint')}>
                     {t('dashboard:wealth.estimated')}{' '}
                     <span className="font-semibold text-primary font-mono">{formatCurrency(wealth.estimated, currency, locale)}</span>
@@ -222,7 +222,7 @@ const Dashboard: React.FC = () => {
                 <button
                   key={range}
                   onClick={() => setTimeRange(range)}
-                  className={`px-3 py-1 text-[10px] rounded-md font-bold transition-all ${timeRange === range ? 'bg-subtle/50 text-primary shadow-sm' : 'text-tertiary hover:text-black/70 dark:hover:text-white/70'}`}
+                  className={`px-3 py-1 text-[10px] rounded-md font-bold transition-all ${timeRange === range ? 'bg-subtle/50 text-primary shadow-xs' : 'text-tertiary hover:text-black/70 dark:hover:text-white/70'}`}
                 >
                   {range}
                 </button>

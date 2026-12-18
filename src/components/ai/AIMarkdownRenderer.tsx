@@ -60,7 +60,7 @@ export const AIMarkdownRenderer: React.FC<AIMarkdownRendererProps> = ({
         <div
           className={`rounded-xl border transition-all overflow-hidden ${
             isLiveThinking
-              ? 'border-brand/40 bg-brand/5 shadow-sm'
+              ? 'border-brand/40 bg-brand/5 shadow-xs'
               : 'border-subtle bg-subtle/40'
           }`}
         >
@@ -302,7 +302,7 @@ function renderInlineMarkdown(text: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 rounded text-[11px] font-mono bg-subtle text-brand border border-subtle"
+          className="px-1.5 py-0.5 rounded-sm text-[11px] font-mono bg-subtle text-brand border border-subtle"
         >
           {part.slice(1, -1)}
         </code>
@@ -349,7 +349,7 @@ const CodeBlock: React.FC<{ language: string; code: string }> = ({ language, cod
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1 hover:text-primary transition-colors py-0.5 px-1.5 rounded hover:bg-card"
+          className="flex items-center gap-1 hover:text-primary transition-colors py-0.5 px-1.5 rounded-sm hover:bg-card"
         >
           {copied ? <Check size={12} className="text-success" /> : <Copy size={12} />}
           <span>{copied ? t('ai:markdown.copied') : t('ai:markdown.copyCode')}</span>

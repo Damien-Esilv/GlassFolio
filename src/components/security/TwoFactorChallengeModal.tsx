@@ -126,7 +126,7 @@ export const TwoFactorChallengeModal: React.FC<TwoFactorChallengeModalProps> = (
                                 id="two-factor-select"
                                 value={selectedFactorId}
                                 onChange={(e) => setSelectedFactorId(e.target.value)}
-                                className="w-full appearance-none pl-9 pr-9 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-sm"
+                                className="w-full appearance-none pl-9 pr-9 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-sm"
                             >
                                 {totpFactors.map(factor => (
                                     <option key={factor.id} value={factor.id}>
@@ -156,7 +156,7 @@ export const TwoFactorChallengeModal: React.FC<TwoFactorChallengeModalProps> = (
                                 placeholder={backupCodes ? t('security:totp.inputPlaceholder') : t('security:totp.codePlaceholder')}
                                 value={code}
                                 onChange={(e) => setCode(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-sm font-mono tracking-widest text-center"
+                                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-sm font-mono tracking-widest text-center"
                             />
                         </div>
                     </div>

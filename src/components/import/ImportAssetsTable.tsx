@@ -133,7 +133,7 @@ export const ImportAssetsTable: React.FC<ImportAssetsTableProps> = ({ instrument
     };
 
     return (
-        <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-sm" data-testid="import-assets">
+        <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-xs" data-testid="import-assets">
             <div className="px-4 py-3 border-b border-subtle">
                 <h3 className="text-sm font-semibold text-primary">{t('transactions:importWizard.assets.title')}</h3>
                 <p className="text-xs text-tertiary mt-0.5">{t('transactions:importWizard.assets.subtitle')}</p>

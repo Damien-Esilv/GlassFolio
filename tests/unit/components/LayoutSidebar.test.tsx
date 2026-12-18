@@ -98,7 +98,7 @@ describe('Layout Sidebar Collapse & Resizing', () => {
     const root = container.firstElementChild as HTMLElement;
     expect(Boolean(sidebar)).toBe(true);
     expect(sidebar.getAttribute('data-collapsed')).toBe('false');
-    expect(sidebar.className).toContain('md:w-[var(--gf-sidebar-w)]');
+    expect(sidebar.className).toContain('md:w-(--gf-sidebar-w)');
     expect(root.style.getPropertyValue('--gf-sidebar-w')).toBe('240px');
     expect(sidebar.textContent).toContain('Glassfolio');
   });

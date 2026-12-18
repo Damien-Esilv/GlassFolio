@@ -429,7 +429,7 @@ const Settings: React.FC = () => {
                                             <div className="flex items-center justify-between mb-1.5">
                                                 <label htmlFor="settings-profile-email" className="block text-xs font-medium text-secondary">{t('settings:profile.emailAddress')}</label>
                                                 {user?.authProvider === 'google' && (
-                                                    <span className="text-[10px] text-subtle flex items-center gap-1 font-medium bg-subtle px-2 py-0.5 rounded border border-subtle">
+                                                    <span className="text-[10px] text-subtle flex items-center gap-1 font-medium bg-subtle px-2 py-0.5 rounded-sm border border-subtle">
                                                         <Lock size={10} className="text-brand" />
                                                         {t('settings:profile.managedByGoogle', 'Managed by Google')}
                                                     </span>
@@ -545,7 +545,7 @@ const Settings: React.FC = () => {
                                         </div>
 
                                         {/* 1. Automatic Mode Card */}
-                                        <div className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${prefData.theme === 'system' ? 'border-primary bg-primary/5 shadow-sm' : 'border-subtle bg-subtle/40'}`}>
+                                        <div className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${prefData.theme === 'system' ? 'border-primary bg-primary/5 shadow-xs' : 'border-subtle bg-subtle/40'}`}>
                                             <div className="flex items-start gap-3.5">
                                                 <div className="p-2.5 rounded-xl bg-card border border-subtle text-primary shrink-0 mt-0.5">
                                                     <Laptop size={18} />
@@ -601,7 +601,7 @@ const Settings: React.FC = () => {
                                                             title={!isUnlocked ? t('settings:preferences.lockedThemeTooltip', { level: themeItem.requiredLevel }) : undefined}
                                                             className={`p-3.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-all ${
                                                                 isSelected
-                                                                    ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary/40'
+                                                                    ? 'border-primary bg-primary/10 shadow-xs ring-1 ring-primary/40'
                                                                     : isUnlocked
                                                                         ? 'border-subtle bg-card hover:bg-card-hover hover:border-strong cursor-pointer'
                                                                         : 'border-subtle bg-subtle/30 opacity-60 cursor-not-allowed'
@@ -611,7 +611,7 @@ const Settings: React.FC = () => {
                                                                 {/* Dynamic Mini Color Dot applying exact theme variables */}
                                                                 <div
                                                                     data-theme={themeItem.key}
-                                                                    className="w-7 h-7 rounded-full bg-canvas border border-subtle flex items-center justify-center shrink-0 shadow-sm"
+                                                                    className="w-7 h-7 rounded-full bg-canvas border border-subtle flex items-center justify-center shrink-0 shadow-xs"
                                                                 >
                                                                     <div className="w-3 h-3 rounded-full bg-brand" />
                                                                 </div>
@@ -635,7 +635,7 @@ const Settings: React.FC = () => {
 
                                                             <div className="shrink-0">
                                                                 {isSelected ? (
-                                                                    <div className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center shadow-sm">
+                                                                    <div className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center shadow-xs">
                                                                         <Check size={12} strokeWidth={3} />
                                                                     </div>
                                                                 ) : !isUnlocked ? (
@@ -810,7 +810,7 @@ const Settings: React.FC = () => {
                                                         step={1}
                                                         value={notifPrefs.dormantCashThresholdPercent}
                                                         onChange={(e) => handleDormantCashChange(parseInt(e.target.value, 10))}
-                                                        className="w-full appearance-none h-2 rounded-lg cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
+                                                        className="w-full appearance-none h-2 rounded-lg cursor-pointer focus:outline-hidden focus:ring-1 focus:ring-primary"
                                                         style={{
                                                             background: `linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) ${Math.min(100, Math.max(0, ((notifPrefs.dormantCashThresholdPercent - 5) / (50 - 5)) * 100))}%, var(--bg-subtle) ${Math.min(100, Math.max(0, ((notifPrefs.dormantCashThresholdPercent - 5) / (50 - 5)) * 100))}%, var(--bg-subtle) 100%)`
                                                         }}
@@ -1072,7 +1072,7 @@ const Settings: React.FC = () => {
 
                     {/* Delete Account GDPR Confirmation Modal (Portal) */}
                     {showDeleteAccountModal && typeof document !== 'undefined' && createPortal(
-                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
                             <div className="bg-card border border-border rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-5">
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-xl bg-negative-subtle text-negative flex items-center justify-center shrink-0">

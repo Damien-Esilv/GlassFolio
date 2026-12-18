@@ -35,6 +35,17 @@ try {
       // Skip local link / workspace dependencies if any
       if (meta.link) continue;
 
+      // A bundled dependency (inBundle) ships inside its parent's tarball: the parent's own hash covers it,
+      // so it is audited through that parent, which must itself carry an integrity hash.
+      if (meta.inBundle) {
+        const parentPath = pkgPath.slice(0, pkgPath.lastIndexOf('/node_modules/'));
+        totalAudited++;
+        if (!lockfile.packages[parentPath]?.integrity) {
+          missingIntegrity.push(`${label}: ${pkgPath} (bundled in ${parentPath}, which has no integrity)`);
+        }
+        continue;
+      }
+
       totalAudited++;
       const integrity = meta.integrity;
 

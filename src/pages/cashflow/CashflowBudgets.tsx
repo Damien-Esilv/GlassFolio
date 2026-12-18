@@ -106,7 +106,7 @@ const CashflowBudgets: React.FC = () => {
                         return (
                             <li key={row.id} className="animate-row-in py-3 space-y-2" style={{ animationDelay: `${staggerDelayMs(index)}ms` }}>
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <span className="flex-1 min-w-[10rem]"><CategoryBadge categoryId={row.id} name={name} customCategories={customCategories} size="md" /></span>
+                                    <span className="flex-1 min-w-40"><CategoryBadge categoryId={row.id} name={name} customCategories={customCategories} size="md" /></span>
                                     <span className="text-sm text-secondary tabular-nums">
                                         {labels.money(row.total?.amount ?? 0)}
                                         {row.status && <> / {labels.money(row.status.limit)}</>}

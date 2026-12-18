@@ -187,7 +187,7 @@ export const MonthTrendChart: React.FC<{
                 {SERIES.map(series => (
                     <span key={series.key} className="flex items-center gap-1.5"><ColorDot cssVar={series.cssVar} />{t(`cashflow:overview.legend.${series.legend}`)}</span>
                 ))}
-                <span className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block w-4 h-0.5 rounded" style={{ backgroundColor: ROLES.savings.cssVar }} />{t('cashflow:overview.legend.savingsRate')}</span>
+                <span className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block w-4 h-0.5 rounded-sm" style={{ backgroundColor: ROLES.savings.cssVar }} />{t('cashflow:overview.legend.savingsRate')}</span>
             </div>
         </div>
     );

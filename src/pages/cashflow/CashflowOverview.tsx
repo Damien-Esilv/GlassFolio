@@ -40,7 +40,7 @@ const relativeChange = (current: number, previous: number | undefined): number |
     previous && previous !== 0 ? ((current - previous) / Math.abs(previous)) * 100 : null;
 
 const HeroChip: React.FC<{ label: string; value: React.ReactNode; cssVar: string; change?: number | null; goodDirection?: 'up' | 'down' }> = ({ label, value, cssVar, change, goodDirection = 'up' }) => (
-    <div className="flex-1 min-w-[9rem] rounded-xl bg-subtle border border-subtle px-4 py-3 space-y-1">
+    <div className="flex-1 min-w-36 rounded-xl bg-subtle border border-subtle px-4 py-3 flex flex-col items-start gap-1">
         <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-tertiary"><ColorDot cssVar={cssVar} />{label}</p>
         <p className="text-lg font-bold text-primary tabular-nums">{value}</p>
         {change !== null && change !== undefined && <TrendBadge value={change} goodDirection={goodDirection} showIcon />}
@@ -159,7 +159,7 @@ const CashflowOverview: React.FC = () => {
                                 role="tab"
                                 aria-selected={tab === key}
                                 onClick={() => setTab(key)}
-                                className={`px-3 py-2 rounded-lg text-center transition-all ${tab === key ? 'bg-card shadow-sm border border-subtle' : ''}`}
+                                className={`px-3 py-2 rounded-lg text-center transition-all ${tab === key ? 'bg-card shadow-xs border border-subtle' : ''}`}
                             >
                                 <span className="block text-[11px] font-semibold text-tertiary">{label}</span>
                                 <span className={`block text-sm sm:text-base font-bold tabular-nums ${tab === key ? 'text-brand' : 'text-primary'}`}><CountUpMoney value={value} labels={labels} /></span>

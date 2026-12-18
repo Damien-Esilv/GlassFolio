@@ -110,7 +110,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
                                 aria-checked={effectiveView === option}
                                 onClick={() => setView(option)}
                                 title={t(`dashboard:wealth.views.${option}Hint`)}
-                                className={`px-2 py-0.5 text-[10px] rounded-md font-bold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${effectiveView === option ? 'bg-card text-primary shadow-sm' : 'text-tertiary hover:text-secondary'}`}
+                                className={`px-2 py-0.5 text-[10px] rounded-md font-bold transition-colors duration-150 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${effectiveView === option ? 'bg-card text-primary shadow-xs' : 'text-tertiary hover:text-secondary'}`}
                             >
                                 {t(`dashboard:wealth.views.${option}`)}
                             </button>
@@ -123,7 +123,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
                 <p className="text-tertiary text-xs my-auto text-center">{t('dashboard:noAssetsAllocation')}</p>
             ) : (
                 <div className="flex flex-col sm:flex-row items-center gap-4 my-auto">
-                    <div className="relative w-36 h-36 flex-shrink-0 flex items-center justify-center">
+                    <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
                                 {/* Slices are parted by a stroke in the card colour: a gap of even width from the inner to
@@ -183,7 +183,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
                             </div>
                         ))}
                         {others.length > 0 && (
-                            <div className="group relative space-y-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} aria-describedby="allocation-others-detail" data-testid="allocation-others">
+                            <div className="group relative space-y-1 rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} aria-describedby="allocation-others-detail" data-testid="allocation-others">
                                 <div className="flex justify-between gap-2 text-xs font-bold">
                                     <span className="text-secondary truncate underline decoration-dotted decoration-tertiary underline-offset-2">
                                         {t('dashboard:wealth.otherClasses', { count: others.length })}
@@ -207,7 +207,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
                                 <div
                                     id="allocation-others-detail"
                                     role="tooltip"
-                                    className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-2 z-20 min-w-[13rem] bg-card border border-border px-3 py-2 rounded-xl shadow-lg space-y-1"
+                                    className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-2 z-20 min-w-52 bg-card border border-border px-3 py-2 rounded-xl shadow-lg space-y-1"
                                 >
                                     {others.map(item => (
                                         <p key={item.type} className="flex items-center justify-between gap-3 text-xs">

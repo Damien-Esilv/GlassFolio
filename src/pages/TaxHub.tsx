@@ -118,7 +118,7 @@ const TaxHub: React.FC = () => {
 
             {/* Disclaimer Banner */}
             <div className="animate-slide-in-left rounded-xl bg-warning/10 border border-warning/30 p-4 flex gap-3">
-                <AlertTriangle size={20} className="text-warning flex-shrink-0 mt-0.5" />
+                <AlertTriangle size={20} className="text-warning shrink-0 mt-0.5" />
                 <div>
                     <h3 className="text-sm font-semibold text-primary mb-1">{t('tax:hub.disclaimerTitle')}</h3>
                     <p className="text-xs text-secondary leading-relaxed">{t('tax:hub.disclaimer')}</p>
@@ -184,8 +184,8 @@ const TaxHub: React.FC = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {[...Array(4)].map((_, i) => (
                         <div key={i} className="rounded-xl bg-card border border-subtle p-4 animate-pulse">
-                            <div className="h-4 bg-subtle rounded w-2/3 mb-3" />
-                            <div className="h-6 bg-subtle rounded w-1/2" />
+                            <div className="h-4 bg-subtle rounded-sm w-2/3 mb-3" />
+                            <div className="h-6 bg-subtle rounded-sm w-1/2" />
                         </div>
                     ))}
                 </div>

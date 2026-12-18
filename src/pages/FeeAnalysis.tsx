@@ -340,7 +340,7 @@ const FeeAnalysis: React.FC = () => {
                                  </div>
 
                                  {/* Recommended Alternative */}
-                                 <div className="flex-1 p-3 rounded-xl bg-card border border-brand/30 shadow-sm">
+                                 <div className="flex-1 p-3 rounded-xl bg-card border border-brand/30 shadow-xs">
                                     <span className="text-[10px] font-bold text-brand uppercase tracking-wider block mb-1">
                                        {t('reports:feeAnalysis.recommendedAlternativeLabel')}
                                     </span>
@@ -374,7 +374,7 @@ const FeeAnalysis: React.FC = () => {
                                     }}
                                     className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 ${
                                        isSelected
-                                          ? 'bg-brand text-white shadow-sm'
+                                          ? 'bg-brand text-white shadow-xs'
                                           : 'bg-brand/10 hover:bg-brand/20 text-brand'
                                     }`}
                                  >
@@ -422,7 +422,7 @@ const FeeAnalysis: React.FC = () => {
                            onClick={() => setComparePeriod(p)}
                            className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
                               comparePeriod === p
-                                 ? 'bg-card text-brand shadow-sm border border-subtle'
+                                 ? 'bg-card text-brand shadow-xs border border-subtle'
                                  : 'text-secondary hover:text-primary'
                            }`}
                         >
@@ -437,7 +437,7 @@ const FeeAnalysis: React.FC = () => {
                         onClick={() => setCompareScaleMode('global')}
                         className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
                            compareScaleMode === 'global'
-                              ? 'bg-card text-primary shadow-sm border border-subtle'
+                              ? 'bg-card text-primary shadow-xs border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -447,7 +447,7 @@ const FeeAnalysis: React.FC = () => {
                         onClick={() => setCompareScaleMode('zoomed')}
                         className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
                            compareScaleMode === 'zoomed'
-                              ? 'bg-card text-primary shadow-sm border border-subtle'
+                              ? 'bg-card text-primary shadow-xs border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -466,7 +466,7 @@ const FeeAnalysis: React.FC = () => {
                               onClick={() => toggleCompareSymbol(sym)}
                               className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all ${
                                  isSelected
-                                    ? 'bg-brand/10 text-brand border-brand/30 shadow-sm'
+                                    ? 'bg-brand/10 text-brand border-brand/30 shadow-xs'
                                     : 'bg-card text-tertiary border-subtle hover:text-primary'
                               }`}
                            >
@@ -624,7 +624,7 @@ const FeeAnalysis: React.FC = () => {
                      onClick={() => setAllocationTab('sectors')}
                      className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all inline-flex items-center gap-1.5 ${
                         allocationTab === 'sectors'
-                           ? 'bg-card text-brand shadow-sm border border-subtle'
+                           ? 'bg-card text-brand shadow-xs border border-subtle'
                            : 'text-secondary hover:text-primary'
                      }`}
                   >
@@ -635,7 +635,7 @@ const FeeAnalysis: React.FC = () => {
                      onClick={() => setAllocationTab('geography')}
                      className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all inline-flex items-center gap-1.5 ${
                         allocationTab === 'geography'
-                           ? 'bg-card text-brand shadow-sm border border-subtle'
+                           ? 'bg-card text-brand shadow-xs border border-subtle'
                            : 'text-secondary hover:text-primary'
                      }`}
                   >
@@ -777,7 +777,7 @@ const FeeAnalysis: React.FC = () => {
                         onClick={() => setScaleMode('global')}
                         className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                            scaleMode === 'global'
-                              ? 'bg-card text-primary shadow-sm border border-subtle'
+                              ? 'bg-card text-primary shadow-xs border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >{t('reports:feeAnalysis.global')}</button>
@@ -785,7 +785,7 @@ const FeeAnalysis: React.FC = () => {
                         onClick={() => setScaleMode('zoomed')}
                         className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                            scaleMode === 'zoomed'
-                              ? 'bg-card text-primary shadow-sm border border-subtle'
+                              ? 'bg-card text-primary shadow-xs border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >{t('reports:feeAnalysis.zoom')}</button>
@@ -799,7 +799,7 @@ const FeeAnalysis: React.FC = () => {
                            onClick={() => setHorizonYears(years)}
                            className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                               horizonYears === years
-                                 ? 'bg-card text-brand shadow-sm border border-subtle'
+                                 ? 'bg-card text-brand shadow-xs border border-subtle'
                                  : 'text-secondary hover:text-primary'
                            }`}
                         >

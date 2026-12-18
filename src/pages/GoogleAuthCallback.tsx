@@ -202,7 +202,7 @@ export const GoogleAuthCallback: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={handleRetry}
-                                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand text-white rounded-xl text-xs font-semibold hover:bg-brand/90 transition-colors shadow-sm"
+                                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand text-white rounded-xl text-xs font-semibold hover:bg-brand/90 transition-colors shadow-xs"
                             >
                                 <RefreshCw size={14} />
                                 <span>

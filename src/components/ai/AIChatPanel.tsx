@@ -428,7 +428,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
           <button
             type="button"
             onClick={() => setOpenInfoId(isInfoOpen ? null : chipKey)}
-            className="p-0.5 rounded text-brand hover:bg-primary/10 transition-colors shrink-0"
+            className="p-0.5 rounded-sm text-brand hover:bg-primary/10 transition-colors shrink-0"
             title={renderPreprocessDescription(att)}
             aria-label={t('ai:attachments.preprocess.infoLabel')}
             aria-expanded={isInfoOpen}
@@ -445,7 +445,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               setPendingAttachments((prev) => prev.filter((item) => item.id !== att.id));
               if (isInfoOpen) setOpenInfoId(null);
             }}
-            className="p-0.5 rounded text-tertiary hover:text-error transition-colors shrink-0"
+            className="p-0.5 rounded-sm text-tertiary hover:text-error transition-colors shrink-0"
             aria-label={t('ai:attachments.remove', { name: att.name })}
             title={t('ai:attachments.remove', { name: att.name })}
           >
@@ -493,7 +493,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
           void addFiles(e.dataTransfer.files);
         }
       }}
-      className={`fixed inset-0 lg:inset-auto lg:top-16 lg:right-0 lg:bottom-0 w-full lg:w-[var(--gf-ai-panel-w)] bg-card lg:border-l border-subtle z-50 lg:z-30 flex flex-col shadow-xl ${
+      className={`fixed inset-0 lg:inset-auto lg:top-16 lg:right-0 lg:bottom-0 w-full lg:w-(--gf-ai-panel-w) bg-card lg:border-l border-subtle z-50 lg:z-30 flex flex-col shadow-xl ${
         isResizing ? 'transition-none' : 'transition-[width] duration-200'
       }`}
     >
@@ -504,7 +504,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
           data-testid="ai-panel-resize-handle"
           aria-label={t('ai:panel.resizeHandle')}
           title={t('ai:panel.resizeHandle')}
-          className="hidden lg:flex items-center justify-center absolute inset-y-0 -left-1.5 w-3 cursor-col-resize z-40 group focus:outline-none"
+          className="hidden lg:flex items-center justify-center absolute inset-y-0 -left-1.5 w-3 cursor-col-resize z-40 group focus:outline-hidden"
         >
           <span
             className={`h-full w-0.5 transition-colors ${
@@ -518,7 +518,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
 
       {/* Drag-and-drop overlay */}
       {isDraggingOver && (
-        <div className="absolute inset-2 z-40 rounded-2xl border-2 border-dashed border-primary bg-primary/10 backdrop-blur-sm flex flex-col items-center justify-center gap-2 pointer-events-none">
+        <div className="absolute inset-2 z-40 rounded-2xl border-2 border-dashed border-primary bg-primary/10 backdrop-blur-xs flex flex-col items-center justify-center gap-2 pointer-events-none">
           <Paperclip size={24} className="text-primary" />
           <p className="text-xs font-semibold text-primary">{t('ai:attachments.dropHere')}</p>
           <p className="text-[11px] text-secondary">{t('ai:attachments.dropHint')}</p>
@@ -526,7 +526,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
       )}
 
       {/* Header */}
-      <div className="h-14 px-4 border-b border-subtle flex items-center justify-between bg-card/80 backdrop-blur shrink-0">
+      <div className="h-14 px-4 border-b border-subtle flex items-center justify-between bg-card/80 backdrop-blur-sm shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
             <Sparkles size={18} />
@@ -664,7 +664,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
                           onChange={(e) => setEditContent(e.target.value)}
                           rows={3}
                           autoFocus
-                          className="w-full bg-subtle border border-subtle text-primary rounded-xl p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary resize-none"
+                          className="w-full bg-subtle border border-subtle text-primary rounded-xl p-2.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary resize-none"
                         />
                         <div className="flex justify-end gap-2">
                           <button
@@ -861,7 +861,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
             placeholder={t('ai:chat.inputPlaceholder')}
             rows={1}
             ref={inputRef}
-            className="w-full resize-none bg-transparent px-2.5 py-2.5 text-xs text-primary placeholder:text-tertiary focus:outline-none max-h-28 [field-sizing:content]"
+            className="w-full resize-none bg-transparent px-2.5 py-2.5 text-xs text-primary placeholder:text-tertiary focus:outline-hidden max-h-28 field-sizing-content"
           />
 
           <button
@@ -886,7 +886,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
           <div className="relative group flex items-center gap-1.5 min-w-0">
             <button
               type="button"
-              className="shrink-0 rounded-full text-tertiary hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              className="shrink-0 rounded-full text-tertiary hover:text-primary focus:outline-hidden focus:ring-2 focus:ring-primary"
               aria-label={t('ai:chat.disclaimer')}
               aria-describedby="ai-chat-disclaimer"
             >

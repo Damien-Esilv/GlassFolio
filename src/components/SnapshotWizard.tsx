@@ -86,7 +86,7 @@ const SnapshotWizard: React.FC<SnapshotWizardProps> = ({
 
             {/* Loading */}
             {snapshot.isLoading && (
-                <div className="fixed inset-0 bg-canvas/80 z-50 flex items-center justify-center backdrop-blur-sm">
+                <div className="fixed inset-0 bg-canvas/80 z-50 flex items-center justify-center backdrop-blur-xs">
                     <div className="text-center">
                         <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4" />
                         <p className="text-primary">{t('common:labels.processing')}</p>
@@ -188,7 +188,7 @@ const SnapshotMappingStep: React.FC<{
             />
 
             {/* Mapping Grid */}
-            <div className="bg-card border border-subtle rounded-xl p-6 shadow-sm">
+            <div className="bg-card border border-subtle rounded-xl p-6 shadow-xs">
                 <h3 className="text-lg font-bold text-primary mb-4">{t('snapshotWizard.mapping.fieldsTitle')}</h3>
 
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
@@ -229,7 +229,7 @@ const SnapshotMappingStep: React.FC<{
 
             {/* Preview */}
             {previewRows.length > 0 && (
-                <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-sm">
+                <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-xs">
                     <div className="px-4 py-3 border-b border-subtle bg-subtle/50">
                         <h3 className="text-sm font-bold text-primary">{t('snapshotWizard.preview.title')}</h3>
                     </div>
@@ -274,7 +274,7 @@ const SnapshotOptionsStep: React.FC<{
 
     return (
         <div className="max-w-2xl mx-auto space-y-6">
-            <div className="bg-card border border-subtle rounded-xl p-6 shadow-sm">
+            <div className="bg-card border border-subtle rounded-xl p-6 shadow-xs">
                 <h3 className="text-lg font-bold text-primary mb-4">{t('snapshotWizard.options.title')}</h3>
 
                 <div className="space-y-4">
@@ -329,12 +329,12 @@ const SnapshotOptionsStep: React.FC<{
             </div>
 
             {/* Close assets absent from the file */}
-            <label className="flex items-start gap-3 bg-card border border-subtle rounded-xl p-4 shadow-sm cursor-pointer">
+            <label className="flex items-start gap-3 bg-card border border-subtle rounded-xl p-4 shadow-xs cursor-pointer">
                 <input
                     type="checkbox"
                     checked={snapshot.closeMissingAssets}
                     onChange={e => snapshot.setCloseMissingAssets(e.target.checked)}
-                    className="mt-1 h-4 w-4 rounded border-subtle bg-subtle text-primary focus:ring-primary"
+                    className="mt-1 h-4 w-4 rounded-sm border-subtle bg-subtle text-primary focus:ring-primary"
                 />
                 <span>
                     <span className="block text-primary font-medium">{t('snapshotWizard.options.closeMissingTitle')}</span>
@@ -387,11 +387,11 @@ const SnapshotPreviewStep: React.FC<{
 
             {/* Invested before / after */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-card border border-subtle rounded-xl p-4 shadow-sm">
+                <div className="bg-card border border-subtle rounded-xl p-4 shadow-xs">
                     <span className="text-xs font-bold text-secondary uppercase">{t('snapshotWizard.reconciliation.investedBefore')}</span>
                     <div className="text-xl font-bold text-primary mt-1 font-mono">{formatCurrency(investedBefore, currency, locale)}</div>
                 </div>
-                <div className="bg-card border border-subtle rounded-xl p-4 shadow-sm">
+                <div className="bg-card border border-subtle rounded-xl p-4 shadow-xs">
                     <span className="text-xs font-bold text-secondary uppercase">{t('snapshotWizard.reconciliation.investedAfter')}</span>
                     <div className="text-xl font-bold text-primary mt-1 font-mono">{formatCurrency(investedAfter, currency, locale)}</div>
                 </div>
@@ -405,7 +405,7 @@ const SnapshotPreviewStep: React.FC<{
             />
 
             {/* Reconciliation Table */}
-            <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-sm">
+            <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-xs">
                 <div className="px-4 py-3 border-b border-subtle bg-subtle/50">
                     <h3 className="text-sm font-bold text-primary">{t('snapshotWizard.reconciliation.title')}</h3>
                     <p className="text-xs text-secondary mt-1">
@@ -437,7 +437,7 @@ const SnapshotPreviewStep: React.FC<{
 
             {/* Rows rejected by the parser */}
             {invalidPositions.length > 0 && (
-                <div className="bg-card border border-negative/30 rounded-xl overflow-hidden shadow-sm">
+                <div className="bg-card border border-negative/30 rounded-xl overflow-hidden shadow-xs">
                     <div className="px-4 py-3 border-b border-subtle bg-negative-subtle">
                         <h3 className="text-sm font-bold text-negative">
                             {t('snapshotWizard.preview.invalidRows', { count: invalidPositions.length })}
@@ -471,7 +471,7 @@ const STAT_TONE_CLASSES: Record<StatTone, string> = {
 const StatCard: React.FC<{ label: string; value: number; icon: React.ElementType; tone: StatTone }> = ({
     label, value, icon: Icon, tone
 }) => (
-    <div className="bg-card border border-subtle rounded-xl p-4 shadow-sm">
+    <div className="bg-card border border-subtle rounded-xl p-4 shadow-xs">
         <span className="text-xs font-bold text-secondary uppercase">{label}</span>
         <div className="flex items-center gap-2 mt-1">
             <Icon className={STAT_TONE_CLASSES[tone]} size={20} />
@@ -527,7 +527,7 @@ const ReconciliationRow: React.FC<{ diff: ReconciliationDiff; currency: string; 
                 {deltaCost > 0 ? '+' : ''}{formatCurrency(deltaCost, currency, locale)}
             </td>
             <td className="px-4 py-3 text-center">
-                <span className={`px-2 py-1 rounded text-xs font-bold ${actionClass}`}>{t(actionKey)}</span>
+                <span className={`px-2 py-1 rounded-sm text-xs font-bold ${actionClass}`}>{t(actionKey)}</span>
             </td>
         </tr>
     );
@@ -558,7 +558,7 @@ const SnapshotCompleteStep: React.FC<{
             </div>
 
             {snapshot.completedBatch && (
-                <div className="bg-card border border-subtle rounded-xl p-6 text-left shadow-sm">
+                <div className="bg-card border border-subtle rounded-xl p-6 text-left shadow-xs">
                     <h3 className="text-sm font-bold text-secondary uppercase mb-4">{t('snapshotWizard.complete.summaryTitle')}</h3>
                     <dl className="space-y-2 text-sm">
                         <div className="flex justify-between">

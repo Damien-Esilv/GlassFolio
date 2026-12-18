@@ -134,7 +134,7 @@ const ChallengePanel: React.FC<{
             {challenge.message && <p className="text-xs text-secondary">{challenge.message}</p>}
             {challenge.image && CHALLENGE_IMAGE.test(challenge.image) && (
                 <div className="space-y-1">
-                    <img src={challenge.image} alt={t('settings:connections.banks.challenge.imageAlt')} className="max-w-xs rounded border border-border bg-card" />
+                    <img src={challenge.image} alt={t('settings:connections.banks.challenge.imageAlt')} className="max-w-xs rounded-sm border border-border bg-card" />
                     <p className="text-xs text-tertiary">{t('settings:connections.banks.challenge.imageHelp')}</p>
                 </div>
             )}
@@ -240,7 +240,7 @@ const CredentialFields: React.FC<{ bank: WoobBankInfo; values: Record<string, st
                         <label key={field.id} htmlFor={id} className="flex items-center gap-2 text-sm text-primary md:col-span-2">
                             <input id={id} type="checkbox" checked={values[field.id] === 'true'}
                                 onChange={event => onChange(field.id, event.target.checked ? 'true' : 'false')}
-                                className="rounded border-subtle text-primary focus:ring-primary" />
+                                className="rounded-sm border-subtle text-primary focus:ring-primary" />
                             {label}
                         </label>
                     );
@@ -482,7 +482,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                     {step.accounts.some(account => account.accountType === 'checking' || account.accountType === 'savings') && (
                         <label className="flex items-start gap-2 text-xs text-secondary">
                             <input type="checkbox" checked={cashHistory} onChange={event => setCashHistory(event.target.checked)}
-                                className="mt-0.5 rounded border-subtle text-primary focus:ring-primary" />
+                                className="mt-0.5 rounded-sm border-subtle text-primary focus:ring-primary" />
                             <span>
                                 <span className="block text-primary font-medium">{t('settings:connections.banks.cashHistory.label')}</span>
                                 <span className="block text-tertiary">{t('settings:connections.banks.cashHistory.help')}</span>
@@ -647,7 +647,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                             {bank && <CredentialFields bank={bank} values={values} onChange={(id, value) => setValues(previous => ({ ...previous, [id]: value }))} />}
                             <label className="flex items-start gap-2 text-xs text-secondary">
                                 <input type="checkbox" checked={acknowledged} onChange={event => setAcknowledged(event.target.checked)}
-                                    className="mt-0.5 rounded border-subtle text-primary focus:ring-primary" />
+                                    className="mt-0.5 rounded-sm border-subtle text-primary focus:ring-primary" />
                                 <span>{t('settings:connections.banks.acknowledge')}</span>
                             </label>
                             {error && <p role="alert" className="text-xs text-negative">{error}</p>}

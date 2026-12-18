@@ -28,7 +28,7 @@ interface ManualEntryDialogProps {
     onChanged?: () => void;
 }
 
-const BACKDROP = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm';
+const BACKDROP = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs';
 
 export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, operationId, initial, onClose, onChanged }) => {
     const { t } = useTranslation('transactions');

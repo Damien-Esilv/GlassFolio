@@ -173,7 +173,7 @@ const Positions: React.FC = () => {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilterType(tab.value)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? 'bg-primary text-white shadow-sm' : 'bg-subtle text-secondary hover:text-primary'}`}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${active ? 'bg-primary text-white shadow-xs' : 'bg-subtle text-secondary hover:text-primary'}`}
               >
                 {tab.label}
                 <span className={`text-xs tabular-nums ${active ? 'text-white/80' : 'text-tertiary'}`}>{tab.count}</span>
@@ -292,14 +292,14 @@ const Positions: React.FC = () => {
                         </div>
                         <div className="flex gap-2 text-xs text-secondary items-center mt-0.5">
                           <span>{pos.symbol}</span>
-                          {pos.type === 'Cash' && <span className="bg-success/10 text-success px-1 rounded">{t('positions.badges.cash')}</span>}
+                          {pos.type === 'Cash' && <span className="bg-success/10 text-success px-1 rounded-sm">{t('positions.badges.cash')}</span>}
                           {isManualPriced && !isUntracked && (valuation === 'reference'
-                            ? <span className="bg-accent-gold/10 text-accent-gold px-1 rounded" title={t('positions.badges.referencePriceTooltip')}>{t('positions.badges.referencePrice')}</span>
+                            ? <span className="bg-accent-gold/10 text-accent-gold px-1 rounded-sm" title={t('positions.badges.referencePriceTooltip')}>{t('positions.badges.referencePrice')}</span>
                             : valuation === 'estimate'
-                            ? <span className="bg-subtle text-secondary px-1 rounded" title={t('positions.badges.estimateTooltip')}>{t('positions.badges.estimate')}</span>
-                            : <span className="bg-subtle text-secondary px-1 rounded" title={t('positions.badges.manualPriceTooltip')}>{t('positions.badges.manualPrice')}</span>)}
-                          {partialValue && <span className="bg-warning/10 text-warning px-1 rounded" title={t('positions.badges.partialValueTooltip')}>{t('positions.badges.partialValue')}</span>}
-                          {paperMetal && <span className="bg-accent-gold/10 text-accent-gold px-1 rounded" title={t('positions.badges.paperMetalTooltip')}>{t(`positions.badges.paperMetal.${paperMetal}`)}</span>}
+                            ? <span className="bg-subtle text-secondary px-1 rounded-sm" title={t('positions.badges.estimateTooltip')}>{t('positions.badges.estimate')}</span>
+                            : <span className="bg-subtle text-secondary px-1 rounded-sm" title={t('positions.badges.manualPriceTooltip')}>{t('positions.badges.manualPrice')}</span>)}
+                          {partialValue && <span className="bg-warning/10 text-warning px-1 rounded-sm" title={t('positions.badges.partialValueTooltip')}>{t('positions.badges.partialValue')}</span>}
+                          {paperMetal && <span className="bg-accent-gold/10 text-accent-gold px-1 rounded-sm" title={t('positions.badges.paperMetalTooltip')}>{t(`positions.badges.paperMetal.${paperMetal}`)}</span>}
                         </div>
                       </div>
                     </td>
@@ -326,7 +326,7 @@ const Positions: React.FC = () => {
                           {t('positions.badges.valuedOn', { date: dateFormat.format(new Date(`${valuedOn}T00:00:00`)) })}
                           {/* Age of the value (TGLA-283): a value a year old or more is flagged */}
                           {monthsBetween(valuedOn, today) >= 1 && (
-                            <span className={`ml-1 px-1 rounded ${monthsBetween(valuedOn, today) >= 12 ? 'bg-warning/10 text-warning' : 'bg-subtle text-secondary'}`}>
+                            <span className={`ml-1 px-1 rounded-sm ${monthsBetween(valuedOn, today) >= 12 ? 'bg-warning/10 text-warning' : 'bg-subtle text-secondary'}`}>
                               {t('positions.badges.valueAge', { count: monthsBetween(valuedOn, today) })}
                             </span>
                           )}
@@ -350,7 +350,7 @@ const Positions: React.FC = () => {
                       )}
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className={`px-2 py-0.5 rounded text-xs ${isForeign ? 'bg-primary/10 text-primary font-bold' : 'text-secondary'}`}>
+                      <span className={`px-2 py-0.5 rounded-sm text-xs ${isForeign ? 'bg-primary/10 text-primary font-bold' : 'text-secondary'}`}>
                         {posCurr}
                       </span>
                     </td>

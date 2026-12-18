@@ -15,9 +15,9 @@ import { LANDING_EASE_OUT } from '../../constants/animations';
 const EASE_OUT = LANDING_EASE_OUT;
 
 const bigButton =
-  'relative inline-flex items-center justify-center gap-3 whitespace-nowrap text-base font-bold px-8 py-4 rounded-2xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
+  'relative inline-flex items-center justify-center gap-3 whitespace-nowrap text-base font-bold px-8 py-4 rounded-2xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
 const calmButton =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl bg-subtle hover:bg-card-hover border border-subtle text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl bg-subtle hover:bg-card-hover border border-subtle text-primary transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary';
 
 interface DownloadHeroProps {
   /** The visitor's system, once known (null: unknown, a phone, or not asked yet). */
@@ -36,7 +36,7 @@ const AppWindow: React.FC = () => {
   const lang: 'en' | 'fr' = i18n.language?.startsWith('fr') ? 'fr' : 'en';
   return (
     <m.div animate={{ y: [0, -8, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} className="relative">
-      <div className="absolute -inset-6 rounded-[2rem] bg-brand/15 blur-3xl" aria-hidden="true" />
+      <div className="absolute -inset-6 rounded-4xl bg-brand/15 blur-3xl" aria-hidden="true" />
       <TiltCard maxTilt={4} className="relative rounded-2xl border border-strong bg-card shadow-2xl overflow-hidden">
         <div className="flex items-center gap-3 px-4 py-2.5 border-b border-subtle bg-subtle" aria-hidden="true">
           <div className="flex gap-1.5">
@@ -73,7 +73,7 @@ export const DownloadHero: React.FC<DownloadHeroProps> = ({ os, macArch, resolve
   const phoneOrUnknown = resolved && !os;
 
   const showAllLink = (
-    <button type="button" onClick={onShowAll} className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-brand hover:underline focus:outline-none focus:ring-2 focus:ring-primary rounded">
+    <button type="button" onClick={onShowAll} className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-brand hover:underline focus:outline-hidden focus:ring-2 focus:ring-primary rounded-sm">
       <span>{t('download:hero.showAll')}</span>
       <ChevronDown size={15} aria-hidden="true" />
     </button>

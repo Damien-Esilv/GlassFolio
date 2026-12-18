@@ -193,7 +193,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
 
     if (typeof document === 'undefined') return null;
     return createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
             <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} className="bg-card border border-subtle rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
                 <form onSubmit={event => void save(event)} aria-labelledby={`${id}-title`} className="space-y-4">
                     <div className="flex items-center justify-between border-b border-subtle pb-3">

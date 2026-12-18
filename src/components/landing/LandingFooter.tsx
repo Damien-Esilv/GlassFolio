@@ -218,7 +218,7 @@ export const LandingFooter: React.FC = () => {
                 <button
                   type="button"
                   onClick={openConsentPreferences}
-                  className="inline-flex items-center gap-1.5 text-brand hover:underline font-semibold focus:outline-none"
+                  className="inline-flex items-center gap-1.5 text-brand hover:underline font-semibold focus:outline-hidden"
                 >
                   <Cookie size={13} />
                   <span>{t('landing:footer.cookiePreferencesBtn')}</span>

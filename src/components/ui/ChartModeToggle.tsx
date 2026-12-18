@@ -37,7 +37,7 @@ const ChartModeToggle: React.FC<ChartModeToggleProps> = ({ mode, onChange, size 
                         isMd ? 'px-3.5 py-1.5 text-xs rounded-lg font-semibold' : 'px-3 py-1 text-[10px] rounded-md font-bold'
                     } transition-all ${
                         mode === m.value 
-                            ? 'bg-card text-primary shadow-sm border border-subtle font-bold' 
+                            ? 'bg-card text-primary shadow-xs border border-subtle font-bold' 
                             : 'text-secondary hover:text-primary'
                     }`}
                 >

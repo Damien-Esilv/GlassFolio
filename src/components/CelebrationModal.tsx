@@ -115,7 +115,7 @@ const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onClose, da
 
     return createPortal(
         <div 
-            className="fixed inset-0 z-[100050] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in"
+            className="fixed inset-0 z-100050 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in"
             onClick={onClose}
             role="dialog"
             aria-modal="true"

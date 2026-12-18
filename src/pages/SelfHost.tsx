@@ -143,14 +143,14 @@ const SelfHost: React.FC = () => {
                   href={GITHUB_REPO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas"
                 >
                   <Github size={17} />
                   <span>{t('selfhost:ctaGithub')}</span>
                 </a>
                 <Link
                   to={buildPublicPagePath('/download')}
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
                 >
                   <Laptop size={16} className="text-secondary" />
                   <span>{t('selfhost:ctaDesktop')}</span>
@@ -159,7 +159,7 @@ const SelfHost: React.FC = () => {
                   type="button"
                   onClick={() => launchDemo('/')}
                   disabled={isLaunchingDemo}
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors disabled:opacity-60 focus:outline-hidden focus:ring-2 focus:ring-primary"
                 >
                   <Sparkles size={16} className="text-secondary" />
                   <span>{t('selfhost:ctaDemo')}</span>
@@ -248,7 +248,7 @@ const SelfHost: React.FC = () => {
               <Section id="configuration">
                 <Prose>{t('selfhost:sections.configuration.body')}</Prose>
                 <div className="overflow-x-auto rounded-xl border border-subtle mt-4">
-                  <table className="w-full min-w-[36rem] text-sm text-left">
+                  <table className="w-full min-w-xl text-sm text-left">
                     <thead className="bg-subtle">
                       <tr>
                         <th scope="col" className="px-4 py-2.5 font-semibold text-primary">{t('selfhost:sections.configuration.variable')}</th>

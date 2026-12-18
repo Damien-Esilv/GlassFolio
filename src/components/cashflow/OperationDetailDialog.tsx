@@ -87,7 +87,7 @@ export const OperationDetailDialog: React.FC<{
 
                 <dl className="grid grid-cols-3 gap-2 text-xs">
                     <dt className="text-tertiary">{t('cashflow:operations.detail.rawLabel')}</dt>
-                    <dd className="col-span-2 text-primary break-words">{operation.rawLabel}</dd>
+                    <dd className="col-span-2 text-primary wrap-break-word">{operation.rawLabel}</dd>
                     <dt className="text-tertiary">{t('cashflow:operations.detail.source')}</dt>
                     <dd className="col-span-2 text-primary">{t(`cashflow:operations.source.${operation.categorySource}`)}</dd>
                 </dl>
@@ -129,7 +129,7 @@ export const OperationDetailDialog: React.FC<{
                     <textarea value={note} maxLength={500} rows={2} onChange={e => setNote(e.target.value)} className={CASHFLOW_TEXTAREA} />
                 </label>
                 <label className="flex items-start gap-3 text-sm text-primary cursor-pointer">
-                    <input type="checkbox" checked={excluded} onChange={e => setExcluded(e.target.checked)} className="mt-0.5 rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary" />
+                    <input type="checkbox" checked={excluded} onChange={e => setExcluded(e.target.checked)} className="mt-0.5 rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary" />
                     <span>
                         <span className="block font-semibold">{t('cashflow:operations.detail.excluded')}</span>
                         <span className="block text-xs text-tertiary">{t('cashflow:operations.detail.excludedHint')}</span>
@@ -141,7 +141,7 @@ export const OperationDetailDialog: React.FC<{
                 {confirmingDelete ? (
                     // Confirmed in place, as everywhere in the app (never the browser's own dialog)
                     <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
-                        <p className="flex items-start gap-1.5 text-xs text-negative flex-1 min-w-[12rem]" role="alert">
+                        <p className="flex items-start gap-1.5 text-xs text-negative flex-1 min-w-48" role="alert">
                             <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                             {t('cashflow:operations.detail.deleteConfirm')}
                         </p>

@@ -54,7 +54,7 @@ export const FooterPreferences: React.FC = () => {
           aria-expanded={isLangOpen}
           aria-haspopup="menu"
           aria-label={`${t('settings:preferences.language')}: ${current.nativeName}`}
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-secondary hover:text-primary hover:bg-subtle transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-secondary hover:text-primary hover:bg-subtle transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Globe size={14} aria-hidden="true" />
           <span>{current.nativeName}</span>
@@ -104,7 +104,7 @@ export const FooterPreferences: React.FC = () => {
       >
         <span
           aria-hidden="true"
-          className="absolute left-0.5 top-0.5 h-7 w-7 rounded-full bg-card shadow-sm transition-transform duration-300 ease-out"
+          className="absolute left-0.5 top-0.5 h-7 w-7 rounded-full bg-card shadow-xs transition-transform duration-300 ease-out"
           style={{ transform: `translateX(${themeIndex * 100}%)` }}
         />
         {SUPPORTED_THEMES.map((option) => {
@@ -120,7 +120,7 @@ export const FooterPreferences: React.FC = () => {
               aria-label={label}
               title={label}
               onClick={() => setTheme(option.id)}
-              className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${
                 selected ? 'text-primary' : 'text-tertiary hover:text-secondary'
               }`}
             >

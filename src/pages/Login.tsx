@@ -224,7 +224,7 @@ const Login: React.FC = () => {
                isExternalShowcase ? (
                   <a
                      href={showcaseDestination}
-                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-sm"
+                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-xs"
                   >
                      <ArrowLeft size={14} />
                      <span className="hidden sm:inline">{t('navigation:brandName')}</span>
@@ -232,7 +232,7 @@ const Login: React.FC = () => {
                ) : (
                   <Link
                      to="/welcome"
-                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-sm"
+                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-xs"
                   >
                      <ArrowLeft size={14} />
                      <span className="hidden sm:inline">{t('navigation:brandName')}</span>
@@ -248,8 +248,8 @@ const Login: React.FC = () => {
 
          {/* Background Elements */}
          <div className="fixed inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-brand/10 blur-[100px]"></div>
-            <div className="absolute top-[40%] -right-[10%] w-[40%] h-[40%] rounded-full bg-brand/10 blur-[100px]"></div>
+            <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-brand/10 blur-[100px]"></div>
+            <div className="absolute top-[40%] right-[-10%] w-[40%] h-[40%] rounded-full bg-brand/10 blur-[100px]"></div>
          </div>
 
          <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-8 shadow-2xl">
@@ -431,7 +431,7 @@ const Login: React.FC = () => {
                            type="button"
                            onClick={handlePasskeySignIn}
                            disabled={isLoading}
-                           className="w-full flex items-center justify-center gap-2.5 bg-subtle hover:bg-card-hover text-primary px-4 py-2.5 rounded-lg border border-subtle transition-colors text-sm font-medium shadow-sm"
+                           className="w-full flex items-center justify-center gap-2.5 bg-subtle hover:bg-card-hover text-primary px-4 py-2.5 rounded-lg border border-subtle transition-colors text-sm font-medium shadow-xs"
                         >
                            <Fingerprint size={18} className="text-brand" />
                            {isLocal ? t('auth:login.unlockWithPasskey') : t('auth:login.signInWithPasskey')}
@@ -462,7 +462,7 @@ const Login: React.FC = () => {
                            type="button"
                            onClick={() => launchDemo(from)}
                            disabled={isLoading || isLaunchingDemo}
-                           className="w-full flex items-center justify-center gap-2 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm disabled:opacity-60"
+                           className="w-full flex items-center justify-center gap-2 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-xs disabled:opacity-60"
                         >
                            <Sparkles size={16} />
                            {t('auth:login.exploreDemoAccount')}

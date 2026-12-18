@@ -441,7 +441,7 @@ const PortfolioPerformance: React.FC = () => {
                      onClick={() => setTimeRange(range)}
                      className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                         timeRange === range
-                           ? 'bg-card text-brand shadow-sm border border-subtle font-bold'
+                           ? 'bg-card text-brand shadow-xs border border-subtle font-bold'
                            : 'text-secondary hover:text-primary'
                      }`}
                   >
@@ -547,7 +547,7 @@ const PortfolioPerformance: React.FC = () => {
                         onClick={() => setBenchmarkRate(rate)}
                         className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all ${
                            benchmarkRate === rate
-                              ? 'bg-brand text-white shadow-sm'
+                              ? 'bg-brand text-white shadow-xs'
                               : 'bg-card text-secondary hover:text-primary border border-subtle'
                         }`}
                      >
@@ -562,7 +562,7 @@ const PortfolioPerformance: React.FC = () => {
                         max="20"
                         value={benchmarkRate}
                         onChange={(e) => setBenchmarkRate(Math.max(0, parseFloat(e.target.value) || 0))}
-                        className="w-12 text-xs font-bold text-primary bg-transparent text-right outline-none"
+                        className="w-12 text-xs font-bold text-primary bg-transparent text-right outline-hidden"
                      />
                      <span className="text-xs font-bold text-tertiary">%</span>
                   </div>
@@ -696,7 +696,7 @@ const PortfolioPerformance: React.FC = () => {
                         onClick={() => setCurveMode('separate')}
                         className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                            curveMode === 'separate'
-                              ? 'bg-card text-brand shadow-sm border border-subtle'
+                              ? 'bg-card text-brand shadow-xs border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -706,7 +706,7 @@ const PortfolioPerformance: React.FC = () => {
                         onClick={() => setCurveMode('merged')}
                         className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                            curveMode === 'merged'
-                              ? 'bg-card text-brand shadow-sm border border-subtle'
+                              ? 'bg-card text-brand shadow-xs border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -722,7 +722,7 @@ const PortfolioPerformance: React.FC = () => {
                            onClick={() => setCompareTimeRange(range)}
                            className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                               compareTimeRange === range
-                                 ? 'bg-card text-brand shadow-sm border border-subtle'
+                                 ? 'bg-card text-brand shadow-xs border border-subtle'
                                  : 'text-secondary hover:text-primary'
                            }`}
                         >
@@ -782,7 +782,7 @@ const PortfolioPerformance: React.FC = () => {
                         <button
                            key={item}
                            onClick={() => toggleCompareItem(item)}
-                           className="px-3 py-1 text-xs font-bold rounded-lg border transition-all flex items-center gap-1 shadow-sm"
+                           className="px-3 py-1 text-xs font-bold rounded-lg border transition-all flex items-center gap-1 shadow-xs"
                            style={{
                               borderColor: hexColor,
                               backgroundColor: `color-mix(in srgb, ${hexColor} 18%, transparent)`,
@@ -801,7 +801,7 @@ const PortfolioPerformance: React.FC = () => {
                   {/* Catalog Picker Button */}
                   <button
                      onClick={handleOpenCatalog}
-                     className="flex items-center gap-1.5 px-3 py-2 bg-subtle hover:bg-subtle/80 border border-subtle rounded-lg text-xs font-bold text-primary transition-colors shadow-sm"
+                     className="flex items-center gap-1.5 px-3 py-2 bg-subtle hover:bg-subtle/80 border border-subtle rounded-lg text-xs font-bold text-primary transition-colors shadow-xs"
                      title={t('reports:performance.catalogModalTitle')}
                   >
                      <BookOpen size={15} className="text-brand" />
@@ -860,7 +860,7 @@ const PortfolioPerformance: React.FC = () => {
                                        <span className="font-extrabold text-primary block truncate">{item.symbol}</span>
                                        <span className="text-[10px] text-secondary truncate block">{item.name}</span>
                                     </div>
-                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-subtle text-tertiary whitespace-nowrap">
+                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-sm bg-subtle text-tertiary whitespace-nowrap">
                                        {item.exchange}
                                     </span>
                                  </button>
@@ -1144,7 +1144,7 @@ const PortfolioPerformance: React.FC = () => {
 
          {/* Grand Popup Modal: Reference Assets Selection Catalogue */}
          {isCatalogOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
                <div className="bg-card border border-subtle shadow-2xl rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
                   {/* Header */}
                   <div className="flex items-center justify-between p-6 border-b border-subtle">
@@ -1171,7 +1171,7 @@ const PortfolioPerformance: React.FC = () => {
                               onClick={() => setCatalogActiveTab(tabKey)}
                               className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all border-b-2 ${
                                  isActive
-                                    ? 'bg-card text-brand border-brand shadow-sm'
+                                    ? 'bg-card text-brand border-brand shadow-xs'
                                     : 'text-secondary hover:text-primary border-transparent'
                               }`}
                            >
@@ -1198,7 +1198,7 @@ const PortfolioPerformance: React.FC = () => {
                                     onClick={() => handleToggleCatalogItem(item.symbol)}
                                     className={`flex items-center justify-between p-3.5 rounded-xl border text-left transition-all ${
                                        isSelected
-                                          ? 'shadow-sm'
+                                          ? 'shadow-xs'
                                           : isMaxReached
                                           ? 'opacity-40 cursor-not-allowed bg-subtle/50 border-subtle'
                                           : 'bg-subtle/40 border-subtle hover:bg-subtle/80 hover:border-subtle/80'
@@ -1210,14 +1210,14 @@ const PortfolioPerformance: React.FC = () => {
                                           <span className="font-extrabold text-xs text-primary" style={{ color: isSelected ? itemColor : undefined }}>
                                              {item.symbol}
                                           </span>
-                                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-subtle text-tertiary font-semibold truncate max-w-[120px]">
+                                          <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-subtle text-tertiary font-semibold truncate max-w-[120px]">
                                              {item.exchange}
                                           </span>
                                        </div>
                                        <p className="text-xs font-medium text-secondary truncate">{item.name}</p>
                                     </div>
                                     <div 
-                                       className={`w-5 h-5 rounded-lg flex items-center justify-center border text-xs transition-all flex-shrink-0 ${
+                                       className={`w-5 h-5 rounded-lg flex items-center justify-center border text-xs transition-all shrink-0 ${
                                           isSelected
                                              ? 'text-white'
                                              : 'border-subtle bg-card text-transparent'

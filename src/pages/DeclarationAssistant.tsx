@@ -192,7 +192,7 @@ const DeclarationAssistant: React.FC = () => {
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`flex-1 min-w-fit px-3 py-2 rounded-lg text-xs font-medium transition-all ${activeTab === tab.id ? 'bg-card text-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
+                        className={`flex-1 min-w-fit px-3 py-2 rounded-lg text-xs font-medium transition-all ${activeTab === tab.id ? 'bg-card text-primary shadow-xs' : 'text-secondary hover:text-primary'}`}
                     >
                         {t(tab.labelKey)}
                     </button>
@@ -364,7 +364,7 @@ const DeclarationAssistant: React.FC = () => {
                                     <p className="text-xs text-secondary mb-2">{ob.reasonKey ? t(`tax:declaration.foreign.reasons.${ob.reasonKey}`, { country: ob.country }) : ob.reason}</p>
                                     <div className="flex flex-wrap gap-1">
                                         {ob.accountNames.map(name => (
-                                            <span key={name} className="px-2 py-0.5 bg-subtle rounded text-xs text-secondary">{name}</span>
+                                            <span key={name} className="px-2 py-0.5 bg-subtle rounded-sm text-xs text-secondary">{name}</span>
                                         ))}
                                     </div>
                                 </div>

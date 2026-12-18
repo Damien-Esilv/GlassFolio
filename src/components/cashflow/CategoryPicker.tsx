@@ -94,7 +94,7 @@ export const CategoryPicker: React.FC<{
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 aria-label={triggerLabel}
-                className="inline-flex items-center gap-1 rounded-full focus:outline-none focus:ring-2 focus:ring-primary"
+                className="inline-flex items-center gap-1 rounded-full focus:outline-hidden focus:ring-2 focus:ring-primary"
             >
                 <CategoryBadge categoryId={categoryId} name={labels.categoryName(categoryId)} customCategories={customCategories} />
                 <ChevronDown size={12} className="text-tertiary" aria-hidden="true" />

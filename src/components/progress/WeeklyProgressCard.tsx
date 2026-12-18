@@ -50,7 +50,7 @@ export const WeeklyProgressCard: React.FC<WeeklyProgressCardProps> = ({ stats, a
               </p>
               <div className={`h-1.5 w-12 mt-2 mx-auto rounded-full overflow-hidden ${tile.trackClass}`}>
                 <div
-                  className={`h-full rounded-full shadow-sm transition-all ${tile.barClass}`}
+                  className={`h-full rounded-full shadow-xs transition-all ${tile.barClass}`}
                   style={{
                     width: animated ? `${tile.percent}%` : '0%',
                     transitionDuration: `${ANIMATION_DURATION_MS}ms`,

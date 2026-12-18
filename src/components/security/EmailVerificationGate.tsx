@@ -147,7 +147,7 @@ export const EmailVerificationGate: React.FC<EmailVerificationGateProps> = ({
                             placeholder={t('security:totp.codePlaceholder', '000000')}
                             value={otpCode}
                             onChange={(e) => setOtpCode(e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:border-primary text-center font-mono text-base tracking-widest"
+                            className="w-full px-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:border-primary text-center font-mono text-base tracking-widest"
                         />
                     </div>
 

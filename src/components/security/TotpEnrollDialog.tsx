@@ -187,7 +187,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
     };
 
     return createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in">
             <div className="relative w-full max-w-lg bg-card border border-subtle rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
                 {/* Close Button */}
                 <button
@@ -243,7 +243,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                                         if (error) setError('');
                                     }}
                                     placeholder={t('security:totp.namePlaceholder')}
-                                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-sm placeholder-tertiary"
+                                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-sm placeholder-tertiary"
                                 />
                             </div>
                         </div>
@@ -311,7 +311,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                                 <button
                                     type="button"
                                     onClick={handleCopySecret}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-card border border-subtle text-primary hover:bg-card-hover text-xs font-medium shrink-0 transition-colors"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-card border border-subtle text-primary hover:bg-card-hover text-xs font-medium shrink-0 transition-colors"
                                 >
                                     {copiedSecret ? <Check size={12} className="text-success" /> : <Copy size={12} />}
                                     {copiedSecret ? t('security:totp.secretCopied') : t('security:totp.copySecret')}
@@ -373,7 +373,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                         <div className="p-4 bg-subtle border border-subtle rounded-xl space-y-3">
                             <div className="grid grid-cols-2 gap-2 font-mono text-xs font-semibold text-primary">
                                 {enrollment.plainBackupCodes.map((code, idx) => (
-                                    <div key={idx} className="p-1.5 bg-card border border-subtle rounded text-center">
+                                    <div key={idx} className="p-1.5 bg-card border border-subtle rounded-sm text-center">
                                         {code}
                                     </div>
                                 ))}
@@ -405,7 +405,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                                 type="checkbox"
                                 checked={hasConfirmedBackup}
                                 onChange={(e) => setHasConfirmedBackup(e.target.checked)}
-                                className="mt-0.5 rounded border-subtle text-brand focus:ring-brand/30 w-4 h-4"
+                                className="mt-0.5 rounded-sm border-subtle text-brand focus:ring-brand/30 w-4 h-4"
                             />
                             <span>{t('security:totp.confirmBackupCheckbox')}</span>
                         </label>
