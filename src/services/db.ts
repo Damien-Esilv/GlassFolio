@@ -100,7 +100,8 @@ const STORAGE_KEYS = {
     VALUATION_POINTS: 'glassfolio_valuation_points',
     // Loans and liabilities (Epic E09)
     LIABILITIES: 'glassfolio_liabilities',
-    LIABILITY_SETTINGS: 'glassfolio_liability_settings'
+    LIABILITY_SETTINGS: 'glassfolio_liability_settings',
+    PROJECTION_SETTINGS: 'glassfolio_projection_settings'
 };
 
 /**
@@ -671,6 +672,19 @@ class MockDB {
         appStorage.setItem(STORAGE_KEYS.LIABILITY_SETTINGS, JSON.stringify(settings));
     }
 
+    /** Last assumptions of the wealth projection page (Epic E43); validated by projectionService */
+    getProjectionSettingsRaw(): unknown {
+        try {
+            return JSON.parse(appStorage.getItem(STORAGE_KEYS.PROJECTION_SETTINGS) || 'null');
+        } catch {
+            return null;
+        }
+    }
+
+    saveProjectionSettings(settings: unknown) {
+        appStorage.setItem(STORAGE_KEYS.PROJECTION_SETTINGS, JSON.stringify(settings));
+    }
+
     getCashflowSettings(): CashflowSettings {
         const fallback: CashflowSettings = { ...DEFAULT_CASHFLOW_SETTINGS, updatedAt: new Date(0).toISOString() };
         const stored = appStorage.getItem(STORAGE_KEYS.CASHFLOW_SETTINGS);
@@ -872,6 +886,7 @@ class MockDB {
         zeroKeys.forEach(key => appStorage.setItem(key, '[]'));
         this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));
         appStorage.removeItem(STORAGE_KEYS.CASHFLOW_SETTINGS);
+        appStorage.removeItem(STORAGE_KEYS.PROJECTION_SETTINGS);
         // Sync connections point to the accounts just wiped
         appStorage.removeItem(CONNECTIONS_STORAGE_KEY);
         appStorage.removeItem('glassfolio_price_cache');

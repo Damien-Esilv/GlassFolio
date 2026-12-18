@@ -1,0 +1,111 @@
+{
+    "title": "Wealth projection",
+    "subtitle": "What your portfolio and monthly savings could become in 5 to 30 years, after fees and tax, depending on where you invest.",
+    "loading": "Preparing the projection…",
+    "assumptions": {
+        "title": "Your assumptions",
+        "usePortfolio": "Start from my portfolio ({{value}})",
+        "initial": "Starting amount",
+        "monthly": "Paid in each month",
+        "years_one": "Length: {{count}} year",
+        "years_other": "Length: {{count}} years",
+        "inflation": "Inflation per year (%)",
+        "wrapperAge": "Age of your PEA or life insurance today (years)",
+        "realTerms": "Show in today’s money"
+    },
+    "scenarios": {
+        "title": "Scenarios to compare",
+        "groups": {
+            "bank": "Typical bank offers",
+            "optimized": "Optimised"
+        },
+        "livret_a": {
+            "name": "Livret A"
+        },
+        "fonds_euros": {
+            "name": "Fonds euros"
+        },
+        "bank_cautious": {
+            "name": "Bank managed, cautious"
+        },
+        "bank_balanced": {
+            "name": "Bank managed, balanced"
+        },
+        "bank_dynamic": {
+            "name": "Bank managed, dynamic"
+        },
+        "etf_pea": {
+            "name": "World ETF in a PEA"
+        },
+        "etf_life_insurance": {
+            "name": "World ETF in online life insurance"
+        },
+        "etf_cto": {
+            "name": "World ETF in a CTO"
+        }
+    },
+    "wrappers": {
+        "pea": "PEA",
+        "cto": "Securities account (CTO)",
+        "life_insurance": "Life insurance",
+        "savings_account": "Tax-free savings account"
+    },
+    "chart": {
+        "title": "Net value over time",
+        "hint": "After fees and after the tax due if everything were withdrawn that year. Dashed: what you paid in.",
+        "hintReal": "In today’s money: after fees, tax and inflation. Dashed: what you paid in.",
+        "contributed": "Paid in",
+        "year_one": "After {{count}} year",
+        "year_other": "After {{count}} years",
+        "yearShort_one": "{{count}} yr",
+        "yearShort_other": "{{count}} yrs"
+    },
+    "table": {
+        "title": "Net value by horizon",
+        "scenario": "Scenario",
+        "return": "Return %/yr",
+        "fees": "Fees %/yr",
+        "horizon_one": "{{count}} year",
+        "horizon_other": "{{count}} years",
+        "contributed": "Paid in",
+        "note": "Returns are before fees. Under each value: the gap with the matching bank offer. Change any figure to test your own case."
+    },
+    "optimize": {
+        "title": "How to do better",
+        "fees": {
+            "title": "Lower the fees",
+            "body": "The same world equity mix through a low-cost ETF in a PEA instead of a bank managed portfolio: {{amount}} more after {{years}} years.",
+            "none": "With these assumptions, the bank offer costs no more than the ETF.",
+            "link": "Analyse my fees"
+        },
+        "wrapper": {
+            "title": "Choose the right wrapper",
+            "body": "The same ETF in a PEA rather than a CTO: {{amount}} more after {{years}} years, as gains in a PEA over 5 years old only bear social levies.",
+            "none": "With these assumptions, the PEA gives no advantage over a CTO.",
+            "link": "See the tax guide"
+        },
+        "goal": {
+            "title": "Set a goal",
+            "body": "Turn the amount you aim for into a goal and follow your progress month after month.",
+            "link": "Open my goals"
+        }
+    },
+    "peaCap": "Your payments go beyond the PEA deposit ceiling: the extra would have to be invested elsewhere.",
+    "disclaimer": "A simulation, not a forecast or investment advice: returns are assumptions and past performance does not predict future results. Tax follows today’s French rules (PFU, PEA, life insurance for a single person).",
+    "retirement": {
+        "title": "When could you retire?",
+        "hint": "The first age at which your savings, after tax and in today’s money, pay the income you want. Your pension only counts from the age it starts.",
+        "currentAge": "Your age",
+        "income": "Monthly income wanted (today’s €)",
+        "pension": "Expected monthly pension (today’s €)",
+        "pensionAge": "Pension starts at",
+        "withdrawalRate": "Yearly withdrawal (%)",
+        "age_one": "At {{age}}, in {{count}} year",
+        "age_other": "At {{age}}, in {{count}} years",
+        "already": "Already within reach",
+        "notBefore": "Not before {{age}}",
+        "capital": "Needs {{needed}} · reaches {{reached}}",
+        "versus": "years vs {{name}}",
+        "note": "Capital needed = (income − pension) × 12 ÷ withdrawal rate. 4 % is the usual rule of thumb for about 30 years of retirement; take 3 to 3.5 % for a longer one. Before the pension starts, the savings must pay the whole income. Contributions continue until that age at the same pace. A simulation, not advice."
+    }
+}

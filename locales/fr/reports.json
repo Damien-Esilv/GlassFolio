@@ -172,6 +172,10 @@
         "tax": {
             "title": "Récapitulatif Fiscal & Historique",
             "desc": "Aperçu des événements fiscalisables, des plus-values réalisées et de l'historique nécessaire aux déclarations d'impôts (IFU)."
+        },
+        "projection": {
+            "title": "Projection du patrimoine",
+            "desc": "Votre patrimoine dans 5 à 30 ans avec vos versements, les offres bancaires face aux ETF moins chers, et l’âge auquel vous pourriez partir à la retraite."
         }
     },
     "tax": {
