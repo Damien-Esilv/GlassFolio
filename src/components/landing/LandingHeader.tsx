@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Hexagon, ArrowRight, Menu, X, Download } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePublicThemeLang } from '../../hooks/usePublicThemeLang';
-import { ThemeLangDropdowns } from './ThemeLangDropdowns';
 import { getAppUrl, buildAppDestinationUrl, getAppTarget } from '../../config/deployment';
 import { buildPublicPagePath } from '../../config/project';
 import { isDemoAccount } from '../../services/security/demoAccount';
@@ -86,7 +85,7 @@ export const LandingHeader: React.FC = () => {
           </nav>
         </div>
 
-        {/* Right Actions: Install guide (a page, not an anchor) + Lang/Theme + GitHub + account */}
+        {/* Right Actions: Install guide (a page, not an anchor) + GitHub (language and theme live in the footer) + account */}
         <div className="flex items-center gap-2 shrink-0 ml-auto">
           <Link
             to={buildPublicPagePath('/download')}
@@ -95,8 +94,6 @@ export const LandingHeader: React.FC = () => {
             <Download size={13} />
             <span>{t('landing:header.installButton')}</span>
           </Link>
-
-          <ThemeLangDropdowns align="right" />
 
           {hasRealAccount && (
             <AppLink

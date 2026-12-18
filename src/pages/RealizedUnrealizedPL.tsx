@@ -12,6 +12,7 @@ import { formatChartDate } from '../utils/date';
 import AnimatedCounter from '../components/AnimatedCounter';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
 import { ASSET_CLASSES_CONFIG, isAssetClassMatch } from '../constants/assetClasses';
+import { CHART_BAR_CURSOR } from '../constants/themeTokens';
 
 const RealizedUnrealizedPL: React.FC = () => {
    const { t } = useTranslation();
@@ -337,7 +338,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                            tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
                            tickFormatter={(val) => `${val > 0 ? '+' : ''}${val}`}
                         />
-                        <Tooltip
+                        <Tooltip cursor={CHART_BAR_CURSOR}
                            content={({ active, payload }) => {
                               if (active && payload && payload.length) {
                                  const val = Number(payload[0].value);
@@ -452,7 +453,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                               tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
                               tickFormatter={(val) => `${val > 0 ? '+' : ''}${val}`}
                            />
-                           <Tooltip
+                           <Tooltip cursor={CHART_BAR_CURSOR}
                               content={({ active, payload }) => {
                                  if (active && payload && payload.length) {
                                     const val = Number(payload[0].value);

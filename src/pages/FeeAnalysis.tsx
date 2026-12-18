@@ -19,7 +19,7 @@ import { formatCurrency } from '../utils/currency';
 import { currencyService } from '../services/currencyService';
 import AnimatedCounter from '../components/AnimatedCounter';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
-import { CHART_SERIES_PALETTE } from '../constants/themeTokens';
+import { CHART_SERIES_PALETTE, CHART_BAR_CURSOR } from '../constants/themeTokens';
 
 const FeeAnalysis: React.FC = () => {
    const { t } = useTranslation();
@@ -688,7 +688,7 @@ const FeeAnalysis: React.FC = () => {
                         tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
                         tickFormatter={(val) => `${val}%`}
                      />
-                     <Tooltip
+                     <Tooltip cursor={CHART_BAR_CURSOR}
                         content={({ active, payload }) => {
                            if (active && payload && payload.length) {
                               return (

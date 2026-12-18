@@ -13,6 +13,7 @@ import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animati
 import type { CashflowMonth } from '../../types/cashflow';
 import type { CashflowLabels } from './useCashflowLabels';
 import { ColorDot } from './CategoryBadge';
+import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
 
 interface TrendRow {
     month: string;
@@ -147,7 +148,7 @@ export const MonthTrendChart: React.FC<{
                         <YAxis yAxisId="amount" axisLine={false} tickLine={false} width={48} tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} tickFormatter={value => compact.format(Number(value))} />
                         <YAxis yAxisId="rate" orientation="right" hide domain={[-100, 100]} allowDataOverflow />
                         <Tooltip
-                            cursor={{ fill: 'var(--bg-subtle)', opacity: 0.4 }}
+                            cursor={CHART_BAR_CURSOR}
                             content={({ active, payload }) => (active && payload?.length ? <TrendTooltip row={payload[0].payload as TrendRow} labels={labels} /> : null)}
                         />
                         <Area

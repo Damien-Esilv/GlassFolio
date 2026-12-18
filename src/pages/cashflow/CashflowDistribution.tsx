@@ -14,6 +14,7 @@ import type { CashflowLabels } from '../../components/cashflow/useCashflowLabels
 import { ColorDot } from '../../components/cashflow/CategoryBadge';
 import { CountUpMoney, CountUpNumber } from '../../components/cashflow/CountUp';
 import { useCashflow } from './CashflowLayout';
+import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
 
 const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
 
@@ -101,7 +102,7 @@ const CashflowDistribution: React.FC = () => {
                                 <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-tertiary)', fontSize: 10, fontWeight: 600 }} interval={0} angle={-30} textAnchor="end" height={50} />
                                 <YAxis axisLine={false} tickLine={false} allowDecimals={false} width={32} tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} />
                                 <Tooltip
-                                    cursor={{ fill: 'var(--bg-subtle)', opacity: 0.4 }}
+                                    cursor={CHART_BAR_CURSOR}
                                     content={({ active, payload }) => {
                                         const row = active ? (payload?.[0]?.payload as (typeof rows)[number] | undefined) : undefined;
                                         if (!row) return null;
@@ -132,7 +133,7 @@ const CashflowDistribution: React.FC = () => {
                         <BarChart data={weekdays} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
                             <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 600 }} />
                             <Tooltip
-                                cursor={{ fill: 'var(--bg-subtle)', opacity: 0.4 }}
+                                cursor={CHART_BAR_CURSOR}
                                 content={({ active, payload }) => {
                                     const row = active ? (payload?.[0]?.payload as { day: string; value: number } | undefined) : undefined;
                                     if (!row) return null;

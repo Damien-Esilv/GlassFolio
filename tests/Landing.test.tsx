@@ -280,36 +280,29 @@ describe('<Landing /> & Dual-Mode Access Suite', () => {
     expect(screen.queryByRole('button', { name: /Google/i })).toBeNull();
   });
 
-  it('opens extensible language and theme dropdowns and allows selecting preferences', () => {
+  it('changes language and theme from the bottom line of the footer (TGLA-295)', () => {
     render(
       <MemoryRouter initialEntries={['/welcome']}>
         <Landing />
       </MemoryRouter>
     );
 
-    // 1. Language Dropdown
-    const langTrigger = screen.getAllByRole('button', { name: /Language|Langue/i })[0];
-    expect(langTrigger).toBeTruthy();
+    // 1. Language: a quiet button opening a short menu of native names
+    const langTrigger = screen.getByRole('button', { name: /Language|Langue/i });
     fireEvent.click(langTrigger);
+    expect(langTrigger.getAttribute('aria-expanded')).toBe('true');
+    const langMenu = screen.getByRole('menu', { name: /Language|Langue/i });
+    expect(langMenu).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Français' }));
+    expect(screen.queryByRole('menu', { name: /Language|Langue/i })).toBeNull();
 
-    const langListbox = screen.getByRole('listbox', { name: /Language|Langue/i });
-    expect(langListbox).toBeTruthy();
-
-    const frOption = screen.getByRole('option', { name: /Français|FR/i });
-    expect(frOption).toBeTruthy();
-    fireEvent.click(frOption);
-
-    // 2. Theme Dropdown
-    const themeTrigger = screen.getAllByRole('button', { name: /Appearance|Apparence/i })[0];
-    expect(themeTrigger).toBeTruthy();
-    fireEvent.click(themeTrigger);
-
-    const themeListbox = screen.getByRole('listbox', { name: /Appearance|Apparence/i });
-    expect(themeListbox).toBeTruthy();
-
-    const lightOption = screen.getByRole('option', { name: /Light|Clair/i });
-    expect(lightOption).toBeTruthy();
-    fireEvent.click(lightOption);
+    // 2. Appearance: three icons in one radio group
+    const themeGroup = screen.getByRole('radiogroup', { name: /Appearance|Apparence/i });
+    const radios = within(themeGroup).getAllByRole('radio');
+    expect(radios).toHaveLength(3);
+    const light = within(themeGroup).getByRole('radio', { name: /Light|Clair/i });
+    fireEvent.click(light);
+    expect(light.getAttribute('aria-checked')).toBe('true');
   });
 
   it('renders theme and language switcher on /login and /signup', () => {

@@ -18,6 +18,7 @@ import type { CashflowLabels } from '../../components/cashflow/useCashflowLabels
 import { CountUpMoney } from '../../components/cashflow/CountUp';
 import { useCashflow } from './CashflowLayout';
 import { resolvePeriod } from '../../services/cashflow/period';
+import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
 
 const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
 
@@ -128,7 +129,7 @@ const CategoryDetail: React.FC<{
                         <BarChart data={history} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
                             <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-tertiary)', fontSize: 10, fontWeight: 600 }} />
                             <Tooltip
-                                cursor={{ fill: 'var(--bg-subtle)', opacity: 0.4 }}
+                                cursor={CHART_BAR_CURSOR}
                                 content={({ active, payload }) => {
                                     const row = active ? (payload?.[0]?.payload as { month: string; amount: number } | undefined) : undefined;
                                     if (!row) return null;
