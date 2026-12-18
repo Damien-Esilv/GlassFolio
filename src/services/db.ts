@@ -35,7 +35,8 @@ import {
     CashflowUpcoming,
     CashflowRecurringDecision,
     CashflowBudget,
-    CashflowSettings
+    CashflowSettings,
+    ValuationPoint
 } from '../types';
 import {
     institutes as initialInstitutes,
@@ -53,6 +54,14 @@ import {
     buildDemoCashflowBudgets
 } from './mockData.backend';
 import { appStorage } from './storage/appStorage';
+import {
+    buildDemoManualAccounts,
+    buildDemoManualInstitutes,
+    buildDemoManualInstruments,
+    buildDemoManualPositions,
+    buildDemoManualTransactions,
+    buildDemoValuationPoints,
+} from './mockData.assets';
 import { getDeploymentMode } from '../config/deployment';
 import { CONNECTIONS_STORAGE_KEY, LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY, VAULT_HEADER_KEY } from './storage/storageKeys';
 
@@ -84,7 +93,9 @@ const STORAGE_KEYS = {
     CASHFLOW_UPCOMING: 'glassfolio_cashflow_upcoming',
     CASHFLOW_RECURRING: 'glassfolio_cashflow_recurring',
     CASHFLOW_BUDGETS: 'glassfolio_cashflow_budgets',
-    CASHFLOW_SETTINGS: 'glassfolio_cashflow_settings'
+    CASHFLOW_SETTINGS: 'glassfolio_cashflow_settings',
+    // Dated values of the assets not priced by the market (Epic E34, TGLA-276)
+    VALUATION_POINTS: 'glassfolio_valuation_points'
 };
 
 /**
@@ -180,7 +191,7 @@ class MockDB {
     getPositions(): Position[] {
         const stored = appStorage.getItem(STORAGE_KEYS.POSITIONS);
         if (stored) return JSON.parse(stored);
-        return isRealUserVaultActive() ? [] : initialPositions;
+        return isRealUserVaultActive() ? [] : [...initialPositions, ...buildDemoManualPositions()];
     }
 
     savePositions(data: Position[]) {
@@ -304,7 +315,7 @@ class MockDB {
     // --- Institutes ---
     getInstitutes(): Institute[] {
         const stored = appStorage.getItem(STORAGE_KEYS.INSTITUTES);
-        if (!stored) return isRealUserVaultActive() ? [] : buildDemoInstitutes();
+        if (!stored) return isRealUserVaultActive() ? [] : [...buildDemoInstitutes(), ...buildDemoManualInstitutes()];
 
         try {
             const storedList = JSON.parse(stored) as Institute[];
@@ -336,7 +347,7 @@ class MockDB {
     // --- Accounts ---
     getAccounts(): Account[] {
         const stored = appStorage.getItem(STORAGE_KEYS.ACCOUNTS);
-        if (!stored) return isRealUserVaultActive() ? [] : buildDemoAccounts();
+        if (!stored) return isRealUserVaultActive() ? [] : [...buildDemoAccounts(), ...buildDemoManualAccounts()];
 
         try {
             const storedList = JSON.parse(stored) as Account[];
@@ -405,7 +416,7 @@ class MockDB {
     getUnifiedTransactions(): UnifiedTransaction[] {
         const stored = appStorage.getItem(STORAGE_KEYS.UNIFIED_TRANSACTIONS);
         const bankKeys = this.getBankOperationKeys();
-        if (!stored && bankKeys.length === 0) return isRealUserVaultActive() ? [] : buildDemoUnifiedTransactions();
+        if (!stored && bankKeys.length === 0) return isRealUserVaultActive() ? [] : [...buildDemoUnifiedTransactions(), ...buildDemoManualTransactions()];
 
         // Migrate old transactions to new schema if needed
         const transactions = [
@@ -508,7 +519,7 @@ class MockDB {
     // --- Instruments ---
     getInstruments(): Instrument[] {
         const stored = appStorage.getItem(STORAGE_KEYS.INSTRUMENTS);
-        return stored ? JSON.parse(stored) : (isRealUserVaultActive() ? [] : buildDemoInstruments());
+        return stored ? JSON.parse(stored) : (isRealUserVaultActive() ? [] : [...buildDemoInstruments(), ...buildDemoManualInstruments()]);
     }
 
     saveInstruments(data: Instrument[]) {
@@ -588,6 +599,15 @@ class MockDB {
 
     saveCashflowTombstones(data: CashflowTombstone[]) {
         appStorage.setItem(STORAGE_KEYS.CASHFLOW_TOMBSTONES, JSON.stringify(data));
+    }
+
+    /** Dated values of the assets not priced by the market (TGLA-276). */
+    getValuationPoints(): ValuationPoint[] {
+        return this.readList<ValuationPoint>(STORAGE_KEYS.VALUATION_POINTS, () => buildDemoValuationPoints());
+    }
+
+    saveValuationPoints(data: ValuationPoint[]) {
+        appStorage.setItem(STORAGE_KEYS.VALUATION_POINTS, JSON.stringify(data));
     }
 
     /** Operations the banks announce as coming (TGLA-254), outside the journal. */
@@ -756,6 +776,7 @@ class MockDB {
             cashflowUpcoming: pick(() => this.getCashflowUpcoming(), STORAGE_KEYS.CASHFLOW_UPCOMING),
             cashflowRecurring: pick(() => this.getCashflowRecurring(), STORAGE_KEYS.CASHFLOW_RECURRING),
             cashflowBudgets: pick(() => this.getCashflowBudgets(), STORAGE_KEYS.CASHFLOW_BUDGETS),
+            valuationPoints: pick(() => this.getValuationPoints(), STORAGE_KEYS.VALUATION_POINTS),
             cashflowSettings: persistedOnly
                 ? this.readPersistedList(STORAGE_KEYS.CASHFLOW_SETTINGS)
                 : [this.getCashflowSettings()],
@@ -809,6 +830,7 @@ class MockDB {
             STORAGE_KEYS.CASHFLOW_UPCOMING,
             STORAGE_KEYS.CASHFLOW_RECURRING,
             STORAGE_KEYS.CASHFLOW_BUDGETS,
+            STORAGE_KEYS.VALUATION_POINTS,
         ];
         zeroKeys.forEach(key => appStorage.setItem(key, '[]'));
         this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));

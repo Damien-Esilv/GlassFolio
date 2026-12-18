@@ -291,7 +291,7 @@ const Portfolio: React.FC = () => {
                                         <button className="text-secondary hover:text-primary">
                                             {expandedCategories.has(category.id) ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                                         </button>
-                                        <div className={`w-3 h-3 rounded-full ${category.bgClass}`} />
+                                        <div aria-hidden="true" className="w-3 h-3 rounded-full" style={{ backgroundColor: `var(--color-${category.color})` }} />
                                         <category.icon className="text-secondary" size={18} />
                                         <span className="font-semibold text-primary">{category.name}</span>
                                     </div>

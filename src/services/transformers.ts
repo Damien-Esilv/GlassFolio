@@ -2,7 +2,7 @@ import { Transaction } from '../types';
 import { UnifiedTransaction, Account, Institute, Instrument, InstrumentType } from '../types';
 import { db } from './db';
 import { resolveQuantity } from './portfolio/positionLedger';
-import { instrumentTypeToPositionType } from './portfolio/assetTypeMapping';
+import { instrumentPositionType } from './portfolio/assetTypeMapping';
 
 /**
  * Helper to lookup entity by ID from either Map<string, T> or T[]
@@ -57,8 +57,8 @@ export function convertToLegacyTransaction(
         'SNAPSHOT_ADJUSTMENT': 'Other'
     };
 
-    // Asset class from instrument type (no hardcoded symbol lists)
-    const assetClass = instrumentTypeToPositionType(instrument?.type);
+    // Asset class from instrument type; a metal-backed ETC is counted with precious metals
+    const assetClass = instrumentPositionType(instrument);
 
     const symbol = instrument?.marketIdentifier.symbol || unified.assetSymbol || '';
 

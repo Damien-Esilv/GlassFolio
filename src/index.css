@@ -61,6 +61,10 @@
   --color-accent-rose: #f43f5e;
   --color-accent-cyan: #06b6d4;
   --color-accent-orange: #f97316;
+  --color-accent-gold: #a16207;
+  --color-accent-teal: #0d9488;
+  --color-accent-fuchsia: #c026d3;
+  --color-accent-slate: #64748b;
   --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
@@ -156,6 +160,10 @@
   --color-accent-rose: #f43f5e;
   --color-accent-cyan: #06b6d4;
   --color-accent-orange: #f97316;
+  --color-accent-gold: #c9a96e;
+  --color-accent-teal: #14b8a6;
+  --color-accent-fuchsia: #d946ef;
+  --color-accent-slate: #94a3b8;
   --color-accent-indigo-subtle: rgba(99, 102, 241, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
@@ -250,6 +258,10 @@
   --color-accent-rose: #fb7185;
   --color-accent-cyan: #22d3ee;
   --color-accent-orange: #fb923c;
+  --color-accent-gold: #d8c08a;
+  --color-accent-teal: #2dd4bf;
+  --color-accent-fuchsia: #e879f9;
+  --color-accent-slate: #a8b4c6;
   --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
@@ -333,6 +345,10 @@
   --color-accent-rose: #fb7185;
   --color-accent-cyan: #2dd4bf;
   --color-accent-orange: #fb923c;
+  --color-accent-gold: #d8c08a;
+  --color-accent-teal: #2dd4bf;
+  --color-accent-fuchsia: #e879f9;
+  --color-accent-slate: #a8b4c6;
   --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
@@ -416,6 +432,10 @@
   --color-accent-rose: #fb7185;
   --color-accent-cyan: #22d3ee;
   --color-accent-orange: #fb923c;
+  --color-accent-gold: #d8c08a;
+  --color-accent-teal: #2dd4bf;
+  --color-accent-fuchsia: #e879f9;
+  --color-accent-slate: #a8b4c6;
   --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */

@@ -24,3 +24,18 @@ export type {
     PEATaxRule,
     FormCaseDefinition,
 } from './taxRules';
+
+export {
+    simulatePreciousSale,
+    simulatePreciousPosition,
+    preciousGoodsCategoryOf,
+    hasAcquisitionProof,
+    fullYearsHeld,
+} from './preciousGoodsTax';
+
+export type {
+    PreciousGoodsCategory,
+    PreciousSaleRegime,
+    PreciousSaleInput,
+    PreciousSaleSimulation,
+} from './preciousGoodsTax';

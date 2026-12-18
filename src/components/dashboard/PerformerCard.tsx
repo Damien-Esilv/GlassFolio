@@ -1,12 +1,18 @@
 import React, { useMemo } from 'react';
 import { ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { TrendingUp, TrendingDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Position } from '../../types';
 import { currencyService } from '../../services/currencyService';
 import { generateHighPrecisionHistory, HistoricalPricePoint } from '../../services/priceService';
 import { formatCurrency } from '../../utils/currency';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animations';
+import { getAssetClassConfig } from '../../constants/assetClasses';
+import { isMarketValued, positionValuationMode } from '../../services/portfolio/valuationMode';
+
+/** Where the user picks the classes the two cards rank (TGLA-297). */
+export const PERFORMER_SETTINGS_PATH = '/settings?tab=preferences#performer-classes';
 
 export interface PerformerCardProps {
   title: string;
@@ -63,6 +69,9 @@ const PerformerCardBase: React.FC<PerformerCardProps> = ({
       <div className={`${cardStyle} flex flex-col justify-between h-full`}>
         <h3 className="text-secondary text-sm font-medium">{title}</h3>
         <p className="text-tertiary text-xs my-auto text-center">{t('dashboard:noPositionsYet')}</p>
+        <Link to={PERFORMER_SETTINGS_PATH} className="self-center text-xs font-semibold text-brand hover:underline">
+          {t('dashboard:performerClassesLink')}
+        </Link>
       </div>
     );
   }
@@ -88,6 +97,11 @@ const PerformerCardBase: React.FC<PerformerCardProps> = ({
   }
 
   const TrendIcon = isPositive ? TrendingUp : TrendingDown;
+  // A quoted asset is known by its ticker; anything valued by hand or estimate by its name (TGLA-298).
+  const quoted = isMarketValued(positionValuationMode(position));
+  const classConfig = getAssetClassConfig(position.type);
+  const heading = quoted ? position.symbol : position.instrument;
+  const subheading = quoted ? position.instrument : t(`portfolio:categories.${classConfig.i18nKey}`);
   const convertedMarketValue = currencyService.convertAmount(position.marketValue, position.currency || 'EUR', currency);
   const convertedUnrealizedPL = currencyService.convertAmount(position.unrealizedPL, position.currency || 'EUR', currency);
 
@@ -95,9 +109,9 @@ const PerformerCardBase: React.FC<PerformerCardProps> = ({
     <div className={`${cardStyle} flex flex-col justify-between h-full relative overflow-hidden`}>
       <div className="flex justify-between items-start z-10">
         <div>
-          <span className="text-tertiary text-[10px] font-bold uppercase tracking-wider">{title}</span>
-          <h4 className="text-lg font-bold text-primary mt-0.5">{position.symbol}</h4>
-          <p className="text-tertiary text-xs truncate max-w-[140px]">{position.instrument}</p>
+          <h3 className="text-secondary text-sm font-medium">{title}</h3>
+          <h4 className="text-lg font-bold text-primary mt-1 truncate max-w-[220px]" title={heading}>{heading}</h4>
+          <p className="text-tertiary text-xs truncate max-w-[200px]">{subheading}</p>
         </div>
         <div className={`flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md ${badgeBg}`}>
           <TrendIcon size={14} />

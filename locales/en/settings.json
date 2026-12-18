@@ -52,7 +52,9 @@
     "dateFormatUS": "American (MM/DD/YYYY)",
     "dateFormatISO": "ISO Standard (YYYY-MM-DD)",
     "assetLookup": "Recognise assets automatically",
-    "assetLookupInfo": "When you import, look up unknown symbols and ISINs with Yahoo Finance and CoinGecko to tell stocks, ETFs and crypto apart. Only the symbol or ISIN is sent. Off: the account type and built-in rules are used."
+    "assetLookupInfo": "When you import, look up unknown symbols and ISINs with Yahoo Finance and CoinGecko to tell stocks, ETFs and crypto apart. Only the symbol or ISIN is sent. Off: the account type and built-in rules are used.",
+    "performerClasses": "Best and worst performers",
+    "performerClassesInfo": "The dashboard ranks only the classes you pick. Vehicles, property, collectibles and unlisted holdings are left out by default: their value is an estimate, not a market price."
   },
   "dataAndBackup": {
     "title": "Data, Backups & Privacy",

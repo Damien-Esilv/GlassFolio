@@ -28,6 +28,7 @@ import { StepUpAuthModal } from '../components/security/StepUpAuthModal';
 import { LocalStorageStatusCard } from '../components/security/LocalStorageStatusCard';
 import { CloudStorageStatusCard } from '../components/security/CloudStorageStatusCard';
 import { AssetLookupToggle } from '../components/settings/AssetLookupToggle';
+import { PerformerClassesSetting } from '../components/settings/PerformerClassesSetting';
 import { DesktopAboutCard } from '../components/settings/DesktopAboutCard';
 import { getAuthCapabilities } from '../services/security/authCapabilities';
 import { isShowcaseAvailable } from '../config/deployment';
@@ -522,6 +523,8 @@ const Settings: React.FC = () => {
                                     </div>
 
                                     <AssetLookupToggle />
+
+                                    <PerformerClassesSetting />
 
                                     {/* Appearance & Themes Section */}
                                     <div className="border-t border-border pt-6 space-y-5">

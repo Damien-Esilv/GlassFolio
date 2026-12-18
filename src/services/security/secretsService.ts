@@ -1,7 +1,7 @@
 /**
  * Secrets & API Key Vault Service (TGLA-043).
  *
- * Encrypted storage for external API credentials (Gemini, OpenAI, Anthropic, market providers).
+ * Encrypted storage for external API credentials (Gemini, OpenAI, Anthropic, market providers, WatchCharts).
  * Persisted in encrypted appStorage (`glassfolio_security_secrets`).
  * Values are masked in listings and audited on creation/deletion.
  */
@@ -13,7 +13,7 @@ const SECRETS_STORAGE_KEY = 'glassfolio_security_secrets';
 
 export interface SecretItem {
     id: string;
-    provider: 'gemini' | 'openai' | 'anthropic' | 'alphavantage' | 'etherscan' | 'coingecko' | 'custom';
+    provider: 'gemini' | 'openai' | 'anthropic' | 'alphavantage' | 'etherscan' | 'coingecko' | 'watchcharts' | 'custom';
     label: string;
     value: string;
     preview: string;

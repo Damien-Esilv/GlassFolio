@@ -348,7 +348,14 @@ jobs:
             #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
             # 5216 -> 5248: manual entry in the Import menu, its online ticker search and the grouped manual entries of
             #               the import history, with their EN/FR texts (TGLA-268, TGLA-269): the build crossed the limit by 12 KB
-            limit_kb: 5248
+            # 5248 -> 5280: new asset classes (Epic E34): the dated valuation history, its editor in the asset
+            #               dialog, its AI tools and EN/FR texts (TGLA-276), ~16 KB; the Mac measures 5232 KB, CI ~12 KB more
+            # 5280 -> 5344: precious metals and properties (TGLA-277, TGLA-278): the catalog of 33 coins and bars, the
+            #               "add an asset" dialog and their EN/FR texts; TGLA-277 alone measured 5292 KB in CI
+            # 5344 -> 5408: objects, vehicles, unlisted holdings, revaluation reminders, the wealth split and its
+            #               liquidity bar, the manual asset AI tools (TGLA-280..285): CI measured 5348 KB at TGLA-283,
+            #               the Mac 5340 KB at TGLA-285; room for the property estimate (TGLA-279)
+            limit_kb: 5408
             landing: absent
             smoke: false
           - label: cloud-app
@@ -379,7 +386,14 @@ jobs:
             #               i18n bundle) and the longer llms.txt (TGLA-261..263): the build crossed the limit by 4 KB
             # 5216 -> 5248: manual entry in the Import menu, its online ticker search and the grouped manual entries of
             #               the import history, with their EN/FR texts (TGLA-268, TGLA-269): the build crossed the limit by 12 KB
-            limit_kb: 5248
+            # 5248 -> 5280: new asset classes (Epic E34): the dated valuation history, its editor in the asset
+            #               dialog, its AI tools and EN/FR texts (TGLA-276), ~16 KB; the Mac measures 5232 KB, CI ~12 KB more
+            # 5280 -> 5344: precious metals and properties (TGLA-277, TGLA-278): the catalog of 33 coins and bars, the
+            #               "add an asset" dialog and their EN/FR texts; TGLA-277 alone measured 5292 KB in CI
+            # 5344 -> 5408: objects, vehicles, unlisted holdings, revaluation reminders, the wealth split and its
+            #               liquidity bar, the manual asset AI tools (TGLA-280..285): CI measured 5348 KB at TGLA-283,
+            #               the Mac 5340 KB at TGLA-285; room for the property estimate (TGLA-279)
+            limit_kb: 5408
             landing: absent
             smoke: false
           - label: showcase
@@ -404,7 +418,11 @@ jobs:
             #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
             # 2112 -> 2128: EN/FR texts of the manual entry and of the grouped import history (TGLA-268, TGLA-269),
             #               shipped with the shared transactions namespace: the build crossed the limit by 4 KB
-            limit_kb: 2128
+            # 2128 -> 2160: EN/FR texts of precious metals and properties (TGLA-277, TGLA-278) in the shared
+            #               portfolio namespace: TGLA-277 alone measured 2136 KB
+            # 2160 -> 2208: EN/FR texts of the property estimate (TGLA-279, measured 2164 KB), with room for the sale
+            #               tax of precious goods and the watch price key (TGLA-284, TGLA-287) in the same namespace
+            limit_kb: 2208
             landing: present
             smoke: false
           - label: vercel-parity
@@ -429,7 +447,11 @@ jobs:
             #               builds leave the icons out (vite.config.ts SHOWCASE_ONLY_ASSETS)
             # 2112 -> 2128: EN/FR texts of the manual entry and of the grouped import history (TGLA-268, TGLA-269),
             #               shipped with the shared transactions namespace: the build crossed the limit by 4 KB
-            limit_kb: 2128
+            # 2128 -> 2160: EN/FR texts of precious metals and properties (TGLA-277, TGLA-278) in the shared
+            #               portfolio namespace: TGLA-277 alone measured 2136 KB
+            # 2160 -> 2208: EN/FR texts of the property estimate (TGLA-279, measured 2164 KB), with room for the sale
+            #               tax of precious goods and the watch price key (TGLA-284, TGLA-287) in the same namespace
+            limit_kb: 2208
             landing: present
             smoke: true
     steps:

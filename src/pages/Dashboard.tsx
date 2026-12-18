@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
-import { ResponsiveContainer, AreaChart, Area, Tooltip, PieChart, Pie, Cell, XAxis } from 'recharts';
-import { ArrowUpRight, AlertTriangle, PlusCircle, PieChart as PieChartIcon } from 'lucide-react';
+import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis } from 'recharts';
+import { AlertTriangle, PlusCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
 import GoalCard from '../components/GoalCard';
@@ -15,21 +15,25 @@ import { useStableValue } from '../hooks/useStableValue';
 import { useSettledValue } from '../hooks/useSettledValue';
 import ChartModeToggle from '../components/ui/ChartModeToggle';
 import { useChartPriceMode } from '../hooks/useChartPriceMode';
+import { usePerformerClasses } from '../hooks/usePerformerClasses';
+import { filterPerformerPositions } from '../services/portfolio/performerClasses';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/currency';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING, ENTRANCE_DELAY_MS, STAGGER_DELAY_MS } from '../constants/animations';
 import AnimatedCounter from '../components/AnimatedCounter';
+import { AllocationCard } from '../components/dashboard/AllocationCard';
 import { TrendBadge } from '../components/ui/TrendBadge';
-import { getAssetClassConfig, getCanonicalAssetClass } from '../constants/assetClasses';
 import { AppThinkingOrb } from '../components/ui/AppThinkingOrb';
 import { computeWeeklyStats } from '../services/progressStatsService';
 import { gamificationService } from '../services/gamificationService';
 import WeeklyProgressCard from '../components/progress/WeeklyProgressCard';
 import { alertText } from '../utils/alertText';
+import { wealthBreakdown } from '../services/portfolio/wealthBreakdown';
 
 /** Cash flow and budgets row (Epic E52): its code, services and texts load apart from the main bundle */
 const CashflowWidget = lazy(() => import('../components/dashboard/CashflowWidget'));
+
 
 /** Longest the loading screen waits for the performer charts' data before showing the page anyway. */
 const HISTORY_WAIT_MAX_MS = 4000;
@@ -84,40 +88,20 @@ const Dashboard: React.FC = () => {
   // This week's figures: transactions of the week, current streak, XP earned this week
   const weeklyStats = useMemo(() => computeWeeklyStats(transactions, xpEvents), [transactions, xpEvents]);
 
-  // Dynamic Asset Allocation Breakdown for Donut Chart
-  const assetAllocation = useMemo(() => {
-    if (!positions || positions.length === 0) return [];
-    
-    // Calculate total converted to user base currency
-    const total = positions.reduce((sum, p) => {
-      const valInBase = currencyService.convertAmount(p.marketValue, p.currency || 'EUR', currency);
-      return sum + valInBase;
-    }, 0);
-    if (total === 0) return [];
+  // Financial wealth (a market price) against assets valued by hand or estimated, and liquidity (TGLA-283)
+  const wealth = useMemo(
+    () => wealthBreakdown(positions ?? [], (amount, from) => currencyService.convertAmount(amount, from, currency)),
+    [positions, currency]
+  );
+  const hasEstimated = wealth.estimated > 0;
+  const financialPLPercent = wealth.financialCost > 0 ? ((wealth.financial - wealth.financialCost) / wealth.financialCost) * 100 : 0;
 
-    const classTotals: Record<string, number> = {};
-    positions.forEach(p => {
-      const canonicalId = getCanonicalAssetClass(p.type);
-      const valInBase = currencyService.convertAmount(p.marketValue, p.currency || 'EUR', currency);
-      classTotals[canonicalId] = (classTotals[canonicalId] || 0) + valInBase;
-    });
-
-    return Object.entries(classTotals).map(([assetClassId, val]) => {
-      const config = getAssetClassConfig(assetClassId);
-      const label = config ? t(`portfolio:categories.${config.i18nKey}`, { defaultValue: assetClassId }) : assetClassId;
-
-      return {
-        name: label,
-        type: assetClassId,
-        value: val,
-        percentage: (val / total) * 100,
-        color: config?.hex || 'var(--color-accent-blue)'
-      };
-    }).sort((a, b) => b.value - a.value);
-  }, [positions, currency, t]);
-
-  // Calculate Best and Worst Performing positions (excluding pure cash)
-  const nonCashPositions = useMemo(() => positions.filter(p => p.type !== 'Cash'), [positions]);
+  // Best and worst performers, among the asset classes chosen in Settings (TGLA-297; cash never ranks)
+  const [performerClasses] = usePerformerClasses();
+  const nonCashPositions = useMemo(
+    () => filterPerformerPositions(positions, performerClasses),
+    [positions, performerClasses],
+  );
 
   const bestPerformer = useMemo(() => {
     if (nonCashPositions.length === 0) return null;
@@ -214,6 +198,19 @@ const Dashboard: React.FC = () => {
                 <TrendBadge value={summary.plPercent} isPercent showIcon animated className="text-xs font-bold" />
               </div>
               <p className="text-tertiary text-[10px] mt-1">{t('dashboard:realTimeEstimate')}</p>
+              {hasEstimated && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs">
+                  <span className="text-secondary" title={t('dashboard:wealth.financialHint')}>
+                    {t('dashboard:wealth.financial')}{' '}
+                    <span className="font-semibold text-primary font-mono">{formatCurrency(wealth.financial, currency, locale)}</span>
+                  </span>
+                  {wealth.financialCost > 0 && <TrendBadge value={financialPLPercent} isPercent className="text-[10px] font-bold" />}
+                  <span className="text-secondary" title={t('dashboard:wealth.estimatedHint')}>
+                    {t('dashboard:wealth.estimated')}{' '}
+                    <span className="font-semibold text-primary font-mono">{formatCurrency(wealth.estimated, currency, locale)}</span>
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -289,68 +286,7 @@ const Dashboard: React.FC = () => {
 
       {/* 2. Middle Row: Donut Allocation + Best Performer + Worst Performer (3-column grid) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Donut Asset Allocation Card */}
-        <div className={`${cardStyle} flex flex-col justify-between`}>
-          <h3 className="text-secondary text-sm font-medium mb-2">{t('dashboard:assetAllocation')}</h3>
-          {assetAllocation.length === 0 ? (
-            <p className="text-tertiary text-xs my-auto text-center">{t('dashboard:noAssetsAllocation')}</p>
-          ) : (
-            <div className="flex flex-col sm:flex-row items-center gap-4 my-auto">
-              {/* Donut Chart with Total in Center */}
-              <div className="relative w-36 h-36 flex-shrink-0 flex items-center justify-center">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={assetAllocation}
-                      innerRadius={44}
-                      outerRadius={64}
-                      paddingAngle={4}
-                      dataKey="value"
-                      stroke="none"
-                      isAnimationActive={true}
-                      animationDuration={ANIMATION_DURATION_MS}
-                      animationEasing={ANIMATION_EASING}
-                      animationBegin={0}
-                    >
-                      {assetAllocation.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-2">
-                  <span className="text-xs font-bold text-primary truncate max-w-full">
-                    <AnimatedCounter value={summary.totalValue} currency={currency} locale={locale} options={{ maximumFractionDigits: 0 }} />
-                  </span>
-                  <span className="text-[10px] text-tertiary uppercase font-bold tracking-wider">{t('dashboard:total')}</span>
-                </div>
-              </div>
-
-              {/* Asset Breakdown List */}
-              <div className="flex-1 w-full space-y-2">
-                {assetAllocation.map(item => (
-                  <div key={item.type} className="space-y-1">
-                    <div className="flex justify-between text-xs font-bold">
-                      <span className="text-secondary">{item.name}</span>
-                      <span className="text-primary">{item.percentage.toFixed(1)}%</span>
-                    </div>
-                    <div className="w-full bg-subtle rounded-full h-1.5 overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{
-                          width: animActive ? `${item.percentage}%` : '0%',
-                          backgroundColor: item.color,
-                          transitionDuration: `${ANIMATION_DURATION_MS}ms`,
-                          transitionTimingFunction: ANIMATION_EASING
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <AllocationCard positions={positions ?? []} currency={currency} locale={locale} animate={animActive} />
 
         {/* Best Performer Card */}
         <PerformerCard

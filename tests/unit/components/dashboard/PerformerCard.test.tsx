@@ -1,6 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import type { Position } from '../../../../src/types';
 
 const chart = { mounts: 0, data: [] as unknown[] };
@@ -30,7 +31,9 @@ const position = (over: Partial<Position> = {}): Position => ({
 const history = [{ timestamp: 1, price: 10 }, { timestamp: 2, price: 12 }, { timestamp: 3, price: 11 }];
 
 const card = (pos: Position, realHistory: typeof history | null) => (
-  <PerformerCard title="Best" position={pos} realHistory={realHistory} timeRange="1Y" currency="EUR" locale="en-US" />
+  <MemoryRouter>
+    <PerformerCard title="Best" position={pos} realHistory={realHistory} timeRange="1Y" currency="EUR" locale="en-US" />
+  </MemoryRouter>
 );
 
 describe('PerformerCard', () => {
@@ -52,5 +55,16 @@ describe('PerformerCard', () => {
     rerender(card(position(), history));
     rerender(card(position(), history));
     expect(new Set(chart.data).size).toBe(1);
+  });
+
+  it('shows the name of an asset valued by estimate, not its internal symbol (TGLA-298)', () => {
+    render(card(position({ symbol: 'VEHICLE-PEUGEOT-208', instrument: 'Peugeot 208 (2019)', type: 'Vehicle', valuationMode: 'estimate' }), history));
+    expect(screen.getByRole('heading', { name: 'Peugeot 208 (2019)' })).toBeTruthy();
+    expect(screen.queryByText('VEHICLE-PEUGEOT-208')).toBeNull();
+  });
+
+  it('keeps the ticker of a quoted asset as its heading', () => {
+    render(card(position(), history));
+    expect(screen.getByRole('heading', { name: 'AAPL' })).toBeTruthy();
   });
 });

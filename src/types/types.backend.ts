@@ -8,6 +8,8 @@
  * Use a library like decimal.js or bignumber.js for arithmetic operations.
  */
 
+import type { AssetDetails, PropertyEstimate, WatchPrice } from './assetDetails';
+
 // ============================================================================
 // ENUMS & CONSTANTS
 // ============================================================================
@@ -89,8 +91,29 @@ export type InstituteType = 'bank' | 'exchange' | 'wallet' | 'broker' | 'other';
  *   crypto          → symbol + (exchange OR network OR contractAddress) mandatory
  *   cash            → currencyCode ISO 4217 mandatory
  *   bond/other      → best-effort identification
+ *   precious_metal, real_estate, collectible, vehicle, private_equity (E34) → no market identifier needed:
+ *                     valued by hand (or, later, by a reference price or an estimate)
  */
-export type InstrumentType = 'stock' | 'etf' | 'fund' | 'crypto' | 'cash' | 'bond' | 'other';
+export type InstrumentType =
+    | 'stock' | 'etf' | 'fund' | 'crypto' | 'cash' | 'bond' | 'other'
+    | 'precious_metal' | 'real_estate' | 'collectible' | 'vehicle' | 'private_equity';
+
+/**
+ * How an instrument gets its value (E34, TGLA-275), independent of what it is:
+ *   market    → quoted price from a market data provider (Yahoo Finance, CoinGecko)
+ *   reference → quantity × a reference price (e.g. fine weight × gold price), TGLA-277
+ *   estimate  → automatic estimate the user can correct (property index, vehicle depreciation), TGLA-279/280
+ *   manual    → a value entered by hand at a date
+ */
+export type ValuationMode = 'market' | 'reference' | 'estimate' | 'manual';
+
+/** The reminder to update a value (E34, TGLA-282): every N months from the last value, or never. */
+export interface RevaluationReminder {
+    /** 1 to 60; absent: the default of the asset class */
+    intervalMonths?: number;
+    /** "Don't remind me again": switched back on from the asset's form */
+    off?: boolean;
+}
 
 /**
  * Market identifier structure for price resolution.
@@ -198,6 +221,22 @@ export interface Instrument {
 
     /** Instrument classification — drives validation rules */
     type: InstrumentType;
+
+    /**
+     * How the instrument is valued, when the user chose it. Absent: the default of its type
+     * (`valuationModeOf` in src/services/portfolio/valuationMode.ts), so stored instruments need no migration.
+     */
+    valuationMode?: ValuationMode;
+
+    /** Facts the value is worked out from (metal weight, property, vehicle…), by asset class (E34) */
+    details?: AssetDetails;
+
+    /** When to remind the user to update a value entered by hand or estimated (E34, TGLA-282); absent: the class default */
+    revaluationReminder?: RevaluationReminder;
+    /** Last automatic estimate of a property (E34, TGLA-279), shown again without network */
+    propertyEstimate?: PropertyEstimate;
+    /** Last WatchCharts price of a watch, read with the user's key (TGLA-287) */
+    watchPrice?: WatchPrice;
 
     /** Market identifiers for price resolution */
     marketIdentifier: MarketIdentifier;

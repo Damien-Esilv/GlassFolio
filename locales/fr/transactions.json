@@ -698,13 +698,15 @@
             "edit": "Modifier l'opération",
             "duplicate": "Dupliquer l'opération",
             "buy": "Acheter",
-            "sell": "Vendre"
+            "sell": "Vendre",
+            "distribution": "Enregistrer une distribution"
         },
         "intros": {
             "edit": "Les modifications passent par les mêmes contrôles qu'une saisie : doublon, survente, total avec frais.",
             "duplicate": "Une nouvelle opération préremplie, datée d'aujourd'hui. Ajustez-la puis enregistrez.",
             "buy": "Renforcer cette position : l'actif, le compte et la devise sont préremplis.",
-            "sell": "Vendre tout ou partie de cette position : la quantité détenue est proposée."
+            "sell": "Vendre tout ou partie de cette position : la quantité détenue est proposée.",
+            "distribution": "Distribution, dividende ou intérêts versés par ce placement non coté : ils comptent dans le P&L réalisé."
         },
         "delete": "Supprimer l'opération",
         "deleteConfirm": "Supprimer définitivement cette opération ?",
@@ -715,6 +717,7 @@
         "duplicateAction": "Dupliquer",
         "buyAction": "Acheter",
         "sellAction": "Vendre",
-        "noAccount": "Aucun compte d'investissement : créez-en un depuis la page Import."
+        "noAccount": "Aucun compte d'investissement : créez-en un depuis la page Import.",
+        "distributionAction": "Distribution"
     }
 }

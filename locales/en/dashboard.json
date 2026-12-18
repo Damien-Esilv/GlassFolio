@@ -22,6 +22,7 @@
     "autoTracking": "AUTO-TRACKING",
     "bestPerformer": "Best Performer",
     "worstPerformer": "Worst Performer",
+    "performerClassesLink": "Choose the asset classes",
     "assetAllocation": "Asset Allocation",
     "total": "Total",
     "cash": "Cash",
@@ -43,5 +44,22 @@
         "streak": "Goal: {{goal}} weeks",
         "xp": "Goal: {{goal}} XP"
     },
-    "weeklyGoalReached": "Goal reached"
+    "weeklyGoalReached": "Goal reached",
+    "wealth": {
+        "financial": "Financial wealth",
+        "financialHint": "Assets with a market price: listed assets, cash and physical metals at the metal price.",
+        "estimated": "Estimated assets",
+        "estimatedHint": "Property, objects, vehicles, unlisted holdings and any value entered by hand.",
+        "viewLabel": "Assets shown",
+        "views": {
+            "all": "All",
+            "allHint": "All your assets",
+            "quoted": "Quoted",
+            "quotedHint": "Only assets with a market price",
+            "unquoted": "Unquoted",
+            "unquotedHint": "Only assets estimated or valued by hand"
+        },
+        "otherClasses_one": "Others ({{count}})",
+        "otherClasses_other": "Others ({{count}})"
+    }
 }

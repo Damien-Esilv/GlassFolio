@@ -7,11 +7,13 @@ import { formatChartDate, DateFormatPattern } from '../utils/date';
 import { roundCurrency } from '../utils/currency';
 import { ASSET_CLASSES, isAssetClassMatch } from '../constants/assetClasses';
 import { portfolioRepository, transactionRepository } from './repositories';
-import { instrumentTypeToPositionType } from './portfolio/assetTypeMapping';
+import { instrumentPositionType } from './portfolio/assetTypeMapping';
+import { isMarketValued, positionValuationMode, valuationModeOf } from './portfolio/valuationMode';
+import { groupValuationPoints, valuationAnchors, valueOnCurve, ValuationAnchor } from './portfolio/valuationHistory';
 import { buildLedger, buildRealizedEvents, applyTransaction, defaultLedgerKey, emptyLedgerState, overdraftRule, rowSymbol, sortChronologically, LedgerState } from './portfolio/positionLedger';
 
 /** Asset class shown for a position, from its instrument (no instrument: equity) */
-const positionTypeOf = (instrument: Instrument | undefined): Position['type'] => instrumentTypeToPositionType(instrument?.type);
+const positionTypeOf = (instrument: Instrument | undefined): Position['type'] => instrumentPositionType(instrument);
 
 export const portfolioService = {
     getPositions: async (filter?: PositionFilter): Promise<Position[]> => {
@@ -138,6 +140,7 @@ export const portfolioService = {
                 // The fee asset (e.g. BNB) is not the currency the position is priced in
                 currency: instrument?.denominationCurrency || account?.defaultCurrency || 'EUR',
                 type: positionTypeOf(instrument),
+                valuationMode: isCash ? 'market' : valuationModeOf(instrument),
                 source: institute?.name || 'Unknown',
                 bankName: institute?.name,
                 accountId: account?.id,
@@ -163,7 +166,8 @@ export const portfolioService = {
 
     /**
      * Realized gains and losses from the journal: every sale replayed through the ledger of its
-     * account (WAC or FIFO), converted to the base currency.
+     * account (WAC or FIFO), converted to the base currency. An unlisted holding (TGLA-281) also realizes
+     * its distributions and interest: that is how a fund, a start-up or a crowdfunding loan pays back.
      */
     getRealizedPL: async (baseCurrency: string = 'EUR'): Promise<RealizedPLSummary> => {
         await delay(100);
@@ -172,7 +176,17 @@ export const portfolioService = {
         const instrumentById = new Map(db.getInstruments().map(i => [i.id, i]));
         const txById = new Map(journal.map(tx => [tx.id, tx]));
 
-        const events = buildRealizedEvents(journal, { methodFor: accountId => methodByAccount.get(accountId) ?? 'WAC' });
+        const sales = buildRealizedEvents(journal, { methodFor: accountId => methodByAccount.get(accountId) ?? 'WAC' })
+            .map(event => ({ txId: event.txId, date: event.date, realizedPL: event.realizedPL }));
+        const distributions = journal
+            .filter(tx => tx.type === 'INCOME' && instrumentById.get(tx.instrumentId)?.type === 'private_equity')
+            .map(tx => ({
+                txId: tx.id,
+                date: tx.transactionDate,
+                // What reached the account: the distribution less its fees and withheld tax
+                realizedPL: Math.abs(parseFloat(tx.amountPrimary) || 0) - (parseFloat(tx.feeAmount ?? '') || 0) - (parseFloat(tx.taxAmount ?? '') || 0),
+            }));
+        const events = [...sales, ...distributions];
         if (events.length === 0) return { total: 0, byMonth: [], entries: [] };
 
         const currencyOf = (txId: string): string => {
@@ -313,7 +327,7 @@ export const portfolioService = {
         // Historical mode: real closing prices per held asset (cached 15 min by priceService)
         const histories = new Map<string, HistoricalPricePoint[]>();
         if (options.chartMode === 'historical') {
-            await Promise.all(positions.filter(p => p.type !== 'Cash').map(async p => {
+            await Promise.all(positions.filter(p => p.type !== 'Cash' && isMarketValued(positionValuationMode(p))).map(async p => {
                 try {
                     const points = await fetchRealPriceHistory(p, timeRange);
                     if (points.length > 0) histories.set(p.symbol, [...points].sort((a, b) => a.timestamp - b.timestamp));
@@ -336,9 +350,39 @@ export const portfolioService = {
             return points[lo].price;
         };
 
+        // Assets not valued by the market follow their dated values (TGLA-276), straight from one to the next
+        const instrumentList = db.getInstruments();
+        const valuationGroups = groupValuationPoints();
+        const valuedByHand = new Set<string>();
+        const valuationCurves = new Map<string, ValuationAnchor[]>();
+        const symbolsByInstrument = new Map(instrumentList.map(i => [i.id, i.marketIdentifier.symbol]));
+        for (const instrument of instrumentList) {
+            if (!isMarketValued(valuationModeOf(instrument))) valuedByHand.add(instrument.marketIdentifier.symbol);
+        }
+        for (const p of positions) {
+            if (p.type === 'Cash') continue;
+            if (isMarketValued(positionValuationMode(p))) valuedByHand.delete(p.symbol);
+            else valuedByHand.add(p.symbol);
+        }
+        for (const [instrumentId, points] of valuationGroups) {
+            const symbol = symbolsByInstrument.get(instrumentId);
+            if (!symbol || !valuedByHand.has(symbol) || valuationCurves.has(symbol)) continue;
+            const currency = (positionMap.get(symbol)?.currency || instrumentList.find(i => i.id === instrumentId)?.denominationCurrency || 'EUR').toUpperCase();
+            const curve = valuationAnchors(points, point => currencyService.convertAmount(point.value, point.currency, currency));
+            if (curve.length > 0) valuationCurves.set(symbol, curve);
+        }
+        /** Value of an asset valued by hand: from its cost at purchase to its first dated value, then along its values. */
+        const valuedByHandPrice = (symbol: string, timeMs: number, since: number, costPrice: number, currentPrice: number, progress: number): number => {
+            const curve = valuationCurves.get(symbol);
+            if (!curve) return costPrice + (currentPrice - costPrice) * progress;
+            const first = curve[0];
+            if (timeMs >= first.time || since >= first.time || costPrice <= 0) return valueOnCurve(curve, timeMs) ?? currentPrice;
+            const share = Math.min(1, Math.max(0, (timeMs - since) / (first.time - since)));
+            return costPrice + (first.value - costPrice) * share;
+        };
+
         // Unified journal: replay through the shared ledger so snapshot adjustments,
         // decreases and cash statements move the curve exactly like the positions
-        const instrumentList = db.getInstruments();
         const instrumentSymbols = new Map(instrumentList.map(i => [i.id, i.marketIdentifier.symbol]));
         const instrumentCurrencies = new Map(instrumentList.map(i => [i.id, i.denominationCurrency]));
         const accountCurrencies = new Map(db.getAccounts().map(a => [a.id, a.defaultCurrency]));
@@ -411,10 +455,13 @@ export const portfolioService = {
                     const currentPrice = pos ? pos.lastPrice : (lastTradePrice[symbol] ?? costPrice);
                     const posCurr = pos?.currency || assetCurrency[symbol] || 'EUR';
 
-                    // Real close when available, otherwise a deterministic interpolation between cost and current price
-                    const realPrice = historicalPriceAt(symbol, pointTimeMs);
+                    // Valued by hand: its dated values, never noise. Otherwise the real close when available, else a
+                    // deterministic interpolation between cost and current price
+                    const realPrice = valuedByHand.has(symbol) ? null : historicalPriceAt(symbol, pointTimeMs);
                     const noise = 1 + (Math.sin(i * 1.3 + symbol.length) * 0.012);
-                    const simulatedHistoricalPrice = realPrice ?? (costPrice + (currentPrice - costPrice) * progress) * noise;
+                    const simulatedHistoricalPrice = valuedByHand.has(symbol)
+                        ? valuedByHandPrice(symbol, pointTimeMs, since, costPrice, currentPrice, progress)
+                        : realPrice ?? (costPrice + (currentPrice - costPrice) * progress) * noise;
                     const itemValNative = qty * simulatedHistoricalPrice;
                     const itemValBase = currencyService.convertAmount(itemValNative, posCurr, baseCurrency, rates);
 

@@ -24,6 +24,7 @@ import { useData } from '../context/DataContext';
 import { Alert, AlertRule, AlertRuleMetric, NotificationCategory } from '../types';
 import Button from '../components/Button';
 import { alertText } from '../utils/alertText';
+import { AlertQuickActions } from '../components/notifications/AlertQuickActions';
 import { ANIMATION_DURATION_MS, STAGGER_DELAY_MS, MAX_STAGGER_STEPS } from '../constants/animations';
 import { AnimatedNumber } from '../components/ui/AnimatedNumber';
 
@@ -322,6 +323,7 @@ export const Notifications: React.FC = () => {
                           <ExternalLink size={12} />
                         </Link>
                       )}
+                      <AlertQuickActions alert={alert} size="sm" />
                     </div>
                   </div>
 

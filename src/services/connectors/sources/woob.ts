@@ -11,7 +11,8 @@
  */
 import type { ExternalAccount, NormalizedActivity, NormalizedHolding } from '../../../types/connections';
 import type { AccountType, WrapperType } from '../../../types/types.backend';
-import { getManualPriceHistory, recordProviderQuotes, saveManualPrice } from '../../priceService';
+import { recordProviderQuotes } from '../../priceService';
+import { ensureUnitValueBySymbol } from '../../portfolio/valuationHistory';
 import { ConnectorError, type AdapterContext, type CashOperationsRead, type SourceAdapter } from '../types';
 import {
     woobClient,
@@ -94,10 +95,9 @@ export function euroFundSymbol(code: string | null, name: string): string {
     return `FDE-${slug}`.slice(0, 24);
 }
 
-/** A euro fund is priced by hand at 1: recorded once, not at every sync. */
-function ensureUnitPrice(symbol: string): void {
-    const history = getManualPriceHistory(symbol);
-    if (history[history.length - 1]?.price !== 1) saveManualPrice(symbol, 1);
+/** A euro fund is valued by hand at 1 per unit: recorded once in its valuation history, not at every sync. */
+function ensureUnitPrice(symbol: string, currency: string): void {
+    ensureUnitValueBySymbol(symbol, 1, currency);
 }
 
 /**
@@ -126,7 +126,7 @@ export function toNormalizedHolding(holding: WoobHolding, externalAccountId: str
             };
         case 'euro_fund': {
             const symbol = euroFundSymbol(holding.code, holding.name);
-            ensureUnitPrice(symbol);
+            ensureUnitPrice(symbol, holding.currency);
             return {
                 externalAccountId, symbol, name: holding.name, instrumentType: 'other',
                 quantity: holding.quantity, avgCost: '1', currency: holding.currency,
