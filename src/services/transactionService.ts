@@ -1,11 +1,34 @@
 import { Transaction, TransactionFilter } from '../types';
 import { UnifiedTransaction, Account, Institute, TransactionType } from '../types';
 import { db, delay } from './db';
-import { portfolioService } from './portfolioService';
 import { convertToLegacyTransaction } from './transformers';
-import { instrumentService } from './instrumentService';
 import { isAssetClassMatch } from '../constants/assetClasses';
 import { transactionRepository } from './repositories';
+import { ManualEntryInput, ManualEntryKind, recordManualEntry } from './import/manualEntryService';
+import { OperationDeleteResult, OperationUpdateResult, UpdateOperationOptions, deleteOperation, updateOperation } from './import/operationEditService';
+
+const KIND_BY_LEGACY_TYPE: Record<Transaction['type'], ManualEntryKind> = {
+    Buy: 'buy',
+    Sell: 'sell',
+    Deposit: 'deposit',
+    Withdrawal: 'withdrawal',
+};
+
+/** A legacy transaction as a manual entry: trades keep quantity and price, cash moves their total. */
+const legacyToManualEntry = (tx: Transaction, accountId: string): ManualEntryInput => {
+    const kind = KIND_BY_LEGACY_TYPE[tx.type] ?? 'buy';
+    const isTrade = kind === 'buy' || kind === 'sell';
+    return {
+        accountId,
+        kind,
+        date: tx.date,
+        ...(isTrade
+            ? { symbol: tx.symbol, name: tx.instrument, quantity: tx.amount, price: tx.price }
+            : { amount: tx.total || tx.amount * (tx.price || 1) }),
+        ...(tx.fees > 0 ? { fees: tx.fees } : {}),
+        ...(tx.currency ? { currency: tx.currency } : {}),
+    };
+};
 
 const BANK_MOVEMENT_TYPES: ReadonlySet<TransactionType> = new Set(['DEPOSIT', 'WITHDRAW', 'INCOME', 'EXPENSE', 'TRANSFER']);
 
@@ -94,11 +117,13 @@ export const transactionService = {
         return transactions.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
     },
 
+    /**
+     * Records operations given in the legacy shape. Each one goes through the manual entry path (TGLA-268):
+     * its own batch (undone from the import history), validation and position recalculation.
+     * Identical operations are kept (two equal trades on one day are real). Throws on the first refused one.
+     */
     addTransactions: async (newTxs: Transaction[]): Promise<void> => {
-        await delay(500);
-
         const accounts = db.getAccounts();
-        const now = new Date().toISOString();
         /** The account named on the transaction, else one in its currency, else the first one. */
         const accountFor = (tx: Transaction) => {
             const named = tx.accountName?.trim().toLowerCase();
@@ -107,59 +132,13 @@ export const transactionService = {
                 ?? accounts[0];
         };
 
-        const newUnifiedTxs: UnifiedTransaction[] = await Promise.all(newTxs.map(async (tx) => {
+        for (const tx of newTxs) {
             const account = accountFor(tx);
-            // Find or create instrument, priced in the currency the trade was made in (never a USD default)
-            const instrument = await instrumentService.findOrCreateInstrument({
-                symbol: tx.symbol,
-                name: tx.instrument,
-                ...(tx.currency ? { denominationCurrency: tx.currency.toUpperCase() } : {}),
-            });
-
-            const typeMap: Record<string, TransactionType> = {
-                'Buy': 'BUY',
-                'Sell': 'SELL',
-                'Deposit': 'DEPOSIT',
-                'Withdrawal': 'WITHDRAW'
-            };
-
-            const type: TransactionType = typeMap[tx.type] || 'BUY';
-
-            return {
-                id: tx.id || `utx-manual-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
-                ownerId: 'default-user',
-                accountId: account?.id || 'acc-bourso-cto',
-                instrumentId: instrument.id,
-                batchId: 'batch-manual',
-                rowHash: `hash-manual-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
-                sourceOrigin: 'MANUAL',
-                isSynthetic: false,
-                isFiscal: true,
-                sourceMode: 'history',
-                transactionDate: tx.date.includes('T') ? tx.date : `${tx.date}T12:00:00Z`,
-                type,
-                rawType: tx.type,
-                label: tx.instrument,
-                rawLabel: tx.instrument,
-                amountPrimary: tx.type === 'Sell' || tx.type === 'Withdrawal' ? (-tx.total).toString() : tx.total.toString(),
-                assetSymbol: tx.symbol,
-                priceUnit: tx.price.toString(),
-                quantity: tx.amount.toString(),
-                feeAmount: tx.fees.toString(),
-                ...(tx.currency && account?.defaultCurrency && tx.currency.toUpperCase() !== account.defaultCurrency.toUpperCase()
-                    ? { originalCurrency: tx.currency.toUpperCase() }
-                    : {}),
-                createdAt: now,
-                updatedAt: now,
-                version: 1
-            };
-        }));
-
-        const currentUnified = db.getUnifiedTransactions();
-        db.saveUnifiedTransactions([...newUnifiedTxs, ...currentUnified]);
-
-        // Trigger position recalculation logic
-        await portfolioService.recalculatePositions();
+            if (!account) throw new Error('account_not_found');
+            const input = legacyToManualEntry(tx, account.id);
+            const result = await recordManualEntry(input, { allowDuplicate: true });
+            if (result.success === false) throw new Error(result.error);
+        }
     },
 
     checkDuplicates: async (_limit = 1000): Promise<Transaction[]> => {
@@ -177,84 +156,16 @@ export const transactionService = {
     },
 
     /**
-     * Update a single transaction in both Unified and Legacy stores
+     * Edits one stored operation (TGLA-271): rebuilt through the manual entry path (signs, total with fees,
+     * currency, account by id, row hash), replaced atomically, positions recalculated.
      */
-    updateTransaction: async (updatedTx: Transaction): Promise<void> => {
-        await delay(150);
+    updateTransaction: (id: string, input: ManualEntryInput, options?: UpdateOperationOptions): Promise<OperationUpdateResult> =>
+        updateOperation(id, input, options),
 
-        // 1. Find or create the instrument matching the updated symbol
-        const instrument = await instrumentService.findOrCreateInstrument({
-            symbol: updatedTx.symbol,
-            name: updatedTx.instrument
-        });
-
-        // 2. Resolve accountId by first finding the institute from source name,
-        //    then finding the account by accountName or falling back to first account of the institute.
-        const accounts = db.getAccounts();
-        const institutes = db.getInstitutes();
-
-        // Find institute by matching its name to updatedTx.source
-        const matchingInstitute = institutes.find(i =>
-            updatedTx.source && (
-                i.name.toLowerCase() === updatedTx.source.toLowerCase() ||
-                updatedTx.source.toLowerCase().includes(i.name.toLowerCase()) ||
-                i.name.toLowerCase().includes(updatedTx.source.toLowerCase())
-            )
-        );
-
-        // Get accounts belonging to that institute
-        const instituteAccounts = matchingInstitute
-            ? accounts.filter(a => a.instituteId === matchingInstitute.id)
-            : [];
-
-        // Find account by matching accountName, or fall back to first account of the institute,
-        // or fall back to first account of the source text match
-        let matchingAccount = instituteAccounts.find(a =>
-            updatedTx.accountName && a.name.toLowerCase() === updatedTx.accountName.toLowerCase()
-        ) || instituteAccounts[0];
-
-        // Last resort: find any account whose name loosely matches the source
-        if (!matchingAccount) {
-            matchingAccount = accounts.find(a =>
-                updatedTx.source && a.name.toLowerCase().includes(updatedTx.source.toLowerCase())
-            ) || accounts[0];
-        }
-
-        // 3. Update unified transactions — this is the source of truth
-        const unifiedTxs = db.getUnifiedTransactions();
-        const typeMap: Record<string, TransactionType> = {
-            'Buy': 'BUY',
-            'Sell': 'SELL',
-            'Deposit': 'DEPOSIT',
-            'Withdrawal': 'WITHDRAW'
-        };
-
-        const updatedUnified = unifiedTxs.map(u => {
-            if (u.id === updatedTx.id) {
-                return {
-                    ...u,
-                    instrumentId: instrument.id,
-                    accountId: matchingAccount ? matchingAccount.id : u.accountId,
-                    label: updatedTx.instrument,
-                    rawLabel: updatedTx.instrument,
-                    assetSymbol: updatedTx.symbol,
-                    quantity: updatedTx.amount.toString(),
-                    priceUnit: updatedTx.price.toString(),
-                    feeAmount: updatedTx.fees.toString(),
-                    amountPrimary: (updatedTx.total || (updatedTx.amount * updatedTx.price)).toString(),
-                    type: typeMap[updatedTx.type] || u.type,
-                    rawType: updatedTx.type,
-                    transactionDate: updatedTx.date.includes('T') ? updatedTx.date : `${updatedTx.date}T12:00:00Z`,
-                    updatedAt: new Date().toISOString()
-                };
-            }
-            return u;
-        });
-
-        db.saveUnifiedTransactions(updatedUnified);
-
-        // 4. Recalculate portfolio positions with the new instrument & ticker
-        await portfolioService.recalculatePositions();
-    }
+    /**
+     * Deletes one stored operation (TGLA-270): atomic, positions recalculated; a synced one is remembered
+     * so the next sync does not bring it back, and a batch left empty is marked undone.
+     */
+    deleteTransaction: (id: string): Promise<OperationDeleteResult> => deleteOperation(id),
 };
 

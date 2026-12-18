@@ -92,6 +92,8 @@
     "executing": "Exécution en cours...",
     "types": {
       "record_transaction": "Enregistrer une Transaction",
+      "update_transaction": "Modifier une opération d'investissement",
+      "delete_transaction": "Supprimer une opération d'investissement",
       "create_goal": "Créer un Objectif Financier",
       "import_transactions": "Importer un historique de transactions",
       "import_snapshot": "Importer une photo de positions",
@@ -139,7 +141,14 @@
       "maxAmount": "Montant maximum",
       "date": "Date",
       "label": "Libellé",
-      "note": "Note"
+      "note": "Note",
+      "transactionId": "Opération",
+      "quantity": "Quantité",
+      "cashAmount": "Montant",
+      "fees": "Frais",
+      "tax": "Impôt retenu",
+      "account": "Compte",
+      "allow_duplicate": "Enregistrer même si déjà présente"
     }
   },
   "settings": {
