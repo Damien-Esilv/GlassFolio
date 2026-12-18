@@ -186,8 +186,11 @@ Cycle de vie de développement logiciel (SDLC) du projet, pour garantir la traç
 1. **Deux branches permanentes : `develop` (test) et `main` (production)** :
    - `develop` est rattachée sur Vercel à un domaine de branche **stable** (`dev-showcase.glassfolio.dev` et `dev-app.glassfolio.dev`) : c'est l'environnement de test en conditions réelles (Google OAuth, Turnstile, Supabase y sont déclarés une seule fois). **Elle n'est jamais supprimée.**
    - `main` est une branche protégée réservée exclusivement aux versions de production, alimentée uniquement depuis `develop`.
-   - **Interdiction formelle de commiter directement sur `develop` ou `main`** : on y entre uniquement par merge d'une branche de travail (vers `develop`) ou par promotion de `develop` (vers `main`).
-   - **L'agent IA ne doit JAMAIS fusionner sur `develop` ni sur `main` de sa propre initiative**, même si tous les tests et la CI passent au vert. Le merge vers `develop`, puis la promotion vers `main`, s'effectuent **UNIQUEMENT lorsque l'utilisateur le demande de manière claire et explicite** dans le fil de discussion. Le push d'une branche de travail sur `origin` reste libre.
+   - **Interdiction formelle de commiter directement sur `develop` ou `main`** : on y entre uniquement par une **pull request** : branche de travail vers `develop`, ou `develop` vers `main` (promotion).
+   - **Toute fusion passe par une pull request GitHub** (depuis le 18/12/2026), **uniquement lorsque l'utilisateur demande clairement le merge** ; jamais de `git merge` + `git push` direct vers `develop` ou `main`. Le push d'une branche de travail sur `origin` reste libre.
+     - **Vers `develop`** : l'agent ouvre la PR, attend que sa CI soit verte, puis **la fusionne lui-même** avec `gh pr merge <n> --merge --subject "merge: integrate <branche> into develop" --delete-branch`. CI rouge = pas de fusion : corriger, repousser, attendre.
+     - **Vers `main` (production)** : l'agent prépare et ouvre la PR, attend la CI, puis **s'arrête** : c'est l'utilisateur qui fusionne (la protection de `main` exige une validation). Jamais de `gh pr merge --admin` ni d'autre contournement de cette protection.
+   - **Aucune attribution IA** : jamais de ligne `Co-Authored-By: Claude …` (ni d'un autre assistant) dans les commits, ni de mention « Generated with … » dans les PR. Le dépôt est public : seul l'utilisateur apparaît comme contributeur.
    - Toute tâche (`TGLA-XXX`), refactorisation ou correction **doit obligatoirement démarrer par la création et la bascule sur une branche dédiée, créée depuis `develop` à jour** (depuis `main` seulement pour un hotfix de production) :
      - `feat/tgla-XXX-<short-slug>`
      - `fix/tgla-XXX-<short-slug>`
@@ -212,12 +215,16 @@ Cycle de vie de développement logiciel (SDLC) du projet, pour garantir la traç
        - Le workflow CI GitHub Actions `notion-sync` (`scripts/notion-sync.mjs`) extrait automatiquement l'ensemble de ces clés `TGLA-*`, passe chacune de ces tâches à `Fait` dans Notion et lie directement l'URL et le hash du commit squashed final.
        - Ainsi, **l'historique Git sur `main` reste 100% linéaire et propre**, et **100% de la traçabilité Notion est préservée** vers ce commit de livraison unique.
      - **Nouveautés publiques (changelog) : uniquement à la promotion vers `main`, jamais à l'intégration dans `develop`** : les commits squashés de `develop` ne touchent ni `src/constants/changelog.ts` ni `locales/{en,fr}/changelog.json` ni `src/constants/roadmap.ts` (on itère, on ajuste, on corrige sans créer de version). C'est le commit de promotion qui rédige les nouveautés : tant que la release en cours n'est pas publiée, **on enrichit sa version existante** (la plus haute du changelog) au lieu d'en ouvrir une nouvelle ; une nouvelle version n'est créée que si l'utilisateur annonce une nouvelle release. Les points forts sont typés `new`/`improved` et rédigés pour l'utilisateur (bénéfices, pas de détail technique ni de correctif de sécurité). `tests/unit/constants/changelog.test.ts` vérifie l'ordre, l'unicité des versions et la parité EN/FR. La page `/roadmap` (`src/constants/roadmap.ts`) se met à jour au même moment, sans jamais y lister de sujet sécurité.
-     - **Forme du merge** : lorsque l'utilisateur demande de « merger », l'agent **squashe d'abord les commits de la branche en un seul commit**, puis fusionne cette branche dans `develop` avec un **commit de merge explicite** : `git merge --no-ff <branche> -m "merge: integrate <branche> into develop"`. **Jamais de fast-forward** (`--ff-only`) : l'historique GitHub doit montrer la branche qui part de `develop` puis y revient, avec le commit squashé et le commit de merge.
-     - Résultat attendu sur `develop` : un commit de merge `merge: integrate <branche> into develop` dont le second parent est l'unique commit de la feature (message contenant tous les `TGLA-xxx` / `BUG-xxx` et les lignes `Closes`).
-   - **Nettoyage drastique des branches distantes** : Dès qu'une branche de travail est fusionnée dans `develop`, la branche distante associée doit obligatoirement être supprimée de GitHub (`git push origin --delete <branch>`). Seules `main` et `develop` sont permanentes ; aucune branche orpheline ou obsolète ne doit polluer le dépôt distant.
+     - **Forme du merge (pull request)** : lorsque l'utilisateur demande de « merger », l'agent :
+       1. rebase la branche sur `develop` à jour et **squashe ses commits en un seul** (même message que ci-dessus, tous les `TGLA-xxx` / `BUG-xxx` et les lignes `Closes`), puis la repousse (`git push --force-with-lease`, autorisé sur une branche de travail uniquement) ;
+       2. ouvre la PR vers `develop` : titre = titre du commit squashé, corps = modèle de PR rempli (résumé, tâches `Closes TGLA-xxx`, 6 gates, captures si l'interface change) ;
+       3. attend que la CI de la PR soit verte, met Notion à jour (lien de la PR et hash du commit), puis fusionne la PR (commande ci-dessus) et constate que `develop` contient le commit de merge ; la CI de `develop` qui suit doit être verte, elle aussi.
+     - La fusion se fait toujours en **commit de merge** (`--merge`, « Create a merge commit ») (jamais « Squash and merge » ni « Rebase and merge » : la branche n'a déjà qu'un commit, et la promotion vers `main` reprend ce commit tel quel). Résultat sur `develop` : un commit de merge dont le second parent est l'unique commit de la feature. **Jamais de fast-forward.**
+     - Une branche empilée sur une autre (ex. epic qui dépend d'un epic non fusionné) attend que la première PR soit fusionnée, puis est rebasée sur `develop` avant d'ouvrir sa propre PR.
+   - **Nettoyage drastique des branches distantes** : dès que la PR est fusionnée, la branche distante est supprimée (`--delete-branch` de `gh pr merge`, ou `git push origin --delete <branch>` pour une PR fusionnée par l'utilisateur). Seules `main` et `develop` sont permanentes ; aucune branche orpheline ou obsolète ne doit polluer le dépôt distant.
 
 3. **Garantie 6-Gates Pré-Merge (Local)** :
-   - Avant de fusionner toute branche ou d'ouvrir une PR, les 6 gates doivent impérativement passer à 100% en local :
+   - Avant d'ouvrir une PR, les 6 gates doivent impérativement passer à 100% en local :
      - `npm run check:types`
      - `npm run lint`
      - `npm run check:i18n`
@@ -232,9 +239,9 @@ Cycle de vie de développement logiciel (SDLC) du projet, pour garantir la traç
 
 5. **Promotion `develop` → `main` (production)** :
    - Uniquement sur demande explicite de l'utilisateur, et uniquement pour du travail **déjà testé sur `dev-showcase.glassfolio.dev` et `dev-app.glassfolio.dev`**.
-   - **Tout `develop` est prêt** : `git merge --no-ff develop -m "merge: promote develop into main"`. **Jamais de squash de `develop`** (les deux branches divergeraient durablement).
-   - **Seulement certaines features sont prêtes** : chaque feature étant un commit unique sur `develop`, la reprendre avec `git cherry-pick -x <hash>` sur une branche issue de `main`, puis merge `--no-ff` dans `main`. Citer les `TGLA-xxx` / `BUG-xxx` correspondants.
-   - **Resynchronisation obligatoire** : juste après, fusionner `main` dans `develop` (`git merge --no-ff main`) pour éviter toute dérive ; un hotfix fait sur `main` suit le même chemin.
+   - **Tout `develop` est prêt** : une branche `release/vX.Y.Z` issue de `develop` porte le commit du changelog et de la roadmap, puis une **PR `release/vX.Y.Z` → `main`** titrée `merge: promote develop into main (vX.Y.Z)`, que l'utilisateur fusionne lui-même avec « Create a merge commit ». **Jamais de squash de `develop`** (les deux branches divergeraient durablement).
+   - **Seulement certaines features sont prêtes** : chaque feature étant un commit unique sur `develop`, la reprendre avec `git cherry-pick -x <hash>` sur une branche `release/…` issue de `main`, puis PR vers `main`. Citer les `TGLA-xxx` / `BUG-xxx` correspondants dans la PR.
+   - **Resynchronisation obligatoire** : juste après, une PR `main` → `develop` titrée `merge: resync main into develop`, que l'agent fusionne avec un commit de merge une fois sa CI verte, pour éviter toute dérive ; un hotfix fait sur `main` suit le même chemin.
    - Les 6 gates locales et la CI distante doivent être vertes avant la promotion ; la synchro Notion et le changelog public (voir règle ci-dessus) se font à ce moment-là.
 
 ### Règles tokens / latence

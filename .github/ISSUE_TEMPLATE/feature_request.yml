@@ -1,31 +1,49 @@
-name: 💡 Feature Request
-description: Suggest an idea or enhancement for GlassFolio
-title: "feat: [short feature proposal]"
+name: 💡 Feature request
+description: Propose an improvement that was discussed or is clearly scoped
+title: "feat: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for suggesting an improvement for GlassFolio!
+        Thanks for the suggestion. For a rough idea, start a thread in [Ideas](https://github.com/Damien-Esilv/GlassFolio/discussions/categories/ideas) first.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Dashboard
+        - Portfolio and positions
+        - Transactions and imports
+        - Assets (real estate, precious metals, collectibles, vehicles, unlisted)
+        - Loans
+        - Cash flow and budgets
+        - Bank and broker sync
+        - Taxes
+        - AI assistant or MCP
+        - Desktop app or Docker
+        - Public website
+        - Other
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:
-      label: Problem statement or motivation
-      description: Is your feature request related to a specific problem or friction in your workflow?
-      placeholder: "I'm always frustrated when..."
+      label: What problem does it solve?
+      placeholder: "When I …, I can't …"
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: Proposed solution
-      description: Describe what you would like to happen and how it would improve the user experience.
-      placeholder: "A clear and concise description of what you want to happen..."
+      label: What would you like to happen?
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives considered
-      description: Have you considered any alternative solutions or workarounds?
-      placeholder: "Any alternative options you've thought about..."
+      label: Workarounds or alternatives you tried
+  - type: textarea
+    id: context
+    attributes:
+      label: Mock-ups, links or examples
