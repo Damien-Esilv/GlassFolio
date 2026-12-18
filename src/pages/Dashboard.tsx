@@ -33,6 +33,7 @@ import { wealthBreakdown } from '../services/portfolio/wealthBreakdown';
 
 /** Cash flow and budgets row (Epic E52): its code, services and texts load apart from the main bundle */
 const CashflowWidget = lazy(() => import('../components/dashboard/CashflowWidget'));
+const NetWorthWidget = lazy(() => import('../components/dashboard/NetWorthWidget'));
 
 
 /** Longest the loading screen waits for the performer charts' data before showing the page anyway. */
@@ -314,6 +315,11 @@ const Dashboard: React.FC = () => {
       {/* Cash flow of the month and budgets (Epic E52), when bank operations exist */}
       <Suspense fallback={null}>
         <CashflowWidget currency={currency} locale={locale} />
+      </Suspense>
+
+      {/* Net worth after loans (Epic E09), when a loan exists */}
+      <Suspense fallback={null}>
+        <NetWorthWidget currency={currency} locale={locale} />
       </Suspense>
 
       {/* 3. Row 3: Financial Goals (Full Width) */}

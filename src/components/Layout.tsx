@@ -6,7 +6,7 @@ import {
   LayoutDashboard, PieChart, ArrowRightLeft, Settings, Bell, Hexagon,
   LogOut, User as UserIcon, ChevronDown, ChevronRight, Trophy, Briefcase, Menu, X, RefreshCw, BarChart3,
   TrendingUp, Receipt, Coins, Scale, FileText, BookOpen, Lightbulb, Sparkles, Lock,
-  PanelLeftClose, PanelLeftOpen, Wallet
+  PanelLeftClose, PanelLeftOpen, Wallet, Landmark
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -495,6 +495,15 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         onClick={() => setIsMobileMenuOpen(false)}
         collapsed={collapsed}
         matchPrefix
+      />
+
+      {/* 3c. Loans (Epic E09) */}
+      <NavItem
+        path="/liabilities"
+        icon={Landmark}
+        name={t('navigation:menu.liabilities')}
+        onClick={() => setIsMobileMenuOpen(false)}
+        collapsed={collapsed}
       />
 
       {/* 4. Fiscalité Section */}

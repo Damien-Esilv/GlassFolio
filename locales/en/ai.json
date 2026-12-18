@@ -110,7 +110,9 @@
       "create_manual_asset": "Add an asset held outside the market",
       "set_revaluation_reminder": "Change how often an asset asks for a new value",
       "confirm_asset_value": "Keep the current value of an asset",
-      "get_watch_market_price": "Get a watch's price from WatchCharts (spends your credits)"
+      "get_watch_market_price": "Get a watch's price from WatchCharts (spends your credits)",
+      "create_liability": "Add a loan",
+      "record_liability_event": "Change a loan from a date"
     },
     "importPreview": {
       "account": "Target account",
@@ -154,7 +156,24 @@
       "fees": "Fees",
       "tax": "Tax withheld",
       "account": "Account",
-      "allow_duplicate": "Record even if already recorded"
+      "allow_duplicate": "Record even if already recorded",
+      "principal": "Capital borrowed",
+      "annualRate": "Annual rate (%)",
+      "startDate": "Start date",
+      "durationMonths": "Duration (months)",
+      "share": "Your share",
+      "insuranceRate": "Insurance rate (%)",
+      "fees": "Fees",
+      "lender": "Lender",
+      "liabilityId": "Loan",
+      "kind": "Kind",
+      "mode": "Effect",
+      "insuranceMode": "Insurance basis",
+      "insuranceMonthly": "Monthly premium",
+      "insurer": "Insurer",
+      "insurancePaidSeparately": "Premium debited apart",
+      "insuranceAccountId": "Premium account",
+      "penalty": "Penalty charged"
     }
   },
   "settings": {

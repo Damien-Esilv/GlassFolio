@@ -355,7 +355,13 @@ jobs:
             # 5344 -> 5408: objects, vehicles, unlisted holdings, revaluation reminders, the wealth split and its
             #               liquidity bar, the manual asset AI tools (TGLA-280..285): CI measured 5348 KB at TGLA-283,
             #               the Mac 5340 KB at TGLA-285; room for the property estimate (TGLA-279)
-            limit_kb: 5408
+            # 5216 -> 5312: the loans section (page, schedule, simulator, net worth card, lazily loaded EN/FR texts) and
+            #               its engine and AI tools (TGLA-034..036, TGLA-289..291): the build crossed the limit by 52 KB
+            # 5312 -> 5344: the loans page restyle, net worth card bars, rate watch alerts, income from the cash flow
+            #               and the display-currency conversion (TGLA-300, TGLA-302): the build crossed the limit by 4 KB
+            # 5408 -> 5568: E34 and E09 together (each had raised the limit on its own branch): the Mac measures
+            #               5504 KB for both, CI about 12 KB more
+            limit_kb: 5568
             landing: absent
             smoke: false
           - label: cloud-app
@@ -393,7 +399,13 @@ jobs:
             # 5344 -> 5408: objects, vehicles, unlisted holdings, revaluation reminders, the wealth split and its
             #               liquidity bar, the manual asset AI tools (TGLA-280..285): CI measured 5348 KB at TGLA-283,
             #               the Mac 5340 KB at TGLA-285; room for the property estimate (TGLA-279)
-            limit_kb: 5408
+            # 5216 -> 5312: the loans section (page, schedule, simulator, net worth card, lazily loaded EN/FR texts) and
+            #               its engine and AI tools (TGLA-034..036, TGLA-289..291): the build crossed the limit by 52 KB
+            # 5312 -> 5344: the loans page restyle, net worth card bars, rate watch alerts, income from the cash flow
+            #               and the display-currency conversion (TGLA-300, TGLA-302): the build crossed the limit by 4 KB
+            # 5408 -> 5568: E34 and E09 together (each had raised the limit on its own branch): the Mac measures
+            #               5504 KB for both, CI about 12 KB more
+            limit_kb: 5568
             landing: absent
             smoke: false
           - label: showcase
@@ -422,6 +434,9 @@ jobs:
             #               portfolio namespace: TGLA-277 alone measured 2136 KB
             # 2160 -> 2208: EN/FR texts of the property estimate (TGLA-279, measured 2164 KB), with room for the sale
             #               tax of precious goods and the watch price key (TGLA-284, TGLA-287) in the same namespace
+            # 2112 -> 2144: the MCP docs list the loan tools and their insurance and penalty fields (TGLA-292):
+            #               the parity build measured 2116 KB
+            # 2144 / 2208 merged: E34's limit kept, the Mac measures 2156 KB with E09's MCP docs added
             limit_kb: 2208
             landing: present
             smoke: false
@@ -451,6 +466,9 @@ jobs:
             #               portfolio namespace: TGLA-277 alone measured 2136 KB
             # 2160 -> 2208: EN/FR texts of the property estimate (TGLA-279, measured 2164 KB), with room for the sale
             #               tax of precious goods and the watch price key (TGLA-284, TGLA-287) in the same namespace
+            # 2112 -> 2144: the MCP docs list the loan tools and their insurance and penalty fields (TGLA-292):
+            #               the parity build measured 2116 KB
+            # 2144 / 2208 merged: E34's limit kept, the Mac measures 2156 KB with E09's MCP docs added
             limit_kb: 2208
             landing: present
             smoke: true

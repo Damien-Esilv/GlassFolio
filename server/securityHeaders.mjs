@@ -19,6 +19,8 @@ export const AI_AND_MARKET_ORIGINS = Object.freeze([
   'https://openrouter.ai',
   'https://generativelanguage.googleapis.com',
   'https://api.coingecko.com',
+  // ECB data portal, keyless and public: French mortgage rates for the loans rate watch (TGLA-037)
+  'https://data-api.ecb.europa.eu',
 ]);
 
 /**

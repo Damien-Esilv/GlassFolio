@@ -131,7 +131,9 @@
     "revaluation_other": "{{asset}} was last valued {{count}} months ago.",
     "revaluationUpdate": "Update",
     "stonesValueTitle": "Stones without a value",
-    "stonesValue": "{{asset}} counts its metal only: add the value of its stones."
+    "stonesValue": "{{asset}} counts its metal only: add the value of its stones.",
+    "renegotiationTitle": "Renegotiation worth a look",
+    "renegotiation": "{{loan}}: about {{gain}} {{currency}} saved at {{rate}} %, net of costs."
   },
   "quickActions": {
     "revaluation_keep": "Keep the value",

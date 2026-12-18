@@ -3,6 +3,7 @@ import { db, delay } from './db';
 import { getEffectiveCalendar, getUserFiscalDeadline } from './fiscal/taxCalendarService';
 import { cashflowAlertCandidates } from './cashflow/cashflowAlerts';
 import { revaluationAlertCandidates } from './portfolio/revaluationReminders';
+import { liabilityAlertCandidates } from './liabilities/liabilityAlerts';
 
 function generateId(prefix: string = 'alrt'): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -357,6 +358,15 @@ export const alertService = {
         generatedCandidates.push(...await cashflowAlertCandidates(baseCurrency, nowIso));
       } catch {
         // The cash flow alerts never block the others
+      }
+    }
+
+    // Loans: renegotiation worth a look at the market rate (Epic E09)
+    if (categoryFlags.portfolio) {
+      try {
+        generatedCandidates.push(...liabilityAlertCandidates(nowIso));
+      } catch {
+        // The loan alerts never block the others
       }
     }
 
