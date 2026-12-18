@@ -90,6 +90,16 @@ describe('amortization engine (TGLA-035)', () => {
         expect(apr).toBeLessThan(3.7);
     });
 
+    it('keeps the contract length when the payment rounded to the cent would repay a small loan early', () => {
+        // 1 017 at ~10 % over 355 months: 8.9455 rounded up to 8.95 used to end the loan at month 354
+        const schedule = buildSchedule(loan({ principal: 1017, annualRate: 9.999971980916293, durationMonths: 355 }));
+        expect(schedule.rows).toHaveLength(355);
+        expect(schedule.rows[354].remaining).toBe(0);
+        expect(Math.abs(schedule.rows.reduce((sum, row) => sum + row.principal, 0) - 1017)).toBeLessThan(0.05);
+        // the usual quote is unchanged
+        expect(monthlyPayment(1017, 9.999971980916293, 355)).toBe(8.95);
+    });
+
     it('always repays the capital exactly (property)', () => {
         fc.assert(fc.property(
             fc.integer({ min: 1000, max: 1_000_000 }),
