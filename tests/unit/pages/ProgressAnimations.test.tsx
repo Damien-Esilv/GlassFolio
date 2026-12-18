@@ -86,14 +86,14 @@ describe('Progress tabs all animate with the common clock', () => {
 
   it('goal modal opens instantly without fade-in animation', async () => {
     render(<MemoryRouter initialEntries={['/progress?tab=goals&action=new']}><Progress /></MemoryRouter>);
-    const backdrop = document.querySelector('.fixed.inset-0.z-\\[100000\\]');
+    const backdrop = document.querySelector('.fixed.inset-0.z-100000');
     expect(backdrop).not.toBeNull();
     expect(backdrop?.classList.contains('animate-fade-in')).toBe(false);
   });
 
   it('achievement modal opens instantly without fade-in animation', async () => {
     render(<MemoryRouter initialEntries={['/progress?tab=achievements&openId=a1']}><Progress /></MemoryRouter>);
-    const backdrop = document.querySelector('.fixed.inset-0.z-\\[100000\\]');
+    const backdrop = document.querySelector('.fixed.inset-0.z-100000');
     expect(backdrop).not.toBeNull();
     expect(backdrop?.classList.contains('animate-fade-in')).toBe(false);
   });

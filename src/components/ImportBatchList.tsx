@@ -259,7 +259,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3 max-w-[220px]">
-                                                <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded bg-brand/20 text-brand">
+                                                <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-sm bg-brand/20 text-brand">
                                                     <PenLine size={12} />
                                                     {t('importHistory.manualBadge')}
                                                 </span>
@@ -267,7 +267,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                             </td>
                                             {!compact && (
                                                 <td className="px-4 py-3 text-center whitespace-nowrap">
-                                                    <span className="text-xs font-medium px-2 py-1 rounded bg-accent-purple/20 text-accent-purple">
+                                                    <span className="text-xs font-medium px-2 py-1 rounded-sm bg-accent-purple/20 text-accent-purple">
                                                         {t('importHistory.mode.history')}
                                                     </span>
                                                 </td>
@@ -306,7 +306,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                         </td>
                                         <td className="px-4 py-3 max-w-[200px] truncate">
                                             {batch.metadata?.sourceId && (
-                                                <span className="text-xs font-medium px-2 py-0.5 rounded bg-brand/20 text-brand mr-2">
+                                                <span className="text-xs font-medium px-2 py-0.5 rounded-sm bg-brand/20 text-brand mr-2">
                                                     {t('importHistory.syncBadge')}
                                                 </span>
                                             )}
@@ -350,14 +350,14 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                                     </span>
                                                     <button
                                                         onClick={() => handleRollback(batch.id, batch.transactionCount)}
-                                                        className="px-2 py-1 bg-error text-white text-xs rounded hover:bg-error/80 disabled:opacity-50"
+                                                        className="px-2 py-1 bg-error text-white text-xs rounded-sm hover:bg-error/80 disabled:opacity-50"
                                                         disabled={isRollingBack}
                                                     >
                                                         {isRollingBack ? t('importHistory.rollingBack') : t('importHistory.confirm')}
                                                     </button>
                                                     <button
                                                         onClick={() => setConfirmRollback(null)}
-                                                        className="px-2 py-1 bg-subtle text-secondary text-xs rounded hover:bg-card-hover"
+                                                        className="px-2 py-1 bg-subtle text-secondary text-xs rounded-sm hover:bg-card-hover"
                                                     >
                                                         {t('common:buttons.cancel')}
                                                     </button>

@@ -588,25 +588,25 @@ export const reports: ReportCard[] = [
     id: 'r1',
     title: 'Portfolio Performance',
     description: 'Track your overall portfolio performance over time.',
-    color: 'bg-gradient-to-br from-blue-600 to-cyan-500'
+    color: 'bg-linear-to-br from-blue-600 to-cyan-500'
   },
   {
     id: 'r2',
     title: 'Realized vs. Unrealized P&L',
     description: 'Compare your realized profits and losses vs holdings.',
-    color: 'bg-gradient-to-br from-emerald-600 to-teal-500'
+    color: 'bg-linear-to-br from-emerald-600 to-teal-500'
   },
   {
     id: 'r3',
     title: 'Fees Analysis',
     description: "Analyze the fees you've paid for transactions.",
-    color: 'bg-gradient-to-br from-amber-500 to-orange-600'
+    color: 'bg-linear-to-br from-amber-500 to-orange-600'
   },
   {
     id: 'r4',
     title: 'Tax Report',
     description: "Estimated capital gains tax for the current fiscal year.",
-    color: 'bg-gradient-to-br from-purple-600 to-indigo-500'
+    color: 'bg-linear-to-br from-purple-600 to-indigo-500'
   }
 ];
 

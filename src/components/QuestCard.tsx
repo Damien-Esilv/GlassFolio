@@ -32,7 +32,7 @@ const QuestCard: React.FC<QuestCardProps> = ({ quest, onClaim }) => {
     return (
         <div className={`p-5 rounded-xl border transition-all ${
             quest.completed 
-                ? 'bg-card border-brand/40 shadow-sm' 
+                ? 'bg-card border-brand/40 shadow-xs' 
                 : 'bg-card/70 border-subtle'
         }`}>
             <div className="flex items-start justify-between gap-4 mb-3">

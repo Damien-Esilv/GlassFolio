@@ -61,7 +61,7 @@ export const AllDownloads: React.FC<AllDownloadsProps> = ({ detected, open, onTo
         aria-expanded={open}
         aria-controls="download-all-panel"
         onClick={onToggle}
-        className="w-full flex items-center justify-between gap-4 rounded-2xl border border-subtle bg-card hover:bg-card-hover px-6 py-5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+        className="w-full flex items-center justify-between gap-4 rounded-2xl border border-subtle bg-card hover:bg-card-hover px-6 py-5 text-left transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
       >
         <span>
           <span className="block text-lg font-bold text-primary">{t('download:all.title')}</span>
@@ -96,7 +96,7 @@ export const AllDownloads: React.FC<AllDownloadsProps> = ({ detected, open, onTo
                   tabIndex={active === os ? 0 : -1}
                   onClick={() => setChosen(os)}
                   onKeyDown={(event) => handleTabKey(event, index)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary ${
+                  className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary ${
                     active === os ? 'bg-card text-primary shadow-md' : 'text-secondary hover:text-primary'
                   }`}
                 >

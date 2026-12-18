@@ -21,7 +21,7 @@ const PRACTICES = [
 const EASE_OUT = LANDING_EASE_OUT;
 
 const linkButton =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary';
 
 /** "The project": where the name comes from, who builds GlassFolio and how. */
 const About: React.FC = () => {

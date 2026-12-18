@@ -41,7 +41,7 @@ const ImportHistory: React.FC = () => {
 
             {/* Info Banner */}
             <div className="mt-8 bg-subtle border border-subtle rounded-xl p-4 flex items-start gap-3">
-                <AlertTriangle className="text-warning flex-shrink-0 mt-0.5" size={18} />
+                <AlertTriangle className="text-warning shrink-0 mt-0.5" size={18} />
                 <div className="text-sm text-secondary">
                     <strong className="text-primary">{t('transactions:importHistory.rollbackTitle')}</strong> {t('transactions:importHistory.rollbackDescription')}
                 </div>

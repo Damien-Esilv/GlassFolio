@@ -23,7 +23,7 @@ const RenamableName: React.FC<{ name: string; label: string; className: string; 
             <span className="flex items-center gap-1.5 min-w-0">
                 <span className={`${className} truncate`}>{name}</span>
                 <button type="button" onClick={() => { setValue(name); setEditing(true); }} aria-label={t('settings:accounts.renameLabel', { name: label })}
-                    title={t('settings:accounts.rename')} className="p-1 rounded text-tertiary hover:text-primary hover:bg-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    title={t('settings:accounts.rename')} className="p-1 rounded-sm text-tertiary hover:text-primary hover:bg-card-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
                     <Pencil size={13} aria-hidden="true" />
                 </button>
             </span>

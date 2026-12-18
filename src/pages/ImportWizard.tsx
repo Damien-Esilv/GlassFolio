@@ -126,7 +126,7 @@ const ImportWizard: React.FC = () => {
 
       {/* Loading Overlay */}
       {wizard.isLoading && !showSnapshotWizard && (
-        <div className="fixed inset-0 bg-canvas/80 z-50 flex items-center justify-center backdrop-blur-sm">
+        <div className="fixed inset-0 bg-canvas/80 z-50 flex items-center justify-center backdrop-blur-xs">
           <div className="text-center">
             <AppThinkingOrb state="searching" size={64} className="mx-auto mb-4" label={t('common:labels.processing')} />
             <p className="text-primary">{t('common:labels.processing')}</p>
@@ -302,7 +302,7 @@ const Step1ContextSelection: React.FC<{
   return (
     <div className="max-w-3xl mx-auto space-y-8">
       {/* Institute Selection */}
-      <div className="bg-card border border-subtle rounded-xl p-6 shadow-sm">
+      <div className="bg-card border border-subtle rounded-xl p-6 shadow-xs">
         <div className="flex items-center gap-3 mb-4">
           <Building2 className="text-brand" size={24} />
           <h2 className="text-lg font-bold text-primary flex-1">{t('importWizard.context.selectInstitution')}</h2>
@@ -413,7 +413,7 @@ const Step1ContextSelection: React.FC<{
 
       {/* Account Selection */}
       {wizard.selectedInstituteId && (
-        <div className="bg-card border border-subtle rounded-xl p-6 animate-fade-in shadow-sm">
+        <div className="bg-card border border-subtle rounded-xl p-6 animate-fade-in shadow-xs">
           <div className="flex items-center gap-3 mb-4">
             <Wallet className="text-success" size={24} />
             <h2 className="text-lg font-bold text-primary">{t('importWizard.context.selectAccount')}</h2>
@@ -517,7 +517,7 @@ const Step1ContextSelection: React.FC<{
 
       {/* What a checking or savings account takes (Epic E52) */}
       {wizard.selectedAccountId && takes !== 'investment' && (
-        <div className="bg-card border border-subtle rounded-xl p-6 animate-fade-in shadow-sm space-y-4" aria-label={t('importWizard.accountTakes.title')} role="region">
+        <div className="bg-card border border-subtle rounded-xl p-6 animate-fade-in shadow-xs space-y-4" aria-label={t('importWizard.accountTakes.title')} role="region">
           <div className="flex items-center gap-3">
             {takes === 'checking' ? <Landmark className="text-brand" size={24} /> : <PiggyBank className="text-brand" size={24} />}
             <h2 className="text-lg font-bold text-primary">{t(`importWizard.accountTakes.${takes}.title`)}</h2>
@@ -544,7 +544,7 @@ const Step1ContextSelection: React.FC<{
 
       {/* Import Mode - investment and other accounts: trades and holdings */}
       {wizard.selectedAccountId && takes === 'investment' && (
-        <div className="bg-card border border-subtle rounded-xl p-6 animate-fade-in shadow-sm">
+        <div className="bg-card border border-subtle rounded-xl p-6 animate-fade-in shadow-xs">
           <div className="flex items-center gap-3 mb-2">
             <FileText className="text-brand" size={24} />
             <h2 className="text-lg font-bold text-primary">{t('importWizard.mode.title')}</h2>
@@ -864,7 +864,7 @@ const Step4StagingArea: React.FC<{ wizard: ReturnType<typeof useImportWizard> }>
       />
 
       {/* Staging Table */}
-      <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-sm">
+      <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-xs">
         <div className="max-h-[500px] overflow-y-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-subtle text-xs uppercase text-secondary sticky top-0 z-10">
@@ -914,7 +914,7 @@ const StatCard: React.FC<{ label: string; value: number; color: string }> = ({ l
   };
 
   return (
-    <div className="bg-card border border-subtle rounded-xl p-4 shadow-sm">
+    <div className="bg-card border border-subtle rounded-xl p-4 shadow-xs">
       <span className="text-xs font-bold text-secondary uppercase">{label}</span>
       <div className={`text-2xl font-bold mt-1 ${colorClasses[color]}`}>{value}</div>
     </div>
@@ -951,7 +951,7 @@ const StagingRow: React.FC<{
             type="text"
             value={tx.parsed.transactionDate?.split('T')[0] || ''}
             onChange={e => wizard.updateRowField(tx.id, 'transactionDate', e.target.value)}
-            className="bg-subtle border border-primary text-primary rounded px-2 py-1 text-xs w-28 focus:ring-primary"
+            className="bg-subtle border border-primary text-primary rounded-sm px-2 py-1 text-xs w-28 focus:ring-primary"
           />
         ) : (
           <span className={`font-mono text-xs ${tx.errors.some(e => e.field === 'transactionDate') ? 'text-error' : 'text-primary'
@@ -967,7 +967,7 @@ const StagingRow: React.FC<{
             type="text"
             value={tx.parsed.assetSymbol || ''}
             onChange={e => wizard.updateRowField(tx.id, 'assetSymbol', e.target.value)}
-            className="bg-subtle border border-primary text-primary rounded px-2 py-1 text-xs w-20 focus:ring-primary"
+            className="bg-subtle border border-primary text-primary rounded-sm px-2 py-1 text-xs w-20 focus:ring-primary"
           />
         ) : (
           <span className={`font-bold ${tx.errors.some(e => e.field === 'assetSymbol') ? 'text-error' : 'text-primary'
@@ -982,7 +982,7 @@ const StagingRow: React.FC<{
             type="text"
             value={tx.parsed.amountPrimary || ''}
             onChange={e => wizard.updateRowField(tx.id, 'amountPrimary', e.target.value)}
-            className="bg-subtle border border-primary text-primary rounded px-2 py-1 text-xs w-24 text-right focus:ring-primary"
+            className="bg-subtle border border-primary text-primary rounded-sm px-2 py-1 text-xs w-24 text-right focus:ring-primary"
           />
         ) : (
           <span className={`font-mono ${tx.errors.some(e => e.field === 'amountPrimary') ? 'text-error' : 'text-primary'

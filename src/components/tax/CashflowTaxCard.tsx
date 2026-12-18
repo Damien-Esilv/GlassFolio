@@ -64,7 +64,7 @@ export const CashflowTaxCard: React.FC<{ year: string; profile: FiscalProfile; c
                         const category = CATEGORY_OF[item.kind];
                         return (
                             <li key={item.kind} className="py-3 flex flex-wrap items-center gap-3">
-                                <div className="flex-1 min-w-[14rem]">
+                                <div className="flex-1 min-w-56">
                                     <p className="text-sm font-semibold text-primary">{t(`tax:optimization.cashflowCredits.kinds.${item.kind}`)}</p>
                                     <p className="text-xs text-tertiary">
                                         {item.kind === 'per'

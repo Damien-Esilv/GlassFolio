@@ -98,7 +98,7 @@ const PeriodCarousel: React.FC<{
             <button type="button" onClick={() => onChange(previous)} className={`hidden ${wide ? '2xl:block' : 'md:block'} text-lg font-semibold text-tertiary hover:text-secondary capitalize whitespace-nowrap`}>
                 {name(previous)}
             </button>
-            <span className={`text-xl sm:text-2xl font-bold text-brand capitalize text-center whitespace-nowrap ${wide ? 'min-w-[12rem]' : 'min-w-[9rem]'}`} aria-live="polite">
+            <span className={`text-xl sm:text-2xl font-bold text-brand capitalize text-center whitespace-nowrap ${wide ? 'min-w-48' : 'min-w-36'}`} aria-live="polite">
                 {name(anchor)}
             </span>
             <button type="button" onClick={() => canNext && onChange(next)} disabled={!canNext} className={`hidden ${wide ? '2xl:block' : 'md:block'} text-lg font-semibold text-tertiary hover:text-secondary capitalize whitespace-nowrap disabled:opacity-0`}>
@@ -149,7 +149,7 @@ const AccountFilter: React.FC<{
                 className="flex items-center gap-2 h-10 px-3 rounded-xl bg-subtle text-primary border border-subtle text-sm font-semibold"
             >
                 <span className="text-tertiary">{t('cashflow:accounts.filter')}</span>
-                <span className="truncate max-w-[10rem]">{label}</span>
+                <span className="truncate max-w-40">{label}</span>
                 <ChevronDown size={14} />
             </button>
             {open && (
@@ -160,7 +160,7 @@ const AccountFilter: React.FC<{
                                 type="checkbox"
                                 checked={selected?.includes(account.id) ?? false}
                                 onChange={() => toggle(account.id)}
-                                className="rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
+                                className="rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
                             />
                             <span className="flex-1 min-w-0">
                                 <span className="block truncate font-medium">{account.name}</span>
@@ -346,7 +346,7 @@ const CashflowLayout: React.FC = () => {
                                             onClick={() => setPreset(option)}
                                             aria-pressed={preset === option}
                                             className={`px-3 rounded-lg text-xs font-bold transition-all ${
-                                                preset === option ? 'bg-card text-brand shadow-sm border border-subtle' : 'text-secondary hover:text-primary'
+                                                preset === option ? 'bg-card text-brand shadow-xs border border-subtle' : 'text-secondary hover:text-primary'
                                             }`}
                                         >
                                             {t(`cashflow:periods.${option}`)}
@@ -359,7 +359,7 @@ const CashflowLayout: React.FC = () => {
                     </div>
                 )}
 
-                <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mb-4" aria-label={t('cashflow:tabsLabel')}>
+                <nav className="flex gap-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden -mb-4" aria-label={t('cashflow:tabsLabel')}>
                     {CASHFLOW_PAGES.map(tab => (
                         <NavLink
                             key={tab.key}

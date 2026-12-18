@@ -208,7 +208,7 @@ const CashflowCategories: React.FC = () => {
                             type="button"
                             aria-pressed={kind === option}
                             onClick={() => { setKind(option); setSelected(null); }}
-                            className={`px-4 py-1.5 rounded-lg text-sm font-bold ${kind === option ? 'bg-card text-brand shadow-sm border border-subtle' : 'text-secondary'}`}
+                            className={`px-4 py-1.5 rounded-lg text-sm font-bold ${kind === option ? 'bg-card text-brand shadow-xs border border-subtle' : 'text-secondary'}`}
                         >
                             {t(option === 'expense' ? 'cashflow:categoriesPage.expenses' : 'cashflow:categoriesPage.income')}
                         </button>

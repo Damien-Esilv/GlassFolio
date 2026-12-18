@@ -101,7 +101,7 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
                                 key={rank.rankId}
                                 className={`p-4 rounded-2xl border transition-all ${
                                     isCurrent 
-                                        ? 'bg-brand/5 border-brand shadow-sm' 
+                                        ? 'bg-brand/5 border-brand shadow-xs' 
                                         : isUnlocked 
                                             ? 'bg-subtle/30 border-subtle' 
                                             : 'bg-subtle/10 border-subtle opacity-60'
@@ -156,7 +156,7 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
                                     theme.unlocked 
                                         ? isActive
                                             ? 'bg-card border-brand shadow-md ring-2 ring-brand/20 cursor-default'
-                                            : 'bg-card border-subtle hover:border-brand/60 hover:shadow-sm cursor-pointer group' 
+                                            : 'bg-card border-subtle hover:border-brand/60 hover:shadow-xs cursor-pointer group' 
                                         : 'bg-subtle/20 border-subtle opacity-60 cursor-not-allowed'
                                 }`}
                             >
@@ -174,7 +174,7 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
                                         {theme.unlocked ? (
                                             isActive ? (
                                                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-full">
-                                                    <Check size={11} className="stroke-[3]" />
+                                                    <Check size={11} className="stroke-3" />
                                                     {t('gamification:themes.active', { defaultValue: 'Actif' })}
                                                 </span>
                                             ) : (

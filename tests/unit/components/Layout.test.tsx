@@ -165,6 +165,6 @@ describe('<Layout /> Route Shell Resilience', () => {
     fireEvent.click(screen.getByLabelText('ai:drawer.openButton'));
     expect(screen.getByTestId('ai-chat-panel')).toBeTruthy();
     expect(root.style.getPropertyValue('--gf-ai-panel-w')).toBe('420px');
-    expect(screen.getByTestId('main-content-shell').className).toContain('lg:pr-[var(--gf-ai-panel-w)]');
+    expect(screen.getByTestId('main-content-shell').className).toContain('lg:pr-(--gf-ai-panel-w)');
   });
 });

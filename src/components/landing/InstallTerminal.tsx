@@ -67,7 +67,7 @@ export const InstallTerminal: React.FC = () => {
               onClick={() => setRunId((id) => id + 1)}
               disabled={!isDone}
               aria-label={t('landing:localCloud.terminal.replay')}
-              className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors disabled:opacity-40 focus:outline-hidden focus:ring-2 focus:ring-primary"
             >
               <RotateCcw size={14} />
             </button>
@@ -79,7 +79,7 @@ export const InstallTerminal: React.FC = () => {
         </div>
       </div>
 
-      <div className="px-4 sm:px-5 py-5 font-mono text-[13px] leading-7 min-h-[15rem] overflow-x-auto">
+      <div className="px-4 sm:px-5 py-5 font-mono text-[13px] leading-7 min-h-60 overflow-x-auto">
         {/* Screen readers get the commands once, as plain text, instead of the typing effect. */}
         <p className="sr-only">{DOCKER_QUICKSTART_COMMANDS.join(' && ')}</p>
         <ol aria-hidden="true">

@@ -234,7 +234,7 @@ export const PasskeyManager: React.FC = () => {
                                                         autoFocus
                                                         disabled={isRenaming}
                                                         aria-label={t('security:passkeys.renameInputLabel')}
-                                                        className="w-full max-w-[220px] px-2 py-1 text-xs rounded-lg bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                                                        className="w-full max-w-[220px] px-2 py-1 text-xs rounded-lg bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                                                     />
                                                     <button
                                                         type="button"

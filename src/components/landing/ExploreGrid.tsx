@@ -141,7 +141,7 @@ export const ExploreGrid: React.FC = () => {
                       )}
                       <Link
                         to={buildPublicPagePath(page.path)}
-                        className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-brand after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary"
+                        className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-brand after:absolute after:inset-0 after:rounded-2xl focus:outline-hidden focus-visible:after:ring-2 focus-visible:after:ring-primary"
                       >
                         <span>{t(`landing:explore.cards.${page.key}.cta`)}</span>
                         <ArrowRight size={15} aria-hidden="true" />

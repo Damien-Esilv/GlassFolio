@@ -605,7 +605,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <aside
         data-testid="desktop-sidebar"
         data-collapsed={String(isSidebarCollapsed)}
-        className={`hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-[var(--gf-sidebar-w)] ${
+        className={`hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-(--gf-sidebar-w) ${
           leftResize.isResizing ? 'transition-none' : 'transition-[width] duration-200'
         } bg-card border-r border-subtle z-30`}
       >
@@ -651,7 +651,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           data-testid="sidebar-resize-handle"
           aria-label={t('navigation:resizeSidebar')}
           title={t('navigation:resizeSidebar')}
-          className="hidden md:flex items-center justify-center absolute inset-y-0 -right-1.5 w-3 cursor-col-resize z-40 group focus:outline-none"
+          className="hidden md:flex items-center justify-center absolute inset-y-0 -right-1.5 w-3 cursor-col-resize z-40 group focus:outline-hidden"
         >
           <span
             className={`h-full w-0.5 transition-colors ${
@@ -693,7 +693,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Main Content Area */}
       <div
-        className={`md:pl-[var(--gf-sidebar-w)] ${
+        className={`md:pl-(--gf-sidebar-w) ${
           leftResize.isResizing ? 'transition-none' : 'transition-[padding] duration-200'
         }`}
       >
@@ -849,7 +849,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         {/* Main Content (shifts smoothly left when the right AI side panel is open) */}
         <div
           data-testid="main-content-shell"
-          className={`${isAIChatOpen ? 'lg:pr-[var(--gf-ai-panel-w)]' : ''} ${
+          className={`${isAIChatOpen ? 'lg:pr-(--gf-ai-panel-w)' : ''} ${
             isAnyResizing ? 'transition-none' : 'transition-[padding] duration-200'
           }`}
         >

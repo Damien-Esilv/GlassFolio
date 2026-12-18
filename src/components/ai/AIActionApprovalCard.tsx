@@ -80,7 +80,7 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
       : null;
 
   return (
-    <div className="mt-3 p-4 rounded-xl bg-subtle border border-subtle shadow-sm space-y-3 text-sm">
+    <div className="mt-3 p-4 rounded-xl bg-subtle border border-subtle shadow-xs space-y-3 text-sm">
       <div className="flex items-center gap-2 font-semibold text-primary">
         <ShieldCheck size={18} className="text-warning" />
         <span>{t('ai:actionCard.title')}</span>

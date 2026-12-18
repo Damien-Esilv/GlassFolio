@@ -203,7 +203,7 @@ const Transactions: React.FC = () => {
                      type="checkbox"
                      checked={showBankOperations}
                      onChange={(e) => setShowBankOperations(e.target.checked)}
-                     className="rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
+                     className="rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
                   />
                   {t('transactions:filters.showBankOperations')}
                </label>

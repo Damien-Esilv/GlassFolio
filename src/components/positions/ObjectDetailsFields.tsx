@@ -81,7 +81,7 @@ export const CollectibleDetailsFields: React.FC<FieldsProps<CollectibleInput> & 
             <div className="grid grid-cols-2 gap-3 items-end">
                 <TextField id={`${id}-year`} label={t(yearLabel)} value={numberText(value.year)} onChange={year => set({ year: parseYear(year) })} className={fieldClass} labelClass={labelClass} numeric="year" />
                 <label className="flex items-center gap-2 text-sm text-primary pb-2.5">
-                    <input type="checkbox" checked={value.hasCertificate ?? false} onChange={event => set({ hasCertificate: event.target.checked })} className="rounded border-subtle" />
+                    <input type="checkbox" checked={value.hasCertificate ?? false} onChange={event => set({ hasCertificate: event.target.checked })} className="rounded-sm border-subtle" />
                     {t('objects.certificate')}
                 </label>
             </div>

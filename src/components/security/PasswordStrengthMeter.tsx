@@ -83,7 +83,7 @@ export const PasswordStrengthMeter: React.FC<PasswordStrengthMeterProps> = ({ pa
                             }`}
                     >
                         {rule.passed ? (
-                            <Check size={12} className="shrink-0 stroke-[3]" />
+                            <Check size={12} className="shrink-0 stroke-3" />
                         ) : (
                             <X size={12} className="shrink-0 opacity-60" />
                         )}

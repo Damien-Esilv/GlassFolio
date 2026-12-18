@@ -459,7 +459,7 @@ export const SecuritySettingsTab: React.FC = () => {
                                                     autoFocus
                                                     disabled={isRenamingFactor}
                                                     aria-label={t('security:totp.renameInputLabel')}
-                                                    className="w-full max-w-[220px] px-2 py-1 text-xs rounded-lg bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                                                    className="w-full max-w-[220px] px-2 py-1 text-xs rounded-lg bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                                                 />
                                                 <button
                                                     type="button"
@@ -564,7 +564,7 @@ export const SecuritySettingsTab: React.FC = () => {
 
             {/* Change Master Password Modal */}
             {showChangePassword && typeof document !== 'undefined' && createPortal(
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
                     <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
                         <div className="flex items-center gap-3">
                             <div className="w-12 h-12 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
@@ -734,7 +734,7 @@ export const SecuritySettingsTab: React.FC = () => {
 
             {/* Regenerated Local Backup Codes Modal */}
             {regeneratedBackupCodes && typeof document !== 'undefined' && createPortal(
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
                     <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-6 shadow-2xl space-y-5">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
@@ -753,7 +753,7 @@ export const SecuritySettingsTab: React.FC = () => {
                         <div className="p-4 bg-subtle border border-subtle rounded-xl space-y-3">
                             <div className="grid grid-cols-2 gap-2 font-mono text-xs font-semibold text-primary">
                                 {regeneratedBackupCodes.map((code, idx) => (
-                                    <div key={idx} className="p-1.5 bg-card border border-subtle rounded text-center">
+                                    <div key={idx} className="p-1.5 bg-card border border-subtle rounded-sm text-center">
                                         {code}
                                     </div>
                                 ))}

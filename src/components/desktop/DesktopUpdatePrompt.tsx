@@ -44,7 +44,7 @@ export const DesktopUpdatePrompt: React.FC = () => {
     };
 
     return createPortal(
-        <div className="fixed inset-0 z-[100060] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in" role="presentation">
+        <div className="fixed inset-0 z-100060 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fade-in" role="presentation">
             <div
                 ref={dialogRef}
                 role="dialog"

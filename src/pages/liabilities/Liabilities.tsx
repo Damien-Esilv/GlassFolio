@@ -167,7 +167,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ value, onChange, acco
                 <input className={field} value={value.insurer} maxLength={140} onChange={event => set('insurer', event.target.value)} />
             </label>
             <label className="flex items-center gap-2 self-end pb-2 text-sm text-secondary">
-                <input type="checkbox" className="rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary" checked={value.separate} onChange={event => set('separate', event.target.checked)} />
+                <input type="checkbox" className="rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary" checked={value.separate} onChange={event => set('separate', event.target.checked)} />
                 {t('liabilities:insurance.separate')}
             </label>
             {value.separate && (
@@ -184,7 +184,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ value, onChange, acco
 
 /** A figure next to the main one, like the chips of the cash flow overview. */
 const HeroChip: React.FC<{ title: string; hint?: string; children: React.ReactNode; testId?: string }> = ({ title, hint, children, testId }) => (
-    <div className="flex-1 min-w-[9rem] rounded-xl bg-subtle border border-subtle px-4 py-3 space-y-1" title={hint} data-testid={testId}>
+    <div className="flex-1 min-w-36 rounded-xl bg-subtle border border-subtle px-4 py-3 space-y-1" title={hint} data-testid={testId}>
         <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{title}</p>
         {children}
     </div>

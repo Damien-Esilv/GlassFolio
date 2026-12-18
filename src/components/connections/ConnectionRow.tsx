@@ -23,7 +23,7 @@ export const useSyncDate = (): ((iso?: string) => string) => {
 export const StatusBadge: React.FC<{ status: ConnectionStatus }> = ({ status }) => {
     const { t } = useTranslation();
     return (
-        <span className={`text-xs font-medium px-2 py-0.5 rounded shrink-0 ${STATUS_STYLE[status]}`}>
+        <span className={`text-xs font-medium px-2 py-0.5 rounded-sm shrink-0 ${STATUS_STYLE[status]}`}>
             {t(`settings:connections.status.${status}`)}
         </span>
     );

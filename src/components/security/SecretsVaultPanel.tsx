@@ -102,7 +102,7 @@ export const SecretsVaultPanel: React.FC = () => {
                             className="flex items-center justify-between p-3 bg-subtle border border-subtle rounded-xl hover:border-border transition-colors"
                         >
                             <div className="flex items-center gap-3 min-w-0">
-                                <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-card border border-subtle text-primary">
+                                <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-wider bg-card border border-subtle text-primary">
                                     {sec.provider}
                                 </span>
                                 <div className="min-w-0">
@@ -130,7 +130,7 @@ export const SecretsVaultPanel: React.FC = () => {
 
             {/* Add Secret Modal */}
             {showAddModal && typeof document !== 'undefined' && createPortal(
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in">
                     <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-6 shadow-2xl space-y-4">
                         <button
                             type="button"

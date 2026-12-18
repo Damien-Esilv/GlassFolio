@@ -116,7 +116,7 @@ export const ManualOperationDialog: React.FC<{
                                     type="button"
                                     aria-pressed={direction === option}
                                     onClick={() => setDirection(option)}
-                                    className={`flex-1 h-9 px-3 rounded-lg text-sm font-bold ${direction === option ? 'bg-card text-brand shadow-sm border border-subtle' : 'text-secondary'}`}
+                                    className={`flex-1 h-9 px-3 rounded-lg text-sm font-bold ${direction === option ? 'bg-card text-brand shadow-xs border border-subtle' : 'text-secondary'}`}
                                 >
                                     {t(`cashflow:manual.direction.${option}`)}
                                 </button>

@@ -154,7 +154,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
     const availableEntityKeys = Object.keys(stagedEntities).filter(k => stagedEntities[k]?.length > 0);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
             <div className="bg-card border border-border rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
                 
                 {/* Header */}
@@ -270,7 +270,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                                 onClick={() => setActiveEntityTab(key)}
                                                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all ${
                                                     activeEntityTab === key 
-                                                        ? 'bg-primary text-white shadow' 
+                                                        ? 'bg-primary text-white shadow-sm' 
                                                         : 'bg-subtle text-secondary hover:bg-card-hover'
                                                 }`}
                                             >
@@ -303,7 +303,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                                                     type="checkbox" 
                                                                     checked={row._selected ?? true} 
                                                                     onChange={() => handleToggleRowSelect(activeEntityTab, idx)}
-                                                                    className="rounded text-primary focus:ring-primary"
+                                                                    className="rounded-sm text-primary focus:ring-primary"
                                                                 />
                                                             </td>
                                                             {Object.keys(row)
@@ -315,14 +315,14 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                                                             type="text" 
                                                                             value={typeof row[field] === 'object' ? JSON.stringify(row[field]) : (row[field] ?? '')} 
                                                                             onChange={(e) => handleCellChange(activeEntityTab, idx, field, e.target.value)}
-                                                                            className="w-full bg-subtle/80 border border-border/60 rounded p-1 text-xs text-primary focus:ring-1 focus:ring-primary"
+                                                                            className="w-full bg-subtle/80 border border-border/60 rounded-sm p-1 text-xs text-primary focus:ring-1 focus:ring-primary"
                                                                         />
                                                                     </td>
                                                                 ))}
                                                             <td className="p-2.5 text-right">
                                                                 <button 
                                                                     onClick={() => handleDeleteRow(activeEntityTab, idx)}
-                                                                    className="p-1 rounded hover:bg-negative-subtle text-negative"
+                                                                    className="p-1 rounded-sm hover:bg-negative-subtle text-negative"
                                                                     title={t('common:buttons.delete')}
                                                                 >
                                                                     <Trash2 size={14} />

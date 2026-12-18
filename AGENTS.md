@@ -18,7 +18,7 @@ En cas de conflit entre des règles, `AI_CODING_STANDARDS.md` prime.
 ## Stack technique (réelle)
 
 - **Frontend** : React, React Router, TypeScript, Vite.
-- **UI / Theming** : Tailwind 3 **compilé au build** (`tailwind.config.ts`, `src/index.css`, aucun script tiers) + **classes sémantiques** mappées sur variables CSS.
+- **UI / Theming** : Tailwind 4 **compilé au build** (`@tailwindcss/postcss` ; `src/index.css` importe Tailwind et charge `tailwind.config.ts` par `@config` ; règles globales en `@layer base/components` pour que les utilitaires gagnent ; aucun script tiers) + **classes sémantiques** mappées sur variables CSS.
 - **i18n** : `i18next` + `react-i18next`, traductions dans `locales/`.
 - **Charts** : Recharts. **Icons** : lucide-react.
 - **Data** : couche `src/services/` + `src/services/db.ts` (mock `localStorage`) avec **délai artificiel** à conserver.

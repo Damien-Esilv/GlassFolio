@@ -46,7 +46,7 @@ const CloudSyncPanel: React.FC = () => {
         </span>
         <RefreshCw size={14} className="text-brand" aria-hidden="true" />
       </div>
-      <ul className="px-4 sm:px-5 py-5 space-y-3 min-h-[15rem]">
+      <ul className="px-4 sm:px-5 py-5 space-y-3 min-h-60">
         {DEVICES.map(({ key, icon: Icon }, index) => (
           <m.li
             key={key}
@@ -90,9 +90,9 @@ const DesktopAppPanel: React.FC = () => {
 };
 
 const primaryButton =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
 const secondaryButton =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary';
 
 /**
  * Body of the "Local or cloud" page (its title is the page's h1). The three ways in, one under the other so
@@ -201,7 +201,7 @@ export const SelfHostSection: React.FC = () => {
             {t('landing:localCloud.compare.title')}
           </h3>
           <div className="overflow-x-auto rounded-2xl border border-subtle">
-            <table className="w-full min-w-[40rem] text-sm text-left">
+            <table className="w-full min-w-160 text-sm text-left">
               <thead>
                 <tr className="bg-subtle">
                   <th scope="col" className="px-4 py-3 font-semibold text-secondary w-1/4">

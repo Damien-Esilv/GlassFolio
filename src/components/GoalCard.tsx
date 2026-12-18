@@ -106,7 +106,7 @@ const GoalCardComponent: React.FC<GoalCardProps> = ({ goal, onEdit, onDelete, on
             {showDetailTags && goal.method === 'dynamic' && goal.linkedAssets && (
                 <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-border">
                     {goal.linkedAssets.map(link => (
-                        <span key={link.id} className="px-2 py-1 rounded text-[10px] font-bold bg-subtle text-secondary border border-border flex items-center gap-1">
+                        <span key={link.id} className="px-2 py-1 rounded-sm text-[10px] font-bold bg-subtle text-secondary border border-border flex items-center gap-1">
                             <LinkIcon size={8} /> {link.percentage}% {link.name}
                         </span>
                     ))}

@@ -139,7 +139,7 @@ export const Notifications: React.FC = () => {
             onClick={() => setSearchParams({ tab: 'inbox' })}
             className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
               activeTab === 'inbox'
-                ? 'bg-card text-primary shadow-sm'
+                ? 'bg-card text-primary shadow-xs'
                 : 'text-secondary hover:text-primary'
             }`}
           >
@@ -150,7 +150,7 @@ export const Notifications: React.FC = () => {
             onClick={() => setSearchParams({ tab: 'rules' })}
             className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
               activeTab === 'rules'
-                ? 'bg-card text-primary shadow-sm'
+                ? 'bg-card text-primary shadow-xs'
                 : 'text-secondary hover:text-primary'
             }`}
           >
@@ -511,7 +511,7 @@ export const Notifications: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-primary">{rule.name}</span>
                         {rule.symbol && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-subtle text-primary border border-subtle">
+                          <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-sm bg-subtle text-primary border border-subtle">
                             {rule.symbol}
                           </span>
                         )}

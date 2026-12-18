@@ -1,14 +1,31 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import postcss from 'postcss';
-import tailwindcss from 'tailwindcss';
-import resolveConfig from 'tailwindcss/resolveConfig';
+import tailwindcss from '@tailwindcss/postcss';
 import tailwindConfig from '../../../tailwind.config';
 import { buildThemeColors, colorValue, extractCssVariableNames } from '../../../src/config/tailwindTheme.mjs';
 
 const root = process.cwd();
 const stylesheet = readFileSync(join(root, 'src/index.css'), 'utf-8');
+
+/**
+ * Compiles the given classes with Tailwind 4 and a JS config extending the theme with `buildThemeColors(css)`,
+ * the way src/index.css loads tailwind.config.ts through @config.
+ */
+async function compileClasses(themeCss: string, classes: string): Promise<string> {
+  const dir = mkdtempSync(join(tmpdir(), 'gf-tw-'));
+  try {
+    const configPath = join(dir, 'tailwind.config.mjs');
+    writeFileSync(configPath, `export default { theme: { extend: ${JSON.stringify(buildThemeColors(themeCss))} } };`);
+    const input = `@import "tailwindcss/utilities" source(none);\n@config "${configPath}";\n@source inline("${classes}");`;
+    const result = await postcss([tailwindcss({ base: root, optimize: false })]).process(input, { from: join(root, 'src/test.css') });
+    return result.css;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 describe('Tailwind theme derived from src/index.css (E31 — TGLA-141)', () => {
   describe('extractCssVariableNames', () => {
@@ -38,40 +55,31 @@ describe('Tailwind theme derived from src/index.css (E31 — TGLA-141)', () => {
     });
 
     it('turns a variable added to the stylesheet into working utilities with no other change', async () => {
-      const css = ':root { --color-ocean: #123456; --bg-panel: #abcdef; }';
-      const result = await postcss([
-        tailwindcss({
-          content: [{ raw: '<i class="text-ocean bg-ocean border-ocean ring-ocean bg-panel"></i>' }],
-          theme: { extend: buildThemeColors(css) },
-        }),
-      ]).process('@tailwind utilities;', { from: undefined });
+      const css = await compileClasses(':root { --color-ocean: #123456; --bg-panel: #abcdef; }', 'text-ocean bg-ocean border-ocean ring-ocean bg-panel');
 
-      expect(result.css).toContain('.text-ocean');
-      expect(result.css).toMatch(/\.text-ocean\s*\{[^}]*color:\s*color-mix\(in srgb, var\(--color-ocean\)/);
-      expect(result.css).toMatch(/\.bg-ocean\s*\{[^}]*background-color:\s*color-mix\(in srgb, var\(--color-ocean\)/);
-      expect(result.css).toMatch(/\.border-ocean\s*\{[^}]*border-color:\s*color-mix\(in srgb, var\(--color-ocean\)/);
-      expect(result.css).toMatch(/\.bg-panel\s*\{[^}]*background-color:\s*color-mix\(in srgb, var\(--bg-panel\)/);
+      expect(css).toMatch(/\.text-ocean\s*\{[^}]*color:\s*var\(--color-ocean\)/);
+      expect(css).toMatch(/\.bg-ocean\s*\{[^}]*background-color:\s*var\(--color-ocean\)/);
+      expect(css).toMatch(/\.border-ocean\s*\{[^}]*border-color:\s*var\(--color-ocean\)/);
+      expect(css).toMatch(/\.ring-ocean\s*\{[^}]*--tw-ring-color:\s*var\(--color-ocean\)/);
+      expect(css).toMatch(/\.bg-panel\s*\{[^}]*background-color:\s*var\(--bg-panel\)/);
     });
   });
 
   describe('opacity modifiers', () => {
-    it('emits CSS for /NN modifiers from the single parent variable, and 100% without a modifier', async () => {
-      const css = ':root { --color-ocean: #123456; --bg-panel: #abcdef; --border-subtle: #222222; }';
-      const result = await postcss([
-        tailwindcss({
-          content: [{ raw: '<i class="bg-ocean bg-ocean/10 text-ocean/60 border-ocean/30 bg-panel/60 border-border/50"></i>' }],
-          theme: { extend: buildThemeColors(css) },
-        }),
-      ]).process('@tailwind utilities;', { from: undefined });
+    it('emits CSS for /NN modifiers from the single parent variable, and the exact variable without a modifier', async () => {
+      const css = await compileClasses(
+        ':root { --color-ocean: #123456; --bg-panel: #abcdef; --border-subtle: #222222; }',
+        'bg-ocean bg-ocean/10 text-ocean/60 border-ocean/30 bg-panel/60 border-border/50',
+      );
 
-      expect(colorValue('--color-ocean')).toContain('<alpha-value>');
-      expect(result.css).toMatch(/\.bg-ocean\\\/10\s*\{[^}]*color-mix\(in srgb, var\(--color-ocean\) calc\(0\.1 \* 100%\), transparent\)/);
-      expect(result.css).toMatch(/\.text-ocean\\\/60\s*\{[^}]*calc\(0\.6 \* 100%\)/);
-      expect(result.css).toMatch(/\.border-ocean\\\/30\s*\{[^}]*calc\(0\.3 \* 100%\)/);
-      expect(result.css).toMatch(/\.bg-panel\\\/60\s*\{[^}]*var\(--bg-panel\) calc\(0\.6 \* 100%\)/);
-      expect(result.css).toMatch(/\.border-border\\\/50\s*\{[^}]*var\(--border-subtle\) calc\(0\.5 \* 100%\)/);
-      // no modifier: opacity variable defaults to 1 => 100% of the variable (same color as before)
-      expect(result.css).toMatch(/\.bg-ocean\s*\{[^}]*var\(--color-ocean\) calc\(var\(--tw-bg-opacity, 1\) \* 100%\)/);
+      expect(colorValue('--color-ocean')).toBe('var(--color-ocean)');
+      expect(css).toMatch(/\.bg-ocean\\\/10\s*\{[^}]*color-mix\(in [a-z]+, var\(--color-ocean\) 10%, transparent\)/);
+      expect(css).toMatch(/\.text-ocean\\\/60\s*\{[^}]*var\(--color-ocean\) 60%/);
+      expect(css).toMatch(/\.border-ocean\\\/30\s*\{[^}]*var\(--color-ocean\) 30%/);
+      expect(css).toMatch(/\.bg-panel\\\/60\s*\{[^}]*var\(--bg-panel\) 60%/);
+      expect(css).toMatch(/\.border-border\\\/50\s*\{[^}]*var\(--border-subtle\) 50%/);
+      // no modifier: the exact variable, so the color is the theme's own
+      expect(css).toMatch(/\.bg-ocean\s*\{\s*background-color:\s*var\(--color-ocean\);?\s*\}/);
     });
   });
 
@@ -89,15 +97,15 @@ describe('Tailwind theme derived from src/index.css (E31 — TGLA-141)', () => {
     });
 
     it('keeps the semantic utilities the app relies on', () => {
-      const theme = resolveConfig(tailwindConfig).theme as unknown as Record<string, Record<string, string>>;
+      const theme = extend;
       expect(theme.textColor.primary).toBe(colorValue('--text-primary'));
       expect(theme.textColor.secondary).toBe(colorValue('--text-secondary'));
-      expect(theme.textColor.positive).toBe(colorValue('--color-positive'));
-      expect(theme.textColor['accent-blue']).toBe(colorValue('--color-accent-blue'));
+      expect(theme.colors.positive).toBe(colorValue('--color-positive'));
+      expect(theme.colors['accent-blue']).toBe(colorValue('--color-accent-blue'));
       expect(theme.backgroundColor.canvas).toBe(colorValue('--bg-canvas'));
       expect(theme.backgroundColor.card).toBe(colorValue('--bg-card'));
-      expect(theme.backgroundColor['brand-static']).toBe(colorValue('--color-brand-static'));
-      expect(theme.backgroundColor.primary).toBe(colorValue('--color-primary'));
+      expect(theme.colors['brand-static']).toBe(colorValue('--color-brand-static'));
+      expect(theme.colors.primary).toBe(colorValue('--color-primary'));
       expect(theme.borderColor.subtle).toBe(colorValue('--border-subtle'));
       expect(theme.borderColor.border).toBe(colorValue('--border-subtle'));
       expect(theme.colors['negative-subtle']).toBe(colorValue('--color-negative-subtle'));

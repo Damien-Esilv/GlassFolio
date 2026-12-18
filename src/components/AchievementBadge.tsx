@@ -92,7 +92,7 @@ const AchievementBadgeComponent: React.FC<AchievementBadgeProps> = ({
                     compact ? 'min-h-[140px]' : 'p-6'
                 } ${
                     ach.unlocked 
-                        ? 'bg-card border-border hover:border-strong shadow-sm' 
+                        ? 'bg-card border-border hover:border-strong shadow-xs' 
                         : 'bg-subtle/40 border-subtle opacity-70 hover:opacity-100'
                 } ${onClick ? 'hover:scale-[1.02] cursor-pointer' : ''}`}
                 onClick={onClick}

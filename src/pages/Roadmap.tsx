@@ -34,7 +34,7 @@ const Roadmap: React.FC = () => {
           >
             <span
               aria-hidden="true"
-              className={`absolute -left-[7px] top-1.5 w-3.5 h-3.5 rounded-full border-2 ${
+              className={`absolute left-[-7px] top-1.5 w-3.5 h-3.5 rounded-full border-2 ${
                 item.status === 'inProgress' ? 'bg-brand border-brand' : 'bg-card border-strong'
               }`}
             />

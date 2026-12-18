@@ -152,7 +152,7 @@ export const ProductStory: React.FC = () => {
                     onClick={() => goTo(index)}
                     aria-label={label(step.key)}
                     aria-current={index === active ? 'step' : undefined}
-                    className={`relative z-10 w-3 h-3 rounded-full border-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    className={`relative z-10 w-3 h-3 rounded-full border-2 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${
                       index <= active ? 'bg-brand border-brand' : 'bg-card border-strong'
                     }`}
                   />

@@ -20,7 +20,7 @@ interface ManualEntryGroupDialogProps {
     onClose: () => void;
 }
 
-const BACKDROP = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm';
+const BACKDROP = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs';
 
 export const ManualEntryGroupDialog: React.FC<ManualEntryGroupDialogProps> = ({ group, accountName, formatDate, onUndo, busy, onClose }) => {
     const { t, i18n } = useTranslation('transactions');
@@ -85,7 +85,7 @@ export const ManualEntryGroupDialog: React.FC<ManualEntryGroupDialogProps> = ({ 
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2 flex-wrap">
                                         {summary && summary.kind !== 'other' && (
-                                            <span className="text-xs font-medium px-2 py-0.5 rounded bg-brand/20 text-brand">
+                                            <span className="text-xs font-medium px-2 py-0.5 rounded-sm bg-brand/20 text-brand">
                                                 {t(`importWizard.manualEntry.kinds.${summary.kind}`)}
                                             </span>
                                         )}
@@ -115,10 +115,10 @@ export const ManualEntryGroupDialog: React.FC<ManualEntryGroupDialogProps> = ({ 
                                     )}
                                     {confirming === batch.id && (
                                         <>
-                                            <button type="button" onClick={() => undo([batch.id])} disabled={busy} className="px-2 py-1 bg-error text-white text-xs rounded hover:bg-error/80 disabled:opacity-50">
+                                            <button type="button" onClick={() => undo([batch.id])} disabled={busy} className="px-2 py-1 bg-error text-white text-xs rounded-sm hover:bg-error/80 disabled:opacity-50">
                                                 {busy ? t('importHistory.rollingBack') : t('importHistory.confirm')}
                                             </button>
-                                            <button type="button" onClick={() => setConfirming(null)} className="px-2 py-1 bg-subtle text-secondary text-xs rounded hover:bg-card-hover">
+                                            <button type="button" onClick={() => setConfirming(null)} className="px-2 py-1 bg-subtle text-secondary text-xs rounded-sm hover:bg-card-hover">
                                                 {t('common:buttons.cancel')}
                                             </button>
                                         </>
@@ -134,10 +134,10 @@ export const ManualEntryGroupDialog: React.FC<ManualEntryGroupDialogProps> = ({ 
                         {confirming === 'all' ? (
                             <>
                                 <span className="text-error text-xs">{t('importHistory.group.undoAllConfirm', { count: active.length })}</span>
-                                <button type="button" onClick={() => undo(active.map(batch => batch.id))} disabled={busy} className="px-3 py-1.5 bg-error text-white text-xs rounded hover:bg-error/80 disabled:opacity-50">
+                                <button type="button" onClick={() => undo(active.map(batch => batch.id))} disabled={busy} className="px-3 py-1.5 bg-error text-white text-xs rounded-sm hover:bg-error/80 disabled:opacity-50">
                                     {busy ? t('importHistory.rollingBack') : t('importHistory.confirm')}
                                 </button>
-                                <button type="button" onClick={() => setConfirming(null)} className="px-3 py-1.5 bg-subtle text-secondary text-xs rounded hover:bg-card-hover">
+                                <button type="button" onClick={() => setConfirming(null)} className="px-3 py-1.5 bg-subtle text-secondary text-xs rounded-sm hover:bg-card-hover">
                                     {t('common:buttons.cancel')}
                                 </button>
                             </>

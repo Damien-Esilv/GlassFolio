@@ -118,7 +118,7 @@ const ColumnRow: React.FC<{
                 {column.samples.length === 0 ? (
                     <span className="text-xs text-secondary">{t('importWizard.common.emptyValue')}</span>
                 ) : column.samples.map((value, index) => (
-                    <span key={index} className="max-w-[10rem] truncate rounded bg-subtle px-2 py-1 font-mono text-xs text-primary" title={value}>
+                    <span key={index} className="max-w-40 truncate rounded-sm bg-subtle px-2 py-1 font-mono text-xs text-primary" title={value}>
                         {value}
                     </span>
                 ))}
@@ -196,8 +196,8 @@ const ColumnMappingTable: React.FC<ColumnMappingTableProps> = ({
             type="button"
             aria-pressed={filter === id}
             onClick={() => chooseFilter(id)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-primary ${filter === id
-                ? 'bg-card text-primary shadow-sm'
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all focus:outline-hidden focus:ring-2 focus:ring-primary ${filter === id
+                ? 'bg-card text-primary shadow-xs'
                 : 'text-secondary hover:text-primary'}`}
         >
             {label}
@@ -205,7 +205,7 @@ const ColumnMappingTable: React.FC<ColumnMappingTableProps> = ({
     );
 
     return (
-        <section aria-labelledby={headingId} className="bg-card border border-subtle rounded-xl p-4 sm:p-6 space-y-5 shadow-sm">
+        <section aria-labelledby={headingId} className="bg-card border border-subtle rounded-xl p-4 sm:p-6 space-y-5 shadow-xs">
             <header>
                 <h2 id={headingId} className="text-lg font-bold text-primary">{t('importWizard.mapping.match.title')}</h2>
                 <p className="text-secondary text-sm mt-1">{t('importWizard.mapping.match.intro')}</p>

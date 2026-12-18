@@ -113,7 +113,7 @@ const SuggestionCard: React.FC<{ suggestion: OptimizationSuggestion; index?: num
     };
 
     return (
-        <div className="group rounded-xl bg-card border border-subtle p-5 flex gap-4 hover:border-strong transition-all shadow-sm hover:shadow-md">
+        <div className="group rounded-xl bg-card border border-subtle p-5 flex gap-4 hover:border-strong transition-all shadow-xs hover:shadow-md">
             <div className={`p-2 rounded-lg shrink-0 h-fit ${categoryColors[suggestion.category]}`}>
                 {categoryIcons[suggestion.category]}
             </div>

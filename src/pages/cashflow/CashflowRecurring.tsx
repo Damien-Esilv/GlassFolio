@@ -188,7 +188,7 @@ const CashflowRecurring: React.FC = () => {
                             return (
                                 <li key={item.key} className="flex flex-wrap items-center gap-3 rounded-xl bg-card border border-subtle px-3 py-2.5">
                                     <MerchantAvatar label={item.label} categoryId={item.categoryId} customCategories={customCategories} size={32} />
-                                    <span className="flex-1 min-w-[10rem]">
+                                    <span className="flex-1 min-w-40">
                                         <span className="block text-sm font-semibold text-primary truncate">{item.label}</span>
                                         <span className="block text-xs text-tertiary">
                                             {t('cashflow:recurring.rises.since', { date: dayFormat.format(new Date(`${item.lastDate.slice(0, 10)}T00:00:00Z`)) })}
@@ -222,7 +222,7 @@ const CashflowRecurring: React.FC = () => {
                                 type="button"
                                 aria-pressed={view === key}
                                 onClick={() => setView(key)}
-                                className={`flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-bold transition-all ${view === key ? 'bg-card text-brand shadow-sm border border-subtle' : 'text-secondary hover:text-primary'}`}
+                                className={`flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-bold transition-all ${view === key ? 'bg-card text-brand shadow-xs border border-subtle' : 'text-secondary hover:text-primary'}`}
                             >
                                 <Icon size={14} /> {t(`cashflow:recurring.views.${key}`)}
                             </button>
@@ -254,7 +254,7 @@ const CashflowRecurring: React.FC = () => {
                                     onClick={() => setSelectedDay(selected ? null : day)}
                                     aria-pressed={selected}
                                     aria-label={`${longDay.format(new Date(`${day}T00:00:00Z`))}${payments.length ? ` · ${payments.map(p => p.item.label).join(', ')}` : ''}`}
-                                    className={`animate-row-in min-h-[4.5rem] sm:min-h-[5.5rem] rounded-xl p-1.5 sm:p-2 flex flex-col items-center gap-1.5 border transition-colors ${
+                                    className={`animate-row-in min-h-18 sm:min-h-22 rounded-xl p-1.5 sm:p-2 flex flex-col items-center gap-1.5 border transition-colors ${
                                         // A selected day fills with the accent; today keeps a plain cell and is marked by its number
                                         !inMonth ? 'bg-transparent border-transparent text-tertiary opacity-40'
                                             : selected ? 'bg-brand/20 border-brand' : 'bg-subtle border-subtle hover:border-strong'

@@ -124,7 +124,7 @@ const CashflowOperations: React.FC = () => {
                     ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <label className="relative flex-1 min-w-[12rem]">
+                    <label className="relative flex-1 min-w-48">
                         <span className="sr-only">{t('cashflow:operations.search')}</span>
                         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-tertiary" aria-hidden="true" />
                         <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('cashflow:operations.search')} className={`${field} w-full pl-9`} />

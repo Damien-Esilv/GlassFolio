@@ -189,7 +189,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                                     placeholder="alex@example.com"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-sm"
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-sm"
                                 />
                             </div>
                         </div>
@@ -272,7 +272,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                                             setError(null);
                                             void selectLocalVaultProfile(e.target.value);
                                         }}
-                                        className="w-full appearance-none pl-10 pr-9 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-sm cursor-pointer"
+                                        className="w-full appearance-none pl-10 pr-9 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-sm cursor-pointer"
                                     >
                                         {localProfiles.map((profile) => (
                                             <option key={profile.id} value={profile.id}>
@@ -301,7 +301,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                                     placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
                                     value={recoveryKey}
                                     onChange={(e) => setRecoveryKey(e.target.value.toUpperCase())}
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-xs font-mono tracking-wider"
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-xs font-mono tracking-wider"
                                 />
                             </div>
                         </div>
@@ -321,7 +321,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                                     placeholder="••••••••••••"
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-sm"
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-sm"
                                 />
                             </div>
                         </div>
@@ -341,7 +341,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                                     placeholder="••••••••••••"
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-sm"
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-sm"
                                 />
                             </div>
                         </div>
@@ -388,7 +388,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
 
             {/* Lost Key Warning Modal */}
             {showLostKeyWarning && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fade-in">
                     <div className="w-full max-w-md p-6 rounded-2xl bg-card border border-subtle shadow-2xl space-y-4">
                         <div className="flex items-center space-x-3 text-negative">
                             <ShieldAlert size={28} />

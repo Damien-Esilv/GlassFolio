@@ -9,7 +9,7 @@ import { DemoButton } from '../landing/DemoButton';
 import { LANDING_STAGGER_S } from '../../constants/animations';
 
 const calmButton =
-  'mt-auto inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl bg-subtle hover:bg-card-hover border border-subtle text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary';
+  'mt-auto inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl bg-subtle hover:bg-card-hover border border-subtle text-primary transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary';
 
 export const GoodToKnow: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t } = useTranslation();

@@ -320,7 +320,7 @@ const Portfolio: React.FC = () => {
                                                 <button className="text-secondary hover:text-primary">
                                                     {expandedAccounts.has(account.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                                                 </button>
-                                                <div className="w-8 h-8 rounded bg-card shadow-sm flex items-center justify-center text-secondary border border-border">
+                                                <div className="w-8 h-8 rounded-sm bg-card shadow-xs flex items-center justify-center text-secondary border border-border">
                                                     {/* Attempt to show logo or initial */}
                                                     <span className="text-xs font-bold">{account.institution.slice(0, 2).toUpperCase()}</span>
                                                 </div>
@@ -360,7 +360,7 @@ const Portfolio: React.FC = () => {
                                                             <div className="text-secondary flex items-center gap-1.5">
                                                                 <span>{pos.quantity.toLocaleString(locale, { maximumFractionDigits: 8 })} {pos.symbol}</span>
                                                                 {isForeign && (
-                                                                    <span className="text-[10px] px-1 py-0.2 rounded bg-subtle border border-border text-tertiary">
+                                                                    <span className="text-[10px] px-1 py-0.2 rounded-sm bg-subtle border border-border text-tertiary">
                                                                         {posCurr}
                                                                     </span>
                                                                 )}
@@ -369,7 +369,7 @@ const Portfolio: React.FC = () => {
                                                     </div>
                                                     <div className="col-span-2 text-right text-secondary">
                                                         {pos.quantity > 0 && (
-                                                            <span className="bg-card px-1.5 py-0.5 rounded text-[10px] border border-border">
+                                                            <span className="bg-card px-1.5 py-0.5 rounded-sm text-[10px] border border-border">
                                                                 {typeLabels[pos.type] ?? pos.type}
                                                             </span>
                                                         )}

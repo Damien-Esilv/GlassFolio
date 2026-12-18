@@ -31,7 +31,7 @@ const DetectedFormatPanel: React.FC<DetectedFormatPanelProps> = ({
     const selectClass = 'w-full bg-subtle border border-subtle text-primary text-sm rounded-lg p-2 focus:ring-primary focus:border-primary';
 
     return (
-        <div className="bg-card border border-subtle rounded-xl p-4 shadow-sm">
+        <div className="bg-card border border-subtle rounded-xl p-4 shadow-xs">
             <div className="flex items-center gap-2 mb-3">
                 <FileText size={16} className="text-brand" />
                 <h3 className="text-sm font-bold text-primary">{t('importFormat.title')}</h3>

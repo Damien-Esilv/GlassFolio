@@ -137,7 +137,7 @@ export const MetalDetailsFields: React.FC<MetalDetailsFieldsProps> = ({ value, o
                         />
                     </div>
                     <label className="flex items-center gap-2 text-sm text-primary pb-2.5">
-                        <input type="checkbox" checked={value.hasInvoice ?? false} onChange={event => set({ hasInvoice: event.target.checked })} className="rounded border-subtle" />
+                        <input type="checkbox" checked={value.hasInvoice ?? false} onChange={event => set({ hasInvoice: event.target.checked })} className="rounded-sm border-subtle" />
                         {t('metals.invoice')}
                     </label>
                 </div>

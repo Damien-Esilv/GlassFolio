@@ -48,14 +48,14 @@ export const LandingHeader: React.FC = () => {
   const closeMenu = (): void => setIsMobileMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full landing-header-glass border-b border-subtle transition-colors shadow-sm">
+    <header className="sticky top-0 z-40 w-full landing-header-glass border-b border-subtle transition-colors shadow-xs">
       <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Left Group: Brand + the pages of the main menu, glued to the logo */}
         <div className="flex items-center gap-5 xl:gap-8 shrink-0">
           {/* Brand */}
           <Link
             to={showcaseHome}
-            className="flex items-center gap-2.5 shrink-0 group focus:outline-none focus:ring-2 focus:ring-primary rounded-lg p-1"
+            className="flex items-center gap-2.5 shrink-0 group focus:outline-hidden focus:ring-2 focus:ring-primary rounded-lg p-1"
           >
             <div className="w-8 h-8 bg-brand-static rounded-lg flex items-center justify-center transform rotate-45 shadow-md shadow-brand/20 group-hover:scale-105 transition-transform">
               <div className="transform -rotate-45 text-white font-bold text-lg">
@@ -74,7 +74,7 @@ export const LandingHeader: React.FC = () => {
                 key={page.key}
                 to={buildPublicPagePath(page.path)}
                 className={({ isActive }) =>
-                  `px-3 py-1.5 rounded-full transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  `px-3 py-1.5 rounded-full transition-colors whitespace-nowrap focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${
                     isActive ? 'bg-subtle text-primary' : 'hover:text-primary'
                   }`
                 }
@@ -89,7 +89,7 @@ export const LandingHeader: React.FC = () => {
         <div className="flex items-center gap-2 shrink-0 ml-auto">
           <Link
             to={buildPublicPagePath('/download')}
-            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-brand/30 bg-brand/10 text-brand text-xs font-bold hover:bg-brand/15 transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-primary"
+            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-brand/30 bg-brand/10 text-brand text-xs font-bold hover:bg-brand/15 transition-colors whitespace-nowrap focus:outline-hidden focus:ring-2 focus:ring-primary"
           >
             <Download size={13} />
             <span>{t('landing:header.installButton')}</span>
@@ -125,7 +125,7 @@ export const LandingHeader: React.FC = () => {
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-label={t('landing:header.mobileMenuAria')}
             aria-expanded={isMobileMenuOpen}
-            className="xl:hidden p-3 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-secondary hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+            className="xl:hidden p-3 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-secondary hover:text-primary transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
           >
             {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -196,7 +196,7 @@ export const LandingHeader: React.FC = () => {
               <AppLink
                 path="/signup"
                 onClick={closeMenu}
-                className="flex-1 text-center px-4 py-2 rounded-lg bg-primary text-white text-xs font-bold shadow-sm"
+                className="flex-1 text-center px-4 py-2 rounded-lg bg-primary text-white text-xs font-bold shadow-xs"
               >
                 {t('landing:common.createAccount')}
               </AppLink>

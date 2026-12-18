@@ -24,8 +24,8 @@ interface BrandMarqueeProps {
 }
 
 const FADE: Record<NonNullable<BrandMarqueeProps['fade']>, [string, string]> = {
-  canvas: ['bg-gradient-to-r from-canvas to-transparent', 'bg-gradient-to-l from-canvas to-transparent'],
-  card: ['bg-gradient-to-r from-card to-transparent', 'bg-gradient-to-l from-card to-transparent'],
+  canvas: ['bg-linear-to-r from-canvas to-transparent', 'bg-linear-to-l from-canvas to-transparent'],
+  card: ['bg-linear-to-r from-card to-transparent', 'bg-linear-to-l from-card to-transparent'],
 };
 
 /**

@@ -166,7 +166,7 @@ const AssetSymbolField: React.FC<AssetSymbolFieldProps> = ({ value, onChange, on
                                     <span className="font-mono text-primary">{asset.symbol}</span>
                                     <span className="block text-secondary font-normal truncate">{asset.name}</span>
                                 </span>
-                                <span className="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded bg-subtle text-secondary">
+                                <span className="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-sm bg-subtle text-secondary">
                                     {asset.source === 'held'
                                         ? t('importWizard.manualEntry.search.held')
                                         : [asset.type ? t(`importWizard.manualEntry.search.types.${asset.type}`) : null, asset.exchange].filter(Boolean).join(' · ')}

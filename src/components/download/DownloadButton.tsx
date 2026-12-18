@@ -37,7 +37,7 @@ interface DownloadButtonProps {
 }
 
 const base =
-  'group relative overflow-hidden inline-flex items-center justify-between gap-4 whitespace-nowrap font-bold rounded-2xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
+  'group relative overflow-hidden inline-flex items-center justify-between gap-4 whitespace-nowrap font-bold rounded-2xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
 const sizes = { lg: 'text-base pl-6 pr-4 py-3.5', md: 'text-sm pl-5 pr-3 py-2.5' } as const;
 
 /**
@@ -51,7 +51,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({ os, label, forma
       {href && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full transition-transform duration-700 ease-out group-hover:translate-x-[300%] motion-reduce:hidden"
+          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-linear-to-r from-transparent via-white/25 to-transparent -translate-x-full transition-transform duration-700 ease-out group-hover:translate-x-[300%] motion-reduce:hidden"
         />
       )}
       <span className="relative inline-flex items-center gap-3">

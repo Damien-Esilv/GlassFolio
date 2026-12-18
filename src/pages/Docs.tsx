@@ -14,7 +14,7 @@ const sectionTitle = 'text-2xl font-bold tracking-tight text-primary mb-3';
 const subTitle = 'text-lg font-bold text-primary mb-2';
 const paragraph = 'text-base text-secondary leading-relaxed';
 const linkButton =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary';
 const badge = 'shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full border';
 
 const NEEDS = ['a', 'b', 'c', 'd'] as const;
