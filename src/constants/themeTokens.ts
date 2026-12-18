@@ -178,6 +178,12 @@ export function getTrendTokens(value: number, goodDirection: TrendDirection = 'u
 }
 
 /**
+ * Hover band behind a bar of a bar chart (Recharts Tooltip `cursor`): the same lighter
+ * surface as a hovered row, so it follows every theme, with rounded corners.
+ */
+export const CHART_BAR_CURSOR = { fill: 'var(--bg-card-hover)', radius: 10 } as const;
+
+/**
  * 2. Categorical & Multi-Series Chart Palette (8 slots)
  * Used for Side-by-Side Asset/ETF comparisons (e.g. CW8 vs WPEA vs SWDA vs VWCE).
  * Order is specifically tuned to maximize visual contrast between adjacent series.

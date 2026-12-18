@@ -10,6 +10,7 @@ import { usePublicThemeLang } from '../../hooks/usePublicThemeLang';
 import { GITHUB_REPO_URL, GITHUB_LICENSE_URL, buildPublicPagePath } from '../../config/project';
 import { useDemoOffered } from '../../hooks/useDemoOffered';
 import { SHOWCASE_NAV_PAGES } from '../../config/publicNav';
+import { FooterPreferences } from './FooterPreferences';
 
 export const LandingFooter: React.FC = () => {
   const { t } = useTranslation();
@@ -232,7 +233,12 @@ export const LandingFooter: React.FC = () => {
         <div className="pt-6 border-t border-subtle text-[11px] text-tertiary space-y-2 leading-relaxed">
           <p>{t('landing:footer.regulatoryDisclaimer')}</p>
           <p>{t('landing:footer.trademarkNotice')}</p>
-          <p>{t('landing:footer.copyright', { year: currentYear })}</p>
+        </div>
+
+        {/* Bottom line: copyright on the left, language and appearance on the right (TGLA-295) */}
+        <div className="mt-6 flex flex-col-reverse items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[11px] text-tertiary">{t('landing:footer.copyright', { year: currentYear })}</p>
+          <FooterPreferences />
         </div>
       </div>
     </footer>

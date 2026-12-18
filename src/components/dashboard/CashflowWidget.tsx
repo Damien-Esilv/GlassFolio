@@ -17,7 +17,7 @@ import { cashflowPlanningService } from '../../services/cashflow/cashflowPlannin
 import type { BudgetState, BudgetStatus, CashflowForecast, CashflowRecurringItem, CashflowSummary } from '../../types/cashflow';
 import { CASHFLOW_ROLE_TOKENS } from '../../constants/cashflowPalette';
 import { getBuiltinCashflowCategory } from '../../constants/cashflowCategories';
-import { THEME_INTENT } from '../../constants/themeTokens';
+import { THEME_INTENT, CHART_BAR_CURSOR } from '../../constants/themeTokens';
 import { ANIMATION_DURATION_MS } from '../../constants/animations';
 import { ColorDot, MerchantAvatar, MerchantLogosProvider } from '../cashflow/CategoryBadge';
 import { cashflowCategoryService } from '../../services/cashflow/cashflowCategoryService';
@@ -160,7 +160,7 @@ const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                                 <BarChart data={chart} margin={{ top: 4, right: 0, left: 0, bottom: 0 }} barGap={3}>
                                     <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 600 }} />
                                     <Tooltip
-                                        cursor={{ fill: 'var(--bg-subtle)', opacity: 0.4 }}
+                                        cursor={CHART_BAR_CURSOR}
                                         content={({ active, payload }) => {
                                             const row = active ? (payload?.[0]?.payload as (typeof chart)[number] | undefined) : undefined;
                                             if (!row) return null;
