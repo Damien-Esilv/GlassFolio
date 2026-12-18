@@ -212,7 +212,8 @@
     "new_device_sign_in": {
       "title": "Sign-in from a new device",
       "message": "Your account was opened from a device it had not seen before."
-    }
+    },
+    "notMeAction": "It wasn’t me?"
   },
   "release": {
     "title": "GlassFolio {{version}} is out",

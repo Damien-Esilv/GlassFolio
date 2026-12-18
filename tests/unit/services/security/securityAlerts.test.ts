@@ -4,6 +4,7 @@ import {
     ALERTS_CHANGED_EVENT,
     SECURITY_ALERT_EVENTS,
     SECURITY_ALERTS_ACTION_URL,
+    NOT_ME_ACTION_PATH,
     notifySecurityEvents,
     securityNotificationsEnabled,
 } from '../../../../src/services/security/securityAlerts';
@@ -41,6 +42,20 @@ describe('security events in the notification center (E27, TGLA-307)', () => {
         });
         // technical details stay in the audit log
         expect(JSON.stringify(alert)).not.toContain('Master password changed');
+    });
+
+    it('opens the "It wasn\'t me?" dialog from a new-device notification (E36, TGLA-316)', async () => {
+        await auditLogService.record('new_device_sign_in', 'Sign-in from Firefox on Linux', 'warning');
+
+        const [alert] = securityAlerts();
+        expect(alert).toMatchObject({
+            type: 'warning',
+            actionUrl: NOT_ME_ACTION_PATH,
+            actionLabelKey: 'notifications:security.notMeAction',
+        });
+        expect(NOT_ME_ACTION_PATH).toBe('/settings?tab=security&notMe=1');
+        expect(enNotifications.security.notMeAction).toBeTruthy();
+        expect(frNotifications.security.notMeAction).toBeTruthy();
     });
 
     it('leaves routine events (sign-in, unlock, secrets) in the audit log only', async () => {

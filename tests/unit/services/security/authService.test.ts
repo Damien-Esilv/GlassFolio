@@ -381,6 +381,30 @@ describe('authService & Access Control Security (TGLA-047)', () => {
             expect(await auditLogService.getEntries(10, 'sessions_revoked')).toHaveLength(1);
         });
 
+        it('reports the device of a sign-in in the background, and lists and forgets known devices (E36, TGLA-315)', async () => {
+            const { deviceRecognitionService } = await import('../../../../src/services/security/deviceRecognitionService');
+            const check = vi.spyOn(deviceRecognitionService, 'checkSignIn').mockResolvedValue(null);
+            const list = vi.spyOn(deviceRecognitionService, 'listKnownDevices').mockResolvedValue([]);
+            const forget = vi.spyOn(deviceRecognitionService, 'forgetKnownDevice').mockResolvedValue(undefined);
+            (sbAuth as any).supabaseSession = { accessToken: 'token-abc', refreshToken: 'ref-abc', expiresAt: Date.now() + 3600000, user: { id: 'u-1' } };
+
+            (sbAuth as any).reportDeviceSignIn();
+            await vi.waitFor(() => expect(check).toHaveBeenCalledWith('token-abc', 'u-1', expect.any(String)));
+
+            await sbAuth.listKnownDevices();
+            expect(list).toHaveBeenCalledWith('token-abc', 'u-1');
+            await sbAuth.forgetKnownDevice('c'.repeat(64));
+            expect(forget).toHaveBeenCalledWith('token-abc', 'c'.repeat(64));
+        });
+
+        it('lets a sign-in finish when the device check fails', async () => {
+            const { deviceRecognitionService } = await import('../../../../src/services/security/deviceRecognitionService');
+            vi.spyOn(deviceRecognitionService, 'checkSignIn').mockRejectedValue(new Error('boom'));
+            (sbAuth as any).supabaseSession = { accessToken: 'token-abc', refreshToken: 'ref-abc', expiresAt: Date.now() + 3600000, user: { id: 'u-1' } };
+            expect(() => (sbAuth as any).reportDeviceSignIn()).not.toThrow();
+            await new Promise(resolve => setTimeout(resolve, 0));
+        });
+
         it('refuses to sign out other sessions without a session of its own', async () => {
             (sbAuth as any).supabaseSession = null;
             await expect(sbAuth.signOutOtherSessions()).rejects.toThrow(/Active session required/);

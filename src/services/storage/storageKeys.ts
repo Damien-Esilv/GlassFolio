@@ -22,6 +22,8 @@ export const CONNECTIONS_STORAGE_KEY = 'glassfolio_connections';
 export const UPDATE_CHECK_STORAGE_KEY = 'gf_update_check';
 /** RP ID of the server passkeys (cloud mode). Public deployment metadata, read while locked. */
 export const PASSKEY_RP_ID_STORAGE_KEY = 'gf_passkey_rp_id';
+/** Random id of this browser (Epic E36). Only SHA-256(user id ‖ device id) leaves the device. */
+export const DEVICE_ID_STORAGE_KEY = 'gf_device_id';
 
 const SENSITIVE_PREFIX = 'glassfolio_';
 

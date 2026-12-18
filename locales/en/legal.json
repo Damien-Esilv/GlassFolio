@@ -431,6 +431,12 @@
         "purpose": "Remembers the domain (RP ID) your passkeys are bound to so the vault can be unlocked while locked. Public deployment metadata, no personal data.",
         "lifespan": "Until account deletion or cache clearing"
       },
+      "deviceId": {
+        "key": "gf_device_id",
+        "category": "Strictly Necessary (Security)",
+        "purpose": "Random identifier of this browser for cloud accounts. Only a per-account fingerprint (SHA-256) is sent to the server, to email you when your account is opened on a device it has never seen. No IP address or location.",
+        "lifespan": "Until cache clearing"
+      },
       "chunkReload": {
         "key": "gf_chunk_reload_at",
         "category": "Strictly Necessary (Session)",

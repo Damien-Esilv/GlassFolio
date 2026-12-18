@@ -582,6 +582,28 @@
       }
     },
     {
+      "name": "forget_known_device",
+      "description": "Forget one known device of the cloud account (its id comes from list_known_devices): its next sign-in will be reported as a new device again. It does not sign that device out; use sign_out_other_sessions for that. The current device cannot be forgotten. Always requires the user's explicit confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "description": "The id of the device, from list_known_devices."
+          }
+        },
+        "required": [
+          "deviceId"
+        ]
+      },
+      "annotations": {
+        "title": "forget_known_device",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_amortization_schedule",
       "description": "Amortization schedule of one loan (id from list_liabilities): monthly payment, interest, capital, insurance and capital due, from a date (default today).",
       "inputSchema": {
@@ -1284,6 +1306,20 @@
       },
       "annotations": {
         "title": "list_instruments",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_known_devices",
+      "description": "List the devices this cloud account was opened from (browser and system only, no IP address or location), with when each was first and last seen and which one is the current device. A sign-in from any other device emails the user. Local vaults have no device list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "list_known_devices",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false

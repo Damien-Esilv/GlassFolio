@@ -7,6 +7,8 @@ import {
     rotateEncryptionKeyTool,
     listSecurityEventsTool,
     signOutOtherSessionsTool,
+    listKnownDevicesTool,
+    forgetKnownDeviceTool,
 } from '../../../../../src/services/ai/tools/securityTools';
 import { aiToolRegistry } from '../../../../../src/services/ai/aiToolRegistry';
 import { guardrailsService } from '../../../../../src/services/ai/guardrailsService';
@@ -188,6 +190,24 @@ describe('securityTools & AI Guardrails (AI & MCP)', () => {
             const result = await signOutOtherSessionsTool.execute({});
             expect(result.success).toBe(false);
             expect(result.message).toMatch(/local vault/i);
+        });
+    });
+
+    describe('known devices (E36, TGLA-317)', () => {
+        it('reads without confirmation, and forgetting a device always asks first', async () => {
+            const { ALWAYS_CONFIRM_TOOLS, decideConfirmation } = await import('../../../../../src/services/ai/executionPolicy');
+            expect(listKnownDevicesTool.requiresConfirmation).toBe(false);
+            expect(forgetKnownDeviceTool.requiresConfirmation).toBe(true);
+            expect(ALWAYS_CONFIRM_TOOLS.has('forget_known_device')).toBe(true);
+            expect(decideConfirmation(forgetKnownDeviceTool, 'autonomous')).toBe('ask');
+            expect(aiToolRegistry.getTool('list_known_devices')).toBeDefined();
+            expect(aiToolRegistry.getTool('forget_known_device')).toBeDefined();
+        });
+
+        it('explains that a local vault has no known devices', async () => {
+            expect(await listKnownDevicesTool.execute({})).toEqual({ supported: false, devices: [] });
+            const result = await forgetKnownDeviceTool.execute({ deviceId: 'a'.repeat(64) });
+            expect(result.success).toBe(false);
         });
     });
 });

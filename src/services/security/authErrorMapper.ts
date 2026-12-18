@@ -97,6 +97,8 @@ const MESSAGE_KEYS: Array<[RegExp, string]> = [
     [/reauthentication_required/, 'common:errors.auth.recentSignInRequired'],
     [/^mfa_required$/, 'common:errors.auth.totpRequired'],
     [/account deletion failed/, 'common:errors.auth.deleteFailed'],
+    [/known devices/, 'security:devices.loadFailed'],
+    [/invalid device|forget the device/, 'security:devices.forgetFailed'],
     [/google_client_id_not_configured/, 'common:errors.auth.googleNotConfigured'],
     [/google_vault_unlock_failed/, 'common:errors.auth.googleVaultUnlockFailed'],
     [/google_account_mismatch/, 'common:errors.auth.googleAccountMismatch'],

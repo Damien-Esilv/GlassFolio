@@ -333,5 +333,28 @@
         "signOutOthersConfirmButton": "Sign them out",
         "signOutOthersDone": "Other devices are signed out.",
         "signOutOthersFailed": "The other devices could not be signed out. Try again."
+    },
+    "devices": {
+        "title": "Known devices",
+        "subtitle": "Browsers and apps your account was opened from. A sign-in from any other device sends you an email.",
+        "empty": "No device recorded yet.",
+        "unknownLabel": "Unknown device",
+        "thisDevice": "This device",
+        "seen": "First seen {{first}} · last seen {{last}}",
+        "forget": "Forget",
+        "forgetConfirm": "Its next sign-in will be reported again.",
+        "forgetConfirmButton": "Forget it",
+        "loadFailed": "The known devices could not be loaded.",
+        "forgetFailed": "The device could not be forgotten. Try again."
+    },
+    "notMe": {
+        "title": "It wasn’t me",
+        "subtitle": "Someone else may have opened your account. Two steps protect it.",
+        "step1Title": "1. Sign out the other devices",
+        "step1Body": "Every session except this one ends at once: browsers, phones and the desktop app will have to sign in again.",
+        "step2Title": "2. Change your password",
+        "step2Body": "Without your new password, nobody can sign in again. Turn on two-factor authentication too if it is off.",
+        "localVault": "This vault stays on this computer: there is no other session to end.",
+        "changePassword": "Change my password"
     }
 }

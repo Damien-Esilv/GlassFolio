@@ -26,7 +26,7 @@ describe('confirmation policy of the three execution modes', () => {
   });
 
   it('keeps asking for the actions on the account in autonomous mode, and only those', () => {
-    expect([...ALWAYS_CONFIRM_TOOLS].sort()).toEqual(['export_gdpr_archive', 'lock_vault', 'resend_verification_email', 'rotate_encryption_key', 'sign_out_other_sessions']);
+    expect([...ALWAYS_CONFIRM_TOOLS].sort()).toEqual(['export_gdpr_archive', 'forget_known_device', 'lock_vault', 'resend_verification_email', 'rotate_encryption_key', 'sign_out_other_sessions']);
     const needApproval = new Set(catalog.tools.filter((tool) => !tool.annotations.readOnlyHint).map((tool) => tool.name));
     ALWAYS_CONFIRM_TOOLS.forEach((name) => expect(needApproval.has(name), `${name} must be a real tool that needs approval`).toBe(true));
     const unlocked = [...needApproval].filter((name) => decideConfirmation({ name, requiresConfirmation: true }, 'autonomous') === 'run');

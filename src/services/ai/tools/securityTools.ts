@@ -13,6 +13,9 @@
  *   - list_security_events (read-only): the security audit log, filtered by severity, event and count (Epic E27).
  *   - sign_out_other_sessions (mutation, requiresConfirmation: true, always confirmed): ends the account's other
  *     sessions, cloud accounts only (Epic E27).
+ *   - list_known_devices (read-only): devices the cloud account was opened from (Epic E36).
+ *   - forget_known_device (mutation, requiresConfirmation: true, always confirmed): its next sign-in is
+ *     reported again (Epic E36).
  *
  * Design Note: Enrollment or deletion of passkeys and TOTP factors are intentionally NOT
  * exposed as AI tools. In line with the security architecture, factor modification strictly
@@ -302,6 +305,62 @@ export const signOutOtherSessionsTool: AIToolDefinition<
     }
     await authService.signOutOtherSessions();
     return { success: true, message: 'Every other session of the account was signed out. This device stays signed in.' };
+  },
+};
+
+export const listKnownDevicesTool: AIToolDefinition<
+  Record<string, never>,
+  { supported: boolean; devices: Array<{ id: string; label: string; firstSeen: string; lastSeen: string; isCurrent: boolean }> }
+> = {
+  name: 'list_known_devices',
+  description:
+    'List the devices this cloud account was opened from (browser and system only, no IP address or location), with when each was first and last seen and which one is the current device. A sign-in from any other device emails the user. Local vaults have no device list.',
+  requiresConfirmation: false,
+  parameters: {
+    type: 'object',
+    properties: {},
+  },
+  execute: async () => {
+    if (typeof authService.listKnownDevices !== 'function') return { supported: false, devices: [] };
+    const devices = await authService.listKnownDevices();
+    return {
+      supported: true,
+      devices: devices.map(device => ({
+        id: device.hash,
+        label: device.label,
+        firstSeen: device.firstSeen,
+        lastSeen: device.lastSeen,
+        isCurrent: device.isCurrent,
+      })),
+    };
+  },
+};
+
+export const forgetKnownDeviceTool: AIToolDefinition<
+  { deviceId: string },
+  { success: boolean; message: string }
+> = {
+  name: 'forget_known_device',
+  description:
+    'Forget one known device of the cloud account (its id comes from list_known_devices): its next sign-in will be reported as a new device again. It does not sign that device out; use sign_out_other_sessions for that. The current device cannot be forgotten. Always requires the user\'s explicit confirmation.',
+  requiresConfirmation: true,
+  parameters: {
+    type: 'object',
+    properties: {
+      deviceId: { type: 'string', description: 'The id of the device, from list_known_devices.' },
+    },
+    required: ['deviceId'],
+  },
+  execute: async (params) => {
+    if (typeof authService.forgetKnownDevice !== 'function' || typeof authService.listKnownDevices !== 'function') {
+      return { success: false, message: 'This is a local vault: it has no known devices.' };
+    }
+    const deviceId = String(params?.deviceId ?? '').trim().toLowerCase();
+    const device = (await authService.listKnownDevices()).find(entry => entry.hash === deviceId);
+    if (!device) return { success: false, message: 'No known device has this id.' };
+    if (device.isCurrent) return { success: false, message: 'The current device cannot be forgotten.' };
+    await authService.forgetKnownDevice(deviceId);
+    return { success: true, message: `Forgot ${device.label || 'the device'}: its next sign-in will be reported again.` };
   },
 };
 

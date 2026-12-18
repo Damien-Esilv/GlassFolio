@@ -55,6 +55,7 @@ const COOKIE_ROW_KEYS = [
   'assetLookup',
   'uiState',
   'passkeyRpId',
+  'deviceId',
   'chunkReload',
 ] as const;
 
