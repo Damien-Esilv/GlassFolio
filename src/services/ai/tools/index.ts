@@ -2,7 +2,7 @@ import { aiToolRegistry } from '../aiToolRegistry';
 import { getPortfolioSummaryTool, getAssetAllocationTool } from './portfolioTools';
 import { listPositionsTool } from './positionTools';
 import { listInstrumentsTool, updateInstrumentTool } from './instrumentTools';
-import { listTransactionsTool, recordTransactionTool } from './transactionTools';
+import { listTransactionsTool, recordTransactionTool, updateTransactionTool, deleteTransactionTool } from './transactionTools';
 import { getTaxSummaryTool, simulateTaxImpactTool } from './fiscalTools';
 import { listGoalsTool, createGoalTool } from './goalTools';
 import { 
@@ -71,6 +71,8 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(updateInstrumentTool);
   aiToolRegistry.registerTool(listTransactionsTool);
   aiToolRegistry.registerTool(recordTransactionTool);
+  aiToolRegistry.registerTool(updateTransactionTool);
+  aiToolRegistry.registerTool(deleteTransactionTool);
   aiToolRegistry.registerTool(getTaxSummaryTool);
   aiToolRegistry.registerTool(simulateTaxImpactTool);
   aiToolRegistry.registerTool(listGoalsTool);

@@ -45,6 +45,8 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
 
   const typeLabelMap: Record<string, string> = {
     record_transaction: t('ai:actionCard.types.record_transaction'),
+    update_transaction: t('ai:actionCard.types.update_transaction'),
+    delete_transaction: t('ai:actionCard.types.delete_transaction'),
     create_goal: t('ai:actionCard.types.create_goal'),
     import_transactions: t('ai:actionCard.types.import_transactions'),
     import_snapshot: t('ai:actionCard.types.import_snapshot'),

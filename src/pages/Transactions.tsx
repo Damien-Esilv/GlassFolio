@@ -2,20 +2,21 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
-import { Download, Search, Edit2, X, AlertTriangle } from 'lucide-react';
+import { Download, Search, Edit2, Copy, AlertTriangle } from 'lucide-react';
 import { transactionService } from '../services/transactionService';
 import { Transaction } from '../types';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { formatCurrency, SUPPORTED_CURRENCIES } from '../utils/currency';
-import { db } from '../services/db';
+import { formatCurrency } from '../utils/currency';
 import { ASSET_CLASSES_CONFIG } from '../constants/assetClasses';
 import { STAGGER_DELAY_MS } from '../constants/animations';
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import ManualEntryDialog from '../components/import/ManualEntryDialog';
+import type { ManualEntryInput } from '../services/import/manualEntryService';
+import { getEditableOperation } from '../services/import/operationEditService';
 
 const Transactions: React.FC = () => {
     const { t } = useTranslation();
-    const { transactions: globalTransactions, refreshData } = useData();
+    const { transactions: globalTransactions } = useData();
     const { user } = useAuth();
     const locale = user?.preferences?.language === 'fr' ? 'fr-FR' : 'en-US';
 
@@ -32,36 +33,17 @@ const Transactions: React.FC = () => {
    // Local trigger to force re-fetch after edits (independent of global state timing)
    const [refetchTrigger, setRefetchTrigger] = useState(0);
 
-   // Transaction editing state
-   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
-   const [editForm, setEditForm] = useState<Partial<Transaction>>({})
-   const [isSaving, setIsSaving] = useState(false);
-   useEscapeKey(() => { if (!isSaving) setEditingTx(null); }, editingTx !== null);
+   // Editing or duplicating one operation in the entry dialog (TGLA-271, TGLA-273)
+   const [editingId, setEditingId] = useState<string | null>(null);
+   const [duplicateOf, setDuplicateOf] = useState<ManualEntryInput | null>(null);
+   const today = new Date().toISOString().slice(0, 10);
 
-   // Derive institutes & accounts for dependent dropdowns
-   const allInstitutes = useMemo(() => db.getInstitutes(), []);
-   const allAccounts = useMemo(() => db.getAccounts(), []);
-
-   const availableAccountsForBroker = useMemo(() => {
-      const selectedBroker = editForm.source;
-      if (!selectedBroker) return allAccounts.map(a => a.name);
-
-      const matchingInst = allInstitutes.find(i => 
-         i.name.toLowerCase() === selectedBroker.toLowerCase() || 
-         selectedBroker.toLowerCase().includes(i.name.toLowerCase())
-      );
-
-      if (matchingInst) {
-         const matched = allAccounts.filter(a => a.instituteId === matchingInst.id);
-         if (matched.length > 0) return matched.map(a => a.name);
-      }
-
-      // Filter accounts whose name contains the broker name
-      const textMatched = allAccounts.filter(a => a.name.toLowerCase().includes(selectedBroker.toLowerCase()));
-      if (textMatched.length > 0) return textMatched.map(a => a.name);
-
-      return [t('transactions:filters.defaultAccountName', { broker: selectedBroker })];
-   }, [editForm.source, allInstitutes, allAccounts, t]);
+   /** Opens the form prefilled with an operation, dated today; one the form cannot express opens in edit mode */
+   const duplicate = (id: string) => {
+      const input = getEditableOperation(id)?.input;
+      if (input) setDuplicateOf({ ...input, date: today });
+      else setEditingId(id);
+   };
 
    const typeLabels = useMemo(() => ({
       Buy: t('transactions:filters.buy'),
@@ -309,16 +291,26 @@ const Transactions: React.FC = () => {
                                <td className="px-6 py-4 text-right font-mono text-tertiary">{formatCurrency(tx.fees, tx.currency, locale)}</td>
                                <td className="px-6 py-4 font-mono">{tx.currency}</td>
                                <td className="px-6 py-4 text-right">
-                                  <button 
-                                     onClick={() => {
-                                        setEditingTx(tx);
-                                        setEditForm(tx);
-                                     }}
-                                     className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors"
-                                     title={t('common:buttons.edit')}
-                                  >
-                                     <Edit2 size={16} />
-                                  </button>
+                                  <div className="inline-flex items-center gap-1">
+                                     <button
+                                        type="button"
+                                        onClick={() => duplicate(tx.id)}
+                                        className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors"
+                                        title={t('transactions:operationDialog.duplicateAction')}
+                                        aria-label={t('transactions:operationDialog.duplicateAction')}
+                                     >
+                                        <Copy size={16} />
+                                     </button>
+                                     <button
+                                        type="button"
+                                        onClick={() => setEditingId(tx.id)}
+                                        className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors"
+                                        title={t('common:buttons.edit')}
+                                        aria-label={t('common:buttons.edit')}
+                                     >
+                                        <Edit2 size={16} />
+                                     </button>
+                                  </div>
                                </td>
                             </tr>
                          );
@@ -338,173 +330,21 @@ const Transactions: React.FC = () => {
             )}
          </div>
 
-         {/* Edit Transaction Modal */}
-         {editingTx && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-               <div className="bg-card border border-subtle rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-                  <div className="flex items-center justify-between border-b border-subtle pb-3">
-                     <div>
-                        <h3 className="text-lg font-bold text-primary">{t('transactions:editModal.title')}</h3>
-                        <p className="text-xs text-tertiary">{t('transactions:editModal.id')}: {editingTx.id}</p>
-                     </div>
-                     <button onClick={() => setEditingTx(null)} className="p-1 rounded-lg hover:bg-subtle text-secondary">
-                        <X size={18} />
-                     </button>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.instrument')}</label>
-                        <input 
-                           type="text" 
-                           value={editForm.instrument || ''} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, instrument: e.target.value }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary"
-                        />
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.symbol')}</label>
-                        <input 
-                           type="text" 
-                           value={editForm.symbol || ''} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, symbol: e.target.value }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary font-mono"
-                        />
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.type')}</label>
-                        <select 
-                           value={editForm.type || 'Buy'} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, type: e.target.value as any }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary"
-                        >
-                           <option value="Buy">{t('transactions:editModal.buy')}</option>
-                           <option value="Sell">{t('transactions:editModal.sell')}</option>
-                           <option value="Deposit">{t('transactions:editModal.deposit')}</option>
-                           <option value="Withdrawal">{t('transactions:editModal.withdrawal')}</option>
-                        </select>
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.broker')}</label>
-                        <select 
-                           value={editForm.source || ''} 
-                           onChange={(e) => {
-                              const newBroker = e.target.value;
-                              const matchingInst = allInstitutes.find(i => i.name.toLowerCase() === newBroker.toLowerCase() || newBroker.toLowerCase().includes(i.name.toLowerCase()));
-                              const instAccounts = matchingInst ? allAccounts.filter(a => a.instituteId === matchingInst.id) : [];
-                              const defaultAcc = instAccounts[0]?.name || (allAccounts.find(a => a.name.toLowerCase().includes(newBroker.toLowerCase()))?.name) || `${newBroker} Compte Principal`;
-
-                              setEditForm(prev => ({
-                                 ...prev,
-                                 source: newBroker,
-                                 accountName: defaultAcc
-                              }));
-                           }}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary"
-                        >
-                           {allInstitutes.map(i => (
-                              <option key={i.id} value={i.name}>{i.name}</option>
-                           ))}
-                        </select>
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.account')}</label>
-                        <select 
-                           value={editForm.accountName || availableAccountsForBroker[0] || ''} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, accountName: e.target.value }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary"
-                        >
-                           {availableAccountsForBroker.map(accName => (
-                              <option key={accName} value={accName}>{accName}</option>
-                           ))}
-                        </select>
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.quantity')}</label>
-                        <input 
-                           type="number" 
-                           step="any"
-                           min="0"
-                           value={editForm.amount ?? 0} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, amount: parseFloat(e.target.value) || 0 }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary font-mono"
-                        />
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.price')}</label>
-                        <input 
-                           type="number" 
-                           step="any"
-                           min="0"
-                           value={editForm.price ?? 0} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, price: parseFloat(e.target.value) || 0 }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary font-mono"
-                        />
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.fees')}</label>
-                        <input 
-                           type="number" 
-                           step="any"
-                           min="0"
-                           value={editForm.fees ?? 0} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, fees: parseFloat(e.target.value) || 0 }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary font-mono"
-                        />
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.currency')}</label>
-                        <select 
-                           value={editForm.currency || 'EUR'} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, currency: e.target.value }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary"
-                        >
-                           {SUPPORTED_CURRENCIES.map(curr => (
-                              <option key={curr.code} value={curr.code}>{curr.label}</option>
-                           ))}
-                        </select>
-                     </div>
-                     <div className="col-span-2">
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.date')}</label>
-                        <input 
-                           type="text" 
-                           value={editForm.date || ''} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, date: e.target.value }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary font-mono"
-                        />
-                     </div>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-subtle">
-                     <Button variant="ghost" size="sm" onClick={() => setEditingTx(null)} disabled={isSaving}>{t('transactions:editModal.cancel')}</Button>
-                     <Button 
-                        size="sm" 
-                        className="bg-primary text-white hover:bg-primary/90"
-                        disabled={isSaving}
-                        onClick={async () => {
-                           setIsSaving(true);
-                           try {
-                              const updatedTx = { ...editingTx, ...editForm, total: (editForm.amount || 0) * (editForm.price || 0) } as Transaction;
-                              
-                              // Save via service to update unified store & recalculate portfolio
-                              await transactionService.updateTransaction(updatedTx);
-
-                              // Close modal first for UX, then trigger double refresh:
-                              // 1) local trigger forces immediate re-read from DB
-                              // 2) global context refresh propagates to other pages
-                              setEditingTx(null);
-                              setRefetchTrigger(prev => prev + 1);
-                              await refreshData();
-                           } finally {
-                              setIsSaving(false);
-                           }
-                        }}
-                     >
-                        {isSaving ? '...' : t('transactions:editModal.save')}
-                     </Button>
-                  </div>
-               </div>
-            </div>
+         {editingId && (
+            <ManualEntryDialog
+               mode="edit"
+               operationId={editingId}
+               onClose={() => setEditingId(null)}
+               onChanged={() => setRefetchTrigger(prev => prev + 1)}
+            />
+         )}
+         {duplicateOf && (
+            <ManualEntryDialog
+               mode="duplicate"
+               initial={duplicateOf}
+               onClose={() => setDuplicateOf(null)}
+               onChanged={() => setRefetchTrigger(prev => prev + 1)}
+            />
          )}
       </div>
    );

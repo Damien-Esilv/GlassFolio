@@ -92,6 +92,8 @@
     "executing": "Executing action...",
     "types": {
       "record_transaction": "Record Financial Transaction",
+      "update_transaction": "Edit an investment operation",
+      "delete_transaction": "Delete an investment operation",
       "create_goal": "Create Financial Goal",
       "import_transactions": "Import Transaction History",
       "import_snapshot": "Import Holdings Snapshot",
@@ -139,7 +141,14 @@
       "maxAmount": "Maximum amount",
       "date": "Date",
       "label": "Label",
-      "note": "Note"
+      "note": "Note",
+      "transactionId": "Operation",
+      "quantity": "Quantity",
+      "cashAmount": "Amount",
+      "fees": "Fees",
+      "tax": "Tax withheld",
+      "account": "Account",
+      "allow_duplicate": "Record even if already recorded"
     }
   },
   "settings": {
