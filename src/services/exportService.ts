@@ -97,8 +97,8 @@ export function objectsToCSV(items: Record<string, unknown>[]): string {
  */
 export function createSimpleZip(files: Record<string, string>): Blob {
     const encoder = new TextEncoder();
-    const parts: Uint8Array[] = [];
-    const cdEntries: Uint8Array[] = [];
+    const parts: Uint8Array<ArrayBuffer>[] = [];
+    const cdEntries: Uint8Array<ArrayBuffer>[] = [];
     let offset = 0;
 
     const entries = Object.entries(files);

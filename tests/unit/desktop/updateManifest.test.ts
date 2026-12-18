@@ -94,7 +94,7 @@ describe('manifest building and verified downloads', () => {
     expect(() => parseManifest(asBytes(manifest))).not.toThrow();
   });
 
-  const serve = (content: Buffer, init: ResponseInit = { status: 200 }) => async () => new Response(content, init);
+  const serve = (content: Buffer, init: ResponseInit = { status: 200 }) => async () => new Response(new Uint8Array(content), init);
 
   it('writes the file when size and checksum match, reporting progress', async () => {
     const content = Buffer.from('x'.repeat(1000));

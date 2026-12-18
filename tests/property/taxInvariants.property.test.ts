@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { comparePFUvsBareme } from '../../src/services/fiscal/taxEngine';
 import { getFiscalRulesOrThrow } from '../../src/services/fiscal/taxRules';
 import type { FiscalProfile, TaxableEvent } from '../../src/types/types.backend';

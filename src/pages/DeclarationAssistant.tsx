@@ -72,7 +72,7 @@ const EventRow: React.FC<{ event: TaxableEvent }> = ({ event }) => {
                     {(event.explanationKey || event.explanation) && (
                         <p className="text-secondary mt-1 leading-relaxed">
                             {event.explanationKey
-                                ? t(`tax:declaration.explanations.${event.explanationKey}`, event.explanationParams)
+                                ? t(`tax:declaration.explanations.${event.explanationKey}`, event.explanationParams ?? {})
                                 : event.explanation}
                         </p>
                     )}

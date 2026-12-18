@@ -28,7 +28,7 @@ export const getPortfolioSummaryTool: AIToolDefinition<
     },
   },
   execute: async (params, context) => {
-    const baseCurrency = params.currency || context.currency || 'EUR';
+    const baseCurrency = params.currency || context?.currency || 'EUR';
     const summary = await portfolioService.getDashboardSummary('1Y', baseCurrency);
     const positions = await portfolioService.getPositions();
 
@@ -76,7 +76,7 @@ export const getAssetAllocationTool: AIToolDefinition<
     },
   },
   execute: async (params, context) => {
-    const baseCurrency = (params.currency || context.currency || 'EUR').toUpperCase();
+    const baseCurrency = (params.currency || context?.currency || 'EUR').toUpperCase();
     const positions = await portfolioService.getPositions();
     const rates = await currencyService.getExchangeRates([...new Set(positions.map(p => p.currency || 'EUR'))], baseCurrency);
     const toBase = (amount: number, from: string): number => currencyService.convertAmount(amount, from, baseCurrency, rates);

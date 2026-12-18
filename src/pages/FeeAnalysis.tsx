@@ -518,7 +518,7 @@ const FeeAnalysis: React.FC = () => {
                                        <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{payload[0].payload?.month}</p>
                                        {payload.map((p, i) => (
                                           <div key={i} className="flex justify-between items-center font-bold" style={{ color: p.color }}>
-                                             <span>{p.dataKey}</span>
+                                             <span>{String(p.dataKey)}</span>
                                              <span>{p.value}%</span>
                                           </div>
                                        ))}
@@ -696,7 +696,7 @@ const FeeAnalysis: React.FC = () => {
                                     <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{payload[0].payload?.categoryName}</p>
                                     {payload.map((p, i) => (
                                        <div key={i} className="flex justify-between items-center font-bold" style={{ color: p.color }}>
-                                          <span>{p.dataKey}</span>
+                                          <span>{String(p.dataKey)}</span>
                                           <span>{p.value}%</span>
                                        </div>
                                     ))}

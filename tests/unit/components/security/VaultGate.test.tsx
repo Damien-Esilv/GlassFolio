@@ -96,7 +96,7 @@ describe('VaultGate Component', () => {
 
   it('calls logout if vault is locked after having been unlocked for a google user', async () => {
     mockUser = { id: 'g-user-1', email: 'google@example.com', authProvider: 'google', emailVerified: true };
-    let statusCallback: ((status: any) => void) | null = null;
+    let statusCallback = null as ((status: any) => void) | null;
     vi.spyOn(vaultService, 'getStatus').mockReturnValue('unlocked');
     vi.spyOn(vaultService, 'subscribeStatus').mockImplementation((cb: any) => {
       statusCallback = cb;

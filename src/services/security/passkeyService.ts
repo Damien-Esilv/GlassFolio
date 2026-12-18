@@ -109,7 +109,7 @@ const toHintedDescriptors = (hints: CredentialHint[]): PublicKeyCredentialDescri
         ...(hint.transports?.length ? { transports: hint.transports as AuthenticatorTransport[] } : {}),
     })));
 
-const randomChallenge = (): Uint8Array => {
+const randomChallenge = (): Uint8Array<ArrayBuffer> => {
     const challenge = new Uint8Array(32);
     window.crypto.getRandomValues(challenge);
     return challenge;

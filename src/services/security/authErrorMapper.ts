@@ -177,5 +177,5 @@ export function mapAuthErrorMessage(
     fallbackKey: string = 'auth:signup.failedToSignup'
 ): string {
     const mapped = resolveKey(rawError);
-    return mapped ? t(mapped.key, mapped.params) : t(fallbackKey);
+    return mapped ? t(mapped.key, mapped.params ?? {}) : t(fallbackKey);
 }

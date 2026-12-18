@@ -142,8 +142,8 @@ const ImportWizard: React.FC = () => {
         {cashBalanceWizard ? (
           <CashImportWizard
             accountId={wizard.selectedAccountId!}
-            accountName={wizard.selectedAccount.name}
-            defaultCurrency={wizard.selectedAccount.defaultCurrency}
+            accountName={wizard.selectedAccount?.name ?? ''}
+            defaultCurrency={wizard.selectedAccount?.defaultCurrency ?? 'EUR'}
             onBack={wizard.goBack}
             onComplete={wizard.reset}
             onChooseOperations={() => setCashChoice('operations')}

@@ -38,9 +38,7 @@ if (!rootElement) {
   throw new Error("Could not find root element to mount to");
 }
 
-// @ts-expect-error import.meta.env is injected by Vite at compile time
 const isShowcaseBuild = import.meta.env.VITE_APP_TARGET === 'showcase';
-// @ts-expect-error import.meta.env is injected by Vite at compile time
 const isAppBuild = import.meta.env.VITE_APP_TARGET === 'app';
 
 // Static HTML from dist/_p (showcase project only)

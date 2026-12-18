@@ -249,7 +249,7 @@ export async function prepareAttachment(
   }
 
   const id = `att_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
-  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  const buffer: ArrayBuffer = new Uint8Array(bytes).buffer;
 
   if (kind === 'csv') {
     const { text } = decodeCsvBuffer(buffer);

@@ -129,9 +129,9 @@ export const deriveRecoveryKek = async (recoveryBytes: Bytes, saltB64: string): 
 };
 
 /** Derives the passkey KEK from the high-entropy WebAuthn PRF output. */
-export const derivePasskeyKek = async (prfSecret: Bytes, saltB64: string): Promise<CryptoKey> => {
+export const derivePasskeyKek = async (prfSecret: Uint8Array, saltB64: string): Promise<CryptoKey> => {
     const s = subtle();
-    const base = await s.importKey('raw', prfSecret, 'HKDF', false, ['deriveKey']);
+    const base = await s.importKey('raw', new Uint8Array(prfSecret), 'HKDF', false, ['deriveKey']);
     return s.deriveKey(
         hkdfParams(HKDF_INFO.PASSKEY_KEK, fromBase64(saltB64)),
         base,
@@ -144,7 +144,7 @@ export const derivePasskeyKek = async (prfSecret: Bytes, saltB64: string): Promi
 /** Derives the Google Drive vault KEK from the 256-bit root secret stored in appDataFolder. */
 export const deriveDriveVaultKek = async (driveSecret: Uint8Array, saltB64: string): Promise<CryptoKey> => {
     const s = subtle();
-    const base = await s.importKey('raw', driveSecret, 'HKDF', false, ['deriveKey']);
+    const base = await s.importKey('raw', new Uint8Array(driveSecret), 'HKDF', false, ['deriveKey']);
     return s.deriveKey(
         hkdfParams(HKDF_INFO.DRIVE_KEK, fromBase64(saltB64)),
         base,

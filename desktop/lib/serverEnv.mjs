@@ -7,6 +7,7 @@ const INHERITED = ['PATH', 'HOME', 'USERPROFILE', 'TMPDIR', 'TEMP', 'TMP', 'SYST
  * Environment of the local server child process (server/docker-server.mjs).
  * `woob`: interpreter and bank modules of the Woob worker (lib/woobRuntime.mjs), when the app ships one.
  * Always loopback only, no access token, no demo mode: the desktop window is the only client.
+ * @param {{ port: number, dataDir: string, staticDir: string, woob?: { python: string, modules: string } | null, baseEnv?: Record<string, string | undefined> }} options
  */
 export function buildServerEnv({ port, dataDir, staticDir, woob = null, baseEnv = process.env }) {
   const env = {};

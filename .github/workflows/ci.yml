@@ -361,7 +361,9 @@ jobs:
             #               and the display-currency conversion (TGLA-300, TGLA-302): the build crossed the limit by 4 KB
             # 5408 -> 5568: E34 and E09 together (each had raised the limit on its own branch): the Mac measures
             #               5504 KB for both, CI about 12 KB more
-            limit_kb: 5568
+            # 5568 -> 5632: dependency updates (TGLA-304): recharts 3.6 -> 3.11, lucide 1.94, react-i18next 18,
+            #               motion 15; the Mac measures 5576 KB (develop: 5504)
+            limit_kb: 5632
             landing: absent
             smoke: false
           - label: cloud-app
@@ -405,7 +407,9 @@ jobs:
             #               and the display-currency conversion (TGLA-300, TGLA-302): the build crossed the limit by 4 KB
             # 5408 -> 5568: E34 and E09 together (each had raised the limit on its own branch): the Mac measures
             #               5504 KB for both, CI about 12 KB more
-            limit_kb: 5568
+            # 5568 -> 5632: dependency updates (TGLA-304): recharts 3.6 -> 3.11, lucide 1.94, react-i18next 18,
+            #               motion 15; the Mac measures 5576 KB (develop: 5504)
+            limit_kb: 5632
             landing: absent
             smoke: false
           - label: showcase

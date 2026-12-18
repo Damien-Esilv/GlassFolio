@@ -36,7 +36,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
     if (!isOpen) return null;
 
     const describeValidationError = (res: BackupValidationResult): string =>
-        res.error ? t(`settings:backupWizard.errors.${res.error}`, res.errorParams) : t('settings:backupWizard.invalidJson');
+        res.error ? t(`settings:backupWizard.errors.${res.error}`, res.errorParams ?? {}) : t('settings:backupWizard.invalidJson');
 
     const loadBackupText = async (file: File): Promise<string> => {
         if (!file.name.toLowerCase().endsWith('.zip')) return file.text();

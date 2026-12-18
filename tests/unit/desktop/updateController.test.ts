@@ -36,7 +36,7 @@ const controllerFor = (overrides: Record<string, unknown> = {}) => {
     execPath: '/Applications/GlassFolio.app/Contents/MacOS/GlassFolio',
     pid: 4242,
     workRoot: '/tmp',
-    fetchImpl: releaseFetch('1.1.0'),
+    fetchImpl: releaseFetch('1.1.0') as unknown as typeof fetch,
     quitApp: calls.quit,
     openExternal: calls.open,
     deps: {
