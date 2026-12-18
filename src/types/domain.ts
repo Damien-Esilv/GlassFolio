@@ -1,5 +1,5 @@
 import { AssetClass } from '../constants/assetClasses';
-import { FiscalProfile } from './types.backend';
+import { FiscalProfile, ValuationMode } from './types.backend';
 
 export type NotificationCategory = 'portfolio' | 'fiscal' | 'goals' | 'security' | 'system' | 'cashflow';
 
@@ -30,6 +30,8 @@ export interface UserPreferences {
   pinnedBadgeIds?: string[];
   /** Portfolio curve source: real historical closes, or the interpolated estimate */
   chartPriceMode?: ChartPriceMode;
+  /** Asset classes ranked by the best and worst performer cards (canonical ids, TGLA-297) */
+  performerAssetClasses?: string[];
 }
 
 export type ChartPriceMode = 'historical' | 'simulated';
@@ -66,6 +68,10 @@ export interface Position {
   unrealizedPLPercent: number;
   currency: string;
   type: AssetClass | 'Cash' | string;
+  /** How the position is valued (absent on positions cached before E34: derived from its type). */
+  valuationMode?: ValuationMode;
+  /** Day (YYYY-MM-DD) the value of an asset not priced by the market dates from: its last dated value */
+  valuedAt?: string;
   source?: string;
   bankName?: string;
   /** Account holding the position (absent on positions cached before it existed). */
@@ -109,7 +115,12 @@ export interface Alert {
   titleKey?: string;
   messageKey?: string;
   params?: Record<string, string | number>;
+  /** Buttons the notification offers besides its link, run in place (TGLA-282) */
+  quickActions?: AlertQuickAction[];
 }
+
+/** "Keep the value" confirms an asset's value today; "Don't remind me again" stops its reminders. */
+export type AlertQuickAction = 'revaluation_keep' | 'revaluation_off';
 
 export type AlertRuleMetric =
   | 'price_above'

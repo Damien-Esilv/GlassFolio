@@ -2,6 +2,7 @@ import { Alert, AlertRule, AlertRuleMetric, NotificationCategory, UserPreference
 import { db, delay } from './db';
 import { getEffectiveCalendar, getUserFiscalDeadline } from './fiscal/taxCalendarService';
 import { cashflowAlertCandidates } from './cashflow/cashflowAlerts';
+import { revaluationAlertCandidates } from './portfolio/revaluationReminders';
 
 function generateId(prefix: string = 'alrt'): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -338,6 +339,15 @@ export const alertService = {
           actionUrl: '/tax/declaration',
           actionLabelKey: 'tax:deadlines.prepare',
         });
+      }
+    }
+
+    // Values to update: assets valued by hand or estimated, and jewellery stones without a value (E34, TGLA-282)
+    if (categoryFlags.portfolio) {
+      try {
+        generatedCandidates.push(...revaluationAlertCandidates(nowIso));
+      } catch {
+        // The reminders never block the other alerts
       }
     }
 

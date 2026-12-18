@@ -8,7 +8,13 @@
         "crypto": "Crypto",
         "cash": "Cash",
         "stocks": "Stocks & Funds",
-        "other": "Other Assets"
+        "other": "Other Assets",
+        "bonds": "Bonds",
+        "preciousMetals": "Precious metals",
+        "realEstate": "Real estate",
+        "collectibles": "Collectibles",
+        "vehicles": "Vehicles",
+        "privateEquity": "Unlisted"
     },
     "allocation": "Asset Allocation",
     "topHoldings": "Top Holdings",
@@ -39,12 +45,15 @@
     "positions": {
         "filters": {
             "all": "All",
+            "classLabel": "Asset class",
             "equities": "Equities",
             "etfs": "ETFs",
             "crypto": "Crypto",
             "cash": "Cash",
             "allSources": "All sources",
-            "allCurrencies": "All currencies"
+            "allCurrencies": "All currencies",
+            "sourceLabel": "Filter by source",
+            "currencyLabel": "Filter by currency"
         },
         "table": {
             "instrument": "Instrument",
@@ -62,7 +71,25 @@
             "untracked": "Untracked",
             "untrackedTooltip": "Price is not automatically updated via Yahoo Finance",
             "manualPrice": "Manual price",
-            "manualPriceTooltip": "No price tracker for this asset: its price is the one you enter by hand."
+            "manualPriceTooltip": "No price tracker for this asset: its price is the one you enter by hand.",
+            "referencePrice": "Metal price",
+            "referencePriceTooltip": "Its value follows the metal price, converted to the position currency, from the fine metal it holds.",
+            "paperMetal": {
+                "gold": "Paper gold",
+                "silver": "Paper silver",
+                "platinum": "Paper platinum",
+                "palladium": "Paper palladium"
+            },
+            "paperMetalTooltip": "Listed product backed by physical metal: counted with precious metals, valued at its market price.",
+            "valuedOn": "as of {{date}}",
+            "valuedOnTooltip": "Date of the last known value of this asset.",
+            "propertyShareTooltip": "Share of the property you hold: the value and cost shown are those of the whole property.",
+            "estimate": "Estimate",
+            "estimateTooltip": "Value estimated automatically (depreciation curve); a value you enter replaces it.",
+            "partialValue": "Partial value",
+            "partialValueTooltip": "A stone has no value yet: the piece counts at least its metal at the market price.",
+            "valueAge_one": "{{count}} month old",
+            "valueAge_other": "{{count}} months old"
         },
         "manualModal": {
             "title": "Manual Price Entry",
@@ -87,7 +114,7 @@
             "network": "Network (crypto)",
             "contractAddress": "Contract address (crypto)",
             "noInstrument": "This position is not linked to an asset record yet, so only its price can be edited here. Reload after a recalculation, or edit the asset from a transaction.",
-            "otherPriceHint": "“Other” assets have no price tracker: the price you enter here is the one used.",
+            "otherPriceHint": "No automatic price for this asset: the price you enter here is the one used.",
             "saveFailed": "The asset could not be saved. Nothing was changed.",
             "mergeInto": "Merge into {{name}} ({{symbol}})",
             "save": "Save asset",
@@ -98,7 +125,12 @@
                 "crypto": "Crypto",
                 "cash": "Cash",
                 "bond": "Bond",
-                "other": "Other (manual price)"
+                "other": "Other (manual price)",
+                "precious_metal": "Precious metal",
+                "real_estate": "Real estate",
+                "collectible": "Collectible",
+                "vehicle": "Vehicle",
+                "private_equity": "Unlisted"
             },
             "issues": {
                 "INSTRUMENT_SYMBOL_REQUIRED": "The symbol is required.",
@@ -108,7 +140,108 @@
                 "INSTRUMENT_CURRENCY_INVALID": "The currency must be a code of 2 to 10 letters or digits (EUR, USD, USDT…).",
                 "INSTRUMENT_DUPLICATE": "{{name}} ({{symbol}}) is already recorded with the same symbol or ISIN. Merge into it to keep a single asset.",
                 "INSTRUMENT_MARKET_DATA_MISSING": "Not enough identifiers to fetch a market price automatically (ISIN, or symbol and exchange; for crypto an exchange, network or contract). You can still enter the price by hand.",
-                "INSTRUMENT_MANUAL_PRICE_ONLY": "No price tracker for this class: the value comes from the price you enter by hand."
+                "INSTRUMENT_MANUAL_PRICE_ONLY": "Valued by hand: the value comes from the price you enter, with no automatic price.",
+                "INSTRUMENT_VALUATION_MODE_INVALID": "This valuation mode is not available for this type of asset.",
+                "INSTRUMENT_DETAILS_MISMATCH": "The details entered do not match this asset type.",
+                "INSTRUMENT_REFERENCE_DETAILS_MISSING": "To follow the metal price, give the metal, weight and fineness."
+            },
+            "valuation": "Valuation",
+            "valuationModes": {
+                "market": "Market price (automatic)",
+                "reference": "Reference price",
+                "estimate": "Automatic estimate",
+                "manual": "Value entered by hand"
+            },
+            "valuationHints": {
+                "market": "The price comes from Yahoo Finance or CoinGecko and updates on its own.",
+                "reference": "The value follows a reference price (for example the gold price).",
+                "estimate": "The value is estimated automatically; you can correct it.",
+                "manual": "The value is the one you enter below, until your next update."
+            },
+            "provisionalPriceHint": "Optional. Used only until the next automatic price."
+        },
+        "valuationHistory": {
+            "title": "Valuation history",
+            "hint": "The value of one unit at a date. The latest one is the asset's current value; the charts follow these values. Each change is saved at once.",
+            "date": "Date",
+            "value": "Value per unit ({{currency}})",
+            "add": "Add",
+            "empty": "No value yet: the asset is shown at its purchase price.",
+            "edit": "Edit this value",
+            "delete": "Delete this value",
+            "save": "Save this value",
+            "deleteConfirm": "Delete the value of {{date}}?",
+            "deleteYes": "Delete",
+            "origins": {
+                "entry": "Entered",
+                "estimate": "Estimate",
+                "confirmed": "Confirmed"
+            },
+            "errors": {
+                "instrument_not_found": "This asset no longer exists.",
+                "invalid_date": "Enter a valid date.",
+                "future_date": "The date cannot be in the future.",
+                "invalid_value": "Enter a value greater than zero.",
+                "invalid_currency": "The currency must be a 3-letter code (EUR, USD…).",
+                "invalid_origin": "Unknown origin for this value.",
+                "date_taken": "There is already a value on that date: edit it instead.",
+                "not_found": "This value no longer exists.",
+                "failed": "The value could not be saved. Nothing was changed."
+            }
+        },
+        "addAsset": {
+            "button": "Add an asset",
+            "title": "Add an asset",
+            "subtitle": "An asset held outside the market: coins and bars, jewellery, property, collectibles, vehicles, unlisted.",
+            "type": "Class",
+            "name": "Name",
+            "account": "Account",
+            "newAccount": "New account…",
+            "newAccountName": "New account name",
+            "defaultInstitute": "My assets",
+            "defaultAccount": "Physical assets",
+            "purchaseDate": "Purchase date",
+            "units": "Number",
+            "quantity": "Quantity",
+            "unitPrice": "Unit purchase price ({{currency}})",
+            "fees": "Fees",
+            "currentValue": "Current value of one unit ({{currency}})",
+            "currentValueHint": "Optional. Without one, the asset is worth its purchase price until your first update.",
+            "metalValueHint": "Its value will follow the metal price. Offline, the last known value shows with its date.",
+            "save": "Add",
+            "errors": {
+                "account_not_found": "This account no longer exists.",
+                "invalid_name": "Give the asset a name (120 characters at most).",
+                "invalid_type": "Choose a class.",
+                "invalid_mode": "This valuation mode is not available for this class.",
+                "invalid_details": "Check the asset's details.",
+                "invalid_value": "The current value must be positive.",
+                "invalid_date": "The purchase date is not valid.",
+                "future_date": "The purchase date cannot be in the future.",
+                "invalid_quantity": "The quantity must be positive.",
+                "invalid_price": "The purchase price must be zero or more.",
+                "invalid_fees": "Fees must be positive.",
+                "invalid_currency": "The account's currency is not recognised.",
+                "duplicate": "The same purchase is already recorded on this account on that date.",
+                "save_failed": "Adding failed. Try again.",
+                "invalid_share": "The share is between 0 and 100%."
+            },
+            "share": "Share held (%)",
+            "parts": "Number of shares",
+            "propertyPrice": "Purchase price of the whole property ({{currency}})",
+            "partPrice": "Price of one share ({{currency}})",
+            "otherFees": "Other fees (agency…)",
+            "propertyCost": "Acquisition cost of your share ({{share}}%): {{amount}}",
+            "propertyValue": "Current value of the whole property ({{currency}})",
+            "vehicleValueHint": "Optional. Without a value, the vehicle follows its depreciation curve from its purchase price.",
+            "shares": "Number of shares",
+            "subscriptionPrice": "Subscription price of one share ({{currency}})",
+            "amountLent": "Amount invested ({{currency}})",
+            "claimValue": "Current value of your claim ({{currency}})",
+            "basisValue": {
+                "last_round": "Price of one share at the last round ({{currency}})",
+                "nav": "Net asset value of one share ({{currency}})",
+                "estimate": "Estimated value of one share ({{currency}})"
             }
         }
     },
@@ -129,6 +262,312 @@
                 "title": "Transaction History",
                 "desc": "Complete chronological log of buy, sell, withdrawal, deposit operations, and cash balance adjustments."
             }
+        }
+    },
+    "metals": {
+        "legend": "Metal details",
+        "metal": "Metal",
+        "metals": {
+            "gold": "Gold",
+            "silver": "Silver",
+            "platinum": "Platinum",
+            "palladium": "Palladium"
+        },
+        "form": "Form",
+        "forms": {
+            "coin": "Coin",
+            "bar": "Bar",
+            "jewellery": "Jewellery"
+        },
+        "product": "Coin or bar",
+        "products": {
+            "napoleon_20f": "Napoléon 20 francs",
+            "napoleon_10f": "Napoléon 10 francs",
+            "vreneli_20f": "Swiss 20 francs (Vreneli)",
+            "sovereign": "Sovereign",
+            "half_sovereign": "Half sovereign",
+            "krugerrand_1oz": "Krugerrand 1 oz",
+            "maple_leaf_gold_1oz": "Gold Maple Leaf 1 oz",
+            "philharmonic_gold_1oz": "Gold Philharmonic 1 oz",
+            "american_eagle_gold_1oz": "Gold American Eagle 1 oz",
+            "britannia_gold_1oz": "Gold Britannia 1 oz",
+            "mexican_50_pesos": "Mexican 50 pesos",
+            "us_20_dollars": "US 20 dollars (Double Eagle)",
+            "maple_leaf_silver_1oz": "Silver Maple Leaf 1 oz",
+            "philharmonic_silver_1oz": "Silver Philharmonic 1 oz",
+            "american_eagle_silver_1oz": "Silver American Eagle 1 oz",
+            "britannia_silver_1oz": "Silver Britannia 1 oz",
+            "hercule_50f": "50 francs Hercule",
+            "hercule_10f": "10 francs Hercule",
+            "semeuse_5f": "5 francs Semeuse",
+            "maple_leaf_platinum_1oz": "Platinum Maple Leaf 1 oz",
+            "gold_bar_1000g": "Gold bar 1 kg",
+            "gold_bar_500g": "Gold bar 500 g",
+            "gold_bar_250g": "Gold bar 250 g",
+            "gold_bar_100g": "Gold bar 100 g",
+            "gold_bar_50g": "Gold bar 50 g",
+            "gold_bar_20g": "Gold bar 20 g",
+            "gold_bar_10g": "Gold bar 10 g",
+            "gold_bar_5g": "Gold bar 5 g",
+            "gold_bar_1oz": "Gold bar 1 oz",
+            "silver_bar_1000g": "Silver bar 1 kg",
+            "silver_bar_500g": "Silver bar 500 g",
+            "silver_bar_100g": "Silver bar 100 g",
+            "platinum_bar_1oz": "Platinum bar 1 oz"
+        },
+        "otherWeight": "Other (enter weight and fineness)",
+        "grossWeight": "Weight of one unit (g)",
+        "fineness": "Fineness (‰)",
+        "thousandths": "{{value}} ‰",
+        "hallmarks": {
+            "gold": {
+                "750": "18 carat (750 ‰)",
+                "585": "14 carat (585 ‰)",
+                "375": "9 carat (375 ‰)",
+                "916": "22 carat (916 ‰)",
+                "999": "24 carat (999 ‰)"
+            },
+            "silver": {
+                "925": "Sterling silver (925 ‰)",
+                "800": "800 ‰",
+                "999": "Fine silver (999 ‰)"
+            }
+        },
+        "premium": "Resale premium (%)",
+        "premiumHint": "What a coin sells for above its metal weight. Leave empty for the metal value alone.",
+        "invoice": "I have the invoice",
+        "fineWeight": "Fine metal per unit: {{grams}} g",
+        "fineWeightFloor": "Fine metal per piece: {{grams}} g. Floor value: the metal alone, without workmanship or brand.",
+        "errors": {
+            "invalid_metal": "Choose a metal.",
+            "invalid_form": "Choose a form.",
+            "unknown_product": "This coin or bar does not match the chosen metal.",
+            "invalid_weight": "Enter the weight in grams.",
+            "invalid_fineness": "Fineness goes from 1 to 1000 ‰.",
+            "invalid_premium": "The premium goes from 0 to 200 %.",
+            "invalid_making_value": "The making value must be positive.",
+            "invalid_stones": "Check the stones: whole number, positive carats and value."
+        }
+    },
+    "gemstones": {
+        "legend": "Set stones",
+        "legendSingle": "The stone",
+        "type": "Stone",
+        "types": {
+            "diamond": "Diamond",
+            "ruby": "Ruby",
+            "sapphire": "Sapphire",
+            "emerald": "Emerald",
+            "pearl": "Pearl",
+            "other": "Other stone"
+        },
+        "name": "Name of the stone",
+        "count": "Number",
+        "carats": "Carats (one stone)",
+        "color": "Colour",
+        "clarity": "Clarity",
+        "lab": "Certificate laboratory",
+        "certificate": "Certificate no.",
+        "value": "Estimated value of these stones ({{currency}})",
+        "noValueHint": "Without a value, the piece is worth at least its metal and shows as \"partial value\".",
+        "add": "Add stones",
+        "remove": "Remove these stones",
+        "makingValue": "Making or brand ({{currency}})",
+        "makingHint": "Optional. What a buyer would pay on top of the metal and stones (signature, craftsmanship)."
+    },
+    "realEstate": {
+        "legend": "Property details",
+        "propertyType": "Kind of property",
+        "propertyTypes": {
+            "main_residence": "Main residence",
+            "rental": "Rental property",
+            "secondary": "Second home",
+            "land": "Land",
+            "parking": "Parking space or garage",
+            "scpi": "SCPI shares"
+        },
+        "dwelling": "Kind of dwelling",
+        "dwellingAny": "Not specified",
+        "dwellings": {
+            "apartment": "Flat",
+            "house": "House"
+        },
+        "commune": "Town",
+        "postalCode": "Postal code",
+        "surface": "Living area (m²)",
+        "landArea": "Land area (m²)",
+        "notaryFees": "Notary fees ({{currency}})",
+        "worksCost": "Works ({{currency}})",
+        "costsInPurchase": "The price, notary fees and works belong to the purchase: edit it from the Transactions page to correct them.",
+        "errors": {
+            "invalid_property_type": "Choose a kind of property.",
+            "invalid_surface": "The area must be positive.",
+            "invalid_amount": "Notary fees and works must be positive.",
+            "invalid_postal_code": "The postal code has 5 digits.",
+            "invalid_insee_code": "The town's Insee code is not valid.",
+            "invalid_dwelling": "Choose a flat or a house."
+        },
+        "estimate": {
+            "title": "Automatic estimate",
+            "hint": "From public sales (DVF, data.gouv.fr) and the Notaires-Insee price index. Only the postal code and the commune code leave your device.",
+            "run": "Estimate",
+            "refresh": "Update the estimate",
+            "asOf": "Estimate of {{date}}",
+            "dvf": "Local median price per m² × area",
+            "dvfDetail_one": "{{price}}/m² × {{surface}} m², {{sales}} sale over 5 years ({{area}})",
+            "dvfDetail_other": "{{price}}/m² × {{surface}} m², {{sales}} sales over 5 years ({{area}})",
+            "areas": {
+                "arrondissement": "arrondissement",
+                "commune": "commune",
+                "department": "department, too few sales in the commune"
+            },
+            "index": "Price paid, indexed",
+            "indexDetail": "Notaires-Insee index {{from}} → {{to}} ({{change}})",
+            "provisional": "last quarter provisional",
+            "use": "Use",
+            "used": "Recorded",
+            "showingLast": "The last estimate is shown.",
+            "noteDvf": "DVF estimate ({{area}}, {{date}})",
+            "noteIndex": "Price paid indexed on Notaires-Insee ({{from}} → {{to}})",
+            "sources": "Sources: DVF sale statistics (Etalab, data.gouv.fr), Notaires-Insee index of older dwellings (Insee). An estimate, not an appraisal.",
+            "errors": {
+                "not_a_property": "This asset is not a property.",
+                "not_a_dwelling": "Only a flat or a house can be estimated.",
+                "missing_location": "Enter the postal code, and the area or the purchase, to estimate.",
+                "commune_not_found": "Several communes share this postal code: enter the commune name.",
+                "no_data": "Not enough public data for this place.",
+                "network": "The public data could not be reached.",
+                "record": "The value could not be recorded."
+            }
+        }
+    },
+    "objects": {
+        "legend": "Object details",
+        "category": "Category",
+        "categories": {
+            "watch": "Watch",
+            "jewellery": "Jewellery (metal not weighed)",
+            "gemstone": "Gemstone",
+            "art": "Artwork",
+            "wine": "Wine",
+            "collection": "Collectible",
+            "other": "Other object"
+        },
+        "brand": "Brand",
+        "model": "Model",
+        "artist": "Artist",
+        "title": "Title of the work",
+        "year": "Year",
+        "vintage": "Vintage",
+        "certificate": "Invoice or certificate",
+        "errors": {
+            "invalid_category": "Choose a category.",
+            "invalid_year": "The year is not valid.",
+            "invalid_stones": "Check the stone: whole number and positive carats."
+        }
+    },
+    "vehicles": {
+        "legend": "Vehicle details",
+        "make": "Make",
+        "model": "Model",
+        "year": "Year of first registration",
+        "mileage": "Mileage (km)",
+        "firstYear": "Loss in year 1 (%)",
+        "yearly": "Loss per year after (%)",
+        "curveHint": "The value follows this curve from the purchase price. A value you enter replaces it from its date, and the curve goes on from there.",
+        "errors": {
+            "invalid_year": "The year is not valid.",
+            "invalid_mileage": "The mileage is not valid.",
+            "invalid_depreciation": "Losses are between 0 and 95%."
+        }
+    },
+    "unlisted": {
+        "legend": "Holding details",
+        "vehicle": "Kind of holding",
+        "vehicles": {
+            "startup": "Start-up shares",
+            "fcpr": "FCPR (private equity fund)",
+            "fcpi": "FCPI (innovation fund)",
+            "fip": "FIP (local investment fund)",
+            "crowdfunding_equity": "Equity crowdfunding",
+            "crowdfunding_real_estate": "Property crowdfunding",
+            "crowdfunding_loan": "Crowdlending loan",
+            "other": "Other unlisted"
+        },
+        "basis": "Basis of the values",
+        "bases": {
+            "last_round": "Last funding round price",
+            "nav": "Net asset value",
+            "estimate": "Estimate"
+        },
+        "company": "Company or fund",
+        "project": "Project financed",
+        "platform": "Platform or fund manager",
+        "rate": "Yearly rate (%)",
+        "maturity": "Maturity",
+        "sharesHint": "Values are entered per share, dated at each funding round or net asset value. Record distributions with the position's \"Distribution\" button.",
+        "lentHint": "Enter the amount lent. A capital repayment is a sale at a price of 1; record interest with the position's \"Distribution\" button.",
+        "errors": {
+            "invalid_vehicle": "Choose a kind of holding.",
+            "invalid_basis": "Choose the basis of the values.",
+            "invalid_rate": "The rate is between 0 and 100%.",
+            "invalid_maturity": "The maturity date is not valid."
+        }
+    },
+    "reminders": {
+        "label": "Remind me to update the value",
+        "every_one": "Every month",
+        "every_other": "Every {{count}} months",
+        "custom": "Another interval",
+        "months": "Months between reminders",
+        "off": "Don't remind me",
+        "hint": "Counted from the last value you entered or confirmed. Closing a reminder brings it back only at the next interval.",
+        "offHint": "No reminder for this asset. You can switch it back on here.",
+        "invalid": "Enter a whole number of months from {{min}} to {{max}}."
+    },
+    "saleTax": {
+        "title": "Tax if you sold today",
+        "hint": "Selling the whole position at its current value, {{value}}, under the French rules of the year.",
+        "euroOnly": "The calculation is in euros: change the asset's currency to see it.",
+        "exempt": "Exempt: each object sells for {{threshold}} or less.",
+        "flat": "Flat tax",
+        "flatDetail": {
+            "metal": "{{rate}} of the sale price (precious metals), even without a gain",
+            "object": "{{rate}} of the sale price (jewellery, art, collection items, antiques)"
+        },
+        "gains": "Capital gains regime",
+        "gainsDetail_one": "Gain {{gain}}, held {{count}} year, abatement {{abatement}}, income tax {{incomeTax}} + social levies {{social}}",
+        "gainsDetail_other": "Gain {{gain}}, held {{count}} years, abatement {{abatement}}, income tax {{incomeTax}} + social levies {{social}}",
+        "unavailable": {
+            "no_proof": "Only with an invoice or a certificate proving the purchase date and price. Tick it on the asset if you have one.",
+            "no_acquisition": "Purchase price or date unknown: add the purchase to compute it."
+        },
+        "cheapest": "Cheapest",
+        "form": "Form {{form}}, to file within the month of the sale. You would keep {{net}}.",
+        "disclaimer": "Rough estimate, before selling fees. After 22 years held, the capital gains regime costs nothing."
+    },
+    "watchPrice": {
+        "title": "WatchCharts price",
+        "hint": "Market price of a used watch with box and papers, from the brand and the reference typed in the Model field. Each lookup spends credits of your plan.",
+        "noKey": "Add your WatchCharts API key (paid plan) in Settings > Security & Access > Secrets vault to get this watch's price.",
+        "run": "Get the price",
+        "refresh": "Update",
+        "detail": "Private party price, read on {{date}}",
+        "dealer": "dealer price {{price}}",
+        "use": "Use",
+        "used": "Added",
+        "note": "WatchCharts price of {{date}}",
+        "source": "Source: WatchCharts, with your own key. GlassFolio provides no key and is not affiliated with WatchCharts.",
+        "errors": {
+            "not_a_watch": "Prices exist for watches only.",
+            "missing_reference": "Enter the brand and the reference (for example 126610LN) in the Model field.",
+            "no_key": "No WatchCharts key in the vault.",
+            "unauthorized": "WatchCharts refuses the key: check it or your plan.",
+            "not_found": "No watch found for this brand and reference.",
+            "no_price": "WatchCharts gives no market price for this watch.",
+            "rate_limited": "Too many requests: try again in a few seconds.",
+            "network": "WatchCharts did not answer. Try again later.",
+            "record": "The value could not be saved."
         }
     }
 }

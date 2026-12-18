@@ -45,6 +45,9 @@ export const FinancialGoalSchema = z.object({
 
 export type ValidatedFinancialGoal = z.infer<typeof FinancialGoalSchema>;
 
+const VALUATION_MODE_VALUES = ['market', 'reference', 'estimate', 'manual'] as const;
+type ValuationModeValue = typeof VALUATION_MODE_VALUES[number];
+
 export const PositionSchema = z.object({
   id: z.string().min(1),
   instrumentId: z.string().optional(),
@@ -60,6 +63,9 @@ export const PositionSchema = z.object({
   unrealizedPLPercent: z.number().finite(),
   currency: z.string().default('EUR'),
   type: z.string(),
+  /** How the position is valued (E34): without it, a real estate line would be read as market-priced */
+  valuationMode: z.enum(VALUATION_MODE_VALUES).optional(),
+  valuedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   source: z.string().optional(),
   bankName: z.string().optional(),
   accountId: z.string().optional(),
@@ -93,6 +99,7 @@ export const AlertSchema = z.object({
   titleKey: z.string().optional(),
   messageKey: z.string().optional(),
   params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+  quickActions: z.array(z.enum(['revaluation_keep', 'revaluation_off'])).optional(),
 });
 
 export type ValidatedAlert = z.infer<typeof AlertSchema>;
@@ -223,6 +230,8 @@ export function repairPosition(raw: unknown): ValidatedPosition | null {
     unrealizedPLPercent,
     currency: typeof item.currency === 'string' && item.currency ? item.currency : 'EUR',
     type: typeof item.type === 'string' && item.type ? item.type : 'Equity',
+    valuationMode: VALUATION_MODE_VALUES.includes(item.valuationMode as ValuationModeValue) ? item.valuationMode as ValuationModeValue : undefined,
+    valuedAt: typeof item.valuedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.valuedAt) ? item.valuedAt : undefined,
     source: typeof item.source === 'string' ? item.source : undefined,
     bankName: typeof item.bankName === 'string' ? item.bankName : undefined,
     accountId: typeof item.accountId === 'string' ? item.accountId : undefined,
