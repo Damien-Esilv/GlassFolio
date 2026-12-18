@@ -13,10 +13,26 @@ const round = (value: number): number => Math.round(value * 100) / 100;
 
 /** Constant monthly payment of a loan (interest and capital, insurance excluded). */
 export function monthlyPayment(principal: number, annualRate: number, months: number): number {
-    if (months <= 0) return round(principal);
+    return round(exactMonthlyPayment(principal, annualRate, months));
+}
+
+function exactMonthlyPayment(principal: number, annualRate: number, months: number): number {
+    if (months <= 0) return principal;
     const r = annualRate / 100 / 12;
-    if (r < 1e-9) return round(principal / months);
-    return round((principal * r) / (1 - Math.pow(1 + r, -months)));
+    if (r < 1e-9) return principal / months;
+    return (principal * r) / (1 - Math.pow(1 + r, -months));
+}
+
+/**
+ * Payment the schedule uses: the usual one, rounded to the nearest cent. On a small loan over a long term,
+ * rounding up overpays a fraction of a cent each month and would repay it a month early; then the payment is
+ * cut to the cent instead, so the contract keeps its length and the last payment settles the few cents left.
+ */
+function schedulePayment(principal: number, annualRate: number, months: number): number {
+    const nearest = monthlyPayment(principal, annualRate, months);
+    const needed = monthsToRepay(principal, annualRate, nearest);
+    if (needed === null || needed >= months) return nearest;
+    return Math.floor(exactMonthlyPayment(principal, annualRate, months) * 100 + 1e-6) / 100;
 }
 
 /** Months needed to repay a capital with a given payment (rounded up), or null if the payment never covers the interest. */
@@ -108,7 +124,7 @@ export function buildSchedule(loan: Liability): ScheduleSummary {
     const repayments: Array<{ date: string; amount: number }> = [];
 
     const recompute = (month: number): void => {
-        payment = monthlyPayment(remaining, rate, endMonth - month + 1);
+        payment = schedulePayment(remaining, rate, endMonth - month + 1);
     };
 
     for (let month = 1; month <= endMonth && remaining > 0.004; month += 1) {
