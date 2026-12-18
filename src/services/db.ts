@@ -62,6 +62,8 @@ import {
     buildDemoManualTransactions,
     buildDemoValuationPoints,
 } from './mockData.assets';
+import { buildDemoLiabilities } from './mockData.liabilities';
+import type { Liability, LiabilitySettings } from '../types/liabilities';
 import { getDeploymentMode } from '../config/deployment';
 import { CONNECTIONS_STORAGE_KEY, LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY, VAULT_HEADER_KEY } from './storage/storageKeys';
 
@@ -95,7 +97,10 @@ const STORAGE_KEYS = {
     CASHFLOW_BUDGETS: 'glassfolio_cashflow_budgets',
     CASHFLOW_SETTINGS: 'glassfolio_cashflow_settings',
     // Dated values of the assets not priced by the market (Epic E34, TGLA-276)
-    VALUATION_POINTS: 'glassfolio_valuation_points'
+    VALUATION_POINTS: 'glassfolio_valuation_points',
+    // Loans and liabilities (Epic E09)
+    LIABILITIES: 'glassfolio_liabilities',
+    LIABILITY_SETTINGS: 'glassfolio_liability_settings'
 };
 
 /**
@@ -637,6 +642,35 @@ class MockDB {
         appStorage.setItem(STORAGE_KEYS.CASHFLOW_BUDGETS, JSON.stringify(data));
     }
 
+    /** Loans and other debts (Epic E09, TGLA-034); their schedules are computed, never stored. */
+    getLiabilities(): Liability[] {
+        return this.readList<Liability>(STORAGE_KEYS.LIABILITIES, () => buildDemoLiabilities());
+    }
+
+    saveLiabilities(data: Liability[]) {
+        appStorage.setItem(STORAGE_KEYS.LIABILITIES, JSON.stringify(data));
+    }
+
+    /** Net monthly income the user entered for the debt ratio (TGLA-291) and loan suggestions set aside (TGLA-290) */
+    getLiabilitySettings(): LiabilitySettings {
+        try {
+            const parsed: unknown = JSON.parse(appStorage.getItem(STORAGE_KEYS.LIABILITY_SETTINGS) || 'null');
+            const record = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as { monthlyIncome?: unknown; dismissedSuggestions?: unknown } : {};
+            const income = record.monthlyIncome;
+            const dismissed = Array.isArray(record.dismissedSuggestions) ? record.dismissedSuggestions.filter((key): key is string => typeof key === 'string') : [];
+            const rate = (record as { marketRate?: unknown }).marketRate as { value?: unknown; period?: unknown; source?: unknown } | undefined;
+            const marketRate = rate && typeof rate.value === 'number' && Number.isFinite(rate.value) && typeof rate.period === 'string' && (rate.source === 'ecb' || rate.source === 'manual')
+                ? { value: rate.value, period: rate.period, source: rate.source as 'ecb' | 'manual' } : undefined;
+            return { monthlyIncome: typeof income === 'number' && Number.isFinite(income) && income > 0 ? income : null, dismissedSuggestions: dismissed, ...(marketRate ? { marketRate } : {}) };
+        } catch {
+            return { monthlyIncome: null, dismissedSuggestions: [] };
+        }
+    }
+
+    saveLiabilitySettings(settings: LiabilitySettings) {
+        appStorage.setItem(STORAGE_KEYS.LIABILITY_SETTINGS, JSON.stringify(settings));
+    }
+
     getCashflowSettings(): CashflowSettings {
         const fallback: CashflowSettings = { ...DEFAULT_CASHFLOW_SETTINGS, updatedAt: new Date(0).toISOString() };
         const stored = appStorage.getItem(STORAGE_KEYS.CASHFLOW_SETTINGS);
@@ -777,6 +811,7 @@ class MockDB {
             cashflowRecurring: pick(() => this.getCashflowRecurring(), STORAGE_KEYS.CASHFLOW_RECURRING),
             cashflowBudgets: pick(() => this.getCashflowBudgets(), STORAGE_KEYS.CASHFLOW_BUDGETS),
             valuationPoints: pick(() => this.getValuationPoints(), STORAGE_KEYS.VALUATION_POINTS),
+            liabilities: pick(() => this.getLiabilities(), STORAGE_KEYS.LIABILITIES),
             cashflowSettings: persistedOnly
                 ? this.readPersistedList(STORAGE_KEYS.CASHFLOW_SETTINGS)
                 : [this.getCashflowSettings()],
@@ -831,6 +866,8 @@ class MockDB {
             STORAGE_KEYS.CASHFLOW_RECURRING,
             STORAGE_KEYS.CASHFLOW_BUDGETS,
             STORAGE_KEYS.VALUATION_POINTS,
+            STORAGE_KEYS.LIABILITIES,
+            STORAGE_KEYS.LIABILITY_SETTINGS,
         ];
         zeroKeys.forEach(key => appStorage.setItem(key, '[]'));
         this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));

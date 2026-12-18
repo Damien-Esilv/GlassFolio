@@ -110,7 +110,9 @@
       "create_manual_asset": "Ajouter un actif hors marché",
       "set_revaluation_reminder": "Changer la fréquence des rappels d'un actif",
       "confirm_asset_value": "Garder la valeur actuelle d'un actif",
-      "get_watch_market_price": "Obtenir la cote d'une montre sur WatchCharts (consomme vos crédits)"
+      "get_watch_market_price": "Obtenir la cote d'une montre sur WatchCharts (consomme vos crédits)",
+      "create_liability": "Ajouter un emprunt",
+      "record_liability_event": "Modifier un emprunt à partir d'une date"
     },
     "importPreview": {
       "account": "Compte cible",
@@ -154,7 +156,24 @@
       "fees": "Frais",
       "tax": "Impôt retenu",
       "account": "Compte",
-      "allow_duplicate": "Enregistrer même si déjà présente"
+      "allow_duplicate": "Enregistrer même si déjà présente",
+      "principal": "Capital emprunté",
+      "annualRate": "Taux annuel (%)",
+      "startDate": "Date de début",
+      "durationMonths": "Durée (mois)",
+      "share": "Votre quote-part",
+      "insuranceRate": "Taux d'assurance (%)",
+      "fees": "Frais",
+      "lender": "Prêteur",
+      "liabilityId": "Emprunt",
+      "kind": "Type",
+      "mode": "Effet",
+      "insuranceMode": "Base de l'assurance",
+      "insuranceMonthly": "Prime mensuelle",
+      "insurer": "Assureur",
+      "insurancePaidSeparately": "Prime prélevée à part",
+      "insuranceAccountId": "Compte de la prime",
+      "penalty": "Pénalité facturée"
     }
   },
   "settings": {

@@ -95,6 +95,68 @@ def normalize_account(account: Any) -> dict[str, Any] | None:
     }
 
 
+#: Woob debt account types → GlassFolio loan kind (TGLA-288). Cards stay skipped.
+LOAN_KINDS: dict[Any, str] = {
+    T.TYPE_LOAN: "amortizing",
+    T.TYPE_MORTGAGE: "amortizing",
+    T.TYPE_CONSUMER_CREDIT: "consumer",
+    T.TYPE_REVOLVING_CREDIT: "revolving",
+}
+
+
+def iso_day(value: Any) -> str | None:
+    if empty(value) or value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.date().isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+    return None
+
+
+def integer(value: Any) -> int | None:
+    if empty(value) or value is None:
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def normalize_loan(account: Any) -> dict[str, Any] | None:
+    """A loan or credit account as the app stores it, or None for an account that is not a debt.
+
+    The capital due is positive (Woob gives a negative balance); the rate is an annual percentage. Every field the
+    bank does not give is None: the app keeps what the user entered for it."""
+    kind = LOAN_KINDS.get(getattr(account, "type", None))
+    if kind is None:
+        return None
+    balance = getattr(account, "balance", None)
+    remaining = None if empty(balance) or balance is None else abs(Decimal(str(balance)))
+    used = getattr(account, "used_amount", None)
+    if remaining is None and not empty(used) and used is not None:
+        remaining = abs(Decimal(str(used)))
+    total = integer(getattr(account, "nb_payments_total", None))
+    duration = integer(getattr(account, "duration", None))
+    return {
+        "id": str(account.id),
+        "label": text(getattr(account, "label", None)) or text(getattr(account, "name", None)) or str(account.id),
+        "kind": kind,
+        "currency": account_currency(account),
+        "remaining": dec(remaining),
+        "principal": dec(getattr(account, "total_amount", None)),
+        "rate": dec(getattr(account, "rate", None)),
+        "startDate": iso_day(getattr(account, "subscription_date", None)),
+        "maturityDate": iso_day(getattr(account, "maturity_date", None)),
+        "durationMonths": total or duration,
+        "paymentsLeft": integer(getattr(account, "nb_payments_left", None)),
+        "nextPaymentAmount": dec(getattr(account, "next_payment_amount", None)),
+        "nextPaymentDate": iso_day(getattr(account, "next_payment_date", None)),
+        "insuranceAmount": dec(getattr(account, "insurance_amount", None)),
+        "insuranceRate": dec(getattr(account, "insurance_rate", None)),
+    }
+
+
 def isin_of(investment: Any) -> str | None:
     code = text(getattr(investment, "code", None))
     if not code:

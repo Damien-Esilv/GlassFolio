@@ -131,7 +131,9 @@
     "revaluation_other": "{{asset}} a été évalué il y a {{count}} mois.",
     "revaluationUpdate": "Mettre à jour",
     "stonesValueTitle": "Des pierres sans valeur",
-    "stonesValue": "{{asset}} ne compte que son métal : ajoutez la valeur de ses pierres."
+    "stonesValue": "{{asset}} ne compte que son métal : ajoutez la valeur de ses pierres.",
+    "renegotiationTitle": "Renégociation à étudier",
+    "renegotiation": "{{loan}} : environ {{gain}} {{currency}} d'économie à {{rate}} %, frais déduits."
   },
   "quickActions": {
     "revaluation_keep": "Garder la valeur",

@@ -276,3 +276,11 @@ def test_no_credential_in_any_answer(make_service):
     assert "secret-Passw0rd" not in str(error.value)
     service2, _ = make_service()
     assert "secret-Passw0rd" not in json.dumps(service2.holdings(request()))
+
+
+def test_holdings_lists_loans_apart_from_the_accounts(make_service):
+    service, _ = make_service()
+    result = service.holdings(request())
+    assert "loan-1" not in {a["id"] for a in result["accounts"]}
+    assert [(loan["id"], loan["kind"], loan["remaining"]) for loan in result["loans"]] == [("loan-1", "amortizing", "120000")]
+    assert service.holdings(request())["loans"] == result["loans"]

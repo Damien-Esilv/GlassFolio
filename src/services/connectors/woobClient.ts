@@ -102,6 +102,25 @@ export interface WoobOperation {
     category: string | null;
 }
 
+/** A loan or credit account read from the bank (TGLA-288). Decimals are strings; absent figures are null. */
+export interface WoobLoan {
+    id: string;
+    label: string;
+    kind: 'amortizing' | 'consumer' | 'revolving';
+    currency: string;
+    remaining: string | null;
+    principal: string | null;
+    rate: string | null;
+    startDate: string | null;
+    maturityDate: string | null;
+    durationMonths: number | null;
+    paymentsLeft: number | null;
+    nextPaymentAmount: string | null;
+    nextPaymentDate: string | null;
+    insuranceAmount: string | null;
+    insuranceRate: string | null;
+}
+
 export interface WoobAccountHoldings extends WoobAccount {
     holdings: WoobHolding[];
     warnings: string[];
@@ -230,7 +249,13 @@ export const woobClient = {
      * accounts since `history.since` (YYYY-MM-DD) and their coming ones, in the same bank session (TGLA-254).
      */
     async holdings(request: WoobSessionRequest, history?: { since: string }): Promise<WoobAccountHoldings[]> {
-        return (await call<{ accounts: WoobAccountHoldings[] }>('holdings', history ? { ...request, history } : request)).accounts;
+        return (await this.holdingsAndLoans(request, history)).accounts;
+    },
+
+    /** The same read, with the loan and credit accounts apart (TGLA-288; an older worker sends none). */
+    async holdingsAndLoans(request: WoobSessionRequest, history?: { since: string }): Promise<{ accounts: WoobAccountHoldings[]; loans: WoobLoan[] }> {
+        const answer = await call<{ accounts: WoobAccountHoldings[]; loans?: WoobLoan[] }>('holdings', history ? { ...request, history } : request);
+        return { accounts: answer.accounts, loans: Array.isArray(answer.loans) ? answer.loans : [] };
     },
 
     /** Verified modules, or Woob's latest ones (downloads and checks them first). Never offered to the AI. */

@@ -81,3 +81,35 @@ def test_cash_account_balance_and_negative_balance():
 def test_investment_account_without_positions_writes_nothing():
     held = normalize_holdings(account("pea", Account.TYPE_PEA, "PEA", "1000"), None)
     assert held["holdings"] == [] and held["warnings"] == ["positions_unavailable"]
+
+
+def test_loan_accounts_become_loans_with_what_the_bank_gives():
+    from datetime import date
+    from decimal import Decimal
+
+    from woob.capabilities.bank import Loan
+
+    from glassfolio_woob.normalize import normalize_loan
+
+    loan = Loan("loan-9")
+    loan.type = Account.TYPE_MORTGAGE
+    loan.label = "PRET IMMO"
+    loan.currency = "EUR"
+    loan.balance = Decimal("-150000.00")
+    loan.total_amount = Decimal("200000")
+    loan.rate = Decimal("1.85")
+    loan.subscription_date = date(2020, 3, 1)
+    loan.nb_payments_total = 240
+    loan.next_payment_amount = Decimal("995.42")
+    loan.next_payment_date = date(2026, 12, 5)
+    out = normalize_loan(loan)
+    assert out is not None
+    assert out["kind"] == "amortizing" and out["remaining"] == "150000" and out["principal"] == "200000"
+    assert out["rate"] == "1.85" and out["startDate"] == "2020-03-01" and out["durationMonths"] == 240
+    assert out["nextPaymentAmount"] == "995.42" and out["nextPaymentDate"] == "2026-12-05"
+    assert out["insuranceRate"] is None
+
+    revolving = normalize_loan(account("rc", Account.TYPE_REVOLVING_CREDIT, "Crédit renouvelable", "-800"))
+    assert revolving is not None and revolving["kind"] == "revolving" and revolving["principal"] is None
+    assert normalize_loan(account("cc", Account.TYPE_CHECKING, "Compte", "10")) is None
+    assert normalize_loan(account("card", Account.TYPE_CARD, "Carte", "-50")) is None

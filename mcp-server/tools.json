@@ -212,6 +212,108 @@
       }
     },
     {
+      "name": "create_liability",
+      "description": "Add a loan (amortizing by default; consumer for a short purchase credit) so net worth counts it: capital, annual rate in percent, start date, duration in months, the user's share (0.5 for two borrowers) and optional borrower insurance, from the lender or from another insurer and then possibly debited apart. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name, e.g. Home loan"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "amortizing",
+              "in_fine",
+              "zero_rate",
+              "step",
+              "bridge",
+              "consumer",
+              "auto",
+              "family",
+              "revolving"
+            ],
+            "description": "Kind of loan"
+          },
+          "principal": {
+            "type": "number",
+            "description": "Capital borrowed"
+          },
+          "annualRate": {
+            "type": "number",
+            "description": "Nominal annual rate in percent, e.g. 3.2"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Date the funds were released, YYYY-MM-DD"
+          },
+          "durationMonths": {
+            "type": "number",
+            "description": "Number of monthly payments"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency, default EUR"
+          },
+          "share": {
+            "type": "number",
+            "description": "Share borne by the user, 0 to 1 (default 1)"
+          },
+          "insuranceMode": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "remaining",
+              "fixed"
+            ],
+            "description": "Borrower insurance premium: annual percent of the capital borrowed (initial), of the capital still due (remaining), or a fixed monthly amount (fixed). Default initial, or fixed when only insuranceMonthly is given"
+          },
+          "insuranceRate": {
+            "type": "number",
+            "description": "Insurance, annual percent (initial and remaining modes)"
+          },
+          "insuranceMonthly": {
+            "type": "number",
+            "description": "Insurance, monthly premium (fixed mode)"
+          },
+          "insurer": {
+            "type": "string",
+            "description": "Insurer, when the cover is not the lender's own (délégation d'assurance)"
+          },
+          "insurancePaidSeparately": {
+            "type": "boolean",
+            "description": "True when the premium is debited apart from the loan installment"
+          },
+          "insuranceAccountId": {
+            "type": "string",
+            "description": "Account the separate premium is debited from (default the loan's account)"
+          },
+          "fees": {
+            "type": "number",
+            "description": "Application fees"
+          },
+          "lender": {
+            "type": "string",
+            "description": "Bank or lender"
+          }
+        },
+        "required": [
+          "name",
+          "principal",
+          "annualRate",
+          "startDate",
+          "durationMonths"
+        ]
+      },
+      "annotations": {
+        "title": "create_liability",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "create_manual_asset",
       "description": "Add an asset held outside the market: physical gold or silver, a property or SCPI parts, a watch, a painting, wine, a car, shares of a start-up, a crowdfunding investment… It creates the asset with its class and details and records its purchase as one undoable entry. Quantity is the number of coins, bars or parts; for a property it is the share held (0.5 for half, at most 1). A metal with its weight follows the metal price; a vehicle loses value along its depreciation curve; the others are valued by the values entered (currentValue now, then record_valuation). Without accountId the asset goes to the \"physical assets\" account, created when missing. Details by type (the \"kind\" must match the type): precious_metal {kind:\"precious_metal\", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: napoleon_20f, napoleon_10f, vreneli_20f, sovereign, half_sovereign, krugerrand_1oz, maple_leaf_gold_1oz, philharmonic_gold_1oz, american_eagle_gold_1oz, britannia_gold_1oz, mexican_50_pesos, us_20_dollars, maple_leaf_silver_1oz, philharmonic_silver_1oz, american_eagle_silver_1oz, britannia_silver_1oz, hercule_50f, hercule_10f, semeuse_5f, maple_leaf_platinum_1oz, gold_bar_1000g, gold_bar_500g, gold_bar_250g, gold_bar_100g, gold_bar_50g, gold_bar_20g, gold_bar_10g, gold_bar_5g, gold_bar_1oz, silver_bar_1000g, silver_bar_500g, silver_bar_100g, platinum_bar_1oz; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; real_estate {kind:\"real_estate\", propertyType: main_residence|rental|secondary|land|parking|scpi, dwelling?: apartment|house, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; collectible {kind:\"collectible\", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; vehicle {kind:\"vehicle\", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; private_equity {kind:\"private_equity\", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}. Requires explicit human confirmation before execution.",
       "inputSchema": {
@@ -375,6 +477,36 @@
       "annotations": {
         "title": "export_gdpr_archive",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_amortization_schedule",
+      "description": "Amortization schedule of one loan (id from list_liabilities): monthly payment, interest, capital, insurance and capital due, from a date (default today).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liabilityId": {
+            "type": "string",
+            "description": "Loan id"
+          },
+          "from": {
+            "type": "string",
+            "description": "First date, YYYY-MM-DD (default today)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Number of months (default 12, at most 600)"
+          }
+        },
+        "required": [
+          "liabilityId"
+        ]
+      },
+      "annotations": {
+        "title": "get_amortization_schedule",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }
@@ -567,6 +699,25 @@
       }
     },
     {
+      "name": "get_net_worth",
+      "description": "Net worth: total assets minus the user's share of the capital due on loans, with the net equity of each asset a loan is linked to.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Base currency (default the user's)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_net_worth",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_portfolio_summary",
       "description": "Get an overall financial summary of the user portfolio (net wealth, cost basis, unrealized profit/loss, and position count).",
       "inputSchema": {
@@ -608,6 +759,29 @@
       },
       "annotations": {
         "title": "get_progress_stats",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_rate_watch",
+      "description": "Rate watch: the market rate for house purchase loans in France (latest monthly ECB figure, or the rate the user entered) and, for each loan, whether renegotiating is worth it (gap of 0.7 point or more, 70 000 or more due, under half the loan elapsed, net gain after penalty and estimated new loan costs). A marketRate parameter tests another rate without saving it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "refresh": {
+            "type": "boolean",
+            "description": "Read the ECB figure again"
+          },
+          "marketRate": {
+            "type": "number",
+            "description": "A rate to test instead, annual percent (not saved)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_rate_watch",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -991,6 +1165,20 @@
       },
       "annotations": {
         "title": "list_instruments",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_liabilities",
+      "description": "List the user's loans and debts: kind, capital borrowed, rate, capital due today (whole loan and the user's share), next monthly payment (and apart its installment and insurance premium), borrower insurance, end date, APR (TAEG) and total cost.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "list_liabilities",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -1503,6 +1691,93 @@
       }
     },
     {
+      "name": "record_liability_event",
+      "description": "Record a change on a loan from a date, leaving the months before untouched: a new rate (renegotiation), an early repayment (with mode, and the penalty actually charged if known) or a new insurance contract (a change of insurer carries the whole new contract; no premium ends the insurance). Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liabilityId": {
+            "type": "string",
+            "description": "Loan id"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date it takes effect, YYYY-MM-DD"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rate",
+              "early_repayment",
+              "insurance"
+            ],
+            "description": "Kind of change"
+          },
+          "annualRate": {
+            "type": "number",
+            "description": "New rate in percent (rate)"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount repaid (early_repayment)"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "reduce_payment",
+              "reduce_duration",
+              "full"
+            ],
+            "description": "Effect of the early repayment"
+          },
+          "penalty": {
+            "type": "number",
+            "description": "Penalty actually charged (early_repayment); omit for the legal maximum of the loan kind, 0 when the contract waives it"
+          },
+          "insuranceMode": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "remaining",
+              "fixed"
+            ],
+            "description": "Borrower insurance premium: annual percent of the capital borrowed (initial), of the capital still due (remaining), or a fixed monthly amount (fixed). Default initial, or fixed when only insuranceMonthly is given"
+          },
+          "insuranceRate": {
+            "type": "number",
+            "description": "Insurance, annual percent (initial and remaining modes)"
+          },
+          "insuranceMonthly": {
+            "type": "number",
+            "description": "Insurance, monthly premium (fixed mode)"
+          },
+          "insurer": {
+            "type": "string",
+            "description": "Insurer, when the cover is not the lender's own (délégation d'assurance)"
+          },
+          "insurancePaidSeparately": {
+            "type": "boolean",
+            "description": "True when the premium is debited apart from the loan installment"
+          },
+          "insuranceAccountId": {
+            "type": "string",
+            "description": "Account the separate premium is debited from (default the loan's account)"
+          }
+        },
+        "required": [
+          "liabilityId",
+          "date",
+          "type"
+        ]
+      },
+      "annotations": {
+        "title": "record_liability_event",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "record_transaction",
       "description": "Record a new operation on an investment account: Buy, Sell, Dividend, Interest, Fee, Deposit or Withdrawal. For Buy and Sell, amount is the quantity and price the unit price; for the others, amount is the cash amount (price omitted or 1). A dividend names its asset. It is saved as its own import batch, so the user can undo it from the import history. Refuses an exact duplicate unless allow_duplicate is true. Requires explicit human confirmation before execution.",
       "inputSchema": {
@@ -1862,6 +2137,50 @@
       "annotations": {
         "title": "set_transaction_category",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "simulate_early_repayment",
+      "description": "Simulate an early repayment on a loan without saving it: penalty, new payment or end date, and interest saved. The penalty defaults to the French legal maximum for the loan kind: property loans 6 months of interest capped at 3 % of the capital due; consumer and car credit 1 % (0.5 % with a year or less left), none up to 10 000 repaid over 12 months, never above the interest still to come; none for revolving, zero-rate and family loans. Pass penalty to use the amount the lender actually charges (0 when the contract waives it).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liabilityId": {
+            "type": "string",
+            "description": "Loan id"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount repaid early"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date, YYYY-MM-DD (default today)"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "reduce_payment",
+              "reduce_duration",
+              "full"
+            ],
+            "description": "Lower the monthly payment, shorten the loan, or repay it all"
+          },
+          "penalty": {
+            "type": "number",
+            "description": "Penalty actually charged, if known (0 when waived); default the legal maximum"
+          }
+        },
+        "required": [
+          "liabilityId",
+          "amount"
+        ]
+      },
+      "annotations": {
+        "title": "simulate_early_repayment",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }
