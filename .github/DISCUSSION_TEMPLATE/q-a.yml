@@ -1,0 +1,29 @@
+title: "[Question] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask anything about installing, syncing or using GlassFolio. Never share credentials, account numbers or real amounts.
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Where do you run GlassFolio?
+      options:
+        - Online (app.glassfolio.dev)
+        - Desktop app
+        - Docker (self-hosted)
+        - From source
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "e.g. 1.1.0"
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What are you trying to do, and what did you try?
+    validations:
+      required: true
