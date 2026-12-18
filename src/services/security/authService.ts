@@ -37,7 +37,7 @@ import {
     SupabaseUserData,
 } from '../supabase/supabaseClient';
 
-function getInitialAuthPreferences(): User['preferences'] {
+function getInitialAuthPreferences(): NonNullable<User['preferences']> {
     const storedTheme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY);
     const validTheme = storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'night'
         ? storedTheme
@@ -430,8 +430,8 @@ export class LocalAuthProvider implements IAuthProvider {
             }
 
             const existingDemo = await userRepository.getUser();
-            const storedTheme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY) as User['preferences']['theme'];
-            const storedLang = appStorage.getItem(PUBLIC_LANG_STORAGE_KEY) as User['preferences']['language'];
+            const storedTheme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY) as NonNullable<User['preferences']>['theme'];
+            const storedLang = appStorage.getItem(PUBLIC_LANG_STORAGE_KEY) as NonNullable<User['preferences']>['language'];
 
             const demoUser: User = {
                 id: 'demo-123',
@@ -901,7 +901,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         if (vaultService.isGoogleDriveVault()) return vaultService.unlockWithDeviceKey(session.user.id);
         if (vaultService.isLegacyIdentityGoogleVault() && session.user.email) {
             try {
-                await vaultService.unlockOAuthVault(`gf-oauth-e2ee-v1:${session.user.id}:${session.user.email.trim().toLowerCase()}`);
+                await vaultService.unlockOAuthVault(`gf-oauth-e2ee-v1:${session.user.id}:${(session.user.email ?? '').trim().toLowerCase()}`);
                 return true;
             } catch {
                 return false;
@@ -1129,7 +1129,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
                     callbackResult.accessToken,
                     session.user.id
                 );
-                const legacyOAuthSecret = `gf-oauth-e2ee-v1:${session.user.id}:${session.user.email.trim().toLowerCase()}`;
+                const legacyOAuthSecret = `gf-oauth-e2ee-v1:${session.user.id}:${(session.user.email ?? '').trim().toLowerCase()}`;
                 const migrateRes = await vaultService.migrateLegacyGoogleVault(
                     legacyOAuthSecret,
                     driveKey.driveSecret,
@@ -1198,20 +1198,20 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         const metadata = (session.user.user_metadata || {}) as Record<string, unknown>;
         const googleName = (typeof metadata.full_name === 'string' && metadata.full_name)
             || (typeof metadata.name === 'string' && metadata.name)
-            || session.user.email.split('@')[0]
+            || (session.user.email ?? '').split('@')[0]
             || 'Investor';
         const googleAvatar = (typeof metadata.avatar_url === 'string' && metadata.avatar_url)
             || (typeof metadata.picture === 'string' && metadata.picture)
             || '';
 
-        if (user && (user.id === 'u1' || user.email.toLowerCase() === 'demo@glassfolio.com' || (user.id !== session.user.id && user.email.toLowerCase() !== session.user.email.toLowerCase()))) {
+        if (user && (user.id === 'u1' || user.email.toLowerCase() === 'demo@glassfolio.com' || (user.id !== session.user.id && user.email.toLowerCase() !== (session.user.email ?? '').toLowerCase()))) {
             user = null;
         }
 
         if (!user) {
             user = {
                 id: session.user.id,
-                email: session.user.email,
+                email: session.user.email ?? '',
                 name: googleName,
                 avatar: googleAvatar,
                 authProvider: 'google',
@@ -1368,7 +1368,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
             ...options,
             locale: getInitialAuthPreferences().language,
         });
-        if (session.accessToken && session.user.email_confirmed_at !== null) this.pendingSignupSession = session;
+        if (session.accessToken && session.user && session.user.email_confirmed_at !== null) this.pendingSignupSession = session;
         this.signupDraft = { email: email.trim().toLowerCase(), password, name: name.trim() };
         return { email: email.trim().toLowerCase(), name: name.trim() || 'Investor' };
     }

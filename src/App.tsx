@@ -36,7 +36,6 @@ import { LegacyHashRedirect } from './components/ui/LegacyHashRedirect';
 import { ConsentGatedAnalytics } from './components/ConsentGatedAnalytics';
 
 // Lazy-loaded showcase & legal pages to preserve core bundle budget
-// @ts-expect-error import.meta.env is injected by Vite at compile time
 const isShowcaseExcluded = import.meta.env.VITE_APP_TARGET === 'app';
 // Import tooling is only needed on /import: keep it out of the main bundle
 // Only used on the return from Google sign-in: keep it (and the recovery-key modal) out of the main bundle.

@@ -96,7 +96,7 @@ const AssetEditor: React.FC<{
                     {issues.map((issue, idx) => (
                         <li key={`${issue.code}-${idx}`} className={`flex items-start gap-2 text-xs ${issue.severity === 'error' ? 'text-error' : issue.severity === 'warning' ? 'text-warning' : 'text-tertiary'}`}>
                             {issue.severity === 'info' ? <Info size={14} className="shrink-0 mt-0.5" /> : <AlertTriangle size={14} className="shrink-0 mt-0.5" />}
-                            <span>{t(`portfolio:positions.editAsset.issues.${issue.code}`, issue.params)}</span>
+                            <span>{t(`portfolio:positions.editAsset.issues.${issue.code}`, issue.params ?? {})}</span>
                         </li>
                     ))}
                 </ul>

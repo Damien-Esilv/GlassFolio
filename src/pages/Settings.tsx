@@ -8,7 +8,7 @@ import { Building2,
     Info, AlertCircle, FileSpreadsheet, UserX, AlertTriangle, Link2, Wallet } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { UserPreferences, NotificationCategoryPreferences } from '../types';
+import { UserPreferences, NotificationCategoryPreferences, FiscalProfile } from '../types';
 import ImportBatchList from '../components/ImportBatchList';
 import { useData } from '../context/DataContext';
 import { canExportAccountData, exportBackupJSON, exportRGPDZip, exportTransactionsCSV } from '../services/exportService';
@@ -152,7 +152,15 @@ const Settings: React.FC = () => {
     });
 
     // Fiscal Profile State
-    const [fiscalData, setFiscalData] = useState({
+    const [fiscalData, setFiscalData] = useState<{
+        familyStatus: FiscalProfile['familyStatus'] | '';
+        fiscalShares: number;
+        otherTaxableIncome: number;
+        hasOpted2OP: boolean;
+        taxResidenceCountries: string[];
+        department: string;
+        taxZone: FiscalProfile['taxZone'] | '';
+    }>({
         familyStatus: user?.preferences?.fiscalProfile?.familyStatus || '',
         fiscalShares: user?.preferences?.fiscalProfile?.fiscalShares || 1,
         otherTaxableIncome: user?.preferences?.fiscalProfile?.otherTaxableIncome || 0,
@@ -294,7 +302,7 @@ const Settings: React.FC = () => {
         const newFiscal = { ...fiscalData, ...updates };
         setFiscalData(newFiscal);
         try {
-            await updateProfile({ preferences: { fiscalProfile: newFiscal } });
+            await updateProfile({ preferences: { fiscalProfile: { ...newFiscal, familyStatus: newFiscal.familyStatus || undefined, taxZone: newFiscal.taxZone || undefined } } });
             setSuccessMsg(t('tax:settings.autoSaved'));
             setTimeout(() => setSuccessMsg(''), 2500);
         } catch (err) {
@@ -494,7 +502,7 @@ const Settings: React.FC = () => {
                                         </div>
                                         <select
                                             value={prefData.language}
-                                            onChange={(e) => updatePreference('language', e.target.value)}
+                                            onChange={(e) => updatePreference('language', e.target.value as UserPreferences['language'])}
                                             className="bg-subtle border border-border text-primary text-sm rounded-lg p-2 min-w-[120px]"
                                         >
                                             <option value="en">{t('settings:preferences.english')}</option>

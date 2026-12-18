@@ -80,7 +80,7 @@ describe('Email template builder (Epic E25 — TGLA-084)', () => {
     it('supports a new language by only adding a locale JSON file', () => {
         const dir = mkdtempSync(join(tmpdir(), 'gf-email-'));
         cpSync(TEMPLATES_DIR, dir, { recursive: true });
-        const en = JSON.parse(JSON.stringify(loadLocales(TEMPLATES_DIR).en)) as {
+        const en = JSON.parse(JSON.stringify((loadLocales(TEMPLATES_DIR) as Record<string, unknown>).en)) as {
             events: Record<string, Record<string, string>>;
         };
         en.events.confirmation.heading = 'Confirma tu correo';

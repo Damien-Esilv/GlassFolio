@@ -38,8 +38,8 @@ const maskEmail = (email: string): string => {
 };
 
 /** Sanitizes any email addresses from audit details to prevent leaking personal info to LLMs. */
-const sanitizeAuditDetails = (text: string): string =>
-  text.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, (email) => maskEmail(email));
+const sanitizeAuditDetails = (text: string | undefined): string =>
+  (text ?? '').replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, (email) => maskEmail(email));
 
 export const getSecurityStatusTool: AIToolDefinition<
   { includeAuditHistory?: boolean },

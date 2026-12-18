@@ -51,7 +51,7 @@ if (!globalThis.IntersectionObserver) {
 // ── Canvas 2D context stub for jsdom ──────────────────────────────────────
 if (typeof HTMLCanvasElement !== 'undefined') {
   const originalGetContext = HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext = function (contextId: string, ...args: any[]) {
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, contextId: string, ...args: any[]) {
     if (contextId === '2d') {
       return {
         canvas: this,

@@ -58,7 +58,7 @@ export const transactionRepository = {
 export const portfolioRepository = {
   getPositions: (): Promise<Position[]> => activeRepositories.portfolio.getPositions(),
   savePositions: (positions: Position[]): Promise<void> => activeRepositories.portfolio.savePositions(positions),
-  updatePosition: (id: string, updates: Partial<Position>): Promise<Position> => activeRepositories.portfolio.updatePosition(id, updates),
+  updatePosition: (id: string, updates: Partial<Position>): Promise<Position | null> => activeRepositories.portfolio.updatePosition(id, updates),
 };
 
 export const goalRepository = {

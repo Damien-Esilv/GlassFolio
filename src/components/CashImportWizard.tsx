@@ -284,9 +284,9 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
               className="hidden"
               id="cash-csv-file"
             />
-            <label htmlFor="cash-csv-file" className="inline-block mt-6">
-              <Button as="span">{t('common:buttons.browse')}</Button>
-            </label>
+            <Button type="button" className="mt-6" onClick={() => document.getElementById('cash-csv-file')?.click()}>
+              {t('common:buttons.browse')}
+            </Button>
           </div>
 
           <div className="flex justify-start">

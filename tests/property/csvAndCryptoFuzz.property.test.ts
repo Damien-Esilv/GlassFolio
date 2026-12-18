@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { decodeCsvBuffer, detectDelimiter, parseCSVText } from '../../src/services/import/csvCore';
 import { sanitizeCSVRow } from '../../src/services/import/csvParser';
 import { readZipTextEntries } from '../../src/services/import/zipReader';
@@ -43,7 +43,7 @@ describe('CSV / ZIP Byte-Stream Fuzzing & WebCrypto Property Invariants (TGLA-21
 
     it('rejects or safely handles arbitrary corrupted binary streams in readZipTextEntries without hanging', async () => {
       await fc.assert(
-        fc.asyncProperty(fc.uint8Array({ minLength: 0, maxLength: 1024 }), async (bytes) => {
+        fc.property(fc.uint8Array({ minLength: 0, maxLength: 1024 }), async (bytes) => {
           try {
             const files = await readZipTextEntries(bytes.buffer);
             expect(typeof files).toBe('object');
@@ -78,7 +78,7 @@ describe('CSV / ZIP Byte-Stream Fuzzing & WebCrypto Property Invariants (TGLA-21
   describe('Zero-Knowledge WebCrypto AES-256-GCM & Recovery Key Properties', () => {
     it('round-trips arbitrary Unicode JSON strings through AES-256-GCM and rejects mismatched AAD or bit-flips', async () => {
       await fc.assert(
-        fc.asyncProperty(
+        fc.property(
           fc.string({ minLength: 0, maxLength: 500 }),
           fc.string({ minLength: 1, maxLength: 40 }),
           async (plaintext, aad) => {

@@ -60,7 +60,7 @@ describe.runIf(process.platform === 'darwin')('macOS guided update (real swap on
       manifest: { version },
       file: { name: 'GlassFolio-mac-arm64.zip', size: bytes.length, sha512: crypto.createHash('sha512').update(bytes).digest('hex') },
       workRoot: root,
-      fetchImpl: async () => new Response(bytes),
+      fetchImpl: async () => new Response(new Uint8Array(bytes)),
     });
 
   it('unpacks a verified zip into a bundle of the announced version', async () => {
@@ -84,7 +84,7 @@ describe.runIf(process.platform === 'darwin')('macOS guided update (real swap on
     const launcher = path.join(root, 'launcher.sh');
     fs.writeFileSync(launcher, `#!/bin/sh\necho "$1" > "${marker}"\n`, { mode: 0o755 });
     const oldApp = spawn('/bin/sleep', ['1']);
-    applyMacUpdate({ pid: oldApp.pid, currentBundlePath: current, newBundlePath: staged.newBundlePath, workDir: staged.workDir, launcher });
+    applyMacUpdate({ pid: oldApp.pid ?? 0, currentBundlePath: current, newBundlePath: staged.newBundlePath, workDir: staged.workDir, launcher });
 
     await expect.poll(() => fs.existsSync(marker), { timeout: 8000, interval: 100 }).toBe(true);
     expect(fs.readFileSync(path.join(current, 'Contents', 'MacOS', 'GlassFolio'), 'utf8')).toBe('version 1.1.0');

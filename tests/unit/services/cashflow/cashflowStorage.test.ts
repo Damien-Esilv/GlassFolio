@@ -202,7 +202,7 @@ describe('recurring payments (TGLA-255)', () => {
         const netflix = items.find(item => item.label.toUpperCase().includes('NETFLIX'));
         expect(netflix).toMatchObject({ direction: 'out', cadence: 'monthly', status: 'detected' });
         expect(netflix?.payments[0]).toMatchObject({ amount: -13.49, expected: false });
-        expect(netflix?.payments[0].date >= start).toBe(true);
+        expect((netflix?.payments[0]?.date ?? '') >= start).toBe(true);
     });
 
     it('a series set aside leaves the recurring payments, then comes back', async () => {

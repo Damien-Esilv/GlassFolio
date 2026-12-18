@@ -115,7 +115,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
         || (showReminder && !reminder.off && !isValidInterval(reminder.intervalMonths));
 
     const describe = (issue: InstrumentIssue): string =>
-        t(`positions.editAsset.issues.${issue.code}`, issue.params);
+        t(`positions.editAsset.issues.${issue.code}`, issue.params ?? {});
 
     const save = async (mergeInto?: string): Promise<void> => {
         setSaving(true);

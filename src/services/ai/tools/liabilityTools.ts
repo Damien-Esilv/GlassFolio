@@ -96,7 +96,7 @@ export const getNetWorthTool: AIToolDefinition<{ currency?: string }, unknown> =
     name: 'get_net_worth',
     description: 'Net worth: total assets minus the user\'s share of the capital due on loans, with the net equity of each asset a loan is linked to.',
     parameters: { type: 'object', properties: { currency: { type: 'string', description: 'Base currency (default the user\'s)' } } },
-    execute: async (params, context) => liabilityService.getNetWorth((params.currency || context.currency || 'EUR').toUpperCase()),
+    execute: async (params, context) => liabilityService.getNetWorth((params.currency || context?.currency || 'EUR').toUpperCase()),
 };
 
 export const simulateEarlyRepaymentTool: AIToolDefinition<{ liabilityId: string; amount: number; date?: string; mode?: EarlyRepaymentMode; penalty?: number }, unknown> = {

@@ -96,7 +96,7 @@ export interface IAuthProvider {
     /** Abandons a sign-in waiting for its second factor (locks the vault / ends the AAL1 session). */
     cancelSecondFactor?(): Promise<void>;
     changeEmail?(currentPassword: string, newEmail: string): Promise<void>;
-    changePassword?(oldPassword: string, newPassword: string, options?: { nonce?: string; totpCode?: string; factorId?: string }): Promise<void>;
+    changePassword(oldPassword: string, newPassword: string, options?: { nonce?: string; totpCode?: string; factorId?: string }): Promise<void>;
     requestPasswordReset?(email: string, redirectTo?: string, options?: { captchaToken?: string }): Promise<void>;
     recoverPassword?(recoveryKey: string, newPassword: string): Promise<{ newRecoveryKey: string }>;
     resendEmailVerification?(email?: string, options?: { captchaToken?: string }): Promise<void>;
@@ -124,7 +124,7 @@ export interface IAuthProvider {
     verifyTotpCode?(code: string, factorId?: string): Promise<void>;
     unenrollMfa?(factorId: string): Promise<void>;
     listMfaFactors?(): Promise<Array<{ id: string; factor_type: string; friendly_name?: string; created_at?: string }>>;
-    deleteAccountPermanently?(options: { password?: string; confirmationText?: string }): Promise<void>;
+    deleteAccountPermanently?(options?: { password?: string; confirmationText?: string }): Promise<void>;
     /**
      * Step-up before a sensitive action. Local: vault password + local factor. Cloud: a fresh
      * sign-in with the password, raised to AAL2 by TOTP or confirmed by a Supabase passkey.

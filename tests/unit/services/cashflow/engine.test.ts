@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { merchantKey, displayLabel, normalizeText, containsWords, merchantInitials } from '../../../../src/services/cashflow/text';
 import { readBankHints, withBankHints } from '../../../../src/services/cashflow/bankHints';
 import {

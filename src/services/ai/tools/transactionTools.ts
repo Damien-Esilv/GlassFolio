@@ -221,7 +221,7 @@ export const recordTransactionTool: AIToolDefinition<
       return { success: false, error: `No account is named "${params.account}".` };
     }
 
-    const currency = (params.currency || context.currency || 'EUR').toUpperCase();
+    const currency = (params.currency || context?.currency || 'EUR').toUpperCase();
     const accounts = db.getAccounts();
     const account = (params.account ? findAccountByName(params.account) : undefined)
       ?? accounts.find(a => a.defaultCurrency?.toUpperCase() === currency)
