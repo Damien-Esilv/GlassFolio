@@ -13,27 +13,27 @@ export const CashflowEmptyState: React.FC<{ onCreate: () => void; woobAvailable:
 
     const action = 'flex items-center gap-3 p-4 rounded-2xl bg-subtle border border-subtle hover:border-primary text-left transition-colors';
     return (
-        <section className="rounded-2xl bg-card border border-border shadow-lg p-8 text-center space-y-6 animate-fade-in-up">
-            <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-                <Wallet size={28} aria-hidden="true" />
+        <section className="rounded-2xl bg-card border border-border p-8 text-center space-y-6 animate-fade-in-up">
+            <div className="mx-auto w-14 h-14 rounded-2xl bg-subtle border border-subtle text-secondary flex items-center justify-center">
+                <Wallet size={24} aria-hidden="true" />
             </div>
             <div className="space-y-2 max-w-xl mx-auto">
-                <h2 className="text-xl font-bold text-primary">{t('cashflow:empty.title')}</h2>
+                <h2 className="text-xl font-medium text-primary">{t('cashflow:empty.title')}</h2>
                 <p className="text-sm text-secondary">{t('cashflow:empty.body')}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-3xl mx-auto">
                 <Link to="/import" className={action}>
                     <Upload size={20} className="text-primary shrink-0" />
-                    <span className="text-sm font-semibold text-primary">{t('cashflow:empty.importFile')}</span>
+                    <span className="text-sm font-medium text-primary">{t('cashflow:empty.importFile')}</span>
                 </Link>
                 <button type="button" onClick={onCreate} className={action}>
                     <PenLine size={20} className="text-primary shrink-0" />
-                    <span className="text-sm font-semibold text-primary">{t('cashflow:empty.createManual')}</span>
+                    <span className="text-sm font-medium text-primary">{t('cashflow:empty.createManual')}</span>
                 </button>
                 {woobAvailable ? (
                     <Link to="/settings?tab=connections" className={action}>
                         <Landmark size={20} className="text-primary shrink-0" />
-                        <span className="text-sm font-semibold text-primary">{t('cashflow:empty.connectWoob')}</span>
+                        <span className="text-sm font-medium text-primary">{t('cashflow:empty.connectWoob')}</span>
                     </Link>
                 ) : (
                     <div className="flex items-center gap-3 p-4 rounded-2xl border border-dashed border-subtle text-left">

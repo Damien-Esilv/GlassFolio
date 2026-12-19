@@ -143,8 +143,8 @@ export const StepUpAuthModal: React.FC<StepUpAuthModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in">
-      <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-menu-in">
+      <div className="relative w-full max-w-md bg-card border border-subtle rounded-[20px] p-6 sm:p-8 space-y-5 shadow-float">
         <div className="flex items-center gap-3">
           <div
             className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border ${
@@ -156,7 +156,7 @@ export const StepUpAuthModal: React.FC<StepUpAuthModalProps> = ({
             <ShieldAlert size={24} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-primary">
+            <h2 className="text-lg font-medium text-primary">
               {title || t('security:stepUp.title')}
             </h2>
             <p className="text-xs text-secondary mt-0.5">
@@ -257,7 +257,7 @@ export const StepUpAuthModal: React.FC<StepUpAuthModalProps> = ({
                       disabled={isLoading}
                       className="text-xs text-brand hover:underline inline-flex items-center gap-1 font-medium"
                     >
-                      <Fingerprint size={12} />
+                      <Fingerprint size={14} />
                       <span>{t('security:stepUp.usePasskeyButton')}</span>
                     </button>
                   )}
@@ -275,7 +275,7 @@ export const StepUpAuthModal: React.FC<StepUpAuthModalProps> = ({
                     autoComplete="one-time-code"
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value.replace(/[^0-9A-Za-z-]/g, '').slice(0, 9))}
-                    className="w-full pl-9 bg-subtle border border-subtle text-primary text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 placeholder-tertiary font-mono tracking-wider"
+                    className="w-full pl-9 bg-subtle border border-subtle text-primary text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 placeholder-tertiary font-mono"
                     placeholder={t('security:stepUp.totpPlaceholder')}
                   />
                 </div>

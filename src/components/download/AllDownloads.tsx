@@ -64,11 +64,11 @@ export const AllDownloads: React.FC<AllDownloadsProps> = ({ detected, open, onTo
         className="w-full flex items-center justify-between gap-4 rounded-2xl border border-subtle bg-card hover:bg-card-hover px-6 py-5 text-left transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
       >
         <span>
-          <span className="block text-lg font-bold text-primary">{t('download:all.title')}</span>
+          <span className="block text-lg font-medium text-primary">{t('download:all.title')}</span>
           <span className="block text-sm text-secondary mt-0.5">{t('download:all.subtitle')}</span>
         </span>
         <ChevronDown
-          size={22}
+          size={20}
           aria-hidden="true"
           className={`shrink-0 text-brand transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
         />
@@ -96,14 +96,14 @@ export const AllDownloads: React.FC<AllDownloadsProps> = ({ detected, open, onTo
                   tabIndex={active === os ? 0 : -1}
                   onClick={() => setChosen(os)}
                   onKeyDown={(event) => handleTabKey(event, index)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary ${
-                    active === os ? 'bg-card text-primary shadow-md' : 'text-secondary hover:text-primary'
+                  className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary ${
+                    active === os ? 'bg-card text-primary' : 'text-secondary hover:text-primary'
                   }`}
                 >
                   {OS_ICONS[os]}
                   <span>{t(`download:platforms.${os}.name`)}</span>
                   {detected === os && (
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-brand bg-brand/10 border border-brand/30 rounded-full px-2 py-0.5">
+                    <span className="text-xs font-medium text-brand bg-brand/10 border border-brand/30 rounded-full px-2 py-0.5">
                       {t('download:all.yours')}
                     </span>
                   )}
@@ -124,9 +124,9 @@ export const AllDownloads: React.FC<AllDownloadsProps> = ({ detected, open, onTo
                         transition={{ delay: 0.12 + index * 0.09, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                         className="flex flex-col sm:flex-row sm:items-center gap-5 rounded-2xl border border-subtle bg-subtle/50 p-5 sm:p-6"
                       >
-                        <div className="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">{OS_ICONS[os]}</div>
+                        <div className="w-12 h-12 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">{OS_ICONS[os]}</div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-base font-bold text-primary">{t(`download:platforms.${os}.variants.${item.id}`)}</p>
+                          <p className="text-base font-medium text-primary">{t(`download:platforms.${os}.variants.${item.id}`)}</p>
                           <p className="text-xs text-tertiary mt-1 break-all">{item.file}</p>
                         </div>
                         <DownloadButton
@@ -142,7 +142,7 @@ export const AllDownloads: React.FC<AllDownloadsProps> = ({ detected, open, onTo
                   </ul>
                   <p className="text-sm text-secondary leading-relaxed max-w-prose mb-10">{t(`download:platforms.${os}.hint`)}</p>
 
-                  <h3 className="text-xl font-bold text-primary mb-2">{t(`download:firstLaunch.${os}.title`)}</h3>
+                  <h3 className="text-xl font-medium text-primary mb-2">{t(`download:firstLaunch.${os}.title`)}</h3>
                   <p className="text-[15px] text-secondary leading-relaxed max-w-prose mb-6">{t('download:firstLaunch.intro')}</p>
                   <ol className="space-y-4 list-none max-w-2xl">
                     {STEP_KEYS[os].map((step, index) => (
@@ -153,7 +153,7 @@ export const AllDownloads: React.FC<AllDownloadsProps> = ({ detected, open, onTo
                         transition={{ delay: 0.4 + index * 0.12, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                         className="flex items-start gap-4"
                       >
-                        <span aria-hidden="true" className="mt-0.5 w-8 h-8 rounded-full bg-brand/10 text-brand text-sm font-bold flex items-center justify-center shrink-0">
+                        <span aria-hidden="true" className="mt-0.5 w-8 h-8 rounded-full bg-brand/10 text-brand text-sm font-medium flex items-center justify-center shrink-0">
                           {index + 1}
                         </span>
                         <span className="text-[15px] text-secondary leading-relaxed">{t(`download:firstLaunch.${os}.steps.${step}`)}</span>

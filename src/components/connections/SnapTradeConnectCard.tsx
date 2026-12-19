@@ -168,7 +168,7 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
         <div className="flex items-start gap-3">
             <Briefcase size={20} className="text-brand shrink-0 mt-1" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-                <h3 className="text-lg font-semibold text-primary">{t('settings:connections.snaptrade.title')}</h3>
+                <h3 className="text-lg font-medium text-primary">{t('settings:connections.snaptrade.title')}</h3>
                 <p className="text-sm text-secondary mt-1">
                     {t(connection ? 'settings:connections.snaptrade.connectedHint' : 'settings:connections.snaptrade.description')}
                 </p>
@@ -181,7 +181,7 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
         const names = connection.publicParams.accountNames ?? {};
         const linked = Object.entries(connection.accountMap);
         return (
-            <div className="bg-card rounded-xl p-6 shadow-lg border border-border">
+            <div className="bg-card rounded-2xl p-6 border border-border">
                 {header}
                 <p className="flex items-center gap-1.5 text-xs text-secondary mt-3">
                     <CheckCircle2 size={14} className="text-positive" aria-hidden="true" />
@@ -189,7 +189,7 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
                 </p>
                 {external === null && (
                     <>
-                        <h4 className="text-sm font-semibold text-primary mt-5 mb-2">{t('settings:connections.snaptrade.accountsTitle')}</h4>
+                        <h4 className="text-sm font-medium text-primary mt-5 mb-2">{t('settings:connections.snaptrade.accountsTitle')}</h4>
                         {linked.length === 0 ? (
                             <p className="text-sm text-tertiary">{t('settings:connections.snaptrade.noLinkedAccounts')}</p>
                         ) : (
@@ -216,13 +216,13 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
     }
 
     return (
-        <div className="bg-card rounded-xl p-6 shadow-lg border border-border">
+        <div className="bg-card rounded-2xl p-6 border border-border">
             {header}
             <ol className="list-decimal list-inside text-sm text-secondary space-y-1 mt-4 mb-4">
                 <li>
                     {t('settings:connections.snaptrade.steps.account')}{' '}
                     <a href={SNAPTRADE_PERSONAL_URL} target="_blank" rel="noopener noreferrer" className="text-brand inline-flex items-center gap-1">
-                        snaptrade.com <ExternalLink size={12} aria-hidden="true" />
+                        snaptrade.com <ExternalLink size={14} aria-hidden="true" />
                     </a>
                 </li>
                 <li>{t('settings:connections.snaptrade.steps.link')}</li>

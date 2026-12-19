@@ -64,15 +64,15 @@ export const SecuritySection: React.FC = () => {
                 }}
                 className="flex flex-col"
               >
-                <div className="relative z-10 w-14 h-14 mx-auto md:mx-0 md:self-center rounded-2xl bg-canvas border border-strong flex items-center justify-center text-brand shadow-lg mb-5">
+                <div className="relative z-10 w-14 h-14 mx-auto md:mx-0 md:self-center rounded-2xl bg-canvas border border-strong flex items-center justify-center text-brand shadow-float mb-5">
                   {index === STAGES.length - 1 ? (
-                    isSealed ? <Lock size={22} /> : <Unlock size={22} />
+                    isSealed ? <Lock size={20} /> : <Unlock size={20} />
                   ) : (
-                    <Icon size={22} />
+                    <Icon size={20} />
                   )}
                 </div>
                 <div className="flex-1 rounded-2xl border border-subtle bg-canvas p-6">
-                  <p className="text-base font-bold text-primary mb-3">{t(`landing:security.stages.${key}.title`)}</p>
+                  <p className="text-base font-medium text-primary mb-3">{t(`landing:security.stages.${key}.title`)}</p>
                   <ul className="space-y-2.5">
                     {POINT_KEYS.map((point) => (
                       <li key={point} className="text-sm text-secondary leading-relaxed">
@@ -88,7 +88,7 @@ export const SecuritySection: React.FC = () => {
 
         {/* Key management: the same promise in local and cloud */}
         <div className="mt-14">
-          <h3 className="text-xl sm:text-2xl font-bold text-primary tracking-tight mb-6">{t('landing:security.keys.title')}</h3>
+          <h3 className="text-xl sm:text-2xl font-medium text-primary tracking-tight mb-6">{t('landing:security.keys.title')}</h3>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
             {KEY_FACTS.map(({ key, icon: Icon }, index) => (
               <m.li
@@ -100,7 +100,7 @@ export const SecuritySection: React.FC = () => {
                 className="border-t-2 border-brand/30 pt-4"
               >
                 <Icon size={20} className="text-brand mb-3" />
-                <p className="text-sm font-bold text-primary mb-1.5">{t(`landing:security.keys.${key}.title`)}</p>
+                <p className="text-sm font-medium text-primary mb-1.5">{t(`landing:security.keys.${key}.title`)}</p>
                 <p className="text-sm text-secondary leading-relaxed">{t(`landing:security.keys.${key}.body`)}</p>
               </m.li>
             ))}
@@ -109,7 +109,7 @@ export const SecuritySection: React.FC = () => {
 
         {/* Automatic sync: where each kind of secret lives (the sync page links here) */}
         <div id="sync-secrets" className="mt-14 scroll-mt-20">
-          <h3 className="text-xl sm:text-2xl font-bold text-primary tracking-tight mb-2">{t('landing:security.sync.title')}</h3>
+          <h3 className="text-xl sm:text-2xl font-medium text-primary tracking-tight mb-2">{t('landing:security.sync.title')}</h3>
           <p className="text-sm text-secondary mb-6">{t('landing:security.sync.subtitle')}</p>
           <ul className="grid md:grid-cols-3 gap-6">
             {SYNC_FACTS.map(({ key, icon: Icon }, index) => (
@@ -122,7 +122,7 @@ export const SecuritySection: React.FC = () => {
                 className="rounded-2xl border border-subtle bg-canvas p-6"
               >
                 <Icon size={20} className="text-brand mb-3" aria-hidden="true" />
-                <p className="text-sm font-bold text-primary mb-1.5">{t(`landing:security.sync.items.${key}.title`)}</p>
+                <p className="text-sm font-medium text-primary mb-1.5">{t(`landing:security.sync.items.${key}.title`)}</p>
                 <p className="text-sm text-secondary leading-relaxed">{t(`landing:security.sync.items.${key}.body`)}</p>
               </m.li>
             ))}

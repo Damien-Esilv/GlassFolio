@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
 import { Cpu, Cloud, PlugZap, ShieldCheck, EyeOff, CheckCircle2, Wrench, ArrowRight } from 'lucide-react';
 import { BrowserFrame, SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH } from './BrowserFrame';
-import { TiltCard } from './motion/TiltCard';
 import { Reveal } from './motion/Reveal';
 import { AI_TOOL_COUNT } from '../../constants/productFacts';
 import { LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S, LANDING_STAGGER_S } from '../../constants/animations';
@@ -48,7 +47,7 @@ export const AiChoiceSection: React.FC = () => {
           transition={{ duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
           className="w-full max-w-5xl mx-auto mb-14"
         >
-          <BrowserFrame address={t('landing:story.addressBar')} className="w-full shadow-2xl">
+          <BrowserFrame address={t('landing:story.addressBar')} className="w-full">
             <div style={{ aspectRatio: `${SCREENSHOT_WIDTH} / ${SCREENSHOT_HEIGHT}` }}>
               <img
                 src={`/screenshots/${lang}/ai-assistant.webp`}
@@ -73,24 +72,24 @@ export const AiChoiceSection: React.FC = () => {
               transition={{ delay: index * LANDING_STAGGER_S, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
               className="h-full flex"
             >
-              <TiltCard maxTilt={4} className="h-full w-full rounded-2xl border border-subtle bg-card p-6 hover:border-brand/40 transition-colors flex flex-col justify-between">
+              <div className="h-full w-full rounded-2xl border border-subtle bg-card p-6 hover:border-strong transition-colors flex flex-col justify-between">
                 <div>
-                  <div className="w-11 h-11 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-4">
-                    <Icon size={21} />
+                  <div className="w-11 h-11 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center mb-4">
+                    <Icon size={20} />
                   </div>
-                  <p className="text-base font-bold text-primary mb-2">{t(`landing:aiChoice.runtimes.${key}.title`)}</p>
+                  <p className="text-base font-medium text-primary mb-2">{t(`landing:aiChoice.runtimes.${key}.title`)}</p>
                   <p className="text-sm text-secondary leading-relaxed mb-4">{t(`landing:aiChoice.runtimes.${key}.body`)}</p>
                 </div>
                 <div className="pt-3 border-t border-subtle/60 mt-auto">
-                  <p className="text-xs font-semibold text-tertiary">{t(`landing:aiChoice.runtimes.${key}.examples`)}</p>
+                  <p className="text-xs font-medium text-tertiary">{t(`landing:aiChoice.runtimes.${key}.examples`)}</p>
                 </div>
-              </TiltCard>
+              </div>
             </m.li>
           ))}
         </ul>
 
         <div className="rounded-2xl border border-subtle bg-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center gap-5 md:gap-8">
-          <p className="inline-flex items-center gap-2 text-sm font-bold text-primary shrink-0">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-primary shrink-0">
             <ShieldCheck size={18} className="text-positive" />
             {t('landing:aiChoice.guardrailsTitle')}
           </p>
@@ -106,7 +105,7 @@ export const AiChoiceSection: React.FC = () => {
 
         {/* The providers of the built-in assistant (AIProviderType): your own API key, or Ollama on your computer */}
         <Reveal className="mt-14">
-          <h2 className="text-xl sm:text-2xl font-bold text-primary tracking-tight mb-2">{t('landing:aiChoice.providers.title')}</h2>
+          <h2 className="text-xl sm:text-2xl font-medium text-primary tracking-tight mb-2">{t('landing:aiChoice.providers.title')}</h2>
           <p className="text-sm text-secondary leading-relaxed max-w-3xl mb-6">{t('landing:aiChoice.providers.body')}</p>
           <ul aria-label={t('landing:aiChoice.providers.listLabel')} className="flex flex-wrap gap-3">
             {AI_PROVIDERS.map((provider) => (
@@ -119,7 +118,7 @@ export const AiChoiceSection: React.FC = () => {
 
         {/* The AI clients the MCP bridge is documented for, from the same list as the settings and /docs */}
         <Reveal className="mt-14">
-          <h2 className="text-xl sm:text-2xl font-bold text-primary tracking-tight mb-2">{t('landing:aiChoice.clients.title')}</h2>
+          <h2 className="text-xl sm:text-2xl font-medium text-primary tracking-tight mb-2">{t('landing:aiChoice.clients.title')}</h2>
           <p className="text-sm text-secondary leading-relaxed max-w-3xl mb-6">{t('landing:aiChoice.clients.body')}</p>
           <ul className="flex flex-wrap gap-3 mb-6">
             {MCP_CLIENTS.map((client) => (
@@ -128,14 +127,14 @@ export const AiChoiceSection: React.FC = () => {
               </li>
             ))}
           </ul>
-          <Link to={buildPublicPagePath('/docs')} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+          <Link to={buildPublicPagePath('/docs')} className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline">
             <span>{t('landing:aiChoice.clients.docsLink')}</span>
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </Reveal>
 
         {/* Legal & Trademark Disclaimer */}
-        <p className="text-[11px] text-tertiary text-center mt-6 leading-relaxed max-w-4xl mx-auto">
+        <p className="text-xs text-tertiary text-center mt-6 leading-relaxed max-w-4xl mx-auto">
           {t('landing:aiChoice.trademarkNotice')}
         </p>
       </div>

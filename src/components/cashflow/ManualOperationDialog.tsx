@@ -97,10 +97,10 @@ export const ManualOperationDialog: React.FC<{
                 aria-modal="true"
                 aria-label={t('cashflow:manual.title')}
                 onSubmit={submit}
-                className="bg-card border border-subtle rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4"
+                className="bg-card border border-subtle rounded-[20px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-float"
             >
                 <div className="flex items-center justify-between border-b border-subtle pb-3">
-                    <h3 className="text-lg font-bold text-primary">{t('cashflow:manual.title')}</h3>
+                    <h3 className="text-lg font-medium text-primary">{t('cashflow:manual.title')}</h3>
                     <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-subtle text-secondary" aria-label={t('cashflow:actions.close')}>
                         <X size={18} />
                     </button>
@@ -116,27 +116,27 @@ export const ManualOperationDialog: React.FC<{
                                     type="button"
                                     aria-pressed={direction === option}
                                     onClick={() => setDirection(option)}
-                                    className={`flex-1 h-9 px-3 rounded-lg text-sm font-bold ${direction === option ? 'bg-card text-brand shadow-xs border border-subtle' : 'text-secondary'}`}
+                                    className={`flex-1 h-9 px-3 rounded-lg text-sm font-medium ${direction === option ? 'bg-card text-brand border border-subtle' : 'text-secondary'}`}
                                 >
                                     {t(`cashflow:manual.direction.${option}`)}
                                 </button>
                             ))}
                         </div>
                         <div className="grid grid-cols-2 gap-3">
-                            <label className="space-y-1 text-xs font-semibold text-secondary">
+                            <label className="space-y-1 text-xs font-medium text-secondary">
                                 <span>{t('cashflow:manual.date')}</span>
                                 <input type="date" value={date} max={today} onChange={e => setDate(e.target.value)} className={field} required />
                             </label>
-                            <label className="space-y-1 text-xs font-semibold text-secondary">
+                            <label className="space-y-1 text-xs font-medium text-secondary">
                                 <span>{t('cashflow:manual.amount')}</span>
                                 <input type="text" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} className={`${field} tabular-nums`} required />
                             </label>
                         </div>
-                        <label className="block space-y-1 text-xs font-semibold text-secondary">
+                        <label className="block space-y-1 text-xs font-medium text-secondary">
                             <span>{t('cashflow:manual.label')}</span>
                             <input type="text" value={label} maxLength={140} placeholder={t('cashflow:manual.labelPlaceholder')} onChange={e => setLabel(e.target.value)} className={field} required />
                         </label>
-                        <label className="block space-y-1 text-xs font-semibold text-secondary">
+                        <label className="block space-y-1 text-xs font-medium text-secondary">
                             <span>{t('cashflow:manual.account')}</span>
                             <select value={accountId} onChange={e => setAccountId(e.target.value)} className={field}>
                                 {accounts.map(account => (
@@ -146,7 +146,7 @@ export const ManualOperationDialog: React.FC<{
                                 ))}
                             </select>
                         </label>
-                        <label className="block space-y-1 text-xs font-semibold text-secondary" htmlFor="manual-category">
+                        <label className="block space-y-1 text-xs font-medium text-secondary" htmlFor="manual-category">
                             <span>{t('cashflow:manual.category')}</span>
                             <CategorySelect
                                 id="manual-category"
@@ -159,7 +159,7 @@ export const ManualOperationDialog: React.FC<{
                             />
                             {!categoryId && <span className="block font-normal text-tertiary">{t('cashflow:manual.automaticHint')}</span>}
                         </label>
-                        <label className="block space-y-1 text-xs font-semibold text-secondary">
+                        <label className="block space-y-1 text-xs font-medium text-secondary">
                             <span>{t('cashflow:manual.note')}</span>
                             <textarea value={note} maxLength={500} rows={2} onChange={e => setNote(e.target.value)} className={CASHFLOW_TEXTAREA} />
                         </label>

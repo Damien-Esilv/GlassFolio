@@ -27,7 +27,7 @@ import { formatFieldError } from './formatFieldError';
 import AssetSymbolField from './AssetSymbolField';
 
 const FIELD = 'w-full bg-subtle text-primary border border-subtle rounded-lg p-3 focus:ring-1 focus:ring-primary focus:border-primary';
-const LABEL = 'block space-y-1 text-xs font-semibold text-secondary';
+const LABEL = 'block space-y-1 text-xs font-medium text-secondary';
 const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF'] as const;
 
 /** A decimal typed with a comma or a dot; undefined when empty, NaN when unreadable. */
@@ -192,7 +192,7 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
                 <div className="flex items-start gap-3">
                     <PenLine className="text-brand shrink-0 mt-0.5" size={20} aria-hidden="true" />
                     <div>
-                        <h3 className="text-base font-bold text-primary">{t('importWizard.manualEntry.title')}</h3>
+                        <h3 className="text-base font-medium text-primary">{t('importWizard.manualEntry.title')}</h3>
                         <p className="text-sm text-secondary">{t('importWizard.manualEntry.intro', { account: accountName })}</p>
                     </div>
                 </div>
@@ -214,7 +214,7 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
                         type="button"
                         aria-pressed={kind === option}
                         onClick={() => setKind(option)}
-                        className={`px-3 py-2 rounded-lg border-2 text-sm font-semibold transition-all ${kind === option
+                        className={`px-3 py-2 rounded-lg border-2 text-sm font-medium transition-colors ${kind === option
                             ? 'border-brand bg-brand/10 text-brand'
                             : 'border-subtle bg-subtle text-secondary hover:bg-card-hover'}`}
                     >
@@ -299,7 +299,7 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
                 <div className="rounded-xl border border-subtle bg-subtle p-4 space-y-2 text-sm" aria-live="polite">
                     <p className="flex justify-between gap-4">
                         <span className="text-secondary">{t(`importWizard.manualEntry.totalLabel.${kind}`)}</span>
-                        <span className="font-bold text-primary tabular-nums">{formatCurrency(previewOk.total, previewOk.currency, locale)}</span>
+                        <span className="font-medium text-primary tabular-nums">{formatCurrency(previewOk.total, previewOk.currency, locale)}</span>
                     </p>
                     {previewOk.newAsset && <p className="text-xs text-tertiary">{t('importWizard.manualEntry.newAsset')}</p>}
                     {previewOk.warnings.map((warning, index) => (

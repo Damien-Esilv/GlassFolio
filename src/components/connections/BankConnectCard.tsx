@@ -28,7 +28,7 @@ import type { AccountChoice } from './accountChoices';
 import type { ExternalAccount, SafeConnection, SyncReport } from '../../types/connections';
 
 const inputClass = 'w-full bg-subtle border border-subtle text-primary text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5';
-const cardStyle = 'bg-card rounded-xl p-6 shadow-lg border border-border';
+const cardStyle = 'bg-card rounded-2xl p-6 border border-border';
 
 type Challenge = Extract<WoobLoginResult, { state: 'challenge' }>;
 
@@ -205,7 +205,7 @@ const BankPicker: React.FC<{
             {selected && showsChoice && <CheckCircle2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-positive" aria-hidden="true" />}
             {open && (
                 <ul id="bank-options" role="listbox" aria-label={t('settings:connections.banks.bank')}
-                    className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto rounded-lg border border-border bg-card shadow-lg py-1">
+                    className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto rounded-lg border border-border bg-card shadow-float py-1">
                     {matches.length === 0 ? (
                         <li className="px-3 py-2 text-xs text-tertiary">{t('settings:connections.banks.noMatch')}</li>
                     ) : matches.map((item, index) => (
@@ -506,7 +506,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
         <div className="flex items-start gap-3">
             <Landmark size={20} className="text-brand shrink-0 mt-1" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-                <h3 className="text-lg font-semibold text-primary">{t('settings:connections.banks.title')}</h3>
+                <h3 className="text-lg font-medium text-primary">{t('settings:connections.banks.title')}</h3>
                 <p className="text-sm text-secondary mt-1">{t('settings:connections.banks.description')}</p>
             </div>
         </div>
@@ -523,7 +523,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                         <a href={local ? GITHUB_README_DOCKER_URL : DESKTOP_RELEASES_URL} target="_blank" rel="noopener noreferrer"
                             className="text-brand inline-flex items-center gap-1 text-sm">
                             {t(local ? 'settings:connections.banks.unavailable.localLink' : 'settings:connections.banks.unavailable.cloudLink')}
-                            <ExternalLink size={12} aria-hidden="true" />
+                            <ExternalLink size={14} aria-hidden="true" />
                         </a>
                     </div>
                 </div>

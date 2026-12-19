@@ -55,11 +55,11 @@ export const PasswordStrengthMeter: React.FC<PasswordStrengthMeterProps> = ({ pa
     ];
 
     return (
-        <div className="mt-2.5 space-y-2 text-xs animate-in fade-in">
+        <div className="mt-2.5 space-y-2 text-xs animate-menu-in">
             {/* Visual Strength Bars */}
-            <div className="flex items-center justify-between text-[11px] mb-1">
+            <div className="flex items-center justify-between text-xs mb-1">
                 <span className="text-secondary">{t('auth:passwordMeter.label')}</span>
-                <span className={`font-semibold ${evaluation.score >= 3 ? 'text-success' : evaluation.score === 2 ? 'text-warning' : 'text-error'}`}>
+                <span className={`font-medium ${evaluation.score >= 3 ? 'text-success' : evaluation.score === 2 ? 'text-warning' : 'text-error'}`}>
                     {getScoreLabel()}
                 </span>
             </div>
@@ -68,14 +68,14 @@ export const PasswordStrengthMeter: React.FC<PasswordStrengthMeterProps> = ({ pa
                 {[1, 2, 3, 4].map((step) => (
                     <div
                         key={step}
-                        className={`h-full rounded-full transition-all duration-300 ${step <= evaluation.score ? getScoreColor() : 'bg-subtle'
+                        className={`h-full rounded-full transition-colors duration-300 ${step <= evaluation.score ? getScoreColor() : 'bg-subtle'
                             }`}
                     />
                 ))}
             </div>
 
             {/* Checklist of rules */}
-            <div className="grid grid-cols-2 gap-1.5 pt-1.5 text-[11px]">
+            <div className="grid grid-cols-2 gap-1.5 pt-1.5 text-xs">
                 {rules.map((rule) => (
                     <div
                         key={rule.id}
@@ -83,9 +83,9 @@ export const PasswordStrengthMeter: React.FC<PasswordStrengthMeterProps> = ({ pa
                             }`}
                     >
                         {rule.passed ? (
-                            <Check size={12} className="shrink-0 stroke-3" />
+                            <Check size={14} className="shrink-0 stroke-3" />
                         ) : (
-                            <X size={12} className="shrink-0 opacity-60" />
+                            <X size={14} className="shrink-0 opacity-60" />
                         )}
                         <span className="truncate">{rule.label}</span>
                     </div>

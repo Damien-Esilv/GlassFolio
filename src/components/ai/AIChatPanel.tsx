@@ -1,20 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  Sparkles,
-  X,
-  Send,
-  Trash2,
-  Settings,
-  AlertCircle,
-  Pencil,
-  Paperclip,
-  Info,
-  FileSpreadsheet,
-  FileText,
-  Image as ImageIcon,
-  Loader2,
-  ShieldAlert,
-} from 'lucide-react';
+import { X, Send, Trash2, Settings, AlertCircle, Pencil, Paperclip, Info, FileSpreadsheet, FileText, Image as ImageIcon, Loader2, ShieldAlert, MessageSquareText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { aiService } from '../../services/ai/aiService';
@@ -54,9 +39,9 @@ const formatFileSize = (bytes: number): string => {
 };
 
 const AttachmentIcon: React.FC<{ kind: ChatAttachment['kind'] }> = ({ kind }) => {
-  if (kind === 'image') return <ImageIcon size={13} className="shrink-0 text-primary" />;
-  if (kind === 'xlsx' || kind === 'csv') return <FileSpreadsheet size={13} className="shrink-0 text-positive" />;
-  return <FileText size={13} className="shrink-0 text-warning" />;
+  if (kind === 'image') return <ImageIcon size={14} className="shrink-0 text-primary" />;
+  if (kind === 'xlsx' || kind === 'csv') return <FileSpreadsheet size={14} className="shrink-0 text-positive" />;
+  return <FileText size={14} className="shrink-0 text-warning" />;
 };
 
 export const AIChatPanel: React.FC<AIChatPanelProps> = ({
@@ -419,10 +404,10 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
   ) => {
     const isInfoOpen = openInfoId === chipKey;
     return (
-      <div key={chipKey} className="relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-subtle border border-subtle text-[11px] text-primary max-w-full">
+      <div key={chipKey} className="relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-subtle border border-subtle text-xs text-primary max-w-full">
         <AttachmentIcon kind={att.kind} />
         <span className="truncate max-w-[140px] font-medium">{att.name}</span>
-        <span className="text-[10px] text-tertiary shrink-0">{formatFileSize(att.sizeBytes)}</span>
+        <span className="text-xs text-tertiary shrink-0">{formatFileSize(att.sizeBytes)}</span>
 
         {att.preprocessing && (
           <button
@@ -434,7 +419,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
             aria-expanded={isInfoOpen}
             data-testid={`preprocess-info-${chipKey}`}
           >
-            <Info size={13} />
+            <Info size={14} />
           </button>
         )}
 
@@ -449,16 +434,16 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
             aria-label={t('ai:attachments.remove', { name: att.name })}
             title={t('ai:attachments.remove', { name: att.name })}
           >
-            <X size={12} />
+            <X size={14} />
           </button>
         )}
 
         {att.preprocessing && isInfoOpen && (
           <div
             role="note"
-            className="absolute bottom-full left-0 mb-1.5 w-64 p-2.5 rounded-xl bg-card border border-subtle shadow-xl text-[11px] text-secondary z-40 leading-relaxed"
+            className="absolute bottom-full left-0 mb-1.5 w-64 p-2.5 rounded-xl bg-card border border-subtle shadow-float text-xs text-secondary z-40 leading-relaxed"
           >
-            <div className="font-semibold text-primary mb-0.5">
+            <div className="font-medium text-primary mb-0.5">
               {t('ai:attachments.preprocess.badge')}
             </div>
             <p>{renderPreprocessDescription(att)}</p>
@@ -493,7 +478,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
           void addFiles(e.dataTransfer.files);
         }
       }}
-      className={`fixed inset-0 lg:inset-auto lg:top-16 lg:right-0 lg:bottom-0 w-full lg:w-(--gf-ai-panel-w) bg-card lg:border-l border-subtle z-50 lg:z-30 flex flex-col shadow-xl ${
+      className={`fixed inset-0 lg:inset-auto lg:top-16 lg:right-0 lg:bottom-0 w-full lg:w-(--gf-ai-panel-w) bg-card lg:border-l border-subtle z-50 lg:z-30 flex flex-col shadow-float ${
         isResizing ? 'transition-none' : 'transition-[width] duration-200'
       }`}
     >
@@ -518,27 +503,27 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
 
       {/* Drag-and-drop overlay */}
       {isDraggingOver && (
-        <div className="absolute inset-2 z-40 rounded-2xl border-2 border-dashed border-primary bg-primary/10 backdrop-blur-xs flex flex-col items-center justify-center gap-2 pointer-events-none">
+        <div className="absolute inset-2 z-40 rounded-2xl border-2 border-dashed border-primary bg-subtle border border-subtle backdrop-blur-xs flex flex-col items-center justify-center gap-2 pointer-events-none">
           <Paperclip size={24} className="text-primary" />
-          <p className="text-xs font-semibold text-primary">{t('ai:attachments.dropHere')}</p>
-          <p className="text-[11px] text-secondary">{t('ai:attachments.dropHint')}</p>
+          <p className="text-xs font-medium text-primary">{t('ai:attachments.dropHere')}</p>
+          <p className="text-xs text-secondary">{t('ai:attachments.dropHint')}</p>
         </div>
       )}
 
       {/* Header */}
-      <div className="h-14 px-4 border-b border-subtle flex items-center justify-between bg-card/80 backdrop-blur-sm shrink-0">
+      <div className="h-14 px-4 border-b border-subtle flex items-center justify-between bg-card shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-            <Sparkles size={18} />
+          <div className="w-8 h-8 rounded-xl bg-subtle border border-subtle flex items-center justify-center text-secondary shrink-0">
+            <MessageSquareText size={18} />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-primary truncate">{t('ai:drawer.title')}</h2>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-subtle border border-subtle text-secondary shrink-0">
+              <h2 className="text-sm font-medium text-primary truncate">{t('ai:drawer.title')}</h2>
+              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-subtle border border-subtle text-secondary shrink-0">
                 {providerBadgeLabel()}
               </span>
             </div>
-            <p className="text-[11px] text-tertiary truncate">{t('ai:drawer.subtitle')}</p>
+            <p className="text-xs text-tertiary truncate">{t('ai:drawer.subtitle')}</p>
           </div>
         </div>
 
@@ -549,7 +534,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
             title={t('ai:drawer.openSettings')}
             aria-label={t('ai:drawer.openSettings')}
           >
-            <Settings size={17} />
+            <Settings size={16} />
           </Link>
           <button
             type="button"
@@ -558,7 +543,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
             title={t('ai:drawer.clearHistory')}
             aria-label={t('ai:drawer.clearHistory')}
           >
-            <Trash2 size={17} />
+            <Trash2 size={16} />
           </button>
           <button
             type="button"
@@ -580,7 +565,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               <AppThinkingOrb state="breathing" size={56} label={t('ai:drawer.title')} />
             </div>
             <div className="space-y-1.5 max-w-xs">
-              <h3 className="text-sm font-semibold text-primary">{t('ai:drawer.title')}</h3>
+              <h3 className="text-sm font-medium text-primary">{t('ai:drawer.title')}</h3>
               <p className="text-xs text-secondary leading-relaxed">
                 {t('ai:drawer.emptyConversation')}
               </p>
@@ -591,7 +576,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full text-left p-2.5 rounded-xl bg-primary/10 hover:bg-primary/15 border border-primary/25 text-xs font-semibold text-primary transition-all flex items-center justify-between"
+                className="w-full text-left p-2.5 rounded-xl bg-primary/10 hover:bg-primary/15 border border-primary/25 text-xs font-medium text-primary transition-colors flex items-center justify-between"
               >
                 <span>{t('ai:chips.importStatement')}</span>
                 <span className="text-primary">→</span>
@@ -599,7 +584,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               <button
                 type="button"
                 onClick={() => handleSend(t('ai:chips.portfolioSummaryPrompt'))}
-                className="w-full text-left p-2.5 rounded-xl bg-subtle/70 hover:bg-subtle border border-subtle/80 hover:border-primary/30 text-xs font-medium text-primary transition-all flex items-center justify-between"
+                className="w-full text-left p-2.5 rounded-xl bg-subtle/70 hover:bg-subtle border border-subtle/80 hover:border-primary/30 text-xs font-medium text-primary transition-colors flex items-center justify-between"
               >
                 <span>{t('ai:chips.portfolioSummary')}</span>
                 <span className="text-tertiary">→</span>
@@ -607,7 +592,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               <button
                 type="button"
                 onClick={() => handleSend(t('ai:chips.assetAllocationPrompt'))}
-                className="w-full text-left p-2.5 rounded-xl bg-subtle/70 hover:bg-subtle border border-subtle/80 hover:border-primary/30 text-xs font-medium text-primary transition-all flex items-center justify-between"
+                className="w-full text-left p-2.5 rounded-xl bg-subtle/70 hover:bg-subtle border border-subtle/80 hover:border-primary/30 text-xs font-medium text-primary transition-colors flex items-center justify-between"
               >
                 <span>{t('ai:chips.assetAllocation')}</span>
                 <span className="text-tertiary">→</span>
@@ -615,7 +600,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               <button
                 type="button"
                 onClick={() => handleSend(t('ai:chips.taxOptimizationPrompt'))}
-                className="w-full text-left p-2.5 rounded-xl bg-subtle/70 hover:bg-subtle border border-subtle/80 hover:border-primary/30 text-xs font-medium text-primary transition-all flex items-center justify-between"
+                className="w-full text-left p-2.5 rounded-xl bg-subtle/70 hover:bg-subtle border border-subtle/80 hover:border-primary/30 text-xs font-medium text-primary transition-colors flex items-center justify-between"
               >
                 <span>{t('ai:chips.taxOptimization')}</span>
                 <span className="text-tertiary">→</span>
@@ -623,7 +608,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               <button
                 type="button"
                 onClick={() => handleSend(t('ai:chips.goalsProgressPrompt'))}
-                className="w-full text-left p-2.5 rounded-xl bg-subtle/70 hover:bg-subtle border border-subtle/80 hover:border-primary/30 text-xs font-medium text-primary transition-all flex items-center justify-between"
+                className="w-full text-left p-2.5 rounded-xl bg-subtle/70 hover:bg-subtle border border-subtle/80 hover:border-primary/30 text-xs font-medium text-primary transition-colors flex items-center justify-between"
               >
                 <span>{t('ai:chips.goalsProgress')}</span>
                 <span className="text-tertiary">→</span>
@@ -631,7 +616,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               <button
                 type="button"
                 onClick={() => handleSend(t('ai:chips.recordBuyPrompt'))}
-                className="w-full text-left p-2.5 rounded-xl bg-subtle/70 hover:bg-subtle border border-subtle/80 hover:border-primary/30 text-xs font-medium text-primary transition-all flex items-center justify-between"
+                className="w-full text-left p-2.5 rounded-xl bg-subtle/70 hover:bg-subtle border border-subtle/80 hover:border-primary/30 text-xs font-medium text-primary transition-colors flex items-center justify-between"
               >
                 <span>{t('ai:chips.recordBuy')}</span>
                 <span className="text-tertiary">→</span>
@@ -658,7 +643,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
                       </div>
                     )}
                     {isEditingThis ? (
-                      <div className="w-full max-w-[92%] rounded-2xl p-3 bg-card border border-primary/40 space-y-2.5 shadow-lg">
+                      <div className="w-full max-w-[92%] rounded-2xl p-3 bg-card border border-primary/40 space-y-2.5">
                         <textarea
                           value={editContent}
                           onChange={(e) => setEditContent(e.target.value)}
@@ -677,7 +662,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => handleSaveEdit(msg.id)}
-                            className="px-3 py-1 text-xs font-semibold bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+                            className="px-3 py-1 text-xs font-medium bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
                           >
                             {t('ai:edit.saveAndSubmit')}
                           </button>
@@ -689,11 +674,11 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
                           type="button"
                           onClick={() => handleStartEdit(msg)}
                           disabled={isLoading}
-                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 text-tertiary hover:text-primary hover:bg-subtle rounded-lg transition-all disabled:hidden"
+                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 text-tertiary hover:text-primary hover:bg-subtle rounded-lg transition-[color,background-color,border-color,opacity] disabled:hidden"
                           title={t('ai:edit.editMessage')}
                           aria-label={t('ai:edit.editMessage')}
                         >
-                          <Pencil size={13} />
+                          <Pencil size={14} />
                         </button>
                         <div className="rounded-2xl p-3 text-xs leading-relaxed bg-primary/10 text-primary font-medium rounded-tr-sm border border-primary/20">
                           <div className="whitespace-pre-wrap font-sans">{msg.content}</div>
@@ -722,7 +707,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
             })}
 
             {isLoading && (
-              <div className="flex flex-col space-y-1.5 p-3 rounded-2xl bg-subtle border border-subtle text-xs max-w-[85%] animate-in fade-in duration-200">
+              <div className="flex flex-col space-y-1.5 p-3 rounded-2xl bg-subtle border border-subtle text-xs max-w-[85%] animate-menu-in">
                 <div className="flex items-center gap-2">
                   <AppThinkingOrb
                     state={
@@ -739,19 +724,19 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
                         : t('ai:chat.generatingResponse')
                     }
                   />
-                  <span className="font-semibold text-primary">
+                  <span className="font-medium text-primary">
                     {settings.activeProvider === 'ollama' && isOllamaColdStart
                       ? t('ai:chat.ollamaModelColdStart', { model: settings.ollamaModel })
                       : t('ai:chat.generatingResponse')}
                   </span>
                 </div>
                 {settings.activeProvider === 'ollama' && isOllamaColdStart && (
-                  <p className="text-[11px] text-tertiary pl-7 leading-relaxed">
+                  <p className="text-xs text-tertiary pl-7 leading-relaxed">
                     {t('ai:chat.ollamaLoadingVram')}
                   </p>
                 )}
                 {!isOllamaColdStart && isLongLoading && (
-                  <p className="text-[11px] text-tertiary pl-7 leading-relaxed">
+                  <p className="text-xs text-tertiary pl-7 leading-relaxed">
                     {t('ai:chat.generatingDetail')}
                   </p>
                 )}
@@ -763,14 +748,14 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
       </div>
 
       {/* Footer Input Area */}
-      <div className="p-3 border-t border-subtle bg-card/90 space-y-2 shrink-0">
+      <div className="p-3 border-t border-subtle bg-card space-y-2 shrink-0">
         {attachmentError && (
           <div
             role="alert"
-            className="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-negative-subtle border border-negative/30 text-[11px] text-negative"
+            className="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-negative-subtle border border-negative/30 text-xs text-negative"
           >
             <div className="flex items-start gap-1.5">
-              <AlertCircle size={13} className="shrink-0 mt-0.5" />
+              <AlertCircle size={14} className="shrink-0 mt-0.5" />
               <span>{attachmentError}</span>
             </div>
             <button
@@ -779,7 +764,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               className="p-0.5 hover:opacity-75 shrink-0"
               aria-label={t('common:buttons.close')}
             >
-              <X size={12} />
+              <X size={14} />
             </button>
           </div>
         )}
@@ -788,7 +773,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
           <div
             role="region"
             aria-label={t('ai:attachments.cloudNotice.title')}
-            className="p-2.5 rounded-xl bg-warning-subtle border border-warning/30 text-[11px] text-primary space-y-1.5"
+            className="p-2.5 rounded-xl bg-warning-subtle border border-warning/30 text-xs text-primary space-y-1.5"
           >
             <div className="flex items-start gap-1.5">
               <ShieldAlert size={14} className="text-warning shrink-0 mt-0.5" />
@@ -804,7 +789,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
                   [settings.activeProvider]: true,
                 }))
               }
-              className="px-2.5 py-1 rounded-lg bg-primary text-white text-[11px] font-semibold hover:opacity-90 transition-opacity"
+              className="px-2.5 py-1 rounded-lg bg-primary text-white text-xs font-medium hover:opacity-90 transition-opacity"
             >
               {t('ai:attachments.cloudNotice.confirm')}
             </button>
@@ -817,8 +802,8 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               renderAttachmentChip(att, `pending-${att.id}`, true)
             )}
             {isPreparingFiles && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-subtle border border-subtle text-[11px] text-secondary">
-                <Loader2 size={12} className="animate-spin" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-subtle border border-subtle text-xs text-secondary">
+                <Loader2 size={14} className="animate-spin" />
                 <span>{t('ai:attachments.preparing')}</span>
               </span>
             )}
@@ -840,7 +825,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
           }}
         />
 
-        <div className="relative flex items-center rounded-xl bg-subtle border border-subtle focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all">
+        <div className="relative flex items-center rounded-xl bg-subtle border border-subtle focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-colors">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -850,7 +835,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
             aria-label={t('ai:attachments.attachButton')}
             data-testid="ai-attach-button"
           >
-            <Paperclip size={15} />
+            <Paperclip size={16} />
           </button>
 
           <textarea
@@ -881,7 +866,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-2 px-1 text-[10px] text-tertiary">
+        <div className="flex items-center justify-between gap-2 px-1 text-xs text-tertiary">
           {/* A short note that always fits; the full text on hover or focus of the "i" */}
           <div className="relative group flex items-center gap-1.5 min-w-0">
             <button
@@ -890,13 +875,13 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               aria-label={t('ai:chat.disclaimer')}
               aria-describedby="ai-chat-disclaimer"
             >
-              <Info size={12} aria-hidden="true" />
+              <Info size={14} aria-hidden="true" />
             </button>
             <span className="truncate">{t('ai:chat.disclaimerShort')}</span>
             <span
               id="ai-chat-disclaimer"
               role="tooltip"
-              className="pointer-events-none absolute bottom-full left-0 mb-2 w-64 rounded-lg border border-border bg-card px-3 py-2 text-xs leading-snug text-secondary shadow-xl opacity-0 invisible transition-opacity duration-150 group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible z-20"
+              className="pointer-events-none absolute bottom-full left-0 mb-2 w-64 rounded-lg border border-border bg-card px-3 py-2 text-xs leading-snug text-secondary shadow-float opacity-0 invisible transition-opacity duration-150 group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible z-20"
             >
               {t('ai:chat.disclaimer')}
             </span>

@@ -87,17 +87,17 @@ export const ValuationHistoryEditor: React.FC<ValuationHistoryEditorProps> = ({ 
     return (
         <section className="space-y-2" aria-labelledby="valuation-history-title">
             <div>
-                <h4 id="valuation-history-title" className="text-xs font-semibold text-secondary">{t('positions.valuationHistory.title')}</h4>
-                <p className="text-[11px] text-tertiary">{t('positions.valuationHistory.hint')}</p>
+                <h4 id="valuation-history-title" className="text-xs font-medium text-secondary">{t('positions.valuationHistory.title')}</h4>
+                <p className="text-xs text-tertiary">{t('positions.valuationHistory.hint')}</p>
             </div>
 
             <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
                 <div>
-                    <label htmlFor="valuation-date" className="block text-[11px] text-tertiary mb-1">{t('positions.valuationHistory.date')}</label>
+                    <label htmlFor="valuation-date" className="block text-xs text-tertiary mb-1">{t('positions.valuationHistory.date')}</label>
                     <input id="valuation-date" type="date" max={today} value={date} onChange={e => setDate(e.target.value)} className={fieldClass} />
                 </div>
                 <div>
-                    <label htmlFor="valuation-value" className="block text-[11px] text-tertiary mb-1">{t('positions.valuationHistory.value', { currency })}</label>
+                    <label htmlFor="valuation-value" className="block text-xs text-tertiary mb-1">{t('positions.valuationHistory.value', { currency })}</label>
                     <input
                         id="valuation-value"
                         type="number"
@@ -161,7 +161,7 @@ export const ValuationHistoryEditor: React.FC<ValuationHistoryEditorProps> = ({ 
                                 <>
                                     <span className="w-24 shrink-0 text-secondary tabular-nums">{formatDate(`${point.date}T00:00:00`, dateFormat)}</span>
                                     <span className="flex-1 font-mono text-primary">{formatCurrency(point.value, point.currency, locale)}</span>
-                                    <span className="text-[10px] uppercase tracking-wide text-tertiary">{t(`positions.valuationHistory.origins.${point.origin}`)}</span>
+                                    <span className="text-xs text-tertiary">{t(`positions.valuationHistory.origins.${point.origin}`)}</span>
                                     <button
                                         type="button"
                                         className={iconButton}

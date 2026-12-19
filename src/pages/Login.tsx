@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
-import { Hexagon, Mail, Lock, AlertCircle, Sparkles, ShieldAlert, ArrowLeft, KeyRound, Fingerprint, Key, HardDrive, ChevronDown } from 'lucide-react';
+import { Mail, Lock, AlertCircle, ShieldAlert, ArrowLeft, KeyRound, Fingerprint, Key, HardDrive, ChevronDown, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { authService } from '../services/security/authService';
 import { isPasskeySupported } from '../services/security/passkeyService';
@@ -20,6 +20,7 @@ import { PasswordManagerUsernameField } from '../components/security/PasswordMan
 import { mapAuthErrorMessage } from '../services/security/authErrorMapper';
 import { isDemoAccount } from '../services/security/demoAccount';
 import { LegalLink } from '../components/ui/LegalLink';
+import { BrandMark } from '../components/brand/BrandMark';
 
 const Login: React.FC = () => {
    const { t } = useTranslation();
@@ -224,7 +225,7 @@ const Login: React.FC = () => {
                isExternalShowcase ? (
                   <a
                      href={showcaseDestination}
-                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-xs"
+                     className="inline-flex items-center gap-2 text-xs font-medium text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle"
                   >
                      <ArrowLeft size={14} />
                      <span className="hidden sm:inline">{t('navigation:brandName')}</span>
@@ -232,7 +233,7 @@ const Login: React.FC = () => {
                ) : (
                   <Link
                      to="/welcome"
-                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-xs"
+                     className="inline-flex items-center gap-2 text-xs font-medium text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle"
                   >
                      <ArrowLeft size={14} />
                      <span className="hidden sm:inline">{t('navigation:brandName')}</span>
@@ -246,20 +247,10 @@ const Login: React.FC = () => {
             </div>
          </div>
 
-         {/* Background Elements */}
-         <div className="fixed inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-brand/10 blur-[100px]"></div>
-            <div className="absolute top-[40%] right-[-10%] w-[40%] h-[40%] rounded-full bg-brand/10 blur-[100px]"></div>
-         </div>
-
-         <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-8 shadow-2xl">
+         <div className="relative w-full max-w-md bg-card border border-subtle rounded-[20px] p-8 shadow-float">
             <div className="flex flex-col items-center mb-8 text-center">
-               <div className="w-12 h-12 bg-brand-static rounded-xl flex items-center justify-center transform rotate-45 mb-4 shadow-lg shadow-brand/20">
-                  <div className="transform -rotate-45 text-white font-bold text-xl">
-                     <Hexagon size={24} fill="currentColor" />
-                  </div>
-               </div>
-               <h1 className="text-2xl font-bold text-primary">
+               <BrandMark size="lg" className="mb-4" />
+               <h1 className="text-2xl font-medium text-primary">
                   {isLocal ? t('auth:login.localVaultTitle') : t('auth:login.title')}
                </h1>
                <p className="text-secondary mt-1 text-xs">
@@ -268,16 +259,16 @@ const Login: React.FC = () => {
             </div>
 
             {user && (
-               <div className="mb-6 p-3 bg-brand/10 border border-brand/20 rounded-xl flex items-center justify-between text-xs">
+               <div className="mb-6 p-3 bg-subtle border border-subtle rounded-lg flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2 truncate pr-2">
-                     <span className="w-2 h-2 rounded-full bg-positive animate-pulse shrink-0" />
+                     <span className="w-1.5 h-1.5 rounded-full bg-positive shrink-0" />
                      <span className="text-secondary truncate">
                         {t('auth:login.alreadyLoggedInAs', { name: user.name })}
                      </span>
                   </div>
                   <Link
                      to="/"
-                     className="text-brand hover:underline font-semibold flex items-center gap-1 shrink-0"
+                     className="text-brand hover:underline font-medium flex items-center gap-1 shrink-0"
                   >
                      <span>{t('auth:login.goToDashboard')}</span>
                      <span>→</span>
@@ -418,7 +409,7 @@ const Login: React.FC = () => {
                            to="/reset-password?mode=recover"
                            className="text-xs text-brand hover:text-brand/80 transition-colors inline-flex items-center gap-1.5"
                         >
-                           <KeyRound size={13} />
+                           <KeyRound size={14} />
                            {t('auth:login.useRecoveryKey')}
                         </Link>
                      </div>
@@ -431,7 +422,7 @@ const Login: React.FC = () => {
                            type="button"
                            onClick={handlePasskeySignIn}
                            disabled={isLoading}
-                           className="w-full flex items-center justify-center gap-2.5 bg-subtle hover:bg-card-hover text-primary px-4 py-2.5 rounded-lg border border-subtle transition-colors text-sm font-medium shadow-xs"
+                           className="w-full flex items-center justify-center gap-2.5 bg-subtle hover:bg-card-hover text-primary px-4 py-2.5 rounded-lg border border-subtle transition-colors text-sm font-medium"
                         >
                            <Fingerprint size={18} className="text-brand" />
                            {isLocal ? t('auth:login.unlockWithPasskey') : t('auth:login.signInWithPasskey')}
@@ -462,9 +453,9 @@ const Login: React.FC = () => {
                            type="button"
                            onClick={() => launchDemo(from)}
                            disabled={isLoading || isLaunchingDemo}
-                           className="w-full flex items-center justify-center gap-2 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-xs disabled:opacity-60"
+                           className="w-full flex items-center justify-center gap-2 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 px-4 py-2.5 rounded-lg text-sm font-medium transition-[color,background-color,border-color,opacity] disabled:opacity-60"
                         >
-                           <Sparkles size={16} />
+                           <Play size={16} />
                            {t('auth:login.exploreDemoAccount')}
                         </button>
                      )}

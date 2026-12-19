@@ -29,10 +29,10 @@ describe('UI Theming Micro-primitives', () => {
       expect(classes).not.toContain('text-positive');
     });
 
-    it('falls back to semibold and the trend colour when the page sets neither', () => {
+    it('falls back to medium weight and the trend colour when the page sets neither', () => {
       const { container } = render(<TrendValue value={2.5} format="percent" className="text-sm" />);
       const classes = container.querySelector('span')?.className.split(/\s+/) ?? [];
-      expect(classes).toEqual(expect.arrayContaining(['font-semibold', 'text-positive', 'text-sm']));
+      expect(classes).toEqual(expect.arrayContaining(['font-medium', 'text-positive', 'text-sm']));
     });
 
     it('renders negative percentage values with text-negative class and minus sign', () => {

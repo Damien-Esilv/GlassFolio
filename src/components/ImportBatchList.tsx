@@ -176,7 +176,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
         <div className="space-y-4">
             {showTitle && (
                 <div className="flex justify-between items-center">
-                    <h3 className="text-lg font-semibold text-primary flex items-center gap-2">
+                    <h3 className="text-lg font-medium text-primary flex items-center gap-2">
                         <History size={20} className="text-brand" />
                         {t('importHistory.title')}
                     </h3>
@@ -208,8 +208,8 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
             ) : batches.length === 0 ? (
                 /* Empty State */
                 <div className="text-center py-12 bg-card rounded-xl border border-subtle">
-                    <History className="mx-auto text-tertiary mb-3" size={40} />
-                    <h4 className="text-base font-semibold text-primary mb-1">{t('importHistory.emptyTitle')}</h4>
+                    <History className="mx-auto text-tertiary mb-3" size={32} />
+                    <h4 className="text-base font-medium text-primary mb-1">{t('importHistory.emptyTitle')}</h4>
                     <p className="text-secondary text-sm mb-4">{t('importHistory.emptySubtitle')}</p>
                     <Link to="/import">
                         <Button>{t('importHistory.importData')}</Button>
@@ -219,7 +219,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                 /* Table */
                 <div className="bg-card border border-subtle rounded-xl overflow-hidden">
                     <table className="w-full text-left">
-                        <thead className="bg-subtle text-xs uppercase text-secondary font-bold">
+                        <thead className="bg-subtle text-xs text-secondary font-medium">
                             <tr>
                                 <th className="px-4 py-3">{t('importHistory.table.date')}</th>
                                 <th className="px-4 py-3">{t('importHistory.table.account')}</th>
@@ -260,7 +260,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                             </td>
                                             <td className="px-4 py-3 max-w-[220px]">
                                                 <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-sm bg-brand/20 text-brand">
-                                                    <PenLine size={12} />
+                                                    <PenLine size={14} />
                                                     {t('importHistory.manualBadge')}
                                                 </span>
                                                 <span className="block text-secondary text-xs mt-1">{t('importHistory.group.entries', { count: item.batches.length })}</span>
@@ -272,7 +272,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                                     </span>
                                                 </td>
                                             )}
-                                            <td className="px-4 py-3 text-center font-bold text-primary">{item.activeCount}</td>
+                                            <td className="px-4 py-3 text-center font-medium text-primary">{item.activeCount}</td>
                                             <td className="px-4 py-3 text-center">
                                                 <StatusBadge status={groupStatus} />
                                             </td>
@@ -325,7 +325,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                                 </span>
                                             </td>
                                         )}
-                                        <td className="px-4 py-3 text-center font-bold text-primary">
+                                        <td className="px-4 py-3 text-center font-medium text-primary">
                                             {batch.transactionCount}
                                         </td>
                                         <td className="px-4 py-3 text-center">

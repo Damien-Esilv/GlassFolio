@@ -14,8 +14,8 @@ import { formatCurrency } from '../../utils/currency';
 import { useData } from '../../context/DataContext';
 import AnimatedCounter from '../AnimatedCounter';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
-const label = 'text-[11px] font-bold uppercase tracking-wider text-tertiary';
+const card = 'rounded-2xl bg-card p-6 border border-border';
+const label = 'text-xs font-medium text-tertiary';
 
 const NetWorthWidget: React.FC<{ currency: string; locale: string }> = ({ currency, locale }) => {
     const { t } = useTranslation();
@@ -43,7 +43,7 @@ const NetWorthWidget: React.FC<{ currency: string; locale: string }> = ({ curren
         <section className={`${card} space-y-5 animate-fade-in-up`} data-testid="net-worth-widget">
             <div className="flex items-center justify-between gap-3">
                 <h3 className="text-secondary text-sm font-medium">{t('liabilities:widget.title')}</h3>
-                <Link to="/liabilities" className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
+                <Link to="/liabilities" className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
                     {t('liabilities:widget.open')}<ArrowUpRight size={14} aria-hidden="true" />
                 </Link>
             </div>
@@ -54,16 +54,16 @@ const NetWorthWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                     currency={currency}
                     locale={locale}
                     options={counter}
-                    className={`block text-3xl font-bold tabular-nums ${summary.netWorth >= 0 ? 'text-primary' : THEME_INTENT.negative.text}`}
+                    className={`block text-3xl font-medium tabular-nums ${summary.netWorth >= 0 ? 'text-primary' : THEME_INTENT.negative.text}`}
                 />
                 <dl className="flex gap-6 text-sm">
                     <div>
                         <dt className={label}>{t('liabilities:kpi.assets')}</dt>
-                        <dd className="font-semibold tabular-nums text-primary"><AnimatedCounter value={summary.totalAssets} currency={currency} locale={locale} options={counter} /></dd>
+                        <dd className="font-medium tabular-nums text-primary"><AnimatedCounter value={summary.totalAssets} currency={currency} locale={locale} options={counter} /></dd>
                     </div>
                     <div>
                         <dt className={label}>{t('liabilities:widget.debt')}</dt>
-                        <dd className="font-semibold tabular-nums text-primary"><AnimatedCounter value={summary.totalLiabilities} currency={currency} locale={locale} options={counter} /></dd>
+                        <dd className="font-medium tabular-nums text-primary"><AnimatedCounter value={summary.totalLiabilities} currency={currency} locale={locale} options={counter} /></dd>
                     </div>
                 </dl>
             </div>
@@ -76,7 +76,7 @@ const NetWorthWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                         return (
                             <li key={item.instrumentId} className="animate-row-in space-y-2" style={{ animationDelay: `${staggerDelayMs(index)}ms` }}>
                                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                                    <span className="font-semibold text-primary truncate">{name}</span>
+                                    <span className="font-medium text-primary truncate">{name}</span>
                                     <span className="text-xs text-tertiary tabular-nums shrink-0">{t('liabilities:widget.repaid', { percent })}</span>
                                 </div>
                                 <div
@@ -92,10 +92,10 @@ const NetWorthWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                                         style={{ '--target-width': `${percent}%` } as React.CSSProperties}
                                     />
                                 </div>
-                                <div className="flex flex-wrap justify-between gap-x-3 text-[11px] text-tertiary tabular-nums">
+                                <div className="flex flex-wrap justify-between gap-x-3 text-xs text-tertiary tabular-nums">
                                     <span>{t('liabilities:widget.value', { value: money(item.assetValue) })}</span>
                                     <span>{t('liabilities:widget.due', { debt: money(item.debt) })}</span>
-                                    <span className="font-semibold text-secondary">{t('liabilities:widget.owned', { equity: money(item.equity) })}</span>
+                                    <span className="font-medium text-secondary">{t('liabilities:widget.owned', { equity: money(item.equity) })}</span>
                                 </div>
                             </li>
                         );

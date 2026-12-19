@@ -69,6 +69,7 @@
     "desktop:smoke": "node desktop/scripts/smoke.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.2",
     "@noble/hashes": "^2.5.1",
     "@scure/base": "^2.5.1",

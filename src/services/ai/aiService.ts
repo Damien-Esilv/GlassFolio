@@ -371,12 +371,12 @@ class AIService {
       } else if (err instanceof CloudModelNotConfiguredError || (err instanceof Error && err.name === 'CloudModelNotConfiguredError')) {
         const providerName = (err as CloudModelNotConfiguredError).provider || 'Cloud';
         errorContent =
-          `### ⚠️ ${i18n.t('ai:errors.cloudModelMissingTitle', { lng, provider: providerName })}\n\n` +
+          `### ${i18n.t('ai:errors.cloudModelMissingTitle', { lng, provider: providerName })}\n\n` +
           i18n.t('ai:errors.cloudModelMissingBody', { lng, provider: providerName });
       } else if (err instanceof CloudApiKeyMissingError || (err instanceof Error && err.name === 'CloudApiKeyMissingError')) {
         const providerName = (err as CloudApiKeyMissingError).provider || 'Cloud';
         errorContent =
-          `### ⚠️ ${i18n.t('ai:errors.cloudApiKeyMissingTitle', { lng, provider: providerName })}\n\n` +
+          `### ${i18n.t('ai:errors.cloudApiKeyMissingTitle', { lng, provider: providerName })}\n\n` +
           i18n.t('ai:errors.cloudApiKeyMissingBody', { lng, provider: providerName });
       } else if (
         err instanceof Error &&
@@ -384,17 +384,17 @@ class AIService {
         (err.message.includes('not found') || err.message.includes('does not exist') || err.message.includes('deprecated') || err.message.includes('404'))
       ) {
         errorContent =
-          `### ⚠️ ${i18n.t('ai:errors.cloudModelInvalidTitle', { lng })}\n\n` +
+          `### ${i18n.t('ai:errors.cloudModelInvalidTitle', { lng })}\n\n` +
           i18n.t('ai:errors.cloudModelInvalidBody', { lng, error: err.message });
       } else if (err instanceof OllamaConnectionError) {
         errorContent =
-          `### ⚠️ ${i18n.t('ai:errors.ollamaConnectionFailedTitle', { lng })}\n\n` +
+          `### ${i18n.t('ai:errors.ollamaConnectionFailedTitle', { lng })}\n\n` +
           i18n.t('ai:errors.ollamaConnectionFailedBody', { lng, endpoint: err.endpoint });
       } else if (err instanceof OllamaModelNotFoundError) {
         if (err.availableModels && err.availableModels.length > 0) {
           const listStr = err.availableModels.map((m) => `- \`${m}\``).join('\n');
           errorContent =
-            `### ⚠️ ${i18n.t('ai:errors.ollamaModelNotFoundTitle', { lng, model: err.model })}\n\n` +
+            `### ${i18n.t('ai:errors.ollamaModelNotFoundTitle', { lng, model: err.model })}\n\n` +
             i18n.t('ai:errors.ollamaModelNotFoundWithAvailable', {
               lng,
               model: err.model,
@@ -402,12 +402,12 @@ class AIService {
             });
         } else {
           errorContent =
-            `### ⚠️ ${i18n.t('ai:errors.ollamaModelNotFoundTitle', { lng, model: err.model })}\n\n` +
+            `### ${i18n.t('ai:errors.ollamaModelNotFoundTitle', { lng, model: err.model })}\n\n` +
             i18n.t('ai:errors.ollamaModelNotFoundBody', { lng, model: err.model });
         }
       } else if (err instanceof OllamaGeneralError) {
         errorContent =
-          `### ⚠️ ${i18n.t('ai:errors.ollamaServerErrorTitle', { lng, status: err.status })}\n\n` +
+          `### ${i18n.t('ai:errors.ollamaServerErrorTitle', { lng, status: err.status })}\n\n` +
           i18n.t('ai:errors.ollamaServerResponseBody', { lng, message: err.serverMessage });
       } else {
         errorContent = i18n.t('ai:errors.generalError', {

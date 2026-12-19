@@ -15,8 +15,9 @@ import { ColorDot } from '../../components/cashflow/CategoryBadge';
 import { CountUpMoney, CountUpNumber } from '../../components/cashflow/CountUp';
 import { useCashflow } from './CashflowLayout';
 import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
+import { CHART_AXIS_TICK, CHART_GRID } from '../../constants/charts';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 
 /** "< 5 €", "10–50 €", "> 1 000 €" in the user's currency. */
 export function bucketLabel(bucket: AmountBucket, labels: CashflowLabels, t: TFunction): string {
@@ -44,7 +45,7 @@ const CashflowDistribution: React.FC = () => {
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                 <section className={`${card} space-y-4`}>
                     <div>
-                        <h2 className="text-lg font-bold text-primary">{t('cashflow:distribution.title')}</h2>
+                        <h2 className="text-lg font-medium text-primary">{t('cashflow:distribution.title')}</h2>
                         <p className="text-sm text-secondary">{t('cashflow:distribution.subtitle')}</p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
@@ -59,8 +60,8 @@ const CashflowDistribution: React.FC = () => {
                                             const row = active ? (payload?.[0]?.payload as (typeof rows)[number] | undefined) : undefined;
                                             if (!row) return null;
                                             return (
-                                                <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs">
-                                                    <p className="font-bold text-primary">{row.label}</p>
+                                                <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs">
+                                                    <p className="font-medium text-primary">{row.label}</p>
                                                     <p className="text-secondary tabular-nums">{t('cashflow:distribution.operations', { count: row.count })} · {labels.money(row.total)}</p>
                                                 </div>
                                             );
@@ -70,7 +71,7 @@ const CashflowDistribution: React.FC = () => {
                             </ResponsiveContainer>
                             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
                                 <span className="text-sm text-secondary tabular-nums"><CountUpMoney value={total} labels={labels} /></span>
-                                <span className="text-3xl font-bold text-primary tabular-nums"><CountUpNumber value={count} labels={labels} /></span>
+                                <span className="text-3xl font-medium text-primary tabular-nums"><CountUpNumber value={count} labels={labels} /></span>
                                 <span className="text-xs text-tertiary">{t('cashflow:distribution.operations', { count })}</span>
                             </div>
                         </div>
@@ -78,7 +79,7 @@ const CashflowDistribution: React.FC = () => {
                             {rows.map(row => (
                                 <li key={row.index} className="flex items-center justify-between gap-3 text-sm">
                                     <span className="flex items-center gap-2 text-secondary"><ColorDot cssVar={getCashflowRampTokens(row.index).cssVar} />{row.label}</span>
-                                    <span className="font-bold text-primary tabular-nums">{row.count}</span>
+                                    <span className="font-medium text-primary tabular-nums">{row.count}</span>
                                 </li>
                             ))}
                         </ul>
@@ -86,7 +87,7 @@ const CashflowDistribution: React.FC = () => {
                 </section>
 
                 <section className={`${card} space-y-4`}>
-                    <h2 className="text-sm font-bold text-primary">{t('cashflow:distribution.countAxis')}</h2>
+                    <h2 className="text-sm font-medium text-primary">{t('cashflow:distribution.countAxis')}</h2>
                     <div className="h-[280px]">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={rows} margin={{ top: 16, right: 0, left: 0, bottom: 0 }}>
@@ -98,23 +99,23 @@ const CashflowDistribution: React.FC = () => {
                                         </linearGradient>
                                     ))}
                                 </defs>
-                                <CartesianGrid vertical={false} stroke="var(--border-subtle)" strokeDasharray="3 6" />
-                                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-tertiary)', fontSize: 10, fontWeight: 600 }} interval={0} angle={-30} textAnchor="end" height={50} />
-                                <YAxis axisLine={false} tickLine={false} allowDecimals={false} width={32} tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} />
+                                <CartesianGrid {...CHART_GRID} />
+                                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={CHART_AXIS_TICK} interval={0} angle={-30} textAnchor="end" height={50} />
+                                <YAxis axisLine={false} tickLine={false} allowDecimals={false} width={32} tick={CHART_AXIS_TICK} />
                                 <Tooltip
                                     cursor={CHART_BAR_CURSOR}
                                     content={({ active, payload }) => {
                                         const row = active ? (payload?.[0]?.payload as (typeof rows)[number] | undefined) : undefined;
                                         if (!row) return null;
                                         return (
-                                            <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs">
-                                                <p className="font-bold text-primary">{row.label}</p>
+                                            <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs">
+                                                <p className="font-medium text-primary">{row.label}</p>
                                                 <p className="text-secondary tabular-nums">{t('cashflow:distribution.operations', { count: row.count })}</p>
                                             </div>
                                         );
                                     }}
                                 />
-                                <Bar dataKey="count" radius={[8, 8, 2, 2]} barSize={34} animationDuration={ANIMATION_DURATION_MS} label={{ position: 'top', fill: 'var(--text-secondary)', fontSize: 11, fontWeight: 700 }}>
+                                <Bar dataKey="count" radius={[8, 8, 2, 2]} barSize={34} animationDuration={ANIMATION_DURATION_MS} label={{ position: 'top', fill: 'var(--text-secondary)', fontSize: 12, fontWeight: 500 }}>
                                     {rows.map(row => <Cell key={row.index} fill={`url(#cashflow-bucket-${row.index})`} />)}
                                 </Bar>
                             </BarChart>
@@ -125,21 +126,21 @@ const CashflowDistribution: React.FC = () => {
 
             <section className={`${card} space-y-4`}>
                 <div className="space-y-1">
-                    <h2 className="text-sm font-bold text-primary">{t('cashflow:distribution.weekdays')}</h2>
+                    <h2 className="text-sm font-medium text-primary">{t('cashflow:distribution.weekdays')}</h2>
                     <p className="text-xs text-tertiary">{t('cashflow:distribution.weekdaysHint')}</p>
                 </div>
                 <div className="h-[220px]">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={weekdays} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
-                            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 600 }} />
+                            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={CHART_AXIS_TICK} />
                             <Tooltip
                                 cursor={CHART_BAR_CURSOR}
                                 content={({ active, payload }) => {
                                     const row = active ? (payload?.[0]?.payload as { day: string; value: number } | undefined) : undefined;
                                     if (!row) return null;
                                     return (
-                                        <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs">
-                                            <p className="font-bold text-primary">{row.day}</p>
+                                        <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs">
+                                            <p className="font-medium text-primary">{row.day}</p>
                                             <p className="text-secondary tabular-nums">{labels.money(row.value)}</p>
                                         </div>
                                     );

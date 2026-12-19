@@ -46,7 +46,7 @@ export const McpClientPicker: React.FC<McpClientPickerProps> = ({ clientId, onCl
               type="button"
               aria-pressed={entry.transport === snippet.transport}
               onClick={() => setTransport(entry.transport)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${entry.transport === snippet.transport ? 'bg-card text-primary shadow-xs border border-subtle' : 'text-secondary hover:text-primary'}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${entry.transport === snippet.transport ? 'bg-card text-primary border border-subtle' : 'text-secondary hover:text-primary'}`}
             >
               {t(`ai:mcpBridge.manual.transport.${entry.transport}`)}
             </button>
@@ -54,7 +54,7 @@ export const McpClientPicker: React.FC<McpClientPickerProps> = ({ clientId, onCl
         </div>
       )}
 
-      <p className="text-[11px] text-tertiary">{t('ai:mcpBridge.manual.where', { where: client.where })}</p>
+      <p className="text-xs text-tertiary">{t('ai:mcpBridge.manual.where', { where: client.where })}</p>
       <CopyBlock title={`${client.name} · ${t(`ai:mcpBridge.manual.format.${snippet.format}`)}`} text={text} display={mask(text)} />
     </div>
   );

@@ -251,12 +251,12 @@ const Progress: React.FC = () => {
             {/* Header with Investor Rank & Level Tracker */}
             {/* Title on the left, rank and level on the right */}
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 pb-4 border-b border-subtle">
-                <h1 className="text-3xl font-bold text-primary">
+                <h1 className="text-3xl font-medium text-primary">
                     {t('gamification:hub.title')}
                 </h1>
                 <div>
                     <div className="flex flex-wrap items-center gap-3 text-secondary text-sm">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 text-brand font-bold text-xs border border-brand/20">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 text-brand font-medium text-xs border border-brand/20">
                             <Award size={14} />
                             {t(currentRank.titleKey)}
                         </span>
@@ -287,7 +287,7 @@ const Progress: React.FC = () => {
                             role="tab"
                             aria-selected={isActive}
                             onClick={() => { setActiveTab(tab.id); setSearchParams({ tab: tab.id }); }}
-                            className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition-colors ${
+                            className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                                 isActive ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-primary'
                             }`}
                         >
@@ -299,13 +299,13 @@ const Progress: React.FC = () => {
 
             {/* Featured Showcase (if any badges pinned) */}
             {pinnedAchievementsList.length > 0 && activeTab === 'achievements' && (
-                <div className="p-5 rounded-xl bg-card border border-subtle space-y-3">
+                <div className="p-5 rounded-2xl bg-card border border-subtle space-y-3">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase text-secondary flex items-center gap-1.5">
+                        <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
                             <Pin size={14} className="text-brand" />
                             {t('gamification:showcase.title')}
                         </span>
-                        <span className="text-[11px] text-tertiary">
+                        <span className="text-xs text-tertiary">
                             {pinnedBadges.length} / 3
                         </span>
                     </div>
@@ -332,17 +332,17 @@ const Progress: React.FC = () => {
                     <div className="flex justify-end">
                         <Button 
                             onClick={handleAddNew} 
-                            className="flex items-center gap-2 bg-brand text-white hover:bg-brand/90 shadow-lg shadow-brand/20"
+                            className="flex items-center gap-2 bg-brand text-white hover:bg-brand/90"
                         >
                             <PlusCircle size={18} /> {t('progress:goals.createNew')}
                         </Button>
                     </div>
                     {sortedGoals.length === 0 ? (
                         <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-2xl border border-subtle">
-                            <div className="w-16 h-16 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand mb-4">
+                            <div className="w-16 h-16 rounded-2xl bg-subtle border border-subtle flex items-center justify-center text-secondary mb-4">
                                 <Target size={32} />
                             </div>
-                            <h3 className="text-lg font-bold text-primary mb-1">
+                            <h3 className="text-lg font-medium text-primary mb-1">
                                 {t('progress:goals.noGoals')}
                             </h3>
                             <p className="text-sm text-tertiary max-w-md mb-6">
@@ -380,9 +380,9 @@ const Progress: React.FC = () => {
                             <button
                                 key={cat}
                                 onClick={() => setCategoryFilter(cat)}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all border ${
+                                className={`px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors border ${
                                     categoryFilter === cat 
-                                        ? 'bg-brand text-white border-brand shadow-xs' 
+                                        ? 'bg-brand text-white border-brand' 
                                         : 'bg-card border-subtle text-secondary hover:text-primary hover:bg-subtle'
                                 }`}
                             >
@@ -411,8 +411,8 @@ const Progress: React.FC = () => {
             {/* --- MISSIONS / QUESTS VIEW --- */}
             {activeTab === 'quests' && (
                 <div className="space-y-6">
-                    <div className="p-6 rounded-xl bg-card border border-subtle">
-                        <h3 className="text-lg font-bold text-primary mb-1">
+                    <div className="p-6 rounded-2xl bg-card border border-subtle">
+                        <h3 className="text-lg font-medium text-primary mb-1">
                             {t('gamification:quests.title')}
                         </h3>
                         <p className="text-sm text-secondary">
@@ -450,12 +450,12 @@ const Progress: React.FC = () => {
                     onClick={() => setIsModalOpen(false)}
                 >
                     <div 
-                        className="w-full max-w-xl bg-card rounded-2xl shadow-2xl border border-subtle flex flex-col max-h-[90vh]" 
+                        className="w-full max-w-xl bg-card rounded-[20px] border border-subtle flex flex-col max-h-[90vh] shadow-float" 
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Header */}
                         <div className="p-6 border-b border-subtle flex justify-between items-center">
-                            <h2 className="text-lg font-bold text-primary flex items-center gap-2">
+                            <h2 className="text-lg font-medium text-primary flex items-center gap-2">
                                 <Target size={18} className="text-brand" /> {t('progress:goals.createNew')}
                             </h2>
                         </div>
@@ -482,7 +482,7 @@ const Progress: React.FC = () => {
                             {/* Icons & Colors */}
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p className="text-xs font-bold text-secondary mb-2 uppercase">
+                                    <p className="text-xs font-medium text-secondary mb-2">
                                         {t('progress:goals.form.icon')}
                                     </p>
                                     <div className="flex gap-2">
@@ -494,7 +494,7 @@ const Progress: React.FC = () => {
                                                     key={key}
                                                     type="button"
                                                     onClick={() => setEditingGoal({ ...editingGoal, iconType: key as keyof typeof ICON_MAP })}
-                                                    className={`p-2.5 rounded-lg border transition-all ${
+                                                    className={`p-2.5 rounded-lg border transition-colors ${
                                                         isSelected ? 'bg-brand/10 border-brand text-brand' : 'border-subtle text-secondary hover:bg-subtle'
                                                     }`}
                                                 >
@@ -506,7 +506,7 @@ const Progress: React.FC = () => {
                                 </div>
 
                                 <div>
-                                    <p className="text-xs font-bold text-secondary mb-2 uppercase">{t('progress:goals.color')}</p>
+                                    <p className="text-xs font-medium text-secondary mb-2">{t('progress:goals.color')}</p>
                                     <div className="flex gap-2">
                                         {Object.keys(GOAL_COLOR_TOKENS).map((c) => {
                                             const isSelected = editingGoal.color === c;
@@ -529,15 +529,15 @@ const Progress: React.FC = () => {
 
                             {/* Method Selector */}
                             <div className="border border-subtle rounded-xl p-4 space-y-4 bg-subtle/30">
-                                <p className="text-xs font-bold text-secondary uppercase">
+                                <p className="text-xs font-medium text-secondary">
                                     {t('progress:goals.form.trackingMethod')}
                                 </p>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button
                                         type="button"
                                         onClick={() => setEditingGoal({ ...editingGoal, method: 'dynamic' })}
-                                        className={`p-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
-                                            editingGoal.method === 'dynamic' ? 'bg-card border-brand text-brand shadow-xs' : 'border-subtle text-secondary hover:bg-subtle'
+                                        className={`p-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-2 transition-colors ${
+                                            editingGoal.method === 'dynamic' ? 'bg-card border-brand text-brand' : 'border-subtle text-secondary hover:bg-subtle'
                                         }`}
                                     >
                                         <PlusCircle size={14} /> {t('progress:goals.form.dynamic')}
@@ -545,8 +545,8 @@ const Progress: React.FC = () => {
                                     <button
                                         type="button"
                                         onClick={() => setEditingGoal({ ...editingGoal, method: 'manual' })}
-                                        className={`p-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
-                                            editingGoal.method === 'manual' ? 'bg-card border-brand text-brand shadow-xs' : 'border-subtle text-secondary hover:bg-subtle'
+                                        className={`p-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-2 transition-colors ${
+                                            editingGoal.method === 'manual' ? 'bg-card border-brand text-brand' : 'border-subtle text-secondary hover:bg-subtle'
                                         }`}
                                     >
                                         <Target size={14} /> {t('progress:goals.form.manual')}
@@ -558,7 +558,7 @@ const Progress: React.FC = () => {
                                         <div className="flex border-b border-subtle">
                                             <button 
                                                 onClick={() => setLinkTab('asset')} 
-                                                className={`px-4 py-1.5 text-xs font-bold border-b-2 transition-all ${
+                                                className={`px-4 py-1.5 text-xs font-medium border-b-2 transition-colors ${
                                                     linkTab === 'asset' ? 'border-brand text-brand' : 'border-transparent text-secondary'
                                                 }`}
                                             >
@@ -566,7 +566,7 @@ const Progress: React.FC = () => {
                                             </button>
                                             <button 
                                                 onClick={() => setLinkTab('class')} 
-                                                className={`px-4 py-1.5 text-xs font-bold border-b-2 transition-all ${
+                                                className={`px-4 py-1.5 text-xs font-medium border-b-2 transition-colors ${
                                                     linkTab === 'class' ? 'border-brand text-brand' : 'border-transparent text-secondary'
                                                 }`}
                                             >
@@ -574,7 +574,7 @@ const Progress: React.FC = () => {
                                             </button>
                                             <button 
                                                 onClick={() => setLinkTab('group')} 
-                                                className={`px-4 py-1.5 text-xs font-bold border-b-2 transition-all ${
+                                                className={`px-4 py-1.5 text-xs font-medium border-b-2 transition-colors ${
                                                     linkTab === 'group' ? 'border-brand text-brand' : 'border-transparent text-secondary'
                                                 }`}
                                             >
@@ -585,8 +585,8 @@ const Progress: React.FC = () => {
                                         {editingGroupId ? (
                                             <div className="p-3 bg-card rounded-lg border border-subtle space-y-3">
                                                 <div className="flex justify-between items-center pb-2 border-b border-subtle">
-                                                    <span className="text-xs font-bold text-primary">{t('progress:goals.editGroupAssets')}</span>
-                                                    <button onClick={() => setEditingGroupId(null)} className="text-xs text-brand hover:underline font-bold">{t('progress:goals.done')}</button>
+                                                    <span className="text-xs font-medium text-primary">{t('progress:goals.editGroupAssets')}</span>
+                                                    <button onClick={() => setEditingGroupId(null)} className="text-xs text-brand hover:underline font-medium">{t('progress:goals.done')}</button>
                                                 </div>
                                                 <div className="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
                                                     {Array.from(new Set(positions.map(p => p.symbol))).map(symbol => {
@@ -594,7 +594,7 @@ const Progress: React.FC = () => {
                                                         const isIncluded = group?.symbols.includes(symbol);
                                                         return (
                                                             <label key={symbol} className="flex items-center justify-between p-1.5 hover:bg-subtle rounded-sm text-xs cursor-pointer">
-                                                                <span className="font-bold text-primary">{symbol}</span>
+                                                                <span className="font-medium text-primary">{symbol}</span>
                                                                 <input
                                                                     type="checkbox"
                                                                     checked={isIncluded}
@@ -622,8 +622,8 @@ const Progress: React.FC = () => {
                                                                     className="rounded-sm border-subtle bg-subtle text-brand" 
                                                                 />
                                                                 <div>
-                                                                    <p className="text-xs font-bold text-primary">{pos.symbol}</p>
-                                                                    <p className="text-[10px] text-secondary">{formatCurrency(pos.marketValue, currency, locale)}</p>
+                                                                    <p className="text-xs font-medium text-primary">{pos.symbol}</p>
+                                                                    <p className="text-xs text-secondary">{formatCurrency(pos.marketValue, currency, locale)}</p>
                                                                 </div>
                                                             </div>
                                                             {link && (
@@ -654,7 +654,7 @@ const Progress: React.FC = () => {
                                                                     onChange={() => handleToggleLink('class', cls as string, cls as string)} 
                                                                     className="rounded-sm border-subtle bg-subtle text-brand" 
                                                                 />
-                                                                <p className="text-xs font-bold text-primary">{cls}</p>
+                                                                <p className="text-xs font-medium text-primary">{cls}</p>
                                                             </div>
                                                             {link && (
                                                                 <div className="flex items-center gap-1">
@@ -702,7 +702,7 @@ const Progress: React.FC = () => {
                                                                             className="rounded-sm border-subtle bg-subtle text-brand" 
                                                                         />
                                                                         <div>
-                                                                            <p className="text-sm font-bold text-primary">{grp.name}</p>
+                                                                            <p className="text-sm font-medium text-primary">{grp.name}</p>
                                                                             <p className="text-xs text-secondary">{grp.symbols.length} Assets</p>
                                                                         </div>
                                                                     </div>
@@ -771,7 +771,7 @@ const Progress: React.FC = () => {
                     onClick={handleCloseAchievementModal}
                 >
                     <div
-                        className="w-full max-w-md bg-card rounded-2xl shadow-2xl border border-subtle p-6"
+                        className="w-full max-w-md bg-card rounded-[20px] border border-subtle p-6 shadow-float"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex justify-between items-start mb-6">
@@ -780,7 +780,7 @@ const Progress: React.FC = () => {
                                     <Trophy size={32} />
                                 </div>
                                 <div>
-                                    <h2 className="text-xl font-bold text-primary">
+                                    <h2 className="text-xl font-medium text-primary">
                                         {selectedAchievement.badgeKey 
                                             ? t(`gamification:badges.${selectedAchievement.badgeKey}.title`, { defaultValue: selectedAchievement.title })
                                             : selectedAchievement.title}
@@ -808,7 +808,7 @@ const Progress: React.FC = () => {
                                         }`}
                                     >
                                         <div>
-                                            <p className={`text-sm font-bold ${
+                                            <p className={`text-sm font-medium ${
                                                 isCompleted ? 'text-positive' : isCurrent ? 'text-brand' : 'text-secondary'
                                             }`}>
                                                 {t('gamification:level')} {lvl.level}
@@ -818,7 +818,7 @@ const Progress: React.FC = () => {
                                             </p>
                                         </div>
                                         <div className="flex flex-col items-end shrink-0">
-                                            <span className="text-xs font-bold text-secondary">+{lvl.xpReward} XP</span>
+                                            <span className="text-xs font-medium text-secondary">+{lvl.xpReward} XP</span>
                                             {isCompleted && <CheckCircle size={16} className="text-positive mt-1" />}
                                         </div>
                                     </div>

@@ -86,7 +86,7 @@ export const PropertyEstimatePanel: React.FC<PropertyEstimatePanelProps> = ({ in
         <li className="flex items-center gap-3 py-1.5">
             <div className="flex-1 min-w-0">
                 <p className="text-xs text-secondary">{label}</p>
-                <p className="text-[11px] text-tertiary">{detail}</p>
+                <p className="text-xs text-tertiary">{detail}</p>
             </div>
             <span className="font-mono text-sm text-primary tabular-nums">{money(value)}</span>
             {used === method ? (
@@ -105,8 +105,8 @@ export const PropertyEstimatePanel: React.FC<PropertyEstimatePanelProps> = ({ in
         <section className="space-y-2 rounded-lg border border-subtle p-3" aria-labelledby="property-estimate-title">
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <h4 id="property-estimate-title" className="text-xs font-semibold text-secondary">{t('realEstate.estimate.title')}</h4>
-                    <p className="text-[11px] text-tertiary">{t('realEstate.estimate.hint')}</p>
+                    <h4 id="property-estimate-title" className="text-xs font-medium text-secondary">{t('realEstate.estimate.title')}</h4>
+                    <p className="text-xs text-tertiary">{t('realEstate.estimate.hint')}</p>
                 </div>
                 <Button type="button" size="sm" variant="secondary" className="gap-1 shrink-0" onClick={() => void run()} disabled={busy}>
                     <RefreshCw size={14} aria-hidden="true" className={busy ? 'animate-spin' : undefined} />
@@ -123,7 +123,7 @@ export const PropertyEstimatePanel: React.FC<PropertyEstimatePanelProps> = ({ in
 
             {estimate && (
                 <>
-                    <p className="text-[11px] text-tertiary">{t('realEstate.estimate.asOf', { date: day(estimate.date) })}</p>
+                    <p className="text-xs text-tertiary">{t('realEstate.estimate.asOf', { date: day(estimate.date) })}</p>
                     <ul className="divide-y divide-subtle">
                         {estimate.dvf && row(
                             'dvf',
@@ -148,7 +148,7 @@ export const PropertyEstimatePanel: React.FC<PropertyEstimatePanelProps> = ({ in
                             })}${estimate.index.provisional ? ` · ${t('realEstate.estimate.provisional')}` : ''}`,
                         )}
                     </ul>
-                    <p className="text-[11px] text-tertiary">{t('realEstate.estimate.sources')}</p>
+                    <p className="text-xs text-tertiary">{t('realEstate.estimate.sources')}</p>
                 </>
             )}
         </section>

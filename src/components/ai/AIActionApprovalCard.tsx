@@ -80,8 +80,8 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
       : null;
 
   return (
-    <div className="mt-3 p-4 rounded-xl bg-subtle border border-subtle shadow-xs space-y-3 text-sm">
-      <div className="flex items-center gap-2 font-semibold text-primary">
+    <div className="mt-3 p-4 rounded-xl bg-subtle border border-subtle space-y-3 text-sm">
+      <div className="flex items-center gap-2 font-medium text-primary">
         <ShieldCheck size={18} className="text-warning" />
         <span>{t('ai:actionCard.title')}</span>
       </div>
@@ -91,7 +91,7 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
       <div className="p-3 rounded-lg bg-card border border-subtle space-y-1.5 text-xs">
         <div className="flex justify-between py-0.5 border-b border-subtle/50">
           <span className="text-tertiary">{t('ai:actionCard.actionType')} :</span>
-          <span className="font-semibold text-primary">{typeLabel}</span>
+          <span className="font-medium text-primary">{typeLabel}</span>
         </div>
 
         {isImportTransactions ? (
@@ -115,7 +115,7 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
               </div>
             )}
             <div className="flex flex-wrap gap-2 py-1">
-              <span className="px-2 py-0.5 rounded-md bg-subtle text-positive font-semibold">
+              <span className="px-2 py-0.5 rounded-md bg-subtle text-positive font-medium">
                 {t('ai:actionCard.importPreview.valid', { count: Number(preview.validCount ?? 0) })}
               </span>
               {Number(preview.duplicateCount ?? 0) > 0 && (
@@ -132,7 +132,7 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
 
             {sampleRows.length > 0 && (
               <div className="overflow-x-auto border border-subtle rounded-lg">
-                <table className="w-full text-[11px] text-left">
+                <table className="w-full text-xs text-left">
                   <thead className="bg-subtle text-tertiary">
                     <tr>
                       <th className="px-2 py-1 font-medium">{t('ai:actionCard.importPreview.date')}</th>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { HelpCircle, ChevronDown, Sparkles, ArrowRight } from 'lucide-react';
+import { HelpCircle, ChevronDown, ArrowRight, Play } from 'lucide-react';
 import { useDemoAccess } from '../../hooks/useDemoAccess';
 import { useDemoOffered } from '../../hooks/useDemoOffered';
 import { buildPublicPagePath } from '../../config/project';
@@ -35,12 +35,12 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ keys = FAQ_KEYS, tit
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {heading && (
           <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand/10 border border-brand/20 text-brand text-xs font-semibold mb-4">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-tertiary mb-4">
               <HelpCircle size={14} />
               <span>{t('landing:faq.sectionBadge')}</span>
             </div>
 
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-primary tracking-tight mb-4">{heading}</h2>
+            <h2 className="text-2xl sm:text-4xl font-medium text-primary tracking-tight mb-4">{heading}</h2>
           </div>
         )}
 
@@ -54,7 +54,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ keys = FAQ_KEYS, tit
             return (
               <div
                 key={key}
-                className="bg-card border border-subtle rounded-2xl overflow-hidden transition-all shadow-xs"
+                className="bg-card border border-subtle rounded-2xl overflow-hidden transition-colors"
               >
                 <button
                   type="button"
@@ -64,7 +64,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ keys = FAQ_KEYS, tit
                   onClick={() => toggle(idx)}
                   className="w-full p-5 text-left flex items-center justify-between gap-4 hover:bg-subtle/50 transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
                 >
-                  <span className="text-sm sm:text-base font-bold text-primary">
+                  <span className="text-sm sm:text-base font-medium text-primary">
                     {t(`landing:faq.items.${key}.question`)}
                   </span>
                   <ChevronDown
@@ -91,11 +91,11 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ keys = FAQ_KEYS, tit
                         type="button"
                         onClick={() => launchDemo('/')}
                         disabled={isLaunchingDemo}
-                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-full border border-brand/30 bg-brand/10 hover:bg-brand/15 text-brand text-sm font-semibold transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary disabled:opacity-60 cursor-pointer"
+                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-strong bg-card hover:bg-card-hover text-primary text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary disabled:opacity-60 cursor-pointer"
                       >
-                        <Sparkles size={15} className="shrink-0 transition-transform duration-300 group-hover:rotate-12" />
+                        <Play size={16} className="shrink-0 transition-transform duration-300 group-hover:rotate-12" />
                         <span>{isLaunchingDemo ? t('landing:hero.demoCard.ctaLoading') : t('landing:hero.demoCard.cta')}</span>
-                        <ArrowRight size={15} className="shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+                        <ArrowRight size={16} className="shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
                       </button>
                       {demoError && <p role="alert" className="text-xs text-negative mt-2">{demoError}</p>}
                     </div>
@@ -108,7 +108,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ keys = FAQ_KEYS, tit
 
         {showAllLink && (
           <p className="mt-8 text-center">
-            <Link to={buildPublicPagePath('/faq')} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+            <Link to={buildPublicPagePath('/faq')} className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline">
               <span>{t('landing:faq.allQuestions')}</span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>

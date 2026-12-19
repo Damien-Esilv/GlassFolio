@@ -83,12 +83,12 @@ const Transactions: React.FC = () => {
 
    }, [searchQuery, dateRange, assetClass, side, source, currency, showBankOperations, globalTransactions, refetchTrigger]); // Re-run if filters, global data, or manual trigger changes
 
-   const cardStyle = "rounded-xl bg-card shadow-lg border border-subtle";
+   const cardStyle = "rounded-xl bg-card border border-subtle";
 
    return (
       <div className="space-y-6">
          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-subtle">
-            <h1 className="text-3xl font-bold text-primary">{t('transactions:title')}</h1>
+            <h1 className="text-3xl font-medium text-primary">{t('transactions:title')}</h1>
             <Link to="/import">
                <Button className="flex items-center gap-2 bg-primary text-white hover:bg-primary/90">
                   <Download size={16} />
@@ -207,7 +207,7 @@ const Transactions: React.FC = () => {
                   />
                   {t('transactions:filters.showBankOperations')}
                </label>
-               <Link to="/cashflow/operations" className="font-semibold text-brand hover:underline">{t('transactions:filters.openCashflow')}</Link>
+               <Link to="/cashflow/operations" className="font-medium text-brand hover:underline">{t('transactions:filters.openCashflow')}</Link>
             </div>
 
             {/* Search Bar */}
@@ -228,25 +228,25 @@ const Transactions: React.FC = () => {
          <div className={`${cardStyle} overflow-hidden`}>
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('transactions:title')}>
                <table className="w-full text-sm text-left text-secondary">
-                  <thead className="text-xs text-tertiary uppercase bg-subtle border-b border-subtle">
+                  <thead className="text-xs text-tertiary bg-subtle border-b border-subtle">
                      <tr>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.dateUtc')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.source')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.action')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.instrument')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.symbol')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('transactions:table.qty')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('transactions:table.price')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('transactions:table.gross')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('transactions:table.fee')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.feeCurrency')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('transactions:table.actions')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.dateUtc')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.source')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.action')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.instrument')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.symbol')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium text-right">{t('transactions:table.qty')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium text-right">{t('transactions:table.price')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium text-right">{t('transactions:table.gross')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium text-right">{t('transactions:table.fee')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.feeCurrency')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium text-right">{t('transactions:table.actions')}</th>
                      </tr>
                   </thead>
                   <tbody className="divide-y divide-subtle">
                      {isLoading ? (
                         <tr>
-                           <td colSpan={11} className="px-6 py-8 text-center text-tertiary">
+                           <td colSpan={11} className="px-4 py-8 text-center text-tertiary">
                               {t('transactions:loading')}
                            </td>
                         </tr>
@@ -260,37 +260,37 @@ const Transactions: React.FC = () => {
                                className="hover:bg-subtle transition-colors animate-row-in"
                                style={{ animationDelay: `${idx * STAGGER_DELAY_MS}ms`, animationFillMode: 'both' }}
                             >
-                               <td className="px-6 py-4 whitespace-nowrap">{tx.date}</td>
-                               <td className="px-6 py-4">{tx.source}</td>
-                               <td className="px-6 py-4">
-                                  <span className={`px-2 py-1 rounded text-xs font-semibold ${tx.type === 'Buy' ? 'bg-positive-subtle text-positive border border-positive/20' :
+                               <td className="px-4 py-3 whitespace-nowrap">{tx.date}</td>
+                               <td className="px-4 py-3">{tx.source}</td>
+                               <td className="px-4 py-3">
+                                  <span className={`px-2 py-1 rounded text-xs font-medium ${tx.type === 'Buy' ? 'bg-positive-subtle text-positive border border-positive/20' :
                                      tx.type === 'Sell' ? 'bg-negative-subtle text-negative border border-negative/20' :
                                         'bg-primary/10 text-primary'
                                      }`}>
                                      {typeLabels[tx.type] ?? tx.type}
                                   </span>
                                </td>
-                               <td className="px-6 py-4 text-primary font-medium">
+                               <td className="px-4 py-3 text-primary font-medium">
                                   <div className="flex items-center gap-2">
                                      <span className="truncate">{tx.instrument}</span>
                                      {isUntracked && (
                                         <div 
-                                           className="inline-flex items-center gap-1 bg-warning-subtle text-warning text-[10px] font-semibold px-2 py-0.5 rounded-full border border-warning/20 whitespace-nowrap shrink-0"
+                                           className="inline-flex items-center gap-1 bg-warning-subtle text-warning text-xs font-medium px-2 py-0.5 rounded-full border border-warning/20 whitespace-nowrap shrink-0"
                                            title={t('transactions:untrackedTooltip')}
                                         >
-                                           <AlertTriangle size={12} className="shrink-0" />
+                                           <AlertTriangle size={14} className="shrink-0" />
                                            <span className="whitespace-nowrap">{t('transactions:untrackedBadge')}</span>
                                         </div>
                                      )}
                                   </div>
                                </td>
-                               <td className="px-6 py-4 font-mono text-xs">{tx.symbol}</td>
-                               <td className="px-6 py-4 text-right font-mono">{tx.amount.toLocaleString()}</td>
-                               <td className="px-6 py-4 text-right font-mono">{formatCurrency(tx.price, tx.currency, locale)}</td>
-                               <td className="px-6 py-4 text-right font-mono text-primary">{formatCurrency(tx.total, tx.currency, locale)}</td>
-                               <td className="px-6 py-4 text-right font-mono text-tertiary">{formatCurrency(tx.fees, tx.currency, locale)}</td>
-                               <td className="px-6 py-4 font-mono">{tx.currency}</td>
-                               <td className="px-6 py-4 text-right">
+                               <td className="px-4 py-3 font-mono text-xs">{tx.symbol}</td>
+                               <td className="px-4 py-3 text-right font-mono">{tx.amount.toLocaleString()}</td>
+                               <td className="px-4 py-3 text-right font-mono">{formatCurrency(tx.price, tx.currency, locale)}</td>
+                               <td className="px-4 py-3 text-right font-mono text-primary">{formatCurrency(tx.total, tx.currency, locale)}</td>
+                               <td className="px-4 py-3 text-right font-mono text-tertiary">{formatCurrency(tx.fees, tx.currency, locale)}</td>
+                               <td className="px-4 py-3 font-mono">{tx.currency}</td>
+                               <td className="px-4 py-3 text-right">
                                   <div className="inline-flex items-center gap-1">
                                      <button
                                         type="button"

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronUp, Globe, Moon, Sparkles, Sun } from 'lucide-react';
+import { Check, ChevronUp, Globe, Moon, MoonStar, Sun } from 'lucide-react';
 import {
   usePublicThemeLang,
   SUPPORTED_LANGUAGES,
@@ -11,7 +11,7 @@ import {
 const THEME_ICONS: Record<ShowcaseTheme, React.ComponentType<{ size?: number; className?: string }>> = {
   light: Sun,
   dark: Moon,
-  night: Sparkles,
+  night: MoonStar,
 };
 
 /**
@@ -59,7 +59,7 @@ export const FooterPreferences: React.FC = () => {
           <Globe size={14} aria-hidden="true" />
           <span>{current.nativeName}</span>
           <ChevronUp
-            size={12}
+            size={14}
             aria-hidden="true"
             className={`transition-transform duration-200 ${isLangOpen ? '' : 'rotate-180'}`}
           />
@@ -69,7 +69,7 @@ export const FooterPreferences: React.FC = () => {
           <div
             role="menu"
             aria-label={t('settings:preferences.language')}
-            className="absolute bottom-full right-0 mb-2 z-50 min-w-[150px] rounded-xl border border-subtle bg-card p-1 shadow-xl animate-row-in"
+            className="absolute bottom-full right-0 mb-2 z-50 min-w-[150px] rounded-xl border border-subtle bg-card p-1 shadow-float animate-row-in"
           >
             {SUPPORTED_LANGUAGES.map((option) => {
               const selected = option.code === language;
@@ -85,11 +85,11 @@ export const FooterPreferences: React.FC = () => {
                     setIsLangOpen(false);
                   }}
                   className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
-                    selected ? 'text-primary font-semibold' : 'text-secondary hover:text-primary hover:bg-subtle'
+                    selected ? 'text-primary font-medium' : 'text-secondary hover:text-primary hover:bg-subtle'
                   }`}
                 >
                   <span>{option.nativeName}</span>
-                  {selected && <Check size={13} className="text-brand" aria-hidden="true" />}
+                  {selected && <Check size={14} className="text-brand" aria-hidden="true" />}
                 </button>
               );
             })}
@@ -104,7 +104,7 @@ export const FooterPreferences: React.FC = () => {
       >
         <span
           aria-hidden="true"
-          className="absolute left-0.5 top-0.5 h-7 w-7 rounded-full bg-card shadow-xs transition-transform duration-300 ease-out"
+          className="absolute left-0.5 top-0.5 h-7 w-7 rounded-full bg-card transition-transform duration-300 ease-out"
           style={{ transform: `translateX(${themeIndex * 100}%)` }}
         />
         {SUPPORTED_THEMES.map((option) => {

@@ -10,7 +10,7 @@ test.describe('Critical Journey 5 — Asset held outside the market', () => {
   test('adds a property, revalues it, and sees it in the wealth and the allocation', async ({ page }) => {
     await onboardQuickLocalVault(page);
     // Adding an asset can earn a level: its celebration covers the page until closed
-    await page.addLocatorHandler(page.getByRole('button', { name: /^(Awesome!|Super !)$/ }), async button => {
+    await page.addLocatorHandler(page.getByRole('button', { name: /^(Continue|Continuer)$/ }), async button => {
       await button.click();
     });
 

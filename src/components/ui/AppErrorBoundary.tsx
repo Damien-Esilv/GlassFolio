@@ -27,12 +27,12 @@ export class AppErrorBoundary extends React.Component<{ children: React.ReactNod
         return (
             <div role="alert" className="min-h-screen bg-canvas flex items-center justify-center p-6">
                 <div className="max-w-sm w-full bg-card border border-subtle rounded-2xl p-6 text-center space-y-4">
-                    <h1 className="text-lg font-bold text-primary">{i18n.t('common:errors.appCrashTitle')}</h1>
+                    <h1 className="text-lg font-medium text-primary">{i18n.t('common:errors.appCrashTitle')}</h1>
                     <p className="text-sm text-secondary">{i18n.t('common:errors.appCrashDescription')}</p>
                     <button
                         type="button"
                         onClick={() => window.location.reload()}
-                        className="w-full py-2.5 rounded-xl bg-primary text-inverted font-semibold text-sm hover:opacity-90"
+                        className="w-full py-2.5 rounded-xl bg-primary text-inverted font-medium text-sm hover:opacity-90"
                     >
                         {i18n.t('common:errors.appCrashReload')}
                     </button>

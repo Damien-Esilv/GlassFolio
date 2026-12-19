@@ -1,23 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-    ChevronLeft,
-    ChevronRight,
-    ExternalLink,
-    Search,
-    BookOpen,
-    Scale,
-    Coins,
-    Globe,
-    TrendingDown,
-    CalendarDays,
-    PieChart,
-    RefreshCw,
-    CheckCircle2,
-    Clock,
-    Sparkles,
-    MapPin
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Search, BookOpen, Scale, Coins, Globe, TrendingDown, CalendarDays, PieChart, RefreshCw, CheckCircle2, Clock, MapPin, MessageSquareText } from 'lucide-react';
 import { getFiscalRules, DEFAULT_TAX_COUNTRY, taxService } from '../services/fiscal';
 import { DEFAULT_FISCAL_YEAR } from '../constants/fiscalConstants';
 import { useAuth } from '../context/AuthContext';
@@ -131,10 +114,10 @@ const DynamicCalendarSection: React.FC = () => {
     return (
         <div className="space-y-6 animate-fade-in">
             {/* Top controls: Year, Department, Internet refresh */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-subtle p-5 rounded-2xl shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-subtle p-5 rounded-2xl">
                 <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-2">
-                        <label className="text-xs font-semibold text-secondary uppercase tracking-wider">
+                        <label className="text-xs font-medium text-secondary">
                             {t('tax:guide.calendar.yearSelector')}
                         </label>
                         <select
@@ -177,21 +160,21 @@ const DynamicCalendarSection: React.FC = () => {
             </div>
 
             {/* Personalized Deadline Hero Banner */}
-            <div className="relative overflow-hidden rounded-2xl border border-subtle bg-linear-to-br from-card via-card to-brand/5 p-6 shadow-md">
+            <div className="relative overflow-hidden rounded-2xl border border-subtle bg-card p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-2">
                         <div className="flex items-center gap-2">
-                            <span className="px-2.5 py-0.5 rounded-full bg-brand/10 text-brand text-xs font-bold uppercase tracking-wider">
+                            <span className="px-2.5 py-0.5 rounded-full bg-brand/10 text-brand text-xs font-medium">
                                 {t('tax:guide.calendar.yourZone')}: {userDeadlines.userZone.replace('_', ' ').toUpperCase()}
                             </span>
                             <span className="text-xs text-secondary">
                                 • {userDeadlines.departmentName}
                             </span>
                         </div>
-                        <h3 className="text-lg font-bold text-primary">
+                        <h3 className="text-lg font-medium text-primary">
                             {t('tax:guide.calendar.yourDeadline')}
                         </h3>
-                        <p className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight capitalize">
+                        <p className="text-2xl sm:text-3xl font-medium text-primary tracking-tight capitalize">
                             {formatDate(userDeadlines.userDeadline)}
                         </p>
                         <p className="text-xs text-secondary">
@@ -201,12 +184,12 @@ const DynamicCalendarSection: React.FC = () => {
 
                     <div className="shrink-0 flex flex-col sm:items-end gap-2">
                         {userDeadlines.isPassed ? (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-error/10 text-error border border-error/20 text-sm font-semibold">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-error/10 text-error border border-error/20 text-sm font-medium">
                                 <Clock size={16} />
                                 {t('tax:guide.calendar.passed')}
                             </span>
                         ) : (
-                            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-sm font-semibold ${
+                            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-sm font-medium ${
                                 userDeadlines.daysRemaining <= 15
                                     ? 'bg-warning/10 text-warning border-warning/20'
                                     : 'bg-success/10 text-success border-success/20'
@@ -216,16 +199,16 @@ const DynamicCalendarSection: React.FC = () => {
                             </span>
                         )}
 
-                        <span className="text-[11px] text-tertiary flex items-center gap-1">
+                        <span className="text-xs text-tertiary flex items-center gap-1">
                             {syncStatus === 'online' ? (
                                 <>
-                                    <CheckCircle2 size={12} className="text-success" />
+                                    <CheckCircle2 size={14} className="text-success" />
                                     {t('tax:guide.calendar.syncedOnline')}
                                     {lastSyncTime && ` (${lastSyncTime})`}
                                 </>
                             ) : (
                                 <>
-                                    <Sparkles size={12} className="text-brand" />
+                                    <MessageSquareText size={14} className="text-brand" />
                                     {t('tax:guide.calendar.computedAutonomous')}
                                 </>
                             )}
@@ -236,73 +219,73 @@ const DynamicCalendarSection: React.FC = () => {
 
             {/* Official 3 Zones breakdown grid */}
             <div>
-                <h4 className="text-sm font-bold text-primary mb-3">
+                <h4 className="text-sm font-medium text-primary mb-3">
                     {t('tax:guide.calendar.zoneBreakdown')}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className={`p-4 rounded-xl border transition-all ${
+                    <div className={`p-4 rounded-xl border transition-colors ${
                         userDeadlines.userZone === 'zone_1'
-                            ? 'bg-brand/10 border-brand shadow-xs ring-1 ring-brand'
+                            ? 'bg-brand/10 border-brand ring-1 ring-brand'
                             : 'bg-card border-subtle'
                     }`}>
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-bold uppercase text-primary">{t('tax:guide.calendar.zone1Title')}</span>
+                            <span className="text-xs font-medium text-primary">{t('tax:guide.calendar.zone1Title')}</span>
                             {userDeadlines.userZone === 'zone_1' && (
-                                <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-brand text-white">
+                                <span className="px-1.5 py-0.5 rounded-sm text-xs font-medium bg-brand text-white">
                                     {t('tax:guide.calendar.activeZoneBadge')}
                                 </span>
                             )}
                         </div>
                         <p className="text-xs text-secondary mb-2">{t('tax:guide.calendar.zone1')}</p>
-                        <p className="text-sm font-bold text-primary capitalize">
+                        <p className="text-sm font-medium text-primary capitalize">
                             {formatDate(effectiveCalendar.zoneDeadlines.zone1)}
                         </p>
                     </div>
 
-                    <div className={`p-4 rounded-xl border transition-all ${
+                    <div className={`p-4 rounded-xl border transition-colors ${
                         userDeadlines.userZone === 'zone_2'
-                            ? 'bg-brand/10 border-brand shadow-xs ring-1 ring-brand'
+                            ? 'bg-brand/10 border-brand ring-1 ring-brand'
                             : 'bg-card border-subtle'
                     }`}>
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-bold uppercase text-primary">{t('tax:guide.calendar.zone2Title')}</span>
+                            <span className="text-xs font-medium text-primary">{t('tax:guide.calendar.zone2Title')}</span>
                             {userDeadlines.userZone === 'zone_2' && (
-                                <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-brand text-white">
+                                <span className="px-1.5 py-0.5 rounded-sm text-xs font-medium bg-brand text-white">
                                     {t('tax:guide.calendar.activeZoneBadge')}
                                 </span>
                             )}
                         </div>
                         <p className="text-xs text-secondary mb-2">{t('tax:guide.calendar.zone2')}</p>
-                        <p className="text-sm font-bold text-primary capitalize">
+                        <p className="text-sm font-medium text-primary capitalize">
                             {formatDate(effectiveCalendar.zoneDeadlines.zone2)}
                         </p>
                     </div>
 
-                    <div className={`p-4 rounded-xl border transition-all ${
+                    <div className={`p-4 rounded-xl border transition-colors ${
                         userDeadlines.userZone === 'zone_3'
-                            ? 'bg-brand/10 border-brand shadow-xs ring-1 ring-brand'
+                            ? 'bg-brand/10 border-brand ring-1 ring-brand'
                             : 'bg-card border-subtle'
                     }`}>
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-bold uppercase text-primary">{t('tax:guide.calendar.zone3Title')}</span>
+                            <span className="text-xs font-medium text-primary">{t('tax:guide.calendar.zone3Title')}</span>
                             {userDeadlines.userZone === 'zone_3' && (
-                                <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-brand text-white">
+                                <span className="px-1.5 py-0.5 rounded-sm text-xs font-medium bg-brand text-white">
                                     {t('tax:guide.calendar.activeZoneBadge')}
                                 </span>
                             )}
                         </div>
                         <p className="text-xs text-secondary mb-2">{t('tax:guide.calendar.zone3')}</p>
-                        <p className="text-sm font-bold text-primary capitalize">
+                        <p className="text-sm font-medium text-primary capitalize">
                             {formatDate(effectiveCalendar.zoneDeadlines.zone3)}
                         </p>
                     </div>
 
-                    <div className="p-4 rounded-xl border bg-card border-subtle">
+                    <div className="p-4 rounded-2xl border bg-card border-subtle">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-bold uppercase text-secondary">{t('tax:guide.calendar.paperTitle')}</span>
+                            <span className="text-xs font-medium text-secondary">{t('tax:guide.calendar.paperTitle')}</span>
                         </div>
                         <p className="text-xs text-secondary mb-2">{t('tax:guide.calendar.paperDeclaration')}</p>
-                        <p className="text-sm font-bold text-primary capitalize">
+                        <p className="text-sm font-medium text-primary capitalize">
                             {formatDate(effectiveCalendar.paperDeclarationDeadline)}
                         </p>
                     </div>
@@ -311,7 +294,7 @@ const DynamicCalendarSection: React.FC = () => {
 
             {/* Key Milestones Timeline */}
             <div className="space-y-3 pt-2">
-                <h4 className="text-sm font-bold text-primary">
+                <h4 className="text-sm font-medium text-primary">
                     {t('tax:guide.calendar.title', { year: selectedYear })}
                 </h4>
                 <div className="space-y-2">
@@ -337,7 +320,7 @@ const DynamicCalendarSection: React.FC = () => {
                             date: formatDate(effectiveCalendar.yearEndDeadline)
                         },
                     ].map((step, idx) => (
-                        <div key={idx} className="flex items-center gap-4 rounded-xl bg-card border border-subtle p-4">
+                        <div key={idx} className="flex items-center gap-4 rounded-2xl bg-card border border-subtle p-4">
                             <div className="p-2.5 rounded-lg bg-brand/10 shrink-0">
                                 <CalendarDays size={16} className="text-brand" />
                             </div>
@@ -366,9 +349,9 @@ const TopicDetail: React.FC<{ topicId: TopicId; onBack: () => void }> = ({ topic
             case 'cto':
                 return (
                     <div className="space-y-5">
-                        <h2 className="text-xl font-bold text-primary">{t('tax:guide.topics.cto.title')}</h2>
+                        <h2 className="text-xl font-medium text-primary">{t('tax:guide.topics.cto.title')}</h2>
                         <div className="space-y-3">
-                            <h3 className="font-semibold text-primary text-sm">{t('tax:guide.topicDetail.keyRules')}</h3>
+                            <h3 className="font-medium text-primary text-sm">{t('tax:guide.topicDetail.keyRules')}</h3>
                             <ul className="space-y-2 text-sm text-secondary">
                                 <li className="flex gap-2"><ChevronRight size={14} className="text-brand shrink-0 mt-0.5" />{t('tax:guide.topicContent.cto.rule1', { rate: formatRate(rules?.pfu.totalRate), ir: formatRate(rules?.pfu.irRate), social: formatRate(rules?.pfu.socialRate) })}</li>
                                 <li className="flex gap-2"><ChevronRight size={14} className="text-brand shrink-0 mt-0.5" />{t('tax:guide.topicContent.cto.rule2')}</li>
@@ -380,18 +363,18 @@ const TopicDetail: React.FC<{ topicId: TopicId; onBack: () => void }> = ({ topic
                         </div>
                         {rules && (
                             <div className="space-y-3">
-                                <h3 className="font-semibold text-primary text-sm">{t('tax:guide.topicDetail.examples')}</h3>
+                                <h3 className="font-medium text-primary text-sm">{t('tax:guide.topicDetail.examples')}</h3>
                                 <div className="bg-subtle rounded-xl p-4 text-xs font-mono space-y-1">
                                     <p className="text-secondary">{t('tax:guide.examples.cto.buy1')}</p>
                                     <p className="text-secondary">{t('tax:guide.examples.cto.buy2')}</p>
                                     <p className="text-secondary">{t('tax:guide.examples.cto.sell')}</p>
-                                    <p className="text-primary font-semibold">{t('tax:guide.examples.cto.gain')} <span className="text-success">+{(800).toLocaleString(i18n.language)} €</span></p>
+                                    <p className="text-primary font-medium">{t('tax:guide.examples.cto.gain')} <span className="text-success">+{(800).toLocaleString(i18n.language)} €</span></p>
                                     <p className="text-secondary">{t('tax:guide.examples.cto.tax', { rate: (rules.pfu.totalRate * 100).toLocaleString(i18n.language, { maximumFractionDigits: 1 }) })} <span className="text-error">{(800 * rules.pfu.totalRate).toLocaleString(i18n.language, { maximumFractionDigits: 2 })} €</span></p>
                                 </div>
                             </div>
                         )}
                         <div className="space-y-1 text-xs text-tertiary">
-                            <p className="font-semibold text-secondary">{t('tax:guide.topicDetail.legalReferences')}</p>
+                            <p className="font-medium text-secondary">{t('tax:guide.topicDetail.legalReferences')}</p>
                             <p>Art. 150-0 A et 150-0 D du CGI — BOI-RPPM-PVBMI</p>
                         </div>
                     </div>
@@ -400,13 +383,13 @@ const TopicDetail: React.FC<{ topicId: TopicId; onBack: () => void }> = ({ topic
             case 'pea':
                 return (
                     <div className="space-y-5">
-                        <h2 className="text-xl font-bold text-primary">{t('tax:guide.topics.pea.title')}</h2>
+                        <h2 className="text-xl font-medium text-primary">{t('tax:guide.topics.pea.title')}</h2>
                         <div className="space-y-3">
-                            <h3 className="font-semibold text-primary text-sm">{t('tax:guide.topicDetail.keyRules')}</h3>
+                            <h3 className="font-medium text-primary text-sm">{t('tax:guide.topicDetail.keyRules')}</h3>
                             {rules && (
                                 <div className="overflow-x-auto rounded-xl border border-subtle">
                                     <table className="w-full text-xs">
-                                        <thead className="bg-subtle text-secondary uppercase">
+                                        <thead className="bg-subtle text-secondary">
                                             <tr>
                                                 <th className="px-4 py-2 text-left">{t('tax:guide.topicContent.pea.tableHeaders.age')}</th>
                                                 <th className="px-4 py-2 text-left">{t('tax:guide.topicContent.pea.tableHeaders.incomeTax')}</th>
@@ -422,7 +405,7 @@ const TopicDetail: React.FC<{ topicId: TopicId; onBack: () => void }> = ({ topic
                                                             ? t('tax:guide.topicContent.pea.status.overYears', { count: rule.minAgeYears })
                                                             : `${rule.minAgeYears}–${rule.maxAgeYears} ${t('tax:guide.topicContent.pea.status.years')}`}
                                                     </td>
-                                                    <td className={`px-4 py-2 font-semibold ${rule.incomeTaxRate === 0 ? 'text-success' : 'text-error'}`}>
+                                                    <td className={`px-4 py-2 font-medium ${rule.incomeTaxRate === 0 ? 'text-success' : 'text-error'}`}>
                                                         {rule.incomeTaxRate === 0 ? t('tax:guide.topicContent.pea.status.exempt') : `${(rule.incomeTaxRate * 100).toFixed(1)} %`}
                                                     </td>
                                                     <td className="px-4 py-2 text-secondary">{(rule.socialRate * 100).toFixed(1)} %</td>
@@ -441,16 +424,16 @@ const TopicDetail: React.FC<{ topicId: TopicId; onBack: () => void }> = ({ topic
                                 <li className="flex gap-2"><ChevronRight size={14} className="text-brand shrink-0 mt-0.5" />{t('tax:guide.topicContent.pea.rule2')}</li>
                             </ul>
                         </div>
-                        <div className="text-xs text-tertiary"><p className="font-semibold text-secondary mb-1">{t('tax:guide.topicDetail.legalReferences')}</p><p>Art. 163 quinquies D du CGI — BOI-RPPM-RCM-40-50</p></div>
+                        <div className="text-xs text-tertiary"><p className="font-medium text-secondary mb-1">{t('tax:guide.topicDetail.legalReferences')}</p><p>Art. 163 quinquies D du CGI — BOI-RPPM-RCM-40-50</p></div>
                     </div>
                 );
 
             case 'crypto':
                 return (
                     <div className="space-y-5">
-                        <h2 className="text-xl font-bold text-primary">{t('tax:guide.topics.crypto.title')}</h2>
+                        <h2 className="text-xl font-medium text-primary">{t('tax:guide.topics.crypto.title')}</h2>
                         <div className="space-y-3">
-                            <h3 className="font-semibold text-primary text-sm">{t('tax:guide.topicDetail.keyRules')}</h3>
+                            <h3 className="font-medium text-primary text-sm">{t('tax:guide.topicDetail.keyRules')}</h3>
                             <ul className="space-y-2 text-sm text-secondary">
                                 <li className="flex gap-2"><ChevronRight size={14} className="text-brand shrink-0 mt-0.5" />{t('tax:guide.topicContent.crypto.threshold', { amount: rules?.crypto.exemptionThreshold ?? 305 })}</li>
                                 <li className="flex gap-2"><ChevronRight size={14} className="text-brand shrink-0 mt-0.5" />{t('tax:guide.topicContent.crypto.rule1Prefix')} <strong className="text-success">{t('tax:guide.topicContent.crypto.rule1Highlight')}</strong> {t('tax:guide.topicContent.crypto.rule1Suffix')}</li>
@@ -459,7 +442,7 @@ const TopicDetail: React.FC<{ topicId: TopicId; onBack: () => void }> = ({ topic
                                 <li className="flex gap-2"><ChevronRight size={14} className="text-brand shrink-0 mt-0.5" />{t('tax:guide.topicContent.crypto.rule4')}</li>
                             </ul>
                             <div className="space-y-3">
-                                <h3 className="font-semibold text-primary text-sm">{t('tax:guide.topicDetail.examples')}</h3>
+                                <h3 className="font-medium text-primary text-sm">{t('tax:guide.topicDetail.examples')}</h3>
                                 <div className="bg-subtle rounded-xl p-4 text-xs font-mono space-y-1">
                                     <p className="text-secondary">{t('tax:guide.examples.crypto.formula')}</p>
                                     <p className="text-primary">{t('tax:guide.examples.crypto.formulaText')}</p>
@@ -470,7 +453,7 @@ const TopicDetail: React.FC<{ topicId: TopicId; onBack: () => void }> = ({ topic
                                 </div>
                             </div>
                         </div>
-                        <div className="text-xs text-tertiary"><p className="font-semibold text-secondary mb-1">{t('tax:guide.topicDetail.legalReferences')}</p><p>Art. 150 VH bis du CGI</p></div>
+                        <div className="text-xs text-tertiary"><p className="font-medium text-secondary mb-1">{t('tax:guide.topicDetail.legalReferences')}</p><p>Art. 150 VH bis du CGI</p></div>
                     </div>
                 );
 
@@ -480,7 +463,7 @@ const TopicDetail: React.FC<{ topicId: TopicId; onBack: () => void }> = ({ topic
             default:
                 return (
                     <div className="space-y-4">
-                        <h2 className="text-xl font-bold text-primary">{t(`tax:guide.topics.${topicId}.title`)}</h2>
+                        <h2 className="text-xl font-medium text-primary">{t(`tax:guide.topics.${topicId}.title`)}</h2>
                         <p className="text-secondary text-sm">{t(`tax:guide.topics.${topicId}.desc`)}</p>
                         <div className="rounded-xl bg-subtle p-4 text-xs text-secondary">
                             <p>{t('tax:guide.topicContent.comingSoon')}</p>
@@ -538,7 +521,7 @@ const TaxGuide: React.FC = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pb-4 border-b border-subtle">
                 <div>
-                    <h1 className="text-3xl font-bold text-primary">{t('tax:guide.title')}</h1>
+                    <h1 className="text-3xl font-medium text-primary">{t('tax:guide.title')}</h1>
                 </div>
 
                 {/* Country tab selector — visible only when multi-country */}
@@ -548,7 +531,7 @@ const TaxGuide: React.FC = () => {
                             <button
                                 key={c}
                                 onClick={() => setActiveCountry(c)}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeCountry === c ? 'bg-card text-primary shadow-xs' : 'text-secondary hover:text-primary'}`}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${activeCountry === c ? 'bg-card text-primary' : 'text-secondary hover:text-primary'}`}
                             >
                                 {t(`tax:common.country.${c}`, { defaultValue: c })}
                             </button>
@@ -570,7 +553,7 @@ const TaxGuide: React.FC = () => {
                     value={search}
                     onChange={e => setSearch(e.target.value)}
                     placeholder={t('tax:guide.searchPlaceholder')}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle border border-subtle text-primary placeholder:text-tertiary text-sm focus:outline-hidden focus:ring-2 focus:ring-brand focus:border-brand transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle border border-subtle text-primary placeholder:text-tertiary text-sm focus:outline-hidden focus:ring-2 focus:ring-brand focus:border-brand transition-colors"
                 />
             </div>
 
@@ -582,18 +565,18 @@ const TaxGuide: React.FC = () => {
                         <button
                             key={topic.id}
                             onClick={() => setActiveTopic(topic.id)}
-                            className="text-left bg-card border border-subtle hover:border-strong rounded-2xl p-5 group transition-all hover:shadow-lg animate-slide-in-left flex flex-col"
+                            className="text-left bg-card border border-subtle hover:border-strong rounded-2xl p-5 group transition-colors animate-slide-in-left flex flex-col"
                             style={{ animationDelay: `${idx * STAGGER_DELAY_MS}ms` }}
                         >
-                            <div className="p-2.5 rounded-xl bg-brand/10 text-brand mb-4 w-fit group-hover:scale-105 transition-transform">
+                            <div className="p-2.5 rounded-lg bg-subtle border border-subtle text-secondary group-hover:text-primary mb-4 w-fit transition-colors">
                                 <Icon size={20} />
                             </div>
                             <CategoryBadge label={t(`tax:guide.topics.${topic.id}.category`)} />
-                            <h3 className="text-sm font-bold text-primary mt-2 mb-1">{t(`tax:guide.topics.${topic.id}.title`)}</h3>
+                            <h3 className="text-sm font-medium text-primary mt-2 mb-1">{t(`tax:guide.topics.${topic.id}.title`)}</h3>
                             <p className="text-xs text-secondary leading-relaxed flex-1">{t(`tax:guide.topics.${topic.id}.desc`)}</p>
                             <div className="flex items-center gap-1 mt-3 text-xs text-brand font-medium">
                                 <span>{t('common:buttons.read', { defaultValue: 'Lire' })}</span>
-                                <ChevronRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                                <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
                             </div>
                         </button>
                     );
@@ -608,7 +591,7 @@ const TaxGuide: React.FC = () => {
             {/* Official sources — country-aware, tabs if multi-country */}
             <div className="bg-card border border-subtle rounded-2xl p-6">
                 <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-                    <h2 className="text-base font-bold text-primary">{t('tax:guide.sources.title')}</h2>
+                    <h2 className="text-base font-medium text-primary">{t('tax:guide.sources.title')}</h2>
 
                     {/* Country tabs for sources — only if multiple countries */}
                     {countries.length > 1 && (
@@ -617,7 +600,7 @@ const TaxGuide: React.FC = () => {
                                 <button
                                     key={c}
                                     onClick={() => setActiveCountry(c)}
-                                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${activeCountry === c ? 'bg-card text-primary shadow-xs' : 'text-secondary hover:text-primary'}`}
+                                    className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${activeCountry === c ? 'bg-card text-primary' : 'text-secondary hover:text-primary'}`}
                                 >
                                     {t(`tax:common.country.${c}`, { defaultValue: c })}
                                 </button>
@@ -635,7 +618,7 @@ const TaxGuide: React.FC = () => {
                                 href={url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-3 rounded-xl bg-subtle border border-subtle hover:border-brand/40 p-3 transition-all group"
+                                className="flex items-center gap-3 rounded-xl bg-subtle border border-subtle hover:border-strong p-3 transition-colors group"
                             >
                                 <ExternalLink size={14} className="text-brand shrink-0" />
                                 <span className="text-sm text-primary group-hover:text-brand transition-colors">{t(labelKey, { defaultValue: labelKey.split('.').pop() })}</span>
@@ -647,7 +630,7 @@ const TaxGuide: React.FC = () => {
                     <div key={activeCountry} className="animate-fade-in">
                         <div className="flex items-center gap-2 mb-3">
                             <Globe size={14} className="text-brand" />
-                            <span className="text-xs font-semibold text-secondary uppercase tracking-wide">
+                            <span className="text-xs font-medium text-secondary">
                                 {t(`tax:common.country.${activeCountry}`, { defaultValue: activeCountry })}
                             </span>
                         </div>
@@ -659,7 +642,7 @@ const TaxGuide: React.FC = () => {
                                         href={url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center gap-3 rounded-xl bg-subtle border border-subtle hover:border-brand/40 p-3 transition-all group"
+                                        className="flex items-center gap-3 rounded-xl bg-subtle border border-subtle hover:border-strong p-3 transition-colors group"
                                     >
                                         <ExternalLink size={14} className="text-brand shrink-0" />
                                         <span className="text-sm text-primary group-hover:text-brand transition-colors">{t(labelKey, { defaultValue: labelKey.split('.').pop() })}</span>

@@ -38,7 +38,7 @@ describe('Financial Tables Numerical Column Alignment', () => {
   it('aligns TER header and values to the right in FeeAnalysis.tsx', () => {
     const feeAnalysisCode = readFileSync(join(SRC, 'pages', 'FeeAnalysis.tsx'), 'utf-8');
     expect(feeAnalysisCode).toContain("text-right\">{t('reports:feeAnalysis.terHeader')}</th>");
-    expect(feeAnalysisCode).toContain('font-bold text-right');
+    expect(feeAnalysisCode).toContain('font-medium text-right');
   });
 
   it('aligns numerical columns to the right in Positions.tsx', () => {

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
-import { Laptop, Sparkles, ShieldAlert, SlidersHorizontal } from 'lucide-react';
+import { Laptop, ShieldAlert, SlidersHorizontal, Play } from 'lucide-react';
 import { Github } from '../components/icons/Github';
 import { LandingHeader } from '../components/landing/LandingHeader';
 import { LandingFooter } from '../components/landing/LandingFooter';
@@ -91,7 +91,7 @@ const Section: React.FC<{ id: SectionId; children: React.ReactNode }> = ({ id, c
   const { t } = useTranslation();
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 pb-12 mb-12 border-b border-subtle last:border-b-0">
-      <h2 id={`${id}-title`} className="text-2xl font-bold tracking-tight text-primary mb-4">
+      <h2 id={`${id}-title`} className="text-2xl font-medium tracking-tight text-primary mb-4">
         {t(`selfhost:sections.${id}.title`)}
       </h2>
       {children}
@@ -124,17 +124,16 @@ const SelfHost: React.FC = () => {
 
         <main className="flex-1">
           <div className="relative overflow-hidden border-b border-subtle">
-            <div className="landing-grid" aria-hidden="true" />
             <m.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12 lg:pt-20"
             >
-              <Link to={buildPublicPagePath('') || '/'} className="text-sm font-semibold text-brand hover:underline">
+              <Link to={buildPublicPagePath('') || '/'} className="text-sm font-medium text-brand hover:underline">
                 {t('selfhost:backToHome')}
               </Link>
-              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-primary mt-4 mb-5 text-balance">
+              <h1 className="text-4xl sm:text-5xl font-medium tracking-tight text-primary mt-4 mb-5 text-balance">
                 {t('selfhost:title')}
               </h1>
               <p className="text-lg text-secondary leading-relaxed max-w-2xl mb-8">{t('selfhost:intro')}</p>
@@ -143,14 +142,14 @@ const SelfHost: React.FC = () => {
                   href={GITHUB_REPO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-medium px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas"
                 >
-                  <Github size={17} />
+                  <Github size={16} />
                   <span>{t('selfhost:ctaGithub')}</span>
                 </a>
                 <Link
                   to={buildPublicPagePath('/download')}
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-medium px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
                 >
                   <Laptop size={16} className="text-secondary" />
                   <span>{t('selfhost:ctaDesktop')}</span>
@@ -159,9 +158,9 @@ const SelfHost: React.FC = () => {
                   type="button"
                   onClick={() => launchDemo('/')}
                   disabled={isLaunchingDemo}
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors disabled:opacity-60 focus:outline-hidden focus:ring-2 focus:ring-primary"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-medium px-5 py-3 rounded-xl transition-colors disabled:opacity-60 focus:outline-hidden focus:ring-2 focus:ring-primary"
                 >
-                  <Sparkles size={16} className="text-secondary" />
+                  <Play size={16} className="text-secondary" />
                   <span>{t('selfhost:ctaDemo')}</span>
                 </button>}
               </div>
@@ -179,7 +178,7 @@ const SelfHost: React.FC = () => {
                       aria-current={active === id ? 'location' : undefined}
                       className={`block -ml-px pl-4 py-1.5 border-l-2 transition-colors ${
                         active === id
-                          ? 'border-brand text-primary font-semibold'
+                          ? 'border-brand text-primary font-medium'
                           : 'border-transparent text-secondary hover:text-primary'
                       }`}
                     >
@@ -200,14 +199,14 @@ const SelfHost: React.FC = () => {
                   <SlidersHorizontal size={18} className="text-brand mt-0.5 shrink-0" aria-hidden="true" />
                   <p className="text-sm text-secondary">
                     {t('selfhost:sections.quickstart.customize')}{' '}
-                    <a href="#configuration" className="font-semibold text-brand hover:underline">{t('selfhost:sections.quickstart.customizeConfig')}</a>
+                    <a href="#configuration" className="font-medium text-brand hover:underline">{t('selfhost:sections.quickstart.customizeConfig')}</a>
                     {' · '}
-                    <a href="#network" className="font-semibold text-brand hover:underline">{t('selfhost:sections.quickstart.customizeNetwork')}</a>
+                    <a href="#network" className="font-medium text-brand hover:underline">{t('selfhost:sections.quickstart.customizeNetwork')}</a>
                     {' · '}
-                    <a href={readme.withoutBanks} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">{t('selfhost:sections.quickstart.customizeNoBanks')}</a>
+                    <a href={readme.withoutBanks} target="_blank" rel="noopener noreferrer" className="font-medium text-brand hover:underline">{t('selfhost:sections.quickstart.customizeNoBanks')}</a>
                   </p>
                 </div>
-                <h3 className="text-base font-bold text-primary mt-6 mb-1">{t('selfhost:sections.quickstart.dailyTitle')}</h3>
+                <h3 className="text-base font-medium text-primary mt-6 mb-1">{t('selfhost:sections.quickstart.dailyTitle')}</h3>
                 <Prose>{t('selfhost:sections.quickstart.logs')}</Prose>
                 <CodeBlock lines={COMMANDS.logs} label={t('selfhost:sections.quickstart.logs')} />
                 <Prose>{t('selfhost:sections.quickstart.stop')}</Prose>
@@ -251,15 +250,15 @@ const SelfHost: React.FC = () => {
                   <table className="w-full min-w-xl text-sm text-left">
                     <thead className="bg-subtle">
                       <tr>
-                        <th scope="col" className="px-4 py-2.5 font-semibold text-primary">{t('selfhost:sections.configuration.variable')}</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold text-primary">{t('selfhost:sections.configuration.default')}</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold text-primary">{t('selfhost:sections.configuration.purpose')}</th>
+                        <th scope="col" className="px-4 py-2.5 font-medium text-primary">{t('selfhost:sections.configuration.variable')}</th>
+                        <th scope="col" className="px-4 py-2.5 font-medium text-primary">{t('selfhost:sections.configuration.default')}</th>
+                        <th scope="col" className="px-4 py-2.5 font-medium text-primary">{t('selfhost:sections.configuration.purpose')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {ENV_VARIABLES.map(({ name, fallback }) => (
                         <tr key={name} className="border-t border-subtle align-top">
-                          <th scope="row" className="px-4 py-3 font-mono text-xs font-semibold text-primary whitespace-nowrap">{name}</th>
+                          <th scope="row" className="px-4 py-3 font-mono text-xs font-medium text-primary whitespace-nowrap">{name}</th>
                           <td className="px-4 py-3 font-mono text-xs text-secondary whitespace-nowrap">
                             {fallback || t('selfhost:sections.configuration.empty')}
                           </td>
@@ -293,7 +292,7 @@ const SelfHost: React.FC = () => {
                 <CodeBlock lines={COMMANDS.update} label={t('selfhost:sections.update.title')} />
                 <Prose>{t('selfhost:sections.update.source')}</Prose>
                 <CodeBlock lines={COMMANDS.updateSource} label={t('selfhost:sections.update.sourceLabel')} />
-                <h3 className="text-base font-bold text-primary mt-6 mb-1">{t('selfhost:sections.update.rollbackTitle')}</h3>
+                <h3 className="text-base font-medium text-primary mt-6 mb-1">{t('selfhost:sections.update.rollbackTitle')}</h3>
                 <Prose>{t('selfhost:sections.update.rollback')}</Prose>
                 <CodeBlock lines={COMMANDS.rollback} label={t('selfhost:sections.update.rollbackTitle')} />
                 <Prose>{t('selfhost:sections.update.rollbackKeep')}</Prose>

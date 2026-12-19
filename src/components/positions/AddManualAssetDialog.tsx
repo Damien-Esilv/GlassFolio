@@ -198,7 +198,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                 <form onSubmit={event => void save(event)} aria-labelledby={`${id}-title`} className="space-y-4">
                     <div className={`flex items-center justify-between border-b border-subtle pb-3 ${isPage ? 'hidden' : ''}`}>
                         <div>
-                            <h3 id={`${id}-title`} className="text-lg font-bold text-primary">{t('positions.addAsset.title')}</h3>
+                            <h3 id={`${id}-title`} className="text-lg font-medium text-primary">{t('positions.addAsset.title')}</h3>
                             <p className="text-xs text-tertiary">{t('positions.addAsset.subtitle')}</p>
                         </div>
                         <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-subtle text-secondary" aria-label={t('positions.manualModal.cancel')}>
@@ -284,12 +284,12 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                     )}
 
                     {isMetal ? (
-                        <p className="text-[11px] text-tertiary">{t('positions.addAsset.metalValueHint')}</p>
+                        <p className="text-xs text-tertiary">{t('positions.addAsset.metalValueHint')}</p>
                     ) : (
                         <div>
                             <label htmlFor={`${id}-value`} className={labelClass}>{t(shared ? 'positions.addAsset.propertyValue' : lent ? 'positions.addAsset.claimValue' : basis ? `positions.addAsset.basisValue.${basis}` : 'positions.addAsset.currentValue', { currency })}</label>
                             <input id={`${id}-value`} type="number" inputMode="decimal" min="0" step="any" value={currentValue} onChange={event => setCurrentValue(event.target.value)} aria-describedby={`${id}-value-hint`} className={`${fieldClass} font-mono`} />
-                            <p id={`${id}-value-hint`} className="text-[11px] text-tertiary mt-1">{t(isVehicle ? 'positions.addAsset.vehicleValueHint' : 'positions.addAsset.currentValueHint')}</p>
+                            <p id={`${id}-value-hint`} className="text-xs text-tertiary mt-1">{t(isVehicle ? 'positions.addAsset.vehicleValueHint' : 'positions.addAsset.currentValueHint')}</p>
                         </div>
                     )}
 
@@ -308,7 +308,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
 
     if (isPage) {
         return (
-            <div ref={dialogRef} className="rounded-2xl bg-card p-6 shadow-lg border border-border max-w-3xl" data-testid="add-asset-form">
+            <div ref={dialogRef} className="rounded-2xl bg-card p-6 border border-border max-w-3xl" data-testid="add-asset-form">
                 {form}
             </div>
         );
@@ -316,7 +316,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
     if (typeof document === 'undefined') return null;
     return createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} className="bg-card border border-subtle rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} className="bg-card border border-subtle rounded-[20px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-float">
                 {form}
             </div>
         </div>,

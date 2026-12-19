@@ -42,7 +42,7 @@ export const AlertQuickActions: React.FC<AlertQuickActionsProps> = ({ alert, siz
         onDone?.();
     };
 
-    const text = size === 'sm' ? 'text-[11px]' : 'text-[10px]';
+    const text = size === 'sm' ? 'text-xs' : 'text-xs';
     return (
         <>
             {alert.quickActions.map(action => {
@@ -53,7 +53,7 @@ export const AlertQuickActions: React.FC<AlertQuickActionsProps> = ({ alert, siz
                         type="button"
                         disabled={busy}
                         onClick={() => void run(action)}
-                        className={`flex items-center gap-0.5 ${text} font-semibold text-secondary hover:text-primary hover:underline disabled:opacity-50`}
+                        className={`flex items-center gap-0.5 ${text} font-medium text-secondary hover:text-primary hover:underline disabled:opacity-50`}
                     >
                         <Icon size={size === 'sm' ? 12 : 10} />
                         <span>{t(`quickActions.${action}`)}</span>

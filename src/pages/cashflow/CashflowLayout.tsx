@@ -95,13 +95,13 @@ const PeriodCarousel: React.FC<{
             <button type="button" onClick={() => onChange(previous)} className="p-2 rounded-lg text-secondary hover:bg-subtle hover:text-primary" aria-label={t('cashflow:monthPicker.previous')}>
                 <ChevronLeft size={18} />
             </button>
-            <button type="button" onClick={() => onChange(previous)} className={`hidden ${wide ? '2xl:block' : 'md:block'} text-lg font-semibold text-tertiary hover:text-secondary capitalize whitespace-nowrap`}>
+            <button type="button" onClick={() => onChange(previous)} className={`hidden ${wide ? '2xl:block' : 'md:block'} text-lg font-medium text-tertiary hover:text-secondary capitalize whitespace-nowrap`}>
                 {name(previous)}
             </button>
-            <span className={`text-xl sm:text-2xl font-bold text-brand capitalize text-center whitespace-nowrap ${wide ? 'min-w-48' : 'min-w-36'}`} aria-live="polite">
+            <span className={`text-xl sm:text-2xl font-medium text-brand capitalize text-center whitespace-nowrap ${wide ? 'min-w-48' : 'min-w-36'}`} aria-live="polite">
                 {name(anchor)}
             </span>
-            <button type="button" onClick={() => canNext && onChange(next)} disabled={!canNext} className={`hidden ${wide ? '2xl:block' : 'md:block'} text-lg font-semibold text-tertiary hover:text-secondary capitalize whitespace-nowrap disabled:opacity-0`}>
+            <button type="button" onClick={() => canNext && onChange(next)} disabled={!canNext} className={`hidden ${wide ? '2xl:block' : 'md:block'} text-lg font-medium text-tertiary hover:text-secondary capitalize whitespace-nowrap disabled:opacity-0`}>
                 {canNext ? name(next) : ''}
             </button>
             <button type="button" onClick={() => canNext && onChange(next)} disabled={!canNext} className="p-2 rounded-lg text-secondary hover:bg-subtle hover:text-primary disabled:opacity-30" aria-label={t('cashflow:monthPicker.next')}>
@@ -146,14 +146,14 @@ const AccountFilter: React.FC<{
                 onClick={() => setOpen(!open)}
                 aria-expanded={open}
                 aria-haspopup="true"
-                className="flex items-center gap-2 h-10 px-3 rounded-xl bg-subtle text-primary border border-subtle text-sm font-semibold"
+                className="flex items-center gap-2 h-10 px-3 rounded-xl bg-subtle text-primary border border-subtle text-sm font-medium"
             >
                 <span className="text-tertiary">{t('cashflow:accounts.filter')}</span>
                 <span className="truncate max-w-40">{label}</span>
                 <ChevronDown size={14} />
             </button>
             {open && (
-                <div className="absolute right-0 z-30 mt-2 w-72 bg-card border border-border rounded-xl shadow-xl p-2 space-y-1">
+                <div className="absolute right-0 z-30 mt-2 w-72 bg-card border border-border rounded-xl shadow-float p-2 space-y-1">
                     {counted.map(account => (
                         <label key={account.id} className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-subtle cursor-pointer text-sm text-primary">
                             <input
@@ -184,15 +184,15 @@ const NoBankConnected: React.FC<{ woobAvailable: boolean }> = ({ woobAvailable }
         <div className="flex flex-col md:flex-row md:items-center gap-3 p-4 rounded-xl bg-subtle border border-subtle text-sm" role="note">
             <Info size={18} className="text-brand shrink-0" aria-hidden="true" />
             <div className="flex-1 min-w-0 space-y-0.5">
-                <p className="font-semibold text-primary">{t('cashflow:noBank.title')}</p>
+                <p className="font-medium text-primary">{t('cashflow:noBank.title')}</p>
                 <p className="text-secondary">{t(woobAvailable ? 'cashflow:noBank.bodyLocal' : 'cashflow:noBank.bodyOnline')}</p>
             </div>
             <div className="flex flex-wrap gap-2 shrink-0">
-                <Link to="/import" className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-card border border-subtle text-primary font-semibold hover:border-primary">
+                <Link to="/import" className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-card border border-subtle text-primary font-medium hover:border-primary">
                     <Upload size={14} aria-hidden="true" /> {t('cashflow:noBank.import')}
                 </Link>
                 {woobAvailable && (
-                    <Link to="/settings?tab=connections" className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-card border border-subtle text-primary font-semibold hover:border-primary">
+                    <Link to="/settings?tab=connections" className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-card border border-subtle text-primary font-medium hover:border-primary">
                         <Landmark size={14} aria-hidden="true" /> {t('cashflow:noBank.connect')}
                     </Link>
                 )}
@@ -312,7 +312,7 @@ const CashflowLayout: React.FC = () => {
             <div className="flex flex-col gap-4 pb-4 border-b border-subtle">
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-subtle">
                     <div className="min-w-0">
-                        <h1 className="text-3xl font-bold text-primary">{t('cashflow:title')}</h1>
+                        <h1 className="text-3xl font-medium text-primary">{t('cashflow:title')}</h1>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <Button variant="secondary" onClick={() => navigate('/import')} className="flex items-center gap-2">
@@ -345,8 +345,8 @@ const CashflowLayout: React.FC = () => {
                                             type="button"
                                             onClick={() => setPreset(option)}
                                             aria-pressed={preset === option}
-                                            className={`px-3 rounded-lg text-xs font-bold transition-all ${
-                                                preset === option ? 'bg-card text-brand shadow-xs border border-subtle' : 'text-secondary hover:text-primary'
+                                            className={`px-3 rounded-lg text-xs font-medium transition-colors ${
+                                                preset === option ? 'bg-card text-brand border border-subtle' : 'text-secondary hover:text-primary'
                                             }`}
                                         >
                                             {t(`cashflow:periods.${option}`)}
@@ -365,7 +365,7 @@ const CashflowLayout: React.FC = () => {
                             key={tab.key}
                             to={tab.path}
                             end={tab.key === 'overview'}
-                            className={({ isActive }) => `flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition-colors ${
+                            className={({ isActive }) => `flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                                 isActive ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-primary'
                             }`}
                         >
@@ -391,7 +391,7 @@ const CashflowLayout: React.FC = () => {
             ) : !summary && loading ? (
                 <div className="min-h-[40vh] flex flex-col items-center justify-center gap-3" role="status">
                     <AppThinkingOrb state="searching" size={72} label={t('cashflow:loading')} />
-                    <span className="text-sm font-semibold text-secondary">{t('cashflow:loading')}</span>
+                    <span className="text-sm font-medium text-secondary">{t('cashflow:loading')}</span>
                 </div>
             ) : (
                 <React.Suspense fallback={<div className="min-h-[40vh] flex items-center justify-center" role="status"><AppThinkingOrb state="searching" size={64} label={t('cashflow:loading')} /></div>}>

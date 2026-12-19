@@ -101,7 +101,7 @@ export const GemstonesEditor: React.FC<GemstonesEditorProps> = ({ stones, onChan
                             )}
                         </div>
                     )}
-                    {withValue && stone.value === undefined && <p className="text-[11px] text-tertiary">{t('gemstones.noValueHint')}</p>}
+                    {withValue && stone.value === undefined && <p className="text-xs text-tertiary">{t('gemstones.noValueHint')}</p>}
                 </div>
             ))}
             {!single && lines.length < MAX_STONE_LINES && (

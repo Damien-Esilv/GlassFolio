@@ -95,7 +95,7 @@ export const McpBridgeHost: React.FC = () => {
       {approvals.map((proposal) => (
         <div key={proposal.id} className="space-y-2">
           {proposal.status === 'pending' && (
-            <p className="text-xs font-semibold text-primary px-1">{t('ai:mcpBridge.approval.title')}</p>
+            <p className="text-xs font-medium text-primary px-1">{t('ai:mcpBridge.approval.title')}</p>
           )}
           <AIActionApprovalCard
             proposal={proposal}

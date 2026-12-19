@@ -83,7 +83,7 @@ export const MultiSelectDropdown: React.FC<Props> = ({
                             <span key={option.id} className="inline-block h-2.5 w-2.5 rounded-full ring-2 ring-subtle" style={{ backgroundColor: option.color }} />
                         ))}
                     </span>
-                    <span className="font-semibold truncate">{summary}</span>
+                    <span className="font-medium truncate">{summary}</span>
                 </span>
                 <ChevronDown size={16} className={`text-tertiary shrink-0 ${open ? 'rotate-180' : ''}`} />
             </button>
@@ -93,7 +93,7 @@ export const MultiSelectDropdown: React.FC<Props> = ({
                     role="listbox"
                     aria-multiselectable="true"
                     aria-label={label}
-                    className="absolute z-40 mt-1 min-w-full w-max max-w-xs max-h-80 overflow-y-auto rounded-xl border border-subtle bg-card shadow-xl py-1"
+                    className="absolute z-40 mt-1 min-w-full w-max max-w-xs max-h-80 overflow-y-auto rounded-xl border border-subtle bg-card shadow-float py-1"
                 >
                     {!required && (
                         <li>
@@ -105,7 +105,7 @@ export const MultiSelectDropdown: React.FC<Props> = ({
                                 className="w-full flex items-center gap-3 px-3 py-2 text-sm text-left hover:bg-subtle"
                             >
                                 <Tick on={chosen.length === 0} />
-                                <span className="flex-1 font-semibold text-primary">{all}</span>
+                                <span className="flex-1 font-medium text-primary">{all}</span>
                                 {allCount !== undefined && <span className="text-xs tabular-nums text-tertiary">{allCount}</span>}
                             </button>
                         </li>
@@ -137,7 +137,7 @@ export const MultiSelectDropdown: React.FC<Props> = ({
 
 const Tick: React.FC<{ on: boolean }> = ({ on }) => (
     <span className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border ${on ? 'bg-primary border-primary text-white' : 'border-subtle bg-card'}`} aria-hidden="true">
-        {on && <Check size={12} strokeWidth={3} />}
+        {on && <Check size={14} strokeWidth={3} />}
     </span>
 );
 

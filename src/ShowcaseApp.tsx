@@ -111,7 +111,7 @@ const AppRedirectHandler: React.FC = () => {
       <div role="alert" className="min-h-screen bg-canvas flex items-center justify-center p-6">
         <div className="max-w-sm w-full bg-card border border-subtle rounded-2xl p-6 text-center space-y-3">
           <p className="text-sm text-secondary">{t('landing:appUnavailable')}</p>
-          <Link to="/" className="inline-block text-sm font-semibold text-brand hover:underline">{t('landing:appUnavailableBack')}</Link>
+          <Link to="/" className="inline-block text-sm font-medium text-brand hover:underline">{t('landing:appUnavailableBack')}</Link>
         </div>
       </div>
     );

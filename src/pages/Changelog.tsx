@@ -32,7 +32,7 @@ const Changelog: React.FC = () => {
             aria-labelledby={`${entry.id}-title`}
           >
             <div>
-              <a href={`#${entry.id}`} className="text-sm font-bold text-primary hover:text-brand">
+              <a href={`#${entry.id}`} className="text-sm font-medium text-primary hover:text-brand">
                 {t('changelog:versionLabel', { version: entry.version })}
               </a>
               <p className="text-xs text-tertiary mt-1">
@@ -40,13 +40,13 @@ const Changelog: React.FC = () => {
               </p>
             </div>
             <div>
-              <h2 id={`${entry.id}-title`} className="text-xl font-bold tracking-tight text-primary mb-4">
+              <h2 id={`${entry.id}-title`} className="text-xl font-medium tracking-tight text-primary mb-4">
                 {t(`changelog:entries.${entry.id}.title`)}
               </h2>
               <ul className="space-y-3">
                 {entry.highlights.map((highlight) => (
                   <li key={highlight.key} className="flex items-start gap-3 text-[15px] text-secondary leading-relaxed">
-                    <span className={`shrink-0 mt-0.5 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${KIND_STYLE[highlight.kind]}`}>
+                    <span className={`shrink-0 mt-0.5 px-2 py-0.5 rounded-full border text-xs font-medium ${KIND_STYLE[highlight.kind]}`}>
                       {t(`changelog:kind.${highlight.kind}`)}
                     </span>
                     <span>{t(`changelog:entries.${entry.id}.highlights.${highlight.key}`)}</span>
@@ -59,7 +59,7 @@ const Changelog: React.FC = () => {
       </div>
 
       <p className="mt-14 text-sm text-secondary">
-        <Link to={buildPublicPagePath('/roadmap')} className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+        <Link to={buildPublicPagePath('/roadmap')} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
           {t('changelog:roadmapLink')}
           <ArrowRight size={14} />
         </Link>

@@ -17,7 +17,7 @@ export const CategoryBadge: React.FC<{
     const Icon = config.icon;
     const sizing = size === 'sm' ? 'text-xs px-2 py-0.5 gap-1' : 'text-sm px-2.5 py-1 gap-1.5';
     return (
-        <span className={`inline-flex items-center rounded-full font-semibold max-w-full ${sizing} ${config.tokens.bgSubtle} ${config.tokens.text}`}>
+        <span className={`inline-flex items-center rounded-full font-medium max-w-full ${sizing} ${config.tokens.bgSubtle} ${config.tokens.text}`}>
             <Icon size={size === 'sm' ? 12 : 14} className="shrink-0" aria-hidden="true" />
             <span className="truncate">{name}</span>
         </span>
@@ -92,7 +92,7 @@ export const MerchantAvatar: React.FC<{
     return (
         <span
             aria-hidden="true"
-            className={`inline-flex items-center justify-center rounded-full font-bold shrink-0 ${tokens.bgSubtle} ${tokens.text}`}
+            className={`inline-flex items-center justify-center rounded-full font-medium shrink-0 ${tokens.bgSubtle} ${tokens.text}`}
             style={{ width: size, height: size, fontSize: Math.round(size * 0.34) }}
         >
             {merchantInitials(label)}

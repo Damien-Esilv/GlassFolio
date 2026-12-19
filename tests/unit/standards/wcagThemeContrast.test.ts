@@ -107,4 +107,15 @@ describe('5-Theme WCAG 2.1 Typography Contrast Invariants (TGLA-212)', () => {
       expect(contrastRatio(vars['--text-tertiary'], vars['--bg-subtle'])).toBeGreaterThanOrEqual(4.3);
     }
   );
+
+  it.each(THEME_CATALOG.map((t) => t.key))(
+    'keeps the accent readable in "%s": white on the button fill and the accent as text, both >= 4.5:1 (TGLA-339)',
+    (themeId) => {
+      const vars = themeVars[themeId];
+      expect(contrastRatio('#ffffff', vars['--color-primary'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio('#ffffff', vars['--color-primary-hover'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(vars['--color-brand'], vars['--bg-card'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(vars['--color-brand'], vars['--bg-canvas'])).toBeGreaterThanOrEqual(4.5);
+    }
+  );
 });

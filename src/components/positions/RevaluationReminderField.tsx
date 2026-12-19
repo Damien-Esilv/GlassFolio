@@ -64,7 +64,7 @@ export const RevaluationReminderField: React.FC<RevaluationReminderFieldProps> =
                     </div>
                 )}
             </div>
-            <p className="text-[11px] text-tertiary">{t(value.off ? 'reminders.offHint' : 'reminders.hint')}</p>
+            <p className="text-xs text-tertiary">{t(value.off ? 'reminders.offHint' : 'reminders.hint')}</p>
             {!value.off && !isValidInterval(value.intervalMonths) && (
                 <p className="text-xs text-error" aria-live="polite">{t('reminders.invalid', { min: MIN_INTERVAL_MONTHS, max: MAX_INTERVAL_MONTHS })}</p>
             )}

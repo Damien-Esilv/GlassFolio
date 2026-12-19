@@ -18,7 +18,7 @@ import {
     type LatestRelease,
 } from '../../services/updates/updateCheckService';
 
-const pill = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-white hover:bg-primary-hover transition-colors shadow-sm animate-fade-in';
+const pill = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-primary text-white hover:bg-primary-hover transition-colors animate-fade-in';
 
 export const UpdatePill: React.FC = () => {
     const { t } = useTranslation();
@@ -85,8 +85,8 @@ export const UpdatePill: React.FC = () => {
                 <span>{t('common:update.pill')}</span>
             </button>
             {open && (
-                <div role="dialog" aria-labelledby="update-panel-title" className="absolute right-0 top-full mt-2 w-80 rounded-2xl bg-card border border-subtle shadow-2xl p-4 space-y-3 z-50">
-                    <p id="update-panel-title" className="text-sm font-semibold text-primary">{t('common:update.selfHostedTitle', { version: release.version })}</p>
+                <div role="dialog" aria-labelledby="update-panel-title" className="absolute right-0 top-full mt-2 w-80 rounded-2xl bg-card border border-subtle shadow-float p-4 space-y-3 z-50">
+                    <p id="update-panel-title" className="text-sm font-medium text-primary">{t('common:update.selfHostedTitle', { version: release.version })}</p>
                     <p className="text-xs text-secondary">{t('common:update.selfHostedBody')}</p>
                     <div className="flex items-center gap-2 rounded-lg bg-subtle border border-subtle px-3 py-2">
                         <code className="flex-1 text-xs text-primary break-all">{SELF_HOSTED_UPDATE_COMMAND}</code>
@@ -94,8 +94,8 @@ export const UpdatePill: React.FC = () => {
                             {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                         </button>
                     </div>
-                    <a href={release.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-                        {t('common:update.releaseNotes')} <ExternalLink size={12} aria-hidden="true" />
+                    <a href={release.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                        {t('common:update.releaseNotes')} <ExternalLink size={14} aria-hidden="true" />
                     </a>
                 </div>
             )}

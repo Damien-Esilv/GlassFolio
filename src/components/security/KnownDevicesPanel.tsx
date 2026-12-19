@@ -57,11 +57,11 @@ export const KnownDevicesPanel: React.FC = () => {
     return (
         <div className="space-y-4" data-testid="known-devices">
             <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
-                    <MonitorSmartphone size={22} />
+                <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
+                    <MonitorSmartphone size={20} />
                 </div>
                 <div>
-                    <h3 className="text-sm font-semibold text-primary">{t('security:devices.title')}</h3>
+                    <h3 className="text-sm font-medium text-primary">{t('security:devices.title')}</h3>
                     <p className="text-xs text-secondary mt-0.5">{t('security:devices.subtitle')}</p>
                 </div>
             </div>
@@ -83,14 +83,14 @@ export const KnownDevicesPanel: React.FC = () => {
                             <div className="flex flex-col @md:flex-row @md:items-center justify-between gap-2">
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
-                                        <span className="font-semibold text-primary truncate">{device.label || t('security:devices.unknownLabel')}</span>
+                                        <span className="font-medium text-primary truncate">{device.label || t('security:devices.unknownLabel')}</span>
                                         {device.isCurrent && (
-                                            <span className="shrink-0 px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-brand/10 text-brand border border-brand/20">
+                                            <span className="shrink-0 px-1.5 py-0.5 rounded-sm text-xs font-medium bg-brand/10 text-brand border border-brand/20">
                                                 {t('security:devices.thisDevice')}
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-[11px] text-tertiary mt-0.5">
+                                    <p className="text-xs text-tertiary mt-0.5">
                                         {t('security:devices.seen', { first: formatDate(device.firstSeen), last: formatDate(device.lastSeen) })}
                                     </p>
                                 </div>
@@ -102,7 +102,7 @@ export const KnownDevicesPanel: React.FC = () => {
                                 )}
                                 {confirmHash === device.hash && (
                                     <div className="flex items-center gap-2 shrink-0">
-                                        <span className="text-[11px] text-warning">{t('security:devices.forgetConfirm')}</span>
+                                        <span className="text-xs text-warning">{t('security:devices.forgetConfirm')}</span>
                                         <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmHash(null)} disabled={forgettingHash !== null}>
                                             {t('common:actions.cancel')}
                                         </Button>

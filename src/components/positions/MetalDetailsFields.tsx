@@ -142,7 +142,7 @@ export const MetalDetailsFields: React.FC<MetalDetailsFieldsProps> = ({ value, o
                     </label>
                 </div>
             )}
-            {!isJewellery && <p id={`${id}-premium-hint`} className="text-[11px] text-tertiary">{t('metals.premiumHint')}</p>}
+            {!isJewellery && <p id={`${id}-premium-hint`} className="text-xs text-tertiary">{t('metals.premiumHint')}</p>}
 
             {isJewellery && (
                 <>
@@ -159,7 +159,7 @@ export const MetalDetailsFields: React.FC<MetalDetailsFieldsProps> = ({ value, o
                             aria-describedby={`${id}-making-hint`}
                             className={`${fieldClass} font-mono`}
                         />
-                        <p id={`${id}-making-hint`} className="text-[11px] text-tertiary mt-1">{t('gemstones.makingHint')}</p>
+                        <p id={`${id}-making-hint`} className="text-xs text-tertiary mt-1">{t('gemstones.makingHint')}</p>
                     </div>
                     <GemstonesEditor stones={value.stones ?? []} onChange={(stones: Gemstone[]) => set({ stones })} fieldClass={fieldClass} labelClass={labelClass} withValue currency={currency} />
                 </>

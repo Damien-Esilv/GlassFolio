@@ -23,15 +23,15 @@
     "empty": "Pin up to 3 achievements to showcase them on your profile."
   },
   "celebration": {
-    "levelUpTitle": "Level Up!",
-    "levelUpSubtitle": "Congratulations! You have reached Level {{level}}",
-    "badgeTitle": "Achievement Unlocked!",
-    "newRankTitle": "New Investor Rank Unlocked!",
+    "levelUpTitle": "Level reached",
+    "levelUpSubtitle": "You have reached level {{level}}",
+    "badgeTitle": "Badge earned",
+    "newRankTitle": "New investor rank",
     "rewardGained": "+{{xp}} XP Earned",
-    "continue": "Awesome!",
+    "continue": "Continue",
     "viewBadge": "View Details",
-    "levelUp": "Level up!",
-    "xpGained": "+{{xp}} XP!",
+    "levelUp": "Level reached",
+    "xpGained": "+{{xp}} XP",
     "questDone": "Quest complete"
   },
   "ranks": {
