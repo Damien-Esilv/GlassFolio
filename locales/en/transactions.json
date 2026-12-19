@@ -438,6 +438,11 @@
                 },
                 "unavailable": "The online search is not answering right now. You can still save: check the ticker (AIR.PA for Euronext Paris, BTC-USD for bitcoin)."
             }
+        },
+        "tabs": {
+            "label": "What do you want to add?",
+            "flow": "Import a file or enter a trade",
+            "asset": "Add an asset held outside the market"
         }
     },
     "cashWizard": {

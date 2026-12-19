@@ -198,5 +198,18 @@
         "none": "Aucun revenu dans le cash flow : saisissez-le pour calculer le taux d'endettement.",
         "edit": "Modifier",
         "useCashflow": "Utiliser le cash flow ({{amount}})"
+    },
+    "breakdown": {
+        "title": "De quoi sont faites vos mensualités",
+        "hint": "Mensualité moyenne de chaque année, tous emprunts réunis : capital remboursé, intérêts et assurance emprunteur.",
+        "principal": "Capital",
+        "interest": "Intérêts",
+        "insurance": "Assurance",
+        "total": "Mensualité",
+        "switch": "Vue du graphique",
+        "views": {
+            "curve": "Capital restant dû",
+            "breakdown": "Mensualités"
+        }
     }
 }

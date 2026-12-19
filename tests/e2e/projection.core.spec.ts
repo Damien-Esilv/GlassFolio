@@ -25,10 +25,11 @@ test.describe('Wealth projection', () => {
     const root = page.getByTestId('projection-page');
     await expect(root).toBeVisible({ timeout: 15_000 });
 
-    await page.getByLabel(/Starting amount|Montant de départ/).fill('10000');
-    await page.getByLabel(/Paid in each month|Versement mensuel/).fill('300');
+    // Number fields with -/+ buttons (TGLA-333): the text box carries the label
+    await root.getByRole('textbox', { name: /^(Starting amount|Patrimoine de départ)$/ }).fill('10000');
+    await root.getByRole('textbox', { name: /^(Paid in each month|Versement mensuel)$/ }).fill('300');
     const table = root.getByRole('table');
-    await expect(table).toContainText(/World ETF in a PEA|ETF Monde dans un PEA/);
+    await expect(table).toContainText(/My portfolio|Mon patrimoine/);
     await page.getByRole('button', { name: /Fonds euros/ }).click();
     await expect(table).toContainText('Fonds euros');
 

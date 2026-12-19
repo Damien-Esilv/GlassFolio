@@ -43,9 +43,9 @@ const CategoryRing: React.FC<{
                         nameKey="categoryId"
                         innerRadius="68%"
                         outerRadius="92%"
-                        paddingAngle={2}
+                        paddingAngle={0}
                         stroke="var(--bg-card)"
-                        strokeWidth={2}
+                        strokeWidth={items.length > 1 ? 3 : 0}
                         animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                         onClick={(_, index) => { const item = items[index]; if (item) onSelect(item.categoryId); }}

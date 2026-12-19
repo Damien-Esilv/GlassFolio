@@ -10,7 +10,8 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AddManualAssetDialog } from '../components/positions/AddManualAssetDialog';
 import Button from '../components/Button';
 import { ImportAssetsTable } from '../components/import/ImportAssetsTable';
 import { ACCOUNT_KINDS, AccountKind, accountKindToFields, fieldsToAccountKind } from '../constants/accountKinds';
@@ -60,7 +61,59 @@ import { useTranslation } from 'react-i18next';
 // MAIN COMPONENT
 // ============================================================================
 
+type AddTab = 'flow' | 'asset';
+const ADD_TABS: readonly AddTab[] = ['flow', 'asset'];
+
+/**
+ * One place to add anything (TGLA-331): import a file or enter a brokerage trade, or add an asset held outside
+ * the market (coins, property, objects…), which used to be a pop-up of the Positions page. `?tab=asset` opens
+ * the second tab directly.
+ */
 const ImportWizard: React.FC = () => {
+  const { t } = useTranslation('transactions');
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab: AddTab = searchParams.get('tab') === 'asset' ? 'asset' : 'flow';
+  const select = (next: AddTab): void => {
+    const params = new URLSearchParams(searchParams);
+    if (next === 'flow') params.delete('tab'); else params.set('tab', next);
+    setSearchParams(params, { replace: true });
+  };
+  return (
+    <div className="py-8 space-y-6">
+      <div role="tablist" aria-label={t('importWizard.tabs.label')} className="inline-flex flex-wrap gap-1 rounded-xl bg-subtle p-1 border border-subtle">
+        {ADD_TABS.map(entry => (
+          <button
+            key={entry}
+            type="button"
+            role="tab"
+            aria-selected={tab === entry}
+            onClick={() => select(entry)}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${tab === entry ? 'bg-card text-primary shadow-xs border border-subtle' : 'text-secondary hover:text-primary'}`}
+          >
+            {t(`importWizard.tabs.${entry}`)}
+          </button>
+        ))}
+      </div>
+      {tab === 'asset' ? <AddAssetTab onDone={() => navigate('/positions')} /> : <ImportFlow />}
+    </div>
+  );
+};
+
+const AddAssetTab: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { t } = useTranslation('portfolio');
+  return (
+    <div className="space-y-6">
+      <div className="pb-4 border-b border-subtle">
+        <h1 className="text-3xl font-bold text-primary">{t('positions.addAsset.title')}</h1>
+        <p className="text-secondary mt-1">{t('positions.addAsset.subtitle')}</p>
+      </div>
+      <AddManualAssetDialog variant="page" onClose={onDone} />
+    </div>
+  );
+};
+
+const ImportFlow: React.FC = () => {
   const { user } = useAuth();
   const wizard = useImportWizard(user?.id || 'default-user');
   const { t } = useTranslation('transactions');
@@ -84,7 +137,7 @@ const ImportWizard: React.FC = () => {
     wizard.selectedAccountId;
 
   return (
-    <div className="py-8">
+    <div>
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4 mb-8 pb-4 border-b border-subtle">
         <div>

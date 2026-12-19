@@ -15,6 +15,24 @@ import { buildLedger, buildRealizedEvents, applyTransaction, defaultLedgerKey, e
 /** Asset class shown for a position, from its instrument (no instrument: equity) */
 const positionTypeOf = (instrument: Instrument | undefined): Position['type'] => instrumentPositionType(instrument);
 
+/**
+ * The positions matching a filter, without any fetch: the Positions page filters the list it already holds,
+ * so changing a filter is instant. `types` (several asset classes) wins over `type`; empty means all.
+ */
+export function filterPositions(positions: Position[], filter: PositionFilter & { types?: string[] }): Position[] {
+    const types = filter.types && filter.types.length > 0
+        ? filter.types
+        : filter.type && filter.type !== 'All' ? [filter.type] : [];
+    const query = (filter.searchQuery ?? '').toLowerCase();
+    return positions.filter(p => {
+        const matchesType = types.length === 0 || types.some(type => isAssetClassMatch(p.type, type));
+        const matchesSource = !filter.source || filter.source === 'All' || p.source === filter.source || p.bankName === filter.source;
+        const matchesCurrency = !filter.currency || filter.currency === 'All' || p.currency === filter.currency;
+        const matchesSearch = !query || p.symbol.toLowerCase().includes(query) || p.instrument.toLowerCase().includes(query);
+        return matchesType && matchesSource && matchesCurrency && matchesSearch;
+    });
+}
+
 export const portfolioService = {
     getPositions: async (filter?: PositionFilter): Promise<Position[]> => {
         await delay(100);
@@ -38,16 +56,7 @@ export const portfolioService = {
             return allPositions;
         }
 
-        return allPositions.filter(p => {
-            const matchesType = !filter.type || filter.type === 'All' || isAssetClassMatch(p.type, filter.type);
-            const matchesSource = !filter.source || filter.source === 'All' || p.source === filter.source || p.bankName === filter.source;
-            const matchesCurrency = !filter.currency || filter.currency === 'All' || p.currency === filter.currency;
-            const matchesSearch = !filter.searchQuery ||
-                p.symbol.toLowerCase().includes(filter.searchQuery.toLowerCase()) ||
-                p.instrument.toLowerCase().includes(filter.searchQuery.toLowerCase());
-
-            return matchesType && matchesSource && matchesCurrency && matchesSearch;
-        });
+        return filterPositions(allPositions, filter);
     },
 
     /**

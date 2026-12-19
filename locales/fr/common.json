@@ -178,5 +178,15 @@
         "releaseNotes": "Nouveautés",
         "restart": "Redémarrer pour mettre à jour",
         "desktopReadyLabel": "GlassFolio {{version}} est téléchargé : redémarrer pour l’installer"
+    },
+    "multiSelect": {
+        "all": "Tout",
+        "selected_one": "{{count}} sélectionnée",
+        "selected_other": "{{count}} sélectionnées"
+    },
+    "stepper": {
+        "increase": "Augmenter : {{label}}",
+        "decrease": "Diminuer : {{label}}",
+        "about": "À propos : {{label}}"
     }
 }

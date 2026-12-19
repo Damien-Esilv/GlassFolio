@@ -16,6 +16,7 @@ import {
     type ProjectionWrapper,
 } from '../../config/projectionScenarios';
 import type { RetirementSettings } from './retirementEngine';
+import { withAllocation, type AllocationSettings } from './allocationScenario';
 
 export interface ProjectionInput {
     /** Amount already invested */
@@ -54,6 +55,10 @@ export interface ProjectionResult {
     points: ProjectionPoint[];
     /** True when the payments into a PEA go beyond its deposit ceiling */
     exceedsDepositCap: boolean;
+    /** First year whose payments go beyond the PEA ceiling (null when they never do) */
+    depositCapYear: number | null;
+    /** The PEA deposit ceiling of the tax year */
+    depositCap: number;
 }
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
@@ -118,7 +123,12 @@ export function projectWealth(input: ProjectionInput): ProjectionResult {
 
     const cap = getFiscalRulesOrThrow(taxYear).pea.maxDeposit;
     const exceedsDepositCap = input.wrapper === 'pea' && initial + monthly * years * 12 > cap;
-    return { points, exceedsDepositCap };
+    let depositCapYear: number | null = null;
+    if (exceedsDepositCap) {
+        depositCapYear = 0;
+        while (initial + monthly * depositCapYear * 12 <= cap) depositCapYear += 1;
+    }
+    return { points, exceedsDepositCap, depositCapYear, depositCap: cap };
 }
 
 export interface ProjectionSettings {
@@ -132,6 +142,8 @@ export interface ProjectionSettings {
     overrides: Record<string, { grossReturnPct?: number; annualFeesPct?: number }>;
     /** Retirement estimate inputs (see retirementEngine.ts) */
     retirement?: RetirementSettings;
+    /** The user's own allocation (see allocationScenario.ts) */
+    allocation?: AllocationSettings;
 }
 
 /** A scenario with the user's changes applied. */
@@ -143,6 +155,11 @@ export function applyOverrides(scenario: ProjectionScenario, overrides: Projecti
         grossReturnPct: Number.isFinite(own.grossReturnPct) ? Number(own.grossReturnPct) : scenario.grossReturnPct,
         annualFeesPct: Number.isFinite(own.annualFeesPct) ? Number(own.annualFeesPct) : scenario.annualFeesPct,
     };
+}
+
+/** A scenario as the page shows it: the own allocation filled in, then the user's changes applied. */
+export function resolveScenario(scenario: ProjectionScenario, settings: Pick<ProjectionSettings, 'overrides' | 'allocation'>): ProjectionScenario {
+    return applyOverrides(withAllocation(scenario, settings.allocation), settings.overrides);
 }
 
 export function projectScenario(scenario: ProjectionScenario, settings: Omit<ProjectionSettings, 'scenarioIds' | 'overrides'>, taxYear?: string): ProjectionResult {

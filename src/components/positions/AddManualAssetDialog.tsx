@@ -38,6 +38,8 @@ interface AddManualAssetDialogProps {
     onClose: () => void;
     /** Class selected when the dialog opens */
     initialType?: ManualAssetType;
+    /** 'page': the form inside the Add page (TGLA-331), without overlay, focus trap or close button */
+    variant?: 'dialog' | 'page';
 }
 
 const NEW_ACCOUNT = '__new__';
@@ -55,14 +57,15 @@ interface AccountOption {
     currency: string;
 }
 
-export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onClose, initialType = 'precious_metal' }) => {
+export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onClose, initialType = 'precious_metal', variant = 'dialog' }) => {
     const { t, i18n } = useTranslation('portfolio');
     const { refreshData } = useData();
     const { user } = useAuth();
     const prefCurrency = (user?.preferences?.currency || 'EUR').toUpperCase();
     const dialogRef = useRef<HTMLDivElement>(null);
-    useFocusTrap(dialogRef, true);
-    useEscapeKey(onClose);
+    const isPage = variant === 'page';
+    useFocusTrap(dialogRef, !isPage);
+    useEscapeKey(onClose, !isPage);
     const id = useId();
 
     const [type, setType] = useState<ManualAssetType>(initialType);
@@ -191,12 +194,9 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
         }
     };
 
-    if (typeof document === 'undefined') return null;
-    return createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} className="bg-card border border-subtle rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+    const form = (
                 <form onSubmit={event => void save(event)} aria-labelledby={`${id}-title`} className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-subtle pb-3">
+                    <div className={`flex items-center justify-between border-b border-subtle pb-3 ${isPage ? 'hidden' : ''}`}>
                         <div>
                             <h3 id={`${id}-title`} className="text-lg font-bold text-primary">{t('positions.addAsset.title')}</h3>
                             <p className="text-xs text-tertiary">{t('positions.addAsset.subtitle')}</p>
@@ -232,7 +232,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                         />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                         <div>
                             <label htmlFor={`${id}-account`} className={labelClass}>{t('positions.addAsset.account')}</label>
                             <select id={`${id}-account`} value={accountId} onChange={event => setAccountId(event.target.value)} className={fieldClass} disabled={accounts === null}>
@@ -252,7 +252,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                         </div>
                     )}
 
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                         {shared ? (
                             <div>
                                 <label htmlFor={`${id}-share`} className={labelClass}>{t('positions.addAsset.share')}</label>
@@ -304,6 +304,20 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
                         <Button type="submit" size="sm" disabled={!canSave}>{t('positions.addAsset.save')}</Button>
                     </div>
                 </form>
+    );
+
+    if (isPage) {
+        return (
+            <div ref={dialogRef} className="rounded-2xl bg-card p-6 shadow-lg border border-border max-w-3xl" data-testid="add-asset-form">
+                {form}
+            </div>
+        );
+    }
+    if (typeof document === 'undefined') return null;
+    return createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} className="bg-card border border-subtle rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+                {form}
             </div>
         </div>,
         document.body

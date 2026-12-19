@@ -17,7 +17,7 @@
 import { KNOWN_ETF_DB } from '../services/etfFeeService';
 
 export type ProjectionWrapper = 'pea' | 'cto' | 'life_insurance' | 'savings_account';
-export type ProjectionScenarioGroup = 'bank' | 'optimized';
+export type ProjectionScenarioGroup = 'mine' | 'bank' | 'optimized';
 
 export interface ProjectionScenario {
     id: string;
@@ -35,7 +35,14 @@ const LOW_COST_ETF_TER_PCT = KNOWN_ETF_DB.WPEA?.ter ?? 0.2;
 /** Fees of an online life insurance contract on top of the ETF it holds (0.5 % is the usual rate) */
 const ONLINE_LIFE_INSURANCE_FEES_PCT = 0.5;
 
+/** Id of the scenario built from the user's own allocation (see allocationScenario.ts) */
+export const MY_ALLOCATION_ID = 'my_allocation';
+/** Fees assumed on the user's own holdings by default: about a low-cost ETF plus some brokerage */
+export const MY_ALLOCATION_DEFAULT_FEES_PCT = 0.3;
+
 export const PROJECTION_SCENARIOS: readonly ProjectionScenario[] = [
+    // Its return is the weighted return of the asset classes held (allocationScenario.ts); 5 % until it is known
+    { id: MY_ALLOCATION_ID, group: 'mine', wrapper: 'cto', grossReturnPct: 5, annualFeesPct: MY_ALLOCATION_DEFAULT_FEES_PCT },
     { id: 'livret_a', group: 'bank', wrapper: 'savings_account', grossReturnPct: 1.7, annualFeesPct: 0 },
     { id: 'fonds_euros', group: 'bank', wrapper: 'life_insurance', grossReturnPct: 2.6, annualFeesPct: 0 },
     { id: 'bank_cautious', group: 'bank', wrapper: 'life_insurance', grossReturnPct: 3, annualFeesPct: 1.8 },
@@ -46,8 +53,32 @@ export const PROJECTION_SCENARIOS: readonly ProjectionScenario[] = [
     { id: 'etf_cto', group: 'optimized', wrapper: 'cto', grossReturnPct: 6, annualFeesPct: LOW_COST_ETF_TER_PCT, comparesTo: 'bank_dynamic' },
 ];
 
-/** Scenarios ticked when the page opens: the typical bank offer against its cheaper versions */
-export const DEFAULT_SCENARIO_IDS: readonly string[] = ['livret_a', 'bank_dynamic', 'etf_pea', 'etf_cto'];
+/** Scenarios ticked when the page opens: the user's own allocation against a savings account and a bank offer */
+export const DEFAULT_SCENARIO_IDS: readonly string[] = [MY_ALLOCATION_ID, 'livret_a', 'bank_dynamic'];
+
+/**
+ * Long-run yearly return assumed for each asset class held, before fees, to project the user's own allocation.
+ * Past performance over a few years is not used: a crypto line up 100 % last year would be extrapolated into
+ * absurd figures. These are round, cautious long-run assumptions, each one changeable on the page:
+ * - Equities and ETFs: 6 %, the same world equity assumption as the scenarios above.
+ * - Cash: the Livret A rate (1.7 %). Bonds: 3 %. Real estate: 3 % of value growth (rents are income, not counted).
+ * - Precious metals: 2.5 % (about inflation over the long run). Collectibles and other assets: 2 %.
+ * - Unlisted companies: 6 %, like equities but riskier. Crypto: 5 %, no reliable long-run figure exists.
+ * - Vehicles: −10 % a year, they lose value.
+ */
+export const CLASS_RETURN_ASSUMPTIONS: Readonly<Record<string, number>> = {
+    Equities: 6,
+    ETFs: 6,
+    Crypto: 5,
+    Cash: 1.7,
+    Bonds: 3,
+    PreciousMetals: 2.5,
+    RealEstate: 3,
+    Collectibles: 2,
+    Vehicles: -10,
+    PrivateEquity: 6,
+    Other: 2,
+};
 
 /** Horizons of the table, in years */
 export const PROJECTION_HORIZONS: readonly number[] = [5, 10, 20, 30];

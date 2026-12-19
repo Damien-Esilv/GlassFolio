@@ -45,7 +45,7 @@ export const NotMeDialog: React.FC<NotMeDialogProps> = ({ isOpen, onClose, onCha
     };
 
     return createPortal(
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in" role="presentation">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md" role="presentation">
             <div
                 ref={dialogRef}
                 role="dialog"

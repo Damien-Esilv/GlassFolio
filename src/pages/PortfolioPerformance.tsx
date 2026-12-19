@@ -15,6 +15,7 @@ import AnimatedCounter from '../components/AnimatedCounter';
 import { TrendValue } from '../components/ui/TrendValue';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
 import { ASSET_CLASSES, ASSET_CLASSES_CONFIG } from '../constants/assetClasses';
+import { MultiSelectDropdown } from '../components/ui/MultiSelectDropdown';
 import { CHART_SERIES_PALETTE, getAssetStableColor } from '../constants/themeTokens';
 import { AppThinkingOrb } from '../components/ui/AppThinkingOrb';
 import { useEscapeKey } from '../hooks/useEscapeKey';
@@ -737,43 +738,20 @@ const PortfolioPerformance: React.FC = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 p-4 bg-subtle/50 rounded-xl border border-subtle">
                {/* Asset Classes Pills */}
                <div className="flex flex-wrap items-center gap-2 flex-1">
-                  <span className="text-xs font-semibold text-tertiary mr-1">{t('reports:performance.categoriesAndAssets')}</span>
                   
-                  {/* "All" Pill Button */}
-                  <button
-                     onClick={() => toggleCompareItem('All')}
-                     className="px-3 py-1 text-xs font-bold rounded-lg border transition-all"
-                     style={{
-                        borderColor: (selectedCompareItems.includes('All') || selectedCompareItems.includes('Global Portfolio')) ? 'var(--color-accent-indigo)' : 'var(--border-subtle)',
-                        backgroundColor: (selectedCompareItems.includes('All') || selectedCompareItems.includes('Global Portfolio')) ? 'var(--color-accent-indigo-subtle)' : 'var(--bg-card)',
-                        color: (selectedCompareItems.includes('All') || selectedCompareItems.includes('Global Portfolio')) ? 'var(--color-accent-indigo)' : 'var(--text-tertiary)'
-                     }}
-                  >
-                     {t('reports:performance.globalPortfolio')}
-                  </button>
-
-                  {/* Internal Category Pills with Associated Colors */}
-                  {ASSET_CLASSES.map((cls) => {
-                     const isSelected = selectedCompareItems.includes(cls);
-                     const config = ASSET_CLASSES_CONFIG.find(c => c.id === cls);
-                     const label = config ? t(`portfolio:categories.${config.i18nKey}`) : cls;
-                     const hexColor = getItemColor(cls);
-
-                     return (
-                        <button
-                           key={cls}
-                           onClick={() => toggleCompareItem(cls)}
-                           className="px-3 py-1 text-xs font-bold rounded-lg border transition-all"
-                           style={{
-                              borderColor: isSelected ? hexColor : 'var(--border-subtle)',
-                              backgroundColor: isSelected ? `color-mix(in srgb, ${hexColor} 18%, transparent)` : 'var(--bg-card)',
-                              color: isSelected ? hexColor : 'var(--text-tertiary)'
-                           }}
-                        >
-                           {label}
-                        </button>
-                     );
-                  })}
+                  {/* Global portfolio or asset classes, ticked in a drop-down list */}
+                  <MultiSelectDropdown
+                     label={t('reports:performance.categoriesAndAssets')}
+                     allLabel={t('reports:performance.globalPortfolio')}
+                     options={ASSET_CLASSES.map(cls => {
+                        const config = ASSET_CLASSES_CONFIG.find(c => c.id === cls);
+                        return { id: cls, label: config ? t(`portfolio:categories.${config.i18nKey}`) : cls, color: getItemColor(cls) };
+                     })}
+                     selected={selectedInternalCategories}
+                     onChange={next => setSelectedCompareItems(next.length > 0 ? [...next, ...selectedReferenceAssets] : ['All', ...selectedReferenceAssets])}
+                     className="w-full sm:w-80"
+                     testId="performance-class-filter"
+                  />
 
                   {/* Custom Searched Reference Assets Pills */}
                   {selectedReferenceAssets.map((item) => {
@@ -1144,7 +1122,7 @@ const PortfolioPerformance: React.FC = () => {
 
          {/* Grand Popup Modal: Reference Assets Selection Catalogue */}
          {isCatalogOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
                <div className="bg-card border border-subtle shadow-2xl rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
                   {/* Header */}
                   <div className="flex items-center justify-between p-6 border-b border-subtle">

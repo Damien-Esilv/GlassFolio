@@ -388,7 +388,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
 
             {/* Lost Key Warning Modal */}
             {showLostKeyWarning && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fade-in">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
                     <div className="w-full max-w-md p-6 rounded-2xl bg-card border border-subtle shadow-2xl space-y-4">
                         <div className="flex items-center space-x-3 text-negative">
                             <ShieldAlert size={28} />

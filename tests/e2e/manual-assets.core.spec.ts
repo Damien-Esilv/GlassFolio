@@ -16,7 +16,9 @@ test.describe('Critical Journey 5 — Asset held outside the market', () => {
 
     await navigateSpa(page, '/positions');
     await page.getByRole('button', { name: /^(Add an asset|Ajouter un bien)$/ }).click();
-    const dialog = page.getByRole('dialog', { name: /Add an asset|Ajouter un bien/ });
+    // Adding an asset is a tab of the Add / import page (TGLA-331), no longer a pop-up
+    await expect(page).toHaveURL(/\/import\?tab=asset/);
+    const dialog = page.getByTestId('add-asset-form');
     await expect(dialog).toBeVisible();
 
     await dialog.getByLabel(/^(Class|Classe)$/).selectOption('real_estate');
@@ -25,7 +27,7 @@ test.describe('Critical Journey 5 — Asset held outside the market', () => {
     await dialog.getByLabel(/Purchase price of the whole property|Prix d'achat du bien entier|Price of one share|Prix d'une part/).fill('200000');
     await expectAccessible(page);
     await dialog.getByRole('button', { name: /^(Add|Ajouter)$/ }).click();
-    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/positions$/);
 
     // The property is a position worth its purchase price until a first value
     const row = page.getByRole('row', { name: /Studio Lyon/ });

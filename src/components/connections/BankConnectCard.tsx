@@ -205,7 +205,7 @@ const BankPicker: React.FC<{
             {selected && showsChoice && <CheckCircle2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-positive" aria-hidden="true" />}
             {open && (
                 <ul id="bank-options" role="listbox" aria-label={t('settings:connections.banks.bank')}
-                    className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto rounded-lg border border-border bg-card shadow-lg py-1 animate-fade-in">
+                    className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto rounded-lg border border-border bg-card shadow-lg py-1">
                     {matches.length === 0 ? (
                         <li className="px-3 py-2 text-xs text-tertiary">{t('settings:connections.banks.noMatch')}</li>
                     ) : matches.map((item, index) => (

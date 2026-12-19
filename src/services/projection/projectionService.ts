@@ -15,6 +15,10 @@ import {
 } from '../../config/projectionScenarios';
 import type { ProjectionSettings } from './projectionEngine';
 import type { RetirementSettings } from './retirementEngine';
+import type { AllocationSettings } from './allocationScenario';
+import { CLASS_RETURN_ASSUMPTIONS, MY_ALLOCATION_ID, type ProjectionWrapper } from '../../config/projectionScenarios';
+
+const WRAPPERS: readonly ProjectionWrapper[] = ['pea', 'cto', 'life_insurance', 'savings_account'];
 
 export const DEFAULT_PROJECTION_YEARS = 20;
 export const DEFAULT_MONTHLY_CONTRIBUTION = 200;
@@ -32,6 +36,7 @@ export function defaultProjectionSettings(initial = 0): ProjectionSettings {
         scenarioIds: [...DEFAULT_SCENARIO_IDS],
         overrides: {},
         retirement: { ...RETIREMENT_DEFAULTS },
+        allocation: parseAllocationSettings(undefined),
     };
 }
 
@@ -45,6 +50,20 @@ export function parseRetirementSettings(raw: unknown): RetirementSettings {
         pensionAge: Math.round(finite(record.pensionAge, RETIREMENT_DEFAULTS.pensionAge, 50, 75)),
         withdrawalRatePct: finite(record.withdrawalRatePct, RETIREMENT_DEFAULTS.withdrawalRatePct, WITHDRAWAL_RATE_RANGE.min, WITHDRAWAL_RATE_RANGE.max),
     };
+}
+
+/** Own-allocation inputs read back from storage, each one kept in range (unknown classes dropped). */
+export function parseAllocationSettings(raw: unknown): AllocationSettings {
+    const record = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
+    const returns: Record<string, number> = {};
+    if (record.returns && typeof record.returns === 'object' && !Array.isArray(record.returns)) {
+        for (const [classId, value] of Object.entries(record.returns as Record<string, unknown>)) {
+            if (classId in CLASS_RETURN_ASSUMPTIONS && typeof value === 'number' && Number.isFinite(value)) returns[classId] = finite(value, 0, -50, 50);
+        }
+    }
+    const wrapper = WRAPPERS.includes(record.wrapper as ProjectionWrapper) ? record.wrapper as ProjectionWrapper : 'cto';
+    const fallback = getProjectionScenario(MY_ALLOCATION_ID)?.grossReturnPct ?? 5;
+    return { returns, wrapper, blendedReturnPct: finite(record.blendedReturnPct, fallback, -50, 50) };
 }
 
 /** Settings read back from storage, or null when there are none or they are not usable. */
@@ -75,6 +94,7 @@ export function parseProjectionSettings(raw: unknown): ProjectionSettings | null
         scenarioIds: scenarioIds.length > 0 ? scenarioIds : defaults.scenarioIds,
         overrides,
         retirement: parseRetirementSettings(record.retirement),
+        allocation: parseAllocationSettings(record.allocation),
     };
 }
 

@@ -1,3 +1,4 @@
+import { MultiSelectDropdown } from '../components/ui/MultiSelectDropdown';
 import React, { useState, useMemo, useEffect } from 'react';
 import { ResponsiveContainer, AreaChart, Area, LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import {
@@ -98,17 +99,6 @@ const FeeAnalysis: React.FC = () => {
       const heldSym = rec.heldPosition.symbol.toUpperCase();
       const altSym = rec.cheapestSimilar.symbol.toUpperCase();
       setSelectedCompareSymbols([heldSym, altSym]);
-   };
-
-   // Toggle manual ETF symbol in side-by-side comparison tool
-   const toggleCompareSymbol = (sym: string) => {
-      if (selectedCompareSymbols.includes(sym)) {
-         if (selectedCompareSymbols.length > 1) {
-            setSelectedCompareSymbols(selectedCompareSymbols.filter(s => s !== sym));
-         }
-      } else {
-         setSelectedCompareSymbols([...selectedCompareSymbols, sym]);
-      }
    };
 
    // Compute fee drag projection points for selected optimization or horizon
@@ -455,26 +445,16 @@ const FeeAnalysis: React.FC = () => {
                      </button>
                   </div>
 
-                  {/* Multi-Select ETF Selector Pills */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                     <span className="text-xs font-semibold text-tertiary mr-1">{t('reports:feeAnalysis.selectEtfs')}:</span>
-                     {availableEtfList.map((sym) => {
-                        const isSelected = selectedCompareSymbols.includes(sym);
-                        return (
-                           <button
-                              key={sym}
-                              onClick={() => toggleCompareSymbol(sym)}
-                              className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all ${
-                                 isSelected
-                                    ? 'bg-brand/10 text-brand border-brand/30 shadow-xs'
-                                    : 'bg-card text-tertiary border-subtle hover:text-primary'
-                              }`}
-                           >
-                              {sym}
-                           </button>
-                        );
-                     })}
-                  </div>
+                  {/* ETFs to compare, ticked in a drop-down list (at least one) */}
+                  <MultiSelectDropdown
+                     label={t('reports:feeAnalysis.selectEtfs')}
+                     options={availableEtfList.map(sym => ({ id: sym, label: sym }))}
+                     selected={selectedCompareSymbols}
+                     onChange={setSelectedCompareSymbols}
+                     required
+                     className="w-full sm:w-72"
+                     testId="fee-etf-filter"
+                  />
                </div>
             </div>
 

@@ -13,7 +13,7 @@ import {
     getProjectionScenario,
     type ProjectionWrapper,
 } from '../../../config/projectionScenarios';
-import { applyOverrides, projectScenario, projectWealth, type ProjectionPoint } from '../../projection/projectionEngine';
+import { resolveScenario, projectScenario, projectWealth, type ProjectionPoint } from '../../projection/projectionEngine';
 import { defaultProjectionSettings, parseRetirementSettings, projectionService } from '../../projection/projectionService';
 import { estimateRetirement } from '../../projection/retirementEngine';
 
@@ -130,13 +130,13 @@ export const compareProjectionScenariosTool: AIToolDefinition<CompareParams, unk
         const requested = Array.isArray(params?.scenarioIds) && params.scenarioIds.length > 0 ? params.scenarioIds : base.scenarioIds;
         const unknown = requested.filter(id => !getProjectionScenario(id));
         const scenarios = requested.map(id => getProjectionScenario(id)).filter((scenario): scenario is NonNullable<typeof scenario> => Boolean(scenario))
-            .map(scenario => applyOverrides(scenario, settings.overrides));
+            .map(scenario => resolveScenario(scenario, settings));
         const runs = scenarios.map(scenario => ({ scenario, points: projectScenario(scenario, settings).points }));
         const finalNet = (id: string | undefined): number | undefined => {
             if (!id) return undefined;
             const scenario = getProjectionScenario(id);
             if (!scenario) return undefined;
-            const points = projectScenario(applyOverrides(scenario, settings.overrides), settings).points;
+            const points = projectScenario(resolveScenario(scenario, settings), settings).points;
             return points[points.length - 1].net;
         };
         return {
@@ -210,7 +210,7 @@ export const estimateRetirementAgeTool: AIToolDefinition<RetirementParams, unkno
         const unknown = requested.filter(id => !getProjectionScenario(id));
         const estimates = requested.map(id => getProjectionScenario(id)).filter((scenario): scenario is NonNullable<typeof scenario> => Boolean(scenario))
             .map(scenario => {
-                const estimate = estimateRetirement(applyOverrides(scenario, settings.overrides), settings, retirement);
+                const estimate = estimateRetirement(resolveScenario(scenario, settings), settings, retirement);
                 return { id: scenario.id, ...estimate, yearsToGo: estimate.age === null ? null : Math.max(0, estimate.age - retirement.currentAge) };
             });
         return {

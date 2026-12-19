@@ -4,20 +4,24 @@
     "loading": "Preparing the projection…",
     "assumptions": {
         "title": "Your assumptions",
-        "usePortfolio": "Start from my portfolio ({{value}})",
+        "usePortfolio": "Use my portfolio ({{value}})",
         "initial": "Starting amount",
         "monthly": "Paid in each month",
-        "years_one": "Length: {{count}} year",
-        "years_other": "Length: {{count}} years",
-        "inflation": "Inflation per year (%)",
-        "wrapperAge": "Age of your PEA or life insurance today (years)",
-        "realTerms": "Show in today’s money"
+        "inflation": "Inflation per year",
+        "wrapperAge": "Wrapper age",
+        "realTerms": "Show in today’s money",
+        "initialInfo": "What is already invested today. By default, the value of your portfolio.",
+        "years": "Length",
+        "inflationInfo": "Used to show values in today's money. 2 % is the ECB's medium-term target.",
+        "wrapperAgeInfo": "Age of your PEA or life insurance today. A PEA older than 5 years and a life insurance contract older than 8 years are taxed less at withdrawal.",
+        "unitYears": "years"
     },
     "scenarios": {
         "title": "Scenarios to compare",
         "groups": {
+            "mine": "Your wealth",
             "bank": "Typical bank offers",
-            "optimized": "Optimised"
+            "optimized": "Low-cost ETFs"
         },
         "livret_a": {
             "name": "Livret A"
@@ -42,6 +46,9 @@
         },
         "etf_cto": {
             "name": "World ETF in a CTO"
+        },
+        "my_allocation": {
+            "name": "My portfolio"
         }
     },
     "wrappers": {
@@ -68,29 +75,9 @@
         "horizon_one": "{{count}} year",
         "horizon_other": "{{count}} years",
         "contributed": "Paid in",
-        "note": "Returns are before fees. Under each value: the gap with the matching bank offer. Change any figure to test your own case."
+        "note": "Returns are before fees. Under each value: the gap with {{name}}, the first scenario of the table. Change any figure to test your own case.",
+        "reference": "Reference"
     },
-    "optimize": {
-        "title": "How to do better",
-        "fees": {
-            "title": "Lower the fees",
-            "body": "The same world equity mix through a low-cost ETF in a PEA instead of a bank managed portfolio: {{amount}} more after {{years}} years.",
-            "none": "With these assumptions, the bank offer costs no more than the ETF.",
-            "link": "Analyse my fees"
-        },
-        "wrapper": {
-            "title": "Choose the right wrapper",
-            "body": "The same ETF in a PEA rather than a CTO: {{amount}} more after {{years}} years, as gains in a PEA over 5 years old only bear social levies.",
-            "none": "With these assumptions, the PEA gives no advantage over a CTO.",
-            "link": "See the tax guide"
-        },
-        "goal": {
-            "title": "Set a goal",
-            "body": "Turn the amount you aim for into a goal and follow your progress month after month.",
-            "link": "Open my goals"
-        }
-    },
-    "peaCap": "Your payments go beyond the PEA deposit ceiling: the extra would have to be invested elsewhere.",
     "disclaimer": "A simulation, not a forecast or investment advice: returns are assumptions and past performance does not predict future results. Tax follows today’s French rules (PFU, PEA, life insurance for a single person).",
     "retirement": {
         "title": "When could you retire?",
@@ -99,13 +86,43 @@
         "income": "Monthly income wanted (today’s €)",
         "pension": "Expected monthly pension (today’s €)",
         "pensionAge": "Pension starts at",
-        "withdrawalRate": "Yearly withdrawal (%)",
+        "withdrawalRate": "Yearly withdrawal",
         "age_one": "At {{age}}, in {{count}} year",
         "age_other": "At {{age}}, in {{count}} years",
         "already": "Already within reach",
         "notBefore": "Not before {{age}}",
         "capital": "Needs {{needed}} · reaches {{reached}}",
         "versus": "years vs {{name}}",
-        "note": "Capital needed = (income − pension) × 12 ÷ withdrawal rate. 4 % is the usual rule of thumb for about 30 years of retirement; take 3 to 3.5 % for a longer one. Before the pension starts, the savings must pay the whole income. Contributions continue until that age at the same pace. A simulation, not advice."
-    }
+        "note": "Capital needed = (income − pension) × 12 ÷ withdrawal rate. 4 % is the usual rule of thumb for about 30 years of retirement; take 3 to 3.5 % for a longer one. Before the pension starts, the savings must pay the whole income. Contributions continue until that age at the same pace. A simulation, not advice.",
+        "paramsTitle": "Your situation",
+        "resultsTitle": "Possible retirement age by scenario",
+        "unitAge": "years old",
+        "withdrawalInfo": "Share of the savings spent each year once retired. 4 % is the usual rule of thumb."
+    },
+    "summary": {
+        "title_one": "Net value in {{count}} year",
+        "title_other": "Net value in {{count}} years",
+        "passiveIncome": "or a passive income of about <strong>{{amount}}</strong> a month",
+        "scenario": "Scenario: {{name}}",
+        "initial": "Starting amount",
+        "contributions": "Payments",
+        "gains": "Net gains",
+        "futureValue": "Future value",
+        "gainPart": "Of which gains",
+        "netValue": "Net value",
+        "monthlyIncome": "Monthly income",
+        "incomeInfo": "Net value × the yearly withdrawal rate of the retirement section ÷ 12."
+    },
+    "allocation": {
+        "title": "How your wealth is spread",
+        "hint": "Each asset class you hold, weighted by its share, gives the return of “My portfolio”. Past performance is not used: a few good or bad years say little about the next twenty. Change any return to match your view.",
+        "empty": "Add positions to project your own allocation.",
+        "returnOf": "{{name}} return",
+        "weight": "{{weight}} % · {{value}}",
+        "blended": "Weighted return: {{value}} % a year before fees",
+        "wrapper": "Tax wrapper applied",
+        "reset": "Default returns"
+    },
+    "peaCap_one": "A PEA accepts at most {{cap}} of payments. With these amounts the ceiling is reached after {{count}} year: the projection goes on as if it were possible, but in reality the extra would have to go to another account (CTO or life insurance).",
+    "peaCap_other": "A PEA accepts at most {{cap}} of payments. With these amounts the ceiling is reached after {{count}} years: the projection goes on as if it were possible, but in reality the extra would have to go to another account (CTO or life insurance)."
 }
