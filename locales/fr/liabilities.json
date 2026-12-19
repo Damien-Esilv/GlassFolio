@@ -9,7 +9,9 @@
         "debtRatio": "Taux d'endettement",
         "debtRatioHint": "Mensualités sur revenus nets mensuels ; les banques le limitent en général à 35 %.",
         "repaid": "{{percent}} % remboursé",
-        "netWorthHint": "Vos actifs moins votre part du capital restant dû."
+        "netWorthHint": "Vos actifs moins votre part du capital restant dû.",
+        "debtOf": "Capital restant dû · {{name}}",
+        "monthlyOf": "Mensualité de ce prêt"
     },
     "income": "Revenus nets mensuels",
     "add": "Ajouter un emprunt",

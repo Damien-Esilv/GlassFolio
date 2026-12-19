@@ -1,6 +1,7 @@
 /**
  * The demo vault's loan (Epic E09, TGLA-300): a 20-year amortizing mortgage taken three years ago, paid
- * from the demo checking account. It points at the demo apartment of the asset classes (Epic E34) by id;
+ * from the demo checking account, and a 5-year car loan of 20 000 € taken 14 months ago (TGLA-337).
+ * The mortgage is paid from the demo checking account. It points at the demo apartment of the asset classes (Epic E34) by id;
  * without that apartment the loan simply stands alone. Dated relative to now. Demo vault only.
  */
 import type { Liability } from '../types/liabilities';
@@ -12,6 +13,7 @@ export const DEMO_APARTMENT_ID = 'instr-demo-apartment';
 
 export function buildDemoLiabilities(now: Date = new Date()): Liability[] {
     const startedAt = yearsAgoISO(3, 0, 1, 10, 0, now);
+    const carStartedAt = yearsAgoISO(1, 2, 5, 10, 0, now);
     return [
         {
             id: 'liab-demo-mortgage',
@@ -32,6 +34,25 @@ export function buildDemoLiabilities(now: Date = new Date()): Liability[] {
             events: [],
             createdAt: startedAt,
             updatedAt: startedAt,
+        },
+        {
+            id: 'liab-demo-car',
+            ownerId: 'default-user',
+            name: 'Crédit auto',
+            kind: 'auto',
+            currency: 'EUR',
+            principal: 20000,
+            annualRate: 5.2,
+            startDate: carStartedAt.slice(0, 10),
+            durationMonths: 60,
+            fees: 150,
+            share: 1,
+            insurance: { mode: 'initial', annualRate: 0.4 },
+            paymentAccountId: DEMO_CHECKING_ACCOUNT_ID,
+            lender: 'Cetelem',
+            events: [],
+            createdAt: carStartedAt,
+            updatedAt: carStartedAt,
         },
     ];
 }

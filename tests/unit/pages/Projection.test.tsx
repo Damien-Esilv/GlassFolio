@@ -42,7 +42,7 @@ describe('<Projection /> (E43, TGLA-320, TGLA-323)', () => {
         expect(within(table).getByText('My portfolio')).toBeInTheDocument();
         expect(within(table).getByText('Livret A')).toBeInTheDocument();
         expect(within(table).getByText('Bank managed, dynamic')).toBeInTheDocument();
-        expect(within(table).queryByText('World ETF in a PEA')).not.toBeInTheDocument();
+        expect(within(table).queryByText('Dynamic profile')).not.toBeInTheDocument();
         expect(screen.getByTestId('projection-summary')).toHaveTextContent('Net value in 20 years');
         expect(screen.getByText(/not a forecast or investment advice/)).toBeInTheDocument();
     });
@@ -112,7 +112,7 @@ describe('<Projection /> (E43, TGLA-320, TGLA-323)', () => {
     it('explains the PEA ceiling with the year it is reached', async () => {
         renderPage();
         await screen.findByLabelText('Starting amount');
-        fireEvent.click(screen.getByRole('button', { name: /World ETF in a PEA/ }));
+        fireEvent.click(screen.getByRole('button', { name: /Dynamic profile/ }));
         fireEvent.change(screen.getByLabelText('Paid in each month'), { target: { value: '2000' } });
         expect(await screen.findByRole('note')).toHaveTextContent(/A PEA accepts at most .* the ceiling is reached after 6 years/);
     });

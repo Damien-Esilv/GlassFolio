@@ -29,10 +29,10 @@ describe('projection AI tools (E43, TGLA-322)', () => {
     });
 
     it('compares scenarios with the gap to the bank offer they improve on', async () => {
-        const result = await compareProjectionScenariosTool.execute({ scenarioIds: ['etf_pea', 'bank_dynamic', 'nope'], initial: 10_000, monthlyContribution: 200, years: 20 }) as {
+        const result = await compareProjectionScenariosTool.execute({ scenarioIds: ['profile_dynamic', 'bank_dynamic', 'nope'], initial: 10_000, monthlyContribution: 200, years: 20 }) as {
             scenarios: Array<{ id: string; gapAtEnd?: number }>; unknownScenarioIds?: string[];
         };
-        expect(result.scenarios.map(scenario => scenario.id)).toEqual(['etf_pea', 'bank_dynamic']);
+        expect(result.scenarios.map(scenario => scenario.id)).toEqual(['profile_dynamic', 'bank_dynamic']);
         expect(result.scenarios[0].gapAtEnd).toBeGreaterThan(0);
         expect(result.unknownScenarioIds).toEqual(['nope']);
     });
@@ -41,13 +41,13 @@ describe('projection AI tools (E43, TGLA-322)', () => {
         registerAllStandardTools();
         expect(aiToolRegistry.getTool('estimate_retirement_age')?.requiresConfirmation).toBe(false);
         vi.spyOn(portfolioService, 'getDashboardSummary').mockResolvedValue({ totalValue: 50_000 } as never);
-        const result = await estimateRetirementAgeTool.execute({ currentAge: 40, monthlyIncome: 1_500, monthlyContribution: 800, scenarioIds: ['livret_a', 'etf_pea', 'nope'] }) as {
+        const result = await estimateRetirementAgeTool.execute({ currentAge: 40, monthlyIncome: 1_500, monthlyContribution: 800, scenarioIds: ['livret_a', 'profile_dynamic', 'nope'] }) as {
             inputs: { currentAge: number; withdrawalRatePct: number };
             scenarios: Array<{ id: string; age: number | null; yearsToGo: number | null; capitalNeeded: number }>;
             unknownScenarioIds?: string[];
         };
         expect(result.inputs).toMatchObject({ currentAge: 40, withdrawalRatePct: 4 });
-        expect(result.scenarios.map(entry => entry.id)).toEqual(['livret_a', 'etf_pea']);
+        expect(result.scenarios.map(entry => entry.id)).toEqual(['livret_a', 'profile_dynamic']);
         expect(result.scenarios[1].capitalNeeded).toBe(450_000);
         const [savings, etf] = result.scenarios;
         expect(etf.age).not.toBeNull();

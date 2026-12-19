@@ -240,25 +240,35 @@ const Liabilities: React.FC = () => {
     const loans = useMemo(() => overviews ?? [], [overviews]);
     const income = typedIncome ?? cashflowIncome;
     const ratio = useMemo(() => (income ? debtRatio(loans, income, toDisplay) : null), [loans, income, toDisplay]);
-    const monthlyTotal = useMemo(() => monthlyPayments(loans, toDisplay), [loans, toDisplay]);
+    // The capital-due card follows the selection (TGLA-337): one loan once it is opened, every loan otherwise.
+    // Net worth and the debt ratio stay household-wide.
+    const scoped = useMemo(() => {
+        const one = loans.find(item => item.liability.id === selectedId);
+        return one ? [one] : loans;
+    }, [loans, selectedId]);
+    const monthlyTotal = useMemo(() => monthlyPayments(scoped, toDisplay), [scoped, toDisplay]);
+    const scopedDebt = useMemo(
+        () => scoped.reduce((sum, item) => sum + toDisplay(item.remainingShare, item.liability.currency), 0),
+        [scoped, toDisplay],
+    );
     const curve = useMemo(() => {
-        const list = loans.map(item => item.liability);
+        const list = scoped.map(item => item.liability);
         if (!list.length) return [];
         const start = list.map(item => item.startDate).sort()[0];
         const months = Math.max(...list.map(item => buildSchedule(item).rows.length));
         return debtCurve(list, start, Math.min(600, months), toDisplay);
-    }, [loans, toDisplay]);
+    }, [scoped, toDisplay]);
     // Same card, two views (TGLA-332): the capital due over time, or what each monthly payment is made of
     const [chartView, setChartView] = useState<'curve' | 'breakdown'>('curve');
-    const breakdown = useMemo(() => paymentBreakdown(loans.map(item => item.liability), toDisplay), [loans, toDisplay]);
+    const breakdown = useMemo(() => paymentBreakdown(scoped.map(item => item.liability), toDisplay), [scoped, toDisplay]);
     const instruments = useMemo(() => {
         const seen = new Map<string, string>();
         for (const position of positions) if (position.instrumentId && !seen.has(position.instrumentId)) seen.set(position.instrumentId, position.instrument || position.symbol);
         return [...seen.entries()];
     }, [positions]);
     const selected = loans.find(item => item.liability.id === selectedId) ?? null;
-    const repaid = useMemo(() => repaidShare(loans), [loans]);
-    const lastEnd = useMemo(() => loans.map(item => item.endDate).sort().at(-1) ?? null, [loans]);
+    const repaid = useMemo(() => repaidShare(scoped), [scoped]);
+    const lastEnd = useMemo(() => scoped.map(item => item.endDate).sort().at(-1) ?? null, [scoped]);
     const worthwhile = useMemo(
         () => (market ? loans.filter(item => renegotiationAdvice(item.liability, market, today()).worthwhile) : []),
         [loans, market],
@@ -424,8 +434,10 @@ const Liabilities: React.FC = () => {
                             <section className={`${card} space-y-6`} data-testid="debt-curve">
                                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                                     <div className="space-y-2 min-w-0">
-                                        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{t('liabilities:kpi.debt')}</p>
-                                        <AnimatedCounter value={netWorth?.totalLiabilities ?? 0} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className="block text-4xl sm:text-5xl font-bold text-primary tabular-nums" />
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">
+                                            {selected ? t('liabilities:kpi.debtOf', { name: selected.liability.name }) : t('liabilities:kpi.debt')}
+                                        </p>
+                                        <AnimatedCounter value={selected ? scopedDebt : netWorth?.totalLiabilities ?? 0} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className="block text-4xl sm:text-5xl font-bold text-primary tabular-nums" />
                                         <div className="space-y-1.5 max-w-sm" data-testid="repaid-share">
                                             <RepaidBar share={repaid} />
                                             {lastEnd && <p className="text-xs text-tertiary">{t('liabilities:chart.summary', { percent: Math.round(repaid * 100), date: date(lastEnd) })}</p>}
@@ -435,7 +447,7 @@ const Liabilities: React.FC = () => {
                                         <HeroChip title={t('liabilities:kpi.netWorth')} hint={t('liabilities:kpi.netWorthHint')}>
                                             <AnimatedCounter value={netWorth?.netWorth ?? 0} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className={`block text-lg font-bold tabular-nums ${(netWorth?.netWorth ?? 0) >= 0 ? 'text-primary' : THEME_INTENT.negative.text}`} />
                                         </HeroChip>
-                                        <HeroChip title={t('liabilities:kpi.monthly')}>
+                                        <HeroChip title={t(selected ? 'liabilities:kpi.monthlyOf' : 'liabilities:kpi.monthly')}>
                                             <AnimatedCounter value={monthlyTotal} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className="block text-lg font-bold text-primary tabular-nums" />
                                         </HeroChip>
                                         <HeroChip title={t('liabilities:kpi.debtRatio')} hint={t('liabilities:kpi.debtRatioHint')} testId="debt-ratio-chip">

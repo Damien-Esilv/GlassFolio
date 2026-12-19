@@ -8,6 +8,10 @@
  * - Bank managed portfolios (gestion pilotée): total yearly fees of about 1.8 % to 2.2 % (contract, management and
  *   fund fees together), the range of the large retail banks' brochures.
  * - Low-cost ETF: TER of a PEA-eligible MSCI World ETF from KNOWN_ETF_DB (WPEA).
+ * - Risk profiles (TGLA-338): the three model portfolios French advisers and online life insurance contracts use
+ *   (prudent, équilibré, dynamique), built here from low-cost funds. Their mix is in PROFILE_ALLOCATIONS and their
+ *   return is the weighted return of that mix, with the same long-run class returns as the user's own allocation.
+ *   Each one faces the bank managed portfolio of the same risk, so the gap shows the cost of the bank's fees.
  * - Gross returns: long-run nominal assumptions, about 6 % for world equities, 4.5 % for a balanced mix and 3 %
  *   for a cautious mix. They are round figures to compare costs and wrappers, not expected returns.
  *
@@ -17,7 +21,7 @@
 import { KNOWN_ETF_DB } from '../services/etfFeeService';
 
 export type ProjectionWrapper = 'pea' | 'cto' | 'life_insurance' | 'savings_account';
-export type ProjectionScenarioGroup = 'mine' | 'bank' | 'optimized';
+export type ProjectionScenarioGroup = 'mine' | 'bank' | 'profiles';
 
 export interface ProjectionScenario {
     id: string;
@@ -40,6 +44,29 @@ export const MY_ALLOCATION_ID = 'my_allocation';
 /** Fees assumed on the user's own holdings by default: about a low-cost ETF plus some brokerage */
 export const MY_ALLOCATION_DEFAULT_FEES_PCT = 0.3;
 
+/**
+ * Mix of each risk profile, in % of the money invested (TGLA-338). Keys: 'equities' (world equity ETF),
+ * 'bonds' (bond ETF), 'euroFund' (fonds euros), 'moneyMarket' (money market fund), 'crypto'.
+ * - Prudent: capital mostly guaranteed or very stable, a fifth in equities.
+ * - Équilibré: half equities, the rest in bonds and the fonds euros.
+ * - Dynamique: mostly world equities in a PEA, a small bond and crypto share; it can fall 30 to 50 % in a crash.
+ */
+export const PROFILE_ALLOCATIONS: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+    profile_cautious: { equities: 20, euroFund: 50, moneyMarket: 30 },
+    profile_balanced: { equities: 50, bonds: 35, euroFund: 15 },
+    profile_dynamic: { equities: 85, bonds: 10, crypto: 5 },
+};
+
+/** Long-run yearly return of each part of a profile, before fees, in % (same figures as CLASS_RETURN_ASSUMPTIONS) */
+const PROFILE_PART_RETURNS: Readonly<Record<string, number>> = { equities: 6, bonds: 3, euroFund: 2.6, moneyMarket: 1.7, crypto: 5 };
+
+function profileReturn(id: string): number {
+    const mix = PROFILE_ALLOCATIONS[id] ?? {};
+    const total = Object.values(mix).reduce((sum, weight) => sum + weight, 0) || 1;
+    const weighted = Object.entries(mix).reduce((sum, [part, weight]) => sum + weight * (PROFILE_PART_RETURNS[part] ?? 0), 0);
+    return Math.round((weighted / total) * 10) / 10;
+}
+
 export const PROJECTION_SCENARIOS: readonly ProjectionScenario[] = [
     // Its return is the weighted return of the asset classes held (allocationScenario.ts); 5 % until it is known
     { id: MY_ALLOCATION_ID, group: 'mine', wrapper: 'cto', grossReturnPct: 5, annualFeesPct: MY_ALLOCATION_DEFAULT_FEES_PCT },
@@ -48,9 +75,9 @@ export const PROJECTION_SCENARIOS: readonly ProjectionScenario[] = [
     { id: 'bank_cautious', group: 'bank', wrapper: 'life_insurance', grossReturnPct: 3, annualFeesPct: 1.8 },
     { id: 'bank_balanced', group: 'bank', wrapper: 'life_insurance', grossReturnPct: 4.5, annualFeesPct: 2 },
     { id: 'bank_dynamic', group: 'bank', wrapper: 'life_insurance', grossReturnPct: 6, annualFeesPct: 2.2 },
-    { id: 'etf_pea', group: 'optimized', wrapper: 'pea', grossReturnPct: 6, annualFeesPct: LOW_COST_ETF_TER_PCT, comparesTo: 'bank_dynamic' },
-    { id: 'etf_life_insurance', group: 'optimized', wrapper: 'life_insurance', grossReturnPct: 6, annualFeesPct: LOW_COST_ETF_TER_PCT + ONLINE_LIFE_INSURANCE_FEES_PCT, comparesTo: 'bank_dynamic' },
-    { id: 'etf_cto', group: 'optimized', wrapper: 'cto', grossReturnPct: 6, annualFeesPct: LOW_COST_ETF_TER_PCT, comparesTo: 'bank_dynamic' },
+    { id: 'profile_cautious', group: 'profiles', wrapper: 'life_insurance', grossReturnPct: profileReturn('profile_cautious'), annualFeesPct: ONLINE_LIFE_INSURANCE_FEES_PCT, comparesTo: 'bank_cautious' },
+    { id: 'profile_balanced', group: 'profiles', wrapper: 'life_insurance', grossReturnPct: profileReturn('profile_balanced'), annualFeesPct: LOW_COST_ETF_TER_PCT + ONLINE_LIFE_INSURANCE_FEES_PCT, comparesTo: 'bank_balanced' },
+    { id: 'profile_dynamic', group: 'profiles', wrapper: 'pea', grossReturnPct: profileReturn('profile_dynamic'), annualFeesPct: LOW_COST_ETF_TER_PCT, comparesTo: 'bank_dynamic' },
 ];
 
 /** Scenarios ticked when the page opens: the user's own allocation against a savings account and a bank offer */

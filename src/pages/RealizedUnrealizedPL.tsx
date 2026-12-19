@@ -326,7 +326,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                               return null;
                            }}
                         />
-                        <Bar dataKey="pl" radius={[6, 6, 0, 0]} isAnimationActive={true} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
+                        <Bar dataKey="pl" radius={[7, 7, 2, 2]} isAnimationActive={true} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
                            {periodicPLData.map((entry, index) => (
                               <Cell
                                  key={`cell-${index}`}
@@ -442,7 +442,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                                  return null;
                               }}
                            />
-                           <Bar dataKey="pl" radius={[6, 6, 0, 0]} isAnimationActive={true} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
+                           <Bar dataKey="pl" radius={[7, 7, 2, 2]} isAnimationActive={true} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
                               {positionPLChartData.map((entry, index) => (
                                  <Cell
                                     key={`cell-${index}`}

@@ -694,7 +694,7 @@ const FeeAnalysis: React.FC = () => {
                               key={sym}
                               dataKey={sym}
                               fill={color}
-                              radius={[6, 6, 0, 0]}
+                              radius={[7, 7, 2, 2]}
                               isAnimationActive={true}
                               animationDuration={ANIMATION_DURATION_MS}
                            />

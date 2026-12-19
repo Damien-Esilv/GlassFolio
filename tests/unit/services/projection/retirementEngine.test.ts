@@ -4,7 +4,7 @@ import { parseRetirementSettings } from '../../../../src/services/projection/pro
 import { RETIREMENT_DEFAULTS, RETIREMENT_MAX_AGE, type ProjectionScenario } from '../../../../src/config/projectionScenarios';
 
 /** No return, no fees, no tax, no inflation: the savings are exactly what was paid in, so ages are easy to check by hand. */
-const flat: ProjectionScenario = { id: 'flat', group: 'optimized', wrapper: 'savings_account', grossReturnPct: 0, annualFeesPct: 0 };
+const flat: ProjectionScenario = { id: 'flat', group: 'profiles', wrapper: 'savings_account', grossReturnPct: 0, annualFeesPct: 0 };
 const settings = { initial: 120_000, monthlyContribution: 2_000, years: 20, inflationPct: 0, wrapperAgeYears: 0 };
 const retirement: RetirementSettings = { currentAge: 35, monthlyIncome: 2_000, monthlyPension: 0, pensionAge: 64, withdrawalRatePct: 4 };
 

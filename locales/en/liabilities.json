@@ -9,7 +9,9 @@
         "debtRatio": "Debt ratio",
         "debtRatioHint": "Payments over net monthly income; banks usually cap it at 35 %.",
         "repaid": "{{percent}} % repaid",
-        "netWorthHint": "Your assets minus your share of the capital due."
+        "netWorthHint": "Your assets minus your share of the capital due.",
+        "debtOf": "Capital due on {{name}}",
+        "monthlyOf": "Monthly payment of this loan"
     },
     "income": "Net monthly income",
     "add": "Add a loan",

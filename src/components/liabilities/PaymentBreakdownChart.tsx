@@ -14,7 +14,9 @@ import type { PaymentBreakdownPoint } from '../../services/liabilities/liability
 const AXIS_TICK = { fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 };
 const PARTS = ['principal', 'interest', 'insurance'] as const;
 type Part = typeof PARTS[number];
-const TOP_RADIUS: [number, number, number, number] = [4, 4, 0, 0];
+// Rounded top, slightly rounded base: the same look as the dashboard's cash flow bars
+const TOP_RADIUS: [number, number, number, number] = [5, 5, 0, 0];
+const BASE_RADIUS: [number, number, number, number] = [0, 0, 2, 2];
 
 export const PAYMENT_PART_COLORS: Record<Part, string> = {
     principal: getComparisonSeriesTokens(0).cssVar,
@@ -76,7 +78,7 @@ export const PaymentBreakdownChart: React.FC<PaymentBreakdownChartProps> = ({ da
                         dataKey={part}
                         stackId="payment"
                         fill={PAYMENT_PART_COLORS[part]}
-                        radius={part === top ? TOP_RADIUS : 0}
+                        radius={part === top ? TOP_RADIUS : part === 'principal' ? BASE_RADIUS : 0}
                         animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                     />
