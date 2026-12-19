@@ -167,5 +167,16 @@
         "all": "All",
         "week": "Week",
         "lvl": "Lvl"
+    },
+    "update": {
+        "pill": "Update",
+        "desktopLabel": "Install GlassFolio {{version}} now",
+        "selfHostedLabel": "GlassFolio {{version}} is available: how to update",
+        "selfHostedTitle": "GlassFolio {{version}} is available",
+        "selfHostedBody": "Run this next to your compose file: Docker downloads the new images and restarts GlassFolio. Your data stays in its volume.",
+        "copy": "Copy the command",
+        "releaseNotes": "What’s new",
+        "restart": "Restart to update",
+        "desktopReadyLabel": "GlassFolio {{version}} is downloaded: restart to install it"
     }
 }

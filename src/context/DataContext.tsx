@@ -10,6 +10,7 @@ import { achievementService } from '../services/achievementService';
 import { gamificationService } from '../services/gamificationService';
 import { getLastPriceFetchTime, clearPriceCache, expirePriceCache } from '../services/priceService';
 import { currencyService } from '../services/currencyService';
+import { releaseAnnouncementService } from '../services/releaseAnnouncementService';
 import { db } from '../services/db';
 import CelebrationModal, { CelebrationData } from '../components/CelebrationModal';
 import { isDemoAccount } from '../services/security/demoAccount';
@@ -123,6 +124,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setIsLoading(true);
       const baseCurr = currentUser?.preferences?.currency || 'EUR';
+      // A new version since the last visit becomes a notification before the alerts are read (Epic E44)
+      try {
+        releaseAnnouncementService.checkForNewRelease(currentUser?.preferences);
+      } catch (releaseError) {
+        console.warn('Release announcement check failed', releaseError);
+      }
       const [txs, pos, alrts, rules, gls, achData, grps, activeQuests, pinned, events] = await Promise.all([
         transactionService.getTransactions(),
         portfolioService.getPositions(),

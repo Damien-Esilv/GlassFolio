@@ -135,6 +135,66 @@ describe('update controller', () => {
     expect(standardUpdater.quitAndInstall).toHaveBeenCalledWith(true, true);
   });
 
+  it('downloads a found update in the background, then only restarts on a click', async () => {
+    const { controller, calls } = controllerFor({ downloadInBackground: true });
+    await controller.check({ manual: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe(UPDATE_STATUS.ready));
+    expect(calls.stage).toHaveBeenCalledTimes(1);
+    expect(calls.apply).not.toHaveBeenCalled();
+    // a later check never forgets the downloaded version
+    await controller.check({ manual: false });
+    expect(controller.getState().status).toBe(UPDATE_STATUS.ready);
+
+    await controller.install();
+    expect(calls.stage).toHaveBeenCalledTimes(1);
+    expect(calls.apply).toHaveBeenCalledTimes(1);
+    expect(calls.quit).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays silent when the background download fails, and the click retries the full install', async () => {
+    const { controller, calls } = controllerFor({ downloadInBackground: true });
+    calls.stage.mockRejectedValueOnce(Object.assign(new Error('offline'), { code: 'network' }));
+    await controller.check({ manual: false });
+    await vi.waitFor(() => expect(calls.stage).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(controller.getState().progress).toBeNull());
+    expect(controller.getState().status).toBe(UPDATE_STATUS.available);
+
+    await controller.install();
+    expect(calls.stage).toHaveBeenCalledTimes(2);
+    expect(calls.quit).toHaveBeenCalledTimes(1);
+  });
+
+  it('shares one download between the background start and an early click', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    const { controller, calls } = controllerFor({ downloadInBackground: true });
+    calls.stage.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+    await controller.check({ manual: false });
+    const installing = controller.install();
+    expect(controller.getState().status).toBe(UPDATE_STATUS.downloading);
+    finish({ newBundlePath: '/tmp/new/GlassFolio.app', workDir: '/tmp/new' });
+    await installing;
+    expect(calls.stage).toHaveBeenCalledTimes(1);
+    expect(calls.apply).toHaveBeenCalledTimes(1);
+  });
+
+  it('downloads Windows and Linux updates in the background through electron-updater', async () => {
+    const standardUpdater = { on: vi.fn(), checkForUpdates: vi.fn().mockResolvedValue(undefined), downloadUpdate: vi.fn().mockResolvedValue(undefined), quitAndInstall: vi.fn() };
+    const { controller } = controllerFor({ platform: 'win32', arch: 'x64', standardUpdater, downloadInBackground: true });
+    await controller.check({ manual: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe(UPDATE_STATUS.ready));
+    expect(standardUpdater.quitAndInstall).not.toHaveBeenCalled();
+    await controller.install();
+    expect(standardUpdater.downloadUpdate).toHaveBeenCalledTimes(1);
+    expect(standardUpdater.quitAndInstall).toHaveBeenCalledWith(true, true);
+  });
+
+  it('never downloads in the background for the manual strategy', async () => {
+    const { controller, calls } = controllerFor({ execPath: '/tmp/odd/location', deps: { canSwap: () => false }, downloadInBackground: true });
+    await controller.check({ manual: false });
+    expect(controller.getState().status).toBe(UPDATE_STATUS.available);
+    expect(calls.stage).not.toHaveBeenCalled();
+  });
+
   it('notifies subscribers of every state change', async () => {
     const { controller } = controllerFor();
     const seen: string[] = [];

@@ -16,6 +16,7 @@ import { AIChatPanel } from './ai/AIChatPanel';
 import { useResizablePane } from '../hooks/useResizablePane';
 import { McpBridgeHost } from './mcp/McpBridgeHost';
 import { DesktopUpdatePrompt } from './desktop/DesktopUpdatePrompt';
+import { UpdatePill } from './updates/UpdatePill';
 import { ConnectionSyncHost } from './connections/ConnectionSyncHost';
 import { onAskAssistant } from '../services/ai/assistantRequests';
 import { ConsentBanner } from './ConsentBanner';
@@ -756,6 +757,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
           {/* Right Actions (AI Assistant + Notifications + Profile) */}
           <div className="flex items-center gap-3 ml-auto">
+            <UpdatePill />
             <button
               onClick={() => setAIChatOpenPersisted((prev) => !prev)}
               aria-pressed={isAIChatOpen}

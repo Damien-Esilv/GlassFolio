@@ -443,6 +443,12 @@
         "purpose": "Remembers on this device whether you allowed AI clients, the address of the MCP bridge on this computer and its token. It stays in this browser.",
         "lifespan": "Persistent until you turn it off or clear site data"
       },
+      "updateCheck": {
+        "key": "gf_update_check",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Docker or self-hosted only: remembers the latest GlassFolio version published on GitHub and when it was checked, so the app asks GitHub at most every 6 hours. No personal data; nothing is sent to GitHub besides the request itself.",
+        "lifespan": "Persistent until the next check or until you clear site data"
+      },
       "aiModelsCache": {
         "key": "gf_ai_openrouter_models_cache",
         "category": "Strictly Necessary (Public cache)",
