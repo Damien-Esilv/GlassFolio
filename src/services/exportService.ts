@@ -19,6 +19,7 @@ import { passkeyService } from './security/passkeyService';
 import { vaultService } from './security/vaultService';
 import { VaultLockedError } from './security/vaultTypes';
 import { connectionService } from './connectors/connectionService';
+import { auditLogService } from './security/auditLogService';
 
 /** Thrown when an export is requested for a demo / not-yet-created account (no personal data to export). */
 export class ExportNotAllowedError extends Error {
@@ -294,6 +295,13 @@ export function buildTransactionsCSV(source?: Record<string, unknown>): string {
     return objectsToCSV(buildTransactionExportRows(source) as unknown as Record<string, unknown>[]);
 }
 
+/** What left the app, for the security log and its notification (E27, TGLA-308). */
+export type ExportKind = 'transactions_csv' | 'transactions_json' | 'backup_json' | 'gdpr_archive';
+
+export async function recordExport(kind: ExportKind): Promise<void> {
+    await auditLogService.record('data_exported', `Export: ${kind}`, 'info').catch(() => undefined);
+}
+
 /**
  * Trigger transactions only CSV download
  */
@@ -303,6 +311,7 @@ export async function exportTransactionsCSV(): Promise<void> {
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const today = new Date().toISOString().split('T')[0];
     downloadFile(blob, `glassfolio-transactions-${today}.csv`);
+    await recordExport('transactions_csv');
 }
 
 /**
@@ -315,6 +324,7 @@ export async function exportTransactionsJSON(): Promise<void> {
     const blob = new Blob([jsonContent], { type: 'application/json' });
     const today = new Date().toISOString().split('T')[0];
     downloadFile(blob, `glassfolio-transactions-${today}.json`);
+    await recordExport('transactions_json');
 }
 
 /**
@@ -328,6 +338,7 @@ export async function exportBackupJSON(): Promise<void> {
     const blob = new Blob([jsonString], { type: 'application/json' });
     const today = new Date().toISOString().split('T')[0];
     downloadFile(blob, `glassfolio-backup-${today}.json`);
+    await recordExport('backup_json');
 }
 
 async function readSecuritySummary(): Promise<{ totpEnabled: boolean | null; passkeyCount: number | null }> {
@@ -405,4 +416,5 @@ export async function exportRGPDZip(): Promise<void> {
     const files = await buildRGPDArchiveFiles();
     const today = new Date().toISOString().split('T')[0];
     downloadFile(createSimpleZip(files), `glassfolio-data-export-${today}.zip`);
+    await recordExport('gdpr_archive');
 }

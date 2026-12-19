@@ -37,14 +37,16 @@
     "statusAll": "All",
     "statusUnread": "Unread only",
     "clearRead": "Clear Read",
-    "clearReadConfirm": "Delete every read notification?"
+    "clearReadConfirm": "Delete every read notification?",
+    "cashflow": "Cash flow"
   },
   "categories": {
     "portfolio": "Portfolio",
     "fiscal": "Tax",
     "goals": "Goals",
     "security": "Security",
-    "system": "System"
+    "system": "System",
+    "cashflow": "Cash flow"
   },
   "rules": {
     "title": "Custom Alert Rules",
@@ -139,5 +141,77 @@
     "revaluation_keep": "Keep the value",
     "revaluation_off": "Don't remind me again",
     "failed": "That did not work. Open the asset to update it."
+  },
+  "security": {
+    "action": "Review security",
+    "login_failed": {
+      "title": "Failed sign-in attempts",
+      "message_one": "{{count}} failed attempt to open your account. If it was not you, change your password.",
+      "message_other": "{{count}} failed attempts to open your account. If it was not you, change your password."
+    },
+    "lockout_triggered": {
+      "title": "Sign-in locked",
+      "message": "Too many wrong attempts: sign-in was paused for a while."
+    },
+    "password_changed": {
+      "title": "Password changed",
+      "message": "Your password was changed. If it was not you, use your recovery key right away."
+    },
+    "password_reset_requested": {
+      "title": "Password reset requested",
+      "message": "A password reset link was requested for your account."
+    },
+    "totp_enabled": {
+      "title": "Two-factor authentication on",
+      "message": "A code from your authenticator app is now asked at sign-in."
+    },
+    "totp_disabled": {
+      "title": "Two-factor authentication off",
+      "message": "An authenticator was removed from your account."
+    },
+    "passkey_registered": {
+      "title": "Passkey added",
+      "message": "A new passkey can now open your account."
+    },
+    "passkey_deleted": {
+      "title": "Passkey removed",
+      "message": "A passkey was removed from your account."
+    },
+    "recovery_key_used": {
+      "title": "Recovery key used",
+      "message": "Your recovery key was used to reset your password."
+    },
+    "recovery_key_rotated": {
+      "title": "New recovery key",
+      "message": "A new recovery key was created; the previous one no longer works."
+    },
+    "email_change_requested": {
+      "title": "Email change requested",
+      "message": "A change of your account’s email address is waiting for confirmation."
+    },
+    "email_change_completed": {
+      "title": "Email address changed",
+      "message": "Your account now uses a new email address."
+    },
+    "dek_rotated": {
+      "title": "Encryption key renewed",
+      "message": "Your data was encrypted again with a new key."
+    },
+    "account_conflict_blocked": {
+      "title": "Other account blocked",
+      "message": "A sign-in to a different account was stopped on this device."
+    },
+    "data_exported": {
+      "title": "Data exported",
+      "message": "A copy of your data was downloaded from this device."
+    },
+    "sessions_revoked": {
+      "title": "Other devices signed out",
+      "message": "Every other session of your account was ended."
+    },
+    "new_device_sign_in": {
+      "title": "Sign-in from a new device",
+      "message": "Your account was opened from a device it had not seen before."
+    }
   }
 }

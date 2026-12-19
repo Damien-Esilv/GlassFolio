@@ -122,10 +122,15 @@ export class LocalAuthProvider implements IAuthProvider {
 
     protected registerFailure(): void {
         this.failedAttempts++;
+        // Logged and notified (E27, TGLA-308); while the vault is locked the entry waits for the next unlock
+        void auditLogService.record('login_failed', `Failed attempt ${this.failedAttempts}`, 'warning').catch(() => undefined);
         if (this.failedAttempts >= this.maxAttempts) {
             const multiplier = Math.pow(2, this.failedAttempts - this.maxAttempts);
             const lockoutDurationSec = BASE_LOCKOUT_SECONDS * multiplier;
             this.lockoutUntil = Date.now() + lockoutDurationSec * 1000;
+            void auditLogService
+                .record('lockout_triggered', `Locked for ${lockoutDurationSec} s after ${this.failedAttempts} failed attempts`, 'critical')
+                .catch(() => undefined);
         }
     }
 
@@ -1635,7 +1640,9 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
                 );
             }
             // Revoke other active sessions on password change
-            await supabaseClient.signOut(active.accessToken, 'others').catch(() => undefined);
+            await supabaseClient.signOut(active.accessToken, 'others')
+                .then(() => auditLogService.record('sessions_revoked', 'Other sessions signed out after a password change', 'warning'))
+                .catch(() => undefined);
         } catch (err) {
             // Back to the old password everywhere: the re-wrapped header may already be stored locally
             // and replicated, and it would no longer open with the password the account has again.
@@ -1726,7 +1733,9 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
             await restorePreviousHeader();
             throw err;
         }
-        await supabaseClient.signOut(active.accessToken, 'others').catch(() => undefined);
+        await supabaseClient.signOut(active.accessToken, 'others')
+            .then(() => auditLogService.record('sessions_revoked', 'Other sessions signed out after a recovery', 'warning'))
+            .catch(() => undefined);
 
         this.resetFailures();
         await auditLogService.record('recovery_key_used', 'Emergency recovery key used to unlock vault', 'warning');
@@ -1924,6 +1933,14 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         const challenge = await supabaseClient.challengeMfaFactor(active.accessToken, factorId);
         const upgradedSession = await supabaseClient.verifyMfaFactor(active.accessToken, factorId, challenge.id, code);
         this.persistSession(upgradedSession);
+    }
+
+    /** Ends every other session of the account (other browsers, phones, the desktop app); this one stays open. */
+    public async signOutOtherSessions(): Promise<void> {
+        const active = await this.getActiveSession();
+        if (!active) throw new Error('Active session required to sign out other devices.');
+        await supabaseClient.signOut(active.accessToken, 'others');
+        await auditLogService.record('sessions_revoked', 'Other sessions signed out from this device', 'warning');
     }
 
     public async unenrollMfa(factorId: string): Promise<void> {

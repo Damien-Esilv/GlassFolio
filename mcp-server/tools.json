@@ -1217,7 +1217,7 @@
     },
     {
       "name": "list_notifications",
-      "description": "List all notifications and alerts with optional category filter (portfolio, fiscal, goals, security, system), read filter, and limit.",
+      "description": "List all notifications and alerts with optional category filter (portfolio, fiscal, goals, security, system, cashflow), read filter, and limit.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1228,7 +1228,8 @@
               "fiscal",
               "goals",
               "security",
-              "system"
+              "system",
+              "cashflow"
             ],
             "description": "Optional category to filter notifications by."
           },
@@ -1308,6 +1309,38 @@
       },
       "annotations": {
         "title": "list_recurring_expenses",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_security_events",
+      "description": "List the security audit log of this account, newest first: sign-ins, failed attempts and lockouts, changes of password, two-factor authentication, passkeys, recovery key or email, data exports and signed-out devices. Optional filters: severity (info, warning, critical), one event type, and how many entries (default 20, at most 100). Email addresses in the details are masked.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "description": "Only entries of this severity."
+          },
+          "event": {
+            "type": "string",
+            "description": "Only entries of this event type, e.g. login_failed, password_changed, data_exported."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum entries to return (1 to 100, default 20)."
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_security_events",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -2136,6 +2169,20 @@
       },
       "annotations": {
         "title": "set_transaction_category",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "sign_out_other_sessions",
+      "description": "Sign out every other device of this cloud account (other browsers, phones, the desktop app); the current one stays signed in. Use it when the user suspects someone else uses the account. Local vaults have no remote session. Always requires the user's explicit confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "sign_out_other_sessions",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false

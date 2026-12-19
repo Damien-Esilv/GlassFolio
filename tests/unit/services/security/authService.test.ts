@@ -1,5 +1,6 @@
 import { appStorage } from '../../../../src/services/storage/appStorage';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { auditLogService } from '../../../../src/services/security/auditLogService';
 import { LocalAuthProvider, SupabaseAuthProvider, createAuthProvider } from '../../../../src/services/security/authService';
 import { createBackingStorage } from '../../../../src/services/storage/storageFactory';
 import { SyncedBackingStorageProvider } from '../../../../src/services/storage/SyncedBackingStorageProvider';
@@ -121,6 +122,21 @@ describe('authService & Access Control Security (TGLA-047)', () => {
 
         // Immediate subsequent attempt fails fast due to active lockout
         await expect(auth.signIn('random@glassfolio.com', 'wrongpassword')).rejects.toThrow(/temporarily locked/i);
+    });
+
+    it('logs every failed attempt and the lockout in the security audit log (E27, TGLA-308)', async () => {
+        await auditLogService.clear();
+        for (let i = 0; i < 5; i++) {
+            await expect(auth.signIn('random@glassfolio.com', 'wrongpassword')).rejects.toThrow();
+        }
+        await vi.waitFor(async () => {
+            expect(await auditLogService.getEntries(50, 'lockout_triggered')).toHaveLength(1);
+        });
+        const failures = await auditLogService.getEntries(50, 'login_failed');
+        expect(failures).toHaveLength(5);
+        expect(failures.every(entry => entry.severity === 'warning')).toBe(true);
+        const [lockout] = await auditLogService.getEntries(50, 'lockout_triggered');
+        expect(lockout.severity).toBe('critical');
     });
 
     it('correctly tags demo vault vs real user vault with isDemo flag', async () => {
@@ -352,6 +368,22 @@ describe('authService & Access Control Security (TGLA-047)', () => {
             await sbAuth.signOut();
             expect(signOutSpy).toHaveBeenCalledWith('token-abc');
             expect((sbAuth as any).supabaseSession).toBeNull();
+        });
+
+        it('signs out the other sessions, keeps this one and logs it (E27, TGLA-309)', async () => {
+            await auditLogService.clear();
+            const signOutSpy = vi.spyOn(supabaseClient, 'signOut').mockResolvedValue(undefined as any);
+            (sbAuth as any).supabaseSession = { accessToken: 'token-abc', refreshToken: 'ref-abc', expiresAt: Date.now() + 3600000, user: { id: '1' } };
+
+            await sbAuth.signOutOtherSessions();
+            expect(signOutSpy).toHaveBeenCalledWith('token-abc', 'others');
+            expect((sbAuth as any).supabaseSession).not.toBeNull();
+            expect(await auditLogService.getEntries(10, 'sessions_revoked')).toHaveLength(1);
+        });
+
+        it('refuses to sign out other sessions without a session of its own', async () => {
+            (sbAuth as any).supabaseSession = null;
+            await expect(sbAuth.signOutOtherSessions()).rejects.toThrow(/Active session required/);
         });
 
         it('restores valid session from localStorage on instantiation', () => {

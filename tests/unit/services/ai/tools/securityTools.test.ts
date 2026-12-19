@@ -5,6 +5,8 @@ import {
     listVaultSecretsTool,
     lockVaultTool,
     rotateEncryptionKeyTool,
+    listSecurityEventsTool,
+    signOutOtherSessionsTool,
 } from '../../../../../src/services/ai/tools/securityTools';
 import { aiToolRegistry } from '../../../../../src/services/ai/aiToolRegistry';
 import { guardrailsService } from '../../../../../src/services/ai/guardrailsService';
@@ -147,6 +149,45 @@ describe('securityTools & AI Guardrails (AI & MCP)', () => {
             expect(() => {
                 guardrailsService.assertSafeContext('Raw storage dump: {"gf_vault_header":{"version":1}}');
             }).toThrow(/Potential Vault Header\/DEK exfiltration detected/);
+        });
+    });
+
+    describe('security events and other sessions (E27, TGLA-310)', () => {
+        it('lists security events newest first, filtered, capped and with emails masked', async () => {
+            await auditLogService.record('login_failed', 'Failed for alex@example.com', 'warning');
+            await auditLogService.record('password_changed', 'Master password changed', 'info');
+            await auditLogService.record('lockout_triggered', 'Locked 30 s', 'critical');
+
+            const all = await listSecurityEventsTool.execute({});
+            expect(all.total).toBe(3);
+            expect(all.events[0].event).toBe('lockout_triggered');
+
+            const warnings = await listSecurityEventsTool.execute({ severity: 'warning' });
+            expect(warnings.events).toHaveLength(1);
+            expect(warnings.events[0].details).toBe('Failed for a***@example.com');
+
+            const one = await listSecurityEventsTool.execute({ limit: 1 });
+            expect(one.events).toHaveLength(1);
+            expect(one.total).toBe(3);
+
+            const byType = await listSecurityEventsTool.execute({ event: 'password_changed' });
+            expect(byType.events.map(entry => entry.event)).toEqual(['password_changed']);
+        });
+
+        it('reads without confirmation, and signing out other devices always asks first', async () => {
+            const { ALWAYS_CONFIRM_TOOLS, decideConfirmation } = await import('../../../../../src/services/ai/executionPolicy');
+            expect(listSecurityEventsTool.requiresConfirmation).toBe(false);
+            expect(signOutOtherSessionsTool.requiresConfirmation).toBe(true);
+            expect(ALWAYS_CONFIRM_TOOLS.has('sign_out_other_sessions')).toBe(true);
+            expect(decideConfirmation(signOutOtherSessionsTool, 'autonomous')).toBe('ask');
+            expect(aiToolRegistry.getTool('list_security_events')).toBeDefined();
+            expect(aiToolRegistry.getTool('sign_out_other_sessions')).toBeDefined();
+        });
+
+        it('explains that a local vault has no other session to sign out', async () => {
+            const result = await signOutOtherSessionsTool.execute({});
+            expect(result.success).toBe(false);
+            expect(result.message).toMatch(/local vault/i);
         });
     });
 });
