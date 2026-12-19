@@ -7,8 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animations';
 import { formatCurrency } from '../../utils/currency';
+import { CHART_AXIS_TICK, CHART_GRID } from '../../constants/charts';
 
-const AXIS_TICK = { fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 };
 
 export interface ProjectionSeries {
     id: string;
@@ -39,15 +39,15 @@ const ProjectionTooltip: React.FC<{
     if (!active || !payload?.length) return null;
     const sorted = [...payload].sort((a, b) => Number(b.value ?? 0) - Number(a.value ?? 0));
     return (
-        <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs space-y-1">
-            <p className="text-[10px] text-tertiary">{t('projection:chart.year', { count: Number(label ?? 0) })}</p>
+        <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs space-y-1">
+            <p className="text-xs text-tertiary">{t('projection:chart.year', { count: Number(label ?? 0) })}</p>
             {sorted.map(entry => (
                 <p key={String(entry.dataKey)} className="flex items-center justify-between gap-4">
                     <span className="flex items-center gap-1.5 text-secondary">
                         <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: entry.color }} />
                         {entry.name}
                     </span>
-                    <span className="font-bold text-primary tabular-nums">
+                    <span className="font-medium text-primary tabular-nums">
                         {formatCurrency(Number(entry.value ?? 0), currency, locale, { maximumFractionDigits: 0 })}
                     </span>
                 </p>
@@ -71,9 +71,9 @@ export const ProjectionChart: React.FC<ProjectionChartProps> = ({ series, contri
     return (
         <ResponsiveContainer width="100%" height="100%">
             <LineChart data={rows} margin={{ top: 16, right: 12, left: 0, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="var(--border-subtle)" strokeDasharray="3 6" />
-                <XAxis dataKey="year" axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={(year: number) => t('projection:chart.yearShort', { count: year })} interval="preserveStartEnd" minTickGap={32} />
-                <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} width={64} tickFormatter={(value: number) => compact.format(value)} />
+                <CartesianGrid {...CHART_GRID} />
+                <XAxis dataKey="year" axisLine={false} tickLine={false} tick={CHART_AXIS_TICK} tickFormatter={(year: number) => t('projection:chart.yearShort', { count: year })} interval="preserveStartEnd" minTickGap={32} />
+                <YAxis axisLine={false} tickLine={false} tick={CHART_AXIS_TICK} width={64} tickFormatter={(value: number) => compact.format(value)} />
                 <Tooltip content={<ProjectionTooltip currency={currency} locale={locale} />} cursor={{ stroke: 'var(--border-subtle)' }} />
                 <Line
                     type="monotone"

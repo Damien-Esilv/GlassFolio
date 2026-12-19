@@ -58,14 +58,14 @@ export const AIMarkdownRenderer: React.FC<AIMarkdownRendererProps> = ({
       {/* Reasoning / Thought Process Block */}
       {thoughtText && (
         <div
-          className={`rounded-xl border transition-all overflow-hidden ${
+          className={`rounded-xl border transition-colors overflow-hidden ${
             isLiveThinking
-              ? 'border-brand/40 bg-brand/5 shadow-xs'
+              ? 'border-brand/40 bg-brand/5'
               : 'border-subtle bg-subtle/40'
           }`}
         >
           {/* Header Bar */}
-          <div className="w-full flex items-center justify-between px-3 py-2 text-[11px] font-medium text-secondary hover:bg-subtle/60 transition-colors">
+          <div className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-secondary hover:bg-subtle/60 transition-colors">
             <button
               type="button"
               onClick={() => setIsThoughtOpen(!isThoughtOpen)}
@@ -76,11 +76,11 @@ export const AIMarkdownRenderer: React.FC<AIMarkdownRendererProps> = ({
                 size={14}
                 className={isLiveThinking ? 'text-brand animate-pulse shrink-0' : 'text-brand shrink-0'}
               />
-              <span className="text-primary font-semibold truncate">
+              <span className="text-primary font-medium truncate">
                 {isLiveThinking ? t('ai:markdown.thinkingLive') : t('ai:markdown.thoughtProcess')}
               </span>
               {!isLiveThinking && thoughtWords > 0 && (
-                <span className="text-[10px] text-tertiary">
+                <span className="text-xs text-tertiary">
                   ({t('ai:markdown.words', { count: thoughtWords })})
                 </span>
               )}
@@ -95,7 +95,7 @@ export const AIMarkdownRenderer: React.FC<AIMarkdownRendererProps> = ({
                 title={copiedThought ? t('ai:markdown.thoughtCopied') : t('ai:markdown.copyThought')}
                 aria-label={copiedThought ? t('ai:markdown.thoughtCopied') : t('ai:markdown.copyThought')}
               >
-                {copiedThought ? <Check size={13} className="text-success" /> : <Copy size={13} />}
+                {copiedThought ? <Check size={14} className="text-success" /> : <Copy size={14} />}
               </button>
 
               {/* Inline accordion chevron */}
@@ -106,14 +106,14 @@ export const AIMarkdownRenderer: React.FC<AIMarkdownRendererProps> = ({
                 title={isThoughtOpen ? t('ai:markdown.hideThought') : t('ai:markdown.showThought')}
                 aria-label={isThoughtOpen ? t('ai:markdown.hideThought') : t('ai:markdown.showThought')}
               >
-                {isThoughtOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                {isThoughtOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               </button>
             </div>
           </div>
 
           {/* Inline Expanded Thoughts Body */}
           {isThoughtOpen && (
-            <div className="px-3 pb-3 pt-1 border-t border-subtle text-[11px] text-secondary font-mono whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto bg-canvas/40 select-text">
+            <div className="px-3 pb-3 pt-1 border-t border-subtle text-xs text-secondary font-mono whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto bg-canvas/40 select-text">
               {thoughtText}
               {isLiveThinking && (
                 <span className="inline-block w-1.5 h-3 ml-1 bg-brand animate-pulse align-middle" />
@@ -170,7 +170,7 @@ const MarkdownBody: React.FC<{ text: string }> = ({ text }) => {
     // Headings
     if (line.startsWith('### ')) {
       elements.push(
-        <h4 key={`h3-${i}`} className="text-xs font-bold text-primary mt-3 mb-1">
+        <h4 key={`h3-${i}`} className="text-xs font-medium text-primary mt-3 mb-1">
           {renderInlineMarkdown(line.slice(4))}
         </h4>
       );
@@ -179,7 +179,7 @@ const MarkdownBody: React.FC<{ text: string }> = ({ text }) => {
     }
     if (line.startsWith('## ')) {
       elements.push(
-        <h3 key={`h2-${i}`} className="text-sm font-bold text-primary mt-3.5 mb-1.5">
+        <h3 key={`h2-${i}`} className="text-sm font-medium text-primary mt-3.5 mb-1.5">
           {renderInlineMarkdown(line.slice(3))}
         </h3>
       );
@@ -188,7 +188,7 @@ const MarkdownBody: React.FC<{ text: string }> = ({ text }) => {
     }
     if (line.startsWith('# ')) {
       elements.push(
-        <h2 key={`h1-${i}`} className="text-base font-bold text-primary mt-4 mb-2">
+        <h2 key={`h1-${i}`} className="text-base font-medium text-primary mt-4 mb-2">
           {renderInlineMarkdown(line.slice(2))}
         </h2>
       );
@@ -293,7 +293,7 @@ function renderInlineMarkdown(text: string): React.ReactNode {
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
       return (
-        <strong key={idx} className="font-semibold text-primary">
+        <strong key={idx} className="font-medium text-primary">
           {part.slice(2, -2)}
         </strong>
       );
@@ -302,7 +302,7 @@ function renderInlineMarkdown(text: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 rounded-sm text-[11px] font-mono bg-subtle text-brand border border-subtle"
+          className="px-1.5 py-0.5 rounded-sm text-xs font-mono bg-subtle text-brand border border-subtle"
         >
           {part.slice(1, -1)}
         </code>
@@ -341,9 +341,9 @@ const CodeBlock: React.FC<{ language: string; code: string }> = ({ language, cod
 
   return (
     <div className="rounded-xl border border-subtle bg-subtle/50 overflow-hidden my-2.5">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-subtle/80 border-b border-subtle text-[10px] text-secondary font-mono">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-subtle/80 border-b border-subtle text-xs text-secondary font-mono">
         <div className="flex items-center gap-1.5">
-          <Terminal size={12} className="text-tertiary" />
+          <Terminal size={14} className="text-tertiary" />
           <span>{language || 'code'}</span>
         </div>
         <button
@@ -351,11 +351,11 @@ const CodeBlock: React.FC<{ language: string; code: string }> = ({ language, cod
           onClick={handleCopy}
           className="flex items-center gap-1 hover:text-primary transition-colors py-0.5 px-1.5 rounded-sm hover:bg-card"
         >
-          {copied ? <Check size={12} className="text-success" /> : <Copy size={12} />}
+          {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
           <span>{copied ? t('ai:markdown.copied') : t('ai:markdown.copyCode')}</span>
         </button>
       </div>
-      <pre className="p-3 text-[11px] font-mono text-primary overflow-x-auto whitespace-pre leading-relaxed">
+      <pre className="p-3 text-xs font-mono text-primary overflow-x-auto whitespace-pre leading-relaxed">
         <code>{code}</code>
       </pre>
     </div>
@@ -385,9 +385,9 @@ const MarkdownTable: React.FC<{ lines: string[] }> = ({ lines }) => {
     <div className="my-2.5 overflow-x-auto rounded-xl border border-subtle">
       <table className="w-full text-left text-xs border-collapse">
         <thead>
-          <tr className="bg-subtle/70 border-b border-subtle text-primary font-bold">
+          <tr className="bg-subtle/70 border-b border-subtle text-primary font-medium">
             {headers.map((h, i) => (
-              <th key={i} className="px-3 py-2 text-[11px]">
+              <th key={i} className="px-3 py-2 text-xs">
                 {renderInlineMarkdown(h)}
               </th>
             ))}
@@ -399,7 +399,7 @@ const MarkdownTable: React.FC<{ lines: string[] }> = ({ lines }) => {
             return (
               <tr key={rIdx} className="hover:bg-subtle/20 transition-colors">
                 {cells.map((cell, cIdx) => (
-                  <td key={cIdx} className="px-3 py-1.5 text-[11px] text-secondary">
+                  <td key={cIdx} className="px-3 py-1.5 text-xs text-secondary">
                     {renderInlineMarkdown(cell)}
                   </td>
                 ))}

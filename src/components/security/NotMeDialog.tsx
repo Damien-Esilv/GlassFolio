@@ -45,14 +45,14 @@ export const NotMeDialog: React.FC<NotMeDialogProps> = ({ isOpen, onClose, onCha
     };
 
     return createPortal(
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md" role="presentation">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="presentation">
             <div
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="not-me-title"
                 aria-describedby="not-me-subtitle"
-                className="relative w-full max-w-lg bg-card border border-subtle rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto"
+                className="relative w-full max-w-lg bg-card border border-subtle rounded-[20px] p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-float"
                 data-testid="not-me-dialog"
             >
                 <button
@@ -66,7 +66,7 @@ export const NotMeDialog: React.FC<NotMeDialogProps> = ({ isOpen, onClose, onCha
                 </button>
 
                 <div className="space-y-1 pr-8">
-                    <h2 id="not-me-title" className="text-xl font-bold text-primary">{t('security:notMe.title')}</h2>
+                    <h2 id="not-me-title" className="text-xl font-medium text-primary">{t('security:notMe.title')}</h2>
                     <p id="not-me-subtitle" className="text-sm text-secondary">{t('security:notMe.subtitle')}</p>
                 </div>
 
@@ -75,7 +75,7 @@ export const NotMeDialog: React.FC<NotMeDialogProps> = ({ isOpen, onClose, onCha
                         <div className="w-10 h-10 rounded-xl bg-warning/15 border border-warning/30 text-warning flex items-center justify-center shrink-0">
                             <LogOut size={20} aria-hidden="true" />
                         </div>
-                        <h3 className="text-base font-bold text-primary">{t('security:notMe.step1Title')}</h3>
+                        <h3 className="text-base font-medium text-primary">{t('security:notMe.step1Title')}</h3>
                     </div>
                     <p className="text-sm text-secondary">{t('security:notMe.step1Body')}</p>
                     {canSignOutOthers ? (
@@ -94,10 +94,10 @@ export const NotMeDialog: React.FC<NotMeDialogProps> = ({ isOpen, onClose, onCha
 
                 <section className="space-y-3 pt-4 border-t border-subtle">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                             <KeyRound size={20} aria-hidden="true" />
                         </div>
-                        <h3 className="text-base font-bold text-primary">{t('security:notMe.step2Title')}</h3>
+                        <h3 className="text-base font-medium text-primary">{t('security:notMe.step2Title')}</h3>
                     </div>
                     <p className="text-sm text-secondary">{t('security:notMe.step2Body')}</p>
                     <Button type="button" variant="secondary" onClick={onChangePassword} disabled={status === 'working'}>

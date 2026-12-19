@@ -9,6 +9,7 @@ import { generateHighPrecisionHistory, HistoricalPricePoint } from '../../servic
 import { formatCurrency } from '../../utils/currency';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animations';
 import { getAssetClassConfig } from '../../constants/assetClasses';
+import { AssetClassLabel } from '../icons/assets/AssetClassLabel';
 import { isMarketValued, positionValuationMode } from '../../services/portfolio/valuationMode';
 
 /** Where the user picks the classes the two cards rank (TGLA-297). */
@@ -25,7 +26,7 @@ export interface PerformerCardProps {
   locale: string;
 }
 
-const cardStyle = 'rounded-xl bg-card p-6 shadow-lg border border-border';
+const cardStyle = 'rounded-2xl bg-card p-6 border border-border';
 
 /**
  * Best / worst performer card with its sparkline. It lives at module level on purpose: declared inside
@@ -69,7 +70,7 @@ const PerformerCardBase: React.FC<PerformerCardProps> = ({
       <div className={`${cardStyle} flex flex-col justify-between h-full`}>
         <h3 className="text-secondary text-sm font-medium">{title}</h3>
         <p className="text-tertiary text-xs my-auto text-center">{t('dashboard:noPositionsYet')}</p>
-        <Link to={PERFORMER_SETTINGS_PATH} className="self-center text-xs font-semibold text-brand hover:underline">
+        <Link to={PERFORMER_SETTINGS_PATH} className="self-center text-xs font-medium text-brand hover:underline">
           {t('dashboard:performerClassesLink')}
         </Link>
       </div>
@@ -110,18 +111,20 @@ const PerformerCardBase: React.FC<PerformerCardProps> = ({
       <div className="flex justify-between items-start z-10">
         <div>
           <h3 className="text-secondary text-sm font-medium">{title}</h3>
-          <h4 className="text-lg font-bold text-primary mt-1 truncate max-w-[220px]" title={heading}>{heading}</h4>
-          <p className="text-tertiary text-xs truncate max-w-[200px]">{subheading}</p>
+          <h4 className="text-lg font-medium text-primary mt-1 truncate max-w-[220px]" title={heading}>{heading}</h4>
+          <p className="text-tertiary text-xs truncate max-w-[200px]">
+            {quoted ? subheading : <AssetClassLabel type={position.type} label={subheading} />}
+          </p>
         </div>
-        <div className={`flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md ${badgeBg}`}>
+        <div className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-md ${badgeBg}`}>
           <TrendIcon size={14} />
           <span>{isPositive ? '+' : ''}{position.unrealizedPLPercent.toFixed(2)}%</span>
         </div>
       </div>
 
       <div className="mt-3 z-10 flex justify-between items-baseline">
-        <span className="text-xl font-bold text-primary">{formatCurrency(convertedMarketValue, currency, locale)}</span>
-        <span className={`text-xs font-semibold ${isPositive ? (isWorst ? 'text-warning' : 'text-positive') : 'text-negative'}`}>
+        <span className="text-xl font-medium text-primary">{formatCurrency(convertedMarketValue, currency, locale)}</span>
+        <span className={`text-xs font-medium ${isPositive ? (isWorst ? 'text-warning' : 'text-positive') : 'text-negative'}`}>
           {isPositive ? '+' : ''}{formatCurrency(convertedUnrealizedPL, currency, locale)}
         </span>
       </div>

@@ -47,11 +47,12 @@ export const PerformerClassesSetting: React.FC = () => {
                             onClick={() => toggle(id)}
                             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${
                                 selected
-                                    ? `border-transparent ${config.bgClass} text-primary`
+                                    ? 'border-strong bg-subtle text-primary'
                                     : 'border-subtle text-tertiary hover:text-secondary'
                             }`}
                         >
-                            <Icon size={13} aria-hidden="true" className={selected ? config.textClass : 'opacity-60'} />
+                            <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${selected ? '' : 'opacity-40'}`} style={{ backgroundColor: config.hex }} />
+                            <Icon size={14} aria-hidden="true" className={selected ? 'text-secondary' : 'opacity-60'} />
                             {t(`portfolio:categories.${config.i18nKey}`)}
                         </button>
                     );

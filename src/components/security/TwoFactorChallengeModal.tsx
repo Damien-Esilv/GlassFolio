@@ -96,10 +96,10 @@ export const TwoFactorChallengeModal: React.FC<TwoFactorChallengeModalProps> = (
         <div className="space-y-5 text-left animate-fade-in" data-testid="two-factor-challenge-inline">
             <div className="flex items-center space-x-3 p-3.5 rounded-xl bg-subtle/60 border border-subtle">
                 <div className="p-2.5 rounded-xl bg-brand/10 border border-brand/20 text-brand shrink-0">
-                    {hasTotp ? <Smartphone size={22} /> : <Fingerprint size={22} />}
+                    {hasTotp ? <Smartphone size={20} /> : <Fingerprint size={20} />}
                 </div>
                 <div>
-                    <h3 className="text-sm font-bold text-primary">
+                    <h3 className="text-sm font-medium text-primary">
                         {t('security:totp.challengeTitle')}
                     </h3>
                     <p className="text-xs text-secondary mt-0.5">{subtitle}</p>
@@ -117,7 +117,7 @@ export const TwoFactorChallengeModal: React.FC<TwoFactorChallengeModalProps> = (
                 {accountIdentifier && <PasswordManagerUsernameField username={accountIdentifier} />}
                 {showFactorSelector && (
                     <div>
-                        <label htmlFor="two-factor-select" className="block text-xs font-semibold text-subtle uppercase tracking-wider mb-1.5">
+                        <label htmlFor="two-factor-select" className="block text-xs font-medium text-subtle mb-1.5">
                             {t('security:totp.selectFactorLabel')}
                         </label>
                         <div className="relative">
@@ -140,7 +140,7 @@ export const TwoFactorChallengeModal: React.FC<TwoFactorChallengeModalProps> = (
                 )}
                 {hasTotp && (
                     <div>
-                        <label htmlFor="two-factor-code" className="block text-xs font-semibold text-subtle uppercase tracking-wider mb-1.5">
+                        <label htmlFor="two-factor-code" className="block text-xs font-medium text-subtle mb-1.5">
                             {backupCodes ? t('security:totp.inputLabel') : t('security:totp.inputLabelNoBackup')}
                         </label>
                         <div className="relative">
@@ -156,7 +156,7 @@ export const TwoFactorChallengeModal: React.FC<TwoFactorChallengeModalProps> = (
                                 placeholder={backupCodes ? t('security:totp.inputPlaceholder') : t('security:totp.codePlaceholder')}
                                 value={code}
                                 onChange={(e) => setCode(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-sm font-mono tracking-widest text-center"
+                                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-sm font-mono text-center"
                             />
                         </div>
                     </div>

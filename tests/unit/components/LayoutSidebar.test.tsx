@@ -15,7 +15,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => {
       const map: Record<string, string> = {
-        'navigation:brandName': 'Glassfolio',
+        'navigation:brandName': 'GlassFolio',
         'navigation:collapseSidebar': 'Réduire le menu latéral',
         'navigation:expandSidebar': 'Développer le menu latéral',
         'navigation:resizeSidebar': 'Redimensionner la barre latérale',
@@ -100,7 +100,7 @@ describe('Layout Sidebar Collapse & Resizing', () => {
     expect(sidebar.getAttribute('data-collapsed')).toBe('false');
     expect(sidebar.className).toContain('md:w-(--gf-sidebar-w)');
     expect(root.style.getPropertyValue('--gf-sidebar-w')).toBe('240px');
-    expect(sidebar.textContent).toContain('Glassfolio');
+    expect(sidebar.textContent).toContain('GlassFolio');
   });
 
   it('toggles to collapsed rail mode at 80px on button click', () => {

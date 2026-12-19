@@ -49,8 +49,7 @@
     "navSync": "Synchro"
   },
   "hero": {
-    "badge": "Suivi de patrimoine privé et chiffré",
-    "title": "Le suivi de patrimoine chiffré : rigueur multi-actifs et confidentialité totale.",
+    "title": "Tout votre patrimoine dans un seul registre chiffré",
     "subtitle": "Suivez PEA, CTO, crypto, assurance-vie et livrets dans un coffre chiffré AES-256-GCM. Préparez votre déclaration, mesurez ce que vous coûtent les frais et interrogez votre portefeuille avec l'IA de votre choix.",
     "envelopesBadge": "PEA • CTO • Crypto • Assurance-Vie • Livrets",
     "cardTitle": "Synthèse Patrimoniale Multi-Enveloppes",
@@ -101,6 +100,13 @@
         },
         "cta": "Créer un compte gratuit"
       }
+    },
+    "preview": {
+      "label": "Portefeuille d’exemple",
+      "title": "Patrimoine net",
+      "change": "{{value}} sur 12 mois",
+      "allocation": "Répartition",
+      "ariaLabel": "Aperçu du tableau de bord GlassFolio avec un portefeuille d’exemple"
     }
   },
   "stats": {

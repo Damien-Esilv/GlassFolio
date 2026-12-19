@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Globe, Sun, Moon, Sparkles, ChevronDown, Check } from 'lucide-react';
+import { Globe, Sun, Moon, ChevronDown, Check, MoonStar } from 'lucide-react';
 import {
   usePublicThemeLang,
   SUPPORTED_LANGUAGES,
@@ -56,9 +56,9 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
   }, []);
 
   const getThemeIcon = (targetTheme: ShowcaseTheme) => {
-    if (targetTheme === 'light') return <Sun size={15} className="text-warning shrink-0" />;
-    if (targetTheme === 'dark') return <Moon size={15} className="text-secondary shrink-0" />;
-    return <Sparkles size={15} className="text-brand shrink-0" />;
+    if (targetTheme === 'light') return <Sun size={16} className="text-warning shrink-0" />;
+    if (targetTheme === 'dark') return <Moon size={16} className="text-secondary shrink-0" />;
+    return <MoonStar size={16} className="text-brand shrink-0" />;
   };
 
   const getThemeLabel = (themeId: ShowcaseTheme) => {
@@ -88,12 +88,12 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
           aria-expanded={isLangOpen}
           aria-haspopup="listbox"
           aria-label={`${t('settings:preferences.language')}: ${language.toUpperCase()}`}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-bold text-primary transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-medium text-primary transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
         >
           <Globe size={14} className="text-secondary" />
           <span>{language.toUpperCase()}</span>
           <ChevronDown
-            size={12}
+            size={14}
             className={`text-secondary transition-transform duration-200 ${
               isLangOpen ? 'rotate-180 text-brand' : ''
             }`}
@@ -104,9 +104,9 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
           <div
             role="listbox"
             aria-label={t('settings:preferences.language')}
-            className={`absolute top-full mt-1.5 ${dropdownAlignClass} z-50 min-w-[160px] bg-card border border-subtle rounded-xl shadow-2xl py-1.5 animate-row-in`}
+            className={`absolute top-full mt-1.5 ${dropdownAlignClass} z-50 min-w-[160px] bg-card border border-subtle rounded-xl shadow-float py-1.5 animate-row-in`}
           >
-            <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-tertiary">
+            <div className="px-3 py-1 text-xs font-medium text-tertiary">
               {t('settings:preferences.language')}
             </div>
             {SUPPORTED_LANGUAGES.map((langOption) => {
@@ -123,12 +123,12 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors text-left ${
                     isSelected
-                      ? 'bg-subtle text-primary font-bold'
+                      ? 'bg-subtle text-primary font-medium'
                       : 'text-secondary hover:text-primary hover:bg-card-hover'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] px-1 py-0.5 rounded-sm bg-subtle border border-subtle text-secondary">
+                    <span className="font-mono text-xs px-1 py-0.5 rounded-sm bg-subtle border border-subtle text-secondary">
                       {langOption.shortLabel}
                     </span>
                     <span>{t(langOption.labelKey)}</span>
@@ -152,12 +152,12 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
           aria-expanded={isThemeOpen}
           aria-haspopup="listbox"
           aria-label={`${t('settings:preferences.appearance')}: ${getThemeLabel(theme)}`}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-primary transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-medium text-primary transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
         >
           {getThemeIcon(theme)}
           <span className={themeLabelSpanClass}>{getThemeLabel(theme)}</span>
           <ChevronDown
-            size={12}
+            size={14}
             className={`text-secondary transition-transform duration-200 ${
               isThemeOpen ? 'rotate-180 text-brand' : ''
             }`}
@@ -168,9 +168,9 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
           <div
             role="listbox"
             aria-label={t('settings:preferences.appearance')}
-            className={`absolute top-full mt-1.5 ${dropdownAlignClass} z-50 min-w-[170px] bg-card border border-subtle rounded-xl shadow-2xl py-1.5 animate-row-in`}
+            className={`absolute top-full mt-1.5 ${dropdownAlignClass} z-50 min-w-[170px] bg-card border border-subtle rounded-xl shadow-float py-1.5 animate-row-in`}
           >
-            <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-tertiary">
+            <div className="px-3 py-1 text-xs font-medium text-tertiary">
               {t('settings:preferences.appearance')}
             </div>
             {SUPPORTED_THEMES.map((themeOption) => {
@@ -187,7 +187,7 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors text-left ${
                     isSelected
-                      ? 'bg-subtle text-primary font-bold'
+                      ? 'bg-subtle text-primary font-medium'
                       : 'text-secondary hover:text-primary hover:bg-card-hover'
                   }`}
                 >

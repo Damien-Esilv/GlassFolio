@@ -20,9 +20,9 @@ const MappedPreview: React.FC<MappedPreviewProps> = ({ rows, ready }) => {
     const shown = rows.slice(0, MAPPED_PREVIEW_ROWS);
 
     return (
-        <section aria-labelledby={headingId} className="bg-card border border-subtle rounded-xl p-4 sm:p-6 space-y-4 shadow-xs">
+        <section aria-labelledby={headingId} className="bg-card border border-subtle rounded-2xl p-4 sm:p-6 space-y-4">
             <header>
-                <h2 id={headingId} className="text-lg font-bold text-primary">{t('importWizard.mappedPreview.title')}</h2>
+                <h2 id={headingId} className="text-lg font-medium text-primary">{t('importWizard.mappedPreview.title')}</h2>
                 <p className="text-secondary text-sm mt-1">{t('importWizard.mappedPreview.hint')}</p>
             </header>
 
@@ -37,7 +37,7 @@ const MappedPreview: React.FC<MappedPreviewProps> = ({ rows, ready }) => {
                             aria-label={t('importWizard.mappedPreview.row', { index: index + 1 })}
                             className="rounded-xl border border-subtle bg-subtle p-4"
                         >
-                            <p className="text-xs font-bold uppercase text-primary mb-3">{t('importWizard.mappedPreview.row', { index: index + 1 })}</p>
+                            <p className="text-xs font-medium text-primary mb-3">{t('importWizard.mappedPreview.row', { index: index + 1 })}</p>
                             <dl className="space-y-2 text-sm">
                                 {entries.map(entry => (
                                     <div key={entry.field} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3">

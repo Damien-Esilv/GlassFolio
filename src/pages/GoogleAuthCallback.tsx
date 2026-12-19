@@ -168,7 +168,7 @@ export const GoogleAuthCallback: React.FC = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-canvas p-4">
-            <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-8 shadow-2xl text-center">
+            <div className="relative w-full max-w-md bg-card border border-subtle rounded-[20px] p-8 text-center shadow-float">
                 {isProcessing && (
                     <div className="flex flex-col items-center justify-center space-y-4 py-8">
                         <AppThinkingOrb
@@ -176,7 +176,7 @@ export const GoogleAuthCallback: React.FC = () => {
                             size={72}
                             label={t(`auth:googleCallback.${processingKey}Title`)}
                         />
-                        <h2 className="text-sm font-semibold text-primary">
+                        <h2 className="text-sm font-medium text-primary">
                             {t(`auth:googleCallback.${processingKey}Title`)}
                         </h2>
                         <p className="text-xs text-secondary max-w-xs">
@@ -191,7 +191,7 @@ export const GoogleAuthCallback: React.FC = () => {
                             <AlertCircle size={24} />
                         </div>
                         <div className="space-y-1">
-                            <h2 className="text-base font-bold text-primary">
+                            <h2 className="text-base font-medium text-primary">
                                 {failedIntent === 'sign-in' ? t('auth:googleCallback.errorTitle') : t('auth:googleCallback.errorTitleAction')}
                             </h2>
                             <p className="text-xs text-secondary leading-relaxed">
@@ -202,7 +202,7 @@ export const GoogleAuthCallback: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={handleRetry}
-                                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand text-white rounded-xl text-xs font-semibold hover:bg-brand/90 transition-colors shadow-xs"
+                                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand text-white rounded-xl text-xs font-medium hover:bg-brand/90 transition-colors"
                             >
                                 <RefreshCw size={14} />
                                 <span>

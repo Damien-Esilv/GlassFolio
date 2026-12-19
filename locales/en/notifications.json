@@ -8,7 +8,7 @@
   "bell": {
     "ariaLabel": "Notifications",
     "empty": "No notifications",
-    "emptyDesc": "You are all caught up! Smart alerts will appear here.",
+    "emptyDesc": "Nothing new. Alerts will appear here.",
     "allTab": "All",
     "unreadTab": "Unread",
     "markAllAsRead": "Mark all as read",
@@ -119,7 +119,7 @@
     "fiscalDeadline_one": "Online filing deadline: {{deadline}} (in {{count}} day).",
     "fiscalDeadline_other": "Online filing deadline: {{deadline}} (in {{count}} days).",
     "goalReachedTitle": "Goal reached: {{goal}}",
-    "goalReached": "Congratulations! You reached your goal of {{target}} {{currency}}.",
+    "goalReached": "You reached your goal of {{target}} {{currency}}.",
     "questRewardTitle": "Quest reward available",
     "questReward": "Your quest is complete: claim your +{{xp}} XP.",
     "budgetOverTitle": "Budget exceeded",

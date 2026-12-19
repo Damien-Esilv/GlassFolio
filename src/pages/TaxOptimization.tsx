@@ -41,21 +41,21 @@ const PFUCard: React.FC<{ data: PFUComparisonResult | null; isLoading: boolean; 
     const isBaremeBetter = data.recommendation === 'BAREME';
 
     return (
-        <div className="rounded-2xl bg-card border border-subtle p-6 space-y-5 shadow-md">
+        <div className="rounded-2xl bg-card border border-subtle p-6 space-y-5">
             <div>
-                <h3 className="text-lg font-bold text-primary mb-1">{t('tax:optimization.pfuVsBareme.title')}</h3>
+                <h3 className="text-lg font-medium text-primary mb-1">{t('tax:optimization.pfuVsBareme.title')}</h3>
                 <p className="text-xs text-secondary">{t('tax:optimization.pfuVsBareme.subtitle', rates)}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-                <div className={`rounded-xl p-4 border transition-all ${isPFUBetter ? 'border-success/40 bg-success/5' : 'border-subtle bg-subtle/40'}`}>
+                <div className={`rounded-xl p-4 border transition-colors ${isPFUBetter ? 'border-success/40 bg-success/5' : 'border-subtle bg-subtle/40'}`}>
                     <p className="text-xs text-secondary mb-1">{t('tax:optimization.pfuVsBareme.pfuAmount')}</p>
-                    <p className="text-2xl font-bold text-primary">{formatEur(data.pfuTotal)}</p>
+                    <p className="text-2xl font-medium text-primary">{formatEur(data.pfuTotal)}</p>
                     <p className="text-xs text-secondary mt-2 leading-relaxed">{t('tax:optimization.pfuVsBareme.pfuDescription', rates)}</p>
                 </div>
-                <div className={`rounded-xl p-4 border transition-all ${isBaremeBetter ? 'border-success/40 bg-success/5' : 'border-subtle bg-subtle/40'}`}>
+                <div className={`rounded-xl p-4 border transition-colors ${isBaremeBetter ? 'border-success/40 bg-success/5' : 'border-subtle bg-subtle/40'}`}>
                     <p className="text-xs text-secondary mb-1">{t('tax:optimization.pfuVsBareme.baremeAmount')}</p>
-                    <p className="text-2xl font-bold text-primary">{formatEur(data.baremeTotal)}</p>
+                    <p className="text-2xl font-medium text-primary">{formatEur(data.baremeTotal)}</p>
                     <p className="text-xs text-secondary mt-2 leading-relaxed">{t('tax:optimization.pfuVsBareme.baremeDescription')}</p>
                 </div>
             </div>
@@ -64,7 +64,7 @@ const PFUCard: React.FC<{ data: PFUComparisonResult | null; isLoading: boolean; 
                 <div className="flex items-center gap-3 rounded-xl bg-success/10 border border-success/30 p-4">
                     <CheckCircle size={18} className="text-success shrink-0" />
                     <div>
-                        <p className="text-sm font-semibold text-primary">
+                        <p className="text-sm font-medium text-primary">
                             {isBaremeBetter ? t('tax:optimization.pfuVsBareme.recommendBareme') : t('tax:optimization.pfuVsBareme.recommendPFU')}
                         </p>
                         <p className="text-xs text-secondary">{t('tax:optimization.suggestions.impact')}: ~{formatEur(savings)}</p>
@@ -113,16 +113,16 @@ const SuggestionCard: React.FC<{ suggestion: OptimizationSuggestion; index?: num
     };
 
     return (
-        <div className="group rounded-xl bg-card border border-subtle p-5 flex gap-4 hover:border-strong transition-all shadow-xs hover:shadow-md">
+        <div className="group rounded-2xl bg-card border border-subtle p-5 flex gap-4 hover:border-strong transition-colors">
             <div className={`p-2 rounded-lg shrink-0 h-fit ${categoryColors[suggestion.category]}`}>
                 {categoryIcons[suggestion.category]}
             </div>
             <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2 mb-1">
-                    <h4 className="font-semibold text-primary text-sm">{t(`tax:optimization.suggestions.items.${suggestion.titleKey}.title`)}</h4>
+                    <h4 className="font-medium text-primary text-sm">{t(`tax:optimization.suggestions.items.${suggestion.titleKey}.title`)}</h4>
                     {suggestion.impact > 0 && (
                         <span
-                            className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${impactClasses[suggestion.impactKind]}`}
+                            className={`shrink-0 text-xs font-medium px-2 py-0.5 rounded-full ${impactClasses[suggestion.impactKind]}`}
                             title={t(`tax:optimization.suggestions.impactKinds.${suggestion.impactKind}`)}
                         >
                             {t(`tax:optimization.suggestions.impactKinds.${suggestion.impactKind}`)} ~{formatEur(suggestion.impact)}
@@ -151,13 +151,13 @@ const EnvelopeTable: React.FC<{ fiscalYear: string }> = ({ fiscalYear }) => {
     const cols = ['gains', 'dividends', 'flexibility', 'ceiling'] as const;
 
     return (
-        <div className="rounded-2xl bg-card border border-subtle p-6 shadow-md">
-            <h3 className="text-lg font-bold text-primary mb-1">{t('tax:optimization.envelope.title')}</h3>
+        <div className="rounded-2xl bg-card border border-subtle p-6">
+            <h3 className="text-lg font-medium text-primary mb-1">{t('tax:optimization.envelope.title')}</h3>
             <p className="text-xs text-secondary mb-5">{t('tax:optimization.envelope.subtitle')}</p>
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-subtle text-xs text-secondary uppercase">
+                        <tr className="border-b border-subtle text-xs text-secondary">
                             <th className="text-left pb-3 pr-4">{t('tax:optimization.envelope.wrapper')}</th>
                             <th className="text-left pb-3 pr-4">{t('tax:optimization.envelope.taxOnGains')}</th>
                             <th className="text-left pb-3 pr-4">{t('tax:optimization.envelope.taxOnDividends')}</th>
@@ -168,7 +168,7 @@ const EnvelopeTable: React.FC<{ fiscalYear: string }> = ({ fiscalYear }) => {
                     <tbody className="divide-y divide-subtle">
                         {rows.map(row => (
                             <tr key={row} className="hover:bg-subtle/40 transition-colors">
-                                <td className="py-3 pr-4 font-semibold text-primary">{t(`tax:optimization.envelope.${row}.name`)}</td>
+                                <td className="py-3 pr-4 font-medium text-primary">{t(`tax:optimization.envelope.${row}.name`)}</td>
                                 {cols.map(col => (
                                     <td key={col} className="py-3 pr-4 text-xs text-secondary">{t(`tax:optimization.envelope.${row}.${col}`, rates)}</td>
                                 ))}
@@ -242,7 +242,7 @@ const TaxOptimization: React.FC = () => {
         <div className="space-y-6 w-full">
             {/* Header */}
             <div className="pb-4 border-b border-subtle">
-                <h1 className="text-3xl font-bold text-primary">{t('tax:optimization.title')}</h1>
+                <h1 className="text-3xl font-medium text-primary">{t('tax:optimization.title')}</h1>
             </div>
 
             {/* Disclaimer */}
@@ -258,7 +258,7 @@ const TaxOptimization: React.FC = () => {
                     style={{ animationDelay: `${STAGGER_DELAY_MS}ms` }}
                 >
                     <div className="flex-1">
-                        <h3 className="text-sm font-semibold text-primary mb-1">{t('tax:hub.profileRequired')}</h3>
+                        <h3 className="text-sm font-medium text-primary mb-1">{t('tax:hub.profileRequired')}</h3>
                         <p className="text-xs text-secondary">{t('tax:hub.profileRequiredDesc')}</p>
                     </div>
                     <Button
@@ -283,7 +283,7 @@ const TaxOptimization: React.FC = () => {
                 className="space-y-4 animate-slide-in-left"
                 style={{ animationDelay: `${(hasFiscalProfile ? 2 : 3) * STAGGER_DELAY_MS}ms` }}
             >
-                <h2 className="text-lg font-bold text-primary">{t('tax:optimization.suggestions.title')}</h2>
+                <h2 className="text-lg font-medium text-primary">{t('tax:optimization.suggestions.title')}</h2>
                 {isLoading ? (
                     <div className="space-y-3 animate-pulse">
                         {[...Array(3)].map((_, i) => <div key={i} className="h-20 bg-card border border-subtle rounded-xl" />)}
@@ -315,10 +315,10 @@ const TaxOptimization: React.FC = () => {
 
             {/* Tax-Loss Harvesting info */}
             <div
-                className="animate-slide-in-left bg-card border border-subtle rounded-2xl p-6 space-y-3 shadow-md"
+                className="animate-slide-in-left bg-card border border-subtle rounded-2xl p-6 space-y-3"
                 style={{ animationDelay: `${(hasFiscalProfile ? 3 : 4) * STAGGER_DELAY_MS}ms` }}
             >
-                <h3 className="text-lg font-bold text-primary">{t('tax:optimization.harvesting.title')}</h3>
+                <h3 className="text-lg font-medium text-primary">{t('tax:optimization.harvesting.title')}</h3>
                 <p className="text-xs text-secondary">{t('tax:optimization.harvesting.subtitle')}</p>
                 <div className="rounded-xl bg-brand/5 border border-brand/20 p-3 flex gap-2">
                     <Info size={14} className="text-brand shrink-0 mt-0.5" />

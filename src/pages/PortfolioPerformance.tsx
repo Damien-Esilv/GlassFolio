@@ -19,6 +19,7 @@ import { MultiSelectDropdown } from '../components/ui/MultiSelectDropdown';
 import { CHART_SERIES_PALETTE, getAssetStableColor } from '../constants/themeTokens';
 import { AppThinkingOrb } from '../components/ui/AppThinkingOrb';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { CHART_AXIS_TICK } from '../constants/charts';
 
 const PortfolioPerformance: React.FC = () => {
    const { t } = useTranslation();
@@ -407,13 +408,13 @@ const PortfolioPerformance: React.FC = () => {
       setIsCatalogOpen(false);
    };
 
-   const cardStyle = "rounded-2xl bg-card p-6 shadow-lg border border-border";
+   const cardStyle = "rounded-2xl bg-card p-6 border border-border";
 
    if (!summary && isLoading) {
       return (
          <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4" role="status" aria-live="polite">
             <AppThinkingOrb state="searching" size={72} label={t('common:labels.loading')} />
-            <span className="text-xs sm:text-sm font-semibold text-secondary tracking-wide">
+            <span className="text-xs sm:text-sm font-medium text-secondary">
                {t('common:labels.loading')}
             </span>
          </div>
@@ -428,7 +429,7 @@ const PortfolioPerformance: React.FC = () => {
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-subtle">
             <div className="flex items-center gap-4">
                <div>
-                  <h1 className="text-3xl font-bold text-primary">{t('reports:performance.title')}</h1>
+                  <h1 className="text-3xl font-medium text-primary">{t('reports:performance.title')}</h1>
                </div>
             </div>
 
@@ -440,9 +441,9 @@ const PortfolioPerformance: React.FC = () => {
                   <button
                      key={range}
                      onClick={() => setTimeRange(range)}
-                     className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                     className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                         timeRange === range
-                           ? 'bg-card text-brand shadow-xs border border-subtle font-bold'
+                           ? 'bg-card text-brand border border-subtle font-medium'
                            : 'text-secondary hover:text-primary'
                      }`}
                   >
@@ -457,25 +458,25 @@ const PortfolioPerformance: React.FC = () => {
          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {/* 1. Total Value */}
             <div className={cardStyle}>
-               <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:performance.totalValue')}</span>
-               <div className="mt-2 text-2xl font-extrabold text-primary">
+               <span className="text-tertiary text-xs font-medium">{t('reports:performance.totalValue')}</span>
+               <div className="mt-2 text-2xl font-medium text-primary">
                   <AnimatedCounter value={summary.totalValue} currency={currency} locale={locale} />
                </div>
-               <p className="text-tertiary text-[10px] mt-1">{t('dashboard:realTimeEstimate')}</p>
+               <p className="text-tertiary text-xs mt-1">{t('dashboard:realTimeEstimate')}</p>
             </div>
 
             {/* 2. Total Invested */}
             <div className={cardStyle}>
-               <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:performance.totalInvested')}</span>
-               <div className="mt-2 text-2xl font-extrabold text-primary">
+               <span className="text-tertiary text-xs font-medium">{t('reports:performance.totalInvested')}</span>
+               <div className="mt-2 text-2xl font-medium text-primary">
                   <AnimatedCounter value={summary.totalCost} currency={currency} locale={locale} />
                </div>
-               <p className="text-tertiary text-[10px] mt-1">{t('reports:performance.costBasisDisclaimer')}</p>
+               <p className="text-tertiary text-xs mt-1">{t('reports:performance.costBasisDisclaimer')}</p>
             </div>
 
             {/* 3. Portfolio Return */}
             <div className={cardStyle}>
-               <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:performance.totalReturn')} ({timeRange})</span>
+               <span className="text-tertiary text-xs font-medium">{t('reports:performance.totalReturn')} ({timeRange})</span>
                <div className="mt-2 flex items-center gap-2">
                   <TrendValue
                      value={portfolioReturnPct}
@@ -484,18 +485,18 @@ const PortfolioPerformance: React.FC = () => {
                      showPlusSign
                      showIcon
                      iconSize={20}
-                     className="text-2xl font-extrabold"
+                     className="text-2xl font-medium"
                      animated
                   />
                </div>
-               <p className="text-tertiary text-[10px] mt-1">
+               <p className="text-tertiary text-xs mt-1">
                   <AnimatedCounter value={periodGain} currency={currency} locale={locale} />
                </p>
             </div>
 
             {/* 4. Benchmark Return */}
             <div className={cardStyle}>
-               <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:performance.benchmarkValue')} ({benchmarkRate}%)</span>
+               <span className="text-tertiary text-xs font-medium">{t('reports:performance.benchmarkValue')} ({benchmarkRate}%)</span>
                <div className="mt-2 flex items-center gap-2">
                   <TrendValue
                      value={benchmarkReturnPct}
@@ -503,18 +504,18 @@ const PortfolioPerformance: React.FC = () => {
                      decimals={2}
                      showPlusSign
                      showIcon={false}
-                     className="text-2xl font-extrabold text-warning"
+                     className="text-2xl font-medium text-warning"
                      animated
                   />
                </div>
-               <p className="text-tertiary text-[10px] mt-1">
+               <p className="text-tertiary text-xs mt-1">
                   <AnimatedCounter value={Math.max(0, lastBenchmarkVal - summary.totalCost)} currency={currency} locale={locale} /> ({t('reports:performance.interestGains')})
                </p>
             </div>
 
             {/* 5. Outperformance Delta */}
             <div className={cardStyle}>
-               <span className="text-tertiary text-xs font-bold uppercase tracking-wider">
+               <span className="text-tertiary text-xs font-medium">
                   {isOutperforming ? t('reports:performance.outperformance') : t('reports:performance.underperformance')}
                </span>
                <div className="mt-2 flex items-center gap-2">
@@ -524,12 +525,12 @@ const PortfolioPerformance: React.FC = () => {
                      decimals={2}
                      showPlusSign
                      showIcon={false}
-                     className="text-2xl font-extrabold"
+                     className="text-2xl font-medium"
                      animated
                   />
                   {isOutperforming ? <Award size={20} className="text-warning" /> : <ShieldAlert size={20} className="text-negative" />}
                </div>
-               <p className="text-tertiary text-[10px] mt-1">vs Benchmark @ {benchmarkRate}%</p>
+               <p className="text-tertiary text-xs mt-1">vs Benchmark @ {benchmarkRate}%</p>
             </div>
          </div>
 
@@ -537,7 +538,7 @@ const PortfolioPerformance: React.FC = () => {
          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-subtle/50 border border-subtle">
             <div className="flex items-center gap-2">
                <Percent size={18} className="text-brand" />
-               <span className="text-sm font-semibold text-primary">{t('reports:performance.benchmarkLabel')}</span>
+               <span className="text-sm font-medium text-primary">{t('reports:performance.benchmarkLabel')}</span>
             </div>
             <div className="flex items-center gap-3">
                <span className="text-xs text-secondary font-medium">{t('reports:performance.benchmarkRate')}:</span>
@@ -546,9 +547,9 @@ const PortfolioPerformance: React.FC = () => {
                      <button
                         key={rate}
                         onClick={() => setBenchmarkRate(rate)}
-                        className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all ${
+                        className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
                            benchmarkRate === rate
-                              ? 'bg-brand text-white shadow-xs'
+                              ? 'bg-brand text-white'
                               : 'bg-card text-secondary hover:text-primary border border-subtle'
                         }`}
                      >
@@ -563,9 +564,9 @@ const PortfolioPerformance: React.FC = () => {
                         max="20"
                         value={benchmarkRate}
                         onChange={(e) => setBenchmarkRate(Math.max(0, parseFloat(e.target.value) || 0))}
-                        className="w-12 text-xs font-bold text-primary bg-transparent text-right outline-hidden"
+                        className="w-12 text-xs font-medium text-primary bg-transparent text-right outline-hidden"
                      />
-                     <span className="text-xs font-bold text-tertiary">%</span>
+                     <span className="text-xs font-medium text-tertiary">%</span>
                   </div>
                </div>
             </div>
@@ -575,7 +576,7 @@ const PortfolioPerformance: React.FC = () => {
          <div className={cardStyle}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
                <div>
-                  <h3 className="text-xl font-bold text-primary">{t('reports:performance.benchmarkComparison')}</h3>
+                  <h3 className="text-xl font-medium text-primary">{t('reports:performance.benchmarkComparison')}</h3>
                   <p className="text-tertiary text-xs">{t('reports:performance.subtitle')}</p>
                </div>
             </div>
@@ -597,7 +598,7 @@ const PortfolioPerformance: React.FC = () => {
                         dataKey="name"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                        tick={CHART_AXIS_TICK}
                         interval="equidistantPreserveStart"
                         minTickGap={30}
                         dy={10}
@@ -605,7 +606,7 @@ const PortfolioPerformance: React.FC = () => {
                      <YAxis
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                        tick={CHART_AXIS_TICK}
                         tickFormatter={(val: number) => new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(val)}
                      />
                      <Tooltip
@@ -617,23 +618,23 @@ const PortfolioPerformance: React.FC = () => {
                               const diff = Number(pVal) - Number(bVal);
 
                               return (
-                                 <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[180px]">
-                                    <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{dateName}</p>
-                                    <div className="flex justify-between items-center text-primary font-bold">
+                                 <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[180px]">
+                                    <p className="text-xs text-tertiary font-medium">{dateName}</p>
+                                    <div className="flex justify-between items-center text-primary font-medium">
                                        <span className="flex items-center gap-1.5">
                                           <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
                                           {t('reports:performance.portfolioValue')}
                                        </span>
                                        <span>{formatCurrency(Number(pVal), currency, locale, { maximumFractionDigits: 0 })}</span>
                                     </div>
-                                    <div className="flex justify-between items-center text-warning font-bold">
+                                    <div className="flex justify-between items-center text-warning font-medium">
                                        <span className="flex items-center gap-1.5">
                                           <span className="w-2.5 h-2.5 rounded-full bg-warning inline-block" />
                                           {t('reports:performance.benchmarkWithRate', { rate: benchmarkRate })}
                                        </span>
                                        <span>{formatCurrency(Number(bVal), currency, locale, { maximumFractionDigits: 0 })}</span>
                                     </div>
-                                    <div className="pt-1.5 border-t border-subtle flex justify-between text-[11px] font-bold">
+                                    <div className="pt-1.5 border-t border-subtle flex justify-between text-xs font-medium">
                                        <span className="text-tertiary">{t('reports:performance.delta')}</span>
                                        <span className={diff >= 0 ? 'text-positive' : 'text-negative'}>
                                           {diff >= 0 ? '+' : ''}{formatCurrency(diff, currency, locale, { maximumFractionDigits: 0 })}
@@ -650,7 +651,7 @@ const PortfolioPerformance: React.FC = () => {
                         align="right"
                         height={36}
                         iconType="circle"
-                        formatter={(val) => <span className="text-xs font-bold text-secondary mr-4">{val === 'portfolioValue' ? t('reports:performance.portfolioValue') : `Benchmark (${benchmarkRate}%)`}</span>}
+                        formatter={(val) => <span className="text-xs font-medium text-secondary mr-4">{val === 'portfolioValue' ? t('reports:performance.portfolioValue') : `Benchmark (${benchmarkRate}%)`}</span>}
                      />
                      <Area
                         type="monotone"
@@ -686,7 +687,7 @@ const PortfolioPerformance: React.FC = () => {
          <div className={cardStyle}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                <div>
-                  <h3 className="text-xl font-bold text-primary">{t('reports:performance.assetComparison')}</h3>
+                  <h3 className="text-xl font-medium text-primary">{t('reports:performance.assetComparison')}</h3>
                   <p className="text-tertiary text-xs">{t('reports:performance.assetComparisonSubtitle')}</p>
                </div>
 
@@ -695,9 +696,9 @@ const PortfolioPerformance: React.FC = () => {
                   <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      <button
                         onClick={() => setCurveMode('separate')}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
                            curveMode === 'separate'
-                              ? 'bg-card text-brand shadow-xs border border-subtle'
+                              ? 'bg-card text-brand border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -705,9 +706,9 @@ const PortfolioPerformance: React.FC = () => {
                      </button>
                      <button
                         onClick={() => setCurveMode('merged')}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
                            curveMode === 'merged'
-                              ? 'bg-card text-brand shadow-xs border border-subtle'
+                              ? 'bg-card text-brand border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -721,9 +722,9 @@ const PortfolioPerformance: React.FC = () => {
                         <button
                            key={range}
                            onClick={() => setCompareTimeRange(range)}
-                           className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                           className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
                               compareTimeRange === range
-                                 ? 'bg-card text-brand shadow-xs border border-subtle'
+                                 ? 'bg-card text-brand border border-subtle'
                                  : 'text-secondary hover:text-primary'
                            }`}
                         >
@@ -760,7 +761,7 @@ const PortfolioPerformance: React.FC = () => {
                         <button
                            key={item}
                            onClick={() => toggleCompareItem(item)}
-                           className="px-3 py-1 text-xs font-bold rounded-lg border transition-all flex items-center gap-1 shadow-xs"
+                           className="px-3 py-1 text-xs font-medium rounded-lg border transition-colors flex items-center gap-1"
                            style={{
                               borderColor: hexColor,
                               backgroundColor: `color-mix(in srgb, ${hexColor} 18%, transparent)`,
@@ -779,10 +780,10 @@ const PortfolioPerformance: React.FC = () => {
                   {/* Catalog Picker Button */}
                   <button
                      onClick={handleOpenCatalog}
-                     className="flex items-center gap-1.5 px-3 py-2 bg-subtle hover:bg-subtle/80 border border-subtle rounded-lg text-xs font-bold text-primary transition-colors shadow-xs"
+                     className="flex items-center gap-1.5 px-3 py-2 bg-subtle hover:bg-subtle/80 border border-subtle rounded-lg text-xs font-medium text-primary transition-colors"
                      title={t('reports:performance.catalogModalTitle')}
                   >
-                     <BookOpen size={15} className="text-brand" />
+                     <BookOpen size={16} className="text-brand" />
                      <span>{t('reports:performance.catalogButton')}</span>
                   </button>
 
@@ -821,7 +822,7 @@ const PortfolioPerformance: React.FC = () => {
 
                      {/* Live API Autocomplete Dropdown */}
                      {isSearchFocused && searchInputValue.trim() !== '' && (
-                        <div className="absolute right-0 top-full mt-1.5 w-72 bg-card border border-subtle rounded-xl shadow-2xl z-50 overflow-hidden max-h-60 overflow-y-auto custom-scrollbar">
+                        <div className="absolute right-0 top-full mt-1.5 w-72 bg-card border border-subtle rounded-xl shadow-float z-50 overflow-hidden max-h-60 overflow-y-auto custom-scrollbar">
                            {isSearching ? (
                               <div className="p-4 text-xs text-tertiary flex items-center justify-center gap-2">
                                  <Loader2 className="animate-spin text-brand" size={14} />
@@ -835,10 +836,10 @@ const PortfolioPerformance: React.FC = () => {
                                     className="w-full text-left px-3 py-2.5 text-xs hover:bg-subtle text-primary transition-colors flex items-center justify-between border-b border-subtle/40 last:border-0"
                                  >
                                     <div className="min-w-0 pr-2">
-                                       <span className="font-extrabold text-primary block truncate">{item.symbol}</span>
-                                       <span className="text-[10px] text-secondary truncate block">{item.name}</span>
+                                       <span className="font-medium text-primary block truncate">{item.symbol}</span>
+                                       <span className="text-xs text-secondary truncate block">{item.name}</span>
                                     </div>
-                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-sm bg-subtle text-tertiary whitespace-nowrap">
+                                    <span className="text-xs font-medium px-1.5 py-0.5 rounded-sm bg-subtle text-tertiary whitespace-nowrap">
                                        {item.exchange}
                                     </span>
                                  </button>
@@ -859,7 +860,7 @@ const PortfolioPerformance: React.FC = () => {
                {/* CHART 1: % Return */}
                <div>
                   <div className="flex items-center justify-between mb-3 px-1">
-                     <span className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+                     <span className="text-xs font-medium text-primary flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-brand inline-block" />
                         {t('reports:performance.percentReturn')}
                      </span>
@@ -871,7 +872,7 @@ const PortfolioPerformance: React.FC = () => {
                               dataKey="dateName"
                               axisLine={false}
                               tickLine={false}
-                              tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                              tick={CHART_AXIS_TICK}
                               interval="equidistantPreserveStart"
                               minTickGap={30}
                               dy={10}
@@ -879,7 +880,7 @@ const PortfolioPerformance: React.FC = () => {
                            <YAxis
                               axisLine={false}
                               tickLine={false}
-                              tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                              tick={CHART_AXIS_TICK}
                               tickFormatter={(val) => `${val}%`}
                            />
                            <ReferenceLine
@@ -892,10 +893,10 @@ const PortfolioPerformance: React.FC = () => {
                               content={({ active, payload }) => {
                                  if (active && payload && payload.length) {
                                     return (
-                                       <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[160px]">
-                                          <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{payload[0].payload?.dateName}</p>
+                                       <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[160px]">
+                                          <p className="text-xs text-tertiary font-medium">{payload[0].payload?.dateName}</p>
                                           {payload.map((p, i) => (
-                                             <div key={i} className="flex justify-between items-center font-bold" style={{ color: p.color }}>
+                                             <div key={i} className="flex justify-between items-center font-medium" style={{ color: p.color }}>
                                                 <span>{p.name}</span>
                                                 <span>{Number(p.value) >= 0 ? '+' : ''}{p.value}%</span>
                                              </div>
@@ -991,7 +992,7 @@ const PortfolioPerformance: React.FC = () => {
                {/* CHART 2: Base 100 Rebased Index */}
                <div>
                   <div className="flex items-center justify-between mb-3 px-1">
-                     <span className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+                     <span className="text-xs font-medium text-primary flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-accent-purple inline-block" />
                         {t('reports:performance.indexEvolution')}
                      </span>
@@ -1003,7 +1004,7 @@ const PortfolioPerformance: React.FC = () => {
                               dataKey="dateName"
                               axisLine={false}
                               tickLine={false}
-                              tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                              tick={CHART_AXIS_TICK}
                               interval="equidistantPreserveStart"
                               minTickGap={30}
                               dy={10}
@@ -1011,7 +1012,7 @@ const PortfolioPerformance: React.FC = () => {
                            <YAxis
                               axisLine={false}
                               tickLine={false}
-                              tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                              tick={CHART_AXIS_TICK}
                               tickFormatter={(val) => `${val}`}
                            />
                            <ReferenceLine
@@ -1024,10 +1025,10 @@ const PortfolioPerformance: React.FC = () => {
                               content={({ active, payload }) => {
                                  if (active && payload && payload.length) {
                                     return (
-                                       <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[160px]">
-                                          <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{payload[0].payload?.dateName}</p>
+                                       <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[160px]">
+                                          <p className="text-xs text-tertiary font-medium">{payload[0].payload?.dateName}</p>
                                           {payload.map((p, i) => (
-                                             <div key={i} className="flex justify-between items-center font-bold" style={{ color: p.color }}>
+                                             <div key={i} className="flex justify-between items-center font-medium" style={{ color: p.color }}>
                                                 <span>{p.name}</span>
                                                 <span>{p.value} pts</span>
                                              </div>
@@ -1123,11 +1124,11 @@ const PortfolioPerformance: React.FC = () => {
          {/* Grand Popup Modal: Reference Assets Selection Catalogue */}
          {isCatalogOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-               <div className="bg-card border border-subtle shadow-2xl rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
+               <div className="bg-card border border-subtle rounded-[20px] w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden shadow-float">
                   {/* Header */}
                   <div className="flex items-center justify-between p-6 border-b border-subtle">
                      <div>
-                        <h2 className="text-xl font-bold text-primary">{t('reports:performance.catalogModalTitle')}</h2>
+                        <h2 className="text-xl font-medium text-primary">{t('reports:performance.catalogModalTitle')}</h2>
                         <p className="text-xs text-tertiary mt-1">{t('reports:performance.catalogModalSubtitle')}</p>
                      </div>
                      <button
@@ -1147,9 +1148,9 @@ const PortfolioPerformance: React.FC = () => {
                            <button
                               key={tabKey}
                               onClick={() => setCatalogActiveTab(tabKey)}
-                              className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all border-b-2 ${
+                              className={`px-4 py-2.5 text-xs font-medium rounded-t-xl transition-colors border-b-2 ${
                                  isActive
-                                    ? 'bg-card text-brand border-brand shadow-xs'
+                                    ? 'bg-card text-brand border-brand'
                                     : 'text-secondary hover:text-primary border-transparent'
                               }`}
                            >
@@ -1174,9 +1175,9 @@ const PortfolioPerformance: React.FC = () => {
                                     key={item.symbol}
                                     disabled={isMaxReached}
                                     onClick={() => handleToggleCatalogItem(item.symbol)}
-                                    className={`flex items-center justify-between p-3.5 rounded-xl border text-left transition-all ${
+                                    className={`flex items-center justify-between p-3.5 rounded-xl border text-left transition-colors ${
                                        isSelected
-                                          ? 'shadow-xs'
+                                          ? ''
                                           : isMaxReached
                                           ? 'opacity-40 cursor-not-allowed bg-subtle/50 border-subtle'
                                           : 'bg-subtle/40 border-subtle hover:bg-subtle/80 hover:border-subtle/80'
@@ -1185,24 +1186,24 @@ const PortfolioPerformance: React.FC = () => {
                                  >
                                     <div className="space-y-1 min-w-0 pr-2">
                                        <div className="flex items-center gap-2">
-                                          <span className="font-extrabold text-xs text-primary" style={{ color: isSelected ? itemColor : undefined }}>
+                                          <span className="font-medium text-xs text-primary" style={{ color: isSelected ? itemColor : undefined }}>
                                              {item.symbol}
                                           </span>
-                                          <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-subtle text-tertiary font-semibold truncate max-w-[120px]">
+                                          <span className="text-xs px-1.5 py-0.5 rounded-sm bg-subtle text-tertiary font-medium truncate max-w-[120px]">
                                              {item.exchange}
                                           </span>
                                        </div>
                                        <p className="text-xs font-medium text-secondary truncate">{item.name}</p>
                                     </div>
                                     <div 
-                                       className={`w-5 h-5 rounded-lg flex items-center justify-center border text-xs transition-all shrink-0 ${
+                                       className={`w-5 h-5 rounded-lg flex items-center justify-center border text-xs transition-colors shrink-0 ${
                                           isSelected
                                              ? 'text-white'
                                              : 'border-subtle bg-card text-transparent'
                                        }`}
                                        style={isSelected ? { backgroundColor: itemColor, borderColor: itemColor } : undefined}
                                     >
-                                       <Check size={13} className={isSelected ? 'block' : 'hidden'} />
+                                       <Check size={14} className={isSelected ? 'block' : 'hidden'} />
                                     </div>
                                  </button>
                               );
@@ -1213,11 +1214,11 @@ const PortfolioPerformance: React.FC = () => {
                   {/* Footer */}
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 px-6 border-t border-subtle bg-subtle/30">
                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-secondary">
+                        <span className="text-xs font-medium text-secondary">
                            {t('reports:performance.selectedCount', { count: tempCatalogSelection.length })}
                         </span>
                         {tempCatalogSelection.length >= 4 && (
-                           <span className="text-[11px] font-bold text-warning">
+                           <span className="text-xs font-medium text-warning">
                               ({t('reports:performance.maxSelectedNotice')})
                            </span>
                         )}
@@ -1226,14 +1227,14 @@ const PortfolioPerformance: React.FC = () => {
                         {tempCatalogSelection.length > 0 && (
                            <button
                               onClick={() => setTempCatalogSelection([])}
-                              className="px-3.5 py-2 text-xs font-bold rounded-xl text-tertiary hover:text-primary transition-colors"
+                              className="px-3.5 py-2 text-xs font-medium rounded-xl text-tertiary hover:text-primary transition-colors"
                            >
                               {t('reports:performance.clearSelection')}
                            </button>
                         )}
                         <button
                            onClick={handleApplyCatalog}
-                           className="px-5 py-2 text-xs font-bold rounded-xl bg-brand text-white hover:bg-brand/90 transition-all shadow-md"
+                           className="px-5 py-2 text-xs font-medium rounded-xl bg-brand text-white hover:bg-brand/90 transition-colors"
                         >
                            {t('reports:performance.applySelection')}
                         </button>

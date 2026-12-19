@@ -62,18 +62,18 @@ export const ExecutionModeSelector: React.FC<ExecutionModeSelectorProps> = ({ mo
               role="radio"
               aria-checked={selected}
               onClick={() => select(card.id)}
-              className={`p-4 rounded-xl border transition-all text-left space-y-1.5 ${
+              className={`p-4 rounded-xl border transition-colors text-left space-y-1.5 ${
                 selected
                   ? risky ? 'bg-warning/10 border-warning' : 'bg-primary/10 border-primary'
                   : risky ? 'bg-subtle/50 hover:bg-subtle border-warning/40' : 'bg-subtle/50 hover:bg-subtle border-subtle'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-primary">{card.label}</span>
+                <span className="text-xs font-medium text-primary">{card.label}</span>
                 {selected && <Check size={14} className={risky ? 'text-warning' : 'text-primary'} />}
                 {!selected && risky && <TriangleAlert size={14} className="text-warning" aria-hidden="true" />}
               </div>
-              <p className="text-[11px] text-tertiary leading-relaxed">{card.description}</p>
+              <p className="text-xs text-tertiary leading-relaxed">{card.description}</p>
             </button>
           );
         })}
@@ -83,7 +83,7 @@ export const ExecutionModeSelector: React.FC<ExecutionModeSelectorProps> = ({ mo
         <div role="alertdialog" aria-labelledby="autonomous-warning-title" className="p-4 rounded-xl border border-warning bg-warning/10 space-y-3">
           <div className="flex items-center gap-2">
             <TriangleAlert size={16} className="text-warning shrink-0" aria-hidden="true" />
-            <h4 id="autonomous-warning-title" className="text-sm font-bold text-primary">{t('ai:settings.security.warning.title')}</h4>
+            <h4 id="autonomous-warning-title" className="text-sm font-medium text-primary">{t('ai:settings.security.warning.title')}</h4>
           </div>
           <p className="text-xs text-secondary">{t('ai:settings.security.warning.intro')}</p>
           <ul className="list-disc pl-5 space-y-1.5 text-xs text-secondary leading-relaxed">
@@ -98,14 +98,14 @@ export const ExecutionModeSelector: React.FC<ExecutionModeSelectorProps> = ({ mo
                 setConfirming(false);
                 onChange('autonomous');
               }}
-              className="px-4 py-2 rounded-xl bg-warning text-black text-xs font-bold transition-opacity hover:opacity-90"
+              className="px-4 py-2 rounded-xl bg-warning text-black text-xs font-medium transition-opacity hover:opacity-90"
             >
               {t('ai:settings.security.warning.confirm')}
             </button>
             <button
               type="button"
               onClick={() => setConfirming(false)}
-              className="px-4 py-2 rounded-xl bg-card hover:bg-card-hover text-secondary hover:text-primary border border-subtle text-xs font-bold transition-all"
+              className="px-4 py-2 rounded-xl bg-card hover:bg-card-hover text-secondary hover:text-primary border border-subtle text-xs font-medium transition-colors"
             >
               {t('ai:settings.security.warning.cancel')}
             </button>
@@ -118,7 +118,7 @@ export const ExecutionModeSelector: React.FC<ExecutionModeSelectorProps> = ({ mo
           <TriangleAlert size={14} className="shrink-0" aria-hidden="true" />
           <span>{t('ai:settings.security.active')}</span>
           <InfoTip label={t('ai:settings.security.stillAsks.label')}>
-            <span className="block font-semibold text-primary mb-1">{t('ai:settings.security.stillAsks.title')}</span>
+            <span className="block font-medium text-primary mb-1">{t('ai:settings.security.stillAsks.title')}</span>
             <span className="block mb-2">{t('ai:settings.security.stillAsks.intro')}</span>
             {stillAsking.length === 0 ? (
               <span className="block">{t('ai:settings.security.stillAsks.none')}</span>
@@ -126,7 +126,7 @@ export const ExecutionModeSelector: React.FC<ExecutionModeSelectorProps> = ({ mo
               <ul className="space-y-1.5">
                 {stillAsking.map((tool) => (
                   <li key={tool.name}>
-                    <code className="font-mono font-semibold text-primary">{tool.name}</code>
+                    <code className="font-mono font-medium text-primary">{tool.name}</code>
                     <span className="block text-tertiary">{firstSentence(tool.description)}</span>
                   </li>
                 ))}

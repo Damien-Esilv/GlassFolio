@@ -27,7 +27,7 @@ export const SyncHowItWorks: React.FC = () => {
     <section aria-labelledby="sync-how" className="py-16 lg:py-24 border-t border-subtle bg-card overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-2xl mb-12">
-          <h2 id="sync-how" className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight leading-tight mb-4">
+          <h2 id="sync-how" className="text-3xl sm:text-4xl font-medium text-primary tracking-tight leading-tight mb-4">
             {t('landing:sync.how.title')}
           </h2>
           <p className="text-base text-secondary leading-relaxed">{t('landing:sync.how.subtitle')}</p>
@@ -66,11 +66,11 @@ export const SyncHowItWorks: React.FC = () => {
                     }}
                   />
                 )}
-                <div className="relative z-10 shrink-0 w-12 h-12 rounded-2xl bg-canvas border border-strong flex items-center justify-center text-brand shadow-md">
+                <div className="relative z-10 shrink-0 w-12 h-12 rounded-2xl bg-canvas border border-strong flex items-center justify-center text-brand shadow-float">
                   <Icon size={20} aria-hidden="true" />
                 </div>
                 <div className="pt-1">
-                  <p className="text-base font-bold text-primary mb-1.5">
+                  <p className="text-base font-medium text-primary mb-1.5">
                     <span className="text-tertiary tabular-nums mr-2">{index + 1}.</span>
                     {t(`landing:sync.how.steps.${key}.title`)}
                   </p>
@@ -81,7 +81,7 @@ export const SyncHowItWorks: React.FC = () => {
           </m.ol>
 
           <Reveal delay={LANDING_STAGGER_S}>
-            <BrowserFrame address={t('landing:story.addressBar')} className="w-full shadow-2xl">
+            <BrowserFrame address={t('landing:story.addressBar')} className="w-full">
               <div style={{ aspectRatio: `${SCREENSHOT_WIDTH} / ${SCREENSHOT_HEIGHT}` }}>
                 <img
                   src={`/screenshots/${lang}/connections.webp`}
@@ -100,7 +100,7 @@ export const SyncHowItWorks: React.FC = () => {
         <Reveal className="mt-10">
           <Link
             to={`${buildPublicPagePath('/security')}#sync-secrets`}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
           >
             <span>{t('landing:sync.how.securityLink')}</span>
             <ArrowRight size={14} aria-hidden="true" />

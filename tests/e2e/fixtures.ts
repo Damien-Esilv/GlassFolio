@@ -135,7 +135,7 @@ export async function onboardQuickLocalVault(page: Page): Promise<void> {
   await page.locator('#signup-password').fill('Trader-Vault-Passphrase-2026!');
   await page.locator('form button[type="submit"]').click();
 
-  const recoveryKeyBox = page.locator('.font-mono.tracking-widest.break-all');
+  const recoveryKeyBox = page.getByTestId('recovery-key');
   await expect(recoveryKeyBox).toBeVisible({ timeout: 15_000 });
   const recoveryKey = (await recoveryKeyBox.innerText()).trim();
   const last4 = recoveryKey.replace(/-/g, '').slice(-4).toUpperCase();

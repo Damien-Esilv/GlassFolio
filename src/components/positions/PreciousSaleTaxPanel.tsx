@@ -34,8 +34,8 @@ export const PreciousSaleTaxPanel: React.FC<PreciousSaleTaxPanelProps> = ({ posi
     if ((position.currency || 'EUR') !== 'EUR') {
         return (
             <section className="rounded-lg border border-subtle p-3" aria-labelledby="sale-tax-title">
-                <h4 id="sale-tax-title" className="text-xs font-semibold text-secondary">{t('saleTax.title')}</h4>
-                <p className="text-[11px] text-tertiary">{t('saleTax.euroOnly')}</p>
+                <h4 id="sale-tax-title" className="text-xs font-medium text-secondary">{t('saleTax.title')}</h4>
+                <p className="text-xs text-tertiary">{t('saleTax.euroOnly')}</p>
             </section>
         );
     }
@@ -53,7 +53,7 @@ export const PreciousSaleTaxPanel: React.FC<PreciousSaleTaxPanelProps> = ({ posi
 
     // Marked only when the two regimes can be compared
     const best = (regime: 'flat' | 'gains'): React.ReactElement | null => (sale.best === regime && sale.flat && sale.gains.available
-        ? <span className="ml-2 rounded-full bg-positive/10 px-2 py-0.5 text-[10px] font-medium text-positive">{t('saleTax.cheapest')}</span>
+        ? <span className="ml-2 rounded-full bg-positive/10 px-2 py-0.5 text-xs font-medium text-positive">{t('saleTax.cheapest')}</span>
         : null);
 
     const gainsDetail = sale.gains.available
@@ -69,8 +69,8 @@ export const PreciousSaleTaxPanel: React.FC<PreciousSaleTaxPanelProps> = ({ posi
     return (
         <section className="space-y-2 rounded-lg border border-subtle p-3" aria-labelledby="sale-tax-title">
             <div>
-                <h4 id="sale-tax-title" className="text-xs font-semibold text-secondary">{t('saleTax.title')}</h4>
-                <p className="text-[11px] text-tertiary">{t('saleTax.hint', { value: money(sale.salePrice) })}</p>
+                <h4 id="sale-tax-title" className="text-xs font-medium text-secondary">{t('saleTax.title')}</h4>
+                <p className="text-xs text-tertiary">{t('saleTax.hint', { value: money(sale.salePrice) })}</p>
             </div>
 
             {sale.exempt ? (
@@ -81,7 +81,7 @@ export const PreciousSaleTaxPanel: React.FC<PreciousSaleTaxPanelProps> = ({ posi
                         <li className="flex items-center gap-3 py-1.5">
                             <div className="flex-1 min-w-0">
                                 <p className="text-xs text-secondary">{t('saleTax.flat')}{best('flat')}</p>
-                                <p className="text-[11px] text-tertiary">
+                                <p className="text-xs text-tertiary">
                                     {t(`saleTax.flatDetail.${category === 'metal' ? 'metal' : 'object'}`, { rate: percent(sale.flat.rate + sale.flat.crdsRate) })}
                                 </p>
                             </div>
@@ -91,7 +91,7 @@ export const PreciousSaleTaxPanel: React.FC<PreciousSaleTaxPanelProps> = ({ posi
                     <li className="flex items-center gap-3 py-1.5">
                         <div className="flex-1 min-w-0">
                             <p className="text-xs text-secondary">{t('saleTax.gains')}{best('gains')}</p>
-                            <p className="text-[11px] text-tertiary">{gainsDetail}</p>
+                            <p className="text-xs text-tertiary">{gainsDetail}</p>
                         </div>
                         {sale.gains.available && (
                             <span className="font-mono text-sm text-primary tabular-nums">{money(sale.gains.tax)}</span>
@@ -101,9 +101,9 @@ export const PreciousSaleTaxPanel: React.FC<PreciousSaleTaxPanelProps> = ({ posi
             )}
 
             {sale.form && (
-                <p className="text-[11px] text-secondary">{t('saleTax.form', { form: sale.form, net: money(sale.netProceeds) })}</p>
+                <p className="text-xs text-secondary">{t('saleTax.form', { form: sale.form, net: money(sale.netProceeds) })}</p>
             )}
-            <p className="text-[11px] text-tertiary">{t('saleTax.disclaimer')}</p>
+            <p className="text-xs text-tertiary">{t('saleTax.disclaimer')}</p>
         </section>
     );
 };

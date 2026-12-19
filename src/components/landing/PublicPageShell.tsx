@@ -45,7 +45,6 @@ export const PublicPageShell: React.FC<PublicPageShellProps> = ({ title, intro, 
         <LandingHeader />
         <main className="flex-1">
           <div className="relative overflow-hidden border-b border-subtle">
-            <div className="landing-grid" aria-hidden="true" />
             <m.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -53,11 +52,11 @@ export const PublicPageShell: React.FC<PublicPageShellProps> = ({ title, intro, 
               className={`relative ${column} mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12 lg:pt-20`}
             >
               {!isMenuPage && (
-                <Link to={buildPublicPagePath('') || '/'} className="inline-block text-sm font-semibold text-brand hover:underline mb-4">
+                <Link to={buildPublicPagePath('') || '/'} className="inline-block text-sm font-medium text-brand hover:underline mb-4">
                   {t('selfhost:backToHome')}
                 </Link>
               )}
-              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-primary mb-5 text-balance max-w-4xl">{title}</h1>
+              <h1 className="text-4xl sm:text-5xl font-medium tracking-tight text-primary mb-5 text-balance max-w-4xl">{title}</h1>
               <p className="text-lg text-secondary leading-relaxed max-w-2xl">{intro}</p>
               {actions && <div className="mt-8 flex flex-col sm:flex-row gap-3">{actions}</div>}
             </m.div>

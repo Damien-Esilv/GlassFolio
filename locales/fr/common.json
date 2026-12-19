@@ -25,7 +25,7 @@
     },
     "fees": "Frais",
     "close": "Fermer",
-    "copied": "Copié !",
+    "copied": "Copié",
     "error": "Une erreur est survenue",
     "actions": {
         "title": "Actions",
@@ -59,7 +59,7 @@
         "appCrashTitle": "Une erreur est survenue",
         "appCrashDescription": "Cette page n’a pas pu s’afficher, souvent parce que GlassFolio vient d’être mis à jour. Rechargez pour obtenir la dernière version ; vos données sont intactes.",
         "appCrashReload": "Recharger",
-        "passwordsDoNotMatch": "Les nouveaux mots de passe ne correspondent pas !",
+        "passwordsDoNotMatch": "Les nouveaux mots de passe ne correspondent pas",
         "required": "Ce champ est requis",
         "auth": {
             "invalidMasterPassword": "Mot de passe maître incorrect.",
@@ -188,5 +188,13 @@
         "increase": "Augmenter : {{label}}",
         "decrease": "Diminuer : {{label}}",
         "about": "À propos : {{label}}"
+    },
+    "wrapperCodes": {
+        "PEA": "PEA",
+        "PEA_PME": "PEA-PME",
+        "CTO": "CTO",
+        "ASSURANCE_VIE": "AV",
+        "PER": "PER",
+        "LIVRET": "Livret"
     }
 }

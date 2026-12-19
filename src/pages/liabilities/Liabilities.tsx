@@ -18,6 +18,8 @@ import { AppThinkingOrb } from '../../components/ui/AppThinkingOrb';
 import { DebtCurveChart } from '../../components/liabilities/DebtCurveChart';
 import { PaymentBreakdownChart, PAYMENT_PART_COLORS } from '../../components/liabilities/PaymentBreakdownChart';
 import { formatCurrency } from '../../utils/currency';
+import { LIABILITY_MARKS } from '../../components/icons/assets/marks';
+import { ICON_SIZE } from '../../constants/icons';
 import {
     debtCurve,
     paymentBreakdown,
@@ -52,10 +54,10 @@ import {
     type MarketRate,
 } from '../../types/liabilities';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 const field = 'w-full rounded-lg px-3 py-2 text-sm bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
-const label = 'block text-xs font-semibold text-secondary mb-1';
-const primaryButton = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-primary text-white hover:opacity-90 disabled:opacity-50';
+const label = 'block text-xs font-medium text-secondary mb-1';
+const primaryButton = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium bg-primary text-white hover:opacity-90 disabled:opacity-50';
 const ghostButton = 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm border border-subtle text-secondary hover:text-primary hover:bg-subtle';
 const today = (): string => new Date().toISOString().slice(0, 10);
 const MODES: EarlyRepaymentMode[] = ['reduce_duration', 'reduce_payment', 'full'];
@@ -120,6 +122,12 @@ const emptyForm = (currency: string): FormState => ({
 });
 
 /** The insurance block shows for property loans, and for the others once asked for or already filled. */
+/** The loan's own mark (TGLA-340), in muted ink beside its name. */
+const LoanKindMark: React.FC<{ kind: LiabilityKind }> = ({ kind }) => {
+    const Mark = LIABILITY_MARKS[kind];
+    return <Mark size={ICON_SIZE.base} aria-hidden="true" className="text-tertiary shrink-0" />;
+};
+
 const insuranceShown = (form: FormState): boolean => !isSimple(form.kind) || form.insuranceOpen || form.insurance.value.trim() !== '';
 
 function toInput(form: FormState): LiabilityInput {
@@ -187,7 +195,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ value, onChange, acco
 /** A figure next to the main one, like the chips of the cash flow overview. */
 const HeroChip: React.FC<{ title: string; hint?: string; children: React.ReactNode; testId?: string }> = ({ title, hint, children, testId }) => (
     <div className="flex-1 min-w-36 rounded-xl bg-subtle border border-subtle px-4 py-3 space-y-1" title={hint} data-testid={testId}>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{title}</p>
+        <p className="text-xs font-medium text-tertiary">{title}</p>
         {children}
     </div>
 );
@@ -332,7 +340,7 @@ const Liabilities: React.FC = () => {
         <div className="space-y-6" data-testid="liabilities-page">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-subtle">
                 <div className="min-w-0 space-y-1">
-                    <h1 className="text-3xl font-bold text-primary">{t('liabilities:title')}</h1>
+                    <h1 className="text-3xl font-medium text-primary">{t('liabilities:title')}</h1>
                     <p className="text-sm text-secondary">{t('liabilities:subtitle')}</p>
                 </div>
                 <Button onClick={openForm} className="flex items-center gap-2 self-start lg:self-auto">
@@ -348,7 +356,7 @@ const Liabilities: React.FC = () => {
                 <div className="space-y-6 animate-fade-in-up">
                     {form && (
                         <section className={`${card} space-y-4`} aria-label={t('liabilities:add')}>
-                            <h2 className="text-sm font-bold text-primary">{t('liabilities:add')}</h2>
+                            <h2 className="text-sm font-medium text-primary">{t('liabilities:add')}</h2>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                 <label><span className={label}>{t('liabilities:form.name')}</span><input className={field} value={form.name} onChange={setField('name')} /></label>
                                 <label><span className={label}>{t('liabilities:form.kind')}</span>
@@ -381,7 +389,7 @@ const Liabilities: React.FC = () => {
                                 </label>
                                 {insuranceShown(form) ? (
                                     <fieldset className="sm:col-span-2 lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 rounded-xl border border-subtle p-3" data-testid="insurance-fields">
-                                        <legend className="px-1 text-xs font-semibold text-secondary">{t('liabilities:insurance.title')}</legend>
+                                        <legend className="px-1 text-xs font-medium text-secondary">{t('liabilities:insurance.title')}</legend>
                                         <InsuranceFields value={form.insurance} accounts={accounts} onChange={insurance => setForm(current => (current ? { ...current, insurance } : current))} />
                                     </fieldset>
                                 ) : (
@@ -403,14 +411,14 @@ const Liabilities: React.FC = () => {
                     {suggestions.length > 0 && (
                         <section className={`${card} space-y-3`} data-testid="loan-suggestions">
                             <div className="space-y-1">
-                                <h2 className="text-sm font-bold text-primary">{t('liabilities:suggestions.title')}</h2>
+                                <h2 className="text-sm font-medium text-primary">{t('liabilities:suggestions.title')}</h2>
                                 <p className="text-xs text-tertiary">{t('liabilities:suggestions.hint')}</p>
                             </div>
                             <ul className="divide-y divide-subtle">
                                 {suggestions.map((series, index) => (
                                     <li key={series.key} className="animate-row-in flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm" style={{ animationDelay: `${staggerDelayMs(index)}ms` }}>
                                         <span>
-                                            <span className="font-semibold text-primary">{series.label}</span>
+                                            <span className="font-medium text-primary">{series.label}</span>
                                             <span className="block text-xs text-tertiary">{t('liabilities:suggestions.amount', { amount: money2(series.averageAmount, baseCurrency), date: date(series.firstDate) })}</span>
                                         </span>
                                         <span className="flex gap-2">
@@ -434,10 +442,10 @@ const Liabilities: React.FC = () => {
                             <section className={`${card} space-y-6`} data-testid="debt-curve">
                                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                                     <div className="space-y-2 min-w-0">
-                                        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">
+                                        <p className="text-xs font-medium text-tertiary">
                                             {selected ? t('liabilities:kpi.debtOf', { name: selected.liability.name }) : t('liabilities:kpi.debt')}
                                         </p>
-                                        <AnimatedCounter value={selected ? scopedDebt : netWorth?.totalLiabilities ?? 0} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className="block text-4xl sm:text-5xl font-bold text-primary tabular-nums" />
+                                        <AnimatedCounter value={selected ? scopedDebt : netWorth?.totalLiabilities ?? 0} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className="block text-4xl sm:text-5xl font-medium text-primary tabular-nums" />
                                         <div className="space-y-1.5 max-w-sm" data-testid="repaid-share">
                                             <RepaidBar share={repaid} />
                                             {lastEnd && <p className="text-xs text-tertiary">{t('liabilities:chart.summary', { percent: Math.round(repaid * 100), date: date(lastEnd) })}</p>}
@@ -445,13 +453,13 @@ const Liabilities: React.FC = () => {
                                     </div>
                                     <div className="flex flex-wrap gap-3 lg:max-w-2xl w-full">
                                         <HeroChip title={t('liabilities:kpi.netWorth')} hint={t('liabilities:kpi.netWorthHint')}>
-                                            <AnimatedCounter value={netWorth?.netWorth ?? 0} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className={`block text-lg font-bold tabular-nums ${(netWorth?.netWorth ?? 0) >= 0 ? 'text-primary' : THEME_INTENT.negative.text}`} />
+                                            <AnimatedCounter value={netWorth?.netWorth ?? 0} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className={`block text-lg font-medium tabular-nums ${(netWorth?.netWorth ?? 0) >= 0 ? 'text-primary' : THEME_INTENT.negative.text}`} />
                                         </HeroChip>
                                         <HeroChip title={t(selected ? 'liabilities:kpi.monthlyOf' : 'liabilities:kpi.monthly')}>
-                                            <AnimatedCounter value={monthlyTotal} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className="block text-lg font-bold text-primary tabular-nums" />
+                                            <AnimatedCounter value={monthlyTotal} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className="block text-lg font-medium text-primary tabular-nums" />
                                         </HeroChip>
                                         <HeroChip title={t('liabilities:kpi.debtRatio')} hint={t('liabilities:kpi.debtRatioHint')} testId="debt-ratio-chip">
-                                            <p className={`text-lg font-bold tabular-nums ${ratio !== null && ratio > 35 ? THEME_INTENT.warning.text : 'text-primary'}`} data-testid="debt-ratio">
+                                            <p className={`text-lg font-medium tabular-nums ${ratio !== null && ratio > 35 ? THEME_INTENT.warning.text : 'text-primary'}`} data-testid="debt-ratio">
                                                 {ratio === null ? '—' : <AnimatedNumber value={ratio / 100} locale={locale} options={{ style: 'percent', maximumFractionDigits: 1 }} />}
                                             </p>
                                         </HeroChip>
@@ -460,7 +468,7 @@ const Liabilities: React.FC = () => {
                                 <div className="space-y-3">
                                     <div className="flex flex-wrap items-end justify-between gap-3">
                                         <div className="space-y-1">
-                                            <h2 className="text-sm font-bold text-primary">{t(chartView === 'curve' ? 'liabilities:curve' : 'liabilities:breakdown.title')}</h2>
+                                            <h2 className="text-sm font-medium text-primary">{t(chartView === 'curve' ? 'liabilities:curve' : 'liabilities:breakdown.title')}</h2>
                                             <p className="text-xs text-tertiary">{t(chartView === 'curve' ? 'liabilities:chart.hint' : 'liabilities:breakdown.hint')}</p>
                                         </div>
                                         <div className="flex flex-wrap items-center gap-4">
@@ -479,7 +487,7 @@ const Liabilities: React.FC = () => {
                                             <div role="group" aria-label={t('liabilities:breakdown.switch')} className="flex items-center gap-1 rounded-lg bg-subtle p-1 border border-subtle">
                                                 {(['curve', 'breakdown'] as const).map(view => (
                                                     <button key={view} type="button" aria-pressed={chartView === view} onClick={() => setChartView(view)}
-                                                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${chartView === view ? 'bg-card text-primary shadow-xs border border-subtle' : 'text-secondary hover:text-primary'}`}>
+                                                        className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${chartView === view ? 'bg-card text-primary border border-subtle' : 'text-secondary hover:text-primary'}`}>
                                                         {t(`liabilities:breakdown.views.${view}`)}
                                                     </button>
                                                 ))}
@@ -497,7 +505,7 @@ const Liabilities: React.FC = () => {
                             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
                                 <section className={`${card} xl:col-span-2 space-y-4`} data-testid="loan-list">
                                     <div className="flex items-center justify-between gap-3">
-                                        <h2 className="text-sm font-bold text-primary">{t('liabilities:list.title')}</h2>
+                                        <h2 className="text-sm font-medium text-primary">{t('liabilities:list.title')}</h2>
                                         <span className="text-xs text-tertiary">{t('liabilities:list.count', { count: loans.length })}</span>
                                     </div>
                                     <ul className="divide-y divide-subtle">
@@ -513,7 +521,10 @@ const Liabilities: React.FC = () => {
                                                         className={`w-full text-left grid grid-cols-2 sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] items-center gap-x-4 gap-y-2 px-3 py-3 -mx-3 rounded-xl transition-colors ${isSelected ? 'bg-subtle' : 'hover:bg-subtle'}`}
                                                     >
                                                         <span className="col-span-2 sm:col-span-1 min-w-0 space-y-1.5">
-                                                            <span className="block text-sm font-semibold text-primary truncate">{item.liability.name}</span>
+                                                            <span className="flex items-center gap-2 text-sm font-medium text-primary min-w-0">
+                                                                <LoanKindMark kind={item.liability.kind} />
+                                                                <span className="truncate">{item.liability.name}</span>
+                                                            </span>
                                                             <span className="block text-xs text-tertiary truncate">
                                                                 {[t(`liabilities:kinds.${item.liability.kind}`), item.liability.lender, item.liability.share < 1 ? `${t('liabilities:list.share')} ${Math.round(item.liability.share * 100)} %` : ''].filter(Boolean).join(' · ')}
                                                             </span>
@@ -533,12 +544,12 @@ const Liabilities: React.FC = () => {
                                     <section className={`${card} space-y-3`} data-testid="rate-watch">
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="space-y-1">
-                                                <h2 className="text-sm font-bold text-primary">{t('liabilities:rates.title')}</h2>
+                                                <h2 className="text-sm font-medium text-primary">{t('liabilities:rates.title')}</h2>
                                                 <p className="text-xs text-tertiary">{t('liabilities:rates.market')}</p>
                                             </div>
                                             <TrendingDown size={18} className="text-tertiary shrink-0" aria-hidden="true" />
                                         </div>
-                                        <p className="text-2xl font-bold tabular-nums text-primary">{market ? `${market.value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %` : '—'}</p>
+                                        <p className="text-2xl font-medium tabular-nums text-primary">{market ? `${market.value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %` : '—'}</p>
                                         <p className="text-xs text-tertiary">
                                             {market
                                                 ? market.source === 'ecb'
@@ -553,7 +564,7 @@ const Liabilities: React.FC = () => {
                                         </p>
                                         <p className="text-xs text-tertiary">{t('liabilities:rates.notifyHint')}</p>
                                         {market?.source === 'manual' ? (
-                                            <button type="button" className="text-xs font-semibold text-brand hover:underline" onClick={() => void liabilityService.clearManualMarketRate().then(setMarket)}>
+                                            <button type="button" className="text-xs font-medium text-brand hover:underline" onClick={() => void liabilityService.clearManualMarketRate().then(setMarket)}>
                                                 {t('liabilities:rates.backToEcb')}
                                             </button>
                                         ) : offerOpen ? (
@@ -564,21 +575,21 @@ const Liabilities: React.FC = () => {
                                                 <button type="button" className={ghostButton} onClick={() => void applyOffer()}>{t('liabilities:rates.apply')}</button>
                                             </div>
                                         ) : (
-                                            <button type="button" className="text-xs font-semibold text-brand hover:underline" onClick={() => setOfferOpen(true)}>
+                                            <button type="button" className="text-xs font-medium text-brand hover:underline" onClick={() => setOfferOpen(true)}>
                                                 {t('liabilities:rates.offer')}
                                             </button>
                                         )}
                                     </section>
 
                                     <section className={`${card} space-y-2`} data-testid="income-card">
-                                        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{t('liabilities:income')}</p>
+                                        <p className="text-xs font-medium text-tertiary">{t('liabilities:income')}</p>
                                         {incomeDraft !== null ? (
                                             <div className="flex items-center gap-2">
                                                 <input className={`${field} min-w-0`} inputMode="decimal" value={incomeDraft} onChange={event => setIncomeDraft(event.target.value)} aria-label={t('liabilities:income')} autoFocus />
                                                 <button type="button" className={`${ghostButton} shrink-0 whitespace-nowrap`} onClick={() => void saveIncome()}>{t('common:buttons.save')}</button>
                                             </div>
                                         ) : (
-                                            <p className="text-2xl font-bold tabular-nums text-primary">{income ? money(income) : '—'}</p>
+                                            <p className="text-2xl font-medium tabular-nums text-primary">{income ? money(income) : '—'}</p>
                                         )}
                                         <p className="text-xs text-tertiary">
                                             {typedIncome !== null
@@ -587,12 +598,12 @@ const Liabilities: React.FC = () => {
                                         </p>
                                         <div className="flex flex-wrap gap-x-4 gap-y-1">
                                             {incomeDraft === null && (
-                                                <button type="button" className="text-xs font-semibold text-brand hover:underline" onClick={() => setIncomeDraft(income ? String(income) : '')}>
+                                                <button type="button" className="text-xs font-medium text-brand hover:underline" onClick={() => setIncomeDraft(income ? String(income) : '')}>
                                                     {t('liabilities:incomeSource.edit')}
                                                 </button>
                                             )}
                                             {typedIncome !== null && cashflowIncome !== null && (
-                                                <button type="button" className="text-xs font-semibold text-brand hover:underline" onClick={() => void switchToCashflowIncome()}>
+                                                <button type="button" className="text-xs font-medium text-brand hover:underline" onClick={() => void switchToCashflowIncome()}>
                                                     {t('liabilities:incomeSource.useCashflow', { amount: money(cashflowIncome) })}
                                                 </button>
                                             )}
@@ -633,15 +644,15 @@ const RepaidBar: React.FC<{ share: number; compact?: boolean }> = ({ share, comp
                     style={{ '--target-width': `${percent}%` } as React.CSSProperties}
                 />
             </span>
-            {compact && <span className="tabular-nums text-tertiary text-[10px]">{percent} %</span>}
+            {compact && <span className="tabular-nums text-tertiary text-xs">{percent} %</span>}
         </span>
     );
 };
 
 const Figure: React.FC<{ title: string; value: string }> = ({ title, value }) => (
     <span className="min-w-0 sm:text-right">
-        <span className="block text-[11px] font-semibold text-tertiary">{title}</span>
-        <span className="block text-sm font-semibold text-primary tabular-nums truncate">{value}</span>
+        <span className="block text-xs font-medium text-tertiary">{title}</span>
+        <span className="block text-sm font-medium text-primary tabular-nums truncate">{value}</span>
     </span>
 );
 
@@ -746,7 +757,7 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, dat
         <section className={`${card} space-y-6 animate-fade-in-up`} aria-label={loan.name} data-testid="liability-detail">
             <header className="flex items-start justify-between gap-4">
                 <div>
-                    <h2 className="text-lg font-bold text-primary">{loan.name}</h2>
+                    <h2 className="text-lg font-medium text-primary">{loan.name}</h2>
                     <p className="text-xs text-tertiary">{t('liabilities:detail.totals', { interest: money2(schedule.totalInterest, c), insurance: money2(schedule.totalInsurance, c), penalties: money2(schedule.totalPenalties, c) })}</p>
                     {next && (
                         <p className="text-xs text-tertiary" data-testid="payment-split">
@@ -766,7 +777,7 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, dat
 
             {advice && (
                 <p className={`rounded-lg px-3 py-2 text-sm ${advice.worthwhile ? `${THEME_INTENT.positive.bgSubtle} ${THEME_INTENT.positive.text}` : 'bg-subtle text-secondary'}`} data-testid="renegotiation">
-                    <span className="font-semibold">{t('liabilities:rates.advice')} · </span>
+                    <span className="font-medium">{t('liabilities:rates.advice')} · </span>
                     {advice.worthwhile
                         ? t('liabilities:rates.worthwhile', { gain: money2(advice.netGain, c), costs: money2(advice.penalty + advice.estimatedCosts, c) })
                         : t('liabilities:rates.notWorthwhile', { gap: advice.gap.toFixed(2), gain: money2(advice.netGain, c) })}
@@ -775,7 +786,7 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, dat
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="space-y-3">
-                    <h3 className="text-sm font-bold text-primary">{t('liabilities:events.title')}</h3>
+                    <h3 className="text-sm font-medium text-primary">{t('liabilities:events.title')}</h3>
                     <p className="text-xs text-tertiary">{t('liabilities:events.hint')}</p>
                     {loan.events.length === 0 ? <p className="text-sm text-secondary">{t('liabilities:events.none')}</p> : (
                         <ul className="space-y-1">
@@ -817,7 +828,7 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, dat
                 </div>
 
                 <div className="space-y-3">
-                    <h3 className="text-sm font-bold text-primary">{t('liabilities:simulator.title')}</h3>
+                    <h3 className="text-sm font-medium text-primary">{t('liabilities:simulator.title')}</h3>
                     <div className="grid grid-cols-2 gap-3">
                         <label><span className={label}>{t('liabilities:events.amount')}</span><input className={field} inputMode="decimal" value={simAmount} onChange={event => setSimAmount(event.target.value)} disabled={simMode === 'full'} /></label>
                         <label><span className={label}>{t('liabilities:events.date')}</span><input className={field} type="date" value={simDate} onChange={event => setSimDate(event.target.value)} /></label>
@@ -834,7 +845,7 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, dat
                         <dl className="grid grid-cols-2 gap-2 text-sm" data-testid="simulation">
                             <dt className="text-secondary">{t('liabilities:simulator.penalty')}</dt><dd className="text-right tabular-nums">{money2(simulation.penalty, c)}</dd>
                             <dt className="text-secondary">{t('liabilities:simulator.interestSaved')}</dt><dd className={`text-right tabular-nums ${THEME_INTENT.positive.text}`}>{money2(simulation.interestSaved, c)}</dd>
-                            <dt className="text-secondary">{t('liabilities:simulator.netGain')}</dt><dd className={`text-right tabular-nums font-bold ${simulation.netGain >= 0 ? THEME_INTENT.positive.text : THEME_INTENT.negative.text}`}>{money2(simulation.netGain, c)}</dd>
+                            <dt className="text-secondary">{t('liabilities:simulator.netGain')}</dt><dd className={`text-right tabular-nums font-medium ${simulation.netGain >= 0 ? THEME_INTENT.positive.text : THEME_INTENT.negative.text}`}>{money2(simulation.netGain, c)}</dd>
                             <dt className="text-secondary">{t('liabilities:simulator.payment')}</dt><dd className="text-right tabular-nums">{t('liabilities:simulator.arrow', { before: money2(simulation.paymentBefore, c), after: money2(simulation.paymentAfter, c) })}</dd>
                             <dt className="text-secondary">{t('liabilities:simulator.end')}</dt><dd className="text-right tabular-nums">{t('liabilities:simulator.arrow', { before: date(simulation.endDateBefore), after: date(simulation.endDateAfter) })}</dd>
                         </dl>
@@ -844,13 +855,13 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, dat
 
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-primary">{t('liabilities:detail.schedule')}</h3>
+                    <h3 className="text-sm font-medium text-primary">{t('liabilities:detail.schedule')}</h3>
                     <button type="button" className={ghostButton} onClick={() => setShowAll(value => !value)}>{showAll ? t('liabilities:detail.showNext') : t('liabilities:detail.showAll')}</button>
                 </div>
                 <div className="overflow-x-auto max-h-96 overflow-y-auto" tabIndex={0} role="region" aria-label={t('liabilities:detail.schedule')}>
                     <table className="w-full text-sm" data-testid="schedule">
                         <thead>
-                            <tr className="text-left text-[11px] uppercase tracking-wider text-tertiary">
+                            <tr className="text-left text-xs text-tertiary">
                                 <th className="py-2 pr-4">{t('liabilities:detail.date')}</th>
                                 <th className="py-2 pr-4 text-right">{t('liabilities:detail.payment')}</th>
                                 <th className="py-2 pr-4 text-right">{t('liabilities:detail.interest')}</th>
@@ -869,7 +880,7 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, dat
                                     <td className="py-1.5 pr-4 text-right">{money2(row.principal, c)}</td>
                                     <td className="py-1.5 pr-4 text-right">{money2(row.insurance, c)}</td>
                                     <td className="py-1.5 pr-4 text-right">{money2(row.remaining, c)}</td>
-                                    <td className={`py-1.5 text-right text-xs font-semibold ${statuses.get(row.index) === 'paid' ? THEME_INTENT.positive.text : THEME_INTENT.warning.text}`}>
+                                    <td className={`py-1.5 text-right text-xs font-medium ${statuses.get(row.index) === 'paid' ? THEME_INTENT.positive.text : THEME_INTENT.warning.text}`}>
                                         {statuses.has(row.index) ? t(`liabilities:detail.${statuses.get(row.index)}`) : ''}
                                     </td>
                                 </tr>

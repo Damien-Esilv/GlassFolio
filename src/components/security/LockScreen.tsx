@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Lock, KeyRound, ShieldAlert, AlertCircle, RefreshCw, Key, Fingerprint, Sparkles, LogOut } from 'lucide-react';
+import { Lock, KeyRound, ShieldAlert, AlertCircle, RefreshCw, Key, Fingerprint, LogOut, Play } from 'lucide-react';
 import Button from '../Button';
 import { vaultService } from '../../services/security/vaultService';
 import { authService } from '../../services/security/authService';
@@ -144,19 +144,14 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-canvas p-4 relative overflow-hidden">
-            {/* Background Atmosphere */}
-            <div className="fixed inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-brand/10 blur-[100px]" />
-                <div className="absolute top-[40%] right-[-10%] w-[40%] h-[40%] rounded-full bg-brand/10 blur-[100px]" />
-            </div>
 
-            <div className="relative w-full max-w-md bg-card/60 border border-subtle backdrop-blur-xl rounded-2xl p-8 shadow-2xl">
+            <div className="relative w-full max-w-md bg-card border border-subtle rounded-[20px] p-8 shadow-float">
                 {/* Shield Icon & Header */}
                 <div className="flex flex-col items-center text-center mb-6">
-                    <div className="w-14 h-14 bg-brand/15 border border-brand/30 text-brand rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-brand/10">
-                        <Lock size={26} className="text-brand animate-pulse" />
+                    <div className="w-14 h-14 bg-subtle border border-subtle text-secondary rounded-2xl flex items-center justify-center mb-4">
+                        <Lock size={24} className="text-secondary" />
                     </div>
-                    <h1 className="text-2xl font-bold text-primary tracking-tight">
+                    <h1 className="text-2xl font-medium text-primary tracking-tight">
                         {t('security:lockScreen.title')}
                     </h1>
                     <p className="text-xs text-secondary mt-1 max-w-sm">
@@ -166,22 +161,22 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
 
                 {/* Demo Mode Quick-Unlock Banner */}
                 {isDemo && (
-                    <div className="mb-5 p-3.5 bg-brand/10 border border-brand/20 rounded-xl space-y-2.5 animate-in fade-in">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-brand">
-                            <Sparkles size={15} className="shrink-0" />
+                    <div className="mb-5 p-3.5 bg-brand/10 border border-brand/20 rounded-xl space-y-2.5 animate-menu-in">
+                        <div className="flex items-center gap-2 text-xs font-medium text-brand">
+                            <Play size={16} className="shrink-0" />
                             <span>{t('security:lockScreen.demoBannerTitle')}</span>
                         </div>
-                        <p className="text-[11px] text-secondary leading-relaxed">
+                        <p className="text-xs text-secondary leading-relaxed">
                             {t('security:lockScreen.demoBannerDesc')}
                         </p>
                         <Button
                             type="button"
                             variant="primary"
-                            className="w-full text-xs py-2 shadow-md shadow-brand/20 font-semibold"
+                            className="w-full text-xs py-2 font-medium"
                             onClick={handleUnlockDemo}
                             isLoading={isLoading}
                         >
-                            <Sparkles size={14} className="mr-1.5" />
+                            <Play size={14} className="mr-1.5" />
                             {t('security:lockScreen.unlockDemoButton')}
                         </Button>
                     </div>
@@ -228,7 +223,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
                                 type="button"
                                 onClick={handleUnlockWithPasskey}
                                 disabled={isLoading}
-                                className="w-full flex items-center justify-center gap-2 bg-subtle hover:bg-card-hover text-primary px-4 py-2.5 rounded-lg border border-subtle transition-colors text-xs font-semibold shadow-xs"
+                                className="w-full flex items-center justify-center gap-2 bg-subtle hover:bg-card-hover text-primary px-4 py-2.5 rounded-lg border border-subtle transition-colors text-xs font-medium"
                             >
                                 <Fingerprint size={16} className="text-brand" />
                                 {t('security:lockScreen.unlockWithPasskey')}
@@ -244,7 +239,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
                                 }}
                                 className="text-xs text-brand hover:text-brand/80 transition-colors inline-flex items-center gap-1.5"
                             >
-                                <KeyRound size={13} />
+                                <KeyRound size={14} />
                                 {t('security:lockScreen.useRecoveryKey')}
                             </button>
                         </div>
@@ -272,7 +267,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
                                     disabled={isLoading}
                                 />
                             </div>
-                            <p className="text-[11px] text-tertiary mt-1.5">
+                            <p className="text-xs text-tertiary mt-1.5">
                                 {t('security:lockScreen.recoveryKeyHint')}
                             </p>
                         </div>
@@ -290,7 +285,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
                                 }}
                                 className="text-xs text-brand hover:text-brand/80 transition-colors inline-flex items-center gap-1.5"
                             >
-                                <Lock size={13} />
+                                <Lock size={14} />
                                 {t('security:lockScreen.usePassword')}
                             </button>
                         </div>
@@ -301,7 +296,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
                     demo vault — a real vault is never wiped from the lock screen (recovery key or passkey instead) */}
                 {canSignOut ? (
                     <div className="mt-8 pt-6 border-t border-subtle text-center">
-                        <p className="text-[11px] text-tertiary mb-2">
+                        <p className="text-xs text-tertiary mb-2">
                             {isCloud
                                 ? t('security:lockScreen.signOutPrompt', { email: user?.email })
                                 : t('security:lockScreen.switchVaultPrompt', { name: user?.name })}
@@ -317,7 +312,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
                     </div>
                 ) : isDemo && (
                     <div className="mt-8 pt-6 border-t border-subtle text-center">
-                        <p className="text-[11px] text-tertiary mb-2">
+                        <p className="text-xs text-tertiary mb-2">
                             {t('security:lockScreen.forgotPrompt')}
                         </p>
                         <button
@@ -334,13 +329,13 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
 
             {/* Confirmation Modal for Reset Vault */}
             {showResetConfirm && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-                    <div className="w-full max-w-md bg-card border border-error/30 rounded-2xl p-6 shadow-2xl">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-menu-in">
+                    <div className="w-full max-w-md bg-card border border-error/30 rounded-[20px] p-6 shadow-float">
                         <div className="flex items-center gap-3 text-error mb-3">
                             <div className="w-10 h-10 rounded-xl bg-error/15 flex items-center justify-center shrink-0">
                                 <ShieldAlert size={20} />
                             </div>
-                            <h3 className="font-bold text-base text-primary">
+                            <h3 className="font-medium text-base text-primary">
                                 {t('security:lockScreen.resetConfirmTitle')}
                             </h3>
                         </div>
@@ -361,10 +356,10 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
                             <button
                                 type="button"
                                 onClick={handleResetVault}
-                                className="px-4 py-2 text-xs font-semibold text-white bg-error hover:bg-error/90 transition-colors rounded-lg inline-flex items-center gap-1.5"
+                                className="px-4 py-2 text-xs font-medium text-white bg-error hover:bg-error/90 transition-colors rounded-lg inline-flex items-center gap-1.5"
                                 disabled={isResetting}
                             >
-                                {isResetting && <RefreshCw size={13} className="animate-spin" />}
+                                {isResetting && <RefreshCw size={14} className="animate-spin" />}
                                 {t('security:lockScreen.resetConfirmButton')}
                             </button>
                         </div>

@@ -145,22 +145,18 @@ describe('Theme Tokens Contract & HTML Synchronization (Critique 4 SSOT)', () =>
       });
     });
 
-    it('should ensure brandStatic, brand, primary, and accent-blue all equal GlassFolio deep blue (#137fec)', () => {
+    it('keeps the logo blue (#137fec) for the logo and the blue series, and a deeper shade of it where text sits on it or it is text (TGLA-339)', () => {
       const authenticBlue = '#137fec';
-      expect(THEME_PALETTES.light.primary).toBe(authenticBlue);
-      expect(THEME_PALETTES.light.brand).toBe(authenticBlue);
-      expect(THEME_PALETTES.light.brandStatic).toBe(authenticBlue);
-      expect(THEME_PALETTES.light.accentBlue).toBe(authenticBlue);
-
-      expect(THEME_PALETTES.dark.primary).toBe(authenticBlue);
-      expect(THEME_PALETTES.dark.brand).toBe(authenticBlue);
-      expect(THEME_PALETTES.dark.brandStatic).toBe(authenticBlue);
-      expect(THEME_PALETTES.dark.accentBlue).toBe(authenticBlue);
-
-      expect(THEME_PALETTES.night.primary).toBe(authenticBlue);
-      expect(THEME_PALETTES.night.brand).toBe(authenticBlue);
-      expect(THEME_PALETTES.night.brandStatic).toBe(authenticBlue);
-      expect(THEME_PALETTES.night.accentBlue).toBe(authenticBlue);
+      for (const theme of ['light', 'dark', 'night'] as const) {
+        expect(THEME_PALETTES[theme].brandStatic).toBe(authenticBlue);
+        expect(THEME_PALETTES[theme].accentBlue).toBe(authenticBlue);
+        // Buttons: white text on the fill needs 4.5:1, which #137fec misses (3.98:1)
+        expect(THEME_PALETTES[theme].primary).toBe('#0f6fd1');
+      }
+      // Blue text: deeper on white, lighter on the dark themes, both for 4.5:1
+      expect(THEME_PALETTES.light.brand).toBe('#0f6fd1');
+      expect(THEME_PALETTES.dark.brand).toBe('#4d9bf6');
+      expect(THEME_PALETTES.night.brand).toBe('#4d9bf6');
     });
 
     it('should expose the semantic intent colors through the Tailwind theme derived from src/index.css', () => {

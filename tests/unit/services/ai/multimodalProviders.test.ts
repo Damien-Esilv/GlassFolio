@@ -256,6 +256,6 @@ describe('multimodal providers & guardrails', () => {
     );
     const last = msgs[msgs.length - 1];
     expect(last.role).toBe('assistant');
-    expect(last.content).toContain('Detected Import Preview');
+    expect(last.content).toContain('Detected import preview');
   });
 });

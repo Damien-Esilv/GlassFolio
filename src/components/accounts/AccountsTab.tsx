@@ -8,8 +8,9 @@ import { useData } from '../../context/DataContext';
 import { accountManagementService, type CashAccountKind, type ManagedInstitution, type ManagementResult } from '../../services/accountManagementService';
 import { fieldsToAccountKind } from '../../constants/accountKinds';
 import type { AccountType, WrapperType } from '../../types/types.backend';
+import { WrapperBadge } from '../icons/assets/WrapperBadge';
 
-const cardStyle = 'bg-card rounded-xl p-6 shadow-lg border border-border';
+const cardStyle = 'bg-card rounded-2xl p-6 border border-border';
 const inputClass = 'w-full px-3 py-1.5 rounded-lg text-sm bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
 
 /** A name shown with a pencil; editing turns it into a field with Save / Cancel. */
@@ -24,7 +25,7 @@ const RenamableName: React.FC<{ name: string; label: string; className: string; 
                 <span className={`${className} truncate`}>{name}</span>
                 <button type="button" onClick={() => { setValue(name); setEditing(true); }} aria-label={t('settings:accounts.renameLabel', { name: label })}
                     title={t('settings:accounts.rename')} className="p-1 rounded-sm text-tertiary hover:text-primary hover:bg-card-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
-                    <Pencil size={13} aria-hidden="true" />
+                    <Pencil size={14} aria-hidden="true" />
                 </button>
             </span>
         );
@@ -90,7 +91,7 @@ export const AccountsTab: React.FC = () => {
                 <div className="flex items-start gap-3">
                     <Building2 size={20} className="text-brand shrink-0 mt-1" aria-hidden="true" />
                     <div>
-                        <h3 className="text-lg font-semibold text-primary">{t('settings:accounts.title')}</h3>
+                        <h3 className="text-lg font-medium text-primary">{t('settings:accounts.title')}</h3>
                         <p className="text-sm text-secondary mt-1">{t('settings:accounts.description')}</p>
                     </div>
                 </div>
@@ -112,7 +113,7 @@ export const AccountsTab: React.FC = () => {
                         <div className="flex flex-wrap items-center gap-3">
                             <Building2 size={18} className="text-brand shrink-0" aria-hidden="true" />
                             <div className="flex-1 min-w-0">
-                                <RenamableName name={institution.name} label={institution.name} className="font-semibold text-primary"
+                                <RenamableName name={institution.name} label={institution.name} className="font-medium text-primary"
                                     onRename={name => apply(() => accountManagementService.renameInstitution(institution.id, name), true)} />
                                 <p className="text-xs text-tertiary">{t('settings:accounts.accountCount', { count: institution.accounts.length })}</p>
                             </div>
@@ -134,6 +135,7 @@ export const AccountsTab: React.FC = () => {
                                             <RenamableName name={account.name} label={account.name} className="text-sm font-medium text-primary"
                                                 onRename={name => apply(() => accountManagementService.renameAccount(account.id, name), true)} />
                                             <p className="flex flex-wrap items-center gap-x-1 text-xs text-secondary">
+                                                <WrapperBadge wrapper={account.wrapperType as WrapperType | undefined} className="mr-1" />
                                                 {account.type === 'checking' || account.type === 'savings' ? (
                                                     // A checking account takes bank operations, a savings account its operations or its balance
                                                     <select
@@ -155,7 +157,7 @@ export const AccountsTab: React.FC = () => {
                                             <>
                                                 <Link to="/settings?tab=connections" title={t('settings:accounts.syncedHelp')}
                                                     className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-full bg-positive-subtle text-positive">
-                                                    <Link2 size={12} aria-hidden="true" />
+                                                    <Link2 size={14} aria-hidden="true" />
                                                     {t('settings:accounts.syncedBy', { source: account.syncedBy.label })}
                                                 </Link>
                                                 {/* One account of a bank can stop syncing and go, its other accounts keep syncing (TGLA-254) */}

@@ -39,19 +39,19 @@ export const CashflowTaxCard: React.FC<{ year: string; profile: FiscalProfile; c
     const total = items.reduce((sum, item) => sum + item.estimate, 0);
 
     return (
-        <section className="bg-card border border-subtle rounded-2xl p-6 space-y-4 shadow-md" aria-label={t('tax:optimization.cashflowCredits.title', { year })}>
+        <section className="bg-card border border-subtle rounded-2xl p-6 space-y-4" aria-label={t('tax:optimization.cashflowCredits.title', { year })}>
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
                     <div className="p-2.5 rounded-xl bg-brand/10 text-brand"><HandCoins size={20} aria-hidden="true" /></div>
                     <div>
-                        <h3 className="text-lg font-bold text-primary">{t('tax:optimization.cashflowCredits.title', { year })}</h3>
+                        <h3 className="text-lg font-medium text-primary">{t('tax:optimization.cashflowCredits.title', { year })}</h3>
                         <p className="text-xs text-secondary">{t('tax:optimization.cashflowCredits.subtitle')}</p>
                     </div>
                 </div>
                 {items.length > 0 && (
                     <div className="text-right">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{t('tax:optimization.cashflowCredits.total')}</p>
-                        <p className="text-2xl font-bold text-positive tabular-nums">{money(total)}</p>
+                        <p className="text-xs font-medium text-tertiary">{t('tax:optimization.cashflowCredits.total')}</p>
+                        <p className="text-2xl font-medium text-positive tabular-nums">{money(total)}</p>
                     </div>
                 )}
             </div>
@@ -65,7 +65,7 @@ export const CashflowTaxCard: React.FC<{ year: string; profile: FiscalProfile; c
                         return (
                             <li key={item.kind} className="py-3 flex flex-wrap items-center gap-3">
                                 <div className="flex-1 min-w-56">
-                                    <p className="text-sm font-semibold text-primary">{t(`tax:optimization.cashflowCredits.kinds.${item.kind}`)}</p>
+                                    <p className="text-sm font-medium text-primary">{t(`tax:optimization.cashflowCredits.kinds.${item.kind}`)}</p>
                                     <p className="text-xs text-tertiary">
                                         {item.kind === 'per'
                                             ? (result?.marginalRate !== undefined
@@ -75,9 +75,9 @@ export const CashflowTaxCard: React.FC<{ year: string; profile: FiscalProfile; c
                                         {item.cap !== undefined && item.kind !== 'per' && ` · ${t('tax:optimization.cashflowCredits.cap', { cap: money(item.cap) })}`}
                                     </p>
                                 </div>
-                                <span className="text-sm font-bold text-positive tabular-nums">{money(item.estimate)}</span>
+                                <span className="text-sm font-medium text-positive tabular-nums">{money(item.estimate)}</span>
                                 {category && (
-                                    <Link to={`/cashflow/operations?category=${category}`} className="text-xs font-semibold text-brand hover:underline">
+                                    <Link to={`/cashflow/operations?category=${category}`} className="text-xs font-medium text-brand hover:underline">
                                         {t('tax:optimization.cashflowCredits.see', { count: item.operationIds.length })}
                                     </Link>
                                 )}

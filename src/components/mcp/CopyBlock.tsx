@@ -26,11 +26,11 @@ export const CopyBlock: React.FC<CopyBlockProps> = ({ title, text, display, scro
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-medium text-secondary">{title}</span>
         <button type="button" onClick={copy} aria-label={`${t('ai:mcpBridge.copy')}: ${title}`} className="flex items-center gap-1.5 text-xs text-secondary hover:text-primary transition-colors">
-          {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
+          {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
           <span>{copied ? t('ai:mcpBridge.copied') : t('ai:mcpBridge.copy')}</span>
         </button>
       </div>
-      <pre className={`p-3 rounded-xl bg-subtle border border-subtle text-[11px] font-mono text-primary overflow-x-auto whitespace-pre-wrap break-all ${scrollable ? 'max-h-40 overflow-y-auto' : ''}`}>{display ?? text}</pre>
+      <pre className={`p-3 rounded-xl bg-subtle border border-subtle text-xs font-mono text-primary overflow-x-auto whitespace-pre-wrap break-all ${scrollable ? 'max-h-40 overflow-y-auto' : ''}`}>{display ?? text}</pre>
     </div>
   );
 };

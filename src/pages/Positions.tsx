@@ -22,6 +22,7 @@ import { instrumentService } from '../services/instrumentService';
 import { metalReferenceOf } from '../services/portfolio/metalValuation';
 import { STAGGER_DELAY_MS } from '../constants/animations';
 import { monthsBetween } from '../services/portfolio/revaluationReminders';
+import { AssetClassLabel } from '../components/icons/assets/AssetClassLabel';
 
 const Positions: React.FC = () => {
   const { t } = useTranslation('portfolio');
@@ -117,12 +118,12 @@ const Positions: React.FC = () => {
   );
   const isLoading = dataLoading && globalPositions.length === 0;
 
-  const cardStyle = "rounded-xl bg-card shadow-lg border border-subtle";
+  const cardStyle = "rounded-xl bg-card border border-subtle";
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-subtle">
-        <h1 className="text-3xl font-bold text-primary">{t('navigation:menu.positions')}</h1>
+        <h1 className="text-3xl font-medium text-primary">{t('navigation:menu.positions')}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link to="/import?tab=asset">
             <Button variant="secondary" className="flex items-center gap-2">
@@ -199,23 +200,23 @@ const Positions: React.FC = () => {
       <div className={`${cardStyle} overflow-hidden`}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left text-secondary">
-            <thead className="text-xs text-tertiary uppercase bg-subtle border-b border-subtle">
+            <thead className="text-xs text-tertiary bg-subtle border-b border-subtle">
               <tr>
-                <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('positions.table.instrument')}</th>
-                <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('positions.table.sourceBank')}</th>
-                <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('positions.table.quantity')}</th>
-                <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('positions.table.avgCost')}</th>
-                <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('positions.table.price')}</th>
-                <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('positions.table.marketValue')}</th>
-                 <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('positions.table.unrealizedPl')}</th>
-                <th scope="col" className="px-6 py-4 font-medium tracking-wider text-center">{t('positions.table.currency')}</th>
-                <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('positions.table.actions')}</th>
+                <th scope="col" className="px-4 py-3 font-medium">{t('positions.table.instrument')}</th>
+                <th scope="col" className="px-4 py-3 font-medium">{t('positions.table.sourceBank')}</th>
+                <th scope="col" className="px-4 py-3 font-medium text-right">{t('positions.table.quantity')}</th>
+                <th scope="col" className="px-4 py-3 font-medium text-right">{t('positions.table.avgCost')}</th>
+                <th scope="col" className="px-4 py-3 font-medium text-right">{t('positions.table.price')}</th>
+                <th scope="col" className="px-4 py-3 font-medium text-right">{t('positions.table.marketValue')}</th>
+                 <th scope="col" className="px-4 py-3 font-medium text-right">{t('positions.table.unrealizedPl')}</th>
+                <th scope="col" className="px-4 py-3 font-medium text-center">{t('positions.table.currency')}</th>
+                <th scope="col" className="px-4 py-3 font-medium text-right">{t('positions.table.actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-subtle">
               {isLoading ? (
                 <tr>
-                  <td colSpan={9} className="px-6 py-8 text-center text-tertiary">
+                  <td colSpan={9} className="px-4 py-8 text-center text-tertiary">
                     {t('common:labels.loading')}
                   </td>
                 </tr>
@@ -248,50 +249,50 @@ const Positions: React.FC = () => {
                     className="hover:bg-subtle transition-colors animate-row-in"
                     style={{ animationDelay: `${idx * STAGGER_DELAY_MS}ms`, animationFillMode: 'both' }}
                   >
-                    <td className="px-6 py-4 font-medium text-primary whitespace-nowrap">
+                    <td className="px-4 py-3 font-medium text-primary whitespace-nowrap">
                       <div className="flex flex-col">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold">{pos.instrument}</span>
+                          <span className="font-medium">{pos.instrument}</span>
                           {isUntracked && (
                             <div 
-                              className="flex items-center gap-1 bg-warning-subtle text-warning text-[10px] font-semibold px-2 py-0.5 rounded-full border border-warning/20"
+                              className="flex items-center gap-1 bg-warning-subtle text-warning text-xs font-medium px-2 py-0.5 rounded-full border border-warning/20"
                               title={t('positions.badges.untrackedTooltip')}
                             >
-                              <AlertTriangle size={12} />
+                              <AlertTriangle size={14} />
                               <span>{t('positions.badges.untracked')}</span>
                             </div>
                           )}
                         </div>
                         <div className="flex gap-2 text-xs text-secondary items-center mt-0.5">
-                          <span>{pos.symbol}</span>
-                          {pos.type === 'Cash' && <span className="bg-success/10 text-success px-1 rounded-sm">{t('positions.badges.cash')}</span>}
+                          <AssetClassLabel type={pos.type} label={<span className="font-mono">{pos.symbol}</span>} />
+                          {pos.type === 'Cash' && <span className="border border-subtle text-tertiary px-1 rounded-sm">{t('positions.badges.cash')}</span>}
                           {isManualPriced && !isUntracked && (valuation === 'reference'
-                            ? <span className="bg-accent-gold/10 text-accent-gold px-1 rounded-sm" title={t('positions.badges.referencePriceTooltip')}>{t('positions.badges.referencePrice')}</span>
+                            ? <span className="border border-subtle text-secondary px-1 rounded-sm" title={t('positions.badges.referencePriceTooltip')}>{t('positions.badges.referencePrice')}</span>
                             : valuation === 'estimate'
                             ? <span className="bg-subtle text-secondary px-1 rounded-sm" title={t('positions.badges.estimateTooltip')}>{t('positions.badges.estimate')}</span>
                             : <span className="bg-subtle text-secondary px-1 rounded-sm" title={t('positions.badges.manualPriceTooltip')}>{t('positions.badges.manualPrice')}</span>)}
                           {partialValue && <span className="bg-warning/10 text-warning px-1 rounded-sm" title={t('positions.badges.partialValueTooltip')}>{t('positions.badges.partialValue')}</span>}
-                          {paperMetal && <span className="bg-accent-gold/10 text-accent-gold px-1 rounded-sm" title={t('positions.badges.paperMetalTooltip')}>{t(`positions.badges.paperMetal.${paperMetal}`)}</span>}
+                          {paperMetal && <span className="border border-subtle text-secondary px-1 rounded-sm" title={t('positions.badges.paperMetalTooltip')}>{t(`positions.badges.paperMetal.${paperMetal}`)}</span>}
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-secondary">
+                    <td className="px-4 py-3 text-secondary">
                       {pos.type === 'Cash' ? (
                         <div className="flex flex-col">
-                          <span className="font-semibold text-primary">{pos.bankName || pos.source}</span>
+                          <span className="font-medium text-primary">{pos.bankName || pos.source}</span>
                           <span className="text-xs">{pos.accountName || t('positions.fallback.mainAccount')}</span>
                         </div>
                       ) : (
                         pos.source || t('positions.fallback.noSource')
                       )}
                     </td>
-                    <td className="px-6 py-4 text-right" title={sharedProperty ? t('positions.badges.propertyShareTooltip') : undefined}>
+                    <td className="px-4 py-3 text-right" title={sharedProperty ? t('positions.badges.propertyShareTooltip') : undefined}>
                       {sharedProperty
                         ? pos.quantity.toLocaleString(locale, { style: 'percent', maximumFractionDigits: 2 })
                         : pos.quantity.toLocaleString(locale, { maximumFractionDigits: 8 })}
                     </td>
-                    <td className="px-6 py-4 text-right">{formatCurrency(pos.avgCost, posCurr, locale)}</td>
-                    <td className="px-6 py-4 text-right text-tertiary">
+                    <td className="px-4 py-3 text-right">{formatCurrency(pos.avgCost, posCurr, locale)}</td>
+                    <td className="px-4 py-3 text-right text-tertiary">
                       <span>{formatCurrency(pos.lastPrice, posCurr, locale)}</span>
                       {valuedOn && (
                         <div className="text-xs" title={t('positions.badges.valuedOnTooltip')}>
@@ -305,15 +306,15 @@ const Positions: React.FC = () => {
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="font-semibold text-primary">{formatCurrency(pos.marketValue, posCurr, locale)}</div>
+                    <td className="px-4 py-3 text-right">
+                      <div className="font-medium text-primary">{formatCurrency(pos.marketValue, posCurr, locale)}</div>
                       {isForeign && (
                         <div className="text-xs text-tertiary font-normal">
                           ≈ {formatCurrency(convertedValue, prefCurrency, locale)}
                         </div>
                       )}
                     </td>
-                    <td className={`px-6 py-4 text-right font-medium ${pos.unrealizedPL >= 0 ? 'text-accent-green' : 'text-accent-red'}`}>
+                    <td className={`px-4 py-3 text-right font-medium ${pos.unrealizedPL >= 0 ? 'text-positive' : 'text-negative'}`}>
                       <div>{pos.unrealizedPL >= 0 ? '+' : ''}{formatCurrency(pos.unrealizedPL, posCurr, locale)} <span className="text-xs opacity-70">({pos.unrealizedPLPercent.toFixed(2)}%)</span></div>
                       {isForeign && (
                         <div className="text-xs opacity-80 font-normal">
@@ -321,12 +322,12 @@ const Positions: React.FC = () => {
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className={`px-2 py-0.5 rounded-sm text-xs ${isForeign ? 'bg-primary/10 text-primary font-bold' : 'text-secondary'}`}>
+                    <td className="px-4 py-3 text-center">
+                      <span className={`px-2 py-0.5 rounded-sm text-xs ${isForeign ? 'bg-primary/10 text-primary font-medium' : 'text-secondary'}`}>
                         {posCurr}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-1">
                         {pos.type !== 'Cash' && (
                           <>

@@ -40,7 +40,7 @@ const fieldLabelKey = (field: MappableField): string =>
 const SummaryChip: React.FC<{ icon: LucideIcon; classes: string; iconClass: string; count: number; label: string }> = ({ icon: Icon, classes, iconClass, count, label }) => (
     <span className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-primary ${classes}`}>
         <Icon size={16} aria-hidden="true" className={iconClass} />
-        <span className="font-bold">{count}</span>
+        <span className="font-medium">{count}</span>
         <span>{label}</span>
     </span>
 );
@@ -75,14 +75,14 @@ const RequiredFields: React.FC<{ mappings: Partial<FieldMappings>; cashAccount?:
 
     return (
         <div role="status" aria-label={t('importWizard.mapping.match.required.title')} className="rounded-xl border border-subtle bg-subtle p-4 space-y-2">
-            <p className="text-xs font-bold text-primary uppercase">{t('importWizard.mapping.match.required.title')}</p>
+            <p className="text-xs font-medium text-primary">{t('importWizard.mapping.match.required.title')}</p>
             {items.map(item => {
                 const Icon = item.state ? CheckCircle2 : AlertTriangle;
                 return (
                     <div key={item.key} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                         <Icon size={16} aria-hidden="true" className={item.state ? 'text-positive' : 'text-warning'} />
                         <span className="font-medium text-primary">{item.label}</span>
-                        <span className={item.state ? 'text-primary' : 'font-semibold text-primary'}>
+                        <span className={item.state ? 'text-primary' : 'font-medium text-primary'}>
                             {item.state ?? t('importWizard.mapping.match.required.missing')}
                         </span>
                     </div>
@@ -107,7 +107,7 @@ const ColumnRow: React.FC<{
             className="grid gap-3 p-4 border-b border-subtle last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] md:items-start"
         >
             <div className="min-w-0 space-y-1.5">
-                <p className="font-semibold text-primary truncate" title={column.header}>{column.header}</p>
+                <p className="font-medium text-primary truncate" title={column.header}>{column.header}</p>
                 <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium text-primary ${style.classes}`}>
                     <StatusIcon size={12} aria-hidden="true" className={style.iconClass} />
                     {t(style.labelKey)}
@@ -196,8 +196,8 @@ const ColumnMappingTable: React.FC<ColumnMappingTableProps> = ({
             type="button"
             aria-pressed={filter === id}
             onClick={() => chooseFilter(id)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all focus:outline-hidden focus:ring-2 focus:ring-primary ${filter === id
-                ? 'bg-card text-primary shadow-xs'
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary ${filter === id
+                ? 'bg-card text-primary'
                 : 'text-secondary hover:text-primary'}`}
         >
             {label}
@@ -205,9 +205,9 @@ const ColumnMappingTable: React.FC<ColumnMappingTableProps> = ({
     );
 
     return (
-        <section aria-labelledby={headingId} className="bg-card border border-subtle rounded-xl p-4 sm:p-6 space-y-5 shadow-xs">
+        <section aria-labelledby={headingId} className="bg-card border border-subtle rounded-2xl p-4 sm:p-6 space-y-5">
             <header>
-                <h2 id={headingId} className="text-lg font-bold text-primary">{t('importWizard.mapping.match.title')}</h2>
+                <h2 id={headingId} className="text-lg font-medium text-primary">{t('importWizard.mapping.match.title')}</h2>
                 <p className="text-secondary text-sm mt-1">{t('importWizard.mapping.match.intro')}</p>
                 <p className="text-secondary text-xs mt-1">{t('importWizard.mapping.match.fileStats', { columns: summary.total, rows: rowCount })}</p>
             </header>
@@ -234,7 +234,7 @@ const ColumnMappingTable: React.FC<ColumnMappingTableProps> = ({
                 <p className="text-sm text-secondary py-6 text-center">{t('importWizard.mapping.match.allSorted')}</p>
             ) : (
                 <div className="rounded-xl border border-subtle overflow-hidden">
-                    <div aria-hidden="true" className="hidden md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-3 bg-subtle px-4 py-2 text-xs font-bold uppercase text-secondary">
+                    <div aria-hidden="true" className="hidden md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-3 bg-subtle px-4 py-2 text-xs font-medium text-secondary">
                         <span>{t('importWizard.mapping.match.table.column')}</span>
                         <span>{t('importWizard.mapping.match.table.samples')}</span>
                         <span>{t('importWizard.mapping.match.table.field')}</span>

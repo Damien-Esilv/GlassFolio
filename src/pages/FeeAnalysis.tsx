@@ -21,6 +21,7 @@ import { currencyService } from '../services/currencyService';
 import AnimatedCounter from '../components/AnimatedCounter';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
 import { CHART_SERIES_PALETTE, CHART_BAR_CURSOR } from '../constants/themeTokens';
+import { CHART_AXIS_TICK } from '../constants/charts';
 
 const FeeAnalysis: React.FC = () => {
    const { t } = useTranslation();
@@ -167,7 +168,7 @@ const FeeAnalysis: React.FC = () => {
       });
    }, [selectedCompareSymbols, allocationTab, t]);
 
-   const cardStyle = "rounded-2xl bg-card p-6 shadow-lg border border-border";
+   const cardStyle = "rounded-2xl bg-card p-6 border border-border";
    const ETF_COLORS = CHART_SERIES_PALETTE.map(slot => slot.cssVar);
 
    return (
@@ -176,7 +177,7 @@ const FeeAnalysis: React.FC = () => {
          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-subtle">
             <div className="flex items-center gap-4">
                <div>
-                  <h1 className="text-3xl font-bold text-primary">{t('reports:feeAnalysis.title')}</h1>
+                  <h1 className="text-3xl font-medium text-primary">{t('reports:feeAnalysis.title')}</h1>
                </div>
             </div>
          </div>
@@ -186,12 +187,12 @@ const FeeAnalysis: React.FC = () => {
             {/* 1. Current Management Fees */}
             <div className={cardStyle}>
                <div className="flex items-center justify-between mb-2">
-                  <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:feeAnalysis.currentAnnualFees')}</span>
+                  <span className="text-tertiary text-xs font-medium">{t('reports:feeAnalysis.currentAnnualFees')}</span>
                   <Coins size={18} className="text-tertiary" />
                </div>
-               <div className="text-3xl font-extrabold text-primary">
+               <div className="text-3xl font-medium text-primary">
                   <AnimatedCounter value={feeAnalysis.currentAnnualFees} currency={currency} locale={locale} />
-                  <span className="text-sm font-semibold text-tertiary"> {t('reports:feeAnalysis.perYear')}</span>
+                  <span className="text-sm font-medium text-tertiary"> {t('reports:feeAnalysis.perYear')}</span>
                </div>
                <p className="text-tertiary text-xs mt-1">{t('reports:feeAnalysis.currentFeesDesc')}</p>
             </div>
@@ -199,12 +200,12 @@ const FeeAnalysis: React.FC = () => {
             {/* 2. Yahoo Similar Alternative Fees */}
             <div className={cardStyle}>
                <div className="flex items-center justify-between mb-2">
-                  <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:feeAnalysis.alternativeAnnualFees')}</span>
+                  <span className="text-tertiary text-xs font-medium">{t('reports:feeAnalysis.alternativeAnnualFees')}</span>
                   <Percent size={18} className="text-brand" />
                </div>
-               <div className="text-3xl font-extrabold text-brand">
+               <div className="text-3xl font-medium text-brand">
                   <AnimatedCounter value={feeAnalysis.alternativeAnnualFees} currency={currency} locale={locale} />
-                  <span className="text-sm font-semibold text-tertiary"> {t('reports:feeAnalysis.perYear')}</span>
+                  <span className="text-sm font-medium text-tertiary"> {t('reports:feeAnalysis.perYear')}</span>
                </div>
                <p className="text-tertiary text-xs mt-1">{t('reports:feeAnalysis.alternativeFeesDesc')}</p>
             </div>
@@ -212,12 +213,12 @@ const FeeAnalysis: React.FC = () => {
             {/* 3. Potential Annual Savings */}
             <div className={cardStyle}>
                <div className="flex items-center justify-between mb-2">
-                  <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:feeAnalysis.potentialAnnualSavings')}</span>
+                  <span className="text-tertiary text-xs font-medium">{t('reports:feeAnalysis.potentialAnnualSavings')}</span>
                   <Coins size={18} className="text-accent-green" />
                </div>
-               <div className="text-3xl font-extrabold text-accent-green">
+               <div className="text-3xl font-medium text-accent-green">
                   <AnimatedCounter value={feeAnalysis.potentialAnnualSavings} currency={currency} locale={locale} />
-                  <span className="text-sm font-semibold text-tertiary"> {t('reports:feeAnalysis.perYear')}</span>
+                  <span className="text-sm font-medium text-tertiary"> {t('reports:feeAnalysis.perYear')}</span>
                </div>
                <p className="text-tertiary text-xs mt-1">{t('reports:feeAnalysis.potentialSavingsDesc')}</p>
             </div>
@@ -229,7 +230,7 @@ const FeeAnalysis: React.FC = () => {
                <div className="w-12 h-12 rounded-full bg-subtle flex items-center justify-center mx-auto mb-3 text-tertiary">
                   <Layers size={24} />
                </div>
-               <h3 className="text-lg font-bold text-primary mb-1">{t('reports:feeAnalysis.noEtfHeldTitle')}</h3>
+               <h3 className="text-lg font-medium text-primary mb-1">{t('reports:feeAnalysis.noEtfHeldTitle')}</h3>
                <p className="text-tertiary text-sm max-w-md mx-auto">{t('reports:feeAnalysis.noEtfHeldDesc')}</p>
             </div>
          ) : optimizableRecs.length === 0 ? (
@@ -237,13 +238,13 @@ const FeeAnalysis: React.FC = () => {
             <div className={`${cardStyle} border-accent-green/30 bg-accent-green/5 space-y-6`}>
                <div className="flex items-start gap-4">
                   <div className="p-3 rounded-2xl bg-accent-green/10 text-accent-green shrink-0">
-                     <Coins size={28} />
+                     <Coins size={24} />
                   </div>
                   <div>
                      <div className="flex items-center gap-2">
-                        <h3 className="text-xl font-bold text-primary">{t('reports:feeAnalysis.allOptimizedTitle')}</h3>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-green/10 text-accent-green text-xs font-bold">
-                           <CheckCircle2 size={12} />
+                        <h3 className="text-xl font-medium text-primary">{t('reports:feeAnalysis.allOptimizedTitle')}</h3>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-green/10 text-accent-green text-xs font-medium">
+                           <CheckCircle2 size={14} />
                            {t('reports:feeAnalysis.fullyOptimal')}
                         </span>
                      </div>
@@ -254,21 +255,21 @@ const FeeAnalysis: React.FC = () => {
                {/* Table of held optimized ETFs */}
                {alreadyOptimizedRecs.length > 0 && (
                   <div className="pt-4 border-t border-subtle">
-                     <h4 className="text-xs font-bold uppercase tracking-wider text-tertiary mb-3">{t('reports:feeAnalysis.heldEtf')} ({alreadyOptimizedRecs.length})</h4>
+                     <h4 className="text-xs font-medium text-tertiary mb-3">{t('reports:feeAnalysis.heldEtf')} ({alreadyOptimizedRecs.length})</h4>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {alreadyOptimizedRecs.map((rec, idx) => (
-                           <div key={idx} className="p-4 rounded-xl bg-card border border-border flex items-center justify-between">
+                           <div key={idx} className="p-4 rounded-2xl bg-card border border-border flex items-center justify-between">
                               <div className="flex items-center gap-3">
-                                 <div className="w-9 h-9 rounded-xl bg-subtle flex items-center justify-center font-bold text-xs text-primary">
+                                 <div className="w-9 h-9 rounded-xl bg-subtle flex items-center justify-center font-medium text-xs text-primary">
                                     {rec.heldPosition.symbol}
                                  </div>
                                  <div>
-                                    <p className="font-bold text-sm text-primary">{rec.heldPosition.symbol}</p>
+                                    <p className="font-medium text-sm text-primary">{rec.heldPosition.symbol}</p>
                                     <p className="text-xs text-tertiary truncate max-w-[180px]">{rec.heldPosition.instrument}</p>
                                  </div>
                               </div>
                               <div className="text-right">
-                                 <span className="text-xs font-bold text-accent-green bg-accent-green/10 px-2.5 py-1 rounded-lg">
+                                 <span className="text-xs font-medium text-accent-green bg-accent-green/10 px-2.5 py-1 rounded-lg">
                                     {t('reports:feeAnalysis.terPrefix', { value: rec.currentTer.toFixed(2) })}
                                  </span>
                               </div>
@@ -283,10 +284,10 @@ const FeeAnalysis: React.FC = () => {
             <div className={cardStyle}>
                <div className="flex items-center justify-between mb-4">
                   <div>
-                     <h3 className="text-xl font-bold text-primary">{t('reports:feeAnalysis.optimizationsFoundTitle')}</h3>
+                     <h3 className="text-xl font-medium text-primary">{t('reports:feeAnalysis.optimizationsFoundTitle')}</h3>
                      <p className="text-tertiary text-xs">{t('reports:feeAnalysis.optimizationsFoundSubtitle')}</p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-bold">
+                  <span className="px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-medium">
                      {t('reports:feeAnalysis.assetsToOptimize', { count: optimizableRecs.length })}
                   </span>
                </div>
@@ -300,10 +301,10 @@ const FeeAnalysis: React.FC = () => {
                         <div
                            key={idx}
                            onClick={() => handleSelectOptimizationCard(idx, rec)}
-                           className={`p-5 rounded-2xl border transition-all cursor-pointer ${
+                           className={`p-5 rounded-2xl border transition-colors cursor-pointer ${
                               isSelected
-                                 ? 'bg-brand/5 border-brand ring-2 ring-brand/20 shadow-md'
-                                 : 'bg-subtle/30 border-subtle hover:border-brand/40 hover:bg-subtle/50'
+                                 ? 'bg-brand/5 border-brand ring-2 ring-brand/20'
+                                 : 'bg-subtle/30 border-subtle hover:border-strong hover:bg-subtle/50'
                            }`}
                         >
                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -311,15 +312,15 @@ const FeeAnalysis: React.FC = () => {
                               <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1">
                                  {/* Held Asset */}
                                  <div className="flex-1 p-3 rounded-xl bg-card border border-border">
-                                    <span className="text-[10px] font-bold text-tertiary uppercase tracking-wider block mb-1">
+                                    <span className="text-xs font-medium text-tertiary block mb-1">
                                        {t('reports:feeAnalysis.heldAssetLabel')}
                                     </span>
                                     <div className="flex items-baseline justify-between">
-                                       <span className="font-extrabold text-primary text-base">{rec.heldPosition.symbol}</span>
-                                       <span className="text-xs font-bold text-secondary">{t('reports:feeAnalysis.terSuffix', { value: rec.currentTer.toFixed(2) })}</span>
+                                       <span className="font-medium text-primary text-base">{rec.heldPosition.symbol}</span>
+                                       <span className="text-xs font-medium text-secondary">{t('reports:feeAnalysis.terSuffix', { value: rec.currentTer.toFixed(2) })}</span>
                                     </div>
                                     <p className="text-xs text-tertiary truncate mt-0.5">{rec.heldPosition.instrument}</p>
-                                    <p className="text-xs font-semibold text-primary mt-1">
+                                    <p className="text-xs font-medium text-primary mt-1">
                                        {formatCurrency(rec.currentAnnualCost, currency, locale)} {t('reports:feeAnalysis.perYear')}
                                     </p>
                                  </div>
@@ -330,16 +331,16 @@ const FeeAnalysis: React.FC = () => {
                                  </div>
 
                                  {/* Recommended Alternative */}
-                                 <div className="flex-1 p-3 rounded-xl bg-card border border-brand/30 shadow-xs">
-                                    <span className="text-[10px] font-bold text-brand uppercase tracking-wider block mb-1">
+                                 <div className="flex-1 p-3 rounded-xl bg-card border border-brand/30">
+                                    <span className="text-xs font-medium text-brand block mb-1">
                                        {t('reports:feeAnalysis.recommendedAlternativeLabel')}
                                     </span>
                                     <div className="flex items-baseline justify-between">
-                                       <span className="font-extrabold text-brand text-base">{rec.cheapestSimilar.symbol}</span>
-                                       <span className="text-xs font-bold text-accent-green">{t('reports:feeAnalysis.terSuffix', { value: rec.cheapestSimilar.ter.toFixed(2) })}</span>
+                                       <span className="font-medium text-brand text-base">{rec.cheapestSimilar.symbol}</span>
+                                       <span className="text-xs font-medium text-accent-green">{t('reports:feeAnalysis.terSuffix', { value: rec.cheapestSimilar.ter.toFixed(2) })}</span>
                                     </div>
                                     <p className="text-xs text-tertiary truncate mt-0.5">{rec.cheapestSimilar.name}</p>
-                                    <p className="text-xs font-semibold text-accent-green mt-1">
+                                    <p className="text-xs font-medium text-accent-green mt-1">
                                        {formatCurrency(rec.cheapestAnnualCost, currency, locale)} {t('reports:feeAnalysis.perYear')}
                                     </p>
                                  </div>
@@ -348,12 +349,12 @@ const FeeAnalysis: React.FC = () => {
                               {/* Right: Potential Savings & Action Selection Button */}
                               <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-subtle shrink-0">
                                  <div className="text-left md:text-right">
-                                    <span className="text-[10px] font-bold text-tertiary uppercase tracking-wider block">
+                                    <span className="text-xs font-medium text-tertiary block">
                                        {t('reports:feeAnalysis.potentialAnnualSavings')}
                                     </span>
-                                    <span className="text-lg font-extrabold text-accent-green">
+                                    <span className="text-lg font-medium text-accent-green">
                                        +{formatCurrency(rec.annualSavings, currency, locale)}
-                                       <span className="text-xs font-semibold text-tertiary"> {t('reports:feeAnalysis.perYear')}</span>
+                                       <span className="text-xs font-medium text-tertiary"> {t('reports:feeAnalysis.perYear')}</span>
                                     </span>
                                  </div>
 
@@ -362,9 +363,9 @@ const FeeAnalysis: React.FC = () => {
                                        e.stopPropagation();
                                        handleSelectOptimizationCard(idx, rec);
                                     }}
-                                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 ${
+                                    className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors inline-flex items-center gap-1.5 ${
                                        isSelected
-                                          ? 'bg-brand text-white shadow-xs'
+                                          ? 'bg-brand text-white'
                                           : 'bg-brand/10 hover:bg-brand/20 text-brand'
                                     }`}
                                  >
@@ -391,12 +392,12 @@ const FeeAnalysis: React.FC = () => {
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-subtle">
                <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-brand/10 text-brand">
-                     <Scale size={22} />
+                     <Scale size={20} />
                   </div>
                   <div>
-                     <h3 className="text-xl font-bold text-primary">{t('reports:feeAnalysis.comparisonDashboardTitle')}</h3>
+                     <h3 className="text-xl font-medium text-primary">{t('reports:feeAnalysis.comparisonDashboardTitle')}</h3>
                      <p className="text-tertiary text-xs">
-                        {t('reports:feeAnalysis.comparisonDashboardSubtitle')}: <span className="font-bold text-brand">{selectedCompareSymbols.join(' vs ')}</span>
+                        {t('reports:feeAnalysis.comparisonDashboardSubtitle')}: <span className="font-medium text-brand">{selectedCompareSymbols.join(' vs ')}</span>
                      </p>
                   </div>
                </div>
@@ -405,14 +406,14 @@ const FeeAnalysis: React.FC = () => {
                <div className="flex flex-wrap items-center gap-3">
                   {/* Time Period Selector */}
                   <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
-                     <span className="text-xs font-semibold text-tertiary px-1.5">{t('reports:feeAnalysis.period')}:</span>
+                     <span className="text-xs font-medium text-tertiary px-1.5">{t('reports:feeAnalysis.period')}:</span>
                      {(['6M', '1Y', '3Y', '5Y'] as const).map((p) => (
                         <button
                            key={p}
                            onClick={() => setComparePeriod(p)}
-                           className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
+                           className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
                               comparePeriod === p
-                                 ? 'bg-card text-brand shadow-xs border border-subtle'
+                                 ? 'bg-card text-brand border border-subtle'
                                  : 'text-secondary hover:text-primary'
                            }`}
                         >
@@ -425,9 +426,9 @@ const FeeAnalysis: React.FC = () => {
                   <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      <button
                         onClick={() => setCompareScaleMode('global')}
-                        className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
                            compareScaleMode === 'global'
-                              ? 'bg-card text-primary shadow-xs border border-subtle'
+                              ? 'bg-card text-primary border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -435,9 +436,9 @@ const FeeAnalysis: React.FC = () => {
                      </button>
                      <button
                         onClick={() => setCompareScaleMode('zoomed')}
-                        className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
                            compareScaleMode === 'zoomed'
-                              ? 'bg-card text-primary shadow-xs border border-subtle'
+                              ? 'bg-card text-primary border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -461,7 +462,7 @@ const FeeAnalysis: React.FC = () => {
             {/* Performance Comparison Line Chart */}
             <div className="mb-8">
                <div className="flex items-center justify-between mb-3">
-                  <h4 className="text-sm font-bold text-primary">
+                  <h4 className="text-sm font-medium text-primary">
                      {t('reports:feeAnalysis.performanceChartTitle', { period: comparePeriod })}
                   </h4>
                   <span className="text-xs text-tertiary font-medium">
@@ -478,7 +479,7 @@ const FeeAnalysis: React.FC = () => {
                            dataKey="month"
                            axisLine={false}
                            tickLine={false}
-                           tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                           tick={CHART_AXIS_TICK}
                            interval="equidistantPreserveStart"
                            minTickGap={30}
                            dy={10}
@@ -487,17 +488,17 @@ const FeeAnalysis: React.FC = () => {
                            domain={compareScaleMode === 'global' ? ['auto', 'auto'] : ['dataMin - 0.5', 'dataMax + 0.5']}
                            axisLine={false}
                            tickLine={false}
-                           tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                           tick={CHART_AXIS_TICK}
                            tickFormatter={(val) => `${val}%`}
                         />
                         <Tooltip
                            content={({ active, payload }) => {
                               if (active && payload && payload.length) {
                                  return (
-                                    <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[170px]">
-                                       <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{payload[0].payload?.month}</p>
+                                    <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[170px]">
+                                       <p className="text-xs text-tertiary font-medium">{payload[0].payload?.month}</p>
                                        {payload.map((p, i) => (
-                                          <div key={i} className="flex justify-between items-center font-bold" style={{ color: p.color }}>
+                                          <div key={i} className="flex justify-between items-center font-medium" style={{ color: p.color }}>
                                              <span>{String(p.dataKey)}</span>
                                              <span>{p.value}%</span>
                                           </div>
@@ -533,11 +534,11 @@ const FeeAnalysis: React.FC = () => {
 
             {/* Key Metrics Comparison Table */}
             <div className="pt-6 border-t border-subtle">
-               <h4 className="text-sm font-bold text-primary mb-4">{t('reports:feeAnalysis.metricsTableTitle')}</h4>
+               <h4 className="text-sm font-medium text-primary mb-4">{t('reports:feeAnalysis.metricsTableTitle')}</h4>
                <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                      <thead>
-                        <tr className="border-b border-subtle text-tertiary text-xs font-bold uppercase">
+                        <tr className="border-b border-subtle text-tertiary text-xs font-medium">
                            <th className="pb-3 px-3">{t('reports:feeAnalysis.etfHeader')}</th>
                            <th className="pb-3 px-3">{t('reports:feeAnalysis.category')}</th>
                            <th className="pb-3 px-3">{t('reports:feeAnalysis.isin')}</th>
@@ -550,15 +551,15 @@ const FeeAnalysis: React.FC = () => {
                            const info = etfFeeService.getEtfInfo(sym);
                            return (
                               <tr key={sym} className="hover:bg-subtle/40 transition-colors">
-                                 <td className="py-3 px-3 font-bold text-primary">
+                                 <td className="py-3 px-3 font-medium text-primary">
                                     <div>
-                                       <p className="text-brand font-extrabold">{info.symbol}</p>
+                                       <p className="text-brand font-medium">{info.symbol}</p>
                                        <p className="text-tertiary text-xs truncate max-w-[220px]">{info.name}</p>
                                     </div>
                                  </td>
-                                 <td className="py-3 px-3 font-semibold text-secondary">{info.category}</td>
+                                 <td className="py-3 px-3 font-medium text-secondary">{info.category}</td>
                                  <td className="py-3 px-3 text-xs text-tertiary font-mono">{info.isin || t('reports:feeAnalysis.notAvailable')}</td>
-                                 <td className="py-3 px-3 font-bold text-right">
+                                 <td className="py-3 px-3 font-medium text-right">
                                     <span className={`px-2 py-0.5 rounded text-xs ${
                                        info.ter <= 0.20 ? 'bg-accent-green/10 text-accent-green' : 'bg-subtle text-primary'
                                     }`}>
@@ -573,7 +574,7 @@ const FeeAnalysis: React.FC = () => {
                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-subtle hover:bg-subtle/80 text-secondary text-xs font-medium transition-colors"
                                     >
                                        <span>{t('reports:feeAnalysis.yahooLink')}</span>
-                                       <ExternalLink size={12} />
+                                       <ExternalLink size={14} />
                                     </a>
                                  </td>
                               </tr>
@@ -590,10 +591,10 @@ const FeeAnalysis: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-subtle">
                <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-brand/10 text-brand">
-                     {allocationTab === 'sectors' ? <PieChart size={22} /> : <Globe size={22} />}
+                     {allocationTab === 'sectors' ? <PieChart size={20} /> : <Globe size={20} />}
                   </div>
                   <div>
-                     <h3 className="text-xl font-bold text-primary">{t('reports:feeAnalysis.allocationTitle')}</h3>
+                     <h3 className="text-xl font-medium text-primary">{t('reports:feeAnalysis.allocationTitle')}</h3>
                      <p className="text-tertiary text-xs">{t('reports:feeAnalysis.allocationSubtitle')}</p>
                   </div>
                </div>
@@ -602,9 +603,9 @@ const FeeAnalysis: React.FC = () => {
                <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                   <button
                      onClick={() => setAllocationTab('sectors')}
-                     className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all inline-flex items-center gap-1.5 ${
+                     className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1.5 ${
                         allocationTab === 'sectors'
-                           ? 'bg-card text-brand shadow-xs border border-subtle'
+                           ? 'bg-card text-brand border border-subtle'
                            : 'text-secondary hover:text-primary'
                      }`}
                   >
@@ -613,9 +614,9 @@ const FeeAnalysis: React.FC = () => {
                   </button>
                   <button
                      onClick={() => setAllocationTab('geography')}
-                     className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all inline-flex items-center gap-1.5 ${
+                     className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1.5 ${
                         allocationTab === 'geography'
-                           ? 'bg-card text-brand shadow-xs border border-subtle'
+                           ? 'bg-card text-brand border border-subtle'
                            : 'text-secondary hover:text-primary'
                      }`}
                   >
@@ -636,14 +637,14 @@ const FeeAnalysis: React.FC = () => {
                   return (
                      <div key={sym} className="p-3.5 rounded-xl bg-subtle/40 border border-subtle flex items-center justify-between">
                         <div>
-                           <span className="text-[10px] font-bold text-tertiary uppercase tracking-wider block">
+                           <span className="text-xs font-medium text-tertiary block">
                               {sym} — {allocationTab === 'sectors' ? t('reports:feeAnalysis.topSector') : t('reports:feeAnalysis.topRegion')}
                            </span>
-                           <span className="text-sm font-extrabold text-primary" style={{ color }}>
+                           <span className="text-sm font-medium text-primary" style={{ color }}>
                               {t(`reports:feeAnalysis.${topItem.labelKey}` as keyof typeof t) || topItem.labelKey}
                            </span>
                         </div>
-                        <span className="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-card border border-subtle text-primary">
+                        <span className="text-xs font-medium px-2.5 py-1 rounded-lg bg-card border border-subtle text-primary">
                            {topItem.percentage}%
                         </span>
                      </div>
@@ -659,23 +660,23 @@ const FeeAnalysis: React.FC = () => {
                         dataKey="categoryName"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                        tick={CHART_AXIS_TICK}
                         dy={10}
                      />
                      <YAxis
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                        tick={CHART_AXIS_TICK}
                         tickFormatter={(val) => `${val}%`}
                      />
                      <Tooltip cursor={CHART_BAR_CURSOR}
                         content={({ active, payload }) => {
                            if (active && payload && payload.length) {
                               return (
-                                 <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[170px]">
-                                    <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{payload[0].payload?.categoryName}</p>
+                                 <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[170px]">
+                                    <p className="text-xs text-tertiary font-medium">{payload[0].payload?.categoryName}</p>
                                     {payload.map((p, i) => (
-                                       <div key={i} className="flex justify-between items-center font-bold" style={{ color: p.color }}>
+                                       <div key={i} className="flex justify-between items-center font-medium" style={{ color: p.color }}>
                                           <span>{String(p.dataKey)}</span>
                                           <span>{p.value}%</span>
                                        </div>
@@ -708,7 +709,7 @@ const FeeAnalysis: React.FC = () => {
             <div className="pt-4 border-t border-subtle space-y-3">
                {allocationChartData.map((row, idx) => (
                   <div key={idx} className="p-3 rounded-xl bg-subtle/20 border border-subtle/40 space-y-2">
-                     <div className="flex justify-between items-center text-xs font-bold text-primary">
+                     <div className="flex justify-between items-center text-xs font-medium text-primary">
                         <span>{row.categoryName}</span>
                         <div className="flex gap-3">
                            {selectedCompareSymbols.map((sym, sIdx) => {
@@ -731,7 +732,7 @@ const FeeAnalysis: React.FC = () => {
                               <div
                                  key={sym}
                                  style={{ width: `${Math.min(val, 100)}%`, backgroundColor: color }}
-                                 className="h-full rounded-full transition-all"
+                                 className="h-full rounded-full transition-colors"
                                  title={`${sym}: ${val}%`}
                               />
                            );
@@ -746,7 +747,7 @@ const FeeAnalysis: React.FC = () => {
          <div className={cardStyle}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                <div>
-                  <h3 className="text-xl font-bold text-primary">{t('reports:feeAnalysis.feeDragTitle')}</h3>
+                  <h3 className="text-xl font-medium text-primary">{t('reports:feeAnalysis.feeDragTitle')}</h3>
                   <p className="text-tertiary text-xs">{t('reports:feeAnalysis.feeDragSubtitle')}</p>
                </div>
 
@@ -755,31 +756,31 @@ const FeeAnalysis: React.FC = () => {
                   <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      <button
                         onClick={() => setScaleMode('global')}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
                            scaleMode === 'global'
-                              ? 'bg-card text-primary shadow-xs border border-subtle'
+                              ? 'bg-card text-primary border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >{t('reports:feeAnalysis.global')}</button>
                      <button
                         onClick={() => setScaleMode('zoomed')}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
                            scaleMode === 'zoomed'
-                              ? 'bg-card text-primary shadow-xs border border-subtle'
+                              ? 'bg-card text-primary border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >{t('reports:feeAnalysis.zoom')}</button>
                   </div>
 
                   <div className="flex items-center gap-2 bg-subtle p-1 rounded-xl border border-subtle">
-                     <span className="text-xs font-semibold text-tertiary px-2">{t('reports:feeAnalysis.horizon')}:</span>
+                     <span className="text-xs font-medium text-tertiary px-2">{t('reports:feeAnalysis.horizon')}:</span>
                      {([10, 20, 30, 50] as const).map((years) => (
                         <button
                            key={years}
                            onClick={() => setHorizonYears(years)}
-                           className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                           className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
                               horizonYears === years
-                                 ? 'bg-card text-brand shadow-xs border border-subtle'
+                                 ? 'bg-card text-brand border border-subtle'
                                  : 'text-secondary hover:text-primary'
                            }`}
                         >
@@ -810,7 +811,7 @@ const FeeAnalysis: React.FC = () => {
                         dataKey="year"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                        tick={CHART_AXIS_TICK}
                         tickFormatter={(val) => t('reports:feeAnalysis.yearTick', { value: val })}
                         dy={10}
                      />
@@ -818,7 +819,7 @@ const FeeAnalysis: React.FC = () => {
                         domain={scaleMode === 'global' ? [0, 'auto'] : ['dataMin', 'auto']}
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                        tick={CHART_AXIS_TICK}
                         tickFormatter={(val: number) => new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(val)}
                      />
                      <Tooltip
@@ -830,17 +831,17 @@ const FeeAnalysis: React.FC = () => {
                               const savings = Number(optVal) - Number(curVal);
 
                               return (
-                                 <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[200px]">
-                                    <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{yr} {t('reports:feeAnalysis.years')}</p>
-                                    <div className="flex justify-between items-center text-accent-green font-bold">
+                                 <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[200px]">
+                                    <p className="text-xs text-tertiary font-medium">{yr} {t('reports:feeAnalysis.years')}</p>
+                                    <div className="flex justify-between items-center text-accent-green font-medium">
                                        <span>{t('reports:feeAnalysis.optimizedTerCurve')}</span>
                                        <span>{formatCurrency(Number(optVal), currency, locale, { maximumFractionDigits: 0 })}</span>
                                     </div>
-                                    <div className="flex justify-between items-center text-primary font-bold">
+                                    <div className="flex justify-between items-center text-primary font-medium">
                                        <span>{t('reports:feeAnalysis.currentTerCurve')}</span>
                                        <span>{formatCurrency(Number(curVal), currency, locale, { maximumFractionDigits: 0 })}</span>
                                     </div>
-                                    <div className="pt-1.5 border-t border-subtle flex justify-between text-[11px] font-bold text-accent-green">
+                                    <div className="pt-1.5 border-t border-subtle flex justify-between text-xs font-medium text-accent-green">
                                        <span>{t('reports:feeAnalysis.potentialAnnualSavings')}</span>
                                        <span>+{formatCurrency(savings, currency, locale, { maximumFractionDigits: 0 })}</span>
                                     </div>
@@ -856,7 +857,7 @@ const FeeAnalysis: React.FC = () => {
                         height={36}
                         iconType="circle"
                         formatter={(val) => (
-                           <span className="text-xs font-bold text-secondary mr-4">
+                           <span className="text-xs font-medium text-secondary mr-4">
                               {val === 'optimizedFeeValue' ? t('reports:feeAnalysis.optimizedTerCurve') : t('reports:feeAnalysis.currentTerCurve')}
                            </span>
                         )}

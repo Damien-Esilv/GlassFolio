@@ -50,7 +50,7 @@ const WoobBanksInfo: React.FC = () => {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={t('landing:sync.banks.infoLabel')}
-        className="w-8 h-8 rounded-full border border-subtle bg-subtle text-secondary hover:text-primary hover:border-brand/40 flex items-center justify-center transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+        className="w-8 h-8 rounded-full border border-subtle bg-subtle text-secondary hover:text-primary hover:border-strong flex items-center justify-center transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Info size={16} aria-hidden="true" />
       </button>
@@ -60,10 +60,10 @@ const WoobBanksInfo: React.FC = () => {
         role="dialog"
         aria-label={t('landing:sync.banks.infoTitle')}
         hidden={!open}
-        className="absolute left-0 top-10 z-30 w-[min(34rem,calc(100vw-2rem))] max-h-[min(36rem,75vh)] overflow-y-auto rounded-2xl border border-subtle bg-card p-5 shadow-2xl text-left"
+        className="absolute left-0 top-10 z-30 w-[min(34rem,calc(100vw-2rem))] max-h-[min(36rem,75vh)] overflow-y-auto rounded-2xl border border-subtle bg-card p-5 shadow-float text-left"
       >
         <div className="flex items-start justify-between gap-3 mb-4">
-          <p className="text-sm font-bold text-primary">{t('landing:sync.banks.infoTitle')}</p>
+          <p className="text-sm font-medium text-primary">{t('landing:sync.banks.infoTitle')}</p>
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -76,7 +76,7 @@ const WoobBanksInfo: React.FC = () => {
         <div className="grid sm:grid-cols-2 gap-5 mb-4">
           {SHOWCASE_BANK_ROWS.map((row) => (
             <div key={row}>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-tertiary mb-2">{t(`landing:sync.banks.rows.${row}`)}</p>
+              <p className="text-xs font-medium text-tertiary mb-2">{t(`landing:sync.banks.rows.${row}`)}</p>
               <ul className="text-sm text-primary space-y-1">
                 {showcaseBanksOfRow(row).map((bank) => (
                   <li key={bank.module}>{bank.name}</li>
@@ -86,9 +86,9 @@ const WoobBanksInfo: React.FC = () => {
           ))}
         </div>
         <p className="text-xs text-secondary leading-relaxed mb-3">{t('landing:sync.banks.infoBody')}</p>
-        <a href={WOOB_SITE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+        <a href={WOOB_SITE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline">
           {t('landing:sync.modes.banks.siteLink')}
-          <ExternalLink size={13} aria-hidden="true" />
+          <ExternalLink size={14} aria-hidden="true" />
         </a>
       </div>
     </div>
@@ -115,13 +115,13 @@ const SourceBlock: React.FC<SourceBlockProps> = ({ source, tone, title, titleExt
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <Reveal className="max-w-3xl">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <div className="w-11 h-11 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">
-              <Icon size={21} aria-hidden={true} />
+            <div className="w-11 h-11 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
+              <Icon size={20} aria-hidden={true} />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">{title}</h2>
+            <h2 className="text-2xl sm:text-3xl font-medium text-primary tracking-tight">{title}</h2>
             {titleExtra}
             <span
-              className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold ${
+              className={`px-2.5 py-1 rounded-full border text-xs font-medium ${
                 localOnly ? 'bg-warning-subtle text-warning border-warning/30' : 'bg-subtle text-secondary border-subtle'
               }`}
             >
@@ -159,22 +159,21 @@ export const SyncSection: React.FC = () => {
               <Laptop size={16} className="text-warning shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 {t('landing:sync.localOnly')}{' '}
-                <Link to={buildPublicPagePath('/download')} className="font-semibold text-brand hover:underline inline-flex items-center gap-1">
+                <Link to={buildPublicPagePath('/download')} className="font-medium text-brand hover:underline inline-flex items-center gap-1">
                   {t('landing:sync.localOnlyLink')}
-                  <ArrowRight size={12} aria-hidden="true" />
+                  <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </span>
             </p>
-            <p className="text-[11px] text-tertiary leading-relaxed max-w-4xl">{t('landing:sync.banks.notice')}</p>
+            <p className="text-xs text-tertiary leading-relaxed max-w-4xl">{t('landing:sync.banks.notice')}</p>
           </div>
         }
       >
-        {SHOWCASE_BANK_ROWS.map((row, index) => (
+        {SHOWCASE_BANK_ROWS.map((row) => (
           <BrandMarquee
             key={row}
             label={t(`landing:sync.banks.rows.${row}`)}
             brands={showcaseBanksOfRow(row).map(({ module, name, icon }) => ({ key: module, name, icon }))}
-            direction={index % 2 === 0 ? 1 : -1}
             fade="canvas"
           />
         ))}
@@ -187,11 +186,11 @@ export const SyncSection: React.FC = () => {
         footer={
           <div className="space-y-1">
             <p className="text-sm text-secondary">{t('landing:sync.modes.brokers.more')}</p>
-            <a href={SNAPTRADE_SITE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline">
+            <a href={SNAPTRADE_SITE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:underline">
               {t('landing:sync.modes.brokers.siteLink')}
-              <ExternalLink size={12} aria-hidden="true" />
+              <ExternalLink size={14} aria-hidden="true" />
             </a>
-            <p className="text-[11px] text-tertiary">{t('landing:sync.modes.brokers.siteNote')}</p>
+            <p className="text-xs text-tertiary">{t('landing:sync.modes.brokers.siteNote')}</p>
           </div>
         }
       >
@@ -199,7 +198,7 @@ export const SyncSection: React.FC = () => {
       </SourceBlock>
 
       <SourceBlock source="wallets" tone="canvas" title={t('landing:sync.modes.wallets.title')}>
-        <BrandMarquee label={t('landing:sync.modes.wallets.listLabel')} brands={asMarquee(WALLET_NETWORKS)} direction={-1} fade="canvas" />
+        <BrandMarquee label={t('landing:sync.modes.wallets.listLabel')} brands={asMarquee(WALLET_NETWORKS)} fade="canvas" />
       </SourceBlock>
 
       <div className="border-t border-subtle bg-canvas">

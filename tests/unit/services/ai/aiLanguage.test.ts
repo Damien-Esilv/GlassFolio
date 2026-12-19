@@ -45,7 +45,7 @@ describe('AI answers in the interface language', () => {
 
   it('keeps answering in French for a French interface', async () => {
     const messages = await aiService.sendMessage('Fais-moi un résumé de mon patrimoine', { language: 'fr', currency: 'EUR' });
-    expect(messages[messages.length - 1].content).toContain('Synthèse de votre Portefeuille');
+    expect(messages[messages.length - 1].content).toContain('Synthèse de votre portefeuille');
   });
 
   it('sends the LLM a system prompt in the interface language', async () => {
@@ -65,6 +65,6 @@ describe('AI answers in the interface language', () => {
     aiService.rejectAction(proposal!.id, { language: 'en' });
     const last = aiService.getMessages()[aiService.getMessages().length - 1];
     expect(last.content).toBe(i18n.t('ai:service.actionRejected', { lng: 'en' }));
-    expect(last.content).toContain('declined');
+    expect(last.content).toContain('Declined');
   });
 });

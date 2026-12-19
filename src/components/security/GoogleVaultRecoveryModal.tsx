@@ -59,14 +59,14 @@ export const GoogleVaultRecoveryModal: React.FC<GoogleVaultRecoveryModalProps> =
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-canvas/80 backdrop-blur-xs animate-in fade-in duration-200">
-            <div className="relative w-full max-w-lg bg-card border border-subtle rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-canvas/80 backdrop-blur-xs animate-menu-in">
+            <div className="relative w-full max-w-lg bg-card border border-subtle rounded-[20px] p-6 sm:p-8 space-y-6 shadow-float">
                 <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                         <ShieldCheck size={24} />
                     </div>
                     <div>
-                        <h2 className="text-lg font-bold text-primary">
+                        <h2 className="text-lg font-medium text-primary">
                             {t('auth:recoveryModal.googleTitle', 'Votre clé de secours 256-bit')}
                         </h2>
                         <p className="text-xs text-secondary mt-0.5">
@@ -89,7 +89,7 @@ export const GoogleVaultRecoveryModal: React.FC<GoogleVaultRecoveryModalProps> =
                     <label className="block text-xs font-medium text-secondary">
                         {t('auth:recoveryModal.keyLabel', 'Clé de récupération de secours')}
                     </label>
-                    <div className="p-3 bg-subtle border border-subtle rounded-xl font-mono text-sm text-primary break-all select-all text-center tracking-wider">
+                    <div className="p-3 bg-subtle border border-subtle rounded-xl font-mono text-sm text-primary break-all select-all text-center">
                         {recoveryKey}
                     </div>
                 </div>

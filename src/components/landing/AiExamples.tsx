@@ -35,7 +35,7 @@ export const AiExamples: React.FC = () => {
     <section aria-labelledby="ai-examples" className="py-16 lg:py-24 border-t border-subtle bg-card">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-2xl mb-10">
-          <h2 id="ai-examples" className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight leading-tight mb-4">
+          <h2 id="ai-examples" className="text-3xl sm:text-4xl font-medium text-primary tracking-tight leading-tight mb-4">
             {t('landing:aiChoice.examples.title')}
           </h2>
           <p className="text-base text-secondary leading-relaxed">{t('landing:aiChoice.examples.subtitle')}</p>
@@ -54,7 +54,7 @@ export const AiExamples: React.FC = () => {
                   aria-selected={selected}
                   aria-controls="ai-example-panel"
                   onClick={() => setActive(index)}
-                  className={`text-left flex items-start gap-3 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`text-left flex items-start gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${
                     selected ? 'border-brand/40 bg-brand/10 text-primary' : 'border-subtle bg-canvas text-secondary hover:text-primary hover:border-brand/30'
                   }`}
                 >
@@ -69,7 +69,7 @@ export const AiExamples: React.FC = () => {
             id="ai-example-panel"
             role="tabpanel"
             aria-labelledby={`ai-example-tab-${example.key}`}
-            className="rounded-2xl border border-subtle bg-canvas p-5 sm:p-6 min-h-88 shadow-lg"
+            className="rounded-2xl border border-subtle bg-canvas p-5 sm:p-6 min-h-88"
           >
             <AnimatePresence mode="wait" initial={false}>
               <m.div key={example.key} className="space-y-4" exit={{ opacity: 0 }} transition={{ duration: LANDING_STAGGER_S * 2 }}>
@@ -79,9 +79,9 @@ export const AiExamples: React.FC = () => {
                   </p>
                 </m.div>
 
-                <m.div {...step(1)} className="flex flex-wrap items-center gap-2 text-[11px] text-tertiary">
-                  <Wrench size={13} aria-hidden="true" />
-                  <span className="font-semibold">{t('landing:aiChoice.examples.toolsUsed')}</span>
+                <m.div {...step(1)} className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
+                  <Wrench size={14} aria-hidden="true" />
+                  <span className="font-medium">{t('landing:aiChoice.examples.toolsUsed')}</span>
                   {example.tools.map((tool) => (
                     <code key={tool} className="px-2 py-0.5 rounded-md border border-subtle bg-subtle text-secondary font-mono">
                       {tool}
@@ -90,7 +90,7 @@ export const AiExamples: React.FC = () => {
                 </m.div>
 
                 <m.div {...step(2)} className="flex gap-3">
-                  <span className="w-8 h-8 rounded-full bg-brand/10 text-brand flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span className="w-8 h-8 rounded-full bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0" aria-hidden="true">
                     <Bot size={16} />
                   </span>
                   <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-subtle text-primary px-4 py-2.5 text-sm leading-relaxed">{text('answer')}</p>
@@ -98,19 +98,19 @@ export const AiExamples: React.FC = () => {
 
                 {example.writes && (
                   <m.div {...step(3)} className="ml-11 rounded-xl border border-warning/30 bg-warning-subtle p-4">
-                    <p className="flex items-center gap-2 text-xs font-bold text-warning mb-1.5">
-                      <Lock size={13} aria-hidden="true" />
+                    <p className="flex items-center gap-2 text-xs font-medium text-warning mb-1.5">
+                      <Lock size={14} aria-hidden="true" />
                       {t('landing:aiChoice.examples.confirmTitle')}
                     </p>
                     <p className="text-sm text-primary mb-3">{text('confirm')}</p>
                     {/* Shown, not wired: the real buttons live in the app */}
                     <div className="flex gap-2" aria-hidden="true">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold">
-                        <Check size={13} />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-medium">
+                        <Check size={14} />
                         {t('landing:aiChoice.examples.approve')}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-subtle bg-card text-secondary text-xs font-bold">
-                        <X size={13} />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-subtle bg-card text-secondary text-xs font-medium">
+                        <X size={14} />
                         {t('landing:aiChoice.examples.decline')}
                       </span>
                     </div>

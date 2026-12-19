@@ -51,17 +51,17 @@ const Download: React.FC = () => {
 
       <section aria-labelledby="download-benefits" className="mb-20">
         <Reveal>
-          <h2 id="download-benefits" className="text-2xl sm:text-3xl font-bold tracking-tight text-primary mb-8">{t('download:benefits.title')}</h2>
+          <h2 id="download-benefits" className="text-2xl sm:text-3xl font-medium tracking-tight text-primary mb-8">{t('download:benefits.title')}</h2>
         </Reveal>
         <ul className="grid sm:grid-cols-2 gap-6">
           {BENEFITS.map(({ key, icon: Icon }, index) => (
             <li key={key}>
               <Reveal className="h-full" delay={(index % 2) * 0.08}>
                 <div className="h-full rounded-2xl border border-subtle bg-card p-6 sm:p-8">
-                  <div className="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-4">
-                    <Icon size={22} aria-hidden="true" />
+                  <div className="w-12 h-12 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center mb-4">
+                    <Icon size={20} aria-hidden="true" />
                   </div>
-                  <h3 className="text-lg font-bold text-primary mb-2">{t(`download:benefits.${key}.title`)}</h3>
+                  <h3 className="text-lg font-medium text-primary mb-2">{t(`download:benefits.${key}.title`)}</h3>
                   <p className="text-[15px] text-secondary leading-relaxed">{t(`download:benefits.${key}.body`)}</p>
                 </div>
               </Reveal>
@@ -74,7 +74,7 @@ const Download: React.FC = () => {
       <section aria-labelledby="download-updates" className="grid md:grid-cols-2 gap-6">
         <Reveal className="h-full">
           <div className="h-full rounded-2xl border border-subtle bg-card p-6 sm:p-8">
-            <h2 id="download-updates" className="text-lg font-bold text-primary mb-3 flex items-center gap-2">
+            <h2 id="download-updates" className="text-lg font-medium text-primary mb-3 flex items-center gap-2">
               <RefreshCw size={18} className="text-brand" aria-hidden="true" />
               <span>{t('download:updates.title')}</span>
             </h2>
@@ -83,12 +83,12 @@ const Download: React.FC = () => {
         </Reveal>
         <Reveal className="h-full" delay={0.08}>
           <div className="h-full rounded-2xl border border-subtle bg-card p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-primary mb-3 flex items-center gap-2">
+            <h2 className="text-lg font-medium text-primary mb-3 flex items-center gap-2">
               <ShieldCheck size={18} className="text-brand" aria-hidden="true" />
               <span>{t('download:verify.title')}</span>
             </h2>
             <p className="text-[15px] text-secondary leading-relaxed mb-5">{t('download:verify.body')}</p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
               {published && (
                 <a href={buildDownloadUrl(DESKTOP_CHECKSUMS_FILE)} rel="noopener noreferrer" className="text-brand hover:underline">
                   {t('download:verify.checksums')}

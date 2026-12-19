@@ -87,10 +87,10 @@ export const ProductStory: React.FC = () => {
                     isActive ? 'lg:opacity-100' : 'lg:opacity-40'
                   }`}
                 >
-                  <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center mb-4">
                     <Icon size={20} />
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-primary tracking-tight mb-3">{label(step.key)}</h3>
+                  <h3 className="text-xl sm:text-2xl font-medium text-primary tracking-tight mb-3">{label(step.key)}</h3>
                   <p className="text-[15px] text-secondary leading-relaxed mb-4 max-w-prose">
                     {t(`landing:story.steps.${step.key}.body`)}
                   </p>

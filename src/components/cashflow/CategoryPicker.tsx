@@ -97,13 +97,13 @@ export const CategoryPicker: React.FC<{
                 className="inline-flex items-center gap-1 rounded-full focus:outline-hidden focus:ring-2 focus:ring-primary"
             >
                 <CategoryBadge categoryId={categoryId} name={labels.categoryName(categoryId)} customCategories={customCategories} />
-                <ChevronDown size={12} className="text-tertiary" aria-hidden="true" />
+                <ChevronDown size={14} className="text-tertiary" aria-hidden="true" />
             </button>
             {open && position && createPortal(
                 <div
                     ref={listRef}
                     style={{ top: position.top, left: position.left }}
-                    className="fixed z-50 w-72 max-h-80 overflow-y-auto bg-card border border-border rounded-xl shadow-xl p-2 space-y-2"
+                    className="fixed z-50 w-72 max-h-80 overflow-y-auto bg-card border border-border rounded-xl shadow-float p-2 space-y-2"
                 >
                     <input
                         type="search"
@@ -115,7 +115,7 @@ export const CategoryPicker: React.FC<{
                     />
                     {groups.map(group => (
                         <div key={group.kind} role="listbox" aria-label={t(`cashflow:kinds.${group.kind}`)}>
-                            <p className="px-2 pt-1 text-[10px] font-bold uppercase tracking-wider text-tertiary">{t(`cashflow:kinds.${group.kind}`)}</p>
+                            <p className="px-2 pt-1 text-xs font-medium text-tertiary">{t(`cashflow:kinds.${group.kind}`)}</p>
                             {group.items.map(item => (
                                 <button
                                     key={item.id}
@@ -134,7 +134,7 @@ export const CategoryPicker: React.FC<{
                         <button
                             type="button"
                             onClick={() => { setOpen(false); setQuery(''); onAddCategory(); }}
-                            className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-sm font-semibold text-brand hover:bg-subtle border-t border-subtle"
+                            className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-sm font-medium text-brand hover:bg-subtle border-t border-subtle"
                         >
                             <Plus size={14} aria-hidden="true" /> {t('cashflow:operations.addCategory')}
                         </button>

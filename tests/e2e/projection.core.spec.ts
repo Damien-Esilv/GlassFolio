@@ -9,7 +9,7 @@ async function onboardQuickLocalVault(page: import('@playwright/test').Page): Pr
   await page.locator('#signup-name').fill('Projection Holder');
   await page.locator('#signup-password').fill('Projection-Vault-Passphrase-2026!');
   await page.locator('form button[type="submit"]').click();
-  const recoveryKeyBox = page.locator('.font-mono.tracking-widest.break-all');
+  const recoveryKeyBox = page.getByTestId('recovery-key');
   await expect(recoveryKeyBox).toBeVisible({ timeout: 15_000 });
   const recoveryKey = (await recoveryKeyBox.innerText()).trim();
   await page.locator('input[type="checkbox"]').check();

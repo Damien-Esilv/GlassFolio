@@ -58,7 +58,7 @@ export const NumberStepper: React.FC<Props> = ({
     return (
         <div className="space-y-1.5" data-testid={testId}>
             <div className="flex flex-wrap items-center gap-1">
-                <label htmlFor={id} className="text-xs font-semibold text-secondary">{label}</label>
+                <label htmlFor={id} className="text-xs font-medium text-secondary">{label}</label>
                 {info && <InfoTip label={t('stepper.about', { label })}>{info}</InfoTip>}
             </div>
             <div className="flex items-center rounded-lg bg-subtle border border-subtle focus-within:ring-2 focus-within:ring-primary focus-within:border-primary">
@@ -83,7 +83,7 @@ export const NumberStepper: React.FC<Props> = ({
                         if (event.key === 'ArrowUp') { event.preventDefault(); bump(1); }
                         if (event.key === 'ArrowDown') { event.preventDefault(); bump(-1); }
                     }}
-                    className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base font-semibold tabular-nums text-primary focus:outline-hidden"
+                    className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base font-medium tabular-nums text-primary focus:outline-hidden"
                 />
                 {suffix && <span className="pr-2 text-sm text-tertiary whitespace-nowrap">{suffix}</span>}
                 <div className="flex items-center gap-0.5 pr-1">

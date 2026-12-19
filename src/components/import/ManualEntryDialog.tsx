@@ -83,10 +83,10 @@ export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, oper
                     {t('operationDialog.deleteConfirm')}
                     {operation.synced && <> {t('operationDialog.deleteSynced')}</>}
                 </span>
-                <button type="button" onClick={() => void remove()} disabled={deleting} className="px-3 py-1.5 rounded-lg bg-error text-white text-xs font-semibold hover:bg-error/80 disabled:opacity-50">
+                <button type="button" onClick={() => void remove()} disabled={deleting} className="px-3 py-1.5 rounded-lg bg-error text-white text-xs font-medium hover:bg-error/80 disabled:opacity-50">
                     {deleting ? t('operationDialog.deleting') : t('operationDialog.deleteYes')}
                 </button>
-                <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting} className="px-3 py-1.5 rounded-lg bg-subtle text-secondary text-xs font-semibold hover:bg-card-hover">
+                <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting} className="px-3 py-1.5 rounded-lg bg-subtle text-secondary text-xs font-medium hover:bg-card-hover">
                     {t('common:buttons.cancel')}
                 </button>
             </div>
@@ -105,10 +105,10 @@ export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, oper
     if (typeof document === 'undefined') return null;
     return createPortal(
         <div className={BACKDROP} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="manual-entry-dialog-title" className="bg-card border border-subtle rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl">
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="manual-entry-dialog-title" className="bg-card border border-subtle rounded-[20px] max-w-2xl w-full max-h-[92vh] flex flex-col shadow-float">
                 <div className="flex items-start justify-between gap-3 border-b border-subtle p-5">
                     <div className="min-w-0">
-                        <h3 id="manual-entry-dialog-title" className="text-lg font-bold text-primary">{t(`operationDialog.titles.${mode}`)}</h3>
+                        <h3 id="manual-entry-dialog-title" className="text-lg font-medium text-primary">{t(`operationDialog.titles.${mode}`)}</h3>
                         <p className="text-sm text-secondary">{t(`operationDialog.intros.${mode}`)}</p>
                     </div>
                     <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-subtle text-secondary" aria-label={t('common:buttons.close')}>

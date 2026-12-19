@@ -26,7 +26,7 @@ interface CashAccount {
 }
 
 const field = CASHFLOW_FIELD;
-const sectionTitle = 'text-sm font-bold text-primary';
+const sectionTitle = 'text-sm font-medium text-primary';
 
 export const CashflowSettingsDialog: React.FC<{
     categories: CategoryOption[];
@@ -130,9 +130,9 @@ export const CashflowSettingsDialog: React.FC<{
     return createPortal(
         <div className={CASHFLOW_DIALOG_BACKDROP}>
             {/* The title stays put and only the content scrolls, inside the rounded corners */}
-            <div role="dialog" aria-modal="true" aria-label={t('cashflow:settings.title')} className="bg-card border border-subtle rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div role="dialog" aria-modal="true" aria-label={t('cashflow:settings.title')} className="bg-card border border-subtle rounded-[20px] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-float">
                 <div className="flex items-center justify-between border-b border-subtle px-6 py-4 shrink-0">
-                    <h3 className="text-lg font-bold text-primary">{t('cashflow:settings.title')}</h3>
+                    <h3 className="text-lg font-medium text-primary">{t('cashflow:settings.title')}</h3>
                     <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-subtle text-secondary" aria-label={t('cashflow:actions.close')}>
                         <X size={18} />
                     </button>
@@ -157,7 +157,7 @@ export const CashflowSettingsDialog: React.FC<{
                             ))}
                         </div>
                         {settings.includedAccountIds !== null && (
-                            <button type="button" onClick={() => void save({ includedAccountIds: null })} className="text-xs font-semibold text-brand hover:underline">
+                            <button type="button" onClick={() => void save({ includedAccountIds: null })} className="text-xs font-medium text-brand hover:underline">
                                 {t('cashflow:settings.useAll')}
                             </button>
                         )}
@@ -227,15 +227,15 @@ export const CashflowSettingsDialog: React.FC<{
                         </ul>
                     )}
                     <form onSubmit={addCategory} className="space-y-2 pt-1">
-                        <p className="text-xs font-bold uppercase tracking-wider text-tertiary">{t('cashflow:settings.newCategory')}</p>
+                        <p className="text-xs font-medium text-tertiary">{t('cashflow:settings.newCategory')}</p>
                         <div className="flex flex-wrap items-end gap-2">
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-secondary w-full sm:w-56">
+                        <label className="flex flex-col gap-1 text-xs font-medium text-secondary w-full sm:w-56">
                             <span>{t('cashflow:settings.parent')}</span>
                             <select value={parentId} onChange={e => setParentId(e.target.value)} className={`${field} w-full`}>
                                 {parents.map(parent => <option key={parent.id} value={parent.id}>{labels.categoryName(parent.id)}</option>)}
                             </select>
                         </label>
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-secondary flex-1 min-w-40">
+                        <label className="flex flex-col gap-1 text-xs font-medium text-secondary flex-1 min-w-40">
                             <span>{t('cashflow:settings.name')}</span>
                             <input ref={nameRef} type="text" value={name} maxLength={40} onChange={e => setName(e.target.value)} className={`${field} w-full`} />
                         </label>
@@ -255,7 +255,7 @@ export const CashflowSettingsDialog: React.FC<{
                             {rules.map(rule => (
                                 <li key={rule.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-subtle bg-subtle/40 text-sm">
                                     <span className="flex flex-wrap items-center gap-2 min-w-0">
-                                        <span className="font-semibold text-primary">{t('cashflow:settings.ruleContains', { text: rule.labelContains })}</span>
+                                        <span className="font-medium text-primary">{t('cashflow:settings.ruleContains', { text: rule.labelContains })}</span>
                                         <span className="text-xs text-tertiary">{t(`cashflow:settings.ruleDirection.${rule.direction}`)}</span>
                                         <CategoryBadge categoryId={rule.categoryId} name={labels.categoryName(rule.categoryId)} customCategories={customCategories} />
                                         <span className="text-xs text-tertiary">{t(`cashflow:settings.ruleBy.${rule.source}`)}</span>
@@ -271,19 +271,19 @@ export const CashflowSettingsDialog: React.FC<{
                         </ul>
                     )}
                     <form onSubmit={addRule} className="space-y-2 pt-1">
-                        <p className="text-xs font-bold uppercase tracking-wider text-tertiary">{t('cashflow:settings.newRule')}</p>
+                        <p className="text-xs font-medium text-tertiary">{t('cashflow:settings.newRule')}</p>
                         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_9rem_minmax(0,1fr)_auto] items-end gap-2">
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-secondary">
+                        <label className="flex flex-col gap-1 text-xs font-medium text-secondary">
                             <span>{t('cashflow:settings.ruleText')}</span>
                             <input type="text" value={ruleText} maxLength={60} placeholder={t('cashflow:settings.ruleTextPlaceholder')} onChange={e => setRuleText(e.target.value)} className={`${field} w-full`} />
                         </label>
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-secondary">
+                        <label className="flex flex-col gap-1 text-xs font-medium text-secondary">
                             <span>{t('cashflow:settings.ruleDirectionLabel')}</span>
                             <select value={ruleDirection} onChange={e => setRuleDirection(e.target.value as RuleDirection)} className={`${field} w-full`}>
                                 {(['out', 'in', 'any'] as const).map(value => <option key={value} value={value}>{t(`cashflow:settings.ruleDirection.${value}`)}</option>)}
                             </select>
                         </label>
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-secondary" htmlFor="rule-category">
+                        <label className="flex flex-col gap-1 text-xs font-medium text-secondary" htmlFor="rule-category">
                             <span>{t('cashflow:settings.ruleCategory')}</span>
                             <CategorySelect
                                 id="rule-category"

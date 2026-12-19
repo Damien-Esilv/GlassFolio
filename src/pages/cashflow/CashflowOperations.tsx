@@ -6,7 +6,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Bot, Search, Sparkles } from 'lucide-react';
+import { Bot, Search, Tag } from 'lucide-react';
 import { askAssistant } from '../../services/ai/assistantRequests';
 import { cashflowService } from '../../services/cashflow/cashflowService';
 import { cashflowCategoryService } from '../../services/cashflow/cashflowCategoryService';
@@ -22,7 +22,7 @@ import { CASHFLOW_ROLE_TOKENS } from '../../constants/cashflowPalette';
 import { staggerDelayMs } from '../../constants/animations';
 import { useCashflow } from './CashflowLayout';
 
-const card = 'rounded-2xl bg-card shadow-lg border border-border';
+const card = 'rounded-2xl bg-card border border-border';
 const field = 'h-10 px-3 rounded-xl bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary text-sm';
 
 interface PendingRule {
@@ -116,10 +116,10 @@ const CashflowOperations: React.FC = () => {
                         ['out', <CountUpMoney key="out" value={totals.out} labels={labels} />, CASHFLOW_ROLE_TOKENS.expense.cssVar],
                     ] as const).map(([key, value, cssVar]) => (
                         <div key={key} className="rounded-xl bg-subtle border border-subtle px-4 py-3">
-                            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-tertiary">
+                            <p className="flex items-center gap-2 text-xs font-medium text-tertiary">
                                 {cssVar && <ColorDot cssVar={cssVar} />}{t(`cashflow:operations.totals.${key}`)}
                             </p>
-                            <p className="text-lg font-bold text-primary tabular-nums">{value}</p>
+                            <p className="text-lg font-medium text-primary tabular-nums">{value}</p>
                         </div>
                     ))}
                 </div>
@@ -153,36 +153,36 @@ const CashflowOperations: React.FC = () => {
                         aria-pressed={uncategorizedOnly}
                         onClick={() => setFilter('uncategorized', uncategorizedOnly ? '' : '1')}
                         // Lit in the warning colour while operations of the period wait for a category: an action to take
-                        className={`flex items-center gap-2 h-10 px-3 rounded-xl text-sm font-semibold border ${
+                        className={`flex items-center gap-2 h-10 px-3 rounded-xl text-sm font-medium border ${
                             uncategorizedOnly ? 'bg-primary/10 text-brand border-brand'
                                 : toSort > 0 ? 'bg-warning/15 text-warning border-warning' : 'bg-subtle text-secondary border-subtle'
                         }`}
                     >
-                        <Sparkles size={14} /> {t('cashflow:operations.uncategorizedOnly')}
+                        <Tag size={14} /> {t('cashflow:operations.uncategorizedOnly')}
                         {toSort > 0 && !uncategorizedOnly && (
-                            <span className="min-w-5 h-5 px-1.5 rounded-full bg-warning text-white text-[11px] font-bold flex items-center justify-center tabular-nums">{toSort}</span>
+                            <span className="min-w-5 h-5 px-1.5 rounded-full bg-warning text-white text-xs font-medium flex items-center justify-center tabular-nums">{toSort}</span>
                         )}
                     </button>
                 </div>
                 {/* "To categorise" shows what is left to sort, with the assistant offered right there (one entry, no twin button) */}
                 {uncategorizedOnly && (
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-subtle border border-subtle px-4 py-3">
-                        <p className="flex items-center gap-2 text-sm text-primary font-semibold">
-                            <Sparkles size={16} className="text-brand" aria-hidden="true" />
+                        <p className="flex items-center gap-2 text-sm text-primary font-medium">
+                            <Tag size={16} className="text-brand" aria-hidden="true" />
                             {visible.length > 0 ? t('cashflow:operations.toCategoriseCount', { count: visible.length }) : t('cashflow:operations.allCategorised')}
                         </p>
                         {visible.length > 0 && (
                             <button
                                 type="button"
                                 onClick={() => askAssistant(t('cashflow:ai.categorizePrompt'))}
-                                className="flex items-center gap-2 h-9 px-3 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white"
+                                className="flex items-center gap-2 h-9 px-3 rounded-xl text-sm font-medium bg-primary hover:bg-primary-hover text-white"
                             >
                                 <Bot size={14} aria-hidden="true" /> {t('cashflow:actions.categorizeAi')}
                             </button>
                         )}
                     </div>
                 )}
-                {notice && <p className="text-xs font-semibold text-positive" role="status">{notice}</p>}
+                {notice && <p className="text-xs font-medium text-positive" role="status">{notice}</p>}
             </div>
 
             {visible.length === 0 ? (
@@ -192,12 +192,12 @@ const CashflowOperations: React.FC = () => {
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="text-left text-[11px] uppercase tracking-wider text-tertiary border-b border-subtle">
-                                <th className="px-4 py-3 font-bold">{t('cashflow:operations.columns.date')}</th>
-                                <th className="px-4 py-3 font-bold">{t('cashflow:operations.columns.label')}</th>
-                                <th className="px-4 py-3 font-bold">{t('cashflow:operations.columns.category')}</th>
-                                <th className="px-4 py-3 font-bold hidden lg:table-cell">{t('cashflow:operations.columns.account')}</th>
-                                <th className="px-4 py-3 font-bold text-right">{t('cashflow:operations.columns.amount')}</th>
+                            <tr className="text-left text-xs text-tertiary border-b border-subtle">
+                                <th className="px-4 py-3 font-medium">{t('cashflow:operations.columns.date')}</th>
+                                <th className="px-4 py-3 font-medium">{t('cashflow:operations.columns.label')}</th>
+                                <th className="px-4 py-3 font-medium">{t('cashflow:operations.columns.category')}</th>
+                                <th className="px-4 py-3 font-medium hidden lg:table-cell">{t('cashflow:operations.columns.account')}</th>
+                                <th className="px-4 py-3 font-medium text-right">{t('cashflow:operations.columns.amount')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-subtle">
@@ -213,9 +213,9 @@ const CashflowOperations: React.FC = () => {
                                         <button type="button" onClick={() => setSelected(op)} className="flex items-center gap-3 text-left min-w-0">
                                             <MerchantAvatar label={op.label} categoryId={op.categoryId} customCategories={customCategories} size={32} />
                                             <span className="min-w-0">
-                                                <span className="block font-semibold text-primary truncate max-w-[16rem]">{op.label}</span>
+                                                <span className="block font-medium text-primary truncate max-w-[16rem]">{op.label}</span>
                                                 {op.note && <span className="block text-xs text-tertiary truncate max-w-[16rem]">{op.note}</span>}
-                                                {op.excluded && <span className="text-[10px] font-bold uppercase text-tertiary">{t('cashflow:operations.excludedBadge')}</span>}
+                                                {op.excluded && <span className="text-xs font-medium text-tertiary">{t('cashflow:operations.excludedBadge')}</span>}
                                             </span>
                                         </button>
                                     </td>
@@ -232,7 +232,7 @@ const CashflowOperations: React.FC = () => {
                                         />
                                     </td>
                                     <td className="px-4 py-3 text-secondary hidden lg:table-cell whitespace-nowrap">{op.instituteName ? `${op.instituteName} · ${op.accountName}` : op.accountName}</td>
-                                    <td className={`px-4 py-3 text-right font-bold tabular-nums whitespace-nowrap ${op.amount > 0 ? 'text-positive' : 'text-primary'}`}>
+                                    <td className={`px-4 py-3 text-right font-medium tabular-nums whitespace-nowrap ${op.amount > 0 ? 'text-positive' : 'text-primary'}`}>
                                         {labels.money(op.amount, 2)}
                                     </td>
                                 </tr>
@@ -243,16 +243,16 @@ const CashflowOperations: React.FC = () => {
             )}
 
             {pendingRule && (
-                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[min(92vw,32rem)] bg-card border border-border rounded-2xl shadow-2xl p-4 space-y-3" role="dialog" aria-label={t('cashflow:operations.applySimilarTitle')}>
-                    <p className="text-sm font-bold text-primary">{t('cashflow:operations.applySimilarTitle')}</p>
+                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[min(92vw,32rem)] bg-card border border-border rounded-2xl shadow-float p-4 space-y-3" role="dialog" aria-label={t('cashflow:operations.applySimilarTitle')}>
+                    <p className="text-sm font-medium text-primary">{t('cashflow:operations.applySimilarTitle')}</p>
                     <p className="text-xs text-secondary">
                         {t('cashflow:operations.applySimilarBody', { merchant: pendingRule.operation.label, category: labels.categoryName(pendingRule.categoryId) })}
                     </p>
                     <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setPendingRule(null)} className="px-3 py-2 rounded-xl text-sm font-semibold text-secondary hover:bg-subtle">
+                        <button type="button" onClick={() => setPendingRule(null)} className="px-3 py-2 rounded-xl text-sm font-medium text-secondary hover:bg-subtle">
                             {t('cashflow:operations.applySimilarNo')}
                         </button>
-                        <button type="button" onClick={() => void confirmRule()} className="px-3 py-2 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary/90">
+                        <button type="button" onClick={() => void confirmRule()} className="px-3 py-2 rounded-xl text-sm font-medium bg-primary text-white hover:bg-primary/90">
                             {t('cashflow:operations.applySimilarYes')}
                         </button>
                     </div>

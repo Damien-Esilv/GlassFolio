@@ -20,7 +20,7 @@ import type { CashflowLabels } from '../../components/cashflow/useCashflowLabels
 import { staggerDelayMs } from '../../constants/animations';
 import { useCashflow } from './CashflowLayout';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 const AVATARS_PER_DAY = 2;
 
 type View = 'calendar' | 'list';
@@ -49,8 +49,8 @@ function calendarDays(start: string, end: string): string[] {
 
 const Kpi: React.FC<{ label: string; value: number; cssVar: string; labels: CashflowLabels; highlighted?: boolean }> = ({ label, value, cssVar, labels, highlighted = false }) => (
     <div className={`rounded-xl bg-subtle border px-4 py-3 space-y-1 ${highlighted ? 'border-brand' : 'border-subtle'}`}>
-        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-tertiary"><ColorDot cssVar={cssVar} />{label}</p>
-        <p className={`text-xl font-bold tabular-nums ${highlighted ? 'text-brand' : 'text-primary'}`}><CountUpMoney value={value} labels={labels} /></p>
+        <p className="flex items-center gap-2 text-xs font-medium text-tertiary"><ColorDot cssVar={cssVar} />{label}</p>
+        <p className={`text-xl font-medium tabular-nums ${highlighted ? 'text-brand' : 'text-primary'}`}><CountUpMoney value={value} labels={labels} /></p>
     </div>
 );
 
@@ -67,7 +67,7 @@ const StatusActions: React.FC<{ item: CashflowRecurringItem; onChange: (status: 
     return (
         <div className="flex items-center gap-1.5">
             {item.status === 'confirmed' ? (
-                <span className="text-[11px] font-bold uppercase px-2 py-1 rounded-full bg-positive-subtle text-positive">{t('cashflow:recurring.confirmed')}</span>
+                <span className="text-xs font-medium px-2 py-1 rounded-full bg-positive-subtle text-positive">{t('cashflow:recurring.confirmed')}</span>
             ) : (
                 <button type="button" onClick={() => onChange('confirmed')} className={button} title={t('cashflow:recurring.confirm')} aria-label={`${t('cashflow:recurring.confirm')} ${item.label}`}>
                     <Check size={16} />
@@ -151,13 +151,13 @@ const CashflowRecurring: React.FC = () => {
             <li key={item.key} className="animate-row-in flex items-center gap-3 py-3" style={{ animationDelay: `${staggerDelayMs(index)}ms` }}>
                 <MerchantAvatar label={item.label} categoryId={item.categoryId} customCategories={customCategories} size={40} />
                 <span className="flex-1 min-w-0">
-                    <span className="block text-sm font-semibold text-primary truncate">{item.label}</span>
+                    <span className="block text-sm font-medium text-primary truncate">{item.label}</span>
                     <span className="block text-xs text-tertiary">
                         {t(`cashflow:recurring.cadence.${item.cadence}`)} · {t(date === item.nextDate ? 'cashflow:recurring.next' : 'cashflow:recurring.last', { date: dayFormat.format(new Date(`${date}T00:00:00Z`)) })}
                     </span>
                 </span>
                 {item.priceChange !== null && <TrendBadge value={item.priceChange * 100} goodDirection={item.direction === 'out' ? 'down' : 'up'} decimals={0} />}
-                <span className={`text-sm font-bold tabular-nums whitespace-nowrap ${amount > 0 ? 'text-positive' : 'text-primary'}`}>{labels.money(amount, 2)}</span>
+                <span className={`text-sm font-medium tabular-nums whitespace-nowrap ${amount > 0 ? 'text-positive' : 'text-primary'}`}>{labels.money(amount, 2)}</span>
                 <StatusActions item={item} onChange={status => void setStatus(item, status)} />
             </li>
         );
@@ -176,7 +176,7 @@ const CashflowRecurring: React.FC = () => {
             {rises.length > 0 && (
                 <section className="rounded-2xl border border-warning/40 bg-warning/10 p-5 space-y-3" aria-label={t('cashflow:recurring.rises.title', { count: rises.length })}>
                     <div className="space-y-0.5">
-                        <h2 className="flex items-center gap-2 text-sm font-bold text-primary">
+                        <h2 className="flex items-center gap-2 text-sm font-medium text-primary">
                             <TrendingUp size={16} className="text-warning" aria-hidden="true" />
                             {t('cashflow:recurring.rises.title', { count: rises.length })}
                         </h2>
@@ -189,19 +189,19 @@ const CashflowRecurring: React.FC = () => {
                                 <li key={item.key} className="flex flex-wrap items-center gap-3 rounded-xl bg-card border border-subtle px-3 py-2.5">
                                     <MerchantAvatar label={item.label} categoryId={item.categoryId} customCategories={customCategories} size={32} />
                                     <span className="flex-1 min-w-40">
-                                        <span className="block text-sm font-semibold text-primary truncate">{item.label}</span>
+                                        <span className="block text-sm font-medium text-primary truncate">{item.label}</span>
                                         <span className="block text-xs text-tertiary">
                                             {t('cashflow:recurring.rises.since', { date: dayFormat.format(new Date(`${item.lastDate.slice(0, 10)}T00:00:00Z`)) })}
                                         </span>
                                     </span>
                                     <span className="text-sm tabular-nums text-secondary whitespace-nowrap">
-                                        {labels.money(before, 2)} → <span className="font-bold text-primary">{labels.money(item.lastAmount, 2)}</span>
+                                        {labels.money(before, 2)} → <span className="font-medium text-primary">{labels.money(item.lastAmount, 2)}</span>
                                     </span>
                                     <TrendBadge value={(item.priceChange ?? 0) * 100} goodDirection="down" decimals={0} />
                                     <button
                                         type="button"
                                         onClick={() => void acknowledgeRise(item)}
-                                        className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold border border-subtle text-secondary hover:text-primary hover:bg-subtle"
+                                        className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium border border-subtle text-secondary hover:text-primary hover:bg-subtle"
                                         aria-label={t('cashflow:recurring.rises.acknowledgeFor', { merchant: item.label })}
                                     >
                                         <Check size={14} aria-hidden="true" /> {t('cashflow:recurring.rises.acknowledge')}
@@ -222,14 +222,14 @@ const CashflowRecurring: React.FC = () => {
                                 type="button"
                                 aria-pressed={view === key}
                                 onClick={() => setView(key)}
-                                className={`flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-bold transition-all ${view === key ? 'bg-card text-brand shadow-xs border border-subtle' : 'text-secondary hover:text-primary'}`}
+                                className={`flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-medium transition-colors ${view === key ? 'bg-card text-brand border border-subtle' : 'text-secondary hover:text-primary'}`}
                             >
                                 <Icon size={14} /> {t(`cashflow:recurring.views.${key}`)}
                             </button>
                         ))}
                     </div>
                     {selectedDay && (
-                        <button type="button" onClick={() => setSelectedDay(null)} className="text-xs font-semibold text-brand hover:underline">
+                        <button type="button" onClick={() => setSelectedDay(null)} className="text-xs font-medium text-brand hover:underline">
                             {t('cashflow:recurring.showAll')}
                         </button>
                     )}
@@ -238,7 +238,7 @@ const CashflowRecurring: React.FC = () => {
                 {view === 'calendar' && (
                     <div className="grid grid-cols-7 gap-1.5 sm:gap-2" role="grid" aria-label={t('cashflow:recurring.calendarLabel')}>
                         {weekdayNames.map(name => (
-                            <div key={name} role="columnheader" className="text-center text-[11px] font-bold text-tertiary pb-1">{name}</div>
+                            <div key={name} role="columnheader" className="text-center text-xs font-medium text-tertiary pb-1">{name}</div>
                         ))}
                         {calendarDays(data.start, data.end).map((day, index) => {
                             const inMonth = day >= data.start && day < data.end;
@@ -262,7 +262,7 @@ const CashflowRecurring: React.FC = () => {
                                     // The calendar comes in week by week
                                     style={{ animationDelay: `${staggerDelayMs(Math.floor(index / 7))}ms` }}
                                 >
-                                    <span className={`text-sm w-8 h-8 flex items-center justify-center rounded-full ${isToday ? 'font-bold bg-primary text-white shadow-md shadow-primary/40 ring-4 ring-primary/25' : 'font-semibold text-primary'}`}>
+                                    <span className={`text-sm w-8 h-8 flex items-center justify-center rounded-full ${isToday ? 'font-medium bg-primary text-white ring-4 ring-primary/25' : 'font-medium text-primary'}`}>
                                         {Number(day.slice(8, 10))}
                                     </span>
                                     {payments.length > 0 && (
@@ -273,7 +273,7 @@ const CashflowRecurring: React.FC = () => {
                                                 </span>
                                             ))}
                                             {payments.length > AVATARS_PER_DAY && (
-                                                <span className="w-7 h-7 rounded-full bg-card border border-subtle text-[10px] font-bold text-secondary flex items-center justify-center">
+                                                <span className="w-7 h-7 rounded-full bg-card border border-subtle text-xs font-medium text-secondary flex items-center justify-center">
                                                     +{payments.length - AVATARS_PER_DAY}
                                                 </span>
                                             )}
@@ -286,7 +286,7 @@ const CashflowRecurring: React.FC = () => {
                 )}
 
                 <div className="space-y-1">
-                    <h2 className="text-sm font-bold text-primary">
+                    <h2 className="text-sm font-medium text-primary">
                         {selectedDay ? t('cashflow:recurring.onDay', { day: longDay.format(new Date(`${selectedDay}T00:00:00Z`)) }) : t('cashflow:recurring.listTitle')}
                     </h2>
                     {!selectedDay && <p className="text-xs text-tertiary">{t('cashflow:recurring.listHint')}</p>}
@@ -300,7 +300,7 @@ const CashflowRecurring: React.FC = () => {
 
             {ignored.length > 0 && (
                 <details className={`${card} group`}>
-                    <summary className="cursor-pointer text-sm font-bold text-primary">{t('cashflow:recurring.ignoredTitle', { count: ignored.length })}</summary>
+                    <summary className="cursor-pointer text-sm font-medium text-primary">{t('cashflow:recurring.ignoredTitle', { count: ignored.length })}</summary>
                     <p className="text-xs text-tertiary mt-1">{t('cashflow:recurring.ignoredHint')}</p>
                     <ul className="divide-y divide-subtle mt-2">{ignored.map(row)}</ul>
                 </details>

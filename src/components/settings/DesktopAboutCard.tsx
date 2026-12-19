@@ -20,13 +20,13 @@ export const DesktopAboutCard: React.FC = () => {
     })();
 
     return (
-        <div className="bg-card rounded-xl p-6 shadow-lg border border-border">
+        <div className="bg-card rounded-2xl p-6 border border-border">
             <div className="flex items-start gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-brand flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                     <Laptop size={20} aria-hidden="true" />
                 </div>
                 <div>
-                    <h3 className="text-base font-semibold text-primary">{t('desktop:about.title')}</h3>
+                    <h3 className="text-base font-medium text-primary">{t('desktop:about.title')}</h3>
                     <p className="text-sm text-secondary">{t('desktop:about.subtitle', { version: info.version, platform: t(`desktop:about.platforms.${info.platform}`), arch: info.arch })}</p>
                 </div>
             </div>
@@ -43,7 +43,7 @@ export const DesktopAboutCard: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={() => (update.strategy === 'manual' ? void openDesktopReleasePage() : void install())}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-primary hover:bg-primary-hover text-white transition-colors"
                             >
                                 {t(update.strategy === 'manual' ? 'desktop:update.openReleasePage' : status === 'ready' ? 'desktop:update.restartNow' : 'desktop:update.now')}
                             </button>
@@ -52,7 +52,7 @@ export const DesktopAboutCard: React.FC = () => {
                                 type="button"
                                 disabled={disabled || checking}
                                 onClick={() => void checkNow()}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-subtle text-primary border border-subtle hover:border-brand disabled:opacity-50 transition-colors"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-subtle text-primary border border-subtle hover:border-brand disabled:opacity-50 transition-colors"
                             >
                                 {status === 'upToDate' ? <Check size={14} aria-hidden="true" /> : <RefreshCw size={14} className={checking ? 'animate-spin' : ''} aria-hidden="true" />}
                                 {t('desktop:about.checkNow')}
@@ -75,7 +75,7 @@ export const DesktopAboutCard: React.FC = () => {
                             onClick={() => void setAutoCheck(!info.autoUpdateCheck)}
                             className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${info.autoUpdateCheck ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
                         >
-                            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow-sm transition-transform ${info.autoUpdateCheck ? 'translate-x-5' : ''}`} />
+                            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card transition-transform ${info.autoUpdateCheck ? 'translate-x-5' : ''}`} />
                         </button>
                     </div>
                 )}

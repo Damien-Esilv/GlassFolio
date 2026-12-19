@@ -187,8 +187,8 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
     };
 
     return createPortal(
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in">
-            <div className="relative w-full max-w-lg bg-card border border-subtle rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-menu-in">
+            <div className="relative w-full max-w-lg bg-card border border-subtle rounded-[20px] p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-float">
                 {/* Close Button */}
                 <button
                     type="button"
@@ -200,11 +200,11 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
 
                 {/* Header */}
                 <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                         <ShieldCheck size={24} />
                     </div>
                     <div>
-                        <h2 className="text-xl font-bold text-primary">
+                        <h2 className="text-xl font-medium text-primary">
                             {t('security:totp.title')}
                         </h2>
                         <p className="text-xs text-secondary mt-0.5">
@@ -223,7 +223,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                 {step === 'name' ? (
                     <form onSubmit={handleStartEnrollment} className="space-y-5">
                         <div className="space-y-2">
-                            <label htmlFor="totp-friendly-name" className="block text-xs font-semibold uppercase tracking-wider text-primary">
+                            <label htmlFor="totp-friendly-name" className="block text-xs font-medium text-primary">
                                 {t('security:totp.nameStepTitle')}
                             </label>
                             <p className="text-xs text-secondary">
@@ -249,7 +249,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                         </div>
 
                         <div className="space-y-2">
-                            <span className="block text-[11px] font-medium text-tertiary">
+                            <span className="block text-xs font-medium text-tertiary">
                                 {t('security:totp.quickPresetsLabel')}
                             </span>
                             <div className="flex flex-wrap gap-1.5">
@@ -280,18 +280,18 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                         {/* 1. QR Code */}
                         <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
-                                <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
+                                <h3 className="text-xs font-medium text-primary">
                                     {t('security:totp.scanQrTitle')}
                                 </h3>
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-brand/10 text-brand border border-brand/20">
-                                    <Smartphone size={11} />
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-brand/10 text-brand border border-brand/20">
+                                    <Smartphone size={14} />
                                     {enrollment.friendlyName}
                                 </span>
                             </div>
                             <p className="text-xs text-secondary">
                                 {t('security:totp.scanQrSubtitle')}
                             </p>
-                            <div className="flex justify-center p-3 bg-white rounded-xl w-[180px] h-[180px] mx-auto shadow-inner">
+                            <div className="flex justify-center p-3 bg-white rounded-xl w-[180px] h-[180px] mx-auto">
                                 <div
                                     className="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
                                     dangerouslySetInnerHTML={{ __html: toTrustedQrHtml(enrollment.qrSvg) }}
@@ -301,11 +301,11 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
 
                         {/* Secret Key manual */}
                         <div className="p-3 bg-subtle border border-subtle rounded-xl space-y-1.5">
-                            <span className="text-[11px] text-tertiary font-medium">
+                            <span className="text-xs text-tertiary font-medium">
                                 {t('security:totp.manualSecretTitle')}
                             </span>
                             <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-xs font-bold text-primary tracking-wider break-all select-all">
+                                <span className="font-mono text-xs font-medium text-primary break-all select-all">
                                     {enrollment.secret}
                                 </span>
                                 <button
@@ -313,7 +313,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                                     onClick={handleCopySecret}
                                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-card border border-subtle text-primary hover:bg-card-hover text-xs font-medium shrink-0 transition-colors"
                                 >
-                                    {copiedSecret ? <Check size={12} className="text-success" /> : <Copy size={12} />}
+                                    {copiedSecret ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                                     {copiedSecret ? t('security:totp.secretCopied') : t('security:totp.copySecret')}
                                 </button>
                             </div>
@@ -337,7 +337,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                                     required
                                     value={verificationCode}
                                     onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))}
-                                    className="w-full bg-subtle border border-subtle text-primary text-center font-mono text-lg tracking-widest rounded-lg focus:ring-primary focus:border-primary p-2.5 placeholder-tertiary"
+                                    className="w-full bg-subtle border border-subtle text-primary text-center font-mono text-lg rounded-lg focus:ring-primary focus:border-primary p-2.5 placeholder-tertiary"
                                     placeholder={t('security:totp.codePlaceholder')}
                                     autoFocus
                                 />
@@ -355,13 +355,13 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                     </div>
                 ) : enrollment ? (
                     /* Step 3: Backup Codes */
-                    <div className="space-y-5 animate-in fade-in">
+                    <div className="space-y-5 animate-menu-in">
                         <div className="space-y-1.5">
-                            <div className="flex items-center gap-2 text-success font-semibold text-sm">
+                            <div className="flex items-center gap-2 text-success font-medium text-sm">
                                 <Check size={16} />
                                 <span>{t('security:totp.statusEnabled')}</span>
                             </div>
-                            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary pt-2">
+                            <h3 className="text-xs font-medium text-primary pt-2">
                                 {t('security:totp.backupTitle')}
                             </h3>
                             <p className="text-xs text-secondary">
@@ -371,7 +371,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
 
                         {/* Codes Grid */}
                         <div className="p-4 bg-subtle border border-subtle rounded-xl space-y-3">
-                            <div className="grid grid-cols-2 gap-2 font-mono text-xs font-semibold text-primary">
+                            <div className="grid grid-cols-2 gap-2 font-mono text-xs font-medium text-primary">
                                 {enrollment.plainBackupCodes.map((code, idx) => (
                                     <div key={idx} className="p-1.5 bg-card border border-subtle rounded-sm text-center">
                                         {code}

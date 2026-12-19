@@ -67,11 +67,11 @@ export const SecretsVaultPanel: React.FC = () => {
         <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
-                        <KeyRound size={22} />
+                    <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
+                        <KeyRound size={20} />
                     </div>
                     <div>
-                        <h3 className="text-sm font-semibold text-primary">
+                        <h3 className="text-sm font-medium text-primary">
                             {t('security:secrets.title')}
                         </h3>
                         <p className="text-xs text-secondary mt-0.5">
@@ -102,14 +102,14 @@ export const SecretsVaultPanel: React.FC = () => {
                             className="flex items-center justify-between p-3 bg-subtle border border-subtle rounded-xl hover:border-border transition-colors"
                         >
                             <div className="flex items-center gap-3 min-w-0">
-                                <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-wider bg-card border border-subtle text-primary">
+                                <span className="px-2 py-0.5 rounded-sm text-xs font-medium bg-card border border-subtle text-primary">
                                     {sec.provider}
                                 </span>
                                 <div className="min-w-0">
-                                    <div className="text-xs font-semibold text-primary truncate">
+                                    <div className="text-xs font-medium text-primary truncate">
                                         {sec.label}
                                     </div>
-                                    <div className="font-mono text-[11px] text-tertiary">
+                                    <div className="font-mono text-xs text-tertiary">
                                         {sec.preview}
                                     </div>
                                 </div>
@@ -130,8 +130,8 @@ export const SecretsVaultPanel: React.FC = () => {
 
             {/* Add Secret Modal */}
             {showAddModal && typeof document !== 'undefined' && createPortal(
-                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in">
-                    <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-6 shadow-2xl space-y-4">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-menu-in">
+                    <div className="relative w-full max-w-md bg-card border border-subtle rounded-[20px] p-6 space-y-4 shadow-float">
                         <button
                             type="button"
                             onClick={() => setShowAddModal(false)}
@@ -141,11 +141,11 @@ export const SecretsVaultPanel: React.FC = () => {
                         </button>
 
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
-                                <KeyRound size={22} />
+                            <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
+                                <KeyRound size={20} />
                             </div>
                             <div>
-                                <h3 className="text-base font-bold text-primary">
+                                <h3 className="text-base font-medium text-primary">
                                     {t('security:secrets.addSecretButton')}
                                 </h3>
                                 <p className="text-xs text-secondary">

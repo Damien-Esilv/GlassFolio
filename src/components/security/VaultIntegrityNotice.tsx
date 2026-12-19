@@ -23,7 +23,7 @@ export const VaultIntegrityNotice: React.FC = () => {
         >
             <Icon size={20} className="mt-0.5 shrink-0" />
             <div className="min-w-0">
-                <p className="text-sm font-semibold">{t(`vaultIntegrity.${kind}.title`)}</p>
+                <p className="text-sm font-medium">{t(`vaultIntegrity.${kind}.title`)}</p>
                 <p className="text-xs mt-1 text-secondary">{t(`vaultIntegrity.${kind}.description`, { count: corruptedKeys.length })}</p>
             </div>
         </div>

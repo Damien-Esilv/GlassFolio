@@ -32,7 +32,7 @@ export const LandingStats: React.FC = () => {
             className={`flex flex-col py-8 lg:py-10 pr-4 ${index > 0 ? 'lg:pl-8 lg:border-l border-subtle' : ''} ${index % 2 === 1 ? 'pl-4 border-l lg:pl-8' : ''} ${index > 1 ? 'border-t lg:border-t-0' : ''}`}
           >
             <dt className="text-sm text-secondary leading-snug order-2 max-w-[16rem]">{t(`landing:stats.${key}`)}</dt>
-            <dd className="text-3xl sm:text-4xl font-extrabold tracking-tight text-primary mb-1.5 order-1 tabular-nums">
+            <dd className="text-3xl sm:text-4xl font-medium tracking-tight text-primary mb-1.5 order-1 tabular-nums">
               <CountUp value={value} locale={locale} inView={isInView} />
             </dd>
           </div>

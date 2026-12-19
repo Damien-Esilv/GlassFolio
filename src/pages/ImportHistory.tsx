@@ -27,7 +27,7 @@ const ImportHistory: React.FC = () => {
                     >
                         <ArrowLeft size={20} />
                     </button>
-                    <h1 className="text-3xl font-bold text-primary">{t('transactions:importHistory.title')}</h1>
+                    <h1 className="text-3xl font-medium text-primary">{t('transactions:importHistory.title')}</h1>
                 </div>
                 <Link to="/import">
                     <Button>

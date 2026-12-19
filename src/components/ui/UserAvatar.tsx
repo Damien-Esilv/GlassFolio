@@ -10,11 +10,11 @@ export interface UserAvatarProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<UserAvatarProps['size']>, string> = {
-  xs: 'w-6 h-6 text-[10px]',
+  xs: 'w-6 h-6 text-xs',
   sm: 'w-8 h-8 text-xs',
   md: 'w-10 h-10 text-sm',
-  lg: 'w-14 h-14 text-base font-semibold',
-  xl: 'w-24 h-24 text-2xl font-bold',
+  lg: 'w-14 h-14 text-base font-medium',
+  xl: 'w-24 h-24 text-2xl font-medium',
 };
 
 const getInitials = (name?: string, email?: string): string => {
@@ -70,7 +70,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   return (
     <div
       aria-label={name || 'User'}
-      className={`rounded-full shrink-0 flex items-center justify-center border font-bold select-none ${sizeClass} ${brandTokens.bgSubtle} ${brandTokens.text} ${brandTokens.border} ${className}`}
+      className={`rounded-full shrink-0 flex items-center justify-center border font-medium select-none ${sizeClass} ${brandTokens.bgSubtle} ${brandTokens.text} ${brandTokens.border} ${className}`}
     >
       <span>{initials}</span>
     </div>

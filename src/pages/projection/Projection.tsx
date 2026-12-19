@@ -41,7 +41,7 @@ import {
 import { allocationSlices, blendedReturn, type AllocationSettings } from '../../services/projection/allocationScenario';
 import { defaultProjectionSettings, parseAllocationSettings, parseRetirementSettings, projectionService } from '../../services/projection/projectionService';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 const field = 'w-full rounded-lg px-3 py-2.5 text-sm bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
 const smallField = 'w-20 rounded-lg px-2 py-1 text-xs text-right bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
 const ghostButton = 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs border border-subtle text-secondary hover:text-primary hover:bg-subtle';
@@ -189,7 +189,7 @@ const Projection: React.FC = () => {
                 <div className="grid grid-cols-1 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8">
                     <div className="space-y-4 @4xl:pr-8 @4xl:border-r @4xl:border-subtle">
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                            <h2 id="projection-assumptions" className="text-sm font-bold text-primary">{t('projection:assumptions.title')}</h2>
+                            <h2 id="projection-assumptions" className="text-sm font-medium text-primary">{t('projection:assumptions.title')}</h2>
                             <button type="button" className={ghostButton} onClick={() => update({ initial: portfolioValue })}>
                                 <RotateCcw size={14} /> {t('projection:assumptions.usePortfolio', { value: money(portfolioValue) })}
                             </button>
@@ -210,7 +210,7 @@ const Projection: React.FC = () => {
                     <div className="space-y-5 min-w-0" data-testid="projection-summary">
                         <div className="text-center space-y-2">
                             <p className="text-sm text-secondary">{t('projection:summary.title', { count: settings.years })}</p>
-                            <p className="text-4xl font-bold tabular-nums text-primary">{money(headlineNet)}</p>
+                            <p className="text-4xl font-medium tabular-nums text-primary">{money(headlineNet)}</p>
                             <p className="text-sm text-secondary">
                                 <Trans i18nKey="projection:summary.passiveIncome" values={{ amount: money(monthlyIncome) }} components={{ strong: <strong className="text-primary" /> }} />
                             </p>
@@ -221,12 +221,12 @@ const Projection: React.FC = () => {
                                 <li key={entry.key} className="inline-flex items-center gap-2 rounded-full bg-subtle px-3 py-1.5 text-xs">
                                     <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: entry.color }} />
                                     <span className="text-secondary">{t(`projection:summary.${entry.key}`)}</span>
-                                    <span className="font-semibold tabular-nums text-primary">{money(entry.value)}</span>
+                                    <span className="font-medium tabular-nums text-primary">{money(entry.value)}</span>
                                 </li>
                             ))}
                         </ul>
                         <div className="space-y-1">
-                            <h3 className="text-sm font-bold text-primary">{t('projection:chart.title')}</h3>
+                            <h3 className="text-sm font-medium text-primary">{t('projection:chart.title')}</h3>
                             <p className="text-xs text-secondary">{t(realTerms ? 'projection:chart.hintReal' : 'projection:chart.hint')}</p>
                         </div>
                         <div className="h-72">
@@ -247,7 +247,7 @@ const Projection: React.FC = () => {
             <section className={`${card} @container space-y-4`} aria-labelledby="projection-allocation" data-testid="projection-allocation">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1 max-w-3xl">
-                        <h2 id="projection-allocation" className="text-sm font-bold text-primary">{t('projection:allocation.title')}</h2>
+                        <h2 id="projection-allocation" className="text-sm font-medium text-primary">{t('projection:allocation.title')}</h2>
                         <p className="text-xs text-secondary">{t('projection:allocation.hint')}</p>
                     </div>
                     {slices.length > 0 && (
@@ -283,9 +283,9 @@ const Projection: React.FC = () => {
                             ))}
                         </div>
                         <div className="flex flex-wrap items-end justify-between gap-4 pt-4 border-t border-subtle">
-                            <p className="text-sm font-semibold text-primary">{t('projection:allocation.blended', { value: blended.toLocaleString(locale, { maximumFractionDigits: 2 }) })}</p>
+                            <p className="text-sm font-medium text-primary">{t('projection:allocation.blended', { value: blended.toLocaleString(locale, { maximumFractionDigits: 2 }) })}</p>
                             <label className="w-full @md:w-72 space-y-1.5">
-                                <span className="block text-xs font-semibold text-secondary">{t('projection:allocation.wrapper')}</span>
+                                <span className="block text-xs font-medium text-secondary">{t('projection:allocation.wrapper')}</span>
                                 <select className={field} value={allocation.wrapper} onChange={event => updateAllocation({ wrapper: event.target.value as ProjectionWrapper })}>
                                     {ALLOCATION_WRAPPERS.map(wrapper => <option key={wrapper} value={wrapper}>{t(`projection:wrappers.${wrapper}`)}</option>)}
                                 </select>
@@ -296,11 +296,11 @@ const Projection: React.FC = () => {
             </section>
 
             <section className={`${card} space-y-4`} aria-labelledby="projection-scenarios">
-                <h2 id="projection-scenarios" className="text-sm font-bold text-primary">{t('projection:scenarios.title')}</h2>
+                <h2 id="projection-scenarios" className="text-sm font-medium text-primary">{t('projection:scenarios.title')}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_1fr] gap-6">
                     {GROUPS.map(group => (
                         <div key={group} className="space-y-2">
-                            <p className="text-xs font-semibold text-tertiary uppercase tracking-wide">{t(`projection:scenarios.groups.${group}`)}</p>
+                            <p className="text-xs font-medium text-tertiary">{t(`projection:scenarios.groups.${group}`)}</p>
                             <div className="flex flex-wrap gap-2">
                                 {PROJECTION_SCENARIOS.map((scenario, index) => ({ scenario, index })).filter(({ scenario }) => scenario.group === group).map(({ scenario, index }) => {
                                     const chosen = settings.scenarioIds.includes(scenario.id);
@@ -311,7 +311,7 @@ const Projection: React.FC = () => {
                                             type="button"
                                             aria-pressed={chosen}
                                             onClick={() => toggleScenario(scenario.id)}
-                                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold border transition-colors ${chosen ? `${tokens.bgSubtle} ${tokens.border} text-primary` : 'border-subtle text-secondary hover:bg-subtle'}`}
+                                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors ${chosen ? `${tokens.bgSubtle} ${tokens.border} text-primary` : 'border-subtle text-secondary hover:bg-subtle'}`}
                                         >
                                             <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: tokens.cssVar }} />
                                             {scenarioName(scenario.id)}
@@ -322,7 +322,7 @@ const Projection: React.FC = () => {
                             {group === 'profiles' && (
                                 <ul className="space-y-1 text-xs text-tertiary" data-testid="projection-profile-mixes">
                                     {PROJECTION_SCENARIOS.filter(scenario => scenario.group === 'profiles').map(scenario => (
-                                        <li key={scenario.id}><span className="font-semibold text-secondary">{scenarioName(scenario.id)}</span> : {t(`projection:scenarios.${scenario.id}.mix`)}</li>
+                                        <li key={scenario.id}><span className="font-medium text-secondary">{scenarioName(scenario.id)}</span> : {t(`projection:scenarios.${scenario.id}.mix`)}</li>
                                     ))}
                                     <li className="pt-1">{t('projection:scenarios.profilesHint')}</li>
                                 </ul>
@@ -333,15 +333,15 @@ const Projection: React.FC = () => {
             </section>
 
             <section className={`${card} space-y-3`} aria-labelledby="projection-table">
-                <h2 id="projection-table" className="text-sm font-bold text-primary">{t('projection:table.title')}</h2>
+                <h2 id="projection-table" className="text-sm font-medium text-primary">{t('projection:table.title')}</h2>
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="text-xs text-tertiary border-b border-subtle">
-                                <th className="text-left font-semibold py-2 pr-3">{t('projection:table.scenario')}</th>
-                                <th className="text-right font-semibold py-2 px-2">{t('projection:table.return')}</th>
-                                <th className="text-right font-semibold py-2 px-2">{t('projection:table.fees')}</th>
-                                {horizons.map(year => <th key={year} className="text-right font-semibold py-2 pl-3">{t('projection:table.horizon', { count: year })}</th>)}
+                                <th className="text-left font-medium py-2 pr-3">{t('projection:table.scenario')}</th>
+                                <th className="text-right font-medium py-2 px-2">{t('projection:table.return')}</th>
+                                <th className="text-right font-medium py-2 px-2">{t('projection:table.fees')}</th>
+                                {horizons.map(year => <th key={year} className="text-right font-medium py-2 pl-3">{t('projection:table.horizon', { count: year })}</th>)}
                             </tr>
                         </thead>
                         <tbody>
@@ -355,7 +355,7 @@ const Projection: React.FC = () => {
                                 return (
                                     <tr key={run.scenario.id} className="border-b border-subtle last:border-0">
                                         <td className="py-2 pr-3">
-                                            <span className="flex items-center gap-2 font-semibold text-primary">
+                                            <span className="flex items-center gap-2 font-medium text-primary">
                                                 <span className="inline-block h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: getComparisonSeriesTokens(run.colorIndex).cssVar }} />
                                                 {scenarioName(run.scenario.id)}
                                             </span>
@@ -373,7 +373,7 @@ const Projection: React.FC = () => {
                                         </td>
                                         {horizons.map(year => (
                                             <td key={year} className="py-2 pl-3 text-right tabular-nums">
-                                                <span className="block font-semibold text-primary">{money(valueOf(run, year))}</span>
+                                                <span className="block font-medium text-primary">{money(valueOf(run, year))}</span>
                                                 {reference && !isReference && (
                                                     <TrendValue value={valueOf(run, year) - valueOf(reference, year)} currency={currency} locale={locale} decimals={0} className="text-xs" />
                                                 )}
@@ -416,7 +416,7 @@ const Header: React.FC = () => {
     return (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-subtle">
             <div className="min-w-0 space-y-1">
-                <h1 className="text-3xl font-bold text-primary">{t('projection:title')}</h1>
+                <h1 className="text-3xl font-medium text-primary">{t('projection:title')}</h1>
                 <p className="text-sm text-secondary">{t('projection:subtitle')}</p>
             </div>
         </div>
@@ -429,7 +429,7 @@ const Stat: React.FC<{ label: string; value: string; info?: string }> = ({ label
             {label}
             {info && <InfoTip label={label}>{info}</InfoTip>}
         </dt>
-        <dd className="text-lg font-bold tabular-nums text-primary">{value}</dd>
+        <dd className="text-lg font-medium tabular-nums text-primary">{value}</dd>
     </div>
 );
 

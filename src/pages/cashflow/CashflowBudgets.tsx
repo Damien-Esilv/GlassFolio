@@ -14,7 +14,7 @@ import { CASHFLOW_FIELD } from '../../components/cashflow/formStyles';
 import { staggerDelayMs } from '../../constants/animations';
 import { useCashflow } from './CashflowLayout';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 const STATE_INTENT: Record<BudgetState, keyof typeof THEME_INTENT> = { ok: 'positive', near: 'warning', over: 'negative' };
 
 const CapInput: React.FC<{ label: string; value: number | undefined; onSave: (value: number | null) => void }> = ({ label, value, onSave }) => {
@@ -80,22 +80,22 @@ const CashflowBudgets: React.FC = () => {
         <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-xl bg-subtle border border-subtle px-4 py-3">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{t('cashflow:budgets.budgeted')}</p>
-                    <p className="text-xl font-bold text-primary tabular-nums"><CountUpMoney value={budgeted} labels={labels} /></p>
+                    <p className="text-xs font-medium text-tertiary">{t('cashflow:budgets.budgeted')}</p>
+                    <p className="text-xl font-medium text-primary tabular-nums"><CountUpMoney value={budgeted} labels={labels} /></p>
                 </div>
                 <div className="rounded-xl bg-subtle border border-subtle px-4 py-3">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{t('cashflow:budgets.spent')}</p>
-                    <p className="text-xl font-bold text-primary tabular-nums"><CountUpMoney value={spent} labels={labels} /></p>
+                    <p className="text-xs font-medium text-tertiary">{t('cashflow:budgets.spent')}</p>
+                    <p className="text-xl font-medium text-primary tabular-nums"><CountUpMoney value={spent} labels={labels} /></p>
                 </div>
                 <div className={`rounded-xl border px-4 py-3 ${over > 0 ? 'bg-negative-subtle border-negative' : 'bg-subtle border-subtle'}`}>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{t('cashflow:budgets.over')}</p>
-                    <p className={`text-xl font-bold tabular-nums ${over > 0 ? 'text-negative' : 'text-primary'}`}><CountUpNumber value={over} labels={labels} /></p>
+                    <p className="text-xs font-medium text-tertiary">{t('cashflow:budgets.over')}</p>
+                    <p className={`text-xl font-medium tabular-nums ${over > 0 ? 'text-negative' : 'text-primary'}`}><CountUpNumber value={over} labels={labels} /></p>
                 </div>
             </div>
 
             <section className={`${card} space-y-1`}>
                 <div className="pb-3">
-                    <h2 className="text-sm font-bold text-primary">{t('cashflow:budgets.title', { month: periodLabel })}</h2>
+                    <h2 className="text-sm font-medium text-primary">{t('cashflow:budgets.title', { month: periodLabel })}</h2>
                     <p className="text-xs text-tertiary">{t('cashflow:budgets.hint')}</p>
                 </div>
                 <ul className="divide-y divide-subtle">
@@ -112,7 +112,7 @@ const CashflowBudgets: React.FC = () => {
                                         {row.status && <> / {labels.money(row.status.limit)}</>}
                                     </span>
                                     {row.status && (
-                                        <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full ${intent?.bgSubtle} ${intent?.text}`}>
+                                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${intent?.bgSubtle} ${intent?.text}`}>
                                             {t(`cashflow:budgets.state.${row.status.state}`)}
                                         </span>
                                     )}
@@ -123,12 +123,12 @@ const CashflowBudgets: React.FC = () => {
                                         <div className={`h-full rounded-full animate-grow-width ${intent?.bg}`} style={{ '--target-width': `${width}%` } as React.CSSProperties} />
                                     </div>
                                 ) : (
-                                    <p className="text-[11px] text-tertiary">
+                                    <p className="text-xs text-tertiary">
                                         {t('cashflow:budgets.average', { amount: labels.money(row.total?.averageMonthly ?? 0) })}
                                     </p>
                                 )}
                                 {row.status && (
-                                    <p className="text-[11px] text-tertiary">
+                                    <p className="text-xs text-tertiary">
                                         {row.status.remaining >= 0
                                             ? t('cashflow:budgets.remaining', { amount: labels.money(row.status.remaining) })
                                             : t('cashflow:budgets.exceeded', { amount: labels.money(-row.status.remaining) })}

@@ -82,18 +82,18 @@ const LegalDocument: React.FC<{ docKey: LegalDocKey }> = ({ docKey }) => {
   return (
     <article className="space-y-6">
       <div className="border-b border-subtle pb-4">
-        <h2 className="text-xl sm:text-2xl font-bold text-primary">{t(`legal:${docKey}.title`)}</h2>
+        <h2 className="text-xl sm:text-2xl font-medium text-primary">{t(`legal:${docKey}.title`)}</h2>
         <p className="text-xs text-tertiary mt-1">{t(`legal:${docKey}.lastUpdated`, LEGAL_TEXT_VARS)}</p>
       </div>
 
       {Array.isArray(sections) && sections.map((section, index) => (
         <section key={section.id} className={`space-y-2.5 ${index > 0 ? 'pt-4 border-t border-subtle' : ''}`}>
-          <h3 className="text-base font-bold text-primary">{section.title}</h3>
+          <h3 className="text-base font-medium text-primary">{section.title}</h3>
           {section.paragraphs?.map((paragraph) => (
             <p key={paragraph} className="text-secondary">{paragraph}</p>
           ))}
           {section.callout && (
-            <div className={`p-4 rounded-xl border text-xs font-semibold leading-relaxed ${CALLOUT_CLASSES[section.callout.tone]}`}>
+            <div className={`p-4 rounded-xl border text-xs font-medium leading-relaxed ${CALLOUT_CLASSES[section.callout.tone]}`}>
               {section.callout.text}
             </div>
           )}
@@ -110,7 +110,7 @@ const LegalDocument: React.FC<{ docKey: LegalDocKey }> = ({ docKey }) => {
           {section.table === 'subprocessors' && (
             <div className="overflow-x-auto rounded-xl border border-subtle">
               <table className="w-full text-xs text-left">
-                <thead className="bg-subtle text-secondary font-bold uppercase tracking-wider">
+                <thead className="bg-subtle text-secondary font-medium">
                   <tr>
                     <th className="py-3 px-4">{t('legal:privacy.subprocessors.headerName')}</th>
                     <th className="py-3 px-4">{t('legal:privacy.subprocessors.headerPurpose')}</th>
@@ -120,7 +120,7 @@ const LegalDocument: React.FC<{ docKey: LegalDocKey }> = ({ docKey }) => {
                 <tbody className="divide-y divide-subtle">
                   {SUBPROCESSOR_IDS.map((id) => (
                     <tr key={id}>
-                      <td className="py-3 px-4 font-bold text-primary">{t(`legal:privacy.subprocessors.${id}.name`)}</td>
+                      <td className="py-3 px-4 font-medium text-primary">{t(`legal:privacy.subprocessors.${id}.name`)}</td>
                       <td className="py-3 px-4 text-secondary">{t(`legal:privacy.subprocessors.${id}.purpose`)}</td>
                       <td className="py-3 px-4 text-tertiary">{t(`legal:privacy.subprocessors.${id}.location`)}</td>
                     </tr>
@@ -181,7 +181,7 @@ const LegalCenter: React.FC = () => {
             isExternalApp ? (
               <a
                 href={buildAppDestinationUrl('/', appTransition)}
-                className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors"
+                className="inline-flex items-center gap-2 text-xs font-medium text-secondary hover:text-primary transition-colors"
               >
                 <ArrowLeft size={14} />
                 <span>{t('legal:center.backToApp')}</span>
@@ -189,7 +189,7 @@ const LegalCenter: React.FC = () => {
             ) : (
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors"
+                className="inline-flex items-center gap-2 text-xs font-medium text-secondary hover:text-primary transition-colors"
               >
                 <ArrowLeft size={14} />
                 <span>{t('legal:center.backToApp')}</span>
@@ -198,7 +198,7 @@ const LegalCenter: React.FC = () => {
           ) : (
             <Link
               to={homeTarget}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-medium text-secondary hover:text-primary transition-colors"
             >
               <ArrowLeft size={14} />
               <span>{t('legal:center.backToHome')}</span>
@@ -208,8 +208,8 @@ const LegalCenter: React.FC = () => {
 
         {/* Page Heading */}
         <div className="mb-10 text-center sm:text-left">
-          <p className="text-xs font-semibold text-brand mb-2">{t('legal:center.pageTitle')}</p>
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-primary tracking-tight mb-2">
+          <p className="text-xs font-medium text-brand mb-2">{t('legal:center.pageTitle')}</p>
+          <h1 className="text-2xl sm:text-4xl font-medium text-primary tracking-tight mb-2">
             {t(`legal:center.headings.${activeTab}`)}
           </h1>
           <p className="text-sm sm:text-base text-secondary">
@@ -228,9 +228,9 @@ const LegalCenter: React.FC = () => {
                 aria-selected={isActive}
                 type="button"
                 onClick={() => handleTabChange(id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'bg-primary text-white shadow-md shadow-brand/20'
+                    ? 'bg-primary text-white'
                     : 'bg-subtle hover:bg-card-hover text-secondary hover:text-primary border border-subtle'
                 }`}
               >
@@ -242,7 +242,7 @@ const LegalCenter: React.FC = () => {
         </div>
 
         {/* Tab Contents */}
-        <div className="bg-card border border-subtle rounded-2xl p-6 sm:p-10 shadow-xl leading-relaxed text-sm">
+        <div className="bg-card border border-subtle rounded-2xl p-6 sm:p-10 leading-relaxed text-sm">
           {/* TAB 1-3: Mentions légales, Privacy Policy (RGPD), Terms of Use (CGU) */}
           {activeTab === 'legal' && <LegalDocument docKey="legalNotice" />}
           {activeTab === 'privacy' && <LegalDocument docKey="privacy" />}
@@ -252,7 +252,7 @@ const LegalCenter: React.FC = () => {
           {activeTab === 'cookies' && (
             <article className="space-y-6">
               <div className="border-b border-subtle pb-4">
-                <h2 className="text-xl sm:text-2xl font-bold text-primary">
+                <h2 className="text-xl sm:text-2xl font-medium text-primary">
                   {t('legal:cookies.title')}
                 </h2>
                 <p className="text-xs text-tertiary mt-1">{t('legal:cookies.lastUpdated')}</p>
@@ -262,12 +262,12 @@ const LegalCenter: React.FC = () => {
 
               {/* Inventory Table */}
               <div className="pt-2">
-                <h3 className="text-base font-bold text-primary mb-3">
+                <h3 className="text-base font-medium text-primary mb-3">
                   {t('legal:cookies.tableTitle')}
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-subtle">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-subtle text-secondary font-bold uppercase tracking-wider">
+                    <thead className="bg-subtle text-secondary font-medium">
                       <tr>
                         <th className="py-3 px-4">{t('legal:cookies.tableKey')}</th>
                         <th className="py-3 px-4">{t('legal:cookies.tableCategory')}</th>
@@ -278,10 +278,10 @@ const LegalCenter: React.FC = () => {
                     <tbody className="divide-y divide-subtle">
                       {COOKIE_ROW_KEYS.map((rowKey) => (
                         <tr key={rowKey} className="hover:bg-subtle/30 transition-colors">
-                          <td className="py-3 px-4 font-mono font-bold text-brand">
+                          <td className="py-3 px-4 font-mono font-medium text-brand">
                             {t(`legal:cookies.rows.${rowKey}.key`)}
                           </td>
-                          <td className="py-3 px-4 font-semibold text-primary">
+                          <td className="py-3 px-4 font-medium text-primary">
                             {t(`legal:cookies.rows.${rowKey}.category`)}
                           </td>
                           <td className="py-3 px-4 text-secondary">
@@ -299,11 +299,11 @@ const LegalCenter: React.FC = () => {
 
               {/* Interactive Consent Management Card */}
               <div className="p-6 rounded-2xl bg-subtle/60 border border-subtle">
-                <h3 className="text-base font-bold text-primary mb-3">
+                <h3 className="text-base font-medium text-primary mb-3">
                   {t('legal:cookies.managerTitle')}
                 </h3>
 
-                <div className="flex items-center gap-2 mb-4 text-xs font-semibold">
+                <div className="flex items-center gap-2 mb-4 text-xs font-medium">
                   <span className="text-secondary">{t('legal:cookies.currentStatusLabel')}</span>
                   {consentState === null ? (
                     <span className="inline-flex items-center gap-1 text-tertiary">
@@ -326,15 +326,15 @@ const LegalCenter: React.FC = () => {
                 <div className="divide-y divide-subtle mb-4">
                   <div className="flex items-center justify-between gap-4 py-3">
                     <div>
-                      <p className="text-sm font-semibold text-primary">{t('legal:cookies.necessaryTitle')}</p>
+                      <p className="text-sm font-medium text-primary">{t('legal:cookies.necessaryTitle')}</p>
                       <p className="text-xs text-secondary mt-0.5">{t('legal:cookies.necessaryInfo')}</p>
                     </div>
-                    <span className="text-xs font-semibold text-tertiary shrink-0">{t('legal:cookies.alwaysOn')}</span>
+                    <span className="text-xs font-medium text-tertiary shrink-0">{t('legal:cookies.alwaysOn')}</span>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 py-3">
                     <div>
-                      <p className="text-sm font-semibold text-primary">{t('legal:cookies.analyticsTitle')}</p>
+                      <p className="text-sm font-medium text-primary">{t('legal:cookies.analyticsTitle')}</p>
                       <p className="text-xs text-secondary mt-0.5">{t('legal:cookies.analyticsInfo')}</p>
                     </div>
                     <button
@@ -353,7 +353,7 @@ const LegalCenter: React.FC = () => {
                 <button
                   type="button"
                   onClick={resetConsent}
-                  className="px-4 py-2 rounded-xl bg-subtle hover:bg-card-hover text-tertiary hover:text-secondary border border-subtle text-xs font-medium transition-all"
+                  className="px-4 py-2 rounded-xl bg-subtle hover:bg-card-hover text-tertiary hover:text-secondary border border-subtle text-xs font-medium transition-colors"
                 >
                   {t('legal:cookies.resetConsentBtn')}
                 </button>
@@ -365,21 +365,21 @@ const LegalCenter: React.FC = () => {
           {activeTab === 'accessibility' && (
             <article className="space-y-6">
               <div className="border-b border-subtle pb-4">
-                <h2 className="text-xl sm:text-2xl font-bold text-primary">
+                <h2 className="text-xl sm:text-2xl font-medium text-primary">
                   {t('legal:accessibility.title')}
                 </h2>
                 <p className="text-xs text-tertiary mt-1">{t('legal:accessibility.lastUpdated')}</p>
               </div>
 
               <section className="space-y-2.5">
-                <h3 className="text-base font-bold text-primary">
+                <h3 className="text-base font-medium text-primary">
                   {t('legal:accessibility.statusTitle')}
                 </h3>
                 <p className="text-secondary">{t('legal:accessibility.statusText')}</p>
               </section>
 
               <section className="space-y-2.5 pt-4 border-t border-subtle">
-                <h3 className="text-base font-bold text-primary">
+                <h3 className="text-base font-medium text-primary">
                   {t('legal:accessibility.standardsTitle')}
                 </h3>
                 <ul className="space-y-2 text-secondary pl-1">
@@ -403,7 +403,7 @@ const LegalCenter: React.FC = () => {
               </section>
 
               <section className="space-y-2.5 pt-4 border-t border-subtle">
-                <h3 className="text-base font-bold text-primary">
+                <h3 className="text-base font-medium text-primary">
                   {t('legal:accessibility.feedbackTitle')}
                 </h3>
                 <p className="text-secondary">{t('legal:accessibility.feedbackText', LEGAL_TEXT_VARS)}</p>

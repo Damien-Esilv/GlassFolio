@@ -36,7 +36,7 @@ export const CopyButton: React.FC<CopyButtonProps> = ({ text, label, className }
       type="button"
       onClick={handleCopy}
       aria-label={label}
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-subtle bg-subtle text-secondary hover:text-primary hover:bg-card-hover transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary ${className ?? ''}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-subtle bg-subtle text-secondary hover:text-primary hover:bg-card-hover transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary ${className ?? ''}`}
     >
       {copied ? <Check size={14} className="text-positive" /> : <Copy size={14} />}
       <span aria-live="polite">{copied ? t('landing:common.copied') : t('landing:common.copy')}</span>

@@ -39,12 +39,12 @@ const Roadmap: React.FC = () => {
               }`}
             />
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${STATUS_STYLE[item.status]}`}>
+              <span className={`px-2.5 py-0.5 rounded-full border text-xs font-medium ${STATUS_STYLE[item.status]}`}>
                 {t(`roadmap:status.${item.status}`)}
               </span>
-              <span className="text-xs font-semibold text-tertiary">{t(`roadmap:horizon.${item.horizon}`)}</span>
+              <span className="text-xs font-medium text-tertiary">{t(`roadmap:horizon.${item.horizon}`)}</span>
             </div>
-            <h2 className="text-lg font-bold text-primary mb-1.5">{t(`roadmap:items.${item.key}.title`)}</h2>
+            <h2 className="text-lg font-medium text-primary mb-1.5">{t(`roadmap:items.${item.key}.title`)}</h2>
             <p className="text-[15px] text-secondary leading-relaxed max-w-prose">{t(`roadmap:items.${item.key}.body`)}</p>
           </m.li>
         ))}
@@ -52,7 +52,7 @@ const Roadmap: React.FC = () => {
 
       <p className="mt-12 text-sm text-secondary">
         {t('roadmap:disclaimer')}{' '}
-        <Link to={buildPublicPagePath('/changelog')} className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+        <Link to={buildPublicPagePath('/changelog')} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
           {t('roadmap:changelogLink')}
           <ArrowRight size={14} />
         </Link>

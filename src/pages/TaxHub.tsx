@@ -98,7 +98,7 @@ const TaxHub: React.FC = () => {
             {/* Header with fiscal year selector */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-subtle">
                 <div>
-                    <h1 className="text-3xl font-bold text-primary">{t('tax:hub.title')}</h1>
+                    <h1 className="text-3xl font-medium text-primary">{t('tax:hub.title')}</h1>
                 </div>
                 <div className="relative">
                     <select
@@ -120,7 +120,7 @@ const TaxHub: React.FC = () => {
             <div className="animate-slide-in-left rounded-xl bg-warning/10 border border-warning/30 p-4 flex gap-3">
                 <AlertTriangle size={20} className="text-warning shrink-0 mt-0.5" />
                 <div>
-                    <h3 className="text-sm font-semibold text-primary mb-1">{t('tax:hub.disclaimerTitle')}</h3>
+                    <h3 className="text-sm font-medium text-primary mb-1">{t('tax:hub.disclaimerTitle')}</h3>
                     <p className="text-xs text-secondary leading-relaxed">{t('tax:hub.disclaimer')}</p>
                 </div>
             </div>
@@ -129,7 +129,7 @@ const TaxHub: React.FC = () => {
             {!hasFiscalProfile && (
                 <div className="animate-slide-in-left rounded-xl bg-brand/10 border border-brand/30 p-4 flex flex-col sm:flex-row sm:items-center gap-3" style={{ animationDelay: `${STAGGER_DELAY_MS}ms` }}>
                     <div className="flex-1">
-                        <h3 className="text-sm font-semibold text-primary mb-1">{t('tax:hub.profileRequired')}</h3>
+                        <h3 className="text-sm font-medium text-primary mb-1">{t('tax:hub.profileRequired')}</h3>
                         <p className="text-xs text-secondary">{t('tax:hub.profileRequiredDesc')}</p>
                     </div>
                     <Button
@@ -144,33 +144,33 @@ const TaxHub: React.FC = () => {
             {/* Quick Stats */}
             {!isLoading && summary && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-slide-in-left" style={{ animationDelay: `${STAGGER_DELAY_MS * 2}ms` }}>
-                    <div className="rounded-xl bg-card border border-subtle p-4">
+                    <div className="rounded-2xl bg-card border border-subtle p-4">
                         <div className="flex items-center gap-2 mb-2">
                             <TrendingUp size={16} className="text-success" />
                             <span className="text-xs text-secondary">{t('tax:hub.quickStats.totalTaxableGains')}</span>
                         </div>
-                        <p className="text-lg font-bold text-primary">{totalGains.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €</p>
+                        <p className="text-lg font-medium text-primary">{totalGains.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €</p>
                     </div>
-                    <div className="rounded-xl bg-card border border-subtle p-4">
+                    <div className="rounded-2xl bg-card border border-subtle p-4">
                         <div className="flex items-center gap-2 mb-2">
                             <TrendingDown size={16} className="text-error" />
                             <span className="text-xs text-secondary">{t('tax:hub.quickStats.totalLosses')}</span>
                         </div>
-                        <p className="text-lg font-bold text-primary">{totalLosses.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €</p>
+                        <p className="text-lg font-medium text-primary">{totalLosses.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €</p>
                     </div>
-                    <div className="rounded-xl bg-card border border-subtle p-4">
+                    <div className="rounded-2xl bg-card border border-subtle p-4">
                         <div className="flex items-center gap-2 mb-2">
                             <Globe size={16} className="text-brand" />
                             <span className="text-xs text-secondary">{t('tax:hub.quickStats.foreignAccounts')}</span>
                         </div>
-                        <p className="text-lg font-bold text-primary">{summary.foreignAccounts.length}</p>
+                        <p className="text-lg font-medium text-primary">{summary.foreignAccounts.length}</p>
                     </div>
-                    <div className="rounded-xl bg-card border border-subtle p-4">
+                    <div className="rounded-2xl bg-card border border-subtle p-4">
                         <div className="flex items-center gap-2 mb-2">
                             <ShieldCheck size={16} className="text-success" />
                             <span className="text-xs text-secondary">{t('tax:hub.quickStats.dataQuality')}</span>
                         </div>
-                        <p className="text-lg font-bold text-primary">
+                        <p className="text-lg font-medium text-primary">
                             {summary.dataQuality.totalEvents > 0
                                 ? `${Math.round((summary.dataQuality.determinedCount / summary.dataQuality.totalEvents) * 100)}%`
                                 : '—'}
@@ -183,7 +183,7 @@ const TaxHub: React.FC = () => {
             {isLoading && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {[...Array(4)].map((_, i) => (
-                        <div key={i} className="rounded-xl bg-card border border-subtle p-4 animate-pulse">
+                        <div key={i} className="rounded-2xl bg-card border border-subtle p-4 animate-pulse">
                             <div className="h-4 bg-subtle rounded-sm w-2/3 mb-3" />
                             <div className="h-6 bg-subtle rounded-sm w-1/2" />
                         </div>
@@ -199,20 +199,19 @@ const TaxHub: React.FC = () => {
                         <div
                             key={card.id}
                             onClick={() => navigate(card.route)}
-                            className="animate-slide-in-left group relative rounded-2xl bg-card border border-subtle hover:border-strong p-6 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer"
+                            className="animate-slide-in-left group relative rounded-2xl bg-card border border-subtle hover:border-strong hover:bg-card-hover p-6 transition-colors duration-150 flex flex-col justify-between overflow-hidden cursor-pointer"
                             style={{ animationDelay: `${(idx + 3) * STAGGER_DELAY_MS}ms` }}
                         >
                             {/* Decorative background glow */}
-                            <div className="absolute -top-12 -right-12 w-32 h-32 bg-brand/5 rounded-full blur-2xl group-hover:bg-brand/10 transition-colors pointer-events-none" />
 
                             <div>
                                 <div className="flex items-center justify-between mb-4">
-                                    <div className="p-3 rounded-xl bg-brand/10 text-brand group-hover:scale-105 transition-transform">
-                                        <IconComponent size={24} />
+                                    <div className="w-10 h-10 rounded-lg bg-subtle border border-subtle text-secondary group-hover:text-primary flex items-center justify-center transition-colors">
+                                        <IconComponent size={20} />
                                     </div>
                                 </div>
 
-                                <h3 className="text-xl font-bold text-primary mb-2">{t(card.titleKey)}</h3>
+                                <h3 className="text-xl font-medium text-primary mb-2">{t(card.titleKey)}</h3>
                                 <p className="text-secondary text-sm leading-relaxed mb-6">{t(card.descKey)}</p>
                             </div>
 
@@ -226,7 +225,7 @@ const TaxHub: React.FC = () => {
                                     }}
                                 >
                                     <span>{t('tax:hub.explore')}</span>
-                                    <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                                    <ArrowRight size={14} className="transition-transform duration-150 group-hover:translate-x-0.5" />
                                 </Button>
                             </div>
                         </div>
