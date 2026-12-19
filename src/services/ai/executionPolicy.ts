@@ -11,6 +11,7 @@ export const ALWAYS_CONFIRM_TOOLS: ReadonlySet<string> = new Set([
   'export_gdpr_archive',
   'resend_verification_email',
   'sign_out_other_sessions',
+  'forget_known_device',
 ]);
 
 /** What to do with a tool call: run it now, wait for the user's approval, or refuse it. */

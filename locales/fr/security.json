@@ -333,5 +333,28 @@
         "signOutOthersConfirmButton": "Les déconnecter",
         "signOutOthersDone": "Les autres appareils sont déconnectés.",
         "signOutOthersFailed": "Les autres appareils n’ont pas pu être déconnectés. Réessayez."
+    },
+    "devices": {
+        "title": "Appareils connus",
+        "subtitle": "Navigateurs et applications depuis lesquels votre compte a été ouvert. Une connexion depuis un autre appareil vous envoie un e-mail.",
+        "empty": "Aucun appareil enregistré pour l’instant.",
+        "unknownLabel": "Appareil inconnu",
+        "thisDevice": "Cet appareil",
+        "seen": "Vu pour la première fois le {{first}} · dernière fois le {{last}}",
+        "forget": "Oublier",
+        "forgetConfirm": "Sa prochaine connexion sera de nouveau signalée.",
+        "forgetConfirmButton": "L’oublier",
+        "loadFailed": "Les appareils connus n’ont pas pu être chargés.",
+        "forgetFailed": "L’appareil n’a pas pu être oublié. Réessayez."
+    },
+    "notMe": {
+        "title": "Ce n’était pas moi",
+        "subtitle": "Quelqu’un d’autre a peut-être ouvert votre compte. Deux étapes le protègent.",
+        "step1Title": "1. Déconnecter les autres appareils",
+        "step1Body": "Toutes les sessions sauf celle-ci se ferment tout de suite : navigateurs, téléphones et application de bureau devront se reconnecter.",
+        "step2Title": "2. Changer votre mot de passe",
+        "step2Body": "Sans votre nouveau mot de passe, personne ne pourra se reconnecter. Activez aussi la double authentification si elle est désactivée.",
+        "localVault": "Ce coffre reste sur cet ordinateur : il n’y a aucune autre session à fermer.",
+        "changePassword": "Changer mon mot de passe"
     }
 }

@@ -366,7 +366,9 @@ jobs:
             # 5632 -> 5696: security notifications and audit names in EN/FR, 2 more AI tools (E27, TGLA-307..311):
             #               CI measured 5636 KB
             #               + wealth projection page (E43, TGLA-320): 5648 KB measured alone, still under
-            limit_kb: 5696
+            # 5696 -> 5760: unknown-device alert, known devices, "It wasn't me?" dialog (E36, TGLA-312..317) on top of
+            #               E27, E43 and E44: CI measured 5700 KB (2026-12-19)
+            limit_kb: 5760
             landing: absent
             smoke: false
           - label: cloud-app
@@ -415,7 +417,9 @@ jobs:
             # 5632 -> 5696: security notifications and audit names in EN/FR, 2 more AI tools (E27, TGLA-307..311):
             #               CI measured 5636 KB
             #               + wealth projection page (E43, TGLA-320): 5648 KB measured alone, still under
-            limit_kb: 5696
+            # 5696 -> 5760: unknown-device alert, known devices, "It wasn't me?" dialog (E36, TGLA-312..317) on top of
+            #               E27, E43 and E44: CI measured 5700 KB (2026-12-19)
+            limit_kb: 5760
             landing: absent
             smoke: false
           - label: showcase

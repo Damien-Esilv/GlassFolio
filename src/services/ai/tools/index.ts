@@ -31,6 +31,8 @@ import {
   lockVaultTool,
   listSecurityEventsTool,
   signOutOtherSessionsTool,
+  listKnownDevicesTool,
+  forgetKnownDeviceTool,
   rotateEncryptionKeyTool,
   getEmailVerificationStatusTool,
   resendVerificationEmailTool,
@@ -124,6 +126,8 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(lockVaultTool);
   aiToolRegistry.registerTool(listSecurityEventsTool);
   aiToolRegistry.registerTool(signOutOtherSessionsTool);
+  aiToolRegistry.registerTool(listKnownDevicesTool);
+  aiToolRegistry.registerTool(forgetKnownDeviceTool);
   aiToolRegistry.registerTool(rotateEncryptionKeyTool);
   aiToolRegistry.registerTool(getEmailVerificationStatusTool);
   aiToolRegistry.registerTool(resendVerificationEmailTool);
@@ -193,6 +197,8 @@ export {
   lockVaultTool,
   listSecurityEventsTool,
   signOutOtherSessionsTool,
+  listKnownDevicesTool,
+  forgetKnownDeviceTool,
   rotateEncryptionKeyTool,
   getEmailVerificationStatusTool,
   resendVerificationEmailTool,

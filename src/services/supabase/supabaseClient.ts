@@ -57,6 +57,21 @@ export interface SupabaseVaultRecordRow {
     updated_at: string;
 }
 
+/** A device known by the account (Epic E36): only a hash of the device id and a coarse label. */
+export interface KnownDeviceRow {
+    device_hash: string;
+    label: string;
+    first_seen: string;
+    last_seen: string;
+}
+
+/** What the server says about this sign-in's device. */
+export interface DeviceSignInResult {
+    isNew: boolean;
+    knownBefore: number;
+    emailed: boolean;
+}
+
 export type SupabaseMfaFactorType = 'totp' | 'webauthn' | 'phone';
 export interface SupabaseMfaFactor {
     id: string;
@@ -705,6 +720,51 @@ export const supabaseClient = {
         } catch {
             // Best-effort notification, does not block security operations
         }
+    },
+
+    /** Records this sign-in's device; the server emails the account when the device is new (Epic E36). */
+    async registerDeviceSignIn(accessToken: string, deviceHash: string, deviceLabel: string, locale?: string): Promise<DeviceSignInResult | null> {
+        const config = getSupabaseConfig();
+        if (!config) return null;
+        const res = await fetch(`${config.url}/functions/v1/security-notify`, {
+            method: 'POST',
+            headers: createHeaders(config, accessToken),
+            body: JSON.stringify({ action: 'device_sign_in', deviceHash, deviceLabel, locale }),
+        });
+        if (!res.ok) throw new Error(`Device check failed (HTTP ${res.status}).`);
+        const body = await res.json() as Partial<DeviceSignInResult>;
+        return { isNew: body.isNew === true, knownBefore: Number(body.knownBefore) || 0, emailed: body.emailed === true };
+    },
+
+    async listKnownDevices(accessToken: string): Promise<KnownDeviceRow[]> {
+        const config = getSupabaseConfig();
+        if (!config) return [];
+        const res = await fetch(`${config.url}/rest/v1/known_devices?select=device_hash,label,first_seen,last_seen&order=last_seen.desc`, {
+            method: 'GET',
+            headers: createHeaders(config, accessToken),
+        });
+        if (!res.ok) throw new Error(`Unable to read the known devices (HTTP ${res.status}).`);
+        const rows = await res.json() as unknown;
+        if (!Array.isArray(rows)) throw new Error('Malformed known devices response.');
+        return rows.filter((row): row is KnownDeviceRow =>
+            !!row && typeof row === 'object' && typeof (row as KnownDeviceRow).device_hash === 'string'
+        ).map(row => ({
+            device_hash: row.device_hash,
+            label: typeof row.label === 'string' ? row.label : '',
+            first_seen: String(row.first_seen),
+            last_seen: String(row.last_seen),
+        }));
+    },
+
+    async forgetKnownDevice(accessToken: string, deviceHash: string): Promise<void> {
+        const config = getSupabaseConfig();
+        if (!config) return;
+        if (!/^[0-9a-f]{64}$/.test(deviceHash)) throw new Error('Invalid device.');
+        const res = await fetch(`${config.url}/rest/v1/known_devices?device_hash=eq.${deviceHash}`, {
+            method: 'DELETE',
+            headers: createHeaders(config, accessToken),
+        });
+        if (!res.ok) throw new Error(`Unable to forget the device (HTTP ${res.status}).`);
     },
 
     // ── E2EE Storage API (PostgREST v1) ───────────────────────────────────────

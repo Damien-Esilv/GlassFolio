@@ -1,3 +1,4 @@
+import type { KnownDevice } from './deviceRecognitionService';
 /**
  * Authentication types and contracts for GlassFolio (TGLA-047).
  */
@@ -127,6 +128,10 @@ export interface IAuthProvider {
     deleteAccountPermanently?(options?: { password?: string; confirmationText?: string }): Promise<void>;
     /** Cloud: ends every session of the account except this one (E27, TGLA-309). */
     signOutOtherSessions?(): Promise<void>;
+    /** Cloud: devices this account was opened from (E36). */
+    listKnownDevices?(): Promise<KnownDevice[]>;
+    /** Cloud: forgets a device, so its next sign-in is reported again (E36). */
+    forgetKnownDevice?(deviceHash: string): Promise<void>;
     /**
      * Step-up before a sensitive action. Local: vault password + local factor. Cloud: a fresh
      * sign-in with the password, raised to AAL2 by TOTP or confirmed by a Supabase passkey.

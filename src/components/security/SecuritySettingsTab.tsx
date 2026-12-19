@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Lock, ShieldCheck, ShieldAlert, KeyRound, AlertCircle, CheckCircle2, X, RefreshCw, Info, Plus, Trash2, Pencil, Check, Smartphone, ChevronDown, Copy, Download } from 'lucide-react';
@@ -12,6 +13,9 @@ import { TotpEnrollDialog } from './TotpEnrollDialog';
 import { PasskeyManager } from './PasskeyManager';
 import { SecretsVaultPanel } from './SecretsVaultPanel';
 import { SessionAuditPanel } from './SessionAuditPanel';
+import { KnownDevicesPanel } from './KnownDevicesPanel';
+import { NotMeDialog } from './NotMeDialog';
+import { NOT_ME_PARAM } from '../../services/security/securityAlerts';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 import { RecoveryKeyDialog } from './RecoveryKeyDialog';
 import { StepUpAuthModal } from './StepUpAuthModal';
@@ -25,6 +29,14 @@ import { PasswordManagerUsernameField } from './PasswordManagerUsernameField';
 export const SecuritySettingsTab: React.FC = () => {
     const { t } = useTranslation();
     const { user, lockVault } = useAuth();
+    const [searchParams, setSearchParams] = useSearchParams();
+    // "It wasn't me?" (E36): opened by the new-device notification and the new-device email link
+    const notMeOpen = searchParams.get(NOT_ME_PARAM) === '1';
+    const closeNotMe = (): void => {
+        const next = new URLSearchParams(searchParams);
+        next.delete(NOT_ME_PARAM);
+        setSearchParams(next, { replace: true });
+    };
 
     // 2FA state (multi-factor TOTP)
     const [totpFactors, setTotpFactors] = useState<TotpFactorInfo[]>([]);
@@ -557,10 +569,26 @@ export const SecuritySettingsTab: React.FC = () => {
                 <SecretsVaultPanel />
             </div>
 
-            {/* 5. Security Audit Log Section */}
+            {/* 5. Known devices (cloud accounts, Epic E36) */}
+            {typeof authService.listKnownDevices === 'function' && (
+                <div className={cardStyle}>
+                    <KnownDevicesPanel />
+                </div>
+            )}
+
+            {/* 6. Security Audit Log Section */}
             <div className={cardStyle}>
                 <SessionAuditPanel />
             </div>
+
+            <NotMeDialog
+                isOpen={notMeOpen}
+                onClose={closeNotMe}
+                onChangePassword={() => {
+                    closeNotMe();
+                    setShowChangePassword(true);
+                }}
+            />
 
             {/* Change Master Password Modal */}
             {showChangePassword && typeof document !== 'undefined' && createPortal(

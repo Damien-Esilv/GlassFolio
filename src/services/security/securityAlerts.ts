@@ -65,6 +65,10 @@ const FALLBACK_TITLES: Readonly<Partial<Record<AuditEventType, string>>> = Objec
 });
 
 export const SECURITY_ALERTS_ACTION_URL = '/settings?tab=security';
+/** Query parameter of Settings > Security that opens the "It wasn't me?" dialog (E36, TGLA-316). */
+export const NOT_ME_PARAM = 'notMe';
+/** Where the new-device notification and the new-device email lead: the security tab with that dialog open. */
+export const NOT_ME_ACTION_PATH = `${SECURITY_ALERTS_ACTION_URL}&${NOT_ME_PARAM}=1`;
 const LOGIN_FAILED_DEDUP = 'security:login_failed';
 
 /** Whether the user wants security notifications (master switch and category, both on by default). */
@@ -90,8 +94,8 @@ function alertFor(entry: AuditLogEntry, type: Alert['type'], count?: number): Al
         message: entry.event,
         date: entry.timestamp,
         read: false,
-        actionUrl: SECURITY_ALERTS_ACTION_URL,
-        actionLabelKey: 'notifications:security.action',
+        actionUrl: entry.event === 'new_device_sign_in' ? NOT_ME_ACTION_PATH : SECURITY_ALERTS_ACTION_URL,
+        actionLabelKey: entry.event === 'new_device_sign_in' ? 'notifications:security.notMeAction' : 'notifications:security.action',
         dedupKey: entry.event === 'login_failed' ? LOGIN_FAILED_DEDUP : `security:${entry.event}:${entry.id}`,
         titleKey: `${key}.title`,
         messageKey: `${key}.message`,

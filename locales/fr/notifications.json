@@ -212,7 +212,8 @@
     "new_device_sign_in": {
       "title": "Connexion depuis un nouvel appareil",
       "message": "Votre compte a été ouvert depuis un appareil jamais vu auparavant."
-    }
+    },
+    "notMeAction": "Ce n’était pas moi ?"
   },
   "release": {
     "title": "GlassFolio {{version}} est disponible",

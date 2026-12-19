@@ -19,6 +19,7 @@ import { evaluatePassword } from './passwordValidator';
 import { vaultService } from './vaultService';
 import { totpService } from './totpService';
 import { passkeyService } from './passkeyService';
+import { deviceRecognitionService, type KnownDevice } from './deviceRecognitionService';
 import { auditLogService } from './auditLogService';
 import { ExistingVaultError } from './vaultTypes';
 import { appStorage } from '../storage/appStorage';
@@ -953,6 +954,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         getSyncedStorageProvider()?.enableReplication(session.user.id);
         this.resetFailures();
         await auditLogService.record('passkey_authenticated', `Passkey sign-in for ${user.email}`);
+        this.reportDeviceSignIn();
         return { user, session: createSessionRecord(user.id) };
     }
 
@@ -1230,6 +1232,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
 
         const authSession = createSessionRecord(session.user.id);
         this.currentSession = authSession;
+        this.reportDeviceSignIn(); // new Google account: its first device
 
         return {
             user,
@@ -1328,6 +1331,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
 
         this.resetFailures();
         await auditLogService.record('oauth_google_login', `Google OAuth login succeeded for ${oauthEmail}`);
+        this.reportDeviceSignIn();
 
         return {
             user,
@@ -1457,6 +1461,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         this.signupDraft = null;
         this.resetFailures();
         await auditLogService.record('auth_login', `Supabase signup completed for ${user.email}`);
+        this.reportDeviceSignIn(); // the account's first device: recorded, never reported
         return {
             user,
             session: createSessionRecord(user.id),
@@ -1530,6 +1535,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         getSyncedStorageProvider()?.enableReplication(session.user.id);
         this.resetFailures();
         await auditLogService.record('auth_login', `Supabase signin for ${user.email}`);
+        this.reportDeviceSignIn();
 
         return {
             user,
@@ -1933,6 +1939,32 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         const challenge = await supabaseClient.challengeMfaFactor(active.accessToken, factorId);
         const upgradedSession = await supabaseClient.verifyMfaFactor(active.accessToken, factorId, challenge.id, code);
         this.persistSession(upgradedSession);
+    }
+
+    /**
+     * Reports the device of a completed sign-in (E36, TGLA-315): the server remembers it and emails the
+     * account when it is new. Runs in the background; a failure never touches the sign-in.
+     */
+    protected reportDeviceSignIn(): void {
+        void (async () => {
+            const active = await this.getActiveSession();
+            if (!active) return;
+            await deviceRecognitionService.checkSignIn(active.accessToken, active.user.id, getInitialAuthPreferences().language);
+        })().catch(() => undefined);
+    }
+
+    /** Devices this account was opened from (Settings > Security). */
+    public async listKnownDevices(): Promise<KnownDevice[]> {
+        const active = await this.getActiveSession();
+        if (!active) throw new Error('Active session required to list devices.');
+        return deviceRecognitionService.listKnownDevices(active.accessToken, active.user.id);
+    }
+
+    /** Forgets a device: its next sign-in is reported as new again. */
+    public async forgetKnownDevice(deviceHash: string): Promise<void> {
+        const active = await this.getActiveSession();
+        if (!active) throw new Error('Active session required to forget a device.');
+        await deviceRecognitionService.forgetKnownDevice(active.accessToken, deviceHash);
     }
 
     /** Ends every other session of the account (other browsers, phones, the desktop app); this one stays open. */
