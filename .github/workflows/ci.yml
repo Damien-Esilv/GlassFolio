@@ -365,6 +365,7 @@ jobs:
             #               motion 15; the Mac measures 5576 KB (develop: 5504)
             # 5632 -> 5696: security notifications and audit names in EN/FR, 2 more AI tools (E27, TGLA-307..311):
             #               CI measured 5636 KB
+            #               + wealth projection page (E43, TGLA-320): 5648 KB measured alone, still under
             limit_kb: 5696
             landing: absent
             smoke: false
@@ -413,6 +414,7 @@ jobs:
             #               motion 15; the Mac measures 5576 KB (develop: 5504)
             # 5632 -> 5696: security notifications and audit names in EN/FR, 2 more AI tools (E27, TGLA-307..311):
             #               CI measured 5636 KB
+            #               + wealth projection page (E43, TGLA-320): 5648 KB measured alone, still under
             limit_kb: 5696
             landing: absent
             smoke: false
@@ -446,7 +448,8 @@ jobs:
             #               the parity build measured 2116 KB
             # 2144 / 2208 merged: E34's limit kept, the Mac measures 2156 KB with E09's MCP docs added
             # 2208 -> 2272: the MCP docs list list_security_events and sign_out_other_sessions (E27):
-            #               the parity build measured 2220 KB
+            #               the parity build measured 2220 KB;
+            #               the three projection tools (E43, TGLA-322) add ~4 KB, still under
             limit_kb: 2272
             landing: present
             smoke: false
@@ -480,7 +483,8 @@ jobs:
             #               the parity build measured 2116 KB
             # 2144 / 2208 merged: E34's limit kept, the Mac measures 2156 KB with E09's MCP docs added
             # 2208 -> 2272: the MCP docs list list_security_events and sign_out_other_sessions (E27):
-            #               the parity build measured 2220 KB
+            #               the parity build measured 2220 KB;
+            #               the three projection tools (E43, TGLA-322) add ~4 KB, still under
             limit_kb: 2272
             landing: present
             smoke: true

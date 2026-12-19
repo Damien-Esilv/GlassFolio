@@ -52,6 +52,7 @@ const CashflowCategories = React.lazy(() => import('./pages/cashflow/CashflowCat
 const CashflowDistribution = React.lazy(() => import('./pages/cashflow/CashflowDistribution'));
 const CashflowOperations = React.lazy(() => import('./pages/cashflow/CashflowOperations'));
 const Liabilities = React.lazy(() => import('./pages/liabilities/Liabilities'));
+const Projection = React.lazy(() => import('./pages/projection/Projection'));
 
 const Landing = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Landing'));
 const LegalCenter = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/LegalCenter'));
@@ -235,6 +236,7 @@ const App: React.FC = () => {
                 <Route path="operations" element={<CashflowOperations />} />
               </Route>
               <Route path="/liabilities" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><Liabilities /></React.Suspense></ProtectedRoute>} />
+              <Route path="/analytics/projection" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><Projection /></React.Suspense></ProtectedRoute>} />
               {/* /analytics/tax → redirect to the new fiscal module */}
               <Route path="/analytics/tax" element={<Navigate to="/tax" replace />} />
 

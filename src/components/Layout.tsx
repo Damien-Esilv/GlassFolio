@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, PieChart, ArrowRightLeft, Settings, Bell, Hexagon,
   LogOut, User as UserIcon, ChevronDown, ChevronRight, Trophy, Briefcase, Menu, X, RefreshCw, BarChart3,
-  TrendingUp, Receipt, Coins, Scale, FileText, BookOpen, Lightbulb, Sparkles, Lock,
+  TrendingUp, Telescope, Receipt, Coins, Scale, FileText, BookOpen, Lightbulb, Sparkles, Lock,
   PanelLeftClose, PanelLeftOpen, Wallet, Landmark
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -479,6 +479,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 path="/analytics/fees"
                 icon={Coins}
                 name={t('navigation:menu.fees')}
+                indent
+                onClick={() => setIsMobileMenuOpen(false)}
+              />
+              <NavItem
+                path="/analytics/projection"
+                icon={Telescope}
+                name={t('navigation:menu.projection')}
                 indent
                 onClick={() => setIsMobileMenuOpen(false)}
               />

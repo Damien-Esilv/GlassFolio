@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
-import { ArrowRight, FileText, Coins, TrendingUp, Receipt } from 'lucide-react';
+import { ArrowRight, FileText, Coins, TrendingUp, Receipt, Telescope } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { STAGGER_DELAY_MS } from '../constants/animations';
 
@@ -38,6 +38,13 @@ const Analytics: React.FC = () => {
          titleKey: 'reports:cards.fees.title',
          descKey: 'reports:cards.fees.desc',
          route: '/analytics/fees'
+      },
+      {
+         id: 'projection',
+         icon: Telescope,
+         titleKey: 'reports:cards.projection.title',
+         descKey: 'reports:cards.projection.desc',
+         route: '/analytics/projection'
       }
    ];
 

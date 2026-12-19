@@ -1,0 +1,111 @@
+{
+    "title": "Projection du patrimoine",
+    "subtitle": "Ce que votre portefeuille et votre épargne mensuelle pourraient devenir dans 5 à 30 ans, après frais et impôts, selon où vous investissez.",
+    "loading": "Préparation de la projection…",
+    "assumptions": {
+        "title": "Vos hypothèses",
+        "usePortfolio": "Partir de mon portefeuille ({{value}})",
+        "initial": "Montant de départ",
+        "monthly": "Versement mensuel",
+        "years_one": "Durée : {{count}} an",
+        "years_other": "Durée : {{count}} ans",
+        "inflation": "Inflation par an (%)",
+        "wrapperAge": "Ancienneté actuelle de votre PEA ou assurance vie (ans)",
+        "realTerms": "Afficher en euros d’aujourd’hui"
+    },
+    "scenarios": {
+        "title": "Scénarios à comparer",
+        "groups": {
+            "bank": "Offres bancaires types",
+            "optimized": "Optimisés"
+        },
+        "livret_a": {
+            "name": "Livret A"
+        },
+        "fonds_euros": {
+            "name": "Fonds euros"
+        },
+        "bank_cautious": {
+            "name": "Gestion pilotée bancaire prudente"
+        },
+        "bank_balanced": {
+            "name": "Gestion pilotée bancaire équilibrée"
+        },
+        "bank_dynamic": {
+            "name": "Gestion pilotée bancaire dynamique"
+        },
+        "etf_pea": {
+            "name": "ETF Monde dans un PEA"
+        },
+        "etf_life_insurance": {
+            "name": "ETF Monde en assurance vie en ligne"
+        },
+        "etf_cto": {
+            "name": "ETF Monde dans un CTO"
+        }
+    },
+    "wrappers": {
+        "pea": "PEA",
+        "cto": "Compte-titres (CTO)",
+        "life_insurance": "Assurance vie",
+        "savings_account": "Livret défiscalisé"
+    },
+    "chart": {
+        "title": "Valeur nette dans le temps",
+        "hint": "Après frais et après l’impôt dû si tout était retiré cette année-là. En pointillés : vos versements.",
+        "hintReal": "En euros d’aujourd’hui : après frais, impôts et inflation. En pointillés : vos versements.",
+        "contributed": "Versé",
+        "year_one": "Après {{count}} an",
+        "year_other": "Après {{count}} ans",
+        "yearShort_one": "{{count}} an",
+        "yearShort_other": "{{count}} ans"
+    },
+    "table": {
+        "title": "Valeur nette par horizon",
+        "scenario": "Scénario",
+        "return": "Rendement %/an",
+        "fees": "Frais %/an",
+        "horizon_one": "{{count}} an",
+        "horizon_other": "{{count}} ans",
+        "contributed": "Versé",
+        "note": "Rendements avant frais. Sous chaque valeur : l’écart avec l’offre bancaire correspondante. Modifiez n’importe quel chiffre pour tester votre cas."
+    },
+    "optimize": {
+        "title": "Comment faire mieux",
+        "fees": {
+            "title": "Réduire les frais",
+            "body": "Le même portefeuille actions monde en ETF à bas coût dans un PEA plutôt qu’en gestion pilotée bancaire : {{amount}} de plus après {{years}} ans.",
+            "none": "Avec ces hypothèses, l’offre bancaire ne coûte pas plus cher que l’ETF.",
+            "link": "Analyser mes frais"
+        },
+        "wrapper": {
+            "title": "Choisir la bonne enveloppe",
+            "body": "Le même ETF dans un PEA plutôt qu’un CTO : {{amount}} de plus après {{years}} ans, car les gains d’un PEA de plus de 5 ans ne supportent que les prélèvements sociaux.",
+            "none": "Avec ces hypothèses, le PEA n’apporte pas d’avantage sur un CTO.",
+            "link": "Voir l’aide fiscale"
+        },
+        "goal": {
+            "title": "Se fixer un objectif",
+            "body": "Transformez le montant visé en objectif et suivez votre progression mois après mois.",
+            "link": "Ouvrir mes objectifs"
+        }
+    },
+    "peaCap": "Vos versements dépassent le plafond de versement du PEA : le surplus devrait être placé ailleurs.",
+    "disclaimer": "Une simulation, ni une prévision ni un conseil en investissement : les rendements sont des hypothèses et les performances passées ne préjugent pas des performances futures. La fiscalité suit les règles françaises actuelles (PFU, PEA, assurance vie pour une personne seule).",
+    "retirement": {
+        "title": "Quand pourriez-vous partir à la retraite ?",
+        "hint": "Le premier âge auquel votre épargne, après impôts et en euros d’aujourd’hui, vous verse le revenu souhaité. La pension ne compte qu’à partir de l’âge où elle commence.",
+        "currentAge": "Votre âge",
+        "income": "Revenu mensuel souhaité (€ d’aujourd’hui)",
+        "pension": "Pension mensuelle attendue (€ d’aujourd’hui)",
+        "pensionAge": "Début de la pension",
+        "withdrawalRate": "Retrait annuel (%)",
+        "age_one": "À {{age}} ans, dans {{count}} an",
+        "age_other": "À {{age}} ans, dans {{count}} ans",
+        "already": "Déjà à portée",
+        "notBefore": "Pas avant {{age}} ans",
+        "capital": "Il faut {{needed}} · atteint {{reached}}",
+        "versus": "ans par rapport à {{name}}",
+        "note": "Capital nécessaire = (revenu − pension) × 12 ÷ taux de retrait. 4 % est la règle habituelle pour une retraite d’environ 30 ans ; prenez 3 à 3,5 % pour une retraite plus longue. Avant le début de la pension, l’épargne doit verser tout le revenu. Les versements continuent jusqu’à cet âge au même rythme. Une simulation, pas un conseil."
+    }
+}

@@ -172,6 +172,10 @@
         "tax": {
             "title": "Tax Summary & History",
             "desc": "Overview of taxable events, realized capital gains, and historical transaction logs for tax reporting."
+        },
+        "projection": {
+            "title": "Wealth projection",
+            "desc": "Your wealth in 5 to 30 years with your monthly savings, the bank offers against cheaper ETFs, and the age at which you could retire."
         }
     },
     "tax": {
