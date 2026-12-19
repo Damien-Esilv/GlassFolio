@@ -21,7 +21,7 @@
         "groups": {
             "mine": "Your wealth",
             "bank": "Typical bank offers",
-            "optimized": "Low-cost ETFs"
+            "profiles": "Low-cost risk profiles"
         },
         "livret_a": {
             "name": "Livret A"
@@ -38,17 +38,21 @@
         "bank_dynamic": {
             "name": "Bank managed, dynamic"
         },
-        "etf_pea": {
-            "name": "World ETF in a PEA"
-        },
-        "etf_life_insurance": {
-            "name": "World ETF in online life insurance"
-        },
-        "etf_cto": {
-            "name": "World ETF in a CTO"
-        },
         "my_allocation": {
             "name": "My portfolio"
+        },
+        "profilesHint": "Each profile faces the bank managed portfolio of the same risk. The more equities, the higher the expected return and the deeper the falls along the way.",
+        "profile_cautious": {
+            "name": "Cautious profile",
+            "mix": "20 % equities, 50 % fonds euros, 30 % money market · online life insurance"
+        },
+        "profile_balanced": {
+            "name": "Balanced profile",
+            "mix": "50 % equities, 35 % bonds, 15 % fonds euros · online life insurance"
+        },
+        "profile_dynamic": {
+            "name": "Dynamic profile",
+            "mix": "85 % equities, 10 % bonds, 5 % crypto · PEA"
         }
     },
     "wrappers": {

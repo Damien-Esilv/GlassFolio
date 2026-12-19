@@ -47,7 +47,7 @@ const smallField = 'w-20 rounded-lg px-2 py-1 text-xs text-right bg-subtle text-
 const ghostButton = 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs border border-subtle text-secondary hover:text-primary hover:bg-subtle';
 const SAVE_DEBOUNCE_MS = 400;
 const ALLOCATION_WRAPPERS: readonly ProjectionWrapper[] = ['cto', 'pea', 'life_insurance'];
-const GROUPS = ['mine', 'bank', 'optimized'] as const;
+const GROUPS = ['mine', 'bank', 'profiles'] as const;
 
 const toNumber = (value: string): number => {
     const parsed = Number(value.replace(',', '.'));
@@ -319,6 +319,14 @@ const Projection: React.FC = () => {
                                     );
                                 })}
                             </div>
+                            {group === 'profiles' && (
+                                <ul className="space-y-1 text-xs text-tertiary" data-testid="projection-profile-mixes">
+                                    {PROJECTION_SCENARIOS.filter(scenario => scenario.group === 'profiles').map(scenario => (
+                                        <li key={scenario.id}><span className="font-semibold text-secondary">{scenarioName(scenario.id)}</span> : {t(`projection:scenarios.${scenario.id}.mix`)}</li>
+                                    ))}
+                                    <li className="pt-1">{t('projection:scenarios.profilesHint')}</li>
+                                </ul>
+                            )}
                         </div>
                     ))}
                 </div>

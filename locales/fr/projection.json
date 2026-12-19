@@ -21,7 +21,7 @@
         "groups": {
             "mine": "Votre patrimoine",
             "bank": "Offres bancaires types",
-            "optimized": "ETF à bas coût"
+            "profiles": "Profils de risque à bas coût"
         },
         "livret_a": {
             "name": "Livret A"
@@ -38,17 +38,21 @@
         "bank_dynamic": {
             "name": "Gestion pilotée bancaire dynamique"
         },
-        "etf_pea": {
-            "name": "ETF Monde dans un PEA"
-        },
-        "etf_life_insurance": {
-            "name": "ETF Monde en assurance vie en ligne"
-        },
-        "etf_cto": {
-            "name": "ETF Monde dans un CTO"
-        },
         "my_allocation": {
             "name": "Mon patrimoine"
+        },
+        "profilesHint": "Chaque profil est comparé à la gestion pilotée bancaire de même risque. Plus il y a d’actions, plus le rendement attendu est élevé, et plus les baisses en cours de route sont fortes.",
+        "profile_cautious": {
+            "name": "Profil prudent",
+            "mix": "20 % actions, 50 % fonds euros, 30 % monétaire · assurance vie en ligne"
+        },
+        "profile_balanced": {
+            "name": "Profil équilibré",
+            "mix": "50 % actions, 35 % obligations, 15 % fonds euros · assurance vie en ligne"
+        },
+        "profile_dynamic": {
+            "name": "Profil dynamique",
+            "mix": "85 % actions, 10 % obligations, 5 % crypto · PEA"
         }
     },
     "wrappers": {

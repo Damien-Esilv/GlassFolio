@@ -106,7 +106,7 @@ interface CompareParams {
 export const compareProjectionScenariosTool: AIToolDefinition<CompareParams, unknown> = {
     name: 'compare_projection_scenarios',
     description:
-        `Compare the scenarios of the Projection page over the same amounts: typical bank offers (livret_a, fonds_euros, bank_cautious, bank_balanced, bank_dynamic) and optimised ones (etf_pea, etf_life_insurance, etf_cto). Uses the assumptions saved on the page unless given. Returns for each scenario its wrapper, return and fees, its net value at each horizon and the gap with the bank offer it improves on. Read-only. Ids: ${PROJECTION_SCENARIOS.map(scenario => scenario.id).join(', ')}.`,
+        `Compare the scenarios of the Projection page over the same amounts: typical bank offers (livret_a, fonds_euros, bank_cautious, bank_balanced, bank_dynamic) the user's own allocation (my_allocation), and three low-cost risk profiles (profile_cautious: 20 % equities, 50 % fonds euros, 30 % money market; profile_balanced: 50 % equities, 35 % bonds, 15 % fonds euros; profile_dynamic: 85 % equities, 10 % bonds, 5 % crypto), each compared with the bank managed portfolio of the same risk. Uses the assumptions saved on the page unless given. Returns for each scenario its wrapper, return and fees, its net value at each horizon and the gap with the bank offer it improves on. Read-only. Ids: ${PROJECTION_SCENARIOS.map(scenario => scenario.id).join(', ')}.`,
     requiresConfirmation: false,
     parameters: {
         type: 'object',

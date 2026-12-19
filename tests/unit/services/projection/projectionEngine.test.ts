@@ -6,7 +6,7 @@ import {
     monthlyRate,
     projectWealth,
 } from '../../../../src/services/projection/projectionEngine';
-import { LIFE_INSURANCE_TAX, PROJECTION_SCENARIOS, getProjectionScenario } from '../../../../src/config/projectionScenarios';
+import { LIFE_INSURANCE_TAX, PROFILE_ALLOCATIONS, PROJECTION_SCENARIOS, getProjectionScenario } from '../../../../src/config/projectionScenarios';
 import { getFiscalRulesOrThrow } from '../../../../src/services/fiscal/taxRules';
 
 const YEAR = '2026';
@@ -70,15 +70,27 @@ describe('wealth projection engine (E43, TGLA-318, TGLA-323)', () => {
         expect(projectWealth({ ...base, wrapper: 'cto', initial: cap, monthlyContribution: 100, years: 5 }).exceedsDepositCap).toBe(false);
     });
 
-    it('ranks a low-cost ETF in a PEA above the same mix through a bank, and above a CTO, over 20 years', () => {
+    it('beats the bank managed portfolio of the same risk with each low-cost profile over 20 years (TGLA-338)', () => {
         const run = (id: string): number => {
             const scenario = getProjectionScenario(id)!;
             const points = projectWealth({ ...base, ...scenario, initial: 10_000, monthlyContribution: 200, years: 20 }).points;
             return points[20].net;
         };
-        expect(run('etf_pea')).toBeGreaterThan(run('etf_cto'));
-        expect(run('etf_pea')).toBeGreaterThan(run('bank_dynamic'));
-        expect(run('etf_life_insurance')).toBeGreaterThan(run('bank_dynamic'));
+        expect(run('profile_cautious')).toBeGreaterThan(run('bank_cautious'));
+        expect(run('profile_balanced')).toBeGreaterThan(run('bank_balanced'));
+        expect(run('profile_dynamic')).toBeGreaterThan(run('bank_dynamic'));
+        // More equities, more expected growth
+        expect(run('profile_dynamic')).toBeGreaterThan(run('profile_balanced'));
+        expect(run('profile_balanced')).toBeGreaterThan(run('profile_cautious'));
+    });
+
+    it('sums every profile mix to 100 % and derives its return from it', () => {
+        for (const [id, mix] of Object.entries(PROFILE_ALLOCATIONS)) {
+            expect(Object.values(mix).reduce((sum, weight) => sum + weight, 0), id).toBe(100);
+        }
+        expect(getProjectionScenario('profile_cautious')?.grossReturnPct).toBe(3);
+        expect(getProjectionScenario('profile_balanced')?.grossReturnPct).toBe(4.4);
+        expect(getProjectionScenario('profile_dynamic')?.grossReturnPct).toBe(5.7);
     });
 
     it('declares every scenario once, with an id it improves on that exists', () => {
