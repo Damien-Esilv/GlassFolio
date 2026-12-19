@@ -120,7 +120,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
             </div>
 
             {items.length === 0 ? (
-                <p className="text-tertiary text-xs my-auto text-center">{t('dashboard:noAssetsAllocation')}</p>
+                <p className="text-tertiary text-xs my-auto text-center min-h-[10.5rem] flex items-center justify-center">{t('dashboard:noAssetsAllocation')}</p>
             ) : (
                 <div className="flex flex-col sm:flex-row items-center gap-4 my-auto">
                     <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
@@ -172,7 +172,8 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
                         </div>
                     </div>
 
-                    <div className="flex-1 w-full space-y-2" data-testid="allocation-list">
+                    {/* Room for five lines whatever the view: switching All / Quoted / Unquoted never changes the card height */}
+                    <div className="flex-1 w-full space-y-2 min-h-[10.5rem] flex flex-col justify-center" data-testid="allocation-list">
                         {shown.map(item => (
                             <div key={item.type} className="space-y-1">
                                 <div className="flex justify-between gap-2 text-xs font-bold">
@@ -185,7 +186,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
                         {others.length > 0 && (
                             <div className="group relative space-y-1 rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} aria-describedby="allocation-others-detail" data-testid="allocation-others">
                                 <div className="flex justify-between gap-2 text-xs font-bold">
-                                    <span className="text-secondary truncate underline decoration-dotted decoration-tertiary underline-offset-2">
+                                    <span className="text-secondary truncate">
                                         {t('dashboard:wealth.otherClasses', { count: others.length })}
                                     </span>
                                     <span className="text-primary tabular-nums">{percent(othersShare)}</span>
@@ -207,7 +208,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
                                 <div
                                     id="allocation-others-detail"
                                     role="tooltip"
-                                    className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 transition-opacity duration-150 absolute right-0 bottom-full mb-2 z-20 min-w-52 bg-card border border-border px-3 py-2 rounded-xl shadow-lg space-y-1"
+                                    className="invisible group-hover:visible group-focus:visible absolute right-0 bottom-full mb-2 z-20 min-w-52 bg-card border border-border px-3 py-2 rounded-xl shadow-lg space-y-1"
                                 >
                                     {others.map(item => (
                                         <p key={item.type} className="flex items-center justify-between gap-3 text-xs">

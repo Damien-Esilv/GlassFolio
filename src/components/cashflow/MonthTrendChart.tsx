@@ -7,7 +7,7 @@
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Area, Bar, CartesianGrid, Cell, ComposedChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, Bar, CartesianGrid, Cell, ComposedChart, Rectangle, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps } from 'recharts';
 import { CASHFLOW_ROLE_TOKENS } from '../../constants/cashflowPalette';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animations';
 import type { CashflowMonth } from '../../types/cashflow';
@@ -102,6 +102,18 @@ export const MonthTrendChart: React.FC<{
         // The line stays readable: a month with almost no income would push it far off the chart
         savingsRate: Math.max(-100, Math.min(100, Math.round(m.savingsRate * 1000) / 10)),
     }));
+    // The rounded ends go on the lowest and highest parts a month actually has: a month with nothing left
+    // available would otherwise end on a square top (TGLA-334)
+    const STACK = ['fixed', 'variable', 'savings', 'available'] as const;
+    const radiusOf = (row: TrendRow, key: typeof STACK[number]): [number, number, number, number] => {
+        const present = STACK.filter(part => row[part] > 0);
+        const top = present[present.length - 1] === key ? 5 : 0;
+        const bottom = present[0] === key ? 5 : 0;
+        return [top, top, bottom, bottom];
+    };
+    const stackShape = (key: typeof STACK[number]) => (props: BarShapeProps): React.ReactElement => (
+        <Rectangle {...props} radius={radiusOf(props.payload as TrendRow, key)} />
+    );
     const opacity = (row: TrendRow): number => (row.month >= firstMonth && row.month <= lastMonth ? 1 : 0.25);
     // The band covers the chosen months that the chart shows
     const shown = rows.map(row => row.month);
@@ -167,16 +179,16 @@ export const MonthTrendChart: React.FC<{
                         <Bar yAxisId="amount" dataKey="income" barSize={9} radius={[5, 5, 5, 5]} fill={ROLES.income.cssVar} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="fixed" stackId="out" barSize={9} radius={[0, 0, 5, 5]} fill={ROLES.expenseFixed.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="fixed" stackId="out" barSize={9} shape={stackShape('fixed')} fill={ROLES.expenseFixed.cssVar} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="variable" stackId="out" barSize={9} fill={ROLES.expense.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="variable" stackId="out" barSize={9} shape={stackShape('variable')} fill={ROLES.expense.cssVar} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="savings" stackId="out" barSize={9} fill={ROLES.savings.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="savings" stackId="out" barSize={9} shape={stackShape('savings')} fill={ROLES.savings.cssVar} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="available" stackId="out" barSize={9} radius={[5, 5, 0, 0]} fill={ROLES.available.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="available" stackId="out" barSize={9} shape={stackShape('available')} fill={ROLES.available.cssVar} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
                     </ComposedChart>

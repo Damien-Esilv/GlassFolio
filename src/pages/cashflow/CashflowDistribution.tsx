@@ -51,7 +51,7 @@ const CashflowDistribution: React.FC = () => {
                         <div className="relative h-[260px]">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
-                                    <Pie data={rows} dataKey="count" nameKey="label" innerRadius="70%" outerRadius="94%" paddingAngle={1.5} stroke="var(--bg-card)" strokeWidth={2} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
+                                    <Pie data={rows} dataKey="count" nameKey="label" innerRadius="70%" outerRadius="94%" paddingAngle={0} stroke="var(--bg-card)" strokeWidth={rows.length > 1 ? 3 : 0} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
                                         {rows.map(row => <Cell key={row.index} fill={getCashflowRampTokens(row.index).cssVar} />)}
                                     </Pie>
                                     <Tooltip

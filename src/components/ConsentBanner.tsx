@@ -68,7 +68,7 @@ export const ConsentBanner: React.FC = () => {
     <aside
       role="region"
       aria-label={t('legal:banner.title')}
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-lg z-50 bg-card border border-subtle rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-xl transition-all animate-fade-in"
+      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-lg z-50 bg-card border border-subtle rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-xl transition-all"
     >
       <div className="flex items-start justify-between gap-3 mb-2 sm:mb-3">
         <div className="flex items-center gap-2">

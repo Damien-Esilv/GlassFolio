@@ -198,5 +198,18 @@
         "none": "No income in the cash flow: enter it to get the debt ratio.",
         "edit": "Edit",
         "useCashflow": "Use the cash flow ({{amount}})"
+    },
+    "breakdown": {
+        "title": "What your monthly payments are made of",
+        "hint": "Average monthly payment of each year, all loans together: capital repaid, interest and borrower insurance.",
+        "principal": "Capital",
+        "interest": "Interest",
+        "insurance": "Insurance",
+        "total": "Monthly payment",
+        "switch": "Chart view",
+        "views": {
+            "curve": "Capital due",
+            "breakdown": "Monthly payments"
+        }
     }
 }

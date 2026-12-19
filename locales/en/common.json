@@ -178,5 +178,15 @@
         "releaseNotes": "What’s new",
         "restart": "Restart to update",
         "desktopReadyLabel": "GlassFolio {{version}} is downloaded: restart to install it"
+    },
+    "multiSelect": {
+        "all": "All",
+        "selected_one": "{{count}} selected",
+        "selected_other": "{{count}} selected"
+    },
+    "stepper": {
+        "increase": "Increase {{label}}",
+        "decrease": "Decrease {{label}}",
+        "about": "About {{label}}"
     }
 }

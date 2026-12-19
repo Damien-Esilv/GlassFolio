@@ -16,9 +16,11 @@ import AnimatedCounter from '../../components/AnimatedCounter';
 import Button from '../../components/Button';
 import { AppThinkingOrb } from '../../components/ui/AppThinkingOrb';
 import { DebtCurveChart } from '../../components/liabilities/DebtCurveChart';
+import { PaymentBreakdownChart, PAYMENT_PART_COLORS } from '../../components/liabilities/PaymentBreakdownChart';
 import { formatCurrency } from '../../utils/currency';
 import {
     debtCurve,
+    paymentBreakdown,
     debtRatio,
     monthlyPayments,
     type ToDisplay,
@@ -246,6 +248,9 @@ const Liabilities: React.FC = () => {
         const months = Math.max(...list.map(item => buildSchedule(item).rows.length));
         return debtCurve(list, start, Math.min(600, months), toDisplay);
     }, [loans, toDisplay]);
+    // Same card, two views (TGLA-332): the capital due over time, or what each monthly payment is made of
+    const [chartView, setChartView] = useState<'curve' | 'breakdown'>('curve');
+    const breakdown = useMemo(() => paymentBreakdown(loans.map(item => item.liability), toDisplay), [loans, toDisplay]);
     const instruments = useMemo(() => {
         const seen = new Map<string, string>();
         for (const position of positions) if (position.instrumentId && !seen.has(position.instrumentId)) seen.set(position.instrumentId, position.instrument || position.symbol);
@@ -443,16 +448,36 @@ const Liabilities: React.FC = () => {
                                 <div className="space-y-3">
                                     <div className="flex flex-wrap items-end justify-between gap-3">
                                         <div className="space-y-1">
-                                            <h2 className="text-sm font-bold text-primary">{t('liabilities:curve')}</h2>
-                                            <p className="text-xs text-tertiary">{t('liabilities:chart.hint')}</p>
+                                            <h2 className="text-sm font-bold text-primary">{t(chartView === 'curve' ? 'liabilities:curve' : 'liabilities:breakdown.title')}</h2>
+                                            <p className="text-xs text-tertiary">{t(chartView === 'curve' ? 'liabilities:chart.hint' : 'liabilities:breakdown.hint')}</p>
                                         </div>
-                                        <div className="flex items-center gap-4 text-xs text-secondary">
-                                            <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-primary" aria-hidden="true" />{t('liabilities:chart.paid')}</span>
-                                            <span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dashed border-primary opacity-60" aria-hidden="true" />{t('liabilities:chart.projected')}</span>
+                                        <div className="flex flex-wrap items-center gap-4">
+                                            {chartView === 'curve' ? (
+                                                <div className="flex items-center gap-4 text-xs text-secondary">
+                                                    <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-primary" aria-hidden="true" />{t('liabilities:chart.paid')}</span>
+                                                    <span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dashed border-primary opacity-60" aria-hidden="true" />{t('liabilities:chart.projected')}</span>
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center gap-4 text-xs text-secondary">
+                                                    {(['principal', 'interest', 'insurance'] as const).filter(part => part !== 'insurance' || breakdown.some(point => point.insurance > 0)).map(part => (
+                                                        <span key={part} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: PAYMENT_PART_COLORS[part] }} aria-hidden="true" />{t(`liabilities:breakdown.${part}`)}</span>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            <div role="group" aria-label={t('liabilities:breakdown.switch')} className="flex items-center gap-1 rounded-lg bg-subtle p-1 border border-subtle">
+                                                {(['curve', 'breakdown'] as const).map(view => (
+                                                    <button key={view} type="button" aria-pressed={chartView === view} onClick={() => setChartView(view)}
+                                                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${chartView === view ? 'bg-card text-primary shadow-xs border border-subtle' : 'text-secondary hover:text-primary'}`}>
+                                                        {t(`liabilities:breakdown.views.${view}`)}
+                                                    </button>
+                                                ))}
+                                            </div>
                                         </div>
                                     </div>
                                     <div className="h-64">
-                                        <DebtCurveChart data={curve} today={today()} currency={baseCurrency} locale={locale} />
+                                        {chartView === 'curve'
+                                            ? <DebtCurveChart data={curve} today={today()} currency={baseCurrency} locale={locale} />
+                                            : <PaymentBreakdownChart data={breakdown} currency={baseCurrency} locale={locale} />}
                                     </div>
                                 </div>
                             </section>
@@ -536,9 +561,9 @@ const Liabilities: React.FC = () => {
                                     <section className={`${card} space-y-2`} data-testid="income-card">
                                         <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{t('liabilities:income')}</p>
                                         {incomeDraft !== null ? (
-                                            <div className="flex items-end gap-2">
-                                                <input className={field} inputMode="decimal" value={incomeDraft} onChange={event => setIncomeDraft(event.target.value)} aria-label={t('liabilities:income')} autoFocus />
-                                                <button type="button" className={ghostButton} onClick={() => void saveIncome()}>{t('liabilities:form.save')}</button>
+                                            <div className="flex items-center gap-2">
+                                                <input className={`${field} min-w-0`} inputMode="decimal" value={incomeDraft} onChange={event => setIncomeDraft(event.target.value)} aria-label={t('liabilities:income')} autoFocus />
+                                                <button type="button" className={`${ghostButton} shrink-0 whitespace-nowrap`} onClick={() => void saveIncome()}>{t('common:buttons.save')}</button>
                                             </div>
                                         ) : (
                                             <p className="text-2xl font-bold tabular-nums text-primary">{income ? money(income) : '—'}</p>

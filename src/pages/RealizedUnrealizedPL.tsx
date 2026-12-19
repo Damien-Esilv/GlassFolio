@@ -12,6 +12,7 @@ import { formatChartDate } from '../utils/date';
 import AnimatedCounter from '../components/AnimatedCounter';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
 import { ASSET_CLASSES_CONFIG, isAssetClassMatch } from '../constants/assetClasses';
+import { MultiSelectDropdown } from '../components/ui/MultiSelectDropdown';
 import { CHART_BAR_CURSOR } from '../constants/themeTokens';
 
 const RealizedUnrealizedPL: React.FC = () => {
@@ -264,46 +265,16 @@ const RealizedUnrealizedPL: React.FC = () => {
             </div>
          </div>
 
-         {/* Asset Class Filter */}
-         <div className="flex flex-wrap items-center gap-2 bg-subtle p-3 rounded-xl border border-subtle">
-            <span className="text-xs font-semibold text-tertiary mr-2">{t('portfolio:summary.assets')}:</span>
-            
-            {/* ALL Categories Button */}
-            <button
-               onClick={() => setSelectedCategories([])}
-               className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
-                  selectedCategories.length === 0
-                     ? 'bg-brand/10 text-brand border-brand/30 shadow-xs'
-                     : 'bg-card text-tertiary border-subtle hover:text-primary'
-               }`}
-            >
-               {t('reports:pl.filterAll')}
-            </button>
-
-            {ASSET_CLASSES_CONFIG.map((ac) => {
-               const isSelected = selectedCategories.includes(ac.id);
-               const label = t(`portfolio:categories.${ac.i18nKey}`, { defaultValue: ac.id });
-               return (
-                  <button
-                     key={ac.id}
-                     onClick={() => {
-                        if (isSelected) {
-                           setSelectedCategories(selectedCategories.filter(c => c !== ac.id));
-                        } else {
-                           setSelectedCategories([...selectedCategories, ac.id]);
-                        }
-                     }}
-                     className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
-                        isSelected
-                           ? 'bg-brand/10 text-brand border-brand/30 shadow-xs'
-                           : 'bg-card text-tertiary border-subtle hover:text-primary'
-                     }`}
-                  >
-                     {label}
-                  </button>
-               );
-            })}
-         </div>
+         {/* Asset Class Filter: ticked in a drop-down list */}
+         <MultiSelectDropdown
+            label={t('portfolio:summary.assets')}
+            allLabel={t('reports:pl.filterAll')}
+            options={ASSET_CLASSES_CONFIG.map(ac => ({ id: ac.id, label: t(`portfolio:categories.${ac.i18nKey}`, { defaultValue: ac.id }), color: ac.hex }))}
+            selected={selectedCategories}
+            onChange={setSelectedCategories}
+            className="w-full sm:w-80"
+            testId="pl-class-filter"
+         />
 
          {/* ROW 2: Periodic P&L Monthly Performance Bar Chart */}
          <div className={cardStyle}>
@@ -388,9 +359,10 @@ const RealizedUnrealizedPL: React.FC = () => {
                                  data={distributionData}
                                  innerRadius={55}
                                  outerRadius={80}
-                                 paddingAngle={4}
+                                 paddingAngle={0}
                                  dataKey="value"
-                                 stroke="none"
+                                 stroke="var(--bg-card)"
+                                 strokeWidth={distributionData.length > 1 ? 3 : 0}
                                  isAnimationActive={true}
                                  animationDuration={ANIMATION_DURATION_MS}
                                  animationEasing={ANIMATION_EASING}

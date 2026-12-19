@@ -3,14 +3,14 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
 import { Search, Download, AlertTriangle, Edit2, CirclePlus, CircleMinus, Gem, HandCoins } from 'lucide-react';
-import { portfolioService } from '../services/portfolioService';
+import { filterPositions } from '../services/portfolioService';
+import { MultiSelectDropdown } from '../components/ui/MultiSelectDropdown';
 import { Position } from '../types';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/currency';
 import { currencyService } from '../services/currencyService';
 import { EditAssetModal } from '../components/positions/EditAssetModal';
-import { AddManualAssetDialog } from '../components/positions/AddManualAssetDialog';
 import { paperMetalOf } from '../constants/paperMetals';
 import { localDay } from '../services/portfolio/valuationHistory';
 import ManualEntryDialog from '../components/import/ManualEntryDialog';
@@ -25,25 +25,21 @@ import { monthsBetween } from '../services/portfolio/revaluationReminders';
 
 const Positions: React.FC = () => {
   const { t } = useTranslation('portfolio');
-  const { positions: globalPositions, refreshData } = useData();
+  const { positions: globalPositions, refreshData, isLoading: dataLoading } = useData();
   const { user } = useAuth();
   const locale = user?.preferences?.language === 'fr' ? 'fr-FR' : 'en-US';
   const prefCurrency = user?.preferences?.currency || 'EUR';
 
-  const [filterType, setFilterType] = useState('All');
+  const [filterTypes, setFilterTypes] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [sourceFilter, setSourceFilter] = useState('All');
   const [currencyFilter, setCurrencyFilter] = useState('All');
 
-  const [filteredPositions, setFilteredPositions] = useState<Position[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
 
   // Manual price update state
   const [editingPosition, setEditingPosition] = useState<Position | null>(null);
   // Buy or sell shortcut (TGLA-273): the entry form prefilled from the position
   const [trade, setTrade] = useState<{ mode: 'buy' | 'sell' | 'distribution'; initial: ManualEntryInput } | null>(null);
-  // An asset held outside the market: coins, bars, property… (E34)
-  const [addingAsset, setAddingAsset] = useState(false);
   const today = localDay();
 
   // "Update" in a reminder (TGLA-282) opens the asset's form: /positions?revalue=<instrument id>
@@ -93,52 +89,33 @@ const Positions: React.FC = () => {
       const id = getCanonicalAssetClass(p.type);
       counts.set(id, (counts.get(id) ?? 0) + 1);
     });
-    return [
-      { value: 'All', label: t('positions.filters.all'), count: globalPositions.length },
-      ...ASSET_CLASSES_CONFIG
-        .filter(ac => counts.has(ac.id))
-        .map(ac => ({
-          value: ac.id,
-          label: t(`categories.${ac.i18nKey}`, { defaultValue: ac.id }),
-          count: counts.get(ac.id) ?? 0,
-        })),
-    ];
+    return ASSET_CLASSES_CONFIG
+      .filter(ac => counts.has(ac.id))
+      .map(ac => ({
+        id: ac.id,
+        label: t(`categories.${ac.i18nKey}`, { defaultValue: ac.id }),
+        color: ac.hex,
+        count: counts.get(ac.id) ?? 0,
+      }));
   }, [globalPositions, t]);
 
-  // A class that no longer holds anything falls back to everything.
+  // A class that no longer holds anything is unticked.
   useEffect(() => {
-    if (filterType !== 'All' && globalPositions.length > 0 && !typeTabs.some(tab => tab.value === filterType)) {
-      setFilterType('All');
-    }
-  }, [filterType, typeTabs, globalPositions.length]);
+    if (globalPositions.length === 0) return;
+    const kept = filterTypes.filter(id => typeTabs.some(tab => tab.id === id));
+    if (kept.length !== filterTypes.length) setFilterTypes(kept);
+  }, [filterTypes, typeTabs, globalPositions.length]);
 
   // Derive unique values from global state (for dropdowns)
   const sources = useMemo(() => ['All', ...Array.from(new Set(globalPositions.map(p => p.source).filter(Boolean) as string[]))], [globalPositions]);
   const currencies = useMemo(() => ['All', ...Array.from(new Set(globalPositions.map(p => p.currency)))], [globalPositions]);
 
-  // Filter Logic via Service
-  useEffect(() => {
-    const fetchPositions = async () => {
-      setIsLoading(true);
-      try {
-        const result = await portfolioService.getPositions({
-          type: filterType,
-          searchQuery: searchQuery,
-          source: sourceFilter,
-          currency: currencyFilter
-        });
-        setFilteredPositions(result);
-      } catch (error) {
-        console.error("Failed to fetch positions", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    const debounce = setTimeout(fetchPositions, 300);
-    return () => clearTimeout(debounce);
-  }, [filterType, searchQuery, sourceFilter, currencyFilter, globalPositions]);
-
+  // The list is already loaded (and priced) by DataContext: filtering it is instant, no fetch.
+  const filteredPositions = useMemo<Position[]>(
+    () => filterPositions(globalPositions, { types: filterTypes, searchQuery, source: sourceFilter, currency: currencyFilter }),
+    [globalPositions, filterTypes, searchQuery, sourceFilter, currencyFilter],
+  );
+  const isLoading = dataLoading && globalPositions.length === 0;
 
   const cardStyle = "rounded-xl bg-card shadow-lg border border-subtle";
 
@@ -147,10 +124,12 @@ const Positions: React.FC = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-subtle">
         <h1 className="text-3xl font-bold text-primary">{t('navigation:menu.positions')}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" className="flex items-center gap-2" onClick={() => setAddingAsset(true)}>
-            <Gem size={16} />
-            {t('positions.addAsset.button')}
-          </Button>
+          <Link to="/import?tab=asset">
+            <Button variant="secondary" className="flex items-center gap-2">
+              <Gem size={16} />
+              {t('positions.addAsset.button')}
+            </Button>
+          </Link>
           <Link to="/import">
             <Button className="flex items-center gap-2 bg-primary text-white hover:bg-primary/90">
               <Download size={16} />
@@ -163,24 +142,17 @@ const Positions: React.FC = () => {
       {/* Filters and Search */}
       <div className={`${cardStyle} p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3`}>
 
-        {/* Left: the classes held, wrapping instead of scrolling */}
-        <div role="group" aria-label={t('positions.filters.classLabel')} className="flex flex-wrap gap-1.5 min-w-0">
-          {typeTabs.map(tab => {
-            const active = filterType === tab.value;
-            return (
-              <button
-                key={tab.value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFilterType(tab.value)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${active ? 'bg-primary text-white shadow-xs' : 'bg-subtle text-secondary hover:text-primary'}`}
-              >
-                {tab.label}
-                <span className={`text-xs tabular-nums ${active ? 'text-white/80' : 'text-tertiary'}`}>{tab.count}</span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Left: the classes held, ticked one by one in a drop-down list */}
+        <MultiSelectDropdown
+          label={t('positions.filters.classLabel')}
+          options={typeTabs}
+          selected={filterTypes}
+          onChange={setFilterTypes}
+          allLabel={t('positions.filters.all')}
+          allCount={globalPositions.length}
+          className="xl:w-80 shrink-0"
+          testId="positions-class-filter"
+        />
 
         {/* Right: Dropdowns & Search */}
         <div className="flex flex-col sm:flex-row gap-3 shrink-0">
@@ -420,7 +392,6 @@ const Positions: React.FC = () => {
         />
       )}
 
-      {addingAsset && <AddManualAssetDialog onClose={() => setAddingAsset(false)} />}
 
       {trade && (
         <ManualEntryDialog

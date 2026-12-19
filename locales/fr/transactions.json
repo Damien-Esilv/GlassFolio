@@ -438,6 +438,11 @@
                 },
                 "unavailable": "La recherche en ligne ne répond pas pour le moment. Vous pouvez enregistrer quand même : vérifiez le ticker (AIR.PA pour Euronext Paris, BTC-USD pour le bitcoin)."
             }
+        },
+        "tabs": {
+            "label": "Que voulez-vous ajouter ?",
+            "flow": "Importer un fichier ou saisir une opération",
+            "asset": "Ajouter un bien hors marché"
         }
     },
     "cashWizard": {

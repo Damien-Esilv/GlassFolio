@@ -105,7 +105,20 @@ describe('Cash flow palette (TGLA-247)', () => {
         }
     });
 
-    it.each(THEMES)('keeps every colour at 3:1 or more on the cards of the %s theme', theme => {
+    // The light theme takes the dark theme's colours on purpose (TGLA-334): one look for cash flow charts in
+    // every theme. Only the amount ramp keeps its own steps there, so it still reads on a white card.
+    it('uses the dark theme colours in the light theme, except the amount ramp', () => {
+        for (const token of ALL_TOKENS) {
+            const name = varName(token.cssVar);
+            if (name.startsWith('--color-cashflow-ramp-')) {
+                expect(contrast(blocks.light[name], blocks.light['--bg-card']), name).toBeGreaterThanOrEqual(3);
+            } else {
+                expect(blocks.light[name], name).toBe(blocks.dark[name]);
+            }
+        }
+    });
+
+    it.each(THEMES.filter(theme => theme !== 'light'))('keeps every colour at 3:1 or more on the cards of the %s theme', theme => {
         const card = blocks[theme]['--bg-card'];
         for (const token of ALL_TOKENS) {
             const value = blocks[theme][varName(token.cssVar)];

@@ -202,6 +202,41 @@ export function debtCurve(liabilities: Liability[], from: string, months: number
     return points;
 }
 
+export interface PaymentBreakdownPoint {
+    year: number;
+    /** Average monthly amount of the year, for each part of the payment (share held, display currency) */
+    principal: number;
+    interest: number;
+    insurance: number;
+}
+
+/**
+ * What the monthly payments are made of, year by year (TGLA-332): capital repaid, interest and borrower insurance,
+ * summed over every loan and averaged over the months of the year that carry a payment. Early repayments and
+ * penalties are not monthly payments and are left out.
+ */
+export function paymentBreakdown(liabilities: Liability[], toDisplay: ToDisplay = sameCurrency): PaymentBreakdownPoint[] {
+    const years = new Map<number, { principal: number; interest: number; insurance: number; months: Set<string> }>();
+    for (const item of liabilities) {
+        for (const row of buildSchedule(item).rows) {
+            if (row.payment <= 0 && row.insurance <= 0) continue;
+            const year = Number(row.date.slice(0, 4));
+            const entry = years.get(year) ?? { principal: 0, interest: 0, insurance: 0, months: new Set<string>() };
+            entry.principal += toDisplay(Math.max(0, row.principal) * item.share, item.currency);
+            entry.interest += toDisplay(row.interest * item.share, item.currency);
+            entry.insurance += toDisplay(row.insurance * item.share, item.currency);
+            entry.months.add(row.date.slice(0, 7));
+            years.set(year, entry);
+        }
+    }
+    return [...years.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([year, entry]) => {
+            const months = Math.max(1, entry.months.size);
+            return { year, principal: round2(entry.principal / months), interest: round2(entry.interest / months), insurance: round2(entry.insurance / months) };
+        });
+}
+
 export const liabilityService = {
     async list(): Promise<LiabilityOverview[]> {
         await delay(150);
