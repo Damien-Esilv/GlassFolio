@@ -40,7 +40,7 @@ const ToastItem: React.FC<{ alert: Alert; onDismiss: () => void }> = ({ alert, o
   return (
     <div
       role="status"
-      className="w-80 sm:w-96 bg-card border border-subtle shadow-2xl rounded-2xl p-4 flex items-start gap-3 animate-in slide-in-from-bottom-5 fade-in duration-200 pointer-events-auto"
+      className="w-80 sm:w-96 bg-card border border-subtle rounded-[20px] p-4 flex items-start gap-3 animate-menu-in pointer-events-auto shadow-float"
     >
       <div className="p-2 rounded-xl bg-subtle shrink-0">
         {getToastIcon(alert.type, alert.category)}
@@ -70,7 +70,7 @@ const ToastItem: React.FC<{ alert: Alert; onDismiss: () => void }> = ({ alert, o
               className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
             >
               <span>{alert.actionLabelKey ? t(alert.actionLabelKey) : t('notifications:toast.viewAction')}</span>
-              <ExternalLink size={12} />
+              <ExternalLink size={14} />
             </Link>
           </div>
         )}

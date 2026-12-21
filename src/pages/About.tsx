@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
-import { GraduationCap, Sparkles, ListChecks, GitBranch, FlaskConical, ShieldCheck, Rocket, BookOpen } from 'lucide-react';
+import { GraduationCap, ListChecks, GitBranch, FlaskConical, ShieldCheck, Rocket, BookOpen, Info } from 'lucide-react';
 import { Github } from '../components/icons/Github';
 import { PublicPageShell } from '../components/landing/PublicPageShell';
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL, buildPublicPagePath } from '../config/project';
@@ -33,8 +33,8 @@ const About: React.FC = () => {
       intro={t('about:intro')}
       actions={
         <>
-          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={`${linkButton} bg-primary hover:bg-primary-hover text-white shadow-lg`}>
-            <Github size={17} />
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={`${linkButton} bg-primary hover:bg-primary-hover text-white`}>
+            <Github size={16} />
             <span>{t('about:links.repo')}</span>
           </a>
           <Link to={buildPublicPagePath('/self-host')} className={`${linkButton} bg-subtle hover:bg-card-hover border border-subtle text-primary`}>
@@ -67,18 +67,18 @@ const About: React.FC = () => {
       <section aria-labelledby="about-story" className="mb-16">
         <h2 id="about-story" className="text-2xl font-bold tracking-tight text-primary mb-6">{t('about:story.title')}</h2>
         <div className="grid md:grid-cols-[auto_1fr] gap-6 items-start">
-          <div className="w-14 h-14 rounded-2xl bg-brand/10 text-brand flex items-center justify-center">
-            <GraduationCap size={26} />
+          <div className="w-14 h-14 rounded-2xl bg-subtle border border-subtle text-secondary flex items-center justify-center">
+            <GraduationCap size={24} />
           </div>
           <div className="space-y-4 text-[15px] text-secondary leading-relaxed max-w-prose">
             <p>{t('about:story.p1')}</p>
             <p className="flex gap-2">
-              <Sparkles size={18} className="text-brand shrink-0 mt-0.5" />
+              <Info size={18} className="text-brand shrink-0 mt-0.5" />
               <span>{t('about:story.p2')}</span>
             </p>
             <p>
               <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline">
-                <Github size={15} />
+                <Github size={16} />
                 <span>{t('about:links.profile')}</span>
               </a>
             </p>

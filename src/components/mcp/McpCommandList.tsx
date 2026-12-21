@@ -18,7 +18,7 @@ export const McpCommandList: React.FC<McpCommandListProps> = ({ location, base, 
     <section aria-labelledby="mcp-commands" className="space-y-3">
       <div>
         <h4 id="mcp-commands" className="text-xs font-semibold text-primary">{t('ai:mcpBridge.commands.title')}</h4>
-        <p className="text-[11px] text-tertiary">{t('ai:mcpBridge.commands.intro')}</p>
+        <p className="text-xs text-tertiary">{t('ai:mcpBridge.commands.intro')}</p>
       </div>
       <ul className="space-y-4">
         {commands.map((command) => {
@@ -26,7 +26,7 @@ export const McpCommandList: React.FC<McpCommandListProps> = ({ location, base, 
           return (
             <li key={`${command.id}-${command.locations.join('')}`} className="space-y-1.5">
               <p className="text-xs font-semibold text-primary">{t(`ai:mcpBridge.commands.items.${command.id}.title`)}</p>
-              <p className="text-[11px] text-tertiary leading-relaxed">{t(`ai:mcpBridge.commands.items.${command.id}.${location}`, { defaultValue: t(`ai:mcpBridge.commands.items.${command.id}.desc`) })}</p>
+              <p className="text-xs text-tertiary leading-relaxed">{t(`ai:mcpBridge.commands.items.${command.id}.${location}`, { defaultValue: t(`ai:mcpBridge.commands.items.${command.id}.desc`) })}</p>
               <CopyBlock title={t(`ai:mcpBridge.commands.items.${command.id}.title`)} text={text} display={mask(text)} />
             </li>
           );

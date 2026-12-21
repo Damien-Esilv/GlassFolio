@@ -133,14 +133,14 @@ export const ImportAssetsTable: React.FC<ImportAssetsTableProps> = ({ instrument
     };
 
     return (
-        <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-xs" data-testid="import-assets">
+        <div className="bg-card border border-subtle rounded-xl overflow-hidden" data-testid="import-assets">
             <div className="px-4 py-3 border-b border-subtle">
                 <h3 className="text-sm font-semibold text-primary">{t('transactions:importWizard.assets.title')}</h3>
                 <p className="text-xs text-tertiary mt-0.5">{t('transactions:importWizard.assets.subtitle')}</p>
             </div>
             <div className="max-h-[360px] overflow-y-auto">
                 <table className="w-full text-left text-sm">
-                    <thead className="bg-subtle text-xs uppercase text-secondary sticky top-0 z-10">
+                    <thead className="bg-subtle text-xs text-secondary sticky top-0 z-10">
                         <tr>
                             <th className="px-4 py-2">{t('transactions:importWizard.assets.columns.asset')}</th>
                             <th className="px-4 py-2">{t('transactions:importWizard.assets.columns.type')}</th>
@@ -182,7 +182,7 @@ export const ImportAssetsTable: React.FC<ImportAssetsTableProps> = ({ instrument
                                         </td>
                                         <td className="px-4 py-2.5 text-xs">
                                             <span className={`inline-flex items-center gap-1 ${manualPrice ? 'text-warning' : 'text-positive'}`}>
-                                                {manualPrice ? <AlertTriangle size={12} /> : <Check size={12} />}
+                                                {manualPrice ? <AlertTriangle size={14} /> : <Check size={14} />}
                                                 {manualPrice ? t('transactions:importWizard.assets.priceManual') : t('transactions:importWizard.assets.priceAuto')}
                                             </span>
                                         </td>

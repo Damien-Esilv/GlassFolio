@@ -50,7 +50,7 @@
   },
   "hero": {
     "badge": "Private, encrypted wealth tracking",
-    "title": "The encrypted wealth tracker for multi-asset rigor & total privacy.",
+    "title": "Your whole wealth in one encrypted ledger",
     "subtitle": "Track PEA, CTO, crypto, life insurance and savings accounts in an AES-256-GCM encrypted vault. Prepare your tax return, measure what fees cost you and ask your portfolio questions with the AI of your choice.",
     "envelopesBadge": "PEA • CTO • Crypto • Assurance-Vie • Livrets",
     "cardTitle": "Multi-Envelope Wealth Overview",
@@ -101,6 +101,13 @@
         },
         "cta": "Create a free account"
       }
+    },
+    "preview": {
+      "label": "Example portfolio",
+      "title": "Net worth",
+      "change": "{{value}} over 12 months",
+      "allocation": "Allocation",
+      "ariaLabel": "Preview of the GlassFolio dashboard with an example portfolio"
     }
   },
   "stats": {

@@ -64,7 +64,7 @@
             "mappingSnapshot": "Configure snapshot import",
             "mappingHistory": "Map columns to database fields",
             "review": "Review and validate data",
-            "complete": "Import complete!"
+            "complete": "Import complete"
         },
         "steps": {
             "context": "Context",
@@ -270,7 +270,7 @@
             "importTransactions": "Import {{count}} Transactions"
         },
         "complete": {
-            "title": "Import Complete!",
+            "title": "Import complete",
             "success": "Successfully imported {{count}} transactions",
             "summaryTitle": "Import Summary",
             "batchId": "Batch ID",
@@ -631,7 +631,7 @@
             "replaceHint": "The account will match this snapshot exactly; re-importing the same file changes nothing."
         },
         "complete": {
-            "title": "Snapshot Import Complete!",
+            "title": "Snapshot imported",
             "success": "{{count}} positions imported successfully",
             "summaryTitle": "Import Summary",
             "batchId": "Batch ID",

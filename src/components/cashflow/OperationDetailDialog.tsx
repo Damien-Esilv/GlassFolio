@@ -74,7 +74,7 @@ export const OperationDetailDialog: React.FC<{
     if (typeof document === 'undefined') return null;
     return createPortal(
         <div className={CASHFLOW_DIALOG_BACKDROP}>
-            <form role="dialog" aria-modal="true" aria-label={t('cashflow:operations.detail.title')} onSubmit={save} className="bg-card border border-subtle rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+            <form role="dialog" aria-modal="true" aria-label={t('cashflow:operations.detail.title')} onSubmit={save} className="bg-card border border-subtle rounded-[20px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-float">
                 <div className="flex items-start justify-between gap-3 border-b border-subtle pb-3">
                     <div className="min-w-0">
                         <h3 className="text-lg font-bold text-primary truncate">{operation.label}</h3>

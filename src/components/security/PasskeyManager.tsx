@@ -123,8 +123,8 @@ export const PasskeyManager: React.FC = () => {
         <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
-                        <Fingerprint size={22} />
+                    <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
+                        <Fingerprint size={20} />
                     </div>
                     <div>
                         <h3 className="text-sm font-semibold text-primary">
@@ -262,13 +262,13 @@ export const PasskeyManager: React.FC = () => {
                                                     {passkey.name}
                                                 </div>
                                             )}
-                                            <div className="text-[11px] text-tertiary">
+                                            <div className="text-xs text-tertiary">
                                                 {t('security:passkeys.createdOn', {
                                                     date: new Date(passkey.createdAt).toLocaleDateString(),
                                                 })}
                                             </div>
-                                            <div className="text-[11px] text-tertiary inline-flex items-center gap-1">
-                                                {passkey.unlocksVault && <Unlock size={11} className="text-positive" />}
+                                            <div className="text-xs text-tertiary inline-flex items-center gap-1">
+                                                {passkey.unlocksVault && <Unlock size={14} className="text-positive" />}
                                                 {passkey.unlocksVault
                                                     ? t('security:passkeys.unlocksVaultBadge')
                                                     : t('security:passkeys.signInOnlyBadge')}
@@ -285,7 +285,7 @@ export const PasskeyManager: React.FC = () => {
                                                 aria-label={t('security:passkeys.renameTooltip')}
                                                 className="p-2 text-tertiary hover:text-primary rounded-lg hover:bg-card transition-colors"
                                             >
-                                                <Pencil size={15} />
+                                                <Pencil size={16} />
                                             </button>
                                         )}
                                         <button

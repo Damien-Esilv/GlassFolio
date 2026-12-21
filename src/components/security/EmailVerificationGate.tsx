@@ -101,9 +101,9 @@ export const EmailVerificationGate: React.FC<EmailVerificationGateProps> = ({
 
     return (
         <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-            <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-card border border-subtle shadow-2xl space-y-6">
+            <div className="w-full max-w-md p-6 sm:p-8 rounded-[20px] bg-card border border-subtle space-y-6 shadow-float">
                 <div className="text-center space-y-3">
-                    <div className="w-16 h-16 mx-auto rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand">
+                    <div className="w-16 h-16 mx-auto rounded-2xl bg-subtle border border-subtle flex items-center justify-center text-secondary">
                         <MailCheck size={32} />
                     </div>
                     <h2 className="text-xl font-bold text-primary">
@@ -133,7 +133,7 @@ export const EmailVerificationGate: React.FC<EmailVerificationGateProps> = ({
 
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                     <div>
-                        <label htmlFor="email-otp" className="block text-xs font-semibold text-subtle uppercase tracking-wider mb-1">
+                        <label htmlFor="email-otp" className="block text-xs font-semibold text-subtle mb-1">
                             {t('auth:verification.otpLabel', 'Verification Code (6 digits)')}
                         </label>
                         <input
@@ -147,7 +147,7 @@ export const EmailVerificationGate: React.FC<EmailVerificationGateProps> = ({
                             placeholder={t('security:totp.codePlaceholder', '000000')}
                             value={otpCode}
                             onChange={(e) => setOtpCode(e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:border-primary text-center font-mono text-base tracking-widest"
+                            className="w-full px-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:border-primary text-center font-mono text-base"
                         />
                     </div>
 

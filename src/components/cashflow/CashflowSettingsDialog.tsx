@@ -130,7 +130,7 @@ export const CashflowSettingsDialog: React.FC<{
     return createPortal(
         <div className={CASHFLOW_DIALOG_BACKDROP}>
             {/* The title stays put and only the content scrolls, inside the rounded corners */}
-            <div role="dialog" aria-modal="true" aria-label={t('cashflow:settings.title')} className="bg-card border border-subtle rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div role="dialog" aria-modal="true" aria-label={t('cashflow:settings.title')} className="bg-card border border-subtle rounded-[20px] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-float">
                 <div className="flex items-center justify-between border-b border-subtle px-6 py-4 shrink-0">
                     <h3 className="text-lg font-bold text-primary">{t('cashflow:settings.title')}</h3>
                     <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-subtle text-secondary" aria-label={t('cashflow:actions.close')}>
@@ -227,7 +227,7 @@ export const CashflowSettingsDialog: React.FC<{
                         </ul>
                     )}
                     <form onSubmit={addCategory} className="space-y-2 pt-1">
-                        <p className="text-xs font-bold uppercase tracking-wider text-tertiary">{t('cashflow:settings.newCategory')}</p>
+                        <p className="text-xs font-bold text-tertiary">{t('cashflow:settings.newCategory')}</p>
                         <div className="flex flex-wrap items-end gap-2">
                         <label className="flex flex-col gap-1 text-xs font-semibold text-secondary w-full sm:w-56">
                             <span>{t('cashflow:settings.parent')}</span>
@@ -271,7 +271,7 @@ export const CashflowSettingsDialog: React.FC<{
                         </ul>
                     )}
                     <form onSubmit={addRule} className="space-y-2 pt-1">
-                        <p className="text-xs font-bold uppercase tracking-wider text-tertiary">{t('cashflow:settings.newRule')}</p>
+                        <p className="text-xs font-bold text-tertiary">{t('cashflow:settings.newRule')}</p>
                         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_9rem_minmax(0,1fr)_auto] items-end gap-2">
                         <label className="flex flex-col gap-1 text-xs font-semibold text-secondary">
                             <span>{t('cashflow:settings.ruleText')}</span>

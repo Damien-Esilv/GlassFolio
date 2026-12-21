@@ -1,10 +1,14 @@
-import { TrendingUp, Coins, Building2, HelpCircle, Landmark, Gem, House, Palette, Car, BriefcaseBusiness, LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import {
+    BondMark, CashMark, CollectibleMark, CryptoMark, EquityMark, EtfMark, MetalMark, OtherAssetMark,
+    PrivateEquityMark, RealEstateMark, VehicleMark,
+} from '../components/icons/assets/marks';
 import { getAssetStableColor } from './themeTokens';
 
 export interface AssetClassConfig {
     id: string;              // Canonical ID (e.g. 'Equities', 'ETFs', 'Crypto', 'Cash', 'Other')
     i18nKey: string;         // Translation key under portfolio:categories (e.g. 'equities', 'etfs', 'crypto', 'cash', 'other')
-    icon: LucideIcon;        // Icon component
+    icon: LucideIcon;        // The class's own mark (src/components/icons/assets/marks.ts)
     color: string;           // Color key ('accent-blue', 'accent-purple', 'accent-amber', 'accent-green', 'accent-cyan')
     hex: string;             // CSS Variable for SVG / Recharts charts (e.g. 'var(--color-accent-blue)')
     bgClass: string;         // Tailwind semantic background class ('bg-accent-blue/10', etc.)
@@ -15,7 +19,7 @@ export interface AssetClassConfig {
 export const DEFAULT_OTHER_CONFIG: AssetClassConfig = {
     id: 'Other',
     i18nKey: 'other',
-    icon: HelpCircle,
+    icon: OtherAssetMark,
     color: 'accent-cyan',
     hex: 'var(--color-accent-cyan)',
     bgClass: 'bg-accent-cyan/10',
@@ -52,19 +56,19 @@ const accentClass = (id: string, i18nKey: string, icon: LucideIcon, accent: keyo
  * value entered by hand) is a separate axis: src/services/portfolio/valuationMode.ts.
  */
 const E34_ASSET_CLASSES: AssetClassConfig[] = [
-    accentClass('Bonds', 'bonds', Landmark, 'indigo', ['Bonds', 'Bond', 'bond', 'Obligation', 'Obligations']),
-    accentClass('PreciousMetals', 'preciousMetals', Gem, 'gold', ['PreciousMetals', 'PreciousMetal', 'precious_metal', 'Gold', 'Or', 'Métaux précieux']),
-    accentClass('RealEstate', 'realEstate', House, 'orange', ['RealEstate', 'real_estate', 'Immobilier', 'SCPI']),
-    accentClass('Collectibles', 'collectibles', Palette, 'fuchsia', ['Collectibles', 'Collectible', 'collectible', 'Collection']),
-    accentClass('Vehicles', 'vehicles', Car, 'slate', ['Vehicles', 'Vehicle', 'vehicle', 'Véhicule', 'Véhicules']),
-    accentClass('PrivateEquity', 'privateEquity', BriefcaseBusiness, 'teal', ['PrivateEquity', 'private_equity', 'Unlisted', 'Non coté', 'Crowdfunding']),
+    accentClass('Bonds', 'bonds', BondMark, 'indigo', ['Bonds', 'Bond', 'bond', 'Obligation', 'Obligations']),
+    accentClass('PreciousMetals', 'preciousMetals', MetalMark, 'gold', ['PreciousMetals', 'PreciousMetal', 'precious_metal', 'Gold', 'Or', 'Métaux précieux']),
+    accentClass('RealEstate', 'realEstate', RealEstateMark, 'orange', ['RealEstate', 'real_estate', 'Immobilier', 'SCPI']),
+    accentClass('Collectibles', 'collectibles', CollectibleMark, 'fuchsia', ['Collectibles', 'Collectible', 'collectible', 'Collection']),
+    accentClass('Vehicles', 'vehicles', VehicleMark, 'slate', ['Vehicles', 'Vehicle', 'vehicle', 'Véhicule', 'Véhicules']),
+    accentClass('PrivateEquity', 'privateEquity', PrivateEquityMark, 'teal', ['PrivateEquity', 'private_equity', 'Unlisted', 'Non coté', 'Crowdfunding']),
 ];
 
 export const ASSET_CLASSES_CONFIG: AssetClassConfig[] = [
     { 
         id: 'Equities', 
         i18nKey: 'equities', 
-        icon: TrendingUp, 
+        icon: EquityMark, 
         color: 'accent-blue',
         hex: 'var(--color-accent-blue)',
         bgClass: 'bg-accent-blue/10',
@@ -74,7 +78,7 @@ export const ASSET_CLASSES_CONFIG: AssetClassConfig[] = [
     { 
         id: 'ETFs', 
         i18nKey: 'etfs', 
-        icon: TrendingUp, 
+        icon: EtfMark, 
         color: 'accent-purple',
         hex: 'var(--color-accent-purple)',
         bgClass: 'bg-accent-purple/10',
@@ -84,7 +88,7 @@ export const ASSET_CLASSES_CONFIG: AssetClassConfig[] = [
     { 
         id: 'Crypto', 
         i18nKey: 'crypto', 
-        icon: Coins, 
+        icon: CryptoMark, 
         color: 'accent-amber',
         hex: 'var(--color-accent-amber)',
         bgClass: 'bg-accent-amber/10',
@@ -94,7 +98,7 @@ export const ASSET_CLASSES_CONFIG: AssetClassConfig[] = [
     { 
         id: 'Cash', 
         i18nKey: 'cash', 
-        icon: Building2, 
+        icon: CashMark, 
         color: 'accent-green',
         hex: 'var(--color-accent-green)',
         bgClass: 'bg-accent-green/10',

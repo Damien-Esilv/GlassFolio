@@ -53,16 +53,16 @@
     }
   },
   "chips": {
-    "importStatement": "📄 Import a statement",
-    "portfolioSummary": "📊 Portfolio Summary",
+    "importStatement": "Import a statement",
+    "portfolioSummary": "Portfolio summary",
     "portfolioSummaryPrompt": "Give me a summary of my net wealth, total gain/loss and top holdings.",
-    "assetAllocation": "🥧 Asset Allocation",
+    "assetAllocation": "Asset allocation",
     "assetAllocationPrompt": "What is my current asset allocation across stocks, cryptos, and cash?",
-    "taxOptimization": "💡 Tax Optimization",
+    "taxOptimization": "Tax optimisation",
     "taxOptimizationPrompt": "Analyze my capital gains and give me tax optimization recommendations for France.",
-    "goalsProgress": "🎯 Goals Progress",
+    "goalsProgress": "Progress on goals",
     "goalsProgressPrompt": "What is the progress on my financial goals?",
-    "recordBuy": "➕ Record Buy Transaction",
+    "recordBuy": "Record a purchase",
     "recordBuyPrompt": "Help me record a buy transaction of 10 shares of Apple at $175."
   },
   "chat": {
@@ -163,7 +163,6 @@
       "durationMonths": "Duration (months)",
       "share": "Your share",
       "insuranceRate": "Insurance rate (%)",
-      "fees": "Fees",
       "lender": "Lender",
       "liabilityId": "Loan",
       "kind": "Kind",
@@ -236,7 +235,7 @@
       "modelPlaceholder": "llama3.2:latest",
       "testConnection": "Test Connection",
       "testing": "Testing...",
-      "success": "Connected successfully! {{count}} model(s) detected.",
+      "success": "Connected: {{count}} model(s) detected.",
       "failure": "Unable to connect to Ollama. Make sure Ollama is running.",
       "availableModels": "Available Models",
       "onlineNoticeTitle": "Note for the online version (HTTPS)",
@@ -253,7 +252,7 @@
       "modelRequiredNotice": "Model identifier is required. No default model is forced to avoid deprecated versions.",
       "testConnection": "Test Connection",
       "testing": "Testing...",
-      "success": "Connection successful! API key is valid.",
+      "success": "Connected: the API key is valid.",
       "failure": "Connection failed. Please check your API key."
     },
     "security": {
@@ -309,10 +308,10 @@
     "collapseInline": "Collapse",
     "expandInline": "Expand",
     "copyThought": "Copy thought process",
-    "thoughtCopied": "Thoughts copied!",
+    "thoughtCopied": "Thoughts copied",
     "words": "{{count}} words",
     "copyCode": "Copy code",
-    "copied": "Copied!"
+    "copied": "Copied"
   },
   "edit": {
     "editMessage": "Edit message",
@@ -341,14 +340,14 @@
   },
   "service": {
     "readOnlyBlocked": "Strict read-only mode is on. The **{{tool}}** action was blocked according to your security settings.",
-    "actionApproved": "✅ The operation was approved and saved to your portfolio.",
-    "actionRejected": "❌ The operation was declined and cancelled. Nothing was changed.",
-    "actionFailed": "⚠️ The operation could not be completed, so nothing was saved. {{error}}",
+    "actionApproved": "Approved: the operation is saved to your portfolio.",
+    "actionRejected": "Declined: the operation was cancelled and nothing changed.",
+    "actionFailed": "Not saved: the operation could not be completed. {{error}}",
     "confirmationRequired": "Please confirm this change before it is applied:",
     "emptyAnswer": "I have no answer to give this time. Could you rephrase your question?"
   },
   "mock": {
-    "greeting": "Hello! How can I help you with your wealth today?",
+    "greeting": "How can I help with your wealth today?",
     "thinking": {
       "toolResult": {
         "step1": "Analysing the raw data returned by the \"{{tool}}\" tool.",
@@ -384,7 +383,7 @@
       "q5": "Record a purchase of 10 Apple shares."
     },
     "summary": {
-      "title": "📊 Your portfolio summary",
+      "title": "Your portfolio summary",
       "netWorth": "Total net worth",
       "invested": "Amount invested",
       "unrealized": "Unrealised gain",
@@ -392,11 +391,11 @@
       "followUp": "Your portfolio is well diversified. Would you like a detailed allocation analysis or a tax review?"
     },
     "allocation": {
-      "title": "🥧 Your asset allocation",
+      "title": "Your asset allocation",
       "tip": "Tip: keeping a balance between cash and productive assets lowers overall volatility."
     },
     "positions": {
-      "title": "💼 Your main positions",
+      "title": "Your main positions",
       "asset": "Asset",
       "quantity": "Quantity",
       "price": "Price",
@@ -405,7 +404,7 @@
       "count": "{{count}} position(s) held in total."
     },
     "tax": {
-      "title": "💡 Tax summary ({{year}})",
+      "title": "Tax summary ({{year}})",
       "grossGains": "Gross capital gains",
       "carriedLosses": "Carried-forward losses",
       "netTaxable": "Net taxable gain",
@@ -415,15 +414,15 @@
       "savings": "Potential savings: {{amount}} €"
     },
     "goals": {
-      "title": "🎯 Your goals progress",
+      "title": "Progress on your goals",
       "empty": "No active goals yet."
     },
     "transactions": {
-      "title": "📝 Latest transactions",
+      "title": "Latest transactions",
       "empty": "No recent transactions."
     },
     "importPreview": {
-      "title": "📄 Detected Import Preview",
+      "title": "Detected import preview",
       "account": "Target account",
       "preset": "Detected format",
       "genericCsv": "Generic CSV",
@@ -458,7 +457,7 @@
     "showToken": "Show the token",
     "hideToken": "Hide the token",
     "copy": "Copy",
-    "copied": "Copied!",
+    "copied": "Copied",
     "approval": {
       "title": "An AI client asks to change your data"
     },

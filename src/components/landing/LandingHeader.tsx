@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Hexagon, ArrowRight, Menu, X, Download } from 'lucide-react';
+import { ArrowRight, Menu, X, Download } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePublicThemeLang } from '../../hooks/usePublicThemeLang';
 import { getAppUrl, buildAppDestinationUrl, getAppTarget } from '../../config/deployment';
 import { buildPublicPagePath } from '../../config/project';
 import { isDemoAccount } from '../../services/security/demoAccount';
 import { SHOWCASE_NAV_PAGES } from '../../config/publicNav';
+import { BrandMark } from '../brand/BrandMark';
 
 /** Project pages of the public site (outside the main menu), listed in the mobile menu and the footer. */
 const PUBLIC_PAGES = [
@@ -48,7 +49,7 @@ export const LandingHeader: React.FC = () => {
   const closeMenu = (): void => setIsMobileMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full landing-header-glass border-b border-subtle transition-colors shadow-xs">
+    <header className="sticky top-0 z-40 w-full bg-canvas border-b border-subtle">
       <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Left Group: Brand + the pages of the main menu, glued to the logo */}
         <div className="flex items-center gap-5 xl:gap-8 shrink-0">
@@ -57,11 +58,7 @@ export const LandingHeader: React.FC = () => {
             to={showcaseHome}
             className="flex items-center gap-2.5 shrink-0 group focus:outline-hidden focus:ring-2 focus:ring-primary rounded-lg p-1"
           >
-            <div className="w-8 h-8 bg-brand-static rounded-lg flex items-center justify-center transform rotate-45 shadow-md shadow-brand/20 group-hover:scale-105 transition-transform">
-              <div className="transform -rotate-45 text-white font-bold text-lg">
-                <Hexagon size={18} fill="currentColor" />
-              </div>
-            </div>
+            <BrandMark size="md" />
             <span className="sr-only sm:not-sr-only text-xl font-bold tracking-tight text-primary">
               {t('landing:header.brandName')}
             </span>
@@ -89,9 +86,9 @@ export const LandingHeader: React.FC = () => {
         <div className="flex items-center gap-2 shrink-0 ml-auto">
           <Link
             to={buildPublicPagePath('/download')}
-            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-brand/30 bg-brand/10 text-brand text-xs font-bold hover:bg-brand/15 transition-colors whitespace-nowrap focus:outline-hidden focus:ring-2 focus:ring-primary"
+            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-subtle text-secondary hover:text-primary hover:bg-subtle text-xs font-bold transition-colors whitespace-nowrap focus:outline-hidden focus:ring-2 focus:ring-primary"
           >
-            <Download size={13} />
+            <Download size={14} />
             <span>{t('landing:header.installButton')}</span>
           </Link>
 
@@ -101,7 +98,7 @@ export const LandingHeader: React.FC = () => {
               className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-brand hover:bg-brand/10 transition-colors whitespace-nowrap"
             >
               <span>{t('landing:common.goToDashboard')}</span>
-              <ArrowRight size={13} />
+              <ArrowRight size={14} />
             </AppLink>
           )}
 
@@ -114,7 +111,7 @@ export const LandingHeader: React.FC = () => {
 
           <AppLink
             path="/signup"
-            className="hidden sm:inline-flex items-center bg-primary hover:bg-primary-hover text-white text-xs font-bold px-3 py-2 rounded-lg shadow-md shadow-brand/20 transition-colors whitespace-nowrap"
+            className="hidden sm:inline-flex items-center bg-primary hover:bg-primary-hover text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
           >
             {t('landing:common.createAccount')}
           </AppLink>
@@ -134,7 +131,7 @@ export const LandingHeader: React.FC = () => {
 
       {/* Mobile Navigation Drawer */}
       {isMobileMenuOpen && (
-        <div className="xl:hidden border-t border-subtle bg-card px-4 py-4 space-y-3 animate-row-in shadow-xl max-h-[calc(100vh-4rem)] overflow-y-auto">
+        <div className="xl:hidden border-t border-subtle bg-card px-4 py-4 space-y-3 animate-row-in max-h-[calc(100vh-4rem)] overflow-y-auto">
           <nav className="flex flex-col space-y-1" aria-label={t('landing:header.sectionsNavAria')}>
             {SHOWCASE_NAV_PAGES.map((page) => {
               const Icon = page.icon;
@@ -149,7 +146,7 @@ export const LandingHeader: React.FC = () => {
                     }`
                   }
                 >
-                  <Icon size={15} aria-hidden="true" />
+                  <Icon size={16} aria-hidden="true" />
                   <span>{t(page.labelKey)}</span>
                 </NavLink>
               );
@@ -161,7 +158,7 @@ export const LandingHeader: React.FC = () => {
               onClick={closeMenu}
               className="px-3 py-2 rounded-lg text-sm font-semibold text-brand hover:bg-subtle transition-colors inline-flex items-center gap-2"
             >
-              <Download size={15} />
+              <Download size={16} />
               <span>{t('landing:header.installButton')}</span>
             </Link>
             {PUBLIC_PAGES.map((page) => (
@@ -196,7 +193,7 @@ export const LandingHeader: React.FC = () => {
               <AppLink
                 path="/signup"
                 onClick={closeMenu}
-                className="flex-1 text-center px-4 py-2 rounded-lg bg-primary text-white text-xs font-bold shadow-xs"
+                className="flex-1 text-center px-4 py-2 rounded-lg bg-primary text-white text-xs font-bold"
               >
                 {t('landing:common.createAccount')}
               </AppLink>

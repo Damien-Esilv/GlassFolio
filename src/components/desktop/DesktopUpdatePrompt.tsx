@@ -52,10 +52,10 @@ export const DesktopUpdatePrompt: React.FC = () => {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="desktop-update-title"
-                className="w-full max-w-md bg-card border border-subtle rounded-2xl p-6 shadow-2xl space-y-4"
+                className="w-full max-w-md bg-card border border-subtle rounded-[20px] p-6 space-y-4 shadow-float"
             >
                 <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-brand flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                         {busy ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <Download size={20} aria-hidden="true" />}
                     </div>
                     <div className="space-y-1">
@@ -75,7 +75,7 @@ export const DesktopUpdatePrompt: React.FC = () => {
                         aria-label={t('desktop:update.progressLabel')}
                         className="h-2 rounded-full bg-subtle overflow-hidden"
                     >
-                        <div className="h-full bg-primary transition-all" style={{ width: `${percent}%` }} />
+                        <div className="h-full bg-primary transition-[width,height]" style={{ width: `${percent}%` }} />
                     </div>
                 )}
 

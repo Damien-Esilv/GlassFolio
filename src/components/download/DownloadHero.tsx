@@ -7,7 +7,6 @@ import { DownloadButton } from './DownloadButton';
 import { GoodToKnow } from './WaysToUse';
 import { AppLink } from '../landing/LandingHeader';
 import { SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH } from '../landing/BrowserFrame';
-import { TiltCard } from '../landing/motion/TiltCard';
 import { buildDownloadUrl, otherMacDownload, primaryDownloadFor, type DesktopArch, type DesktopOs } from '../../config/downloads';
 import { buildPublicPagePath } from '../../config/project';
 import { LANDING_EASE_OUT } from '../../constants/animations';
@@ -35,16 +34,15 @@ const AppWindow: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang: 'en' | 'fr' = i18n.language?.startsWith('fr') ? 'fr' : 'en';
   return (
-    <m.div animate={{ y: [0, -8, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} className="relative">
-      <div className="absolute -inset-6 rounded-4xl bg-brand/15 blur-3xl" aria-hidden="true" />
-      <TiltCard maxTilt={4} className="relative rounded-2xl border border-strong bg-card shadow-2xl overflow-hidden">
+    <m.div className="relative">
+      <div className="relative rounded-2xl border border-strong bg-card overflow-hidden">
         <div className="flex items-center gap-3 px-4 py-2.5 border-b border-subtle bg-subtle" aria-hidden="true">
           <div className="flex gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-negative opacity-70" />
             <span className="w-2.5 h-2.5 rounded-full bg-warning opacity-70" />
             <span className="w-2.5 h-2.5 rounded-full bg-positive opacity-70" />
           </div>
-          <span className="flex-1 text-center text-[11px] font-semibold text-tertiary">{t('download:hero.windowTitle')}</span>
+          <span className="flex-1 text-center text-xs font-semibold text-tertiary">{t('download:hero.windowTitle')}</span>
           <span className="w-10" />
         </div>
         <img
@@ -56,7 +54,7 @@ const AppWindow: React.FC = () => {
           decoding="async"
           className="w-full h-auto object-cover object-top"
         />
-      </TiltCard>
+      </div>
     </m.div>
   );
 };
@@ -75,7 +73,7 @@ export const DownloadHero: React.FC<DownloadHeroProps> = ({ os, macArch, resolve
   const showAllLink = (
     <button type="button" onClick={onShowAll} className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-brand hover:underline focus:outline-hidden focus:ring-2 focus:ring-primary rounded-sm">
       <span>{t('download:hero.showAll')}</span>
-      <ChevronDown size={15} aria-hidden="true" />
+      <ChevronDown size={16} aria-hidden="true" />
     </button>
   );
 
@@ -85,22 +83,21 @@ export const DownloadHero: React.FC<DownloadHeroProps> = ({ os, macArch, resolve
   } else if (!published) {
     action = (
       <span aria-disabled="true" className={`${bigButton} bg-subtle border border-subtle text-tertiary cursor-not-allowed`}>
-        <Clock size={19} aria-hidden="true" />
+        <Clock size={18} aria-hidden="true" />
         <span>{t('download:card.soon')}</span>
       </span>
     );
   } else if (primary) {
     action = (
       <span className="relative inline-flex">
-        <span className="absolute -inset-1 rounded-3xl bg-primary/30 blur-xl motion-safe:animate-pulse" aria-hidden="true" />
         <DownloadButton os={primary.os} label={t('download:hero.download', { os: osName })} format={primary.format} href={buildDownloadUrl(primary.file)} />
       </span>
     );
   } else {
     action = (
-      <button type="button" onClick={onShowAll} className={`${bigButton} bg-primary hover:bg-primary-hover text-white shadow-lg`}>
+      <button type="button" onClick={onShowAll} className={`${bigButton} bg-primary hover:bg-primary-hover text-white`}>
         <span>{t('download:hero.choose')}</span>
-        <ChevronDown size={19} aria-hidden="true" />
+        <ChevronDown size={18} aria-hidden="true" />
       </button>
     );
   }
@@ -115,13 +112,12 @@ export const DownloadHero: React.FC<DownloadHeroProps> = ({ os, macArch, resolve
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: EASE_OUT }}
-        className="relative overflow-hidden rounded-3xl border border-brand/30 bg-card shadow-2xl"
+        className="relative overflow-hidden rounded-[20px] border border-subtle bg-card"
       >
-        <div className="landing-aurora opacity-60" aria-hidden="true" />
         <div className="relative grid lg:grid-cols-[1fr_1.05fr] gap-12 lg:gap-14 items-center p-6 sm:p-8 lg:p-10">
           <div className="flex flex-col items-start">
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-brand bg-brand/10 border border-brand/30 rounded-full px-3 py-1 mb-6">
-              {os ? <Check size={13} aria-hidden="true" /> : <Laptop size={13} aria-hidden="true" />}
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary mb-6">
+              {os ? <Check size={14} aria-hidden="true" /> : <Laptop size={14} aria-hidden="true" />}
               <span>{t(os ? 'download:hero.recommended' : 'download:hero.eyebrow')}</span>
             </p>
             <h3 id="download-primary" className="text-3xl sm:text-4xl font-extrabold tracking-tight text-primary text-balance mb-3">

@@ -75,7 +75,7 @@ const RequiredFields: React.FC<{ mappings: Partial<FieldMappings>; cashAccount?:
 
     return (
         <div role="status" aria-label={t('importWizard.mapping.match.required.title')} className="rounded-xl border border-subtle bg-subtle p-4 space-y-2">
-            <p className="text-xs font-bold text-primary uppercase">{t('importWizard.mapping.match.required.title')}</p>
+            <p className="text-xs font-bold text-primary">{t('importWizard.mapping.match.required.title')}</p>
             {items.map(item => {
                 const Icon = item.state ? CheckCircle2 : AlertTriangle;
                 return (
@@ -196,8 +196,8 @@ const ColumnMappingTable: React.FC<ColumnMappingTableProps> = ({
             type="button"
             aria-pressed={filter === id}
             onClick={() => chooseFilter(id)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all focus:outline-hidden focus:ring-2 focus:ring-primary ${filter === id
-                ? 'bg-card text-primary shadow-xs'
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary ${filter === id
+                ? 'bg-card text-primary'
                 : 'text-secondary hover:text-primary'}`}
         >
             {label}
@@ -205,7 +205,7 @@ const ColumnMappingTable: React.FC<ColumnMappingTableProps> = ({
     );
 
     return (
-        <section aria-labelledby={headingId} className="bg-card border border-subtle rounded-xl p-4 sm:p-6 space-y-5 shadow-xs">
+        <section aria-labelledby={headingId} className="bg-card border border-subtle rounded-2xl p-4 sm:p-6 space-y-5">
             <header>
                 <h2 id={headingId} className="text-lg font-bold text-primary">{t('importWizard.mapping.match.title')}</h2>
                 <p className="text-secondary text-sm mt-1">{t('importWizard.mapping.match.intro')}</p>
@@ -234,7 +234,7 @@ const ColumnMappingTable: React.FC<ColumnMappingTableProps> = ({
                 <p className="text-sm text-secondary py-6 text-center">{t('importWizard.mapping.match.allSorted')}</p>
             ) : (
                 <div className="rounded-xl border border-subtle overflow-hidden">
-                    <div aria-hidden="true" className="hidden md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-3 bg-subtle px-4 py-2 text-xs font-bold uppercase text-secondary">
+                    <div aria-hidden="true" className="hidden md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-3 bg-subtle px-4 py-2 text-xs font-bold text-secondary">
                         <span>{t('importWizard.mapping.match.table.column')}</span>
                         <span>{t('importWizard.mapping.match.table.samples')}</span>
                         <span>{t('importWizard.mapping.match.table.field')}</span>

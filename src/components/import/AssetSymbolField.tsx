@@ -150,7 +150,7 @@ const AssetSymbolField: React.FC<AssetSymbolFieldProps> = ({ value, onChange, on
                     {searching ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
                 </span>
                 {showList && (
-                    <div className="absolute z-20 mt-1 w-full max-h-72 overflow-y-auto bg-card border border-subtle rounded-lg shadow-xl">
+                    <div className="absolute z-20 mt-1 w-full max-h-72 overflow-y-auto bg-card border border-subtle rounded-lg shadow-float">
                     {/* Only options in the listbox: the search status is announced beside it */}
                     <ul id={listId} role="listbox" aria-label={t('importWizard.manualEntry.symbol')} aria-busy={searching}>
                         {suggestions.map((asset, index) => (
@@ -166,7 +166,7 @@ const AssetSymbolField: React.FC<AssetSymbolFieldProps> = ({ value, onChange, on
                                     <span className="font-mono text-primary">{asset.symbol}</span>
                                     <span className="block text-secondary font-normal truncate">{asset.name}</span>
                                 </span>
-                                <span className="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-sm bg-subtle text-secondary">
+                                <span className="shrink-0 text-xs font-medium px-2 py-0.5 rounded-sm bg-subtle text-secondary">
                                     {asset.source === 'held'
                                         ? t('importWizard.manualEntry.search.held')
                                         : [asset.type ? t(`importWizard.manualEntry.search.types.${asset.type}`) : null, asset.exchange].filter(Boolean).join(' · ')}

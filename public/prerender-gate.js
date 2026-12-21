@@ -1,6 +1,6 @@
 /*
  * Loaded by the prerendered pages only (TGLA-193), before first paint. The static HTML is English on
- * the night theme: apply the visitor's theme now, and keep the page hidden until the app is ready to
+ * the light theme (the default): apply the visitor's theme now, and keep the page hidden until the app is ready to
  * play its entry animations. Crawlers read the HTML either way, and without JavaScript this file never
  * runs, so the page stays visible. Mirrors publicPreferencesSync.ts.
  */

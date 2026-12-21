@@ -62,7 +62,7 @@ export const ExecutionModeSelector: React.FC<ExecutionModeSelectorProps> = ({ mo
               role="radio"
               aria-checked={selected}
               onClick={() => select(card.id)}
-              className={`p-4 rounded-xl border transition-all text-left space-y-1.5 ${
+              className={`p-4 rounded-xl border transition-colors text-left space-y-1.5 ${
                 selected
                   ? risky ? 'bg-warning/10 border-warning' : 'bg-primary/10 border-primary'
                   : risky ? 'bg-subtle/50 hover:bg-subtle border-warning/40' : 'bg-subtle/50 hover:bg-subtle border-subtle'
@@ -73,7 +73,7 @@ export const ExecutionModeSelector: React.FC<ExecutionModeSelectorProps> = ({ mo
                 {selected && <Check size={14} className={risky ? 'text-warning' : 'text-primary'} />}
                 {!selected && risky && <TriangleAlert size={14} className="text-warning" aria-hidden="true" />}
               </div>
-              <p className="text-[11px] text-tertiary leading-relaxed">{card.description}</p>
+              <p className="text-xs text-tertiary leading-relaxed">{card.description}</p>
             </button>
           );
         })}
@@ -105,7 +105,7 @@ export const ExecutionModeSelector: React.FC<ExecutionModeSelectorProps> = ({ mo
             <button
               type="button"
               onClick={() => setConfirming(false)}
-              className="px-4 py-2 rounded-xl bg-card hover:bg-card-hover text-secondary hover:text-primary border border-subtle text-xs font-bold transition-all"
+              className="px-4 py-2 rounded-xl bg-card hover:bg-card-hover text-secondary hover:text-primary border border-subtle text-xs font-bold transition-colors"
             >
               {t('ai:settings.security.warning.cancel')}
             </button>

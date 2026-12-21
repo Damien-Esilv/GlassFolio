@@ -19,7 +19,7 @@ export const LocalStorageStatusCard: React.FC = () => {
         : (activeProfile?.name || status.activeVaultId);
 
     return (
-        <div className="bg-card rounded-xl p-6 shadow-lg border border-border" data-testid="local-storage-status">
+        <div className="bg-card rounded-2xl p-6 border border-border" data-testid="local-storage-status">
             <h2 className="text-xl font-semibold text-primary mb-2 flex items-center gap-2">
                 <HardDrive size={20} className="text-primary" />
                 {t('localPersistence.settings.title')}

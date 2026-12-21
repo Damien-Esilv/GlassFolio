@@ -18,7 +18,7 @@ export const BrandAvatar: React.FC<{ icon: BrandIcon; size: number }> = ({ icon,
   if ('glyph' in icon) {
     const Glyph = icon.glyph;
     return (
-      <span aria-hidden="true" className="inline-flex items-center justify-center rounded-full shrink-0 bg-brand/10 text-brand ring-1 ring-border" style={{ width: size, height: size }}>
+      <span aria-hidden="true" className="inline-flex items-center justify-center rounded-full shrink-0 bg-subtle border border-subtle text-secondary ring-1 ring-border" style={{ width: size, height: size }}>
         <Glyph size={Math.round(size * 0.55)} />
       </span>
     );
@@ -76,12 +76,12 @@ const MD_SURFACE: Record<NonNullable<BrandChipProps['surface']>, string> = {
 /** A brand as a tag, in the style of the site's other tags (rounded, subtle border): icon, then name. */
 export const BrandChip: React.FC<BrandChipProps> = ({ name, icon, size = 'md', surface = 'canvas' }) =>
   size === 'sm' ? (
-    <span className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full border border-subtle bg-subtle text-secondary text-[11px] font-semibold whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full border border-subtle bg-subtle text-secondary text-xs font-semibold whitespace-nowrap">
       <BrandAvatar icon={icon} size={18} />
       {name}
     </span>
   ) : (
-    <span className={`inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full border border-strong ${MD_SURFACE[surface]} text-sm font-semibold text-primary whitespace-nowrap shadow-xs`}>
+    <span className={`inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full border border-strong ${MD_SURFACE[surface]} text-sm font-semibold text-primary whitespace-nowrap`}>
       <BrandAvatar icon={icon} size={32} />
       {name}
     </span>

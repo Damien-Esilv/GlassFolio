@@ -28,7 +28,7 @@ export const InfoTip: React.FC<InfoTipProps> = ({ label, children }) => {
         <Info size={14} aria-hidden="true" />
       </button>
       {open && (
-        <span id={panelId} role="note" className="block basis-full w-full p-3 rounded-xl bg-subtle border border-subtle text-[11px] text-secondary leading-relaxed font-normal">
+        <span id={panelId} role="note" className="block basis-full w-full p-3 rounded-xl bg-subtle border border-subtle text-xs text-secondary leading-relaxed font-normal">
           {children}
         </span>
       )}

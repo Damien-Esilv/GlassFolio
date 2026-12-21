@@ -23,15 +23,15 @@
     "empty": "Épinglez jusqu'à 3 succès pour les afficher fièrement en haut de votre profil."
   },
   "celebration": {
-    "levelUpTitle": "Niveau Supérieur !",
-    "levelUpSubtitle": "Félicitations ! Vous avez atteint le Niveau {{level}}",
-    "badgeTitle": "Badge Débloqué !",
-    "newRankTitle": "Nouveau Rang d'Investisseur Débloqué !",
+    "levelUpTitle": "Niveau atteint",
+    "levelUpSubtitle": "Vous avez atteint le niveau {{level}}",
+    "badgeTitle": "Badge obtenu",
+    "newRankTitle": "Nouveau rang d’investisseur",
     "rewardGained": "+{{xp}} XP Gagnés",
-    "continue": "Super !",
+    "continue": "Continuer",
     "viewBadge": "Voir le badge",
-    "levelUp": "Niveau supérieur !",
-    "xpGained": "+{{xp}} XP !",
+    "levelUp": "Niveau atteint",
+    "xpGained": "+{{xp}} XP",
     "questDone": "Mission accomplie"
   },
   "ranks": {

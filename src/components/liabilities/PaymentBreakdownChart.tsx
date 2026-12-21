@@ -10,8 +10,8 @@ import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animati
 import { getComparisonSeriesTokens } from '../../constants/themeTokens';
 import { formatCurrency } from '../../utils/currency';
 import type { PaymentBreakdownPoint } from '../../services/liabilities/liabilityService';
+import { CHART_AXIS_TICK, CHART_GRID } from '../../constants/charts';
 
-const AXIS_TICK = { fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 };
 const PARTS = ['principal', 'interest', 'insurance'] as const;
 type Part = typeof PARTS[number];
 // Rounded top, slightly rounded base: the same look as the dashboard's cash flow bars
@@ -41,7 +41,7 @@ const BreakdownTooltip: React.FC<{
     if (!active || !point) return null;
     const money = (value: number): string => formatCurrency(value, currency, locale, { maximumFractionDigits: 0 });
     return (
-        <div className="rounded-xl border border-subtle bg-card p-3 shadow-xl text-xs space-y-1.5 min-w-48">
+        <div className="rounded-xl border border-subtle bg-card p-3 text-xs space-y-1.5 min-w-48">
             <p className="font-semibold text-primary">{point.year}</p>
             {PARTS.map(part => (
                 <p key={part} className="flex items-center justify-between gap-4">
@@ -67,9 +67,9 @@ export const PaymentBreakdownChart: React.FC<PaymentBreakdownChartProps> = ({ da
     return (
         <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
-                <XAxis dataKey="year" tick={AXIS_TICK} axisLine={false} tickLine={false} minTickGap={16} />
-                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={64}
+                <CartesianGrid {...CHART_GRID} />
+                <XAxis dataKey="year" tick={CHART_AXIS_TICK} axisLine={false} tickLine={false} minTickGap={16} />
+                <YAxis tick={CHART_AXIS_TICK} axisLine={false} tickLine={false} width={64}
                     tickFormatter={(value: number) => formatCurrency(value, currency, locale, { notation: 'compact', maximumFractionDigits: 1 })} />
                 <Tooltip cursor={{ fill: 'var(--bg-subtle)', radius: 4 }} content={<BreakdownTooltip currency={currency} locale={locale} />} />
                 {shown.map(part => (

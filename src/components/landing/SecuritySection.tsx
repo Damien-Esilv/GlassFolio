@@ -64,11 +64,11 @@ export const SecuritySection: React.FC = () => {
                 }}
                 className="flex flex-col"
               >
-                <div className="relative z-10 w-14 h-14 mx-auto md:mx-0 md:self-center rounded-2xl bg-canvas border border-strong flex items-center justify-center text-brand shadow-lg mb-5">
+                <div className="relative z-10 w-14 h-14 mx-auto md:mx-0 md:self-center rounded-2xl bg-canvas border border-strong flex items-center justify-center text-brand shadow-float mb-5">
                   {index === STAGES.length - 1 ? (
-                    isSealed ? <Lock size={22} /> : <Unlock size={22} />
+                    isSealed ? <Lock size={20} /> : <Unlock size={20} />
                   ) : (
-                    <Icon size={22} />
+                    <Icon size={20} />
                   )}
                 </div>
                 <div className="flex-1 rounded-2xl border border-subtle bg-canvas p-6">

@@ -22,7 +22,7 @@ describe('aiService', () => {
     expect(messages.length).toBeGreaterThanOrEqual(2);
     const lastMsg = messages[messages.length - 1];
     expect(lastMsg.role).toBe('assistant');
-    expect(lastMsg.content).toContain('Synthèse de votre Portefeuille');
+    expect(lastMsg.content).toContain('Synthèse de votre portefeuille');
   });
 
   it('intercepts mutation requests and generates a pending action proposal for human approval', async () => {
@@ -44,7 +44,7 @@ describe('aiService', () => {
 
     const updatedMessages = aiService.getMessages();
     const finalMsg = updatedMessages[updatedMessages.length - 1];
-    expect(finalMsg.content).toContain('validée et enregistrée avec succès');
+    expect(finalMsg.content).toContain('l’opération est enregistrée');
   });
 
   it('blocks mutation requests when executionMode is strict read_only', async () => {

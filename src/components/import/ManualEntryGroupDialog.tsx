@@ -58,7 +58,7 @@ export const ManualEntryGroupDialog: React.FC<ManualEntryGroupDialogProps> = ({ 
     if (typeof document === 'undefined') return null;
     return createPortal(
         <div className={BACKDROP} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-            <div role="dialog" aria-modal="true" aria-label={t('importHistory.group.title')} className="bg-card border border-subtle rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+            <div role="dialog" aria-modal="true" aria-label={t('importHistory.group.title')} className="bg-card border border-subtle rounded-[20px] max-w-3xl w-full max-h-[90vh] flex flex-col shadow-float">
                 <div className="flex items-start justify-between gap-3 border-b border-subtle p-5">
                     <div className="min-w-0">
                         <h3 className="text-lg font-bold text-primary flex items-center gap-2">

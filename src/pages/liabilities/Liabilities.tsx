@@ -18,6 +18,8 @@ import { AppThinkingOrb } from '../../components/ui/AppThinkingOrb';
 import { DebtCurveChart } from '../../components/liabilities/DebtCurveChart';
 import { PaymentBreakdownChart, PAYMENT_PART_COLORS } from '../../components/liabilities/PaymentBreakdownChart';
 import { formatCurrency } from '../../utils/currency';
+import { LIABILITY_MARKS } from '../../components/icons/assets/marks';
+import { ICON_SIZE } from '../../constants/icons';
 import {
     debtCurve,
     paymentBreakdown,
@@ -52,7 +54,7 @@ import {
     type MarketRate,
 } from '../../types/liabilities';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 const field = 'w-full rounded-lg px-3 py-2 text-sm bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
 const label = 'block text-xs font-semibold text-secondary mb-1';
 const primaryButton = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-primary text-white hover:opacity-90 disabled:opacity-50';
@@ -120,6 +122,12 @@ const emptyForm = (currency: string): FormState => ({
 });
 
 /** The insurance block shows for property loans, and for the others once asked for or already filled. */
+/** The loan's own mark (TGLA-340), in muted ink beside its name. */
+const LoanKindMark: React.FC<{ kind: LiabilityKind }> = ({ kind }) => {
+    const Mark = LIABILITY_MARKS[kind];
+    return <Mark size={ICON_SIZE.base} aria-hidden="true" className="text-tertiary shrink-0" />;
+};
+
 const insuranceShown = (form: FormState): boolean => !isSimple(form.kind) || form.insuranceOpen || form.insurance.value.trim() !== '';
 
 function toInput(form: FormState): LiabilityInput {
@@ -187,7 +195,7 @@ const InsuranceFields: React.FC<InsuranceFieldsProps> = ({ value, onChange, acco
 /** A figure next to the main one, like the chips of the cash flow overview. */
 const HeroChip: React.FC<{ title: string; hint?: string; children: React.ReactNode; testId?: string }> = ({ title, hint, children, testId }) => (
     <div className="flex-1 min-w-36 rounded-xl bg-subtle border border-subtle px-4 py-3 space-y-1" title={hint} data-testid={testId}>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{title}</p>
+        <p className="text-xs font-bold text-tertiary">{title}</p>
         {children}
     </div>
 );
@@ -434,7 +442,7 @@ const Liabilities: React.FC = () => {
                             <section className={`${card} space-y-6`} data-testid="debt-curve">
                                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                                     <div className="space-y-2 min-w-0">
-                                        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">
+                                        <p className="text-xs font-bold text-tertiary">
                                             {selected ? t('liabilities:kpi.debtOf', { name: selected.liability.name }) : t('liabilities:kpi.debt')}
                                         </p>
                                         <AnimatedCounter value={selected ? scopedDebt : netWorth?.totalLiabilities ?? 0} currency={baseCurrency} locale={locale} options={{ maximumFractionDigits: 0 }} className="block text-4xl sm:text-5xl font-bold text-primary tabular-nums" />
@@ -479,7 +487,7 @@ const Liabilities: React.FC = () => {
                                             <div role="group" aria-label={t('liabilities:breakdown.switch')} className="flex items-center gap-1 rounded-lg bg-subtle p-1 border border-subtle">
                                                 {(['curve', 'breakdown'] as const).map(view => (
                                                     <button key={view} type="button" aria-pressed={chartView === view} onClick={() => setChartView(view)}
-                                                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${chartView === view ? 'bg-card text-primary shadow-xs border border-subtle' : 'text-secondary hover:text-primary'}`}>
+                                                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${chartView === view ? 'bg-card text-primary border border-subtle' : 'text-secondary hover:text-primary'}`}>
                                                         {t(`liabilities:breakdown.views.${view}`)}
                                                     </button>
                                                 ))}
@@ -513,7 +521,10 @@ const Liabilities: React.FC = () => {
                                                         className={`w-full text-left grid grid-cols-2 sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] items-center gap-x-4 gap-y-2 px-3 py-3 -mx-3 rounded-xl transition-colors ${isSelected ? 'bg-subtle' : 'hover:bg-subtle'}`}
                                                     >
                                                         <span className="col-span-2 sm:col-span-1 min-w-0 space-y-1.5">
-                                                            <span className="block text-sm font-semibold text-primary truncate">{item.liability.name}</span>
+                                                            <span className="flex items-center gap-2 text-sm font-semibold text-primary min-w-0">
+                                                                <LoanKindMark kind={item.liability.kind} />
+                                                                <span className="truncate">{item.liability.name}</span>
+                                                            </span>
                                                             <span className="block text-xs text-tertiary truncate">
                                                                 {[t(`liabilities:kinds.${item.liability.kind}`), item.liability.lender, item.liability.share < 1 ? `${t('liabilities:list.share')} ${Math.round(item.liability.share * 100)} %` : ''].filter(Boolean).join(' · ')}
                                                             </span>
@@ -571,7 +582,7 @@ const Liabilities: React.FC = () => {
                                     </section>
 
                                     <section className={`${card} space-y-2`} data-testid="income-card">
-                                        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{t('liabilities:income')}</p>
+                                        <p className="text-xs font-bold text-tertiary">{t('liabilities:income')}</p>
                                         {incomeDraft !== null ? (
                                             <div className="flex items-center gap-2">
                                                 <input className={`${field} min-w-0`} inputMode="decimal" value={incomeDraft} onChange={event => setIncomeDraft(event.target.value)} aria-label={t('liabilities:income')} autoFocus />
@@ -633,14 +644,14 @@ const RepaidBar: React.FC<{ share: number; compact?: boolean }> = ({ share, comp
                     style={{ '--target-width': `${percent}%` } as React.CSSProperties}
                 />
             </span>
-            {compact && <span className="tabular-nums text-tertiary text-[10px]">{percent} %</span>}
+            {compact && <span className="tabular-nums text-tertiary text-xs">{percent} %</span>}
         </span>
     );
 };
 
 const Figure: React.FC<{ title: string; value: string }> = ({ title, value }) => (
     <span className="min-w-0 sm:text-right">
-        <span className="block text-[11px] font-semibold text-tertiary">{title}</span>
+        <span className="block text-xs font-semibold text-tertiary">{title}</span>
         <span className="block text-sm font-semibold text-primary tabular-nums truncate">{value}</span>
     </span>
 );
@@ -850,7 +861,7 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, dat
                 <div className="overflow-x-auto max-h-96 overflow-y-auto" tabIndex={0} role="region" aria-label={t('liabilities:detail.schedule')}>
                     <table className="w-full text-sm" data-testid="schedule">
                         <thead>
-                            <tr className="text-left text-[11px] uppercase tracking-wider text-tertiary">
+                            <tr className="text-left text-xs text-tertiary">
                                 <th className="py-2 pr-4">{t('liabilities:detail.date')}</th>
                                 <th className="py-2 pr-4 text-right">{t('liabilities:detail.payment')}</th>
                                 <th className="py-2 pr-4 text-right">{t('liabilities:detail.interest')}</th>

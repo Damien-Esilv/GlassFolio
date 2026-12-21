@@ -10,7 +10,7 @@ test.describe('Critical Journey 3 — Non-Modal AI Side Panel, Simultaneous Navi
     await page.locator('#signup-password').fill('A11y-Strong-Vault-Pass-2026!');
     await page.locator('form button[type="submit"]').click();
 
-    const recoveryKeyBox = page.locator('.font-mono.tracking-widest.break-all');
+    const recoveryKeyBox = page.getByTestId('recovery-key');
     await expect(recoveryKeyBox).toBeVisible({ timeout: 15_000 });
     const recoveryKey = (await recoveryKeyBox.innerText()).trim();
     const last4 = recoveryKey.replace(/-/g, '').slice(-4).toUpperCase();
@@ -20,7 +20,7 @@ test.describe('Critical Journey 3 — Non-Modal AI Side Panel, Simultaneous Navi
     await page.locator('#recovery-key-confirmation').locator('..').locator('..').locator('button').last().click();
 
     // Wait for Dashboard header
-    const openAiBtn = page.locator('header button svg.lucide-sparkles').locator('..');
+    const openAiBtn = page.getByTestId('ai-open-button');
     await expect(openAiBtn).toBeVisible({ timeout: 15_000 });
 
     // Open AI Side Panel

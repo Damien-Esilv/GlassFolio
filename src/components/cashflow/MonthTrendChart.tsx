@@ -14,6 +14,7 @@ import type { CashflowMonth } from '../../types/cashflow';
 import type { CashflowLabels } from './useCashflowLabels';
 import { ColorDot } from './CategoryBadge';
 import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
+import { CHART_AXIS_TICK, CHART_FONT_MONO, CHART_GRID } from '../../constants/charts';
 
 interface TrendRow {
     month: string;
@@ -40,8 +41,8 @@ const TrendTooltip: React.FC<{ row?: TrendRow; labels: CashflowLabels }> = ({ ro
     const { t } = useTranslation();
     if (!row) return null;
     return (
-        <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[200px]">
-            <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider capitalize">{labels.monthName(row.month)}</p>
+        <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[200px]">
+            <p className="text-xs text-tertiary font-bold capitalize">{labels.monthName(row.month)}</p>
             {SERIES.map(series => (
                 <div key={series.key} className="flex items-center justify-between gap-4">
                     <span className="flex items-center gap-2 text-secondary"><ColorDot cssVar={series.cssVar} />{t(`cashflow:overview.legend.${series.legend}`)}</span>
@@ -76,7 +77,7 @@ const MonthTick: React.FC<{ x?: number; y?: number; payload?: { value: string };
     const month = payload?.value ?? '';
     const chosen = month >= firstMonth && month <= lastMonth;
     return (
-        <text x={x} y={y} dy={16} textAnchor="middle" fontSize={11} fontWeight={chosen ? 800 : 600} fill={chosen ? 'var(--text-primary)' : 'var(--text-tertiary)'} opacity={chosen ? 1 : 0.6}>
+        <text x={x} y={y} dy={16} textAnchor="middle" fontSize={12} fontFamily={CHART_FONT_MONO} fontWeight={chosen ? 500 : 400} fill={chosen ? 'var(--text-primary)' : 'var(--text-tertiary)'}>
             {labels.monthName(month, 'short')}
         </text>
     );
@@ -155,9 +156,9 @@ export const MonthTrendChart: React.FC<{
                                 shape={periodBand}
                             />
                         )}
-                        <CartesianGrid vertical={false} stroke="var(--border-subtle)" strokeDasharray="3 6" />
+                        <CartesianGrid {...CHART_GRID} />
                         <XAxis dataKey="month" axisLine={false} tickLine={false} interval={0} tick={<MonthTick firstMonth={firstMonth} lastMonth={lastMonth} labels={labels} />} />
-                        <YAxis yAxisId="amount" axisLine={false} tickLine={false} width={48} tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} tickFormatter={value => compact.format(Number(value))} />
+                        <YAxis yAxisId="amount" axisLine={false} tickLine={false} width={48} tick={CHART_AXIS_TICK} tickFormatter={value => compact.format(Number(value))} />
                         <YAxis yAxisId="rate" orientation="right" hide domain={[-100, 100]} allowDataOverflow />
                         <Tooltip
                             cursor={CHART_BAR_CURSOR}

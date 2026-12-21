@@ -153,7 +153,7 @@ const AccountFilter: React.FC<{
                 <ChevronDown size={14} />
             </button>
             {open && (
-                <div className="absolute right-0 z-30 mt-2 w-72 bg-card border border-border rounded-xl shadow-xl p-2 space-y-1">
+                <div className="absolute right-0 z-30 mt-2 w-72 bg-card border border-border rounded-xl shadow-float p-2 space-y-1">
                     {counted.map(account => (
                         <label key={account.id} className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-subtle cursor-pointer text-sm text-primary">
                             <input
@@ -345,8 +345,8 @@ const CashflowLayout: React.FC = () => {
                                             type="button"
                                             onClick={() => setPreset(option)}
                                             aria-pressed={preset === option}
-                                            className={`px-3 rounded-lg text-xs font-bold transition-all ${
-                                                preset === option ? 'bg-card text-brand shadow-xs border border-subtle' : 'text-secondary hover:text-primary'
+                                            className={`px-3 rounded-lg text-xs font-bold transition-colors ${
+                                                preset === option ? 'bg-card text-brand border border-subtle' : 'text-secondary hover:text-primary'
                                             }`}
                                         >
                                             {t(`cashflow:periods.${option}`)}

@@ -20,7 +20,7 @@ import type { CashflowLabels } from '../../components/cashflow/useCashflowLabels
 import { staggerDelayMs } from '../../constants/animations';
 import { useCashflow } from './CashflowLayout';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 const AVATARS_PER_DAY = 2;
 
 type View = 'calendar' | 'list';
@@ -49,7 +49,7 @@ function calendarDays(start: string, end: string): string[] {
 
 const Kpi: React.FC<{ label: string; value: number; cssVar: string; labels: CashflowLabels; highlighted?: boolean }> = ({ label, value, cssVar, labels, highlighted = false }) => (
     <div className={`rounded-xl bg-subtle border px-4 py-3 space-y-1 ${highlighted ? 'border-brand' : 'border-subtle'}`}>
-        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-tertiary"><ColorDot cssVar={cssVar} />{label}</p>
+        <p className="flex items-center gap-2 text-xs font-bold text-tertiary"><ColorDot cssVar={cssVar} />{label}</p>
         <p className={`text-xl font-bold tabular-nums ${highlighted ? 'text-brand' : 'text-primary'}`}><CountUpMoney value={value} labels={labels} /></p>
     </div>
 );
@@ -67,7 +67,7 @@ const StatusActions: React.FC<{ item: CashflowRecurringItem; onChange: (status: 
     return (
         <div className="flex items-center gap-1.5">
             {item.status === 'confirmed' ? (
-                <span className="text-[11px] font-bold uppercase px-2 py-1 rounded-full bg-positive-subtle text-positive">{t('cashflow:recurring.confirmed')}</span>
+                <span className="text-xs font-bold px-2 py-1 rounded-full bg-positive-subtle text-positive">{t('cashflow:recurring.confirmed')}</span>
             ) : (
                 <button type="button" onClick={() => onChange('confirmed')} className={button} title={t('cashflow:recurring.confirm')} aria-label={`${t('cashflow:recurring.confirm')} ${item.label}`}>
                     <Check size={16} />
@@ -222,7 +222,7 @@ const CashflowRecurring: React.FC = () => {
                                 type="button"
                                 aria-pressed={view === key}
                                 onClick={() => setView(key)}
-                                className={`flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-bold transition-all ${view === key ? 'bg-card text-brand shadow-xs border border-subtle' : 'text-secondary hover:text-primary'}`}
+                                className={`flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-bold transition-colors ${view === key ? 'bg-card text-brand border border-subtle' : 'text-secondary hover:text-primary'}`}
                             >
                                 <Icon size={14} /> {t(`cashflow:recurring.views.${key}`)}
                             </button>
@@ -238,7 +238,7 @@ const CashflowRecurring: React.FC = () => {
                 {view === 'calendar' && (
                     <div className="grid grid-cols-7 gap-1.5 sm:gap-2" role="grid" aria-label={t('cashflow:recurring.calendarLabel')}>
                         {weekdayNames.map(name => (
-                            <div key={name} role="columnheader" className="text-center text-[11px] font-bold text-tertiary pb-1">{name}</div>
+                            <div key={name} role="columnheader" className="text-center text-xs font-bold text-tertiary pb-1">{name}</div>
                         ))}
                         {calendarDays(data.start, data.end).map((day, index) => {
                             const inMonth = day >= data.start && day < data.end;
@@ -262,7 +262,7 @@ const CashflowRecurring: React.FC = () => {
                                     // The calendar comes in week by week
                                     style={{ animationDelay: `${staggerDelayMs(Math.floor(index / 7))}ms` }}
                                 >
-                                    <span className={`text-sm w-8 h-8 flex items-center justify-center rounded-full ${isToday ? 'font-bold bg-primary text-white shadow-md shadow-primary/40 ring-4 ring-primary/25' : 'font-semibold text-primary'}`}>
+                                    <span className={`text-sm w-8 h-8 flex items-center justify-center rounded-full ${isToday ? 'font-bold bg-primary text-white ring-4 ring-primary/25' : 'font-semibold text-primary'}`}>
                                         {Number(day.slice(8, 10))}
                                     </span>
                                     {payments.length > 0 && (
@@ -273,7 +273,7 @@ const CashflowRecurring: React.FC = () => {
                                                 </span>
                                             ))}
                                             {payments.length > AVATARS_PER_DAY && (
-                                                <span className="w-7 h-7 rounded-full bg-card border border-subtle text-[10px] font-bold text-secondary flex items-center justify-center">
+                                                <span className="w-7 h-7 rounded-full bg-card border border-subtle text-xs font-bold text-secondary flex items-center justify-center">
                                                     +{payments.length - AVATARS_PER_DAY}
                                                 </span>
                                             )}

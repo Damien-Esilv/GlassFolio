@@ -15,7 +15,7 @@ const subTitle = 'text-lg font-bold text-primary mb-2';
 const paragraph = 'text-base text-secondary leading-relaxed';
 const linkButton =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary';
-const badge = 'shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full border';
+const badge = 'shrink-0 text-xs font-medium px-2 py-0.5 rounded-full border';
 
 const NEEDS = ['a', 'b', 'c', 'd'] as const;
 const LIMITS = ['a', 'b', 'c'] as const;
@@ -36,8 +36,8 @@ const Docs: React.FC = () => {
       intro={t('docs:intro')}
       actions={
         <>
-          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={`${linkButton} bg-primary hover:bg-primary-hover text-white shadow-lg`}>
-            <Github size={17} />
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={`${linkButton} bg-primary hover:bg-primary-hover text-white`}>
+            <Github size={16} />
             <span>{t('about:links.repo')}</span>
           </a>
           <Link to={buildPublicPagePath('/self-host')} className={`${linkButton} bg-subtle hover:bg-card-hover border border-subtle text-primary`}>

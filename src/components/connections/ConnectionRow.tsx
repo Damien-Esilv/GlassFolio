@@ -127,7 +127,7 @@ export const LinkedAccounts: React.FC<{
                     <div className="min-w-0">
                         <p className="text-sm font-medium text-primary truncate">{names[externalId] ?? externalId}</p>
                         <p className="flex items-center gap-1 text-xs text-secondary min-w-0">
-                            <CornerDownRight size={12} className="text-tertiary shrink-0" aria-hidden="true" />
+                            <CornerDownRight size={14} className="text-tertiary shrink-0" aria-hidden="true" />
                             <span className="truncate">{t('settings:connections.recordedInAccount', { account: describeAccount(accountId) })}</span>
                         </p>
                     </div>
@@ -159,7 +159,7 @@ export const SyncResult: React.FC<{ report?: SyncReport }> = ({ report }) => {
             )}
             {warnings.map(code => (
                 <p key={code} className="flex items-start gap-1.5 text-xs text-warning mt-1">
-                    <AlertTriangle size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
+                    <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                     {t(`settings:connections.historyWarnings.${code}`, { defaultValue: t('settings:connections.historyWarnings.history_failed') })}
                 </p>
             ))}

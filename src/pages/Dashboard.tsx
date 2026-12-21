@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
-import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { AlertTriangle, PlusCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
@@ -30,6 +30,7 @@ import { gamificationService } from '../services/gamificationService';
 import WeeklyProgressCard from '../components/progress/WeeklyProgressCard';
 import { alertText } from '../utils/alertText';
 import { wealthBreakdown } from '../services/portfolio/wealthBreakdown';
+import { CHART_AXIS, CHART_AXIS_TICK, CHART_GRID } from '../constants/charts';
 
 /** Cash flow and budgets row (Epic E52): its code, services and texts load apart from the main bundle */
 const CashflowWidget = lazy(() => import('../components/dashboard/CashflowWidget'));
@@ -88,6 +89,7 @@ const Dashboard: React.FC = () => {
 
   // This week's figures: transactions of the week, current streak, XP earned this week
   const weeklyStats = useMemo(() => computeWeeklyStats(transactions, xpEvents), [transactions, xpEvents]);
+  const compactAmount = useMemo(() => new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }), [locale]);
 
   // Financial wealth (a market price) against assets valued by hand or estimated, and liquidity (TGLA-283)
   const wealth = useMemo(
@@ -170,13 +172,13 @@ const Dashboard: React.FC = () => {
     return orderedGoals.slice(0, limit);
   }, [orderedGoals, showAddGoalCard, maxCols]);
 
-  const cardStyle = "rounded-xl bg-card p-6 shadow-lg border border-border";
+  const cardStyle = "rounded-2xl bg-card p-6 border border-border";
 
   if (!summary || !revealed) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4" role="status" aria-live="polite">
         <AppThinkingOrb state="searching" size={72} label={t('common:labels.loading')} />
-        <span className="text-xs sm:text-sm font-semibold text-secondary tracking-wide">
+        <span className="text-xs sm:text-sm font-semibold text-secondary">
           {t('common:labels.loading')}
         </span>
       </div>
@@ -198,7 +200,7 @@ const Dashboard: React.FC = () => {
                 </h1>
                 <TrendBadge value={summary.plPercent} isPercent showIcon animated className="text-xs font-bold" />
               </div>
-              <p className="text-tertiary text-[10px] mt-1">{t('dashboard:realTimeEstimate')}</p>
+              <p className="text-tertiary text-xs mt-1">{t('dashboard:realTimeEstimate')}</p>
               {hasEstimated && (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs">
                   <span className="text-secondary" title={t('dashboard:wealth.financialHint')}>
@@ -222,7 +224,8 @@ const Dashboard: React.FC = () => {
                 <button
                   key={range}
                   onClick={() => setTimeRange(range)}
-                  className={`px-3 py-1 text-[10px] rounded-md font-bold transition-all ${timeRange === range ? 'bg-subtle/50 text-primary shadow-xs' : 'text-tertiary hover:text-black/70 dark:hover:text-white/70'}`}
+                  aria-pressed={timeRange === range}
+                  className={`px-3 py-1 text-xs font-mono rounded-md transition-colors ${timeRange === range ? 'bg-card text-primary' : 'text-tertiary hover:text-secondary'}`}
                 >
                   {range}
                 </button>
@@ -234,18 +237,27 @@ const Dashboard: React.FC = () => {
           {/* Main Chart Section with X-Axis Dates */}
           <div className="h-[300px] w-full mt-6">
             <ResponsiveContainer key={displayedRange} width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 10, right: 25, left: 25, bottom: 30 }}>
+              <AreaChart data={chartData} margin={{ top: 10, right: 12, left: 40, bottom: 24 }}>
                 <defs>
                   <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--color-brand)" stopOpacity={0.14} />
+                    <stop offset="100%" stopColor="var(--color-brand)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
+                <CartesianGrid {...CHART_GRID} />
+                <YAxis
+                  orientation="right"
+                  {...CHART_AXIS}
+                  // Room for "330 k" with its space and the card's padding, so the unit is never cut
+                  width={68}
+                  domain={['auto', 'auto']}
+                  tickFormatter={(value: number) => compactAmount.format(value)}
+                />
                 <XAxis
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                  tick={CHART_AXIS_TICK}
                   interval="equidistantPreserveStart"
                   minTickGap={30}
                   dy={10}
@@ -256,9 +268,9 @@ const Dashboard: React.FC = () => {
                       const val = payload[0].value;
                       const dateName = payload[0].payload?.name || '';
                       return (
-                        <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-lg text-xs font-bold text-primary">
-                          <p className="text-[10px] text-tertiary font-normal mb-0.5">{dateName}</p>
-                          <p className="text-sm font-bold text-primary">
+                        <div className="bg-card border border-border shadow-float px-3 py-2 rounded-lg text-xs text-primary">
+                          <p className="text-xs text-tertiary font-normal mb-0.5">{dateName}</p>
+                          <p className="text-sm font-bold text-primary font-mono">
                             {formatCurrency(Number(val), currency, locale, { maximumFractionDigits: 0 })}
                           </p>
                         </div>
@@ -266,13 +278,14 @@ const Dashboard: React.FC = () => {
                     }
                     return null;
                   }}
-                  cursor={{ stroke: 'var(--color-primary)', strokeWidth: 1, strokeDasharray: '5 5' }}
+                  cursor={{ stroke: 'var(--border-strong)', strokeWidth: 1 }}
                 />
                 <Area
                   type="monotone"
                   dataKey="value"
-                  stroke="var(--color-primary)"
-                  strokeWidth={3}
+                  stroke="var(--color-brand)"
+                  strokeWidth={2}
+                  activeDot={{ r: 4, strokeWidth: 0, fill: 'var(--color-brand)' }}
                   fillOpacity={1}
                   fill="url(#colorValue)"
                   isAnimationActive={true}
@@ -328,7 +341,7 @@ const Dashboard: React.FC = () => {
           <h3 className="text-xl font-bold text-primary tracking-tight">{t('dashboard:financialGoals')}</h3>
           <button
             onClick={() => navigate('/progress')}
-            className="text-xs font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-wider"
+            className="text-xs font-bold text-primary hover:text-primary/80 transition-colors"
           >
             {t('common:actions.seeAll')}
           </button>
@@ -354,10 +367,10 @@ const Dashboard: React.FC = () => {
           {showAddGoalCard && (
             <button
               onClick={() => navigate('/progress?action=new')}
-              className="group h-full min-h-[160px] p-6 rounded-2xl border-2 border-dashed border-border text-tertiary hover:text-primary hover:border-primary hover:bg-primary/5 transition-all flex flex-col items-center justify-center gap-3"
+              className="group h-full min-h-[160px] p-6 rounded-2xl border-2 border-dashed border-border text-tertiary hover:text-primary hover:border-primary hover:bg-primary/5 transition-colors flex flex-col items-center justify-center gap-3"
             >
               <div className="p-3 rounded-full bg-subtle group-hover:bg-primary/10 transition-colors">
-                <PlusCircle size={28} />
+                <PlusCircle size={24} />
               </div>
               <span className="font-bold text-sm">{t('dashboard:addNewGoal')}</span>
             </button>
@@ -373,7 +386,7 @@ const Dashboard: React.FC = () => {
             <h3 className="text-lg font-bold text-primary">{t('dashboard:achievements')}</h3>
             <button
               onClick={() => navigate('/progress?tab=achievements')}
-              className="text-xs font-bold text-primary hover:underline uppercase tracking-wider"
+              className="text-xs font-bold text-primary hover:underline"
             >
               {t('common:actions.viewBadges')}
             </button>
@@ -415,7 +428,7 @@ const Dashboard: React.FC = () => {
             alerts.slice(0, 3).map((alert, idx) => (
               <div
                 key={alert.id}
-                className={`flex items-center justify-between p-3 rounded-xl transition-all ${alert.type === 'warning' ? 'bg-warning-subtle ring-1 ring-warning/20' : 'bg-positive-subtle ring-1 ring-positive/20'}`}
+                className={`flex items-center justify-between p-3 rounded-xl transition-colors ${alert.type === 'warning' ? 'bg-warning-subtle ring-1 ring-warning/20' : 'bg-positive-subtle ring-1 ring-positive/20'}`}
                 style={{
                   opacity: animActive ? 1 : 0,
                   transform: animActive ? 'scale(1)' : 'scale(0.92)',
@@ -440,13 +453,13 @@ const Dashboard: React.FC = () => {
                   <AlertTriangle size={18} className={alert.type === 'warning' ? 'text-warning shrink-0' : 'text-positive shrink-0'} />
                   <div className="min-w-0">
                     <p className="font-bold text-xs text-primary truncate hover:underline">{alertText(alert, t).title}</p>
-                    <p className="text-[10px] text-tertiary truncate">{alertText(alert, t).message}</p>
+                    <p className="text-xs text-tertiary truncate">{alertText(alert, t).message}</p>
                   </div>
                 </div>
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="text-[10px] font-bold shrink-0"
+                  className="text-xs font-bold shrink-0"
                   onClick={() => {
                     if (!alert.read) {
                       markAlertAsRead(alert.id);

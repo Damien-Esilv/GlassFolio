@@ -39,7 +39,7 @@ const Roadmap: React.FC = () => {
               }`}
             />
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${STATUS_STYLE[item.status]}`}>
+              <span className={`px-2.5 py-0.5 rounded-full border text-xs font-semibold ${STATUS_STYLE[item.status]}`}>
                 {t(`roadmap:status.${item.status}`)}
               </span>
               <span className="text-xs font-semibold text-tertiary">{t(`roadmap:horizon.${item.horizon}`)}</span>

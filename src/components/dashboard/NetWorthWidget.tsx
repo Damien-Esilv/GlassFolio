@@ -14,8 +14,8 @@ import { formatCurrency } from '../../utils/currency';
 import { useData } from '../../context/DataContext';
 import AnimatedCounter from '../AnimatedCounter';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
-const label = 'text-[11px] font-bold uppercase tracking-wider text-tertiary';
+const card = 'rounded-2xl bg-card p-6 border border-border';
+const label = 'text-xs font-bold text-tertiary';
 
 const NetWorthWidget: React.FC<{ currency: string; locale: string }> = ({ currency, locale }) => {
     const { t } = useTranslation();
@@ -92,7 +92,7 @@ const NetWorthWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                                         style={{ '--target-width': `${percent}%` } as React.CSSProperties}
                                     />
                                 </div>
-                                <div className="flex flex-wrap justify-between gap-x-3 text-[11px] text-tertiary tabular-nums">
+                                <div className="flex flex-wrap justify-between gap-x-3 text-xs text-tertiary tabular-nums">
                                     <span>{t('liabilities:widget.value', { value: money(item.assetValue) })}</span>
                                     <span>{t('liabilities:widget.due', { debt: money(item.debt) })}</span>
                                     <span className="font-semibold text-secondary">{t('liabilities:widget.owned', { equity: money(item.equity) })}</span>

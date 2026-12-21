@@ -63,23 +63,23 @@ export const SessionAuditPanel: React.FC = () => {
         switch (severity) {
             case 'critical':
                 return (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-error/15 text-error border border-error/30">
-                        <AlertOctagon size={11} />
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-xs font-semibold bg-error/15 text-error border border-error/30">
+                        <AlertOctagon size={14} />
                         {t('security:audit.severities.critical')}
                     </span>
                 );
             case 'warning':
                 return (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-warning/15 text-warning border border-warning/30">
-                        <AlertTriangle size={11} />
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-xs font-semibold bg-warning/15 text-warning border border-warning/30">
+                        <AlertTriangle size={14} />
                         {t('security:audit.severities.warning')}
                     </span>
                 );
             case 'info':
             default:
                 return (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-brand/10 text-brand border border-brand/20">
-                        <Info size={11} />
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-xs font-semibold bg-brand/10 text-brand border border-brand/20">
+                        <Info size={14} />
                         {t('security:audit.severities.info')}
                     </span>
                 );
@@ -90,8 +90,8 @@ export const SessionAuditPanel: React.FC = () => {
         <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
-                        <History size={22} />
+                    <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
+                        <History size={20} />
                     </div>
                     <div>
                         <h3 className="text-sm font-semibold text-primary">
@@ -132,7 +132,7 @@ export const SessionAuditPanel: React.FC = () => {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="min-w-0">
                             <p className="text-xs font-semibold text-primary">{t('security:sessions.signOutOthersTitle')}</p>
-                            <p className="text-[11px] text-secondary mt-0.5">{t('security:sessions.signOutOthersDesc')}</p>
+                            <p className="text-xs text-secondary mt-0.5">{t('security:sessions.signOutOthersDesc')}</p>
                         </div>
                         {!confirmSignOutOthers && (
                             <Button type="button" variant="outline" size="sm" onClick={() => { setSignOutResult(null); setConfirmSignOutOthers(true); }}>
@@ -143,7 +143,7 @@ export const SessionAuditPanel: React.FC = () => {
                     </div>
                     {confirmSignOutOthers && (
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-subtle">
-                            <p className="text-[11px] text-warning">{t('security:sessions.signOutOthersConfirm')}</p>
+                            <p className="text-xs text-warning">{t('security:sessions.signOutOthersConfirm')}</p>
                             <div className="flex items-center gap-2 shrink-0">
                                 <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmSignOutOthers(false)} disabled={signingOutOthers}>
                                     {t('common:actions.cancel')}
@@ -155,7 +155,7 @@ export const SessionAuditPanel: React.FC = () => {
                         </div>
                     )}
                     {signOutResult && (
-                        <p role="status" className={`text-[11px] ${signOutResult.ok ? 'text-positive' : 'text-negative'}`}>{signOutResult.message}</p>
+                        <p role="status" className={`text-xs ${signOutResult.ok ? 'text-positive' : 'text-negative'}`}>{signOutResult.message}</p>
                     )}
                 </div>
             )}
@@ -177,13 +177,13 @@ export const SessionAuditPanel: React.FC = () => {
                                     {t(`security:audit.events.${item.event}`, { defaultValue: item.event })}
                                 </span>
                                 {item.details && (
-                                    <span className="hidden 2xl:inline text-secondary truncate text-[11px]">
+                                    <span className="hidden 2xl:inline text-secondary truncate text-xs">
                                         {item.details}
                                     </span>
                                 )}
                             </div>
 
-                            <span className="text-[10px] text-tertiary shrink-0 font-mono">
+                            <span className="text-xs text-tertiary shrink-0 font-mono">
                                 {new Date(item.timestamp).toLocaleString()}
                             </span>
                         </div>

@@ -25,7 +25,7 @@ const WALLET_CHAINS: Record<WalletChain, { sourceId: SourceId; isValid: (entry: 
 
 const NEW_ACCOUNT = '__new__';
 const inputClass = 'w-full bg-subtle border border-subtle text-primary text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5';
-const cardStyle = 'bg-card rounded-xl p-6 shadow-lg border border-border';
+const cardStyle = 'bg-card rounded-2xl p-6 border border-border';
 
 /** One line high, growing with what is pasted (a long xpub or several addresses). */
 const AutoGrowTextarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = props => {
@@ -171,7 +171,7 @@ export const ConnectionsTab: React.FC = () => {
         <div className="space-y-6">
             <div className={cardStyle}>
                 <div className="flex items-start gap-3 mb-5">
-                    <Link2 size={22} className="text-brand shrink-0 mt-0.5" aria-hidden="true" />
+                    <Link2 size={20} className="text-brand shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                         <h2 className="text-xl font-semibold text-primary">{t('settings:connections.title')}</h2>
                         <p className="text-sm text-secondary mt-1">{t('settings:connections.subtitle')}</p>

@@ -87,7 +87,7 @@ export const WatchPricePanel: React.FC<WatchPricePanelProps> = ({ instrument, de
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <h4 id="watch-price-title" className="text-xs font-semibold text-secondary">{t('watchPrice.title')}</h4>
-                    <p className="text-[11px] text-tertiary">{t(hasKey === false ? 'watchPrice.noKey' : 'watchPrice.hint')}</p>
+                    <p className="text-xs text-tertiary">{t(hasKey === false ? 'watchPrice.noKey' : 'watchPrice.hint')}</p>
                 </div>
                 {hasKey && (
                     <Button type="button" size="sm" variant="secondary" className="gap-1 shrink-0" onClick={() => void run()} disabled={busy || !ready}>
@@ -97,14 +97,14 @@ export const WatchPricePanel: React.FC<WatchPricePanelProps> = ({ instrument, de
                 )}
             </div>
 
-            {hasKey && !ready && <p className="text-[11px] text-warning">{t('watchPrice.errors.missing_reference')}</p>}
+            {hasKey && !ready && <p className="text-xs text-warning">{t('watchPrice.errors.missing_reference')}</p>}
             {error && <p className="text-xs text-warning" role="alert">{t(`watchPrice.errors.${error}`)}</p>}
 
             {price && (
                 <div className="flex items-center gap-3 py-1.5">
                     <div className="flex-1 min-w-0">
                         <p className="text-xs text-secondary">{price.name ?? `${price.brand} ${price.reference}`}</p>
-                        <p className="text-[11px] text-tertiary">
+                        <p className="text-xs text-tertiary">
                             {t('watchPrice.detail', { date: formatDate(`${price.date}T00:00:00`, dateFormat) })}
                             {price.dealerPrice !== undefined ? ` · ${t('watchPrice.dealer', { price: money(price.dealerPrice, price.currency) })}` : ''}
                         </p>
@@ -119,7 +119,7 @@ export const WatchPricePanel: React.FC<WatchPricePanelProps> = ({ instrument, de
                     )}
                 </div>
             )}
-            <p className="text-[11px] text-tertiary">{t('watchPrice.source')}</p>
+            <p className="text-xs text-tertiary">{t('watchPrice.source')}</p>
         </section>
     );
 };

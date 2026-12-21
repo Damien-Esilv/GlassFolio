@@ -33,7 +33,7 @@ export const WeeklyProgressCard: React.FC<WeeklyProgressCardProps> = ({ stats, a
   ];
 
   return (
-    <div className={`rounded-xl bg-card p-6 shadow-lg border border-border flex flex-col justify-between ${className}`} data-testid="weekly-progress">
+    <div className={`rounded-2xl bg-card p-6 border border-border flex flex-col justify-between ${className}`} data-testid="weekly-progress">
       <div className="flex justify-between items-center mb-6">
         <h3 className="text-lg font-bold text-primary">{t('dashboard:weeklyProgress')}</h3>
         <span className="text-xs font-bold text-tertiary px-3 py-1 bg-subtle rounded-full">
@@ -50,7 +50,7 @@ export const WeeklyProgressCard: React.FC<WeeklyProgressCardProps> = ({ stats, a
               </p>
               <div className={`h-1.5 w-12 mt-2 mx-auto rounded-full overflow-hidden ${tile.trackClass}`}>
                 <div
-                  className={`h-full rounded-full shadow-xs transition-all ${tile.barClass}`}
+                  className={`h-full rounded-full transition-[width,height] ${tile.barClass}`}
                   style={{
                     width: animated ? `${tile.percent}%` : '0%',
                     transitionDuration: `${ANIMATION_DURATION_MS}ms`,
@@ -60,9 +60,9 @@ export const WeeklyProgressCard: React.FC<WeeklyProgressCardProps> = ({ stats, a
               </div>
             </div>
             <div className="space-y-0.5">
-              <p className="text-[10px] text-tertiary font-bold uppercase tracking-widest">{t(tile.labelKey)}</p>
+              <p className="text-xs text-tertiary font-bold">{t(tile.labelKey)}</p>
               {/* What each bar measures against: the weekly goal, or that it is reached */}
-              <p className="text-[11px] text-tertiary tabular-nums">
+              <p className="text-xs text-tertiary tabular-nums">
                 {tile.value >= tile.goal
                   ? t('dashboard:weeklyGoalReached')
                   : t(`dashboard:weeklyGoal.${tile.key}`, { goal: new Intl.NumberFormat(i18n.language).format(tile.goal) })}

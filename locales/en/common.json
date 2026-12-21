@@ -25,7 +25,7 @@
     },
     "fees": "Fees",
     "close": "Close",
-    "copied": "Copied!",
+    "copied": "Copied",
     "error": "An error occurred",
     "actions": {
         "title": "Actions",
@@ -59,7 +59,7 @@
         "appCrashTitle": "Something went wrong",
         "appCrashDescription": "This page could not be displayed, often because GlassFolio was just updated. Reload to get the latest version; your data is safe.",
         "appCrashReload": "Reload",
-        "passwordsDoNotMatch": "New passwords do not match!",
+        "passwordsDoNotMatch": "The new passwords do not match",
         "required": "This field is required",
         "auth": {
             "invalidMasterPassword": "Incorrect master password.",
@@ -188,5 +188,13 @@
         "increase": "Increase {{label}}",
         "decrease": "Decrease {{label}}",
         "about": "About {{label}}"
+    },
+    "wrapperCodes": {
+        "PEA": "PEA",
+        "PEA_PME": "PEA-PME",
+        "CTO": "CTO",
+        "ASSURANCE_VIE": "Life ins.",
+        "PER": "PER",
+        "LIVRET": "Livret"
     }
 }

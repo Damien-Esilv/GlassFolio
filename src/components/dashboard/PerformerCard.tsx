@@ -9,6 +9,7 @@ import { generateHighPrecisionHistory, HistoricalPricePoint } from '../../servic
 import { formatCurrency } from '../../utils/currency';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animations';
 import { getAssetClassConfig } from '../../constants/assetClasses';
+import { AssetClassLabel } from '../icons/assets/AssetClassLabel';
 import { isMarketValued, positionValuationMode } from '../../services/portfolio/valuationMode';
 
 /** Where the user picks the classes the two cards rank (TGLA-297). */
@@ -25,7 +26,7 @@ export interface PerformerCardProps {
   locale: string;
 }
 
-const cardStyle = 'rounded-xl bg-card p-6 shadow-lg border border-border';
+const cardStyle = 'rounded-2xl bg-card p-6 border border-border';
 
 /**
  * Best / worst performer card with its sparkline. It lives at module level on purpose: declared inside
@@ -111,7 +112,9 @@ const PerformerCardBase: React.FC<PerformerCardProps> = ({
         <div>
           <h3 className="text-secondary text-sm font-medium">{title}</h3>
           <h4 className="text-lg font-bold text-primary mt-1 truncate max-w-[220px]" title={heading}>{heading}</h4>
-          <p className="text-tertiary text-xs truncate max-w-[200px]">{subheading}</p>
+          <p className="text-tertiary text-xs truncate max-w-[200px]">
+            {quoted ? subheading : <AssetClassLabel type={position.type} label={subheading} />}
+          </p>
         </div>
         <div className={`flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md ${badgeBg}`}>
           <TrendIcon size={14} />

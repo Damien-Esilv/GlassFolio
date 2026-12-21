@@ -121,8 +121,8 @@ export const AuthConfirm: React.FC = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center p-4 bg-canvas">
-            <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-card border border-subtle shadow-2xl space-y-6 text-center">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand">
+            <div className="w-full max-w-md p-6 sm:p-8 rounded-[20px] bg-card border border-subtle space-y-6 text-center shadow-float">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-subtle border border-subtle flex items-center justify-center text-secondary">
                     {status === 'verifying' && <AppThinkingOrb state="searching" size={32} label={t('common:labels.loading')} />}
                     {(status === 'handedOff' || status === 'signInToFinish' || status === 'emailChangeSuccess') && (
                         <CheckCircle2 size={32} />

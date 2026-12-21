@@ -35,10 +35,12 @@ export function getPublicThemeFallback(theme: unknown): PublicBaseTheme {
       const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       return isDark ? 'night' : 'light';
     } catch {
-      return 'night';
+      return 'light';
     }
   }
-  return 'night';
+  // The unlockable themes are dark: their closest public theme is Midnight; anything else falls back to light
+  if (theme === 'emerald' || theme === 'cyber') return 'night';
+  return 'light';
 }
 
 function readCookie(name: string): string | null {
@@ -73,7 +75,7 @@ function writeCookie(name: string, value: string): void {
  * 2. Shared root-domain cookie (.glassfolio.dev)
  * 3. Local browser storage (appStorage gf_public_theme)
  * 4. DOM data-theme attribute
- * 5. Safe default: 'night'
+ * 5. Default: 'light' (Damien's choice, 2026-12-21)
  */
 export function getSyncedPublicTheme(): PublicBaseTheme {
   if (typeof window !== 'undefined' && window.location) {
@@ -105,7 +107,7 @@ export function getSyncedPublicTheme(): PublicBaseTheme {
     }
   }
 
-  return 'night';
+  return 'light';
 }
 
 /**

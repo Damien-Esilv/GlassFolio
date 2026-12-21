@@ -121,7 +121,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const parsedUser = { ...storedUser };
         // Ensure preferences exist (for legacy data)
         if (!parsedUser.preferences) {
-          parsedUser.preferences = { theme: 'night', currency: 'EUR', notifications: true, language: 'fr', dateFormat: 'DD/MM/YYYY' };
+          parsedUser.preferences = { theme: 'light', currency: 'EUR', notifications: true, language: 'fr', dateFormat: 'DD/MM/YYYY' };
         }
         if (!parsedUser.preferences.language) {
           parsedUser.preferences.language = 'en';
@@ -171,7 +171,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (bootstrappedTheme || bootstrappedLang) {
               storedUser.preferences = {
                 ...storedUser.preferences,
-                theme: bootstrappedTheme || storedUser.preferences?.theme || 'night',
+                theme: bootstrappedTheme || storedUser.preferences?.theme || 'light',
                 language: bootstrappedLang || storedUser.preferences?.language || 'fr',
                 currency: storedUser.preferences?.currency || 'EUR',
                 notifications: storedUser.preferences?.notifications ?? true,
@@ -190,7 +190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (storedUser) {
               storedUser.preferences = {
                 ...storedUser.preferences,
-                theme: bootstrappedTheme || storedUser.preferences?.theme || 'night',
+                theme: bootstrappedTheme || storedUser.preferences?.theme || 'light',
                 language: bootstrappedLang || storedUser.preferences?.language || 'fr',
                 currency: storedUser.preferences?.currency || 'EUR',
                 notifications: storedUser.preferences?.notifications ?? true,
@@ -424,7 +424,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       updatedUser.preferences = {
         ...(base.preferences || {}),
         ...preferences,
-        theme: preferences.theme ?? base.preferences?.theme ?? 'night',
+        theme: preferences.theme ?? base.preferences?.theme ?? 'light',
         currency: preferences.currency ?? base.preferences?.currency ?? 'EUR',
         notifications: preferences.notifications ?? base.preferences?.notifications ?? true,
         language: preferences.language ?? base.preferences?.language ?? 'en',

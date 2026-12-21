@@ -53,16 +53,16 @@
     }
   },
   "chips": {
-    "importStatement": "📄 Importer un relevé",
-    "portfolioSummary": "📊 Bilan du portefeuille",
+    "importStatement": "Importer un relevé",
+    "portfolioSummary": "Bilan du portefeuille",
     "portfolioSummaryPrompt": "Fais-moi un résumé de mon patrimoine net, mes gains totaux et mes principales positions.",
-    "assetAllocation": "🥧 Allocation d'actifs",
+    "assetAllocation": "Répartition des actifs",
     "assetAllocationPrompt": "Quelle est la répartition actuelle de mes actifs entre actions, cryptos et liquidités ?",
-    "taxOptimization": "💡 Optimisation fiscale",
+    "taxOptimization": "Optimisation fiscale",
     "taxOptimizationPrompt": "Analyse mes plus-values et propose-moi des conseils d'optimisation fiscale pour la France.",
-    "goalsProgress": "🎯 Avancement des objectifs",
+    "goalsProgress": "Avancement des objectifs",
     "goalsProgressPrompt": "Où en sont mes différents objectifs financiers ?",
-    "recordBuy": "➕ Enregistrer un achat",
+    "recordBuy": "Enregistrer un achat",
     "recordBuyPrompt": "Aide-moi à enregistrer un ordre d'achat de 10 actions Apple à 175$."
   },
   "chat": {
@@ -163,7 +163,6 @@
       "durationMonths": "Durée (mois)",
       "share": "Votre quote-part",
       "insuranceRate": "Taux d'assurance (%)",
-      "fees": "Frais",
       "lender": "Prêteur",
       "liabilityId": "Emprunt",
       "kind": "Type",
@@ -236,7 +235,7 @@
       "modelPlaceholder": "llama3.2:latest",
       "testConnection": "Tester la connexion",
       "testing": "Test en cours...",
-      "success": "Connexion réussie ! {{count}} modèle(s) détecté(s).",
+      "success": "Connecté : {{count}} modèle(s) détecté(s).",
       "failure": "Impossible de joindre Ollama. Vérifiez que l'application est bien lancée.",
       "availableModels": "Modèles disponibles",
       "onlineNoticeTitle": "Note pour la version en ligne (HTTPS)",
@@ -253,7 +252,7 @@
       "modelRequiredNotice": "Identifiant de modèle obligatoire. Aucun modèle par défaut n'est appliqué afin d'éviter les versions obsolètes.",
       "testConnection": "Tester la connexion",
       "testing": "Test en cours...",
-      "success": "Connexion réussie ! La clé API est valide.",
+      "success": "Connecté : la clé API est valide.",
       "failure": "Échec de connexion. Veuillez vérifier votre clé API."
     },
     "security": {
@@ -309,10 +308,10 @@
     "collapseInline": "Réduire",
     "expandInline": "Déplier",
     "copyThought": "Copier la réflexion",
-    "thoughtCopied": "Réflexion copiée !",
+    "thoughtCopied": "Réflexion copiée",
     "words": "{{count}} mots",
     "copyCode": "Copier le code",
-    "copied": "Copié !"
+    "copied": "Copié"
   },
   "edit": {
     "editMessage": "Modifier le message",
@@ -341,14 +340,14 @@
   },
   "service": {
     "readOnlyBlocked": "Le mode \"Lecture Seule Stricte\" est activé. L'action **{{tool}}** a été bloquée conformément à vos réglages de sécurité.",
-    "actionApproved": "✅ L'opération a été validée et enregistrée avec succès dans votre portefeuille.",
-    "actionRejected": "❌ L'opération a été refusée et annulée. Aucune modification n'a été effectuée.",
-    "actionFailed": "⚠️ L’opération n’a pas pu aboutir : rien n’a été enregistré. {{error}}",
+    "actionApproved": "Validé : l’opération est enregistrée dans votre portefeuille.",
+    "actionRejected": "Refusé : l’opération est annulée, rien n’a changé.",
+    "actionFailed": "Non enregistré : l’opération n’a pas pu aboutir. {{error}}",
     "confirmationRequired": "Une confirmation est requise avant d’appliquer cette modification :",
     "emptyAnswer": "Je n’ai pas de réponse à donner cette fois. Pouvez-vous reformuler votre question ?"
   },
   "mock": {
-    "greeting": "Bonjour ! Comment puis-je vous aider avec votre patrimoine aujourd’hui ?",
+    "greeting": "Comment puis-je vous aider avec votre patrimoine aujourd’hui ?",
     "thinking": {
       "toolResult": {
         "step1": "Analyse des données brutes renvoyées par l'outil \"{{tool}}\".",
@@ -384,7 +383,7 @@
       "q5": "Enregistre un achat de 10 actions Apple."
     },
     "summary": {
-      "title": "📊 Synthèse de votre Portefeuille",
+      "title": "Synthèse de votre portefeuille",
       "netWorth": "Patrimoine Net Total",
       "invested": "Montant Investi",
       "unrealized": "Plus-Value Latente",
@@ -392,11 +391,11 @@
       "followUp": "Votre portefeuille est bien diversifié. Souhaitez-vous une analyse détaillée de l'allocation d'actifs ou un point sur la fiscalité ?"
     },
     "allocation": {
-      "title": "🥧 Répartition de vos Actifs",
+      "title": "Répartition de vos actifs",
       "tip": "Conseil : conserver un équilibre entre liquidités et actifs productifs permet de réduire la volatilité globale."
     },
     "positions": {
-      "title": "💼 Vos Principales Positions",
+      "title": "Vos principales positions",
       "asset": "Actif",
       "quantity": "Quantité",
       "price": "Cours",
@@ -405,7 +404,7 @@
       "count": "{{count}} position(s) détenue(s) au total."
     },
     "tax": {
-      "title": "💡 Bilan Fiscal (Année {{year}})",
+      "title": "Bilan fiscal ({{year}})",
       "grossGains": "Plus-values brutes",
       "carriedLosses": "Moins-values reportables",
       "netTaxable": "Plus-value nette imposable",
@@ -415,15 +414,15 @@
       "savings": "Économie potentielle : {{amount}} €"
     },
     "goals": {
-      "title": "🎯 Avancement de vos Objectifs",
+      "title": "Avancement de vos objectifs",
       "empty": "Aucun objectif actif pour le moment."
     },
     "transactions": {
-      "title": "📝 Dernières Transactions",
+      "title": "Dernières transactions",
       "empty": "Aucune transaction récente."
     },
     "importPreview": {
-      "title": "📄 Aperçu de l'import détecté",
+      "title": "Aperçu de l’import détecté",
       "account": "Compte cible",
       "preset": "Format détecté",
       "genericCsv": "CSV générique",
@@ -458,7 +457,7 @@
     "showToken": "Afficher le jeton",
     "hideToken": "Masquer le jeton",
     "copy": "Copier",
-    "copied": "Copié !",
+    "copied": "Copié",
     "approval": {
       "title": "Un client IA demande à modifier vos données"
     },

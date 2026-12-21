@@ -80,7 +80,7 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
       : null;
 
   return (
-    <div className="mt-3 p-4 rounded-xl bg-subtle border border-subtle shadow-xs space-y-3 text-sm">
+    <div className="mt-3 p-4 rounded-xl bg-subtle border border-subtle space-y-3 text-sm">
       <div className="flex items-center gap-2 font-semibold text-primary">
         <ShieldCheck size={18} className="text-warning" />
         <span>{t('ai:actionCard.title')}</span>
@@ -132,7 +132,7 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
 
             {sampleRows.length > 0 && (
               <div className="overflow-x-auto border border-subtle rounded-lg">
-                <table className="w-full text-[11px] text-left">
+                <table className="w-full text-xs text-left">
                   <thead className="bg-subtle text-tertiary">
                     <tr>
                       <th className="px-2 py-1 font-medium">{t('ai:actionCard.importPreview.date')}</th>

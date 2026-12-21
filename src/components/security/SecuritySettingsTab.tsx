@@ -271,7 +271,7 @@ export const SecuritySettingsTab: React.FC = () => {
         regenerateRecoveryKey: { title: t('security:vaultSection.regenerateTitle'), description: t('security:vaultSection.regenerateSubtitle'), action: t('security:vaultSection.confirmRegenerate') },
     };
 
-    const cardStyle = "bg-card rounded-xl p-6 shadow-lg border border-border space-y-4";
+    const cardStyle = "bg-card rounded-2xl p-6 border border-border space-y-4";
 
     return (
         <div className="space-y-6">
@@ -279,16 +279,16 @@ export const SecuritySettingsTab: React.FC = () => {
             <div className={cardStyle}>
                 <div className="flex flex-col gap-4">
                     <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-                            <Lock size={22} />
+                        <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                            <Lock size={20} />
                         </div>
                         <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
                                 <h3 className="text-sm font-semibold text-primary">
                                     {t('security:vaultSection.title')}
                                 </h3>
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-success/10 text-success border border-success/20">
-                                    <ShieldCheck size={12} className="shrink-0" />
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/20">
+                                    <ShieldCheck size={14} className="shrink-0" />
                                     <span>{t('security:vaultSection.statusActive')}</span>
                                 </span>
                             </div>
@@ -360,7 +360,7 @@ export const SecuritySettingsTab: React.FC = () => {
                                     ? t('security:vaultSection.googleRecoveryPresent')
                                     : t('security:vaultSection.googleRecoveryMissing')}
                             </p>
-                            <p className="text-[11px] text-tertiary">{t('security:vaultSection.googleRecoveryRedirectNote')}</p>
+                            <p className="text-xs text-tertiary">{t('security:vaultSection.googleRecoveryRedirectNote')}</p>
                             {googleReauthError && <p className="text-xs text-error">{googleReauthError}</p>}
                         </div>
                     )}
@@ -371,13 +371,13 @@ export const SecuritySettingsTab: React.FC = () => {
             <div className={cardStyle}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                             {isGoogleAccount ? (
-                                <ShieldCheck size={22} className="text-brand" />
+                                <ShieldCheck size={20} className="text-brand" />
                             ) : isTotpEnabled ? (
-                                <ShieldCheck size={22} className="text-success" />
+                                <ShieldCheck size={20} className="text-success" />
                             ) : (
-                                <ShieldAlert size={22} />
+                                <ShieldAlert size={20} />
                             )}
                         </div>
                         <div className="min-w-0">
@@ -386,14 +386,14 @@ export const SecuritySettingsTab: React.FC = () => {
                                     {t('security:totp.title')}
                                 </h3>
                                 {isGoogleAccount ? (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 bg-brand/10 text-brand border border-brand/20">
-                                        <ShieldCheck size={12} className="shrink-0" />
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 bg-brand/10 text-brand border border-brand/20">
+                                        <ShieldCheck size={14} className="shrink-0" />
                                         <span>{t('security:totp.statusGoogle', 'Managed by Google')}</span>
                                     </span>
                                 ) : (
                                     <>
                                         <span
-                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
                                                 isTotpEnabled
                                                     ? 'bg-success/10 text-success border border-success/20'
                                                     : 'bg-subtle text-tertiary border border-subtle'
@@ -402,7 +402,7 @@ export const SecuritySettingsTab: React.FC = () => {
                                             {isTotpEnabled ? t('security:totp.statusEnabled') : t('security:totp.statusDisabled')}
                                         </span>
                                         {isTotpEnabled && (
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-subtle text-secondary border border-subtle">
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-subtle text-secondary border border-subtle">
                                                 {totpFactors.length} / {maxTotpFactors}
                                             </span>
                                         )}
@@ -500,7 +500,7 @@ export const SecuritySettingsTab: React.FC = () => {
                                             </div>
                                         )}
                                         {factor.enrolledAt && (
-                                            <div className="text-[11px] text-tertiary">
+                                            <div className="text-xs text-tertiary">
                                                 {t('security:passkeys.createdOn', {
                                                     date: new Date(factor.enrolledAt).toLocaleDateString(),
                                                 })}
@@ -518,7 +518,7 @@ export const SecuritySettingsTab: React.FC = () => {
                                             aria-label={t('security:totp.renameTooltip')}
                                             className="p-2 text-tertiary hover:text-primary rounded-lg hover:bg-card transition-colors"
                                         >
-                                            <Pencil size={15} />
+                                            <Pencil size={16} />
                                         </button>
                                     )}
                                     <button
@@ -550,7 +550,7 @@ export const SecuritySettingsTab: React.FC = () => {
                                     onClick={() => setStepUpAction('regenerateBackupCodes')}
                                     className="text-xs whitespace-nowrap"
                                 >
-                                    <RefreshCw size={13} className="mr-1.5" />
+                                    <RefreshCw size={14} className="mr-1.5" />
                                     {t('security:totp.regenerateBackupButton')}
                                 </Button>
                             </div>
@@ -592,10 +592,10 @@ export const SecuritySettingsTab: React.FC = () => {
 
             {/* Change Master Password Modal */}
             {showChangePassword && typeof document !== 'undefined' && createPortal(
-                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-                    <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <div className="relative w-full max-w-md bg-card border border-subtle rounded-[20px] p-6 sm:p-8 space-y-5 shadow-float">
                         <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
+                            <div className="w-12 h-12 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                                 <KeyRound size={24} />
                             </div>
                             <div>
@@ -719,7 +719,7 @@ export const SecuritySettingsTab: React.FC = () => {
                                             autoComplete="one-time-code"
                                             value={totpCode}
                                             onChange={(e) => setTotpCode(e.target.value.replace(/[^0-9A-Za-z-]/g, '').slice(0, 9))}
-                                            className="w-full bg-subtle border border-subtle text-primary text-sm font-mono tracking-wider rounded-lg focus:ring-primary focus:border-primary p-2.5 placeholder-tertiary text-center"
+                                            className="w-full bg-subtle border border-subtle text-primary text-sm font-mono rounded-lg focus:ring-primary focus:border-primary p-2.5 placeholder-tertiary text-center"
                                             placeholder={t('security:totp.codePlaceholder', '000000')}
                                         />
                                     </div>
@@ -762,10 +762,10 @@ export const SecuritySettingsTab: React.FC = () => {
 
             {/* Regenerated Local Backup Codes Modal */}
             {regeneratedBackupCodes && typeof document !== 'undefined' && createPortal(
-                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-                    <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-6 shadow-2xl space-y-5">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <div className="relative w-full max-w-md bg-card border border-subtle rounded-[20px] p-6 space-y-5 shadow-float">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                                 <KeyRound size={20} />
                             </div>
                             <div>
