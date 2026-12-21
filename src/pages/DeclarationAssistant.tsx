@@ -201,7 +201,7 @@ const DeclarationAssistant: React.FC = () => {
 
             {/* Loading skeleton */}
             {isLoading && (
-                <div className="space-y-3 animate-pulse">
+                <div className="space-y-3 animate-skeleton motion-reduce:animate-none">
                     {[...Array(3)].map((_, i) => <div key={i} className="h-16 bg-card rounded-xl border border-subtle" />)}
                 </div>
             )}

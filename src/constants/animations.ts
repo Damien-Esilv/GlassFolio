@@ -21,6 +21,12 @@ export const ENTRANCE_RISE_PX = 8;
 export const FEEDBACK_DURATION_MS = 150;
 /** Menus, popovers and tooltips opening. */
 export const MENU_DURATION_MS = 200;
+/** Two icons trading places (copy → check, eye → eye off), see IconSwap (TGLA-349). */
+export const FEEDBACK_SWAP_MS = 180;
+/** The single pulse of a button whose action succeeded (TGLA-349). */
+export const FEEDBACK_PULSE_MS = 500;
+/** How long a success check stays before the button returns to its usual look. */
+export const FEEDBACK_SUCCESS_HOLD_MS = 1500;
 export const STAGGER_DELAY_MS = 50;
 
 /** Rows of a list (transactions, positions, cash flow operations…) appear faster than cards and charts. */
@@ -39,6 +45,7 @@ export const ANIMATION_CSS_VARIABLES = {
     '--anim-slide-duration': `${SLIDE_IN_DURATION_MS}ms`,
     '--anim-entrance-duration': `${ENTRANCE_DURATION_MS}ms`,
     '--anim-menu-duration': `${MENU_DURATION_MS}ms`,
+    '--anim-pulse-duration': `${FEEDBACK_PULSE_MS}ms`,
 } as const;
 
 /** The easing curve, read by the same CSS classes (`var(--anim-ease, …)`). */

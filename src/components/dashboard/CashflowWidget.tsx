@@ -22,6 +22,7 @@ import { ANIMATION_DURATION_MS } from '../../constants/animations';
 import { ColorDot, MerchantAvatar, MerchantLogosProvider } from '../cashflow/CategoryBadge';
 import { cashflowCategoryService } from '../../services/cashflow/cashflowCategoryService';
 import { CHART_AXIS_TICK } from '../../constants/charts';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 const card = 'rounded-2xl bg-card p-6 border border-border';
 const label = 'text-xs font-bold text-tertiary';
@@ -174,8 +175,8 @@ const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                                             );
                                         }}
                                     />
-                                    <Bar dataKey="income" fill={CASHFLOW_ROLE_TOKENS.income.cssVar} radius={[5, 5, 2, 2]} barSize={10} animationDuration={ANIMATION_DURATION_MS} />
-                                    <Bar dataKey="out" fill={CASHFLOW_ROLE_TOKENS.expense.cssVar} radius={[5, 5, 2, 2]} barSize={10} animationDuration={ANIMATION_DURATION_MS} />
+                                    <Bar dataKey="income" fill={CASHFLOW_ROLE_TOKENS.income.cssVar} radius={[5, 5, 2, 2]} barSize={10} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} />
+                                    <Bar dataKey="out" fill={CASHFLOW_ROLE_TOKENS.expense.cssVar} radius={[5, 5, 2, 2]} barSize={10} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>

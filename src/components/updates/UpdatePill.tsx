@@ -17,6 +17,7 @@ import {
     getUpdateChannel,
     type LatestRelease,
 } from '../../services/updates/updateCheckService';
+import { IconSwap } from '../ui/IconSwap';
 
 const pill = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-white hover:bg-primary-hover transition-colors animate-fade-in';
 
@@ -91,7 +92,7 @@ export const UpdatePill: React.FC = () => {
                     <div className="flex items-center gap-2 rounded-lg bg-subtle border border-subtle px-3 py-2">
                         <code className="flex-1 text-xs text-primary break-all">{SELF_HOSTED_UPDATE_COMMAND}</code>
                         <button type="button" onClick={copy} className="shrink-0 text-secondary hover:text-primary" aria-label={t('common:update.copy')}>
-                            {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                            <IconSwap swapped={copied} from={<Copy size={14} aria-hidden="true" />} to={<Check size={14} aria-hidden="true" />} />
                         </button>
                     </div>
                     <a href={release.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">

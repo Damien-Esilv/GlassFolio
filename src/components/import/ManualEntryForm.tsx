@@ -332,7 +332,7 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
             )}
 
             {saved && (
-                <div className="rounded-xl border border-positive/30 bg-positive/10 p-4 text-sm flex items-start gap-2" role="status">
+                <div className="rounded-xl border border-positive/30 bg-positive/10 p-4 text-sm flex items-start gap-2 animate-success-pulse" role="status">
                     <CheckCircle2 size={16} className="text-positive shrink-0 mt-0.5" aria-hidden="true" />
                     <span className="text-primary">
                         {t('importWizard.manualEntry.saved', { kind: saved })}{' '}

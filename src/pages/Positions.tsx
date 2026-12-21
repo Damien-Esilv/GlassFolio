@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { SkeletonTableRows } from '../components/ui/skeleton/Skeleton';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
@@ -215,11 +216,7 @@ const Positions: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-subtle">
               {isLoading ? (
-                <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-tertiary">
-                    {t('common:labels.loading')}
-                  </td>
-                </tr>
+                <SkeletonTableRows columns={9} />
               ) : filteredPositions.map((pos, idx) => {
                 const posCurr = pos.currency || 'EUR';
                 const isForeign = posCurr.toUpperCase() !== prefCurrency.toUpperCase();

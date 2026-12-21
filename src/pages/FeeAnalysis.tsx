@@ -22,6 +22,7 @@ import AnimatedCounter from '../components/AnimatedCounter';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
 import { CHART_SERIES_PALETTE, CHART_BAR_CURSOR } from '../constants/themeTokens';
 import { CHART_AXIS_TICK } from '../constants/charts';
+import { chartAnimationActive } from '../services/preferences/motionPreferences';
 
 const FeeAnalysis: React.FC = () => {
    const { t } = useTranslation();
@@ -520,7 +521,7 @@ const FeeAnalysis: React.FC = () => {
                                  stroke={color}
                                  strokeWidth={2.5}
                                  dot={false}
-                                 isAnimationActive={true}
+                                 isAnimationActive={chartAnimationActive()}
                                  animationDuration={ANIMATION_DURATION_MS}
                                  animationEasing={ANIMATION_EASING}
                               />
@@ -696,7 +697,7 @@ const FeeAnalysis: React.FC = () => {
                               dataKey={sym}
                               fill={color}
                               radius={[7, 7, 2, 2]}
-                              isAnimationActive={true}
+                              isAnimationActive={chartAnimationActive()}
                               animationDuration={ANIMATION_DURATION_MS}
                            />
                         );
@@ -870,7 +871,7 @@ const FeeAnalysis: React.FC = () => {
                         strokeWidth={3}
                         fillOpacity={1}
                         fill="url(#colorOptimized)"
-                        isAnimationActive={true}
+                        isAnimationActive={chartAnimationActive()}
                         animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                      />
@@ -883,7 +884,7 @@ const FeeAnalysis: React.FC = () => {
                         strokeDasharray="4 4"
                         fillOpacity={1}
                         fill="url(#colorCurrent)"
-                        isAnimationActive={true}
+                        isAnimationActive={chartAnimationActive()}
                         animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                      />

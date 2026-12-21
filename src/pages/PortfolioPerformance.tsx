@@ -17,9 +17,10 @@ import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations
 import { ASSET_CLASSES, ASSET_CLASSES_CONFIG } from '../constants/assetClasses';
 import { MultiSelectDropdown } from '../components/ui/MultiSelectDropdown';
 import { CHART_SERIES_PALETTE, getAssetStableColor } from '../constants/themeTokens';
-import { AppThinkingOrb } from '../components/ui/AppThinkingOrb';
+import { SkeletonChart, SkeletonFigure, SkeletonRegion } from '../components/ui/skeleton/Skeleton';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { CHART_AXIS_TICK } from '../constants/charts';
+import { chartAnimationActive } from '../services/preferences/motionPreferences';
 
 const PortfolioPerformance: React.FC = () => {
    const { t } = useTranslation();
@@ -411,12 +412,25 @@ const PortfolioPerformance: React.FC = () => {
    const cardStyle = "rounded-2xl bg-card p-6 border border-border";
 
    if (!summary && isLoading) {
+      // Laid out at once (TGLA-347): the title and figure labels are real, the figures and chart wait
       return (
-         <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4" role="status" aria-live="polite">
-            <AppThinkingOrb state="searching" size={72} label={t('common:labels.loading')} />
-            <span className="text-xs sm:text-sm font-semibold text-secondary">
-               {t('common:labels.loading')}
-            </span>
+         <div className="space-y-8">
+            <div className="pb-4 border-b border-subtle">
+               <h1 className="text-3xl font-bold text-primary">{t('reports:performance.title')}</h1>
+            </div>
+            <SkeletonRegion className="space-y-8">
+               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {(['reports:performance.totalValue', 'reports:performance.totalInvested', 'reports:performance.totalReturn', 'reports:performance.benchmarkValue'] as const).map(key => (
+                     <div key={key} className={cardStyle}>
+                        <span className="text-tertiary text-xs font-medium">{t(key)}</span>
+                        <SkeletonFigure className="mt-2" />
+                     </div>
+                  ))}
+               </div>
+               <div className={cardStyle}>
+                  <SkeletonChart height="h-[360px]" />
+               </div>
+            </SkeletonRegion>
          </div>
       );
    }
@@ -661,7 +675,7 @@ const PortfolioPerformance: React.FC = () => {
                         strokeWidth={3}
                         fillOpacity={1}
                         fill="url(#colorPortfolio)"
-                        isAnimationActive={true}
+                        isAnimationActive={chartAnimationActive()}
                         animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                      />
@@ -674,7 +688,7 @@ const PortfolioPerformance: React.FC = () => {
                         strokeDasharray="4 4"
                         fillOpacity={1}
                         fill="url(#colorBenchmark)"
-                        isAnimationActive={true}
+                        isAnimationActive={chartAnimationActive()}
                         animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                      />
@@ -918,7 +932,7 @@ const PortfolioPerformance: React.FC = () => {
                                     stroke="var(--color-primary)"
                                     strokeWidth={3}
                                     dot={false}
-                                    isAnimationActive={true}
+                                    isAnimationActive={chartAnimationActive()}
                                     animationDuration={ANIMATION_DURATION_MS}
                                     animationEasing={ANIMATION_EASING}
                                  />
@@ -931,7 +945,7 @@ const PortfolioPerformance: React.FC = () => {
                                        stroke="var(--color-accent-blue)"
                                        strokeWidth={3}
                                        dot={false}
-                                       isAnimationActive={true}
+                                       isAnimationActive={chartAnimationActive()}
                                        animationDuration={ANIMATION_DURATION_MS}
                                        animationEasing={ANIMATION_EASING}
                                     />
@@ -948,7 +962,7 @@ const PortfolioPerformance: React.FC = () => {
                                           strokeWidth={2.5}
                                           strokeDasharray="4 4"
                                           dot={false}
-                                          isAnimationActive={true}
+                                          isAnimationActive={chartAnimationActive()}
                                           animationDuration={ANIMATION_DURATION_MS}
                                           animationEasing={ANIMATION_EASING}
                                        />
@@ -975,7 +989,7 @@ const PortfolioPerformance: React.FC = () => {
                                        strokeWidth={isAll ? 3 : 2.5}
                                        strokeDasharray={isAll ? '0' : (isAssetCategory(item) ? '0' : '4 4')}
                                        dot={false}
-                                       isAnimationActive={true}
+                                       isAnimationActive={chartAnimationActive()}
                                        animationDuration={ANIMATION_DURATION_MS}
                                        animationEasing={ANIMATION_EASING}
                                     />
@@ -1050,7 +1064,7 @@ const PortfolioPerformance: React.FC = () => {
                                     stroke="var(--color-primary)"
                                     strokeWidth={3}
                                     dot={false}
-                                    isAnimationActive={true}
+                                    isAnimationActive={chartAnimationActive()}
                                     animationDuration={ANIMATION_DURATION_MS}
                                     animationEasing={ANIMATION_EASING}
                                  />
@@ -1063,7 +1077,7 @@ const PortfolioPerformance: React.FC = () => {
                                        stroke="var(--color-accent-blue)"
                                        strokeWidth={3}
                                        dot={false}
-                                       isAnimationActive={true}
+                                       isAnimationActive={chartAnimationActive()}
                                        animationDuration={ANIMATION_DURATION_MS}
                                        animationEasing={ANIMATION_EASING}
                                     />
@@ -1080,7 +1094,7 @@ const PortfolioPerformance: React.FC = () => {
                                           strokeWidth={2.5}
                                           strokeDasharray="4 4"
                                           dot={false}
-                                          isAnimationActive={true}
+                                          isAnimationActive={chartAnimationActive()}
                                           animationDuration={ANIMATION_DURATION_MS}
                                           animationEasing={ANIMATION_EASING}
                                        />
@@ -1107,7 +1121,7 @@ const PortfolioPerformance: React.FC = () => {
                                        strokeWidth={isAll ? 3 : 2.5}
                                        strokeDasharray={isAll ? '0' : (isAssetCategory(item) ? '0' : '4 4')}
                                        dot={false}
-                                       isAnimationActive={true}
+                                       isAnimationActive={chartAnimationActive()}
                                        animationDuration={ANIMATION_DURATION_MS}
                                        animationEasing={ANIMATION_EASING}
                                     />

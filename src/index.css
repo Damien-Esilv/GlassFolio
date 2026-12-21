@@ -555,6 +555,48 @@
     }
   }
 
+  /* Skeletons (TGLA-347): a slow opacity wave on surface steps, the size of the content they stand for */
+  /* Placeholders while data loads (TGLA-347): a lighter band sweeps across the block, left to right */
+  @keyframes skeletonShimmer {
+    0% {
+      background-position: 150% 0;
+    }
+    100% {
+      background-position: -50% 0;
+    }
+  }
+
+  /* Success feedback (TGLA-349): one pulse and a ring in the positive colour that fades, never looping */
+  @keyframes successPulse {
+    0% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-positive) 45%, transparent);
+    }
+    40% {
+      transform: scale(1.03);
+    }
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-positive) 0%, transparent);
+    }
+  }
+
+  .animate-success-pulse {
+    animation: successPulse var(--anim-pulse-duration, 500ms) var(--anim-ease, cubic-bezier(0.22,1,0.36,1)) 1;
+  }
+
+  .animate-skeleton {
+    --skeleton-shine: color-mix(in srgb, white 75%, transparent);
+    background-image: linear-gradient(100deg, transparent 25%, var(--skeleton-shine) 50%, transparent 75%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: skeletonShimmer 1.5s ease-in-out infinite;
+  }
+
+  .dark .animate-skeleton {
+    --skeleton-shine: color-mix(in srgb, white 7%, transparent);
+  }
+
   .animate-fade-in {
     animation: fadeIn var(--anim-entrance-duration, 400ms) var(--anim-ease, cubic-bezier(0.22,1,0.36,1)) both;
   }
@@ -731,16 +773,43 @@
   }
 }
 
-/* Accessibility: Respect Reduced Motion */
+/* Accessibility: the system's reduced motion applies while nothing was chosen in Settings → Appearance (TGLA-348) */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html:not([data-motion-chosen]) *,
+  html:not([data-motion-chosen]) *::before,
+  html:not([data-motion-chosen]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Animation preference of this device (TGLA-348): "None" stops everything, like the system setting */
+html[data-motion-chosen='none'] *,
+html[data-motion-chosen='none'] *::before,
+html[data-motion-chosen='none'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Custom: each kind of animation can be switched off on its own */
+html[data-motion-entrances='off'] :is(.animate-fade-in, .animate-fade-in-up, .animate-row-in, .animate-slide-in-left, .animate-scale-up, .animate-menu-in) {
+  animation: none !important;
+}
+
+html[data-motion-counters='off'] :is(.animate-grow-width, .animate-flow-draw) {
+  animation: none !important;
+}
+
+html[data-motion-counters='off'] .transition-\[width\,height\] {
+  transition: none !important;
+}
+
+html[data-motion-feedback='off'] :is(.animate-skeleton, .animate-success-pulse) {
+  animation: none !important;
 }
 
 @layer base {

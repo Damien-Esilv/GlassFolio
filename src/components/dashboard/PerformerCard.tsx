@@ -11,6 +11,7 @@ import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animati
 import { getAssetClassConfig } from '../../constants/assetClasses';
 import { AssetClassLabel } from '../icons/assets/AssetClassLabel';
 import { isMarketValued, positionValuationMode } from '../../services/portfolio/valuationMode';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 /** Where the user picks the classes the two cards rank (TGLA-297). */
 export const PERFORMER_SETTINGS_PATH = '/settings?tab=preferences#performer-classes';
@@ -147,14 +148,14 @@ const PerformerCardBase: React.FC<PerformerCardProps> = ({
                 strokeWidth={2}
                 fillOpacity={1}
                 fill={`url(#${gradientId})`}
-                isAnimationActive={true}
+                isAnimationActive={chartAnimationActive()}
                 animationDuration={ANIMATION_DURATION_MS}
                 animationEasing={ANIMATION_EASING}
               />
             </AreaChart>
           </ResponsiveContainer>
         ) : (
-          <div className="h-full w-full bg-subtle/10 animate-pulse" />
+          <div className="h-full w-full bg-subtle/10 animate-skeleton motion-reduce:animate-none" />
         )}
       </div>
     </div>

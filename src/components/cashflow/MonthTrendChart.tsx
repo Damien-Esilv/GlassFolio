@@ -15,6 +15,7 @@ import type { CashflowLabels } from './useCashflowLabels';
 import { ColorDot } from './CategoryBadge';
 import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
 import { CHART_AXIS_TICK, CHART_FONT_MONO, CHART_GRID } from '../../constants/charts';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 interface TrendRow {
     month: string;
@@ -174,22 +175,22 @@ export const MonthTrendChart: React.FC<{
                             fill="url(#cashflow-rate-fill)"
                             dot={{ r: 3, fill: 'var(--bg-card)', stroke: ROLES.savings.cssVar, strokeWidth: 2 }}
                             activeDot={{ r: 5 }}
-                            animationDuration={ANIMATION_DURATION_MS}
+                            isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}
                             animationEasing={ANIMATION_EASING}
                         />
-                        <Bar yAxisId="amount" dataKey="income" barSize={9} radius={[5, 5, 5, 5]} fill={ROLES.income.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="income" barSize={9} radius={[5, 5, 5, 5]} fill={ROLES.income.cssVar} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="fixed" stackId="out" barSize={9} shape={stackShape('fixed')} fill={ROLES.expenseFixed.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="fixed" stackId="out" barSize={9} shape={stackShape('fixed')} fill={ROLES.expenseFixed.cssVar} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="variable" stackId="out" barSize={9} shape={stackShape('variable')} fill={ROLES.expense.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="variable" stackId="out" barSize={9} shape={stackShape('variable')} fill={ROLES.expense.cssVar} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="savings" stackId="out" barSize={9} shape={stackShape('savings')} fill={ROLES.savings.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="savings" stackId="out" barSize={9} shape={stackShape('savings')} fill={ROLES.savings.cssVar} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="available" stackId="out" barSize={9} shape={stackShape('available')} fill={ROLES.available.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="available" stackId="out" barSize={9} shape={stackShape('available')} fill={ROLES.available.cssVar} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
                     </ComposedChart>

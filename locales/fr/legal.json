@@ -460,6 +460,12 @@
         "category": "Strictement nécessaire (Cache public)",
         "purpose": "Mémorise temporairement la liste publique des capacités multimodales des modèles OpenRouter (images, PDF) pour éviter des requêtes répétées.",
         "lifespan": "24 heures, puis renouvelé"
+      },
+      "motion": {
+        "key": "gf_motion",
+        "category": "Strictement Nécessaire (Préférences)",
+        "purpose": "Mémorise votre choix d’animations sur cet appareil (Complètes, Aucune ou Personnalisées, et les types d’animation gardés), pour qu’il s’applique avant la connexion. Ne contient aucune donnée personnelle ni financière.",
+        "lifespan": "Jusqu’à ce que vous le changiez"
       }
     },
     "managerTitle": "Gestionnaire Interactif du Consentement",

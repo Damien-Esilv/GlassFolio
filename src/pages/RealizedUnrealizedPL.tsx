@@ -15,6 +15,7 @@ import { ASSET_CLASSES_CONFIG, isAssetClassMatch } from '../constants/assetClass
 import { MultiSelectDropdown } from '../components/ui/MultiSelectDropdown';
 import { CHART_BAR_CURSOR } from '../constants/themeTokens';
 import { CHART_AXIS_TICK } from '../constants/charts';
+import { chartAnimationActive } from '../services/preferences/motionPreferences';
 
 const RealizedUnrealizedPL: React.FC = () => {
    const { t } = useTranslation();
@@ -327,7 +328,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                               return null;
                            }}
                         />
-                        <Bar dataKey="pl" radius={[7, 7, 2, 2]} isAnimationActive={true} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
+                        <Bar dataKey="pl" radius={[7, 7, 2, 2]} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
                            {periodicPLData.map((entry, index) => (
                               <Cell
                                  key={`cell-${index}`}
@@ -364,7 +365,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                                  dataKey="value"
                                  stroke="var(--bg-card)"
                                  strokeWidth={distributionData.length > 1 ? 3 : 0}
-                                 isAnimationActive={true}
+                                 isAnimationActive={chartAnimationActive()}
                                  animationDuration={ANIMATION_DURATION_MS}
                                  animationEasing={ANIMATION_EASING}
                               >
@@ -443,7 +444,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                                  return null;
                               }}
                            />
-                           <Bar dataKey="pl" radius={[7, 7, 2, 2]} isAnimationActive={true} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
+                           <Bar dataKey="pl" radius={[7, 7, 2, 2]} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
                               {positionPLChartData.map((entry, index) => (
                                  <Cell
                                     key={`cell-${index}`}

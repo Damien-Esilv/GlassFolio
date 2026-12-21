@@ -20,6 +20,7 @@ import { mapAuthErrorMessage } from '../services/security/authErrorMapper';
 import { persistPasswordCredential } from '../services/security/accountIdentity';
 import { LegalLink } from '../components/ui/LegalLink';
 import { BrandMark } from '../components/brand/BrandMark';
+import { IconSwap } from '../components/ui/IconSwap';
 
 const Signup: React.FC = () => {
    const { t } = useTranslation();
@@ -405,7 +406,7 @@ const Signup: React.FC = () => {
                               aria-label={passwordCopied ? t('auth:signup.passwordCopied') : t('auth:signup.copyPassword')}
                               className="p-1.5 text-tertiary hover:text-primary rounded-md transition-colors"
                            >
-                              {passwordCopied ? <Check size={16} className="text-positive" /> : <Copy size={16} />}
+                              <IconSwap swapped={passwordCopied} from={<Copy size={16} />} to={<Check size={16} className="text-positive" />} />
                            </button>
                         )}
                         <button
@@ -415,7 +416,7 @@ const Signup: React.FC = () => {
                            aria-label={showPassword ? t('auth:signup.hidePassword') : t('auth:signup.showPassword')}
                            className="p-1.5 text-tertiary hover:text-primary rounded-md transition-colors"
                         >
-                           {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                           <IconSwap swapped={showPassword} from={<Eye size={16} />} to={<EyeOff size={16} />} />
                         </button>
                      </div>
                   </div>

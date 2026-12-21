@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy } from 'lucide-react';
+import { IconSwap } from '../ui/IconSwap';
 
 interface CopyBlockProps {
   title: string;
@@ -26,7 +27,7 @@ export const CopyBlock: React.FC<CopyBlockProps> = ({ title, text, display, scro
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-medium text-secondary">{title}</span>
         <button type="button" onClick={copy} aria-label={`${t('ai:mcpBridge.copy')}: ${title}`} className="flex items-center gap-1.5 text-xs text-secondary hover:text-primary transition-colors">
-          {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+          <IconSwap swapped={copied} from={<Copy size={14} />} to={<Check size={14} className="text-success" />} />
           <span>{copied ? t('ai:mcpBridge.copied') : t('ai:mcpBridge.copy')}</span>
         </button>
       </div>

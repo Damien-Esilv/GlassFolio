@@ -8,6 +8,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { IconSwap } from '../ui/IconSwap';
 
 interface AIMarkdownRendererProps {
   content: string;
@@ -95,7 +96,7 @@ export const AIMarkdownRenderer: React.FC<AIMarkdownRendererProps> = ({
                 title={copiedThought ? t('ai:markdown.thoughtCopied') : t('ai:markdown.copyThought')}
                 aria-label={copiedThought ? t('ai:markdown.thoughtCopied') : t('ai:markdown.copyThought')}
               >
-                {copiedThought ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+                <IconSwap swapped={copiedThought} from={<Copy size={14} />} to={<Check size={14} className="text-success" />} />
               </button>
 
               {/* Inline accordion chevron */}
@@ -351,7 +352,7 @@ const CodeBlock: React.FC<{ language: string; code: string }> = ({ language, cod
           onClick={handleCopy}
           className="flex items-center gap-1 hover:text-primary transition-colors py-0.5 px-1.5 rounded-sm hover:bg-card"
         >
-          {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+          <IconSwap swapped={copied} from={<Copy size={14} />} to={<Check size={14} className="text-success" />} />
           <span>{copied ? t('ai:markdown.copied') : t('ai:markdown.copyCode')}</span>
         </button>
       </div>

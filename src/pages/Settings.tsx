@@ -25,6 +25,8 @@ import { StepUpAuthModal } from '../components/security/StepUpAuthModal';
 import { LocalStorageStatusCard } from '../components/security/LocalStorageStatusCard';
 import { CloudStorageStatusCard } from '../components/security/CloudStorageStatusCard';
 import { AssetLookupToggle } from '../components/settings/AssetLookupToggle';
+import { MotionPreferenceSetting } from '../components/settings/MotionPreferenceSetting';
+import { useSuccessFeedback } from '../hooks/useSuccessFeedback';
 import { PerformerClassesSetting } from '../components/settings/PerformerClassesSetting';
 import { DesktopAboutCard } from '../components/settings/DesktopAboutCard';
 import { getAuthCapabilities } from '../services/security/authCapabilities';
@@ -207,6 +209,9 @@ const Settings: React.FC = () => {
         fileInputRef.current?.click();
     };
 
+    // One pulse and a check on the save button once the profile is saved (TGLA-349)
+    const profileSaved = useSuccessFeedback();
+
     const handleSaveProfile = async (e: React.FormEvent) => {
         e.preventDefault();
         if (emailManagedHere && profileData.email !== user?.email) {
@@ -221,6 +226,7 @@ const Settings: React.FC = () => {
         setIsSaving(true);
         try {
             await updateProfile(emailManagedHere ? profileData : { name: profileData.name });
+            profileSaved.trigger();
             setSuccessMsg(t('settings:profile.profileUpdated'));
             setTimeout(() => setSuccessMsg(''), 3000);
         } catch (error) {
@@ -452,7 +458,7 @@ const Settings: React.FC = () => {
                                     </div>
 
                                     <div className="flex justify-end">
-                                        <Button type="submit" isLoading={isSaving} className="bg-primary text-white hover:bg-primary/90">{t('common:buttons.saveProfile')}</Button>
+                                        <Button type="submit" isLoading={isSaving} success={profileSaved.success}>{t('common:buttons.saveProfile')}</Button>
                                     </div>
                                 </form>
                             </div>
@@ -646,6 +652,9 @@ const Settings: React.FC = () => {
                                                 })}
                                             </div>
                                         </div>
+
+                                        {/* 3. Animations (TGLA-348) */}
+                                        <MotionPreferenceSetting />
                                     </div>
 
                                     {/* Granular Notifications Section */}

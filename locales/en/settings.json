@@ -54,7 +54,35 @@
     "assetLookup": "Recognise assets automatically",
     "assetLookupInfo": "When you import, look up unknown symbols and ISINs with Yahoo Finance and CoinGecko to tell stocks, ETFs and crypto apart. Only the symbol or ISIN is sent. Off: the account type and built-in rules are used.",
     "performerClasses": "Best and worst performers",
-    "performerClassesInfo": "The dashboard ranks only the classes you pick. Vehicles, property, collectibles and unlisted holdings are left out by default: their value is an estimate, not a market price."
+    "performerClassesInfo": "The dashboard ranks only the classes you pick. Vehicles, property, collectibles and unlisted holdings are left out by default: their value is an estimate, not a market price.",
+    "motion": {
+      "title": "Animations",
+      "info": "Saved on this device.",
+      "systemInfo": "Following your system setting until you choose.",
+      "modes": {
+        "full": "Full",
+        "none": "None",
+        "custom": "Custom"
+      },
+      "categories": {
+        "counters": {
+          "title": "Counters and progress bars",
+          "info": "Figures count up and bars fill in."
+        },
+        "charts": {
+          "title": "Charts",
+          "info": "Lines and bars draw themselves in."
+        },
+        "entrances": {
+          "title": "Cards and rows appearing",
+          "info": "Content fades in as a page opens."
+        },
+        "feedback": {
+          "title": "Visual feedback",
+          "info": "A short pulse when a save succeeds, icons that fade into one another."
+        }
+      }
+    }
   },
   "dataAndBackup": {
     "title": "Data, Backups & Privacy",

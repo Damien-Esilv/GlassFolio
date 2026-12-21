@@ -24,13 +24,14 @@ import { ANIMATION_DURATION_MS, ANIMATION_EASING, ENTRANCE_DELAY_MS, STAGGER_DEL
 import AnimatedCounter from '../components/AnimatedCounter';
 import { AllocationCard } from '../components/dashboard/AllocationCard';
 import { TrendBadge } from '../components/ui/TrendBadge';
-import { AppThinkingOrb } from '../components/ui/AppThinkingOrb';
+import { SkeletonBlock, SkeletonCard, SkeletonChart, SkeletonFigure, SkeletonRegion } from '../components/ui/skeleton/Skeleton';
 import { computeWeeklyStats } from '../services/progressStatsService';
 import { gamificationService } from '../services/gamificationService';
 import WeeklyProgressCard from '../components/progress/WeeklyProgressCard';
 import { alertText } from '../utils/alertText';
 import { wealthBreakdown } from '../services/portfolio/wealthBreakdown';
 import { CHART_AXIS, CHART_AXIS_TICK, CHART_GRID } from '../constants/charts';
+import { chartAnimationActive } from '../services/preferences/motionPreferences';
 
 /** Cash flow and budgets row (Epic E52): its code, services and texts load apart from the main bundle */
 const CashflowWidget = lazy(() => import('../components/dashboard/CashflowWidget'));
@@ -175,13 +176,23 @@ const Dashboard: React.FC = () => {
   const cardStyle = "rounded-2xl bg-card p-6 border border-border";
 
   if (!summary || !revealed) {
+    // The page is laid out at once (TGLA-347): card titles are real, only figures and charts wait as skeletons
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4" role="status" aria-live="polite">
-        <AppThinkingOrb state="searching" size={72} label={t('common:labels.loading')} />
-        <span className="text-xs sm:text-sm font-semibold text-secondary">
-          {t('common:labels.loading')}
-        </span>
-      </div>
+      <SkeletonRegion className="space-y-6">
+        <SkeletonCard title={t('dashboard:totalPortfolioValue')}>
+          <SkeletonFigure size="lg" className="-mt-2" />
+          <SkeletonBlock className="h-3 w-32 mt-3" />
+          <SkeletonChart className="mt-6" />
+        </SkeletonCard>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {(['dashboard:assetAllocation', 'dashboard:bestPerformer', 'dashboard:worstPerformer'] as const).map(key => (
+            <SkeletonCard key={key} title={t(key)}>
+              <SkeletonFigure />
+              <SkeletonBlock className="h-24 w-full mt-6" />
+            </SkeletonCard>
+          ))}
+        </div>
+      </SkeletonRegion>
     );
   }
 
@@ -288,7 +299,7 @@ const Dashboard: React.FC = () => {
                   activeDot={{ r: 4, strokeWidth: 0, fill: 'var(--color-brand)' }}
                   fillOpacity={1}
                   fill="url(#colorValue)"
-                  isAnimationActive={true}
+                  isAnimationActive={chartAnimationActive()}
                   animationDuration={ANIMATION_DURATION_MS}
                   animationEasing={ANIMATION_EASING}
                 />

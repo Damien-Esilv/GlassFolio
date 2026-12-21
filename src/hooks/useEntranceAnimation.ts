@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ENTRANCE_DELAY_MS } from '../constants/animations';
+import { isMotionEnabled } from '../services/preferences/motionPreferences';
 
 /**
  * True shortly after a screen shows, so its cards and bars can animate in (see `Reveal`).
@@ -14,5 +15,6 @@ export function useEntranceAnimation(resetKey: unknown = 'entrance', delayMs: nu
         return () => clearTimeout(timer);
     }, [resetKey, delayMs]);
 
-    return Object.is(entered, resetKey);
+    // Entrances off (TGLA-348): everything is in place from the first render
+    return !isMotionEnabled('entrances') || Object.is(entered, resetKey);
 }

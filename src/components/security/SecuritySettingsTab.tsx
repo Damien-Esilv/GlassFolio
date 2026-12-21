@@ -25,6 +25,7 @@ import { getAuthCapabilities } from '../../services/security/authCapabilities';
 import { getAccountIdentifier, persistPasswordCredential } from '../../services/security/accountIdentity';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { PasswordManagerUsernameField } from './PasswordManagerUsernameField';
+import { IconSwap } from '../ui/IconSwap';
 
 export const SecuritySettingsTab: React.FC = () => {
     const { t } = useTranslation();
@@ -792,7 +793,7 @@ export const SecuritySettingsTab: React.FC = () => {
                                     onClick={handleCopyRegenBackup}
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-subtle text-primary hover:bg-card-hover text-xs font-medium transition-colors"
                                 >
-                                    {copiedRegenBackup ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+                                    <IconSwap swapped={copiedRegenBackup} from={<Copy size={14} />} to={<Check size={14} className="text-success" />} />
                                     {copiedRegenBackup ? t('security:totp.codesCopied') : t('security:totp.copyBackupCodes')}
                                 </button>
                                 <button

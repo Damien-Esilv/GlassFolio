@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { SkeletonTableRows } from '../components/ui/skeleton/Skeleton';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
@@ -245,11 +246,7 @@ const Transactions: React.FC = () => {
                   </thead>
                   <tbody className="divide-y divide-subtle">
                      {isLoading ? (
-                        <tr>
-                           <td colSpan={11} className="px-4 py-8 text-center text-tertiary">
-                              {t('transactions:loading')}
-                           </td>
-                        </tr>
+                        <SkeletonTableRows columns={11} label={t('transactions:loading')} />
                      ) : filteredTransactions.map((tx, idx) => {
                          const isStandardTicker = /^[A-Za-z0-9.-]+$/.test(tx.symbol.trim());
                          const isUntracked = tx.assetClass !== 'Cash' && (!isStandardTicker || tx.symbol.startsWith('UNTRACKED') || tx.symbol.includes('MANUAL'));

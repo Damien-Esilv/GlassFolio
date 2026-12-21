@@ -33,7 +33,7 @@ const PFUCard: React.FC<{ data: PFUComparisonResult | null; isLoading: boolean; 
     const pct = (rate: number | undefined) => formatRate(rate, i18n.language);
     const rates = { total: pct(rules?.pfu.totalRate), ir: pct(rules?.pfu.irRate), social: pct(rules?.pfu.socialRate) };
 
-    if (isLoading) return <div className="h-48 bg-card border border-subtle rounded-2xl animate-pulse" />;
+    if (isLoading) return <div className="h-48 bg-card border border-subtle rounded-2xl animate-skeleton motion-reduce:animate-none" />;
     if (!data) return null;
 
     const savings = Math.abs(data.pfuTotal - data.baremeTotal);
@@ -285,7 +285,7 @@ const TaxOptimization: React.FC = () => {
             >
                 <h2 className="text-lg font-bold text-primary">{t('tax:optimization.suggestions.title')}</h2>
                 {isLoading ? (
-                    <div className="space-y-3 animate-pulse">
+                    <div className="space-y-3 animate-skeleton motion-reduce:animate-none">
                         {[...Array(3)].map((_, i) => <div key={i} className="h-20 bg-card border border-subtle rounded-xl" />)}
                     </div>
                 ) : suggestions.length === 0 ? (

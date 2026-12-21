@@ -13,6 +13,7 @@ import { installChunkReloadHandler } from './services/storage/chunkReload';
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary';
 import { getSyncedPublicLanguage } from './services/storage/publicPreferencesSync';
 import { DEFAULT_PUBLIC_LANGUAGE, languageFromPath } from './config/publicRoutes';
+import { applyMotionAttributes, isMotionEnabled } from './services/preferences/motionPreferences';
 
 // Opened on 127.0.0.1: go to localhost, the address on which every browser feature works
 const localhostUrl = getLocalhostRedirect(window.location);
@@ -29,6 +30,9 @@ installTrustedTypesDefaultPolicy();
 
 // One source for every animation duration: the CSS classes read the timings of animations.ts
 applyAnimationTimings(document.documentElement);
+
+// The animation preference of this device (TGLA-348), on <html> before the first paint
+applyMotionAttributes();
 
 // A chunk of the previous build is gone after a deployment: reload once instead of a blank page
 installChunkReloadHandler();
@@ -93,8 +97,8 @@ const renderPrerendered = async (): Promise<void> => {
   const { ShowcaseApp: LoadedShowcaseApp, preloadPublicPage } = await import('./ShowcaseApp');
   await preloadPublicPage(window.location.pathname);
   const tree = wrapTree(<LoadedShowcaseApp prerendered onVisible={hideLoader} />);
-  // With reduced motion, Motion's first render differs from the static HTML
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Without entrance animations (system setting or the visitor's choice), Motion's first render differs from the static HTML
+  const reducedMotion = !isMotionEnabled('entrances');
   // The static HTML is in the language of its own address (the 404 page is always the default one)
   const staticLanguage = languageFromPath(rootElement.getAttribute('data-prerendered') ?? '') ?? DEFAULT_PUBLIC_LANGUAGE;
   if (!reducedMotion && getSyncedPublicLanguage() === staticLanguage) {

@@ -9,6 +9,7 @@ import { getInitialPublicPreferences } from './hooks/usePublicThemeLang';
 import './i18n';
 
 import { LoadingScreen } from './components/ui/LoadingScreen';
+import { PublicPageSkeleton } from './components/ui/skeleton/Skeleton';
 import { ScrollToTop } from './components/ui/ScrollToTop';
 import { LegacyHashRedirect } from './components/ui/LegacyHashRedirect';
 import { ConsentGatedAnalytics } from './components/ConsentGatedAnalytics';
@@ -138,7 +139,7 @@ export const ShowcaseRoutes: React.FC<ShowcaseRoutesProps> = ({ onPageReady }) =
         <ScrollToTop />
         <LegacyHashRedirect />
         <PullToRefresh>
-          <React.Suspense fallback={<LoadingScreen />}>
+          <React.Suspense fallback={<PublicPageSkeleton />}>
             {onPageReady && <PageReady onReady={onPageReady} />}
             <Routes>
             <Route path="/" element={<Landing />} />

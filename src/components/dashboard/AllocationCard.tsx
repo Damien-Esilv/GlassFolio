@@ -13,6 +13,7 @@ import { getAssetClassConfig, getCanonicalAssetClass } from '../../constants/ass
 import { AssetClassLabel } from '../icons/assets/AssetClassLabel';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animations';
 import { isFinancial } from '../../services/portfolio/wealthBreakdown';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 /** Classes listed one by one; with more than one class beyond this, the rest share one line. */
 export const ALLOCATION_LISTED_CLASSES = 4;
@@ -138,7 +139,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
                                     nameKey="name"
                                     stroke="var(--bg-card)"
                                     strokeWidth={items.length > 1 ? 3 : 0}
-                                    isAnimationActive
+                                    isAnimationActive={chartAnimationActive()}
                                     animationDuration={ANIMATION_DURATION_MS}
                                     animationEasing={ANIMATION_EASING}
                                     animationBegin={0}
