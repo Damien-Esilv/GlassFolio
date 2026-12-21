@@ -155,13 +155,13 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-            <div className="bg-card border border-border rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="bg-card border border-border rounded-[20px] max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-float">
                 
                 {/* Header */}
                 <div className="px-6 py-4 border-b border-border flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="p-2 rounded-xl bg-primary/10 text-primary">
-                            <Upload size={22} />
+                            <Upload size={20} />
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-primary">{t('settings:backupWizard.title')}</h2>
@@ -180,7 +180,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                     {!backupData ? (
                         <div 
                             onClick={() => fileInputRef.current?.click()}
-                            className="border-2 border-dashed border-border hover:border-primary/50 rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer transition-all bg-subtle/50 hover:bg-subtle"
+                            className="border-2 border-dashed border-border hover:border-primary/50 rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer transition-colors bg-subtle/50 hover:bg-subtle"
                         >
                             <input 
                                 type="file" 
@@ -189,7 +189,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                 onChange={handleFileSelect} 
                                 className="hidden" 
                             />
-                            <Upload size={40} className="text-tertiary mb-3 animate-bounce" />
+                            <Upload size={32} className="text-tertiary mb-3" />
                             <p className="text-sm font-semibold text-primary">{t('settings:backupWizard.uploadHint')}</p>
                             <p className="text-xs text-tertiary mt-1">{t('settings:backupWizard.uploadSubhint')}</p>
                             {fileName && <p className="text-xs text-primary font-medium mt-3 bg-card px-3 py-1.5 rounded-lg border border-border">{fileName}</p>}
@@ -219,16 +219,16 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                     {/* Mode Choice */}
                     {backupData && (
                         <div className="space-y-4">
-                            <label className="block text-xs font-semibold uppercase tracking-wider text-secondary">
+                            <label className="block text-xs font-semibold text-secondary">
                                 {t('settings:backupWizard.strategyLabel')}
                             </label>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <button
                                     onClick={() => setMode('merge')}
-                                    className={`p-4 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                                    className={`p-4 rounded-xl border text-left transition-colors flex items-start gap-3 ${
                                         mode === 'merge' 
-                                            ? 'bg-primary/10 border-primary text-primary shadow-md' 
+                                            ? 'bg-primary/10 border-primary text-primary' 
                                             : 'bg-subtle border-transparent text-secondary hover:border-border'
                                     }`}
                                 >
@@ -241,9 +241,9 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
 
                                 <button
                                     onClick={() => setMode('reset')}
-                                    className={`p-4 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                                    className={`p-4 rounded-xl border text-left transition-colors flex items-start gap-3 ${
                                         mode === 'reset' 
-                                            ? 'bg-negative-subtle border-negative text-negative shadow-md' 
+                                            ? 'bg-negative-subtle border-negative text-negative' 
                                             : 'bg-subtle border-transparent text-secondary hover:border-border'
                                     }`}
                                 >
@@ -268,9 +268,9 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                             <button
                                                 key={key}
                                                 onClick={() => setActiveEntityTab(key)}
-                                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all ${
+                                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors ${
                                                     activeEntityTab === key 
-                                                        ? 'bg-primary text-white shadow-sm' 
+                                                        ? 'bg-primary text-white' 
                                                         : 'bg-subtle text-secondary hover:bg-card-hover'
                                                 }`}
                                             >

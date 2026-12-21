@@ -17,7 +17,7 @@ test.describe('Critical Journey 1 — Zero-Knowledge Vault Onboarding, Lock & Em
     await page.locator('form button[type="submit"]').click();
 
     // Recovery Key Dialog must appear and display a formatted recovery key
-    const recoveryKeyBox = page.locator('.font-mono.tracking-widest.break-all');
+    const recoveryKeyBox = page.getByTestId('recovery-key');
     await expect(recoveryKeyBox).toBeVisible({ timeout: 15_000 });
     const recoveryKey = (await recoveryKeyBox.innerText()).trim();
     expect(recoveryKey.replace(/-/g, '').length).toBeGreaterThanOrEqual(16);

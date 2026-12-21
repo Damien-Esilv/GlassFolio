@@ -93,7 +93,7 @@ export const MultiSelectDropdown: React.FC<Props> = ({
                     role="listbox"
                     aria-multiselectable="true"
                     aria-label={label}
-                    className="absolute z-40 mt-1 min-w-full w-max max-w-xs max-h-80 overflow-y-auto rounded-xl border border-subtle bg-card shadow-xl py-1"
+                    className="absolute z-40 mt-1 min-w-full w-max max-w-xs max-h-80 overflow-y-auto rounded-xl border border-subtle bg-card shadow-float py-1"
                 >
                     {!required && (
                         <li>
@@ -137,7 +137,7 @@ export const MultiSelectDropdown: React.FC<Props> = ({
 
 const Tick: React.FC<{ on: boolean }> = ({ on }) => (
     <span className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border ${on ? 'bg-primary border-primary text-white' : 'border-subtle bg-card'}`} aria-hidden="true">
-        {on && <Check size={12} strokeWidth={3} />}
+        {on && <Check size={14} strokeWidth={3} />}
     </span>
 );
 

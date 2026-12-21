@@ -30,15 +30,15 @@ const QuestCard: React.FC<QuestCardProps> = ({ quest, onClaim }) => {
     };
 
     return (
-        <div className={`p-5 rounded-xl border transition-all ${
+        <div className={`p-5 rounded-xl border transition-colors ${
             quest.completed 
-                ? 'bg-card border-brand/40 shadow-xs' 
-                : 'bg-card/70 border-subtle'
+                ? 'bg-card border-strong' 
+                : 'bg-card border-subtle'
         }`}>
             <div className="flex items-start justify-between gap-4 mb-3">
                 <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                        <span className={`text-xs font-black px-2 py-0.5 rounded-full ${
                             quest.frequency === 'monthly' 
                                 ? 'bg-accent-indigo/10 text-accent-indigo' 
                                 : 'bg-positive-subtle text-positive'
@@ -46,8 +46,8 @@ const QuestCard: React.FC<QuestCardProps> = ({ quest, onClaim }) => {
                             {t(`gamification:quests.frequency.${quest.frequency}`)}
                         </span>
                         {quest.completed && (
-                            <span className="flex items-center gap-1 text-[11px] font-bold text-positive">
-                                <CheckCircle2 size={12} />
+                            <span className="flex items-center gap-1 text-xs font-bold text-positive">
+                                <CheckCircle2 size={14} />
                                 {quest.claimed ? t('gamification:quests.claimed') : t('gamification:quests.completed')}
                             </span>
                         )}
@@ -62,7 +62,7 @@ const QuestCard: React.FC<QuestCardProps> = ({ quest, onClaim }) => {
 
                 <div className="flex flex-col items-end shrink-0">
                     <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand/10 text-brand text-xs font-bold">
-                        <Zap size={12} className="fill-current" />
+                        <Zap size={14} className="fill-current" />
                         +{quest.rewardXp} XP
                     </span>
                 </div>
@@ -70,13 +70,13 @@ const QuestCard: React.FC<QuestCardProps> = ({ quest, onClaim }) => {
 
             {/* Progress bar */}
             <div className="space-y-1.5 mt-4">
-                <div className="flex justify-between text-[11px] font-bold text-secondary">
+                <div className="flex justify-between text-xs font-bold text-secondary">
                     <span><AnimatedNumber value={quest.progress} locale={i18n.language} /> / {quest.target}</span>
                     <span><AnimatedNumber value={percent} locale={i18n.language} />%</span>
                 </div>
                 <div className="w-full bg-subtle h-2 rounded-full overflow-hidden">
                     <div 
-                        className={`h-full transition-all ${
+                        className={`h-full transition-[width,height] ${
                             quest.completed ? 'bg-brand' : 'bg-brand/60'
                         }`} 
                         style={{ width: `${entered ? percent : 0}%`, transitionDuration: `${ANIMATION_DURATION_MS}ms`, transitionTimingFunction: ANIMATION_EASING }}
@@ -87,7 +87,7 @@ const QuestCard: React.FC<QuestCardProps> = ({ quest, onClaim }) => {
             {quest.claimed ? (
                 <div className="mt-4 pt-3 border-t border-subtle flex justify-end">
                     <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-subtle text-secondary text-xs font-semibold">
-                        <CheckCircle2 size={13} className="text-positive" />
+                        <CheckCircle2 size={14} className="text-positive" />
                         {t('gamification:quests.claimed')}
                     </span>
                 </div>
@@ -97,7 +97,7 @@ const QuestCard: React.FC<QuestCardProps> = ({ quest, onClaim }) => {
                         size="sm" 
                         onClick={handleClaim}
                         disabled={isClaiming}
-                        className="text-xs font-bold shadow-md shadow-brand/20"
+                        className="text-xs font-bold"
                     >
                         {isClaiming ? t('gamification:quests.claiming') : t('gamification:quests.claim', { xp: quest.rewardXp })}
                     </Button>

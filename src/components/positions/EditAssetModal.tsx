@@ -157,7 +157,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     if (typeof document === 'undefined') return null;
     return createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-            <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('positions.editAsset.title')} className="bg-card border border-subtle rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('positions.editAsset.title')} className="bg-card border border-subtle rounded-[20px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-float">
                 <div className="flex items-center justify-between border-b border-subtle pb-3">
                     <div>
                         <h3 className="text-lg font-bold text-primary">{t('positions.editAsset.title')}</h3>
@@ -195,7 +195,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                                     <option key={value} value={value}>{t(`positions.editAsset.valuationModes.${value}`)}</option>
                                 ))}
                             </select>
-                            <p className="text-[11px] text-tertiary mt-1">{t(`positions.editAsset.valuationHints.${mode}`)}</p>
+                            <p className="text-xs text-tertiary mt-1">{t(`positions.editAsset.valuationHints.${mode}`)}</p>
                         </div>
                         {type === 'precious_metal' && (
                             <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" currency={currency} />
@@ -212,7 +212,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                         {type === 'real_estate' && (
                             <>
                                 <RealEstateDetailsFields value={property} onChange={setProperty} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" showCosts={false} currency={currency} />
-                                <p className="text-[11px] text-tertiary">{t('realEstate.costsInPurchase')}</p>
+                                <p className="text-xs text-tertiary">{t('realEstate.costsInPurchase')}</p>
                             </>
                         )}
                         <div className="grid grid-cols-2 gap-3">
@@ -278,7 +278,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                             onChange={e => setPrice(e.target.value)}
                             className={`${fieldClass} font-mono`}
                         />
-                        <p className="text-[11px] text-tertiary mt-1">{t(isMarketValued(mode) ? 'positions.editAsset.provisionalPriceHint' : 'positions.editAsset.otherPriceHint')}</p>
+                        <p className="text-xs text-tertiary mt-1">{t(isMarketValued(mode) ? 'positions.editAsset.provisionalPriceHint' : 'positions.editAsset.otherPriceHint')}</p>
                     </div>
                 )}
 

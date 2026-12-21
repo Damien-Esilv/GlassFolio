@@ -46,7 +46,7 @@ const Changelog: React.FC = () => {
               <ul className="space-y-3">
                 {entry.highlights.map((highlight) => (
                   <li key={highlight.key} className="flex items-start gap-3 text-[15px] text-secondary leading-relaxed">
-                    <span className={`shrink-0 mt-0.5 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${KIND_STYLE[highlight.kind]}`}>
+                    <span className={`shrink-0 mt-0.5 px-2 py-0.5 rounded-full border text-xs font-semibold ${KIND_STYLE[highlight.kind]}`}>
                       {t(`changelog:kind.${highlight.kind}`)}
                     </span>
                     <span>{t(`changelog:entries.${entry.id}.highlights.${highlight.key}`)}</span>

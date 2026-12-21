@@ -13,7 +13,7 @@ import { RETIREMENT_AGE_RANGE, RETIREMENT_MAX_AGE, WITHDRAWAL_RATE_RANGE, type P
 import type { ProjectionSettings } from '../../services/projection/projectionEngine';
 import { estimateRetirement, type RetirementEstimate, type RetirementSettings } from '../../services/projection/retirementEngine';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 
 export interface RetirementRun { scenario: ProjectionScenario; colorIndex: number }
 
@@ -48,7 +48,7 @@ export const RetirementCard: React.FC<Props> = ({ runs, referenceId, settings, r
             </div>
             <div className="grid grid-cols-1 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8">
                 <div className="space-y-4 @4xl:pr-8 @4xl:border-r @4xl:border-subtle">
-                    <h3 className="text-xs font-semibold text-tertiary uppercase tracking-wide">{t('projection:retirement.paramsTitle')}</h3>
+                    <h3 className="text-xs font-semibold text-tertiary">{t('projection:retirement.paramsTitle')}</h3>
                     <div className="grid grid-cols-1 @md:grid-cols-2 gap-4 items-end">
                         <NumberStepper label={t('projection:retirement.currentAge')} value={retirement.currentAge} onChange={currentAge => set({ currentAge })} min={RETIREMENT_AGE_RANGE.min} max={RETIREMENT_AGE_RANGE.max} decimals={0} suffix={years} />
                         <NumberStepper label={t('projection:retirement.pensionAge')} value={retirement.pensionAge} onChange={pensionAge => set({ pensionAge })} min={50} max={RETIREMENT_MAX_AGE} decimals={0} suffix={years} />
@@ -58,7 +58,7 @@ export const RetirementCard: React.FC<Props> = ({ runs, referenceId, settings, r
                     <NumberStepper label={t('projection:retirement.withdrawalRate')} info={t('projection:retirement.withdrawalInfo')} value={retirement.withdrawalRatePct} onChange={withdrawalRatePct => set({ withdrawalRatePct })} min={WITHDRAWAL_RATE_RANGE.min} max={WITHDRAWAL_RATE_RANGE.max} step={0.25} decimals={2} suffix="%" />
                 </div>
                 <div className="space-y-2 min-w-0">
-                    <h3 className="text-xs font-semibold text-tertiary uppercase tracking-wide">{t('projection:retirement.resultsTitle')}</h3>
+                    <h3 className="text-xs font-semibold text-tertiary">{t('projection:retirement.resultsTitle')}</h3>
                     <ul className="divide-y divide-subtle">
                         {estimates.map(entry => {
                             const { scenario, colorIndex, estimate } = entry;

@@ -29,7 +29,7 @@ export const LocalVaultUnavailableScreen: React.FC<LocalVaultUnavailableScreenPr
 
     return (
         <div className="min-h-screen flex items-center justify-center p-4 bg-canvas">
-            <div role="alert" className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-card border border-subtle shadow-2xl space-y-4 text-center">
+            <div role="alert" className="w-full max-w-md p-6 sm:p-8 rounded-[20px] bg-card border border-subtle space-y-4 text-center shadow-float">
                 <div className="w-16 h-16 mx-auto rounded-2xl bg-negative/10 border border-negative/20 flex items-center justify-center text-negative">
                     <ServerCrash size={32} />
                 </div>

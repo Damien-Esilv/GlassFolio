@@ -41,7 +41,7 @@ import {
 import { allocationSlices, blendedReturn, type AllocationSettings } from '../../services/projection/allocationScenario';
 import { defaultProjectionSettings, parseAllocationSettings, parseRetirementSettings, projectionService } from '../../services/projection/projectionService';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 const field = 'w-full rounded-lg px-3 py-2.5 text-sm bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
 const smallField = 'w-20 rounded-lg px-2 py-1 text-xs text-right bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
 const ghostButton = 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs border border-subtle text-secondary hover:text-primary hover:bg-subtle';
@@ -300,7 +300,7 @@ const Projection: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_1fr] gap-6">
                     {GROUPS.map(group => (
                         <div key={group} className="space-y-2">
-                            <p className="text-xs font-semibold text-tertiary uppercase tracking-wide">{t(`projection:scenarios.groups.${group}`)}</p>
+                            <p className="text-xs font-semibold text-tertiary">{t(`projection:scenarios.groups.${group}`)}</p>
                             <div className="flex flex-wrap gap-2">
                                 {PROJECTION_SCENARIOS.map((scenario, index) => ({ scenario, index })).filter(({ scenario }) => scenario.group === group).map(({ scenario, index }) => {
                                     const chosen = settings.scenarioIds.includes(scenario.id);

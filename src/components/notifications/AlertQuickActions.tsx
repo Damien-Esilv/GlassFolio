@@ -42,7 +42,7 @@ export const AlertQuickActions: React.FC<AlertQuickActionsProps> = ({ alert, siz
         onDone?.();
     };
 
-    const text = size === 'sm' ? 'text-[11px]' : 'text-[10px]';
+    const text = size === 'sm' ? 'text-xs' : 'text-xs';
     return (
         <>
             {alert.quickActions.map(action => {

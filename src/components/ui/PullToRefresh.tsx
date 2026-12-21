@@ -120,7 +120,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
       {showIndicator && (
         <div
           style={{ height: `${isRefreshing ? 60 : pullDistance}px` }}
-          className="w-full flex items-center justify-center overflow-hidden transition-all duration-200 ease-out pointer-events-none"
+          className="w-full flex items-center justify-center overflow-hidden transition-colors duration-200 ease-out pointer-events-none"
           aria-live="polite"
           role="status"
         >

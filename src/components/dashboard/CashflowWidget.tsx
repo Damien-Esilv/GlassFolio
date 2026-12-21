@@ -21,9 +21,10 @@ import { THEME_INTENT, CHART_BAR_CURSOR } from '../../constants/themeTokens';
 import { ANIMATION_DURATION_MS } from '../../constants/animations';
 import { ColorDot, MerchantAvatar, MerchantLogosProvider } from '../cashflow/CategoryBadge';
 import { cashflowCategoryService } from '../../services/cashflow/cashflowCategoryService';
+import { CHART_AXIS_TICK } from '../../constants/charts';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
-const label = 'text-[11px] font-bold uppercase tracking-wider text-tertiary';
+const card = 'rounded-2xl bg-card p-6 border border-border';
+const label = 'text-xs font-bold text-tertiary';
 const STATE_INTENT: Record<BudgetState, keyof typeof THEME_INTENT> = { ok: 'positive', near: 'warning', over: 'negative' };
 /** Budgets the narrow card has room for */
 const SHOWN_BUDGETS = 4;
@@ -112,7 +113,7 @@ const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                         {t('cashflow:dashboard.title')} · <span className="capitalize">{monthName(month, 'long')}</span>
                     </h3>
                     {/* Same look as the other dashboard cards' links ("See all", "View badges") */}
-                    <Link to="/cashflow" className="text-xs font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-wider shrink-0">
+                    <Link to="/cashflow" className="text-xs font-bold text-primary hover:text-primary/80 transition-colors shrink-0">
                         {t('cashflow:dashboard.open')}
                     </Link>
                 </div>
@@ -158,14 +159,14 @@ const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                         <div className="h-[170px]">
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={chart} margin={{ top: 4, right: 0, left: 0, bottom: 0 }} barGap={3}>
-                                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 600 }} />
+                                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={CHART_AXIS_TICK} />
                                     <Tooltip
                                         cursor={CHART_BAR_CURSOR}
                                         content={({ active, payload }) => {
                                             const row = active ? (payload?.[0]?.payload as (typeof chart)[number] | undefined) : undefined;
                                             if (!row) return null;
                                             return (
-                                                <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs space-y-1">
+                                                <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs space-y-1">
                                                     <p className="font-bold text-primary capitalize">{monthName(row.month, 'long')}</p>
                                                     <p className="text-secondary tabular-nums">{t('cashflow:dashboard.income')} : {compact.format(row.income)}</p>
                                                     <p className="text-secondary tabular-nums">{t('cashflow:dashboard.outAndSaved')} : {compact.format(row.out)}</p>
@@ -187,7 +188,7 @@ const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ curren
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5 border-t border-subtle">
                     <div className="space-y-3">
-                        <p className={`${label} flex items-center gap-1.5`}><CalendarClock size={12} aria-hidden="true" />{t('cashflow:dashboard.comingUp')}</p>
+                        <p className={`${label} flex items-center gap-1.5`}><CalendarClock size={14} aria-hidden="true" />{t('cashflow:dashboard.comingUp')}</p>
                         {coming.length === 0 ? (
                             <p className="text-xs text-tertiary">{t('cashflow:dashboard.nothingComing')}</p>
                         ) : (
@@ -232,7 +233,7 @@ const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                         <Target size={16} className="text-brand shrink-0" aria-hidden="true" />
                         <span className="truncate">{t('cashflow:dashboard.budgetsTitle')}</span>
                     </h3>
-                    <Link to="/cashflow/budgets" className="text-xs font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-wider shrink-0">
+                    <Link to="/cashflow/budgets" className="text-xs font-bold text-primary hover:text-primary/80 transition-colors shrink-0">
                         {budgets.length === 0
                             ? t('cashflow:dashboard.setBudgets')
                             : budgets.length > SHOWN_BUDGETS
@@ -241,7 +242,7 @@ const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                     </Link>
                 </div>
                 {over > 0 && (
-                    <span className={`self-start -mt-2 text-[11px] font-bold uppercase px-2 py-0.5 rounded-full ${THEME_INTENT.negative.bgSubtle} ${THEME_INTENT.negative.text}`}>
+                    <span className={`self-start -mt-2 text-xs font-bold px-2 py-0.5 rounded-full ${THEME_INTENT.negative.bgSubtle} ${THEME_INTENT.negative.text}`}>
                         {t('cashflow:dashboard.overCount', { count: over })}
                     </span>
                 )}
@@ -261,7 +262,7 @@ const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                                     <div className="h-2 rounded-full bg-subtle overflow-hidden" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(budget.ratio * 100)} aria-label={name}>
                                         <div className={`h-full rounded-full animate-grow-width ${intent.bg}`} style={{ '--target-width': `${Math.min(100, Math.round(budget.ratio * 100))}%` } as React.CSSProperties} />
                                     </div>
-                                    <p className={`text-[11px] ${budget.state === 'ok' ? 'text-tertiary' : intent.text}`}>
+                                    <p className={`text-xs ${budget.state === 'ok' ? 'text-tertiary' : intent.text}`}>
                                         {budget.remaining >= 0
                                             ? t('cashflow:dashboard.budgetLeft', { amount: plain.format(budget.remaining) })
                                             : t('cashflow:dashboard.budgetOver', { amount: plain.format(-budget.remaining) })}

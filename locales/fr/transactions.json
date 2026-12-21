@@ -64,7 +64,7 @@
             "mappingSnapshot": "Configurer l'import snapshot",
             "mappingHistory": "Associer les colonnes aux champs",
             "review": "Revoir et valider les données",
-            "complete": "Import terminé !"
+            "complete": "Import terminé"
         },
         "steps": {
             "context": "Contexte",
@@ -270,7 +270,7 @@
             "importTransactions": "Importer {{count}} transactions"
         },
         "complete": {
-            "title": "Import terminé !",
+            "title": "Import terminé",
             "success": "Import réussi de {{count}} transactions",
             "summaryTitle": "Résumé de l'import",
             "batchId": "ID du lot",
@@ -631,7 +631,7 @@
             "replaceHint": "Le compte correspondra exactement à ce snapshot ; réimporter le même fichier ne change rien."
         },
         "complete": {
-            "title": "Import snapshot terminé !",
+            "title": "Relevé de positions importé",
             "success": "{{count}} positions importées avec succès",
             "summaryTitle": "Résumé de l'import",
             "batchId": "ID du lot",

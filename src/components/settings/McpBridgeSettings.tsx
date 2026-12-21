@@ -1,6 +1,6 @@
 import React, { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Copy, Check, Cpu, Eye, EyeOff, Sparkles, TriangleAlert } from 'lucide-react';
+import { Copy, Check, Cpu, Eye, EyeOff, TriangleAlert, MessageSquareText } from 'lucide-react';
 import { MCP_SETUP_PROMPT } from '../../config/mcpSetupPrompt';
 import { MCP_SERVE_COMMANDS } from '../../config/mcpClients';
 import { useDesktopApp } from '../../hooks/useDesktopApp';
@@ -46,7 +46,7 @@ const CopyButton: React.FC<{ text: string; label: string }> = ({ text, label }) 
       }}
       className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-primary transition-colors"
     >
-      {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
+      {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
       <span>{copied ? t('ai:mcpBridge.copied') : t('ai:mcpBridge.copy')}</span>
     </button>
   );
@@ -88,7 +88,7 @@ export const McpBridgeSettings: React.FC = () => {
           <Cpu size={18} className="text-primary" />
           <h3 className="text-sm font-semibold text-primary">{t('ai:settings.mcp.title')}</h3>
         </div>
-        <span data-testid="mcp-status" className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${STATUS_STYLE[status]}`}>
+        <span data-testid="mcp-status" className={`text-xs font-medium px-2 py-0.5 rounded-full border ${STATUS_STYLE[status]}`}>
           {t(`ai:mcpBridge.status.${status}`)}
         </span>
       </div>
@@ -124,7 +124,7 @@ export const McpBridgeSettings: React.FC = () => {
           <section aria-labelledby="mcp-values" className="space-y-3">
             <div>
               <h4 id="mcp-values" className="text-xs font-semibold text-primary">{t('ai:mcpBridge.values.title')}</h4>
-              <p className="text-[11px] text-tertiary">{t('ai:mcpBridge.values.hint')}</p>
+              <p className="text-xs text-tertiary">{t('ai:mcpBridge.values.hint')}</p>
             </div>
 
             <div className="space-y-1">
@@ -179,7 +179,7 @@ export const McpBridgeSettings: React.FC = () => {
                   onChange={(event) => saveAddress(event.target.value)}
                   className={fieldClass}
                 />
-                <p className={`text-[11px] ${addressInvalid ? 'text-warning' : 'text-tertiary'}`}>
+                <p className={`text-xs ${addressInvalid ? 'text-warning' : 'text-tertiary'}`}>
                   {addressInvalid ? t('ai:mcpBridge.addressInvalid') : t('ai:mcpBridge.addressHelp')}
                 </p>
               </div>
@@ -188,11 +188,11 @@ export const McpBridgeSettings: React.FC = () => {
 
           <section aria-labelledby="mcp-setup" className="space-y-3 p-4 rounded-xl border border-primary/30 bg-primary/5">
             <div className="flex items-center gap-2">
-              <Sparkles size={15} className="text-primary" aria-hidden="true" />
+              <MessageSquareText size={16} className="text-primary" aria-hidden="true" />
               <h4 id="mcp-setup" className="text-xs font-semibold text-primary">{t('ai:mcpBridge.setup.title')}</h4>
             </div>
-            <p className="text-[11px] text-secondary leading-relaxed">{t('ai:mcpBridge.setup.body')}</p>
-            <pre aria-label={t('ai:mcpBridge.setup.title')} className="p-3 rounded-xl bg-subtle border border-subtle text-[11px] font-mono text-primary whitespace-pre-wrap max-h-32 overflow-y-auto">{MCP_SETUP_PROMPT}</pre>
+            <p className="text-xs text-secondary leading-relaxed">{t('ai:mcpBridge.setup.body')}</p>
+            <pre aria-label={t('ai:mcpBridge.setup.title')} className="p-3 rounded-xl bg-subtle border border-subtle text-xs font-mono text-primary whitespace-pre-wrap max-h-32 overflow-y-auto">{MCP_SETUP_PROMPT}</pre>
             <button
               type="button"
               onClick={() => {
@@ -215,13 +215,13 @@ export const McpBridgeSettings: React.FC = () => {
               values={{ endpoint, token, ownServer, entryPath: desktopEntryPath }}
               mask={mask}
             />
-            <p className="text-[11px] text-tertiary">{t('ai:mcpBridge.manual.note')}</p>
+            <p className="text-xs text-tertiary">{t('ai:mcpBridge.manual.note')}</p>
           </section>
 
           {!ownServer && (
             <section aria-labelledby="mcp-start" className="space-y-2">
               <h4 id="mcp-start" className="text-xs font-semibold text-primary">{t('ai:mcpBridge.startTitle')}</h4>
-              <p className="text-[11px] text-tertiary">{t('ai:mcpBridge.startBridge')}</p>
+              <p className="text-xs text-tertiary">{t('ai:mcpBridge.startBridge')}</p>
               <CopyBlock title={t('ai:mcpBridge.startTitle')} text={MCP_SERVE_COMMANDS.join('\n')} />
             </section>
           )}

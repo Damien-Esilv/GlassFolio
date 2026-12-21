@@ -105,7 +105,7 @@ export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, oper
     if (typeof document === 'undefined') return null;
     return createPortal(
         <div className={BACKDROP} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="manual-entry-dialog-title" className="bg-card border border-subtle rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl">
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="manual-entry-dialog-title" className="bg-card border border-subtle rounded-[20px] max-w-2xl w-full max-h-[92vh] flex flex-col shadow-float">
                 <div className="flex items-start justify-between gap-3 border-b border-subtle p-5">
                     <div className="min-w-0">
                         <h3 id="manual-entry-dialog-title" className="text-lg font-bold text-primary">{t(`operationDialog.titles.${mode}`)}</h3>

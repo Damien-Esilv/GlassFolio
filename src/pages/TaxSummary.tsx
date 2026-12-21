@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, HardHat, Sparkles, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, HardHat, ArrowLeft, Briefcase } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
@@ -28,16 +28,13 @@ const TaxSummary: React.FC = () => {
             </div>
 
             {/* Under Construction Hero Card */}
-            <div className="rounded-3xl bg-card border border-subtle p-8 md:p-12 shadow-xl text-center flex flex-col items-center justify-center max-w-3xl mx-auto relative overflow-hidden">
-                {/* Background glow */}
-                <div className="absolute -top-24 -right-24 w-64 h-64 bg-warning-subtle rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-brand/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="rounded-[20px] bg-card border border-subtle p-8 md:p-12 text-center flex flex-col items-center justify-center max-w-3xl mx-auto relative overflow-hidden">
 
                 <div className="p-4 rounded-2xl bg-warning-subtle text-warning mb-6 flex items-center justify-center">
-                    <HardHat size={48} className="animate-bounce" />
+                    <HardHat size={32} />
                 </div>
 
-                <span className="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-warning-subtle text-warning border border-warning/20 mb-4">
+                <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-warning-subtle text-warning border border-warning/20 mb-4">
                     {t('reports:tax.underConstructionBadge')}
                 </span>
 
@@ -61,7 +58,7 @@ const TaxSummary: React.FC = () => {
                         onClick={() => navigate('/portfolio')}
                         className="flex items-center justify-center gap-2"
                     >
-                        <Sparkles size={16} />
+                        <Briefcase size={16} />
                         <span>{t('navigation:menu.portfolio')}</span>
                     </Button>
                 </div>

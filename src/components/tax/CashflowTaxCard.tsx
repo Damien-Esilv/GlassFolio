@@ -39,7 +39,7 @@ export const CashflowTaxCard: React.FC<{ year: string; profile: FiscalProfile; c
     const total = items.reduce((sum, item) => sum + item.estimate, 0);
 
     return (
-        <section className="bg-card border border-subtle rounded-2xl p-6 space-y-4 shadow-md" aria-label={t('tax:optimization.cashflowCredits.title', { year })}>
+        <section className="bg-card border border-subtle rounded-2xl p-6 space-y-4" aria-label={t('tax:optimization.cashflowCredits.title', { year })}>
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
                     <div className="p-2.5 rounded-xl bg-brand/10 text-brand"><HandCoins size={20} aria-hidden="true" /></div>
@@ -50,7 +50,7 @@ export const CashflowTaxCard: React.FC<{ year: string; profile: FiscalProfile; c
                 </div>
                 {items.length > 0 && (
                     <div className="text-right">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{t('tax:optimization.cashflowCredits.total')}</p>
+                        <p className="text-xs font-bold text-tertiary">{t('tax:optimization.cashflowCredits.total')}</p>
                         <p className="text-2xl font-bold text-positive tabular-nums">{money(total)}</p>
                     </div>
                 )}

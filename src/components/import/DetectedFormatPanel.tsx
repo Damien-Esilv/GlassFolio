@@ -31,20 +31,20 @@ const DetectedFormatPanel: React.FC<DetectedFormatPanelProps> = ({
     const selectClass = 'w-full bg-subtle border border-subtle text-primary text-sm rounded-lg p-2 focus:ring-primary focus:border-primary';
 
     return (
-        <div className="bg-card border border-subtle rounded-xl p-4 shadow-xs">
+        <div className="bg-card border border-subtle rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-3">
                 <FileText size={16} className="text-brand" />
                 <h3 className="text-sm font-bold text-primary">{t('importFormat.title')}</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                    <span className="block text-xs font-bold text-secondary uppercase mb-1">{t('importFormat.encoding')}</span>
+                    <span className="block text-xs font-bold text-secondary mb-1">{t('importFormat.encoding')}</span>
                     <span className="text-sm text-primary font-mono">
                         {encoding ? t(`importFormat.encodings.${encoding}`) : t('snapshotWizard.common.emptyValue')}
                     </span>
                 </div>
                 <label className="block">
-                    <span className="block text-xs font-bold text-secondary uppercase mb-1">{t('importFormat.delimiter')}</span>
+                    <span className="block text-xs font-bold text-secondary mb-1">{t('importFormat.delimiter')}</span>
                     <select value={delimiter} onChange={e => onDelimiterChange(e.target.value)} className={selectClass}>
                         {DELIMITERS.map(d => (
                             <option key={d.labelKey} value={d.value}>{t(d.labelKey)}</option>
@@ -52,7 +52,7 @@ const DetectedFormatPanel: React.FC<DetectedFormatPanelProps> = ({
                     </select>
                 </label>
                 <label className="block">
-                    <span className="block text-xs font-bold text-secondary uppercase mb-1">{t('importFormat.dateFormat')}</span>
+                    <span className="block text-xs font-bold text-secondary mb-1">{t('importFormat.dateFormat')}</span>
                     <select
                         value={dateFormat}
                         onChange={e => onDateFormatChange(e.target.value as DateFormatHint | 'auto')}
@@ -64,7 +64,7 @@ const DetectedFormatPanel: React.FC<DetectedFormatPanelProps> = ({
                     </select>
                 </label>
                 <div>
-                    <span className="block text-xs font-bold text-secondary uppercase mb-1">{t('importFormat.preset')}</span>
+                    <span className="block text-xs font-bold text-secondary mb-1">{t('importFormat.preset')}</span>
                     <span className="text-sm text-primary">{detectedPreset || t('importFormat.noPreset')}</span>
                 </div>
             </div>

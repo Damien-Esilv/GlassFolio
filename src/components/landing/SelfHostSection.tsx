@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
 import {
-  BookOpen, HardDrive, Globe, Laptop, Smartphone, Tablet, RefreshCw, CheckCircle2, ShieldCheck, Sparkles, Download, Code2, Check,
+  BookOpen, HardDrive, Globe, Laptop, Smartphone, Tablet, RefreshCw, CheckCircle2, ShieldCheck, MessageSquareText, Download, Code2, Check,
 } from 'lucide-react';
 import { Github } from '../icons/Github';
 import { BrowserFrame, SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH } from './BrowserFrame';
@@ -21,7 +21,7 @@ type Mode = 'desktop' | 'docker' | 'cloud';
 /** Promises that hold in both modes. */
 const SHARED_GUARANTEES = [
   { key: 'encrypted', icon: ShieldCheck },
-  { key: 'ai', icon: Sparkles },
+  { key: 'ai', icon: MessageSquareText },
   { key: 'export', icon: Download },
   { key: 'source', icon: Code2 },
 ] as const;
@@ -38,10 +38,10 @@ const EASE_OUT = LANDING_EASE_OUT;
 const CloudSyncPanel: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <div className="landing-terminal rounded-2xl border border-strong shadow-2xl overflow-hidden">
+    <div className="landing-terminal rounded-2xl border border-strong overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-subtle bg-card">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-tertiary">
-          <Globe size={13} />
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-tertiary">
+          <Globe size={14} />
           {t('landing:localCloud.cloud.panelTitle')}
         </span>
         <RefreshCw size={14} className="text-brand" aria-hidden="true" />
@@ -90,7 +90,7 @@ const DesktopAppPanel: React.FC = () => {
 };
 
 const primaryButton =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
 const secondaryButton =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary';
 
@@ -111,18 +111,18 @@ export const SelfHostSection: React.FC = () => {
     >
       <div className="flex flex-col">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-11 h-11 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">{icon}</div>
+          <div className="w-11 h-11 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">{icon}</div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-lg sm:text-xl font-bold text-primary leading-tight">{t(`landing:localCloud.${mode}.title`)}</h3>
               {mode === 'desktop' && (
-                <span className="text-[10px] font-bold uppercase tracking-wide text-brand bg-brand/10 border border-brand/30 rounded-full px-2 py-0.5">
+                <span className="text-xs font-bold text-brand bg-brand/10 border border-brand/30 rounded-full px-2 py-0.5">
                   {t('landing:localCloud.desktop.badge')}
                 </span>
               )}
               {/* Docker opens in the browser: every feature, French banks and password-manager extensions included */}
               {mode === 'docker' && (
-                <span className="text-[10px] font-bold uppercase tracking-wide text-positive bg-positive-subtle border border-positive/30 rounded-full px-2 py-0.5">
+                <span className="text-xs font-bold text-positive bg-positive-subtle border border-positive/30 rounded-full px-2 py-0.5">
                   {t('landing:localCloud.docker.badge')}
                 </span>
               )}
@@ -152,16 +152,16 @@ export const SelfHostSection: React.FC = () => {
         <div className="space-y-6 mb-16">
           {renderMode(
             'desktop',
-            <Laptop size={21} />,
+            <Laptop size={20} />,
             <DesktopAppPanel />,
             <Link to={buildPublicPagePath('/download')} className={primaryButton}>
-              <Download size={17} />
+              <Download size={16} />
               <span>{t('landing:localCloud.desktop.cta')}</span>
             </Link>
           )}
           {renderMode(
             'docker',
-            <HardDrive size={21} />,
+            <HardDrive size={20} />,
             <InstallTerminal />,
             <>
               <Link to={buildPublicPagePath('/self-host')} className={secondaryButton}>
@@ -169,7 +169,7 @@ export const SelfHostSection: React.FC = () => {
                 <span>{t('landing:localCloud.docker.ctaGuide')}</span>
               </Link>
               <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={secondaryButton}>
-                <Github size={17} />
+                <Github size={16} />
                 <span>{t('landing:localCloud.docker.ctaGithub')}</span>
               </a>
               {/* The published image is the default; building it yourself comes second */}
@@ -183,7 +183,7 @@ export const SelfHostSection: React.FC = () => {
           )}
           {renderMode(
             'cloud',
-            <Globe size={21} />,
+            <Globe size={20} />,
             <CloudSyncPanel />,
             <>
               <AppLink path="/signup" className={primaryButton}>
@@ -209,13 +209,13 @@ export const SelfHostSection: React.FC = () => {
                   </th>
                   <th scope="col" className="px-4 py-3 font-bold text-primary w-[37.5%]">
                     <span className="inline-flex items-center gap-2">
-                      <HardDrive size={15} className="text-brand" />
+                      <HardDrive size={16} className="text-brand" />
                       {t('landing:localCloud.compare.local')}
                     </span>
                   </th>
                   <th scope="col" className="px-4 py-3 font-bold text-primary w-[37.5%]">
                     <span className="inline-flex items-center gap-2">
-                      <Globe size={15} className="text-brand" />
+                      <Globe size={16} className="text-brand" />
                       {t('landing:localCloud.compare.cloud')}
                     </span>
                   </th>

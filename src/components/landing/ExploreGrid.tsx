@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
 import { ArrowRight, Check, FileUp, Landmark, Layers, LayoutDashboard, LineChart, Trophy, Wallet, Waypoints } from 'lucide-react';
 import { BrandChip } from './BrandChip';
-import { TiltCard } from './motion/TiltCard';
 import { Reveal } from './motion/Reveal';
 import { BrowserFrame, SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH } from './BrowserFrame';
 import { SHOWCASE_NAV_PAGES, type ShowcaseNavKey } from '../../config/publicNav';
@@ -34,7 +33,7 @@ const FeaturesVisual: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang: 'en' | 'fr' = i18n.language?.startsWith('fr') ? 'fr' : 'en';
   return (
-    <BrowserFrame address={t('landing:story.addressBar')} className="w-full shadow-lg">
+    <BrowserFrame address={t('landing:story.addressBar')} className="w-full">
       <div style={{ aspectRatio: `${SCREENSHOT_WIDTH} / ${SCREENSHOT_HEIGHT}` }}>
         <img
           src={`/screenshots/${lang}/dashboard.webp`}
@@ -57,7 +56,7 @@ const SyncVisual: React.FC = () => (
         <BrandChip name={bank.name} icon={bank.icon} size="sm" />
       </li>
     ))}
-    <li className="inline-flex items-center px-2.5 py-1 rounded-full border border-subtle bg-subtle text-secondary text-[11px] font-semibold">
+    <li className="inline-flex items-center px-2.5 py-1 rounded-full border border-subtle bg-subtle text-secondary text-xs font-semibold">
       +{SHOWCASE_BANKS.length - BANKS_ON_CARD}
     </li>
   </ul>
@@ -70,8 +69,8 @@ const FeatureList: React.FC = () => {
     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5 mb-6">
       {FEATURE_ITEMS.map(({ key, icon: Icon }) => (
         <li key={key} className="flex items-center gap-2.5 text-sm font-semibold text-primary">
-          <span className="w-7 h-7 rounded-lg bg-brand/10 text-brand flex items-center justify-center shrink-0" aria-hidden="true">
-            <Icon size={15} />
+          <span className="w-7 h-7 rounded-lg bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0" aria-hidden="true">
+            <Icon size={16} />
           </span>
           {t(`landing:explore.cards.features.items.${key}`)}
         </li>
@@ -111,14 +110,13 @@ export const ExploreGrid: React.FC = () => {
                 transition={{ delay: (index % 3) * LANDING_STAGGER_S, duration: LANDING_REVEAL_DURATION_S, ease: LANDING_EASE_OUT }}
                 className={`h-full flex ${wide ? 'md:col-span-2' : ''}`}
               >
-                <TiltCard
-                  maxTilt={3}
-                  className="relative h-full w-full rounded-2xl border border-subtle bg-card p-6 sm:p-8 hover:border-brand/40 transition-colors flex flex-col gap-6"
+                <div
+                  className="relative h-full w-full rounded-2xl border border-subtle bg-card p-6 sm:p-8 hover:border-strong transition-colors flex flex-col gap-6"
                 >
                   <div className={wide ? 'grid lg:grid-cols-2 gap-6 lg:gap-8 items-center' : 'flex flex-col gap-6 flex-1'}>
                     <div className="flex flex-col flex-1">
-                      <div className="w-11 h-11 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-5">
-                        <Icon size={21} aria-hidden="true" />
+                      <div className="w-11 h-11 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center mb-5">
+                        <Icon size={20} aria-hidden="true" />
                       </div>
                       <h3 className="text-lg sm:text-xl font-bold text-primary mb-2">{t(`landing:explore.cards.${page.key}.title`)}</h3>
                       <p className="text-sm text-secondary leading-relaxed mb-4">{t(`landing:explore.cards.${page.key}.body`)}</p>
@@ -144,12 +142,12 @@ export const ExploreGrid: React.FC = () => {
                         className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-brand after:absolute after:inset-0 after:rounded-2xl focus:outline-hidden focus-visible:after:ring-2 focus-visible:after:ring-primary"
                       >
                         <span>{t(`landing:explore.cards.${page.key}.cta`)}</span>
-                        <ArrowRight size={15} aria-hidden="true" />
+                        <ArrowRight size={16} aria-hidden="true" />
                       </Link>
                     </div>
                     {wide && <FeaturesVisual />}
                   </div>
-                </TiltCard>
+                </div>
               </m.li>
             );
           })}

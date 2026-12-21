@@ -68,11 +68,11 @@ export const ConsentBanner: React.FC = () => {
     <aside
       role="region"
       aria-label={t('legal:banner.title')}
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-lg z-50 bg-card border border-subtle rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-xl transition-all"
+      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-lg z-50 bg-card border border-subtle rounded-2xl p-4 sm:p-5 shadow-float backdrop-blur-sm transition-colors"
     >
       <div className="flex items-start justify-between gap-3 mb-2 sm:mb-3">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-brand/10 flex items-center justify-center text-brand shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-subtle border border-subtle flex items-center justify-center text-secondary shrink-0">
             <ShieldCheck size={16} />
           </div>
           <h3 className="text-sm font-bold text-primary">
@@ -99,7 +99,7 @@ export const ConsentBanner: React.FC = () => {
         <button
           type="button"
           onClick={handleRefuse}
-          className="w-full min-h-11 px-3 rounded-xl bg-subtle hover:bg-card-hover text-primary border border-subtle text-xs font-bold transition-all text-center"
+          className="w-full min-h-11 px-3 rounded-xl bg-subtle hover:bg-card-hover text-primary border border-subtle text-xs font-bold transition-colors text-center"
         >
           {t('legal:banner.refuseButton')}
         </button>
@@ -107,7 +107,7 @@ export const ConsentBanner: React.FC = () => {
         <button
           type="button"
           onClick={handleAccept}
-          className="w-full min-h-11 px-3 rounded-xl bg-subtle hover:bg-card-hover text-primary border border-subtle text-xs font-bold transition-all text-center"
+          className="w-full min-h-11 px-3 rounded-xl bg-subtle hover:bg-card-hover text-primary border border-subtle text-xs font-bold transition-colors text-center"
         >
           {t('legal:banner.acceptButton')}
         </button>
@@ -116,14 +116,14 @@ export const ConsentBanner: React.FC = () => {
       <div className="mt-2 sm:mt-3 text-center">
         {/* The app-only build has no /cookies route: the page lives on the showcase site */}
         {getAppTarget() === 'app' ? (
-          <LegalLink path="/cookies" onClick={() => setIsVisible(false)} className="inline-block py-1 text-[11px] text-brand hover:underline font-semibold">
+          <LegalLink path="/cookies" onClick={() => setIsVisible(false)} className="inline-block py-1 text-xs text-brand hover:underline font-semibold">
             {t('legal:banner.customizeLink')} &rarr;
           </LegalLink>
         ) : (
           <Link
             to={cookiesPath}
             onClick={() => setIsVisible(false)}
-            className="inline-block py-1 text-[11px] text-brand hover:underline font-semibold"
+            className="inline-block py-1 text-xs text-brand hover:underline font-semibold"
           >
             {t('legal:banner.customizeLink')} &rarr;
           </Link>

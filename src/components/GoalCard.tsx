@@ -41,7 +41,7 @@ const GoalCardComponent: React.FC<GoalCardProps> = ({ goal, onEdit, onDelete, on
     if (goal.color === 'indigo') iconBgClass = 'bg-accent-indigo/10 text-accent-indigo';
 
     return (
-        <div className="relative group rounded-xl bg-card p-6 shadow-lg border border-border hover:border-strong transition-all">
+        <div className="relative group rounded-2xl bg-card p-6 border border-border hover:border-strong transition-colors">
             {/* Actions (Only show if handlers provided) */}
             {(onPin || onEdit || onDelete) && (
                 // Always visible on touch screens (nothing to hover with) and when reached with the keyboard
@@ -78,8 +78,8 @@ const GoalCardComponent: React.FC<GoalCardProps> = ({ goal, onEdit, onDelete, on
                 <div className="pr-24 min-w-0">
                     <h3 className="text-lg font-bold text-primary truncate" title={goal.title}>{goal.title}</h3>
                     {goal.method === 'dynamic' && (
-                        <div className="flex items-center gap-1 text-[10px] font-bold text-accent-green mt-0.5">
-                            <Zap size={10} fill="currentColor" />
+                        <div className="flex items-center gap-1 text-xs font-bold text-accent-green mt-0.5">
+                            <Zap size={14} fill="currentColor" />
                             <span>{t('common:labels.autoTracking')}</span>
                         </div>
                     )}
@@ -93,7 +93,7 @@ const GoalCardComponent: React.FC<GoalCardProps> = ({ goal, onEdit, onDelete, on
                 </div>
                 <div className="w-full bg-subtle h-2 rounded-full overflow-hidden">
                     <div
-                        className={`h-full ${colorClass} transition-all relative overflow-hidden`}
+                        className={`h-full ${colorClass} transition-[width,height] relative overflow-hidden`}
                         style={{ width: `${entered ? progress : 0}%`, transitionDuration: `${ANIMATION_DURATION_MS}ms`, transitionTimingFunction: ANIMATION_EASING }}
                     ></div>
                 </div>
@@ -106,8 +106,8 @@ const GoalCardComponent: React.FC<GoalCardProps> = ({ goal, onEdit, onDelete, on
             {showDetailTags && goal.method === 'dynamic' && goal.linkedAssets && (
                 <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-border">
                     {goal.linkedAssets.map(link => (
-                        <span key={link.id} className="px-2 py-1 rounded-sm text-[10px] font-bold bg-subtle text-secondary border border-border flex items-center gap-1">
-                            <LinkIcon size={8} /> {link.percentage}% {link.name}
+                        <span key={link.id} className="px-2 py-1 rounded-sm text-xs font-bold bg-subtle text-secondary border border-border flex items-center gap-1">
+                            <LinkIcon size={14} /> {link.percentage}% {link.name}
                         </span>
                     ))}
                 </div>

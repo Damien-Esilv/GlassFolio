@@ -37,7 +37,7 @@ interface DownloadButtonProps {
 }
 
 const base =
-  'group relative overflow-hidden inline-flex items-center justify-between gap-4 whitespace-nowrap font-bold rounded-2xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
+  'group relative overflow-hidden inline-flex items-center justify-between gap-4 whitespace-nowrap font-bold rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[0.98] focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
 const sizes = { lg: 'text-base pl-6 pr-4 py-3.5', md: 'text-sm pl-5 pr-3 py-2.5' } as const;
 
 /**
@@ -47,15 +47,8 @@ const sizes = { lg: 'text-base pl-6 pr-4 py-3.5', md: 'text-sm pl-5 pr-3 py-2.5'
 export const DownloadButton: React.FC<DownloadButtonProps> = ({ os, label, format, href, size = 'lg', className = '' }) => {
   const content = (
     <>
-      {/* A soft light sweeps across the button on hover (not for reduced motion) */}
-      {href && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-linear-to-r from-transparent via-white/25 to-transparent -translate-x-full transition-transform duration-700 ease-out group-hover:translate-x-[300%] motion-reduce:hidden"
-        />
-      )}
       <span className="relative inline-flex items-center gap-3">
-        <span className="inline-flex transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none">
+        <span className="inline-flex">
           <OsLogo os={os} size={size === 'lg' ? 24 : 20} />
         </span>
         <span>{label}</span>
@@ -84,7 +77,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({ os, label, forma
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
       transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className={`${base} ${sizes[size]} bg-primary hover:bg-primary-hover text-white shadow-lg ${className}`}
+      className={`${base} ${sizes[size]} bg-primary hover:bg-primary-hover text-white ${className}`}
     >
       {content}
     </m.a>

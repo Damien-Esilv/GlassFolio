@@ -1,8 +1,8 @@
 import React from 'react';
 import {
-    ANIMATION_DURATION_MS,
     ANIMATION_EASING,
-    ENTRANCE_START_SCALE,
+    ENTRANCE_DURATION_MS,
+    ENTRANCE_RISE_PX,
     MAX_STAGGER_STEPS,
     STAGGER_DELAY_MS,
 } from '../../constants/animations';
@@ -16,14 +16,14 @@ interface RevealProps {
     children: React.ReactNode;
 }
 
-/** A card that fades and grows in, with the common duration, easing and stagger of the app. */
+/** A card that fades in and rises a few pixels, with the common duration, easing and stagger of the app. */
 export const Reveal: React.FC<RevealProps> = ({ active, index = 0, className = '', children }) => (
     <div
-        className={`transition-all ${className}`}
+        className={`transition-[opacity,transform] ${className}`}
         style={{
             opacity: active ? 1 : 0,
-            transform: active ? 'scale(1)' : `scale(${ENTRANCE_START_SCALE})`,
-            transitionDuration: `${ANIMATION_DURATION_MS}ms`,
+            transform: active ? 'translateY(0px)' : `translateY(${ENTRANCE_RISE_PX}px)`,
+            transitionDuration: `${ENTRANCE_DURATION_MS}ms`,
             transitionTimingFunction: ANIMATION_EASING,
             transitionDelay: `${Math.min(index, MAX_STAGGER_STEPS) * STAGGER_DELAY_MS}ms`,
         }}

@@ -82,7 +82,7 @@ export const TrendValue: React.FC<TrendValueProps> = ({
   const IconComponent = value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus;
 
   // The caller's weight and colour win: with both classes on the element, the order of the generated CSS
-  // decided, so a "font-extrabold" headline figure was drawn semibold next to its bold neighbours.
+  // decided, so a "font-extrabold" headline figure was drawn heavier than its neighbours.
   const weight = FONT_WEIGHT_CLASS.test(className) ? '' : 'font-semibold';
   const colour = TEXT_COLOUR_CLASS.test(className) ? '' : tokens.text;
 

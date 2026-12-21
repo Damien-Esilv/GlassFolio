@@ -19,8 +19,9 @@ import { CountUpMoney } from '../../components/cashflow/CountUp';
 import { useCashflow } from './CashflowLayout';
 import { resolvePeriod } from '../../services/cashflow/period';
 import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
+import { CHART_AXIS_TICK } from '../../constants/charts';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 
 const CategoryRing: React.FC<{
     items: CashflowCategoryTotal[];
@@ -64,7 +65,7 @@ const CategoryRing: React.FC<{
                             const item = active ? (payload?.[0]?.payload as CashflowCategoryTotal | undefined) : undefined;
                             if (!item) return null;
                             return (
-                                <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs">
+                                <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs">
                                     <p className="font-bold text-primary">{labels.categoryName(item.categoryId)}</p>
                                     <p className="text-secondary tabular-nums">{labels.money(item.amount)} · {labels.percent(item.share)}</p>
                                 </div>
@@ -74,7 +75,7 @@ const CategoryRing: React.FC<{
                 </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{title}</span>
+                <span className="text-xs font-bold text-tertiary">{title}</span>
                 <span className="text-2xl font-bold text-primary tabular-nums"><CountUpMoney value={total} labels={labels} /></span>
                 <span className="text-xs text-tertiary">{t('cashflow:categoriesPage.operations', { count })}</span>
             </div>
@@ -123,18 +124,18 @@ const CategoryDetail: React.FC<{
                 </Link>
             </div>
             <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-tertiary mb-2">{t('cashflow:categoriesPage.detailTitle')}</p>
+                <p className="text-xs font-bold text-tertiary mb-2">{t('cashflow:categoriesPage.detailTitle')}</p>
                 <div className="h-[180px]">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={history} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
-                            <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-tertiary)', fontSize: 10, fontWeight: 600 }} />
+                            <XAxis dataKey="label" axisLine={false} tickLine={false} tick={CHART_AXIS_TICK} />
                             <Tooltip
                                 cursor={CHART_BAR_CURSOR}
                                 content={({ active, payload }) => {
                                     const row = active ? (payload?.[0]?.payload as { month: string; amount: number } | undefined) : undefined;
                                     if (!row) return null;
                                     return (
-                                        <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs">
+                                        <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs">
                                             <p className="font-bold text-primary capitalize">{labels.monthName(row.month)}</p>
                                             <p className="text-secondary tabular-nums">{labels.money(row.amount)}</p>
                                         </div>
@@ -148,7 +149,7 @@ const CategoryDetail: React.FC<{
             </div>
             {category.children.length > 0 && (
                 <div className="space-y-2">
-                    <p className="text-xs font-bold uppercase tracking-wider text-tertiary">{t('cashflow:categoriesPage.subcategories')}</p>
+                    <p className="text-xs font-bold text-tertiary">{t('cashflow:categoriesPage.subcategories')}</p>
                     <ul className="space-y-1.5">
                         {category.children.map(child => (
                             <li key={child.categoryId} className="flex items-center justify-between gap-3 text-sm">
@@ -161,7 +162,7 @@ const CategoryDetail: React.FC<{
             )}
             {merchants.length > 0 && (
                 <div className="space-y-2">
-                    <p className="text-xs font-bold uppercase tracking-wider text-tertiary">{t('cashflow:categoriesPage.merchants')}</p>
+                    <p className="text-xs font-bold text-tertiary">{t('cashflow:categoriesPage.merchants')}</p>
                     <ul className="divide-y divide-subtle">
                         {merchants.map(merchant => (
                             <li key={merchant.label} className="flex items-center gap-3 py-2">
@@ -208,7 +209,7 @@ const CashflowCategories: React.FC = () => {
                             type="button"
                             aria-pressed={kind === option}
                             onClick={() => { setKind(option); setSelected(null); }}
-                            className={`px-4 py-1.5 rounded-lg text-sm font-bold ${kind === option ? 'bg-card text-brand shadow-xs border border-subtle' : 'text-secondary'}`}
+                            className={`px-4 py-1.5 rounded-lg text-sm font-bold ${kind === option ? 'bg-card text-brand border border-subtle' : 'text-secondary'}`}
                         >
                             {t(option === 'expense' ? 'cashflow:categoriesPage.expenses' : 'cashflow:categoriesPage.income')}
                         </button>
@@ -238,7 +239,7 @@ const CashflowCategories: React.FC = () => {
                                     >
                                         <span className="min-w-0">
                                             <CategoryBadge categoryId={item.categoryId} name={labels.categoryName(item.categoryId)} customCategories={customCategories} />
-                                            <span className="block text-[11px] text-tertiary mt-1">
+                                            <span className="block text-xs text-tertiary mt-1">
                                                 {labels.percent(item.share)} · {item.deltaVsAverage === null ? t('cashflow:categoriesPage.noAverage') : t('cashflow:categoriesPage.vsAverage')}
                                             </span>
                                         </span>

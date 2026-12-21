@@ -21,7 +21,7 @@ import { CountUpMoney, CountUpPercent } from '../../components/cashflow/CountUp'
 import { ForecastCard } from '../../components/cashflow/ForecastCard';
 import { useCashflow } from './CashflowLayout';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 
 type OverviewTab = 'income' | 'expenses' | 'recurring';
 
@@ -41,7 +41,7 @@ const relativeChange = (current: number, previous: number | undefined): number |
 
 const HeroChip: React.FC<{ label: string; value: React.ReactNode; cssVar: string; change?: number | null; goodDirection?: 'up' | 'down' }> = ({ label, value, cssVar, change, goodDirection = 'up' }) => (
     <div className="flex-1 min-w-36 rounded-xl bg-subtle border border-subtle px-4 py-3 flex flex-col items-start gap-1">
-        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-tertiary"><ColorDot cssVar={cssVar} />{label}</p>
+        <p className="flex items-center gap-2 text-xs font-bold text-tertiary"><ColorDot cssVar={cssVar} />{label}</p>
         <p className="text-lg font-bold text-primary tabular-nums">{value}</p>
         {change !== null && change !== undefined && <TrendBadge value={change} goodDirection={goodDirection} showIcon />}
     </div>
@@ -66,7 +66,7 @@ const CategoryList: React.FC<{
                     <div className="h-1.5 rounded-full bg-subtle overflow-hidden" aria-hidden="true">
                         <div className="h-full rounded-full" style={{ width: `${Math.round(item.share * 100)}%`, backgroundColor: getCashflowCategoryTokens(item.categoryId, customCategories).cssVar }} />
                     </div>
-                    <p className="text-[11px] text-tertiary">
+                    <p className="text-xs text-tertiary">
                         {labels.percent(item.share)} · {t('cashflow:categoriesPage.operations', { count: item.count })}
                     </p>
                 </li>
@@ -106,7 +106,7 @@ const CashflowOverview: React.FC = () => {
             <section className={`${card} space-y-6`}>
                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                     <div className="space-y-1">
-                        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-tertiary">
+                        <p className="flex items-center gap-2 text-xs font-bold text-tertiary">
                             <ColorDot cssVar={CASHFLOW_ROLE_TOKENS.available.cssVar} />{heroLabel}
                         </p>
                         <TrendValue value={summary.available} currency={currency} locale={labels.locale} decimals={0} animated className="text-4xl sm:text-5xl font-bold" />
@@ -159,9 +159,9 @@ const CashflowOverview: React.FC = () => {
                                 role="tab"
                                 aria-selected={tab === key}
                                 onClick={() => setTab(key)}
-                                className={`px-3 py-2 rounded-lg text-center transition-all ${tab === key ? 'bg-card shadow-xs border border-subtle' : ''}`}
+                                className={`px-3 py-2 rounded-lg text-center transition-colors ${tab === key ? 'bg-card border border-subtle' : ''}`}
                             >
-                                <span className="block text-[11px] font-semibold text-tertiary">{label}</span>
+                                <span className="block text-xs font-semibold text-tertiary">{label}</span>
                                 <span className={`block text-sm sm:text-base font-bold tabular-nums ${tab === key ? 'text-brand' : 'text-primary'}`}><CountUpMoney value={value} labels={labels} /></span>
                             </button>
                         ))}
@@ -189,11 +189,11 @@ const CashflowOverview: React.FC = () => {
 
                 <div className="space-y-6">
                     <section className={`${card} space-y-2`}>
-                        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-tertiary"><ColorDot cssVar={CASHFLOW_ROLE_TOKENS.savings.cssVar} />{t('cashflow:kpi.savingsInvested')}</p>
+                        <p className="flex items-center gap-2 text-xs font-bold text-tertiary"><ColorDot cssVar={CASHFLOW_ROLE_TOKENS.savings.cssVar} />{t('cashflow:kpi.savingsInvested')}</p>
                         <p className="text-2xl font-bold text-primary tabular-nums"><CountUpMoney value={summary.savingsInvested} labels={labels} /></p>
                     </section>
                     <section className={`${card} space-y-3`}>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-tertiary">{t('cashflow:kpi.passiveCoverage')}</p>
+                        <p className="text-xs font-bold text-tertiary">{t('cashflow:kpi.passiveCoverage')}</p>
                         <p className="text-2xl font-bold text-primary tabular-nums"><CountUpPercent ratio={summary.passiveCoverage} labels={labels} decimals={1} /></p>
                         <div className="h-2 rounded-full bg-subtle overflow-hidden" aria-hidden="true">
                             <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.round(summary.passiveCoverage * 100))}%`, backgroundColor: getCashflowCategoryTokens('investment_income').cssVar }} />

@@ -20,9 +20,9 @@ export const DesktopAboutCard: React.FC = () => {
     })();
 
     return (
-        <div className="bg-card rounded-xl p-6 shadow-lg border border-border">
+        <div className="bg-card rounded-2xl p-6 border border-border">
             <div className="flex items-start gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-brand flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                     <Laptop size={20} aria-hidden="true" />
                 </div>
                 <div>
@@ -75,7 +75,7 @@ export const DesktopAboutCard: React.FC = () => {
                             onClick={() => void setAutoCheck(!info.autoUpdateCheck)}
                             className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${info.autoUpdateCheck ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
                         >
-                            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow-sm transition-transform ${info.autoUpdateCheck ? 'translate-x-5' : ''}`} />
+                            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card transition-transform ${info.autoUpdateCheck ? 'translate-x-5' : ''}`} />
                         </button>
                     </div>
                 )}

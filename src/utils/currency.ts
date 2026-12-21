@@ -51,6 +51,42 @@ export function roundCurrency(value: number, decimals: number = 2): number {
  * @param locale Locale code such as 'en-US' or 'fr-FR'
  * @param options Intl.NumberFormatOptions override
  */
+/** One run of a formatted amount; `minor` runs (currency sign, decimal separator, decimals) print muted. */
+export interface StatementSegment {
+  text: string;
+  minor: boolean;
+}
+
+const MINOR_PARTS = new Set<Intl.NumberFormatPartTypes>(['currency', 'decimal', 'fraction']);
+
+/**
+ * The same text as {@link formatCurrency}, cut into runs so an amount can print like a bank statement
+ * (TGLA-339): whole units in full ink, currency sign and decimals muted. The space that only joins the
+ * sign to the figure follows the sign. A currency Intl does not know comes back as one full-ink run.
+ */
+export function formatCurrencySegments(
+  value: number,
+  currency: string = 'USD',
+  locale: string = 'en-US',
+  options: Intl.NumberFormatOptions = {}
+): StatementSegment[] {
+  let parts: Intl.NumberFormatPart[];
+  try {
+    parts = new Intl.NumberFormat(locale, { style: 'currency', currency: currency.toUpperCase(), ...options }).formatToParts(value);
+  } catch {
+    return [{ text: formatCurrency(value, currency, locale, options), minor: false }];
+  }
+  const segments: StatementSegment[] = [];
+  parts.forEach((part, index) => {
+    const nextToCurrency = parts[index - 1]?.type === 'currency' || parts[index + 1]?.type === 'currency';
+    const minor = MINOR_PARTS.has(part.type) || (part.type === 'literal' && nextToCurrency);
+    const last = segments[segments.length - 1];
+    if (last && last.minor === minor) last.text += part.value;
+    else segments.push({ text: part.value, minor });
+  });
+  return segments;
+}
+
 export function formatCurrency(
   value: number,
   currency: string = 'USD',

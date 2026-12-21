@@ -50,14 +50,14 @@ export const InstallTerminal: React.FC = () => {
   ];
 
   return (
-    <div ref={ref} className="landing-terminal rounded-2xl border border-strong shadow-2xl overflow-hidden">
+    <div ref={ref} className="landing-terminal rounded-2xl border border-strong overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-subtle bg-card">
         <div className="flex items-center gap-1.5" aria-hidden="true">
           <span className="w-2.5 h-2.5 rounded-full bg-negative opacity-70" />
           <span className="w-2.5 h-2.5 rounded-full bg-warning opacity-70" />
           <span className="w-2.5 h-2.5 rounded-full bg-positive opacity-70" />
         </div>
-        <span className="text-[11px] font-semibold text-tertiary truncate">
+        <span className="text-xs font-semibold text-tertiary truncate">
           {t('landing:localCloud.terminal.title')}
         </span>
         <div className="flex items-center gap-1.5">

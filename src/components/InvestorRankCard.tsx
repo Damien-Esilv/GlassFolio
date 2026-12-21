@@ -5,7 +5,7 @@ import {
     INVESTOR_RANKS, 
     gamificationService 
 } from '../services/gamificationService';
-import { Award, Lock, CheckCircle2, Palette, Sparkles, ChevronRight, Check } from 'lucide-react';
+import { Award, Lock, CheckCircle2, Palette, ChevronRight, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AnimatedNumber } from './ui/AnimatedNumber';
 import { useEntranceAnimation } from '../hooks/useEntranceAnimation';
@@ -36,16 +36,15 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
     return (
         <div className="space-y-6">
             {/* Current Rank Showcase Hero */}
-            <div className="p-6 rounded-xl bg-card border border-subtle relative overflow-hidden shadow-lg">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-brand/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="p-6 rounded-2xl bg-card border border-subtle relative overflow-hidden">
 
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
                     <div className="flex items-center gap-5">
-                        <div className="w-12 h-12 rounded-xl bg-brand/10 border border-brand/30 flex items-center justify-center text-brand shrink-0 shadow-inner">
+                        <div className="w-12 h-12 rounded-xl bg-subtle border border-subtle flex items-center justify-center text-brand shrink-0">
                             <Award size={24} />
                         </div>
                         <div>
-                            <span className="text-xs font-black uppercase tracking-wider text-secondary">
+                            <span className="text-xs font-black text-secondary">
                                 {t('gamification:ranks.currentRank')}
                             </span>
                             <h2 className="text-lg font-bold text-primary flex items-center gap-2">
@@ -70,11 +69,11 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
                         </div>
                         <div className="w-full bg-subtle h-2.5 rounded-full overflow-hidden">
                             <div 
-                                className="h-full bg-brand rounded-full transition-all"
+                                className="h-full bg-brand rounded-full transition-[width,height]"
                                 style={{ width: `${entered ? progress.progressPercent : 0}%`, transitionDuration: `${ANIMATION_DURATION_MS}ms`, transitionTimingFunction: ANIMATION_EASING }}
                             />
                         </div>
-                        <p className="text-[11px] text-tertiary mt-2 text-right">
+                        <p className="text-xs text-tertiary mt-2 text-right">
                             {t('gamification:xpToNext', { 
                                 xp: progress.levelRange - progress.xpInCurrentLevel, 
                                 nextLevel: currentLevel + 1 
@@ -85,9 +84,9 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
             </div>
 
             {/* Ranks Ladder */}
-            <div className="p-6 rounded-xl bg-card border border-subtle space-y-4">
+            <div className="p-6 rounded-2xl bg-card border border-subtle space-y-4">
                 <h3 className="text-lg font-bold text-primary flex items-center gap-2">
-                    <Sparkles size={18} className="text-brand" />
+                    <Award size={18} className="text-tertiary" />
                     {t('gamification:ranks.title')}
                 </h3>
 
@@ -99,9 +98,9 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
                         return (
                             <div 
                                 key={rank.rankId}
-                                className={`p-4 rounded-2xl border transition-all ${
+                                className={`p-4 rounded-2xl border transition-colors ${
                                     isCurrent 
-                                        ? 'bg-brand/5 border-brand shadow-xs' 
+                                        ? 'bg-subtle border-strong' 
                                         : isUnlocked 
                                             ? 'bg-subtle/30 border-subtle' 
                                             : 'bg-subtle/10 border-subtle opacity-60'
@@ -130,7 +129,7 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
             </div>
 
             {/* Unlockable Themes */}
-            <div className="p-6 rounded-3xl bg-card border border-subtle space-y-4">
+            <div className="p-6 rounded-[20px] bg-card border border-subtle space-y-4">
                 <h3 className="text-lg font-bold text-primary flex items-center gap-2">
                     <Palette size={18} className="text-brand" />
                     {t('gamification:themes.title')}
@@ -138,7 +137,7 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                     {themeRewards.map((theme) => {
-                        const isActive = (user?.preferences?.theme || 'night') === theme.themeKey;
+                        const isActive = (user?.preferences?.theme || 'light') === theme.themeKey;
 
                         return (
                             <div 
@@ -152,11 +151,11 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
                                         handleApplyTheme(theme.themeKey);
                                     }
                                 }}
-                                className={`p-4 rounded-2xl border transition-all flex flex-col justify-between text-left ${
+                                className={`p-4 rounded-2xl border transition-colors flex flex-col justify-between text-left ${
                                     theme.unlocked 
                                         ? isActive
-                                            ? 'bg-card border-brand shadow-md ring-2 ring-brand/20 cursor-default'
-                                            : 'bg-card border-subtle hover:border-brand/60 hover:shadow-xs cursor-pointer group' 
+                                            ? 'bg-subtle border-strong cursor-default'
+                                            : 'bg-card border-subtle hover:border-strong cursor-pointer group' 
                                         : 'bg-subtle/20 border-subtle opacity-60 cursor-not-allowed'
                                 }`}
                             >
@@ -173,12 +172,12 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
                                         </div>
                                         {theme.unlocked ? (
                                             isActive ? (
-                                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-full">
-                                                    <Check size={11} className="stroke-3" />
+                                                <span className="inline-flex items-center gap-1 text-xs font-bold text-brand bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-full">
+                                                    <Check size={14} className="stroke-3" />
                                                     {t('gamification:themes.active', { defaultValue: 'Actif' })}
                                                 </span>
                                             ) : (
-                                                <span className="text-[10px] font-bold text-positive bg-positive-subtle px-2 py-0.5 rounded-full">
+                                                <span className="text-xs font-bold text-positive bg-positive-subtle px-2 py-0.5 rounded-full">
                                                     {t('gamification:unlocked')}
                                                 </span>
                                             )
@@ -193,17 +192,17 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
                                 <div className="mt-3 pt-2 border-t border-subtle/50 flex items-center justify-between">
                                     {theme.unlocked ? (
                                         isActive ? (
-                                            <span className="text-[11px] font-bold text-brand">
+                                            <span className="text-xs font-bold text-brand">
                                                 {t('gamification:themes.currentlyActive', { defaultValue: 'Thème activé' })}
                                             </span>
                                         ) : (
-                                            <span className="text-[11px] font-bold text-secondary group-hover:text-brand flex items-center gap-1 transition-colors">
+                                            <span className="text-xs font-bold text-secondary group-hover:text-brand flex items-center gap-1 transition-colors">
                                                 {t('gamification:themes.apply', { defaultValue: 'Appliquer' })}
-                                                <ChevronRight size={12} />
+                                                <ChevronRight size={14} />
                                             </span>
                                         )
                                     ) : (
-                                        <p className="text-[11px] text-tertiary">
+                                        <p className="text-xs text-tertiary">
                                             {t('gamification:themes.unlockAt', { level: theme.requiredLevel })}
                                         </p>
                                     )}

@@ -68,7 +68,7 @@ export const AllDownloads: React.FC<AllDownloadsProps> = ({ detected, open, onTo
           <span className="block text-sm text-secondary mt-0.5">{t('download:all.subtitle')}</span>
         </span>
         <ChevronDown
-          size={22}
+          size={20}
           aria-hidden="true"
           className={`shrink-0 text-brand transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
         />
@@ -97,13 +97,13 @@ export const AllDownloads: React.FC<AllDownloadsProps> = ({ detected, open, onTo
                   onClick={() => setChosen(os)}
                   onKeyDown={(event) => handleTabKey(event, index)}
                   className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary ${
-                    active === os ? 'bg-card text-primary shadow-md' : 'text-secondary hover:text-primary'
+                    active === os ? 'bg-card text-primary' : 'text-secondary hover:text-primary'
                   }`}
                 >
                   {OS_ICONS[os]}
                   <span>{t(`download:platforms.${os}.name`)}</span>
                   {detected === os && (
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-brand bg-brand/10 border border-brand/30 rounded-full px-2 py-0.5">
+                    <span className="text-xs font-bold text-brand bg-brand/10 border border-brand/30 rounded-full px-2 py-0.5">
                       {t('download:all.yours')}
                     </span>
                   )}
@@ -124,7 +124,7 @@ export const AllDownloads: React.FC<AllDownloadsProps> = ({ detected, open, onTo
                         transition={{ delay: 0.12 + index * 0.09, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                         className="flex flex-col sm:flex-row sm:items-center gap-5 rounded-2xl border border-subtle bg-subtle/50 p-5 sm:p-6"
                       >
-                        <div className="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">{OS_ICONS[os]}</div>
+                        <div className="w-12 h-12 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">{OS_ICONS[os]}</div>
                         <div className="flex-1 min-w-0">
                           <p className="text-base font-bold text-primary">{t(`download:platforms.${os}.variants.${item.id}`)}</p>
                           <p className="text-xs text-tertiary mt-1 break-all">{item.file}</p>

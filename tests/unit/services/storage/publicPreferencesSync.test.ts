@@ -45,13 +45,13 @@ describe('publicPreferencesSync service', () => {
       expect(isPublicBaseTheme('unknown')).toBe(false);
     });
 
-    it('safely maps custom, unlocked, or unknown themes to a stable public fallback (night)', () => {
+    it('safely maps custom, unlocked, or unknown themes to a stable public fallback (dark themes to night, the rest to light)', () => {
       expect(getPublicThemeFallback('light')).toBe('light');
       expect(getPublicThemeFallback('dark')).toBe('dark');
       expect(getPublicThemeFallback('night')).toBe('night');
       expect(getPublicThemeFallback('emerald')).toBe('night');
       expect(getPublicThemeFallback('cyber')).toBe('night');
-      expect(getPublicThemeFallback('any-future-theme')).toBe('night');
+      expect(getPublicThemeFallback('any-future-theme')).toBe('light');
     });
   });
 

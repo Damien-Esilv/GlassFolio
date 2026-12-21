@@ -31,7 +31,7 @@ export const CloudStorageStatusCard: React.FC = () => {
     const healthColorClass = isExceeded || status.syncError ? 'text-negative' : isWarning ? 'text-warning' : 'text-positive';
 
     return (
-        <div className="bg-card rounded-xl p-6 shadow-lg border border-border" data-testid="cloud-storage-status">
+        <div className="bg-card rounded-2xl p-6 border border-border" data-testid="cloud-storage-status">
             <h2 className="text-xl font-semibold text-primary mb-2 flex items-center gap-2">
                 <Cloud size={20} className="text-primary" />
                 {t('cloudSync.settings.title')}
@@ -56,7 +56,7 @@ export const CloudStorageStatusCard: React.FC = () => {
                     className="h-2 w-full rounded-full bg-subtle overflow-hidden"
                 >
                     <div
-                        className={`h-full rounded-full transition-all ${barClass}`}
+                        className={`h-full rounded-full transition-[width,height] ${barClass}`}
                         style={{ width: `${clampedPercent}%` }}
                     />
                 </div>

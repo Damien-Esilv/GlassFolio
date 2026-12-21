@@ -123,7 +123,7 @@ export const VehicleDetailsFields: React.FC<FieldsProps<VehicleInput>> = ({ valu
                 <TextField id={`${id}-first`} label={t('vehicles.firstYear')} value={numberText(value.firstYearPercent ?? DEFAULT_DEPRECIATION.firstYearPercent)} onChange={first => set({ firstYearPercent: parseNumber(first) })} className={fieldClass} labelClass={labelClass} numeric="decimal" />
                 <TextField id={`${id}-yearly`} label={t('vehicles.yearly')} value={numberText(value.yearlyPercent ?? DEFAULT_DEPRECIATION.yearlyPercent)} onChange={yearly => set({ yearlyPercent: parseNumber(yearly) })} className={fieldClass} labelClass={labelClass} numeric="decimal" />
             </div>
-            <p className="text-[11px] text-tertiary">{t('vehicles.curveHint')}</p>
+            <p className="text-xs text-tertiary">{t('vehicles.curveHint')}</p>
             {built.ok === false && <p className="text-xs text-error" aria-live="polite">{t(`vehicles.errors.${built.error}`)}</p>}
         </fieldset>
     );
@@ -167,7 +167,7 @@ export const PrivateEquityDetailsFields: React.FC<FieldsProps<PrivateEquityInput
                     </div>
                 </div>
             )}
-            <p className="text-[11px] text-tertiary">{t(lent ? 'unlisted.lentHint' : 'unlisted.sharesHint')}</p>
+            <p className="text-xs text-tertiary">{t(lent ? 'unlisted.lentHint' : 'unlisted.sharesHint')}</p>
             {built.ok === false && <p className="text-xs text-error" aria-live="polite">{t(`unlisted.errors.${built.error}`)}</p>}
         </fieldset>
     );

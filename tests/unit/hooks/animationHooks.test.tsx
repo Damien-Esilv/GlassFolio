@@ -9,7 +9,8 @@ import {
   ANIMATION_DURATION_MS,
   ANIMATION_EASING,
   ENTRANCE_DELAY_MS,
-  ENTRANCE_START_SCALE,
+  ENTRANCE_DURATION_MS,
+  ENTRANCE_RISE_PX,
   MAX_STAGGER_STEPS,
   STAGGER_DELAY_MS,
 } from '../../../src/constants/animations';
@@ -113,20 +114,20 @@ describe('animations share one clock', () => {
   });
 
   describe('Reveal', () => {
-    it('is hidden and slightly small until active, then fully shown, with the common duration and easing', () => {
+    it('is hidden and slightly low until active, then rises into place, with the entrance duration and the common easing', () => {
       const { rerender } = render(<Reveal active={false}><span>card</span></Reveal>);
       const box = () => screen.getByText('card').parentElement as HTMLElement;
       expect(box().style.opacity).toBe('0');
-      expect(box().style.transform).toBe(`scale(${ENTRANCE_START_SCALE})`);
-      expect(box().style.transitionDuration).toBe(`${ANIMATION_DURATION_MS}ms`);
-      expect(box().style.transitionTimingFunction).toBe(ANIMATION_EASING);
+      expect(box().style.transform).toBe(`translateY(${ENTRANCE_RISE_PX}px)`);
+      expect(box().style.transitionDuration).toBe(`${ENTRANCE_DURATION_MS}ms`);
+      expect(box().style.transitionTimingFunction.replace(/\s/g, '')).toBe(ANIMATION_EASING);
 
       rerender(<Reveal active><span>card</span></Reveal>);
       expect(box().style.opacity).toBe('1');
-      expect(box().style.transform).toBe('scale(1)');
+      expect(box().style.transform).toBe('translateY(0px)');
     });
 
-    it('staggers its cards, and stops delaying after a dozen so a long grid still shows quickly', () => {
+    it('staggers its cards, and stops delaying after a few so a long grid still shows quickly', () => {
       render(<><Reveal active index={0}><i>a</i></Reveal><Reveal active index={3}><i>b</i></Reveal><Reveal active index={40}><i>c</i></Reveal></>);
       const delay = (text: string) => (screen.getByText(text).parentElement as HTMLElement).style.transitionDelay;
       expect(delay('a')).toBe('0ms');

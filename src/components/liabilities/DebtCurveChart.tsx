@@ -8,9 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animations';
 import { formatCurrency } from '../../utils/currency';
+import { CHART_AXIS_TICK, CHART_GRID } from '../../constants/charts';
 
 const BRAND = 'var(--color-primary)';
-const AXIS_TICK = { fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 };
 
 interface CurvePoint { date: string; debt: number }
 interface ChartPoint { date: string; debt: number; paid: number | null; projected: number | null }
@@ -46,8 +46,8 @@ const DebtTooltip: React.FC<{
     const when = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
         .format(new Date(`${point.date.slice(0, 10)}T00:00:00Z`));
     return (
-        <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs">
-            <p className="text-[10px] text-tertiary first-letter:uppercase">{when}{point.date > today ? ` · ${t('liabilities:chart.projected')}` : ''}</p>
+        <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs">
+            <p className="text-xs text-tertiary first-letter:uppercase">{when}{point.date > today ? ` · ${t('liabilities:chart.projected')}` : ''}</p>
             <p className="text-tertiary">{t('liabilities:chart.remaining')}</p>
             <p className="text-sm font-bold text-primary tabular-nums">
                 {formatCurrency(point.debt, currency, locale, { maximumFractionDigits: 0 })}
@@ -79,13 +79,13 @@ export const DebtCurveChart: React.FC<DebtCurveChartProps> = ({ data, today, cur
                         <stop offset="95%" stopColor={BRAND} stopOpacity={0} />
                     </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="var(--border-subtle)" strokeDasharray="3 6" />
+                <CartesianGrid {...CHART_GRID} />
                 <XAxis
                     dataKey="date"
                     tickFormatter={year}
                     axisLine={false}
                     tickLine={false}
-                    tick={AXIS_TICK}
+                    tick={CHART_AXIS_TICK}
                     interval="preserveStartEnd"
                     minTickGap={48}
                     dy={8}
@@ -94,7 +94,7 @@ export const DebtCurveChart: React.FC<DebtCurveChartProps> = ({ data, today, cur
                     tickFormatter={(value: number) => compact.format(value)}
                     axisLine={false}
                     tickLine={false}
-                    tick={AXIS_TICK}
+                    tick={CHART_AXIS_TICK}
                     width={64}
                 />
                 <Tooltip
@@ -108,7 +108,7 @@ export const DebtCurveChart: React.FC<DebtCurveChartProps> = ({ data, today, cur
                         x={todayPoint}
                         stroke="var(--text-tertiary)"
                         strokeDasharray="2 4"
-                        label={{ value: t('liabilities:chart.today'), position: 'top', fill: 'var(--text-tertiary)', fontSize: 11 }}
+                        label={{ value: t('liabilities:chart.today'), position: 'top', fill: 'var(--text-tertiary)', fontSize: 12 }}
                     />
                 )}
                 <Area

@@ -40,9 +40,11 @@ import {
 
 function getInitialAuthPreferences(): NonNullable<User['preferences']> {
     const storedTheme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY);
+    const domTheme = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') : null;
+    // Light unless a dark theme was chosen (stored, or already applied to the page)
     const validTheme = storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'night'
         ? storedTheme
-        : (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'night');
+        : (domTheme === 'dark' || domTheme === 'night' ? domTheme : 'light');
 
     const storedLang = appStorage.getItem(PUBLIC_LANG_STORAGE_KEY);
     const validLang = storedLang === 'fr' || storedLang === 'en'
@@ -450,7 +452,7 @@ export class LocalAuthProvider implements IAuthProvider {
                     dateFormat: 'DD/MM/YYYY',
                     notifications: true,
                     ...(existingDemo?.preferences || {}),
-                    theme: storedTheme || existingDemo?.preferences?.theme || 'night',
+                    theme: storedTheme || existingDemo?.preferences?.theme || 'light',
                     language: storedLang || existingDemo?.preferences?.language || 'fr',
                     fiscalProfile: {
                         familyStatus: 'married',

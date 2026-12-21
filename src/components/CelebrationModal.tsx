@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Trophy, Star, Sparkles, ChevronRight } from 'lucide-react';
+import { Trophy, Star, Award, ChevronRight } from 'lucide-react';
 import Button from './Button';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 
@@ -115,7 +115,7 @@ const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onClose, da
 
     return createPortal(
         <div 
-            className="fixed inset-0 z-100050 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 z-100050 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
             onClick={onClose}
             role="dialog"
             aria-modal="true"
@@ -128,19 +128,18 @@ const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onClose, da
 
             {/* Modal Card */}
             <div 
-                className="relative z-20 w-full max-w-md bg-card border border-subtle rounded-3xl p-8 shadow-2xl text-center transform"
+                className="relative z-20 w-full max-w-md bg-card border border-subtle rounded-[20px] p-8 shadow-float text-center"
                 onClick={e => e.stopPropagation()}
             >
-                {/* Animated Glowing Icon */}
-                <div className="relative mx-auto mb-6 flex items-center justify-center w-24 h-24">
-                    <div className="absolute inset-0 rounded-full bg-brand/20 blur-xl animate-pulse" />
-                    <div className="relative flex items-center justify-center w-20 h-20 rounded-2xl bg-brand/10 border border-brand/30 text-brand shadow-inner">
+                {/* The award's mark, flat: no glow, no bounce, no spin */}
+                <div className="relative mx-auto mb-6 flex items-center justify-center w-16 h-16">
+                    <div className="relative flex items-center justify-center w-16 h-16 rounded-2xl bg-subtle border border-subtle text-brand">
                         {isLevelUp ? (
-                            <Star size={40} className="animate-bounce" />
+                            <Star size={32} />
                         ) : isRank ? (
-                            <Sparkles size={40} className="animate-spin-slow" />
+                            <Award size={32} />
                         ) : (
-                            <Trophy size={40} />
+                            <Trophy size={32} />
                         )}
                     </div>
                 </div>
@@ -175,7 +174,7 @@ const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onClose, da
                 {/* Action button */}
                 <Button 
                     onClick={onClose} 
-                    className="w-full py-3 flex items-center justify-center gap-2 text-base font-bold shadow-lg shadow-brand/20"
+                    className="w-full py-3 flex items-center justify-center gap-2 text-base font-bold"
                 >
                     <span>{t('gamification:celebration.continue')}</span>
                     <ChevronRight size={18} />

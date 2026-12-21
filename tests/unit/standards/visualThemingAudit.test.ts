@@ -101,6 +101,7 @@ describe('Design Standards Audit — Visual Theming & Semantic Tokens', () => {
   it('keeps the fixed logo blue (brand-static) for the logo: buttons and accents follow the theme', () => {
     // bg-primary / text-brand change with the theme (cyan in Neon, green in Emerald); brand-static never does
     const logoFiles = new Set([
+      'src/components/brand/BrandMark.tsx',
       'src/components/Layout.tsx',
       'src/components/ui/LoadingScreen.tsx',
       'src/components/landing/LandingHeader.tsx',

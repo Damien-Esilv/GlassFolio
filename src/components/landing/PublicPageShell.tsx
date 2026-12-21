@@ -45,7 +45,6 @@ export const PublicPageShell: React.FC<PublicPageShellProps> = ({ title, intro, 
         <LandingHeader />
         <main className="flex-1">
           <div className="relative overflow-hidden border-b border-subtle">
-            <div className="landing-grid" aria-hidden="true" />
             <m.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}

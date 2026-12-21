@@ -64,16 +64,15 @@ const Analytics: React.FC = () => {
                   <div
                      key={card.id}
                      onClick={() => card.route && navigate(card.route)}
-                     className="animate-slide-in-left group relative rounded-2xl bg-card border border-subtle hover:border-strong p-6 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer"
+                     className="animate-slide-in-left group relative rounded-2xl bg-card border border-subtle hover:border-strong hover:bg-card-hover p-6 transition-colors duration-150 flex flex-col justify-between overflow-hidden cursor-pointer"
                      style={{ animationDelay: `${idx * STAGGER_DELAY_MS}ms` }}
                   >
                      {/* Decorative background glow */}
-                     <div className="absolute -top-12 -right-12 w-32 h-32 bg-brand/5 rounded-full blur-2xl group-hover:bg-brand/10 transition-colors pointer-events-none" />
 
                      <div>
                         <div className="flex items-center justify-between mb-4">
-                           <div className="p-3 rounded-xl bg-brand/10 text-brand group-hover:scale-105 transition-transform">
-                              <IconComponent size={24} />
+                           <div className="w-10 h-10 rounded-lg bg-subtle border border-subtle text-secondary group-hover:text-primary flex items-center justify-center transition-colors">
+                              <IconComponent size={20} />
                            </div>
                         </div>
 
@@ -91,7 +90,7 @@ const Analytics: React.FC = () => {
                            }}
                         >
                            <span>{t('reports:explore')}</span>
-                           <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                           <ArrowRight size={14} className="transition-transform duration-150 group-hover:translate-x-0.5" />
                         </Button>
                      </div>
                   </div>

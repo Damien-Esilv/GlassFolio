@@ -69,7 +69,7 @@ export const AiExamples: React.FC = () => {
             id="ai-example-panel"
             role="tabpanel"
             aria-labelledby={`ai-example-tab-${example.key}`}
-            className="rounded-2xl border border-subtle bg-canvas p-5 sm:p-6 min-h-88 shadow-lg"
+            className="rounded-2xl border border-subtle bg-canvas p-5 sm:p-6 min-h-88"
           >
             <AnimatePresence mode="wait" initial={false}>
               <m.div key={example.key} className="space-y-4" exit={{ opacity: 0 }} transition={{ duration: LANDING_STAGGER_S * 2 }}>
@@ -79,8 +79,8 @@ export const AiExamples: React.FC = () => {
                   </p>
                 </m.div>
 
-                <m.div {...step(1)} className="flex flex-wrap items-center gap-2 text-[11px] text-tertiary">
-                  <Wrench size={13} aria-hidden="true" />
+                <m.div {...step(1)} className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
+                  <Wrench size={14} aria-hidden="true" />
                   <span className="font-semibold">{t('landing:aiChoice.examples.toolsUsed')}</span>
                   {example.tools.map((tool) => (
                     <code key={tool} className="px-2 py-0.5 rounded-md border border-subtle bg-subtle text-secondary font-mono">
@@ -90,7 +90,7 @@ export const AiExamples: React.FC = () => {
                 </m.div>
 
                 <m.div {...step(2)} className="flex gap-3">
-                  <span className="w-8 h-8 rounded-full bg-brand/10 text-brand flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span className="w-8 h-8 rounded-full bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0" aria-hidden="true">
                     <Bot size={16} />
                   </span>
                   <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-subtle text-primary px-4 py-2.5 text-sm leading-relaxed">{text('answer')}</p>
@@ -99,18 +99,18 @@ export const AiExamples: React.FC = () => {
                 {example.writes && (
                   <m.div {...step(3)} className="ml-11 rounded-xl border border-warning/30 bg-warning-subtle p-4">
                     <p className="flex items-center gap-2 text-xs font-bold text-warning mb-1.5">
-                      <Lock size={13} aria-hidden="true" />
+                      <Lock size={14} aria-hidden="true" />
                       {t('landing:aiChoice.examples.confirmTitle')}
                     </p>
                     <p className="text-sm text-primary mb-3">{text('confirm')}</p>
                     {/* Shown, not wired: the real buttons live in the app */}
                     <div className="flex gap-2" aria-hidden="true">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold">
-                        <Check size={13} />
+                        <Check size={14} />
                         {t('landing:aiChoice.examples.approve')}
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-subtle bg-card text-secondary text-xs font-bold">
-                        <X size={13} />
+                        <X size={14} />
                         {t('landing:aiChoice.examples.decline')}
                       </span>
                     </div>

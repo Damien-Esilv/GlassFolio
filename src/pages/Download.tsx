@@ -58,8 +58,8 @@ const Download: React.FC = () => {
             <li key={key}>
               <Reveal className="h-full" delay={(index % 2) * 0.08}>
                 <div className="h-full rounded-2xl border border-subtle bg-card p-6 sm:p-8">
-                  <div className="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-4">
-                    <Icon size={22} aria-hidden="true" />
+                  <div className="w-12 h-12 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center mb-4">
+                    <Icon size={20} aria-hidden="true" />
                   </div>
                   <h3 className="text-lg font-bold text-primary mb-2">{t(`download:benefits.${key}.title`)}</h3>
                   <p className="text-[15px] text-secondary leading-relaxed">{t(`download:benefits.${key}.body`)}</p>

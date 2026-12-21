@@ -144,11 +144,11 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
 
     return (
         <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-            <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-card border border-subtle shadow-2xl space-y-6">
+            <div className="w-full max-w-md p-6 sm:p-8 rounded-[20px] bg-card border border-subtle space-y-6 shadow-float">
                 {/* Header */}
                 <div className="text-center space-y-2">
-                    <div className="w-14 h-14 mx-auto rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand">
-                        <KeyRound size={28} />
+                    <div className="w-14 h-14 mx-auto rounded-2xl bg-subtle border border-subtle flex items-center justify-center text-secondary">
+                        <KeyRound size={24} />
                     </div>
                     <h2 className="text-xl font-bold text-primary">
                         {mode === 'request'
@@ -173,7 +173,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                 {mode === 'request' && !requestSuccess && (
                     <form onSubmit={handleRequestReset} className="space-y-4">
                         <div>
-                            <label htmlFor="reset-email" className="block text-xs font-semibold text-subtle uppercase tracking-wider mb-1">
+                            <label htmlFor="reset-email" className="block text-xs font-semibold text-subtle mb-1">
                                 {t('auth:login.emailLabel', 'Email address')}
                             </label>
                             <div className="relative">
@@ -260,7 +260,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                         )}
                         {isLocal && localProfiles.length > 1 && (
                             <div>
-                                <label htmlFor="recovery-local-vault-select" className="block text-xs font-semibold text-subtle uppercase tracking-wider mb-1">
+                                <label htmlFor="recovery-local-vault-select" className="block text-xs font-semibold text-subtle mb-1">
                                     {t('auth:login.selectLocalVaultLabel')}
                                 </label>
                                 <div className="relative">
@@ -285,7 +285,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                             </div>
                         )}
                         <div>
-                            <label htmlFor="recovery-key" className="block text-xs font-semibold text-subtle uppercase tracking-wider mb-1">
+                            <label htmlFor="recovery-key" className="block text-xs font-semibold text-subtle mb-1">
                                 {t('auth:recovery.keyInputLabel', 'Emergency Recovery Key')}
                             </label>
                             <div className="relative">
@@ -301,13 +301,13 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                                     placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
                                     value={recoveryKey}
                                     onChange={(e) => setRecoveryKey(e.target.value.toUpperCase())}
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-xs font-mono tracking-wider"
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle text-primary border border-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary text-xs font-mono"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label htmlFor="reset-new-password" className="block text-xs font-semibold text-subtle uppercase tracking-wider mb-1">
+                            <label htmlFor="reset-new-password" className="block text-xs font-semibold text-subtle mb-1">
                                 {t('auth:recovery.newPasswordLabel', 'New Master Password (min 12 chars)')}
                             </label>
                             <div className="relative">
@@ -327,7 +327,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                         </div>
 
                         <div>
-                            <label htmlFor="reset-confirm-password" className="block text-xs font-semibold text-subtle uppercase tracking-wider mb-1">
+                            <label htmlFor="reset-confirm-password" className="block text-xs font-semibold text-subtle mb-1">
                                 {t('auth:recovery.confirmPasswordLabel', 'Confirm New Master Password')}
                             </label>
                             <div className="relative">
@@ -389,9 +389,9 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
             {/* Lost Key Warning Modal */}
             {showLostKeyWarning && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-                    <div className="w-full max-w-md p-6 rounded-2xl bg-card border border-subtle shadow-2xl space-y-4">
+                    <div className="w-full max-w-md p-6 rounded-[20px] bg-card border border-subtle space-y-4 shadow-float">
                         <div className="flex items-center space-x-3 text-negative">
-                            <ShieldAlert size={28} />
+                            <ShieldAlert size={24} />
                             <h3 className="text-lg font-bold">
                                 {t('auth:recovery.e2eeNoticeTitle', 'Security Notice')}
                             </h3>

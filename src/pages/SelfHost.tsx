@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
-import { Laptop, Sparkles, ShieldAlert, SlidersHorizontal } from 'lucide-react';
+import { Laptop, ShieldAlert, SlidersHorizontal, Play } from 'lucide-react';
 import { Github } from '../components/icons/Github';
 import { LandingHeader } from '../components/landing/LandingHeader';
 import { LandingFooter } from '../components/landing/LandingFooter';
@@ -124,7 +124,6 @@ const SelfHost: React.FC = () => {
 
         <main className="flex-1">
           <div className="relative overflow-hidden border-b border-subtle">
-            <div className="landing-grid" aria-hidden="true" />
             <m.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -143,9 +142,9 @@ const SelfHost: React.FC = () => {
                   href={GITHUB_REPO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas"
                 >
-                  <Github size={17} />
+                  <Github size={16} />
                   <span>{t('selfhost:ctaGithub')}</span>
                 </a>
                 <Link
@@ -161,7 +160,7 @@ const SelfHost: React.FC = () => {
                   disabled={isLaunchingDemo}
                   className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors disabled:opacity-60 focus:outline-hidden focus:ring-2 focus:ring-primary"
                 >
-                  <Sparkles size={16} className="text-secondary" />
+                  <Play size={16} className="text-secondary" />
                   <span>{t('selfhost:ctaDemo')}</span>
                 </button>}
               </div>

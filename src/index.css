@@ -36,37 +36,25 @@
 :root {
   /* Base Palette - Light (Default) */
   --bg-canvas: #f8fafc;
-  /* Slate 50 */
   --bg-card: #ffffff;
-  /* White */
   --bg-card-hover: #f1f5f9;
   /* Bank logos of the public sync page (TGLA-263): a light tile in every theme, so dark brand logos stay visible. */
   --bg-logo-tile: #ffffff;
   --text-logo-tile: #0f172a;
-  /* Slate 100 */
   --bg-subtle: #f1f5f9;
-  /* Slate 100 */
   --bg-app: #f8fafc;
 
   --text-primary: #0f172a;
-  /* Slate 900 */
   --text-secondary: #64748b;
-  /* Slate 500 */
   --text-tertiary: #64748b;
-  /* Slate 400 */
 
   --border-subtle: #e2e8f0;
-  /* Slate 200 */
   --border-strong: #cbd5e1;
-  /* Slate 300 */
 
   --color-primary: #137fec;
-  /* GlassFolio Logo Blue */
   --color-primary-hover: #0f6fd1;
-  /* Primary Blue Hover */
   --color-brand: #137fec;
   --color-brand-static: #137fec;
-  /* CONSTANT BRAND BLUE */
 
   /* Business Intent Tokens (Single Source of Truth) */
   --color-positive: #10b981;
@@ -79,6 +67,7 @@
   --color-error: var(--color-negative);
   --color-warning: #f59e0b;
   --color-info: #137fec;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
 
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
@@ -139,33 +128,22 @@
 [data-theme='dark'],
 .dark {
   --bg-canvas: #09090b;
-  /* Zinc 950 */
   --bg-card: #18181b;
-  /* Zinc 900 */
   --bg-card-hover: #27272a;
   --bg-logo-tile: #f1f5f9;
   --text-logo-tile: #0f172a;
-  /* Zinc 800 */
   --bg-subtle: #27272a;
-  /* Zinc 800 */
   --bg-app: #09090b;
 
   --text-primary: #f8fafc;
-  /* Slate 50 */
   --text-secondary: #94a3b8;
-  /* Slate 400 */
   --text-tertiary: #8290a6;
-  /* Slate 600 */
 
   --border-subtle: #27272a;
-  /* Zinc 800 */
   --border-strong: #3f3f46;
-  /* Zinc 700 */
 
   --color-primary: #137fec;
-  /* GlassFolio Logo Blue */
   --color-primary-hover: #0f6fd1;
-  /* Primary Blue Hover */
   --color-brand: #137fec;
   --color-brand-static: #137fec;
 
@@ -180,6 +158,7 @@
   --color-error: var(--color-negative);
   --color-warning: #f59e0b;
   --color-info: #137fec;
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
 
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
@@ -237,33 +216,22 @@
 /* Night Mode (Deep Blue) */
 [data-theme='night'] {
   --bg-canvas: #020617;
-  /* Slate 950 */
   --bg-card: #0f172a;
-  /* Slate 900 */
   --bg-card-hover: #1e293b;
   --bg-logo-tile: #f1f5f9;
   --text-logo-tile: #0f172a;
-  /* Slate 800 */
   --bg-subtle: #1e293b;
-  /* Slate 800 */
   --bg-app: #020617;
 
   --text-primary: #f8fafc;
-  /* Slate 50 */
   --text-secondary: #94a3b8;
-  /* Slate 400 */
   --text-tertiary: #8290a6;
-  /* Slate 600 */
 
   --border-subtle: #1e293b;
-  /* Slate 800 */
   --border-strong: #334155;
-  /* Slate 700 */
 
   --color-primary: #137fec;
-  /* GlassFolio Logo Blue */
   --color-primary-hover: #0f6fd1;
-  /* Primary Blue Hover */
   --color-brand: #137fec;
   --color-brand-static: #137fec;
 
@@ -278,6 +246,7 @@
   --color-error: var(--color-negative);
   --color-warning: #fbbf24;
   --color-info: #137fec;
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
 
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
@@ -365,6 +334,7 @@
   --color-error: var(--color-negative);
   --color-warning: #fbbf24;
   --color-info: #10b981;
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
 
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
@@ -452,6 +422,7 @@
   --color-error: var(--color-negative);
   --color-warning: #fbbf24;
   --color-info: #06b6d4;
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
 
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
@@ -506,6 +477,12 @@
   --color-cashflow-ramp-7: #d74553;
 }
 
+/* One soft neutral shadow for what floats above the page (menus, dialogs, popovers); cards get none (TGLA-339).
+   Its value changes per theme (--shadow-float above). */
+@utility shadow-float {
+  box-shadow: var(--shadow-float);
+}
+
 /* Element and class rules: in the components layer, so any utility on the same element still wins. */
 @layer components {
   body {
@@ -522,12 +499,18 @@
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
+  /* One stroke for every line icon (lucide and the asset marks), 1.5 like the rest of the drawing (TGLA-339).
+     In the components layer, so a stroke-* utility on an icon still wins. */
+  .lucide {
+    stroke-width: 1.5;
+  }
+
   /* Utilities */
   .card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-subtle);
-    border-radius: 0.75rem;
-    /* 12px */
+    border-radius: 1rem;
+    /* 16px: one radius for every card (TGLA-339) */
   }
 
   /* Custom Animations */
@@ -543,7 +526,7 @@
   @keyframes fadeInUp {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
@@ -551,16 +534,6 @@
     }
   }
 
-  @keyframes scaleUp {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
 
   @keyframes growWidth {
     from {
@@ -574,7 +547,7 @@
   @keyframes slideInLeft {
     from {
       opacity: 0;
-      transform: translateX(-30px);
+      transform: translateX(-12px);
     }
     to {
       opacity: 1;
@@ -583,29 +556,34 @@
   }
 
   .animate-fade-in {
-    animation: fadeIn var(--anim-duration, 1200ms) ease-in-out both;
+    animation: fadeIn var(--anim-entrance-duration, 400ms) var(--anim-ease, cubic-bezier(0.22,1,0.36,1)) both;
+  }
+
+  /* Menus, popovers, dialogs and toasts: a short fade (TGLA-339) */
+  .animate-menu-in {
+    animation: fadeIn var(--anim-menu-duration, 200ms) var(--anim-ease, cubic-bezier(0.22,1,0.36,1)) both;
   }
 
   .animate-fade-in-up {
-    animation: fadeInUp var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: fadeInUp var(--anim-entrance-duration, 400ms) var(--anim-ease, cubic-bezier(0.22,1,0.36,1)) both;
   }
 
   /* Durations come from src/constants/animations.ts (ANIMATION_CSS_VARIABLES); the fallbacks hold the same values.
      Faster variant for table rows — appears quickly one by one */
   .animate-row-in {
-    animation: fadeInUp var(--anim-row-duration, 350ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: fadeInUp var(--anim-row-duration, 350ms) var(--anim-ease, cubic-bezier(0.22,1,0.36,1)) both;
   }
 
   .animate-scale-up {
-    animation: scaleUp var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: fadeInUp var(--anim-entrance-duration, 400ms) var(--anim-ease, cubic-bezier(0.22,1,0.36,1)) both;
   }
 
   .animate-slide-in-left {
-    animation: slideInLeft var(--anim-slide-duration, 800ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: slideInLeft var(--anim-slide-duration, 400ms) var(--anim-ease, cubic-bezier(0.22,1,0.36,1)) both;
   }
 
   .animate-grow-width {
-    animation: growWidth var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: growWidth var(--anim-duration, 1200ms) var(--anim-ease, cubic-bezier(0.22,1,0.36,1)) forwards;
   }
 
   /* Cash flow Sankey ribbons (pathLength 1): drawn from their source to their target */
@@ -620,11 +598,16 @@
 
   .animate-flow-draw {
     stroke-dasharray: 1;
-    animation: flowDraw var(--anim-duration, 1200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: flowDraw var(--anim-duration, 1200ms) var(--anim-ease, cubic-bezier(0.22,1,0.36,1)) both;
   }
 
   /* Custom Scrollbar */
   /* Public showcase surfaces (landing + self-host guide). Colors come from theme tokens only. */
+
+
+
+
+  /* Home hero (TGLA-346, kept after Damien's review 2026-12-21): a slow aurora and a faint grid give the page its character */
   @keyframes auroraDrift {
     0% {
       transform: translate3d(-4%, -2%, 0) scale(1);
@@ -663,12 +646,6 @@
     background-size: 56px 56px;
     -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 75%);
     mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 75%);
-  }
-
-  .landing-header-glass {
-    background-color: color-mix(in srgb, var(--bg-card) 78%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
   }
 
   .landing-terminal {

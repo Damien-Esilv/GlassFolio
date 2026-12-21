@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Info, ShieldCheck, FolderLock, Sparkles, X } from 'lucide-react';
+import { Info, ShieldCheck, FolderLock, X } from 'lucide-react';
 
 export const GoogleDrivePrivacyTooltip: React.FC = () => {
     const { t } = useTranslation();
@@ -42,14 +42,14 @@ export const GoogleDrivePrivacyTooltip: React.FC = () => {
                 aria-expanded={isOpen}
                 aria-label={t('auth:googleDrivePrivacy.buttonLabel', "Pourquoi l'accès au Drive ?")}
             >
-                <Info size={13} className="text-brand shrink-0" />
+                <Info size={14} className="text-brand shrink-0" />
                 <span>{t('auth:googleDrivePrivacy.buttonLabel', "Pourquoi l'accès au Drive ?")}</span>
             </button>
 
             {isOpen && (
                 <div
                     role="tooltip"
-                    className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 z-50 w-80 sm:w-96 p-4 bg-card border border-subtle rounded-xl shadow-2xl text-left text-xs animate-in fade-in zoom-in-95 duration-150"
+                    className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 z-50 w-80 sm:w-96 p-4 bg-card border border-subtle rounded-xl shadow-float text-left text-xs animate-menu-in"
                     onMouseLeave={() => setIsOpen(false)}
                 >
                     <div className="flex items-center justify-between pb-2 mb-2 border-b border-subtle">
@@ -83,7 +83,7 @@ export const GoogleDrivePrivacyTooltip: React.FC = () => {
                             </span>
                         </div>
                         <div className="flex items-start gap-2">
-                            <Sparkles size={14} className="text-brand shrink-0 mt-0.5" />
+                            <Info size={14} className="text-brand shrink-0 mt-0.5" />
                             <span className="text-secondary">
                                 <strong className="text-primary font-medium">{t('auth:googleDrivePrivacy.item2Title', 'Zéro mot de passe')}</strong> :{' '}
                                 {t('auth:googleDrivePrivacy.item2Text', 'Vos appareils se synchronisent automatiquement grâce à votre session Google.')}

@@ -114,7 +114,7 @@
         "sideBySideTitle": "Side-by-Side ETF Comparison Tool",
         "sideBySideSubtitle": "Compare normalized performance and fee impact across multiple ETFs",
         "selectEtfs": "Select ETFs to Compare",
-        "allOptimizedTitle": "All your ETF fees are optimized!",
+        "allOptimizedTitle": "All your ETF fees are already low",
         "allOptimizedDesc": "No lower-cost ETF alternatives were identified for your current holdings. Your positions already have optimal management expense ratios.",
         "optimizationsFoundTitle": "Identified Fee Optimizations",
         "optimizationsFoundSubtitle": "Select an asset below to load its side-by-side comparison dashboard",

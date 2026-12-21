@@ -214,7 +214,7 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
                         type="button"
                         aria-pressed={kind === option}
                         onClick={() => setKind(option)}
-                        className={`px-3 py-2 rounded-lg border-2 text-sm font-semibold transition-all ${kind === option
+                        className={`px-3 py-2 rounded-lg border-2 text-sm font-semibold transition-colors ${kind === option
                             ? 'border-brand bg-brand/10 text-brand'
                             : 'border-subtle bg-subtle text-secondary hover:bg-card-hover'}`}
                     >
