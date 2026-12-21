@@ -18,7 +18,7 @@ import { ASSET_CLASSES_CONFIG, getCanonicalAssetClass } from '../../constants/as
 import { TrendValue } from '../../components/ui/TrendValue';
 import { InfoTip } from '../../components/ui/InfoTip';
 import { NumberStepper } from '../../components/ui/NumberStepper';
-import { AppThinkingOrb } from '../../components/ui/AppThinkingOrb';
+import { SkeletonBlock, SkeletonChart, SkeletonFigure, SkeletonRegion } from '../../components/ui/skeleton/Skeleton';
 import { ProjectionChart, type ProjectionSeries } from '../../components/projection/ProjectionChart';
 import { RetirementCard } from '../../components/projection/RetirementCard';
 import { currencyService } from '../../services/currencyService';
@@ -127,9 +127,15 @@ const Projection: React.FC = () => {
         return (
             <div className="space-y-6" data-testid="projection-page">
                 <Header />
-                <div className="min-h-[40vh] flex items-center justify-center" role="status">
-                    <AppThinkingOrb state="searching" size={64} label={t('projection:loading')} />
-                </div>
+                <SkeletonRegion label={t('projection:loading')} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="rounded-2xl bg-card p-6 border border-border space-y-4">
+                        {Array.from({ length: 4 }, (_, index) => <SkeletonBlock key={index} className="h-10 w-full" />)}
+                    </div>
+                    <div className="lg:col-span-2 rounded-2xl bg-card p-6 border border-border">
+                        <SkeletonFigure className="mb-6" />
+                        <SkeletonChart />
+                    </div>
+                </SkeletonRegion>
             </div>
         );
     }

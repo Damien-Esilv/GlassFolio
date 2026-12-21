@@ -11,6 +11,7 @@ import { getComparisonSeriesTokens } from '../../constants/themeTokens';
 import { formatCurrency } from '../../utils/currency';
 import type { PaymentBreakdownPoint } from '../../services/liabilities/liabilityService';
 import { CHART_AXIS_TICK, CHART_GRID } from '../../constants/charts';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 const PARTS = ['principal', 'interest', 'insurance'] as const;
 type Part = typeof PARTS[number];
@@ -79,7 +80,7 @@ export const PaymentBreakdownChart: React.FC<PaymentBreakdownChartProps> = ({ da
                         stackId="payment"
                         fill={PAYMENT_PART_COLORS[part]}
                         radius={part === top ? TOP_RADIUS : part === 'principal' ? BASE_RADIUS : 0}
-                        animationDuration={ANIMATION_DURATION_MS}
+                        isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                     />
                 ))}

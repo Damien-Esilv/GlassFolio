@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyRound, Copy, Check, Download, ShieldAlert, AlertCircle } from 'lucide-react';
 import Button from '../Button';
+import { IconSwap } from '../ui/IconSwap';
 
 interface RecoveryKeyDialogProps {
     recoveryKey: string;
@@ -90,7 +91,7 @@ export const RecoveryKeyDialog: React.FC<RecoveryKeyDialogProps> = ({ recoveryKe
                             onClick={handleCopy}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-subtle text-primary hover:bg-card-hover text-xs font-medium transition-colors"
                         >
-                            {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+                            <IconSwap swapped={copied} from={<Copy size={14} />} to={<Check size={14} className="text-success" />} />
                             {copied ? t('auth:recoveryDialog.copied') : t('auth:recoveryDialog.copy')}
                         </button>
                         <button

@@ -18,6 +18,7 @@ import { InfoTip } from '../ui/InfoTip';
 import { CopyBlock } from '../mcp/CopyBlock';
 import { McpClientPicker } from '../mcp/McpClientPicker';
 import { McpCommandList } from '../mcp/McpCommandList';
+import { IconSwap } from '../ui/IconSwap';
 
 const STATUS_STYLE: Record<McpBridgeStatus, string> = {
   off: 'bg-subtle text-secondary border-subtle',
@@ -46,7 +47,7 @@ const CopyButton: React.FC<{ text: string; label: string }> = ({ text, label }) 
       }}
       className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-primary transition-colors"
     >
-      {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+      <IconSwap swapped={copied} from={<Copy size={14} />} to={<Check size={14} className="text-success" />} />
       <span>{copied ? t('ai:mcpBridge.copied') : t('ai:mcpBridge.copy')}</span>
     </button>
   );
@@ -162,7 +163,7 @@ export const McpBridgeSettings: React.FC = () => {
                   onClick={() => setRevealed((value) => !value)}
                   className="shrink-0 p-2 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-secondary hover:text-primary transition-colors"
                 >
-                  {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
+                  <IconSwap swapped={revealed} from={<Eye size={14} />} to={<EyeOff size={14} />} />
                 </button>
                 <CopyButton text={settings.token} label={t('ai:mcpBridge.values.copyToken')} />
               </div>
@@ -202,7 +203,7 @@ export const McpBridgeSettings: React.FC = () => {
               }}
               className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
             >
-              {promptCopied ? <Check size={14} /> : <Copy size={14} />}
+              <IconSwap swapped={promptCopied} from={<Copy size={14} />} to={<Check size={14} />} />
               <span>{promptCopied ? t('ai:mcpBridge.setup.copied') : t('ai:mcpBridge.setup.copy')}</span>
             </button>
           </section>

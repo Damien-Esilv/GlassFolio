@@ -460,6 +460,12 @@
         "category": "Strictly Necessary (Public cache)",
         "purpose": "Temporarily caches the public list of OpenRouter model multimodal capabilities (images, PDFs) to avoid repeated network requests.",
         "lifespan": "24 hours, then refreshed"
+      },
+      "motion": {
+        "key": "gf_motion",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Remembers your animation choice on this device (Full, None or Custom, and which kinds of animation stay on), so it applies before you sign in. Holds no personal or financial data.",
+        "lifespan": "Until you change it"
       }
     },
     "managerTitle": "Interactive Analytics Consent Manager",

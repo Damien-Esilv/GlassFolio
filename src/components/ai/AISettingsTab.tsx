@@ -6,6 +6,7 @@ import { AIProviderType, AIExecutionMode, AISettings } from '../../services/ai/t
 import Button from '../Button';
 import { McpBridgeSettings } from '../settings/McpBridgeSettings';
 import { ExecutionModeSelector } from './ExecutionModeSelector';
+import { IconSwap } from '../ui/IconSwap';
 
 type AICategory = 'ollama' | 'cloud' | 'mock';
 
@@ -214,7 +215,7 @@ export const AISettingsTab: React.FC = () => {
 
         <div className="flex items-center gap-2 shrink-0">
           {saveSuccess && (
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-success/10 text-success border border-success/30 text-xs font-medium animate-fade-in">
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-success/10 text-success border border-success/30 text-xs font-medium animate-success-pulse" role="status">
               <Check size={14} />
               {t('ai:settings.saved')}
             </span>
@@ -393,7 +394,7 @@ export const AISettingsTab: React.FC = () => {
                   onClick={() => setShowApiKey(!showApiKey)}
                   className="absolute right-2.5 top-2 text-secondary hover:text-primary transition-colors"
                 >
-                  {showApiKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                  <IconSwap swapped={showApiKey} from={<Eye size={14} />} to={<EyeOff size={14} />} />
                 </button>
               </div>
               <button

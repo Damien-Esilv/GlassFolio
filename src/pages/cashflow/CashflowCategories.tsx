@@ -20,6 +20,7 @@ import { useCashflow } from './CashflowLayout';
 import { resolvePeriod } from '../../services/cashflow/period';
 import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
 import { CHART_AXIS_TICK } from '../../constants/charts';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 const card = 'rounded-2xl bg-card p-6 border border-border';
 
@@ -47,7 +48,7 @@ const CategoryRing: React.FC<{
                         paddingAngle={0}
                         stroke="var(--bg-card)"
                         strokeWidth={items.length > 1 ? 3 : 0}
-                        animationDuration={ANIMATION_DURATION_MS}
+                        isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                         onClick={(_, index) => { const item = items[index]; if (item) onSelect(item.categoryId); }}
                     >
@@ -142,7 +143,7 @@ const CategoryDetail: React.FC<{
                                     );
                                 }}
                             />
-                            <Bar dataKey="amount" fill={color} radius={[6, 6, 2, 2]} barSize={14} animationDuration={ANIMATION_DURATION_MS} />
+                            <Bar dataKey="amount" fill={color} radius={[6, 6, 2, 2]} barSize={14} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>

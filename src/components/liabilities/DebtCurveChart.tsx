@@ -9,6 +9,7 @@ import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Too
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animations';
 import { formatCurrency } from '../../utils/currency';
 import { CHART_AXIS_TICK, CHART_GRID } from '../../constants/charts';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 const BRAND = 'var(--color-primary)';
 
@@ -122,7 +123,7 @@ export const DebtCurveChart: React.FC<DebtCurveChartProps> = ({ data, today, cur
                     connectNulls={false}
                     dot={false}
                     activeDot={{ r: 4, fill: BRAND, strokeWidth: 0 }}
-                    isAnimationActive
+                    isAnimationActive={chartAnimationActive()}
                     animationDuration={ANIMATION_DURATION_MS}
                     animationEasing={ANIMATION_EASING}
                 />
@@ -135,7 +136,7 @@ export const DebtCurveChart: React.FC<DebtCurveChartProps> = ({ data, today, cur
                     connectNulls={false}
                     dot={false}
                     activeDot={{ r: 5, fill: BRAND, strokeWidth: 0 }}
-                    isAnimationActive
+                    isAnimationActive={chartAnimationActive()}
                     animationDuration={ANIMATION_DURATION_MS}
                     animationEasing={ANIMATION_EASING}
                 />

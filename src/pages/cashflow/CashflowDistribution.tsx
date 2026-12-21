@@ -16,6 +16,7 @@ import { CountUpMoney, CountUpNumber } from '../../components/cashflow/CountUp';
 import { useCashflow } from './CashflowLayout';
 import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
 import { CHART_AXIS_TICK, CHART_GRID } from '../../constants/charts';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 const card = 'rounded-2xl bg-card p-6 border border-border';
 
@@ -52,7 +53,7 @@ const CashflowDistribution: React.FC = () => {
                         <div className="relative h-[260px]">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
-                                    <Pie data={rows} dataKey="count" nameKey="label" innerRadius="70%" outerRadius="94%" paddingAngle={0} stroke="var(--bg-card)" strokeWidth={rows.length > 1 ? 3 : 0} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
+                                    <Pie data={rows} dataKey="count" nameKey="label" innerRadius="70%" outerRadius="94%" paddingAngle={0} stroke="var(--bg-card)" strokeWidth={rows.length > 1 ? 3 : 0} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
                                         {rows.map(row => <Cell key={row.index} fill={getCashflowRampTokens(row.index).cssVar} />)}
                                     </Pie>
                                     <Tooltip
@@ -107,7 +108,7 @@ const CashflowDistribution: React.FC = () => {
                                         );
                                     }}
                                 />
-                                <Bar dataKey="count" radius={[8, 8, 2, 2]} barSize={34} animationDuration={ANIMATION_DURATION_MS} label={{ position: 'top', fill: 'var(--text-secondary)', fontSize: 12, fontWeight: 500 }}>
+                                <Bar dataKey="count" radius={[8, 8, 2, 2]} barSize={34} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} label={{ position: 'top', fill: 'var(--text-secondary)', fontSize: 12, fontWeight: 500 }}>
                                     {rows.map(row => <Cell key={row.index} fill={getCashflowRampTokens(row.index).cssVar} />)}
                                 </Bar>
                             </BarChart>
@@ -138,7 +139,7 @@ const CashflowDistribution: React.FC = () => {
                                     );
                                 }}
                             />
-                            <Bar dataKey="value" fill={CASHFLOW_ROLE_TOKENS.expense.cssVar} radius={[8, 8, 2, 2]} barSize={28} animationDuration={ANIMATION_DURATION_MS} />
+                            <Bar dataKey="value" fill={CASHFLOW_ROLE_TOKENS.expense.cssVar} radius={[8, 8, 2, 2]} barSize={28} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>

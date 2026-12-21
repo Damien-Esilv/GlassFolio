@@ -16,6 +16,7 @@ import { ColorDot } from './CategoryBadge';
 import { CountUpMoney } from './CountUp';
 import type { CashflowLabels } from './useCashflowLabels';
 import { CHART_AXIS_TICK } from '../../constants/charts';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 const ForecastTooltip: React.FC<{ active?: boolean; payload?: ReadonlyArray<{ payload?: { date: string; known?: number; projected?: number } }>; labels: CashflowLabels }> = ({ active, payload, labels }) => {
     const { t } = useTranslation();
@@ -84,8 +85,8 @@ export const ForecastCard: React.FC<{ currency: string; accountIds?: string[]; v
                         <YAxis hide domain={['auto', 'auto']} />
                         <ReferenceLine y={0} stroke="var(--border-subtle)" />
                         <Tooltip content={({ active, payload }) => <ForecastTooltip active={active} payload={payload as ReadonlyArray<{ payload?: { date: string; known?: number; projected?: number } }>} labels={labels} />} />
-                        <Line type="monotone" dataKey="known" stroke={available} strokeWidth={2.5} dot={false} connectNulls={false} isAnimationActive animationDuration={HALF_DURATION_MS} />
-                        <Line type="monotone" dataKey="projected" stroke={projectedColor} strokeWidth={2.5} strokeDasharray="6 5" dot={false} connectNulls={false} isAnimationActive animationBegin={HALF_DURATION_MS} animationDuration={HALF_DURATION_MS} />
+                        <Line type="monotone" dataKey="known" stroke={available} strokeWidth={2.5} dot={false} connectNulls={false} isAnimationActive={chartAnimationActive()} animationDuration={HALF_DURATION_MS} />
+                        <Line type="monotone" dataKey="projected" stroke={projectedColor} strokeWidth={2.5} strokeDasharray="6 5" dot={false} connectNulls={false} isAnimationActive={chartAnimationActive()} animationBegin={HALF_DURATION_MS} animationDuration={HALF_DURATION_MS} />
                     </LineChart>
                 </ResponsiveContainer>
             </div>

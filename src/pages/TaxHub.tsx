@@ -183,7 +183,7 @@ const TaxHub: React.FC = () => {
             {isLoading && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {[...Array(4)].map((_, i) => (
-                        <div key={i} className="rounded-2xl bg-card border border-subtle p-4 animate-pulse">
+                        <div key={i} className="rounded-2xl bg-card border border-subtle p-4 animate-skeleton motion-reduce:animate-none">
                             <div className="h-4 bg-subtle rounded-sm w-2/3 mb-3" />
                             <div className="h-6 bg-subtle rounded-sm w-1/2" />
                         </div>

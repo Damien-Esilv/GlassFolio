@@ -54,7 +54,35 @@
     "assetLookup": "Reconnaître les actifs automatiquement",
     "assetLookupInfo": "À l’import, recherche les symboles et ISIN inconnus auprès de Yahoo Finance et CoinGecko pour distinguer actions, ETF et cryptos. Seul le symbole ou l’ISIN est envoyé. Désactivé : le type du compte et les règles intégrées sont utilisés.",
     "performerClasses": "Meilleure et moins bonne performance",
-    "performerClassesInfo": "Le tableau de bord ne classe que les catégories choisies. Véhicules, immobilier, objets de collection et non coté sont exclus par défaut : leur valeur est une estimation, pas un cours."
+    "performerClassesInfo": "Le tableau de bord ne classe que les catégories choisies. Véhicules, immobilier, objets de collection et non coté sont exclus par défaut : leur valeur est une estimation, pas un cours.",
+    "motion": {
+      "title": "Animations",
+      "info": "Enregistré sur cet appareil.",
+      "systemInfo": "Suit le réglage du système tant que vous n’avez pas choisi.",
+      "modes": {
+        "full": "Complètes",
+        "none": "Aucune",
+        "custom": "Personnalisées"
+      },
+      "categories": {
+        "counters": {
+          "title": "Compteurs et barres de progression",
+          "info": "Les montants défilent et les barres se remplissent."
+        },
+        "charts": {
+          "title": "Graphiques",
+          "info": "Les courbes et barres se dessinent."
+        },
+        "entrances": {
+          "title": "Apparition des cartes et lignes",
+          "info": "Le contenu apparaît en fondu à l’ouverture d’une page."
+        },
+        "feedback": {
+          "title": "Retours visuels",
+          "info": "Une brève pulsation quand un enregistrement réussit, des icônes qui se fondent l’une dans l’autre."
+        }
+      }
+    }
   },
   "dataAndBackup": {
     "title": "Données, Sauvegardes & Confidentialité",

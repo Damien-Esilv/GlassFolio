@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Download, Copy, Check, AlertTriangle } from 'lucide-react';
 import Button from '../Button';
+import { IconSwap } from '../ui/IconSwap';
 
 interface GoogleVaultRecoveryModalProps {
     isOpen: boolean;
@@ -100,7 +101,7 @@ export const GoogleVaultRecoveryModal: React.FC<GoogleVaultRecoveryModalProps> =
                         onClick={handleCopy}
                         className="flex items-center justify-center gap-2 px-4 py-2.5 bg-subtle hover:bg-card-hover border border-subtle rounded-xl text-xs font-medium text-primary transition-colors"
                     >
-                        {copied ? <Check size={14} className="text-positive" /> : <Copy size={14} />}
+                        <IconSwap swapped={copied} from={<Copy size={14} />} to={<Check size={14} className="text-positive" />} />
                         <span>{copied ? t('auth:recoveryModal.copied', 'Copié !') : t('auth:recoveryModal.copyButton', 'Copier la clé')}</span>
                     </button>
                     <button
@@ -108,7 +109,7 @@ export const GoogleVaultRecoveryModal: React.FC<GoogleVaultRecoveryModalProps> =
                         onClick={handleDownload}
                         className="flex items-center justify-center gap-2 px-4 py-2.5 bg-subtle hover:bg-card-hover border border-subtle rounded-xl text-xs font-medium text-primary transition-colors"
                     >
-                        {downloaded ? <Check size={14} className="text-positive" /> : <Download size={14} />}
+                        <IconSwap swapped={downloaded} from={<Download size={14} />} to={<Check size={14} className="text-positive" />} />
                         <span>{t('auth:recoveryModal.downloadKitButton', 'Télécharger le kit (.txt)')}</span>
                     </button>
                 </div>

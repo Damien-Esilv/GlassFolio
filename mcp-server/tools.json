@@ -634,6 +634,20 @@
       }
     },
     {
+      "name": "get_animation_preference",
+      "description": "The animation preference of this device (Settings → Appearance → Animations): mode full, none or custom, the custom switches and what plays now. Kinds: counters (figures counting up, progress bars filling), charts (lines and bars drawing in), entrances (cards and rows fading in), feedback (pulse on a successful save, icons fading into one another). Until a choice is made, the system's reduced-motion setting decides. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_animation_preference",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_asset_allocation",
       "description": "Get the allocation of the wealth by asset class (Equities, ETFs, Crypto, Cash, Bonds, PreciousMetals, RealEstate, Collectibles, Vehicles, PrivateEquity, Other), converted to one currency, with the financial wealth (assets with a market price), the estimated wealth (values entered by hand or estimated) and the liquidity (days, weeks, months to sell). Set includeUnquoted to false to leave the estimated assets out of the allocation.",
       "inputSchema": {
@@ -2192,6 +2206,55 @@
       "annotations": {
         "title": "rotate_encryption_key",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_animation_preference",
+      "description": "Sets the animation preference of this device: mode \"full\" (every animation), \"none\" (no animation) or \"custom\" with switches per kind (counters (figures counting up, progress bars filling), charts (lines and bars drawing in), entrances (cards and rows fading in), feedback (pulse on a successful save, icons fading into one another)). Switches not given keep their value. A display preference of this device only, applied at once; no financial data changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "none",
+              "custom"
+            ],
+            "description": "full, none or custom."
+          },
+          "toggles": {
+            "type": "object",
+            "description": "For custom: true to keep a kind of animation, false to turn it off.",
+            "properties": {
+              "counters": {
+                "type": "boolean",
+                "description": "Keep the counters animations."
+              },
+              "charts": {
+                "type": "boolean",
+                "description": "Keep the charts animations."
+              },
+              "entrances": {
+                "type": "boolean",
+                "description": "Keep the entrances animations."
+              },
+              "feedback": {
+                "type": "boolean",
+                "description": "Keep the feedback animations."
+              }
+            }
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "annotations": {
+        "title": "set_animation_preference",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }

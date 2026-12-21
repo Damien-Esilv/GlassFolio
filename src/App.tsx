@@ -31,6 +31,7 @@ import { CloudMisconfiguredScreen } from './components/security/CloudMisconfigur
 import { getAuthCapabilities } from './services/security/authCapabilities';
 import { getAppTarget } from './config/deployment';
 import { LoadingScreen } from './components/ui/LoadingScreen';
+import { AppShellSkeleton, PageSkeleton } from './components/ui/skeleton/Skeleton';
 import { ScrollToTop } from './components/ui/ScrollToTop';
 import { LegacyHashRedirect } from './components/ui/LegacyHashRedirect';
 import { ConsentGatedAnalytics } from './components/ConsentGatedAnalytics';
@@ -76,7 +77,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   const location = useLocation();
 
   if (isLoading) {
-    return <LoadingScreen />;
+    return <AppShellSkeleton />;
   }
 
   if (!user) {
@@ -92,7 +93,8 @@ const RootRoute: React.FC = () => {
   const target = getAppTarget();
 
   if (isLoading) {
-    return <LoadingScreen />;
+    // On the app host the root is the dashboard: lay the shell out; a public visitor may land here, so keep the plain screen there
+    return isShowcaseExcluded || target === 'app' ? <AppShellSkeleton /> : <LoadingScreen />;
   }
 
   if (user) {
@@ -225,7 +227,7 @@ const App: React.FC = () => {
               <Route path="/analytics/performance" element={<ProtectedRoute><PortfolioPerformance /></ProtectedRoute>} />
               <Route path="/analytics/pl" element={<ProtectedRoute><RealizedUnrealizedPL /></ProtectedRoute>} />
               <Route path="/analytics/fees" element={<ProtectedRoute><FeeAnalysis /></ProtectedRoute>} />
-              <Route path="/cashflow" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><CashflowLayout /></React.Suspense></ProtectedRoute>}>
+              <Route path="/cashflow" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><CashflowLayout /></React.Suspense></ProtectedRoute>}>
                 <Route index element={<CashflowOverview />} />
                 <Route path="overview" element={<Navigate to="/cashflow" replace />} />
                 <Route path="flows" element={<CashflowFlows />} />
@@ -235,8 +237,8 @@ const App: React.FC = () => {
                 <Route path="budgets" element={<CashflowBudgets />} />
                 <Route path="operations" element={<CashflowOperations />} />
               </Route>
-              <Route path="/liabilities" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><Liabilities /></React.Suspense></ProtectedRoute>} />
-              <Route path="/analytics/projection" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><Projection /></React.Suspense></ProtectedRoute>} />
+              <Route path="/liabilities" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><Liabilities /></React.Suspense></ProtectedRoute>} />
+              <Route path="/analytics/projection" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><Projection /></React.Suspense></ProtectedRoute>} />
               {/* /analytics/tax → redirect to the new fiscal module */}
               <Route path="/analytics/tax" element={<Navigate to="/tax" replace />} />
 
@@ -255,8 +257,8 @@ const App: React.FC = () => {
               <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
-              <Route path="/import" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><ImportWizard /></React.Suspense></ProtectedRoute>} />
-              <Route path="/import-history" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><ImportHistory /></React.Suspense></ProtectedRoute>} />
+              <Route path="/import" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><ImportWizard /></React.Suspense></ProtectedRoute>} />
+              <Route path="/import-history" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><ImportHistory /></React.Suspense></ProtectedRoute>} />
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

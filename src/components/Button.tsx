@@ -1,9 +1,13 @@
 import React from 'react';
+import { Check } from 'lucide-react';
+import { useMotion } from '../hooks/useMotion';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
+  /** True right after the action succeeded (see useSuccessFeedback): one pulse and a check before the label (TGLA-349). */
+  success?: boolean;
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -12,8 +16,10 @@ const Button: React.FC<ButtonProps> = ({
   size = 'md',
   className = '',
   isLoading,
+  success = false,
   ...props
 }) => {
+  const feedback = useMotion('feedback');
   const baseStyles = "inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-offset-canvas disabled:opacity-50 disabled:cursor-not-allowed";
 
   const variants = {
@@ -33,9 +39,11 @@ const Button: React.FC<ButtonProps> = ({
 
   return (
     <button
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${success && feedback ? 'animate-success-pulse' : ''} ${className}`}
+      data-success={success ? 'true' : undefined}
       {...props}
     >
+      {success && <Check size={16} aria-hidden="true" className={feedback ? 'animate-fade-in' : undefined} />}
       {isLoading && (
         <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>

@@ -8,6 +8,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animations';
 import { formatCurrency } from '../../utils/currency';
 import { CHART_AXIS_TICK, CHART_GRID } from '../../constants/charts';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 
 export interface ProjectionSeries {
@@ -83,7 +84,7 @@ export const ProjectionChart: React.FC<ProjectionChartProps> = ({ series, contri
                     strokeWidth={1.5}
                     strokeDasharray="6 5"
                     dot={false}
-                    isAnimationActive
+                    isAnimationActive={chartAnimationActive()}
                     animationDuration={ANIMATION_DURATION_MS}
                     animationEasing={ANIMATION_EASING}
                 />
@@ -96,7 +97,7 @@ export const ProjectionChart: React.FC<ProjectionChartProps> = ({ series, contri
                         stroke={line.color}
                         strokeWidth={2.5}
                         dot={false}
-                        isAnimationActive
+                        isAnimationActive={chartAnimationActive()}
                         animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                     />

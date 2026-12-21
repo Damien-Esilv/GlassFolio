@@ -53,10 +53,14 @@ const COOKIE_ROW_KEYS = [
   'oauthVerifier',
   'marketCaches',
   'assetLookup',
+  'motion',
   'uiState',
   'passkeyRpId',
   'deviceId',
   'chunkReload',
+  'mcpBridge',
+  'updateCheck',
+  'aiModelsCache',
 ] as const;
 
 type LegalDocKey = 'legalNotice' | 'privacy' | 'terms';

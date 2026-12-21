@@ -9,6 +9,7 @@ import { toTrustedQrHtml } from '../../services/security/trustedTypes';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { PasswordManagerUsernameField } from './PasswordManagerUsernameField';
 import { deduplicateLabel } from '../../services/security/passkeyAaguid';
+import { IconSwap } from '../ui/IconSwap';
 
 const AUTHENTICATOR_PRESETS = [
     'Apple Passwords',
@@ -313,7 +314,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                                     onClick={handleCopySecret}
                                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-card border border-subtle text-primary hover:bg-card-hover text-xs font-medium shrink-0 transition-colors"
                                 >
-                                    {copiedSecret ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+                                    <IconSwap swapped={copiedSecret} from={<Copy size={14} />} to={<Check size={14} className="text-success" />} />
                                     {copiedSecret ? t('security:totp.secretCopied') : t('security:totp.copySecret')}
                                 </button>
                             </div>
@@ -385,7 +386,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                                     onClick={handleCopyBackupCodes}
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-subtle text-primary hover:bg-card-hover text-xs font-medium transition-colors"
                                 >
-                                    {copiedBackup ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+                                    <IconSwap swapped={copiedBackup} from={<Copy size={14} />} to={<Check size={14} className="text-success" />} />
                                     {copiedBackup ? t('security:totp.codesCopied') : t('security:totp.copyBackupCodes')}
                                 </button>
                                 <button

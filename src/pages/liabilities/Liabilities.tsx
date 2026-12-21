@@ -14,7 +14,7 @@ import { staggerDelayMs } from '../../constants/animations';
 import { AnimatedNumber } from '../../components/ui/AnimatedNumber';
 import AnimatedCounter from '../../components/AnimatedCounter';
 import Button from '../../components/Button';
-import { AppThinkingOrb } from '../../components/ui/AppThinkingOrb';
+import { SkeletonBlock, SkeletonFigure, SkeletonRegion, SkeletonRows } from '../../components/ui/skeleton/Skeleton';
 import { DebtCurveChart } from '../../components/liabilities/DebtCurveChart';
 import { PaymentBreakdownChart, PAYMENT_PART_COLORS } from '../../components/liabilities/PaymentBreakdownChart';
 import { formatCurrency } from '../../utils/currency';
@@ -349,9 +349,17 @@ const Liabilities: React.FC = () => {
             </div>
 
             {overviews === null ? (
-                <div className="min-h-[40vh] flex items-center justify-center" role="status">
-                    <AppThinkingOrb state="searching" size={64} label={t('liabilities:loading')} />
-                </div>
+                <SkeletonRegion label={t('liabilities:loading')} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {Array.from({ length: 3 }, (_, index) => (
+                            <div key={index} className={card}>
+                                <SkeletonBlock className="h-3 w-24 mb-3" />
+                                <SkeletonFigure />
+                            </div>
+                        ))}
+                    </div>
+                    <div className={card}><SkeletonRows rows={3} /></div>
+                </SkeletonRegion>
             ) : (
                 <div className="space-y-6 animate-fade-in-up">
                     {form && (

@@ -25,7 +25,7 @@ import { woobClient } from '../../services/connectors/woobClient';
 import { VAULT_QUOTA_WARNING_RATIO } from '../../services/storage/vaultQuota';
 import { CASHFLOW_PAGES, cashflowPageOf } from '../../config/cashflowPages';
 import type { CashflowSummary, CustomCashflowCategory } from '../../types/cashflow';
-import { AppThinkingOrb } from '../../components/ui/AppThinkingOrb';
+import { SkeletonBlock, SkeletonChart, SkeletonFigure, SkeletonRegion } from '../../components/ui/skeleton/Skeleton';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useCashflowLabels, type CashflowLabels } from '../../components/cashflow/useCashflowLabels';
 import { ManualOperationDialog } from '../../components/cashflow/ManualOperationDialog';
@@ -200,6 +200,21 @@ const NoBankConnected: React.FC<{ woobAvailable: boolean }> = ({ woobAvailable }
         </div>
     );
 };
+
+/** Cash flow figures and chart while the summary loads (TGLA-347): the tabs above stay real. */
+const CashflowSkeleton: React.FC<{ label: string }> = ({ label }) => (
+    <SkeletonRegion label={label} className="space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 4 }, (_, index) => (
+                <div key={index} className="rounded-2xl bg-card p-6 border border-border">
+                    <SkeletonBlock className="h-3 w-20 mb-3" />
+                    <SkeletonFigure />
+                </div>
+            ))}
+        </div>
+        <div className="rounded-2xl bg-card p-6 border border-border"><SkeletonChart height="h-[280px]" /></div>
+    </SkeletonRegion>
+);
 
 const CashflowLayout: React.FC = () => {
     const { t } = useTranslation();
@@ -389,12 +404,9 @@ const CashflowLayout: React.FC = () => {
             ) : error ? (
                 <p className="text-sm text-negative" role="alert">{t('cashflow:errors.load')}</p>
             ) : !summary && loading ? (
-                <div className="min-h-[40vh] flex flex-col items-center justify-center gap-3" role="status">
-                    <AppThinkingOrb state="searching" size={72} label={t('cashflow:loading')} />
-                    <span className="text-sm font-semibold text-secondary">{t('cashflow:loading')}</span>
-                </div>
+                <CashflowSkeleton label={t('cashflow:loading')} />
             ) : (
-                <React.Suspense fallback={<div className="min-h-[40vh] flex items-center justify-center" role="status"><AppThinkingOrb state="searching" size={64} label={t('cashflow:loading')} /></div>}>
+                <React.Suspense fallback={<CashflowSkeleton label={t('cashflow:loading')} />}>
                     {/* Keyed by page: every page plays the entrance, like the rest of the app */}
                     <div key={location.pathname} className="animate-fade-in-up">
                         <Outlet context={context} />

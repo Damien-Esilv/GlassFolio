@@ -6,6 +6,7 @@ import Button from '../Button';
 import { secretsService, SafeSecretItem, SecretItem } from '../../services/security/secretsService';
 import { mapAuthErrorMessage } from '../../services/security/authErrorMapper';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { IconSwap } from '../ui/IconSwap';
 
 export const SecretsVaultPanel: React.FC = () => {
     const { t } = useTranslation();
@@ -214,7 +215,7 @@ export const SecretsVaultPanel: React.FC = () => {
                                         onClick={() => setShowPlainValue(!showPlainValue)}
                                         className="absolute right-2.5 top-1/2 -translate-y-1/2 text-tertiary hover:text-primary p-1"
                                     >
-                                        {showPlainValue ? <EyeOff size={14} /> : <Eye size={14} />}
+                                        <IconSwap swapped={showPlainValue} from={<Eye size={14} />} to={<EyeOff size={14} />} />
                                     </button>
                                 </div>
                             </div>
