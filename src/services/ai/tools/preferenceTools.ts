@@ -1,9 +1,10 @@
 /**
- * AI / MCP tools of the display preferences: animations (Epic E53, TGLA-348) and logo colour (TGLA-369).
+ * AI / MCP tools of the display preferences: animations (Epic E53, TGLA-348) logo colour (TGLA-369).
  * Device preferences, not financial data:
  *   - get_animation_preference: Full, None or Custom, the switch of each kind of animation, and what plays.
  *   - set_animation_preference: chooses the mode (and, for Custom, the switches) on this device.
  *   - get_logo_color / set_logo_color: GlassFolio blue, or the main colour of the theme.
+ *   - get_theme_cheat / set_theme_cheat: the cheat code that unlocks every theme (TGLA-371).
  */
 import { AIToolDefinition } from '../types';
 import {
@@ -17,6 +18,7 @@ import {
     type MotionPreference,
     type MotionToggles,
 } from '../../preferences/motionPreferences';
+import { isThemeCheatOn, setThemeCheat } from '../../preferences/themeCheat';
 import { getLogoFollowsTheme, setLogoFollowsTheme } from '../../preferences/logoPreference';
 
 interface AnimationPreferenceResult {
@@ -108,5 +110,35 @@ export const setLogoColorTool: AIToolDefinition<LogoColorResult, LogoColorResult
     execute: async (params) => {
         if (typeof params?.followsTheme !== 'boolean') throw new Error('followsTheme must be true or false');
         return { followsTheme: setLogoFollowsTheme(params.followsTheme) };
+    },
+};
+
+interface ThemeCheatResult {
+    /** True: every theme can be chosen. False: only those of the user's level. */
+    enabled: boolean;
+}
+
+export const getThemeCheatTool: AIToolDefinition<Record<string, never>, ThemeCheatResult> = {
+    name: 'get_theme_cheat',
+    description: 'Whether the theme cheat code is on for this device: every theme unlocked whatever the level. The code is at the bottom of the README. Read-only.',
+    requiresConfirmation: false,
+    parameters: { type: 'object', properties: {} },
+    execute: async () => ({ enabled: isThemeCheatOn() }),
+};
+
+export const setThemeCheatTool: AIToolDefinition<ThemeCheatResult, ThemeCheatResult> = {
+    name: 'set_theme_cheat',
+    description: 'Turns the theme cheat code on (every theme unlocked) or off (back to the themes of the real level; a theme above it is replaced by a base theme). A display preference of this device only: the level, the XP and the financial data do not change.',
+    requiresConfirmation: false,
+    parameters: {
+        type: 'object',
+        properties: {
+            enabled: { type: 'boolean', description: 'true: unlock every theme. false: back to the real level.' },
+        },
+        required: ['enabled'],
+    },
+    execute: async (params) => {
+        if (typeof params?.enabled !== 'boolean') throw new Error('enabled must be true or false');
+        return { enabled: setThemeCheat(params.enabled) };
     },
 };

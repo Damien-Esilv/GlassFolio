@@ -68,7 +68,7 @@
         "id": "data",
         "title": "4. Données Personnelles",
         "paragraphs": [
-          "Le traitement de vos données personnelles est détaillé dans la Politique de confidentialité. Vous pouvez exercer vos droits à tout moment à l'adresse {{email}} ou directement depuis Paramètres > Données."
+          "Le traitement de vos données personnelles est détaillé dans la Politique de confidentialité. Vous pouvez exercer vos droits à tout moment à l'adresse {{email}} ou directement depuis Paramètres > Données et sauvegardes."
         ]
       },
       {
@@ -471,6 +471,12 @@
         "key": "gf_logo_color",
         "category": "Strictement Nécessaire (Préférences)",
         "purpose": "Mémorise si le logo prend la couleur principale du thème sur cet appareil, pour qu’il s’affiche ainsi dès le chargement. Ne contient aucune donnée personnelle ni financière.",
+        "lifespan": "Jusqu’à ce que vous le changiez"
+      },
+      "themeCheat": {
+        "key": "gf_theme_cheat",
+        "category": "Strictement Nécessaire (Préférences)",
+        "purpose": "Mémorise si le cheat code des thèmes est activé sur cet appareil. N’est écrit que si vous l’avez utilisé. Ne contient aucune donnée personnelle ni financière.",
         "lifespan": "Jusqu’à ce que vous le changiez"
       }
     },

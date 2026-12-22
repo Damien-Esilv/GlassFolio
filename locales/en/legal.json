@@ -68,7 +68,7 @@
         "id": "data",
         "title": "4. Personal Data",
         "paragraphs": [
-          "The processing of your personal data is detailed in the Privacy Policy. You can exercise your rights at any time at {{email}} or directly from Settings > Data."
+          "The processing of your personal data is detailed in the Privacy Policy. You can exercise your rights at any time at {{email}} or directly from Settings > Data & Backups."
         ]
       },
       {
@@ -471,6 +471,12 @@
         "key": "gf_logo_color",
         "category": "Strictly Necessary (Preferences)",
         "purpose": "Remembers whether the logo takes the main colour of the theme on this device, so that it shows that way from the loading screen. Holds no personal or financial data.",
+        "lifespan": "Until you change it"
+      },
+      "themeCheat": {
+        "key": "gf_theme_cheat",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Remembers whether the theme cheat code is on for this device. Written only if you have used it. Holds no personal or financial data.",
         "lifespan": "Until you change it"
       }
     },

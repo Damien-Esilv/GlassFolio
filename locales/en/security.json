@@ -278,7 +278,7 @@
     "vaultIntegrity": {
         "corrupted": {
             "title": "Part of your data could not be decrypted",
-            "description": "It is kept exactly as stored, and changes to it are blocked so it is never overwritten. Sign out and back in; if this message stays, restore a backup from Settings > Preferences."
+            "description": "It is kept exactly as stored, and changes to it are blocked so it is never overwritten. Sign out and back in; if this message stays, restore a backup from Settings > Data & Backups."
         },
         "writeFailed": {
             "title": "Your latest changes are not saved yet",

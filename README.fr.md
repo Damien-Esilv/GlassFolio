@@ -95,7 +95,7 @@ Plus de détails sur la [page synchronisation](https://glassfolio.dev/fr/sync).
 - Content-Security-Policy stricte (`script-src 'self'`, Trusted Types), aucun script tiers.
 
 ### Expérience
-- Cinq thèmes : clair, sombre et nuit, plus deux débloqués en progressant. Anglais et français, 26 espaces de noms de traduction.
+- Treize thèmes : clair, sombre et nuit, plus dix débloqués en progressant. Anglais et français, 26 espaces de noms de traduction.
 - Des jetons de couleur sémantiques partout : modifier un jeton se répercute sur tous les écrans et graphiques.
 
 ## 📸 Captures d'écran
@@ -381,3 +381,13 @@ GlassFolio est **source-available** sous la [PolyForm Noncommercial License 1.0.
 - Vous pouvez le télécharger, l'exécuter, l'étudier et le modifier pour tout usage **non commercial**, y compris personnel et auto-hébergé.
 - Vous ne pouvez pas l'utiliser commercialement ni le vendre, modifié ou non.
 - L'auteur conserve la propriété intellectuelle.
+
+## 🎮 Cheat code
+
+Les thèmes se débloquent en montant de niveau. Pressé ? Ouvrez les Paramètres, cliquez hors d'un champ de texte et tapez :
+
+<kbd>↑</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>B</kbd> <kbd>A</kbd>
+
+- **Sur téléphone** : dans Paramètres > Préférences, touchez 7 fois de suite le titre « Couleurs & Thèmes Déblocables ».
+- **Effet** : tous les thèmes sont débloqués sur cet appareil. Votre niveau, votre XP et vos données ne changent pas.
+- **Pour annuler** : Paramètres > Préférences, « Revenir à mon niveau ». Seuls les thèmes de votre vrai niveau restent ; si vous en utilisiez un au-dessus, GlassFolio revient à Clair ou Bleu Nuit. Le code reste affiché à cet endroit si vous le voulez à nouveau.

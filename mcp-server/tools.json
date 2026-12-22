@@ -1009,6 +1009,20 @@
       }
     },
     {
+      "name": "get_theme_cheat",
+      "description": "Whether the theme cheat code is on for this device: every theme unlocked whatever the level. The code is at the bottom of the README. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_theme_cheat",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_watch_market_price",
       "description": "Read the current market price of a watch held (collectible of category watch, brand and reference in its model field) from WatchCharts, with the user's own WatchCharts API key stored in the vault (provider watchcharts, paid plan). Returns the market (private party) price of a used watch with box and papers, the dealer price when given, the currency and the day; it is kept on the asset but not recorded as a value (use record_valuation for that). Each call spends the user's WatchCharts credits, so it requires explicit human confirmation. Errors: no_key, missing_reference, not_found, no_price, unauthorized, rate_limited, network, not_a_watch.",
       "inputSchema": {
@@ -2442,6 +2456,28 @@
       "annotations": {
         "title": "set_revaluation_reminder",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_theme_cheat",
+      "description": "Turns the theme cheat code on (every theme unlocked) or off (back to the themes of the real level; a theme above it is replaced by a base theme). A display preference of this device only: the level, the XP and the financial data do not change.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "true: unlock every theme. false: back to the real level."
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "annotations": {
+        "title": "set_theme_cheat",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }

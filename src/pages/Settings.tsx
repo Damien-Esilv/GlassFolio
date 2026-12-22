@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
@@ -19,11 +19,13 @@ import { AccountsTab } from '../components/accounts/AccountsTab';
 import { UserAvatar } from '../components/ui/UserAvatar';
 import { openConsentPreferences } from '../services/consentService';
 import { LEGAL_CONTACT_EMAIL, LEGAL_DOCUMENTS_VERSION } from '../config/legal';
-import { THEME_CATALOG, isThemeUnlocked, ThemeKey } from '../constants/themeCatalog';
+import { THEME_CATALOG, ThemeKey } from '../constants/themeCatalog';
 import { authService } from '../services/security/authService';
 import { StepUpAuthModal } from '../components/security/StepUpAuthModal';
 import { LocalStorageStatusCard } from '../components/security/LocalStorageStatusCard';
 import { CloudStorageStatusCard } from '../components/security/CloudStorageStatusCard';
+import { ThemeCheatSetting } from '../components/settings/ThemeCheatSetting';
+import { canUseTheme, createTapDetector, getThemeCheat, setThemeCheat, subscribeThemeCheat } from '../services/preferences/themeCheat';
 import { LogoColorSetting } from '../components/settings/LogoColorSetting';
 import { AssetLookupToggle } from '../components/settings/AssetLookupToggle';
 import { MotionPreferenceSetting } from '../components/settings/MotionPreferenceSetting';
@@ -41,8 +43,8 @@ const Settings: React.FC = () => {
     const { resetAccountDataToZero } = useData();
     const [searchParams] = useSearchParams();
     const initialTab = searchParams.get('tab');
-    const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'fiscal' | 'ai' | 'security' | 'connections' | 'accounts'>(() => {
-        if (initialTab === 'fiscal' || initialTab === 'ai' || initialTab === 'security' || initialTab === 'preferences' || initialTab === 'connections' || initialTab === 'accounts') {
+    const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'fiscal' | 'ai' | 'security' | 'connections' | 'accounts' | 'data'>(() => {
+        if (initialTab === 'fiscal' || initialTab === 'ai' || initialTab === 'security' || initialTab === 'preferences' || initialTab === 'connections' || initialTab === 'accounts' || initialTab === 'data') {
             return initialTab;
         }
         return 'profile';
@@ -133,6 +135,7 @@ const Settings: React.FC = () => {
         else if (tab === 'security') setActiveTab('security');
         else if (tab === 'connections') setActiveTab('connections');
         else if (tab === 'accounts') setActiveTab('accounts');
+        else if (tab === 'data') setActiveTab('data');
     }, [searchParams]);
 
     // Profile Form State
@@ -150,6 +153,16 @@ const Settings: React.FC = () => {
         language: user?.preferences?.language || 'en',
         dateFormat: user?.preferences?.dateFormat || 'DD/MM/YYYY'
     });
+
+    // Redraws the theme cards when the cheat code changes what is unlocked (TGLA-371)
+    useSyncExternalStore(subscribeThemeCheat, getThemeCheat, getThemeCheat);
+    const themeTap = useRef(createTapDetector());
+
+    // The theme can change outside this page (cheat code turned off)
+    const savedTheme = user?.preferences?.theme;
+    useEffect(() => {
+        if (savedTheme) setPrefData(prev => ({ ...prev, theme: savedTheme }));
+    }, [savedTheme]);
 
     // Fiscal Profile State
     const [fiscalData, setFiscalData] = useState<{
@@ -376,6 +389,13 @@ const Settings: React.FC = () => {
                         <MessageSquareText size={18} className="shrink-0" />
                         <span>{t('ai:settings.tab')}</span>
                     </button>
+                    <button
+                        onClick={() => setActiveTab('data')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'data' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
+                    >
+                        <Database size={18} className="shrink-0" />
+                        <span>{t('settings:tabs.data')}</span>
+                    </button>
                 </div>
 
                 {/* Main Content Area */}
@@ -582,7 +602,8 @@ const Settings: React.FC = () => {
 
                                         {/* 2. Color Themes Grid */}
                                         <div className="space-y-3 pt-2">
-                                            <div>
+                                            {/* Quick taps here are the cheat code on a phone (TGLA-371) */}
+                                            <div onClick={() => { if (themeTap.current(Date.now())) setThemeCheat(true); }}>
                                                 <h3 className="text-xs font-bold text-secondary">
                                                     {t('settings:preferences.colorThemesTitle')}
                                                 </h3>
@@ -593,7 +614,7 @@ const Settings: React.FC = () => {
 
                                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                                 {THEME_CATALOG.map((themeItem) => {
-                                                    const isUnlocked = isThemeUnlocked(themeItem.key, user?.level || 1) || prefData.theme === themeItem.key;
+                                                    const isUnlocked = canUseTheme(themeItem.key, user?.level || 1) || prefData.theme === themeItem.key;
                                                     const isSelected = prefData.theme === themeItem.key;
 
                                                     return (
@@ -653,6 +674,8 @@ const Settings: React.FC = () => {
                                                 })}
                                             </div>
                                         </div>
+
+                                        <ThemeCheatSetting level={user.level || 1} />
 
                                         {/* 3. Logo colour (TGLA-369) */}
                                         <LogoColorSetting />
@@ -849,6 +872,14 @@ const Settings: React.FC = () => {
                                 </div>
                             </div>
 
+                            {/* Desktop app only: version and update controls */}
+                            <DesktopAboutCard />
+                        </div>
+                    )}
+
+                    {/* ================= DATA & BACKUPS TAB (TGLA-372) ================= */}
+                    {activeTab === 'data' && (
+                        <div className="space-y-6">
                             <LocalStorageStatusCard />
                             <CloudStorageStatusCard />
 
@@ -931,6 +962,45 @@ const Settings: React.FC = () => {
                             <div className={cardStyle}>
                                 <ImportBatchList compact limit={5} showTitle />
                             </div>
+
+                            {/* Legal & Privacy (E15) — shown only when showcase legal documents are available */}
+                            {isShowcaseAvailable() && (
+                                <div className={cardStyle}>
+                                    <div className="flex items-start gap-3 mb-4">
+                                        <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+                                            <Scale size={18} />
+                                        </div>
+                                        <div>
+                                            <h3 className="text-base font-semibold text-primary">{t('settings:legal.title')}</h3>
+                                            <p className="text-xs text-tertiary mt-0.5 leading-relaxed">
+                                                {t('settings:legal.subtitle', { version: LEGAL_DOCUMENTS_VERSION })}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        {(['legal', 'privacy', 'terms', 'cookies', 'accessibility'] as const).map((doc) => (
+                                            <LegalLink
+                                                key={doc}
+                                                path={`/${doc}`}
+                                                newTab
+                                                className="px-3 py-2 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-secondary hover:text-primary transition-colors"
+                                            >
+                                                {t(`legal:center.tabs.${doc}`)}
+                                            </LegalLink>
+                                        ))}
+                                        <button
+                                            type="button"
+                                            onClick={openConsentPreferences}
+                                            className="px-3 py-2 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-secondary hover:text-primary transition-colors"
+                                        >
+                                            {t('settings:legal.cookiePreferences')}
+                                        </button>
+                                    </div>
+                                    <p className="text-xs text-tertiary mt-4 leading-relaxed">
+                                        {t('settings:legal.rightsHint', { email: LEGAL_CONTACT_EMAIL })}
+                                    </p>
+                                </div>
+                            )}
 
                             {/* Reset Account Data */}
                             <div className="p-4 rounded-xl border border-negative/30 bg-negative-subtle">
@@ -1017,48 +1087,6 @@ const Settings: React.FC = () => {
                                     )}
                                 </div>
                             </div>
-
-                            {/* Desktop app only: version and update controls */}
-                            <DesktopAboutCard />
-
-                            {/* Legal & Privacy (E15) — shown only when showcase legal documents are available */}
-                            {isShowcaseAvailable() && (
-                                <div className={cardStyle}>
-                                    <div className="flex items-start gap-3 mb-4">
-                                        <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
-                                            <Scale size={18} />
-                                        </div>
-                                        <div>
-                                            <h3 className="text-base font-semibold text-primary">{t('settings:legal.title')}</h3>
-                                            <p className="text-xs text-tertiary mt-0.5 leading-relaxed">
-                                                {t('settings:legal.subtitle', { version: LEGAL_DOCUMENTS_VERSION })}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {(['legal', 'privacy', 'terms', 'cookies', 'accessibility'] as const).map((doc) => (
-                                            <LegalLink
-                                                key={doc}
-                                                path={`/${doc}`}
-                                                newTab
-                                                className="px-3 py-2 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-secondary hover:text-primary transition-colors"
-                                            >
-                                                {t(`legal:center.tabs.${doc}`)}
-                                            </LegalLink>
-                                        ))}
-                                        <button
-                                            type="button"
-                                            onClick={openConsentPreferences}
-                                            className="px-3 py-2 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-secondary hover:text-primary transition-colors"
-                                        >
-                                            {t('settings:legal.cookiePreferences')}
-                                        </button>
-                                    </div>
-                                    <p className="text-xs text-tertiary mt-4 leading-relaxed">
-                                        {t('settings:legal.rightsHint', { email: LEGAL_CONTACT_EMAIL })}
-                                    </p>
-                                </div>
-                            )}
 
                             {/* Delete Account (GDPR) */}
                             <div className="p-4 rounded-xl border border-negative/40 bg-negative-subtle">

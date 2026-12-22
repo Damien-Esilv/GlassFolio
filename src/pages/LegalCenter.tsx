@@ -55,6 +55,7 @@ const COOKIE_ROW_KEYS = [
   'assetLookup',
   'motion',
   'logoColor',
+  'themeCheat',
   'uiState',
   'passkeyRpId',
   'deviceId',

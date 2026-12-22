@@ -95,7 +95,7 @@ More on the [sync page](https://glassfolio.dev/en/sync).
 - Strict Content-Security-Policy (`script-src 'self'`, Trusted Types), no third-party script.
 
 ### Experience
-- Five themes: light, dark and night, plus two unlocked as you level up. English and French, 26 translation namespaces.
+- Thirteen themes: light, dark and night, plus ten unlocked as you level up. English and French, 26 translation namespaces.
 - Semantic color tokens everywhere: one change to a token cascades to every screen and chart.
 
 ## 📸 Screenshots
@@ -381,3 +381,13 @@ GlassFolio is **source-available** under the [PolyForm Noncommercial License 1.0
 - You can download, run, study and modify it for any **non-commercial** purpose, including personal use and self-hosting.
 - You cannot use it commercially or sell it, modified or not.
 - The author keeps the intellectual property.
+
+## 🎮 Cheat code
+
+Themes unlock as you level up. In a hurry? Open Settings, click anywhere outside a text field and press:
+
+<kbd>↑</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>B</kbd> <kbd>A</kbd>
+
+- **On a phone**: in Settings > Preferences, tap the "Unlockable Color Themes" title 7 times in a row.
+- **What it does**: every theme is unlocked on this device. Your level, your XP and your data do not change.
+- **To undo it**: Settings > Preferences, "Back to my level". Only the themes of your real level stay; if you were using one above it, GlassFolio goes back to Light or Midnight Blue. The code stays written there in case you want it again.
