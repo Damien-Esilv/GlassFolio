@@ -8,6 +8,7 @@
  * Use a library like decimal.js or bignumber.js for arithmetic operations.
  */
 
+import type { InstrumentType } from '../constants/instrumentTypes';
 import type { AssetDetails, PropertyEstimate, WatchPrice } from './assetDetails';
 
 // ============================================================================
@@ -83,20 +84,8 @@ export type WrapperType =
  */
 export type InstituteType = 'bank' | 'exchange' | 'wallet' | 'broker' | 'other';
 
-/**
- * Asset type classification — determines which market identifiers are required.
- *
- * Rules:
- *   stock/etf/fund  → ISIN OR (symbol + exchange) mandatory
- *   crypto          → symbol + (exchange OR network OR contractAddress) mandatory
- *   cash            → currencyCode ISO 4217 mandatory
- *   bond/other      → best-effort identification
- *   precious_metal, real_estate, collectible, vehicle, private_equity (E34) → no market identifier needed:
- *                     valued by hand (or, later, by a reference price or an estimate)
- */
-export type InstrumentType =
-    | 'stock' | 'etf' | 'fund' | 'crypto' | 'cash' | 'bond' | 'other'
-    | 'precious_metal' | 'real_estate' | 'collectible' | 'vehicle' | 'private_equity';
+/** What an asset is: derived from the registry of instrument types (src/constants/instrumentTypes.ts). */
+export type { InstrumentType };
 
 /**
  * How an instrument gets its value (E34, TGLA-275), independent of what it is:

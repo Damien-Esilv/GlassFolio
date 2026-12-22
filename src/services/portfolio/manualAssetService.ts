@@ -3,7 +3,8 @@
  * its valuation mode and its details, bought through the manual entry path (one undoable batch, E35), then
  * valued by its reference price or by dated values. Positions, gains, allocation and exports work unchanged.
  */
-import type { AssetDetails, Instrument, InstrumentType, ValuationMode } from '../../types';
+import type { AssetDetails, Instrument, ValuationMode } from '../../types';
+import { MANUAL_ASSET_TYPES, manualEntryConfig, type ManualAssetType } from '../../constants/instrumentTypes';
 import { db, delay } from '../db';
 import { recordManualEntry, type ManualEntryError } from '../import/manualEntryService';
 import { detailsFitType } from '../instrumentService';
@@ -15,11 +16,6 @@ import { isSharedProperty, realEstateDetailsOf } from './realEstate';
 import { collectibleDetailsOf } from './collectibles';
 import { buildVehicleDetails, vehicleDetailsOf } from './vehicleValuation';
 import { buildPrivateEquityDetails, privateEquityDetailsOf } from './privateAssets';
-
-/** Classes held outside the market, created by this service. */
-export type ManualAssetType = Extract<InstrumentType, 'precious_metal' | 'real_estate' | 'collectible' | 'vehicle' | 'private_equity' | 'other'>;
-
-export const MANUAL_ASSET_TYPES: readonly ManualAssetType[] = ['precious_metal', 'real_estate', 'collectible', 'vehicle', 'private_equity', 'other'];
 
 export interface ManualAssetInput {
     type: ManualAssetType;
@@ -57,16 +53,8 @@ export type ManualAssetResult =
 
 const MAX_NAME = 120;
 
-/** Symbol prefix of each class (metals use their ISO 4217 code). */
+/** Start of a metal's symbol: its ISO 4217 code. */
 const METAL_CODES = { gold: 'XAU', silver: 'XAG', platinum: 'XPT', palladium: 'XPD' } as const;
-const PREFIXES: Record<ManualAssetType, string> = {
-    precious_metal: 'METAL',
-    real_estate: 'PROPERTY',
-    collectible: 'COLLECTIBLE',
-    vehicle: 'VEHICLE',
-    private_equity: 'UNLISTED',
-    other: 'ASSET',
-};
 
 const shortId = (): string =>
     (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Math.random().toString(36).slice(2))
@@ -84,7 +72,7 @@ export function manualAssetSymbol(type: ManualAssetType, details: AssetDetails |
     }
     const prefix = type === 'precious_metal' && details?.kind === 'precious_metal'
         ? `${METAL_CODES[details.metal]}-JEWEL`
-        : type === 'real_estate' && details?.kind === 'real_estate' && details.propertyType === 'scpi' ? 'SCPI' : PREFIXES[type];
+        : type === 'real_estate' && details?.kind === 'real_estate' && details.propertyType === 'scpi' ? 'SCPI' : manualEntryConfig(type).symbolPrefix;
     return `${prefix}-${shortId()}`;
 }
 
@@ -98,6 +86,29 @@ function modeFor(input: ManualAssetInput): ValuationMode | undefined {
     return undefined;
 }
 
+/** The check of each kind of details: a new kind without one fails the type check. */
+const DETAILS_CHECKS: { [K in AssetDetails['kind']]: (details: Extract<AssetDetails, { kind: K }>, quantity: number) => ManualAssetError | null } = {
+    precious_metal: details => (metalDetailsOf({ details }) ? null : 'invalid_details'),
+    real_estate: (details, quantity) => {
+        const property = realEstateDetailsOf({ details });
+        if (!property) return 'invalid_details';
+        // One unit is the whole property: no one holds more than all of it
+        return isSharedProperty(property) && Number.isFinite(quantity) && quantity > 1 ? 'invalid_share' : null;
+    },
+    collectible: details => (collectibleDetailsOf({ details }) ? null : 'invalid_details'),
+    vehicle: details => {
+        const vehicle = vehicleDetailsOf({ details });
+        return vehicle && buildVehicleDetails({ ...vehicle, ...vehicle.depreciation }).ok ? null : 'invalid_details';
+    },
+    private_equity: details => {
+        const holding = privateEquityDetailsOf({ details });
+        return holding && buildPrivateEquityDetails(holding).ok ? null : 'invalid_details';
+    },
+};
+
+const checkDetails = <K extends AssetDetails['kind']>(details: Extract<AssetDetails, { kind: K }>, quantity: number): ManualAssetError | null =>
+    DETAILS_CHECKS[details.kind as K](details, quantity);
+
 /** Checks an input without saving anything; null when it can be created. */
 export function checkManualAsset(input: ManualAssetInput): ManualAssetError | null {
     if (!MANUAL_ASSET_TYPES.includes(input.type)) return 'invalid_type';
@@ -107,24 +118,9 @@ export function checkManualAsset(input: ManualAssetInput): ManualAssetError | nu
     const mode = modeFor(input);
     if (mode && !isValuationModeAllowed(input.type, mode)) return 'invalid_mode';
     if (input.details && !detailsFitType(input.type, input.details)) return 'invalid_details';
-    if (input.type === 'precious_metal' && input.details && !metalDetailsOf({ details: input.details })) return 'invalid_details';
+    const detailsError = input.details ? checkDetails(input.details, input.quantity) : null;
+    if (detailsError) return detailsError;
     if (mode === 'reference' && !metalDetailsOf({ details: input.details })) return 'invalid_details';
-    if (input.type === 'real_estate' && input.details) {
-        const property = realEstateDetailsOf({ details: input.details });
-        if (!property) return 'invalid_details';
-        // One unit is the whole property: no one holds more than all of it
-        if (isSharedProperty(property) && Number.isFinite(input.quantity) && input.quantity > 1) return 'invalid_share';
-    }
-    if (input.type === 'collectible' && input.details && !collectibleDetailsOf({ details: input.details })) return 'invalid_details';
-    if (input.type === 'private_equity' && input.details) {
-        const holding = privateEquityDetailsOf({ details: input.details });
-        if (!holding || buildPrivateEquityDetails(holding).ok === false) return 'invalid_details';
-    }
-    if (input.type === 'vehicle' && input.details) {
-        const vehicle = vehicleDetailsOf({ details: input.details });
-        const checked = vehicle && buildVehicleDetails({ ...vehicle, ...vehicle.depreciation });
-        if (!checked || checked.ok === false) return 'invalid_details';
-    }
     if (input.currentValue !== undefined && (!Number.isFinite(input.currentValue) || input.currentValue <= 0)) return 'invalid_value';
     if (input.currentValueDate !== undefined) {
         const day = toDay(input.currentValueDate);

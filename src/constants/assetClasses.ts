@@ -14,6 +14,7 @@ export interface AssetClassConfig {
     bgClass: string;         // Tailwind semantic background class ('bg-accent-blue/10', etc.)
     textClass: string;       // Tailwind semantic text class ('text-accent-blue', etc.)
     matchingTypes: string[]; // Variations of position/instrument types that map to this asset class
+    illiquid?: boolean;      // Takes months to sell; estimated once in a while, so left out of the best/worst performers by default
 }
 
 export const DEFAULT_OTHER_CONFIG: AssetClassConfig = {
@@ -41,7 +42,7 @@ const ACCENT_UTILITIES = {
 } as const;
 
 /** A class with its own accent token (declared once per theme in src/index.css). */
-const accentClass = (id: string, i18nKey: string, icon: LucideIcon, accent: keyof typeof ACCENT_UTILITIES, matchingTypes: string[]): AssetClassConfig => ({
+const accentClass = (id: string, i18nKey: string, icon: LucideIcon, accent: keyof typeof ACCENT_UTILITIES, matchingTypes: string[], illiquid = false): AssetClassConfig => ({
     id,
     i18nKey,
     icon,
@@ -49,6 +50,7 @@ const accentClass = (id: string, i18nKey: string, icon: LucideIcon, accent: keyo
     hex: `var(--color-accent-${accent})`,
     ...ACCENT_UTILITIES[accent],
     matchingTypes,
+    illiquid,
 });
 
 /**
@@ -58,10 +60,10 @@ const accentClass = (id: string, i18nKey: string, icon: LucideIcon, accent: keyo
 const E34_ASSET_CLASSES: AssetClassConfig[] = [
     accentClass('Bonds', 'bonds', BondMark, 'indigo', ['Bonds', 'Bond', 'bond', 'Obligation', 'Obligations']),
     accentClass('PreciousMetals', 'preciousMetals', MetalMark, 'gold', ['PreciousMetals', 'PreciousMetal', 'precious_metal', 'Gold', 'Or', 'Métaux précieux']),
-    accentClass('RealEstate', 'realEstate', RealEstateMark, 'orange', ['RealEstate', 'real_estate', 'Immobilier', 'SCPI']),
-    accentClass('Collectibles', 'collectibles', CollectibleMark, 'fuchsia', ['Collectibles', 'Collectible', 'collectible', 'Collection']),
-    accentClass('Vehicles', 'vehicles', VehicleMark, 'slate', ['Vehicles', 'Vehicle', 'vehicle', 'Véhicule', 'Véhicules']),
-    accentClass('PrivateEquity', 'privateEquity', PrivateEquityMark, 'teal', ['PrivateEquity', 'private_equity', 'Unlisted', 'Non coté', 'Crowdfunding']),
+    accentClass('RealEstate', 'realEstate', RealEstateMark, 'orange', ['RealEstate', 'real_estate', 'Immobilier', 'SCPI'], true),
+    accentClass('Collectibles', 'collectibles', CollectibleMark, 'fuchsia', ['Collectibles', 'Collectible', 'collectible', 'Collection'], true),
+    accentClass('Vehicles', 'vehicles', VehicleMark, 'slate', ['Vehicles', 'Vehicle', 'vehicle', 'Véhicule', 'Véhicules'], true),
+    accentClass('PrivateEquity', 'privateEquity', PrivateEquityMark, 'teal', ['PrivateEquity', 'private_equity', 'Unlisted', 'Non coté', 'Crowdfunding'], true),
 ];
 
 export const ASSET_CLASSES_CONFIG: AssetClassConfig[] = [

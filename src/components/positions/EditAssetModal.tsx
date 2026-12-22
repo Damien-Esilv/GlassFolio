@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Info, X } from 'lucide-react';
 import Button from '../Button';
 import type { InstrumentType, Position, ValuationMode } from '../../types';
+import { INSTRUMENT_TYPES, instrumentTypeLabelKey } from '../../constants/instrumentTypes';
 import {
-    INSTRUMENT_TYPES,
     InstrumentIssue,
     InstrumentPatch,
     InstrumentValidationError,
@@ -16,16 +16,8 @@ import { ValuationHistoryEditor } from './ValuationHistoryEditor';
 import { PropertyEstimatePanel } from './PropertyEstimatePanel';
 import { PreciousSaleTaxPanel } from './PreciousSaleTaxPanel';
 import { WatchPricePanel } from './WatchPricePanel';
-import { MetalDetailsFields, metalInputFrom } from './MetalDetailsFields';
-import { buildMetalDetails, metalDetailsOf } from '../../services/portfolio/metalValuation';
-import { RealEstateDetailsFields, realEstateInputFrom } from './RealEstateDetailsFields';
-import { buildRealEstateDetails, isDwelling, realEstateDetailsOf } from '../../services/portfolio/realEstate';
-import {
-    CollectibleDetailsFields, PrivateEquityDetailsFields, VehicleDetailsFields, collectibleInputFrom, privateEquityInputFrom, vehicleInputFrom,
-} from './ObjectDetailsFields';
-import { buildPrivateEquityDetails, privateEquityDetailsOf } from '../../services/portfolio/privateAssets';
-import { buildCollectibleDetails, collectibleDetailsOf } from '../../services/portfolio/collectibles';
-import { buildVehicleDetails, vehicleDetailsOf } from '../../services/portfolio/vehicleValuation';
+import { AssetDetailsFields, useAssetDetailsForm } from './AssetDetailsForm';
+import { isDwelling } from '../../services/portfolio/realEstate';
 import { availableValuationModes, defaultValuationMode, isMarketValued, valuationModeOf } from '../../services/portfolio/valuationMode';
 import { isValidInterval, reminderOf, reminderToStore, remindersApply } from '../../services/portfolio/revaluationReminders';
 import { RevaluationReminderField, reminderChoiceFrom, type ReminderChoice } from './RevaluationReminderField';
@@ -41,6 +33,7 @@ interface EditAssetModalProps {
 
 const fieldClass =
     'w-full bg-subtle text-primary border border-subtle text-sm rounded-lg p-2.5 focus:ring-primary focus:border-primary';
+const labelClass = 'block text-xs font-medium text-secondary mb-1';
 
 /**
  * Edits every metadata field of the asset behind a position (name, symbol, ISIN, type, exchange, network,
@@ -65,20 +58,9 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     // A type that does not allow the chosen mode falls back to its default
     const mode: ValuationMode = modes.includes(valuationMode) ? valuationMode : defaultValuationMode(type);
     const [price, setPrice] = useState('');
-    // Weight and fineness of a precious metal, what its reference price applies to (TGLA-277)
-    const [metal, setMetal] = useState(() => metalInputFrom(metalDetailsOf(instrument)));
-    const builtMetal = type === 'precious_metal' ? buildMetalDetails(metal) : null;
-    // Kind, commune and area of a property; its price, notary fees and works stay with its buy operation (TGLA-278)
-    const [property, setProperty] = useState(() => realEstateInputFrom(realEstateDetailsOf(instrument)));
-    const builtProperty = type === 'real_estate' ? buildRealEstateDetails(property) : null;
-    // Category, brand and model of an object; make, year, mileage and curve of a vehicle (TGLA-280)
-    const [object, setObject] = useState(() => collectibleInputFrom(collectibleDetailsOf(instrument)));
-    const [vehicle, setVehicle] = useState(() => vehicleInputFrom(vehicleDetailsOf(instrument)));
-    const [holding, setHolding] = useState(() => privateEquityInputFrom(privateEquityDetailsOf(instrument)));
-    const builtOther = type === 'collectible'
-        ? buildCollectibleDetails(object)
-        : type === 'vehicle' ? buildVehicleDetails(vehicle) : type === 'private_equity' ? buildPrivateEquityDetails(holding) : null;
-    const builtDetails = builtMetal ?? builtProperty ?? builtOther;
+    // Facts of an asset held outside the market; a property's price, notary fees and works stay with its buy operation
+    const detailsForm = useAssetDetailsForm(type, instrument);
+    const builtDetails = detailsForm.built;
     // How often a value entered by hand or estimated asks to be updated (TGLA-282)
     const [reminder, setReminder] = useState<ReminderChoice>(() => reminderChoiceFrom(reminderOf(instrument ?? { type: 'other' })));
     const [saving, setSaving] = useState(false);
@@ -107,7 +89,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
     const liveIssues = useMemo(
         () => (instrument ? instrumentService.previewInstrumentIssues(instrument.id, patch) : []),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- patch is rebuilt from these fields
-        [instrument, name, symbol, type, isin, exchange, network, contractAddress, currency, mode, metal, property, object, vehicle, holding]
+        [instrument, name, symbol, type, isin, exchange, network, contractAddress, currency, mode, builtDetails]
     );
     const issues = saveIssues.length > 0 ? saveIssues : liveIssues;
     const duplicates = issues.filter(i => i.code === 'INSTRUMENT_DUPLICATE');
@@ -142,7 +124,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
 
     const field = (id: string, label: string, value: string, set: (v: string) => void, opts?: { mono?: boolean; placeholder?: string }) => (
         <div>
-            <label htmlFor={id} className="block text-xs font-medium text-secondary mb-1">{label}</label>
+            <label htmlFor={id} className={labelClass}>{label}</label>
             <input
                 id={id}
                 type="text"
@@ -174,16 +156,16 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                         <div className="grid grid-cols-2 gap-3">
                             {field('asset-symbol', t('positions.editAsset.symbol'), symbol, setSymbol, { mono: true })}
                             <div>
-                                <label htmlFor="asset-type" className="block text-xs font-medium text-secondary mb-1">{t('positions.editAsset.type')}</label>
+                                <label htmlFor="asset-type" className={labelClass}>{t('positions.editAsset.type')}</label>
                                 <select id="asset-type" value={type} onChange={e => setType(e.target.value as InstrumentType)} className={fieldClass}>
                                     {INSTRUMENT_TYPES.map(value => (
-                                        <option key={value} value={value}>{t(`positions.editAsset.types.${value}`)}</option>
+                                        <option key={value} value={value}>{t(instrumentTypeLabelKey(value))}</option>
                                     ))}
                                 </select>
                             </div>
                         </div>
                         <div>
-                            <label htmlFor="asset-valuation" className="block text-xs font-medium text-secondary mb-1">{t('positions.editAsset.valuation')}</label>
+                            <label htmlFor="asset-valuation" className={labelClass}>{t('positions.editAsset.valuation')}</label>
                             <select
                                 id="asset-valuation"
                                 value={mode}
@@ -197,24 +179,8 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                             </select>
                             <p className="text-xs text-tertiary mt-1">{t(`positions.editAsset.valuationHints.${mode}`)}</p>
                         </div>
-                        {type === 'precious_metal' && (
-                            <MetalDetailsFields value={metal} onChange={setMetal} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" currency={currency} />
-                        )}
-                        {type === 'collectible' && (
-                            <CollectibleDetailsFields value={object} onChange={setObject} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" currency={currency} />
-                        )}
-                        {type === 'private_equity' && (
-                            <PrivateEquityDetailsFields value={holding} onChange={setHolding} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />
-                        )}
-                        {type === 'vehicle' && (
-                            <VehicleDetailsFields value={vehicle} onChange={setVehicle} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />
-                        )}
-                        {type === 'real_estate' && (
-                            <>
-                                <RealEstateDetailsFields value={property} onChange={setProperty} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" showCosts={false} currency={currency} />
-                                <p className="text-xs text-tertiary">{t('realEstate.costsInPurchase')}</p>
-                            </>
-                        )}
+                        <AssetDetailsFields form={detailsForm} fieldClass={fieldClass} labelClass={labelClass} currency={currency} showPropertyCosts={false} />
+                        {type === 'real_estate' && <p className="text-xs text-tertiary">{t('realEstate.costsInPurchase')}</p>}
                         <div className="grid grid-cols-2 gap-3">
                             {field('asset-isin', t('positions.editAsset.isin'), isin, setIsin, { mono: true })}
                             {field('asset-currency', t('positions.editAsset.currency'), currency, setCurrency, { mono: true })}
@@ -238,20 +204,20 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
 
                 {showHistory && instrument ? (
                     <>
-                        {type === 'real_estate' && builtProperty?.ok && isDwelling(builtProperty.details.propertyType) && (
+                        {builtDetails?.ok && builtDetails.details.kind === 'real_estate' && isDwelling(builtDetails.details.propertyType) && (
                             <PropertyEstimatePanel
                                 instrument={instrument}
-                                details={builtProperty.details}
+                                details={builtDetails.details}
                                 onRecorded={() => {
                                     setHistoryChanged(true);
                                     setHistoryVersion(version => version + 1);
                                 }}
                             />
                         )}
-                        {builtOther?.ok && builtOther.details.kind === 'collectible' && builtOther.details.category === 'watch' && (
+                        {builtDetails?.ok && builtDetails.details.kind === 'collectible' && builtDetails.details.category === 'watch' && (
                             <WatchPricePanel
                                 instrument={instrument}
-                                details={builtOther.details}
+                                details={builtDetails.details}
                                 onRecorded={() => {
                                     setHistoryChanged(true);
                                     setHistoryVersion(version => version + 1);
@@ -260,12 +226,12 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
                         )}
                         <ValuationHistoryEditor key={historyVersion} instrument={instrument} onChanged={() => setHistoryChanged(true)} />
                         {showReminder && (
-                            <RevaluationReminderField value={reminder} onChange={setReminder} fieldClass={fieldClass} labelClass="block text-xs font-medium text-secondary mb-1" />
+                            <RevaluationReminderField value={reminder} onChange={setReminder} fieldClass={fieldClass} labelClass={labelClass} />
                         )}
                     </>
                 ) : (
                     <div>
-                        <label htmlFor="asset-price" className="block text-xs font-medium text-secondary mb-1">
+                        <label htmlFor="asset-price" className={labelClass}>
                             {t('positions.manualModal.priceLabel', { currency: position.currency || 'EUR' })}
                         </label>
                         <input

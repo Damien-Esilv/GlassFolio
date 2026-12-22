@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, ChevronRight, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 import Button from '../Button';
 import { woobClient, WoobError, type WoobModuleSource, type WoobStatus } from '../../services/connectors';
+import { formatLocalizedDate } from '../../utils/date';
 
 /** The worker restarts to load other modules: the status is read again after this delay. */
 const RESTART_DELAY_MS = 3_000;
@@ -24,7 +25,7 @@ export const WoobModulesPanel: React.FC<{ status: WoobStatus; onChanged: () => P
     const source: WoobModuleSource = status.modules ?? { channel: 'verified', active: 'verified' };
 
     const formatDate = (iso: string | null | undefined): string =>
-        iso ? new Date(iso).toLocaleDateString(i18n.language === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium' }) : '—';
+        formatLocalizedDate(iso, i18n.language === 'fr' ? 'fr-FR' : 'en-GB', { fallback: '—' });
 
     const run = async (action: () => Promise<WoobModuleSource>): Promise<void> => {
         setError('');

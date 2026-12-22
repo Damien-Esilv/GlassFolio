@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { formatDate, formatChartDate, getRolling12MonthsLabels, getISOWeekNumber, getStartOfCurrentWeek } from '../../../src/utils/date';
+import { formatDate, formatLocalizedDate, formatChartDate, getRolling12MonthsLabels, getISOWeekNumber, getStartOfCurrentWeek } from '../../../src/utils/date';
 
 // ══════════════════════════════════════════════════════════════════════════════
 // formatDate
@@ -160,5 +160,29 @@ describe('getStartOfCurrentWeek', () => {
     expect(monday.getDay()).toBe(1); // Monday
     expect(monday.getDate()).toBe(19);
     expect(monday.getHours()).toBe(0);
+  });
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// formatLocalizedDate
+// ══════════════════════════════════════════════════════════════════════════════
+describe('formatLocalizedDate', () => {
+  const morning = '2026-12-02T09:05:00';
+
+  it('writes the day in words, in the given language', () => {
+    expect(formatLocalizedDate(morning, 'fr-FR')).toBe('2 déc. 2026');
+    expect(formatLocalizedDate(morning, 'en-GB')).toBe('2 Dec 2026');
+  });
+
+  it('adds the time, as the language writes it or on two digits', () => {
+    const plain = (text: string): string => text.replace(/\s/g, ' ');
+    expect(plain(formatLocalizedDate(morning, 'en', { time: 'short' }))).toBe('Dec 2, 2026, 9:05 AM');
+    expect(plain(formatLocalizedDate(morning, 'en', { time: 'padded' }))).toBe('Dec 2, 2026, 09:05 AM');
+  });
+
+  it('shows the fallback without a readable date', () => {
+    expect(formatLocalizedDate(null, 'fr', { fallback: '—' })).toBe('—');
+    expect(formatLocalizedDate('not a date', 'fr', { fallback: '—' })).toBe('—');
+    expect(formatLocalizedDate(undefined, 'fr')).toBe('');
   });
 });

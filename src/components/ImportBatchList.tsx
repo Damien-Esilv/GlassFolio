@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { useData } from '../context/DataContext';
 import { groupImportHistory, type ManualEntryGroup } from '../services/import/importHistoryGroups';
 import ManualEntryGroupDialog from './import/ManualEntryGroupDialog';
+import { formatLocalizedDate } from '../utils/date';
 
 interface ImportBatchListProps {
     compact?: boolean;
@@ -127,20 +128,8 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
         }
     };
 
-    const formatDate = (isoDate: string) => {
-        try {
-            const date = new Date(isoDate);
-            return date.toLocaleDateString(i18n.language || undefined, {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch {
-            return isoDate;
-        }
-    };
+    const formatDate = (isoDate: string): string =>
+        formatLocalizedDate(isoDate, i18n.language || undefined, { time: 'padded', fallback: isoDate });
 
     /** Undoes several manual entries one after the other, then reloads once. */
     const handleUndoEntries = async (batchIds: string[]) => {
