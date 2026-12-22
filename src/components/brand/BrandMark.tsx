@@ -24,7 +24,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ size = 'md', className = '
     const { tile, icon } = SIZES[size];
     return (
         <span aria-hidden="true" className={`${tile} bg-brand-static inline-flex items-center justify-center rotate-45 shrink-0 ${className}`}>
-            <Hexagon size={icon} fill="currentColor" className="-rotate-45 text-white" />
+            <Hexagon size={icon} fill="currentColor" className="-rotate-45 text-logo-mark" />
         </span>
     );
 };

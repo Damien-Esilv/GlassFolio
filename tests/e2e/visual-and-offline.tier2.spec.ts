@@ -1,7 +1,8 @@
+import type { Locator } from '@playwright/test';
 import { test, expect, expectAccessible, navigateSpa } from './fixtures';
 
 test.describe('Tier 2 — Multi-Theme Layout Stability & Offline-to-Online Resilience', () => {
-  test('preserves encrypted local state across network drop and renders all 5 themes without layout overflow', async ({
+  test('preserves encrypted local state across network drop and renders all 13 themes without layout overflow', async ({
     page,
     context,
   }) => {
@@ -35,8 +36,8 @@ test.describe('Tier 2 — Multi-Theme Layout Stability & Offline-to-Online Resil
     // Restore connectivity
     await context.setOffline(false);
 
-    // Cycle through all 5 themes and verify CSS variables cascade and no horizontal overflow occurs
-    const themes = ['light', 'dark', 'night', 'emerald', 'cyber'] as const;
+    // Cycle through all 13 themes and verify CSS variables cascade and no horizontal overflow occurs
+    const themes = ['light', 'dark', 'night', 'coral', 'azure', 'salmon', 'forest', 'vermilion-night', 'crimson', 'latte', 'vermilion', 'sakura', 'amethyst'] as const;
     for (const theme of themes) {
       await page.evaluate((t) => {
         document.documentElement.setAttribute('data-theme', t);
@@ -56,5 +57,22 @@ test.describe('Tier 2 — Multi-Theme Layout Stability & Offline-to-Online Resil
     }
 
     await expectAccessible(page);
+
+    // On a phone, the period buttons and the profile picture block must stay inside the screen
+    // (polled: the sidebar slides away after the resize)
+    const rightEdge = async (target: Locator) => {
+      const box = await target.boundingBox();
+      return box ? box.x + box.width : Number.POSITIVE_INFINITY;
+    };
+    await page.setViewportSize({ width: 390, height: 844 });
+    await navigateSpa(page, '/settings');
+    const removePicture = page.locator('input[type="file"][accept="image/*"] ~ button').last();
+    await expect(removePicture).toBeVisible({ timeout: 10_000 });
+    await expect.poll(() => rightEdge(removePicture)).toBeLessThanOrEqual(390);
+
+    await navigateSpa(page, '/');
+    const lastPeriod = page.getByRole('button', { name: 'ALL', exact: true });
+    await expect(lastPeriod).toBeVisible({ timeout: 10_000 });
+    await expect.poll(() => rightEdge(lastPeriod)).toBeLessThanOrEqual(390);
   });
 });

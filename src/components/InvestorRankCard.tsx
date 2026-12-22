@@ -135,7 +135,7 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
                     {t('gamification:themes.title')}
                 </h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {themeRewards.map((theme) => {
                         const isActive = (user?.preferences?.theme || 'light') === theme.themeKey;
 
@@ -161,7 +161,7 @@ const InvestorRankCard: React.FC<InvestorRankCardProps> = ({
                             >
                                 <div>
                                     <div className="flex items-center justify-between mb-3">
-                                        <div className="flex gap-1.5">
+                                        <div className="flex gap-1.5" data-theme={theme.themeKey}>
                                             {theme.previewColors.map((c, i) => (
                                                 <span 
                                                     key={i} 

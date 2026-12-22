@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld(
     installUpdate: () => ipcRenderer.invoke('glassfolio:update-install'),
     openReleasePage: () => ipcRenderer.invoke('glassfolio:update-open-release-page'),
     setAutoUpdateCheck: (enabled) => ipcRenderer.invoke('glassfolio:set-auto-update-check', enabled === true),
+    setAppIcon: (dataUrl) => ipcRenderer.invoke('glassfolio:set-app-icon', String(dataUrl)),
     onUpdateState: (listener) => {
       const handler = (_event, state) => listener(state);
       ipcRenderer.on('glassfolio:update-state', handler);

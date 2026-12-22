@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Layout from '../../../src/components/Layout';
 
@@ -53,7 +53,7 @@ vi.mock('../../../src/context/DataContext', () => ({
   useData: () => mockUseData(),
 }));
 
-const renderLayout = (initialCollapsed = false) => {
+const renderLayout = (initialCollapsed = false, path = '/') => {
   if (initialCollapsed) {
     localStorage.setItem('gf_sidebar_collapsed', 'true');
   } else {
@@ -78,7 +78,7 @@ const renderLayout = (initialCollapsed = false) => {
   });
 
   return render(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter initialEntries={[path]}>
       <Layout>
         <div data-testid="page-content">Dashboard Content</div>
       </Layout>
@@ -146,5 +146,37 @@ describe('Layout Sidebar Collapse & Resizing', () => {
     fireEvent.pointerUp(window, { clientX: 100 });
     expect(screen.getByTestId('desktop-sidebar').getAttribute('data-collapsed')).toBe('true');
     expect(root.style.getPropertyValue('--gf-sidebar-w')).toBe('80px');
+  });
+
+  // The selected page takes the theme's nav colour; the section it belongs to only gets a tint (TGLA-369)
+  it.each([
+    ['/', 'Tableau de bord'],
+    ['/portfolio', 'Portefeuille'],
+    ['/tax', 'Aide Fiscale'],
+  ])('marks %s as the current page in the sidebar', (path, name) => {
+    renderLayout(false, path);
+    const sidebar = screen.getByTestId('desktop-sidebar');
+    const current = sidebar.querySelectorAll('[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0].textContent).toBe(name);
+    expect(current[0].closest('.bg-nav-active')).not.toBeNull();
+    expect(sidebar.querySelectorAll('.bg-nav-active')).toHaveLength(1);
+  });
+
+  it('fills the open page and only tints its section, unless the section is folded', () => {
+    renderLayout(false, '/positions');
+    const sidebar = screen.getByTestId('desktop-sidebar');
+    const section = within(sidebar).getByText('Portefeuille').closest('div') as HTMLElement;
+    expect(sidebar.querySelector('[aria-current="page"]')?.getAttribute('href')).toBe('/positions');
+    expect(section.className).toContain('bg-nav-section');
+
+    fireEvent.click(within(section).getByRole('button'));
+    expect(section.className).toContain('bg-nav-active');
+  });
+
+  it('keeps the section of the open page selected on the icon rail', () => {
+    renderLayout(true, '/positions');
+    const rail = screen.getByTestId('desktop-sidebar');
+    expect(rail.querySelector('a.bg-nav-active')?.getAttribute('href')).toBe('/portfolio');
   });
 });

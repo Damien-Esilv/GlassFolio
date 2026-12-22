@@ -50,7 +50,7 @@ export const LandingFooter: React.FC = () => {
               type="button"
               onClick={() => launchDemo('/')}
               disabled={isLaunchingDemo}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl transition-[color,background-color,border-color,opacity,transform] active:scale-[0.98] disabled:opacity-60"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold px-6 py-3 rounded-xl transition-[color,background-color,border-color,opacity,transform] active:scale-[0.98] disabled:opacity-60"
             >
               <Play size={16} />
               <span>{t('landing:common.tryLiveDemo')}</span>

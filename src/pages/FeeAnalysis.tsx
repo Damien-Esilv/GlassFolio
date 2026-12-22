@@ -366,7 +366,7 @@ const FeeAnalysis: React.FC = () => {
                                     }}
                                     className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 ${
                                        isSelected
-                                          ? 'bg-brand text-white'
+                                          ? 'bg-brand text-on-primary'
                                           : 'bg-brand/10 hover:bg-brand/20 text-brand'
                                     }`}
                                  >

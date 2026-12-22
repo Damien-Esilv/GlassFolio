@@ -95,7 +95,7 @@ export const DownloadHero: React.FC<DownloadHeroProps> = ({ os, macArch, resolve
     );
   } else {
     action = (
-      <button type="button" onClick={onShowAll} className={`${bigButton} bg-primary hover:bg-primary-hover text-white`}>
+      <button type="button" onClick={onShowAll} className={`${bigButton} bg-primary hover:bg-primary-hover text-on-primary`}>
         <span>{t('download:hero.choose')}</span>
         <ChevronDown size={18} aria-hidden="true" />
       </button>

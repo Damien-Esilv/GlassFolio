@@ -15,7 +15,7 @@ const buttonClass =
   'mt-auto inline-flex items-center justify-center gap-2 w-full bg-subtle hover:bg-card-hover border border-subtle text-primary text-sm font-bold px-4 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary';
 /** The desktop app is the easiest way to run it at home, so its button is the one that stands out. */
 const primaryButtonClass =
-  'group mt-auto inline-flex items-center justify-center gap-2 w-full bg-primary hover:bg-primary-hover text-white text-sm font-bold px-4 py-3 rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[0.98] focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
+  'group mt-auto inline-flex items-center justify-center gap-2 w-full bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold px-4 py-3 rounded-xl transition-[color,background-color,transform] duration-150 active:scale-[0.98] focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas';
 
 /**
  * Where to run GlassFolio: at home or online, with the same weight. At home offers the desktop app first

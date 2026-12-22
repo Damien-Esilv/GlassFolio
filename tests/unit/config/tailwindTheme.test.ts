@@ -121,7 +121,7 @@ describe('Tailwind theme derived from src/index.css (E31 — TGLA-141)', () => {
       // each theme must define the variables the utilities point to, or the class would render nothing
       const themeBlocks = [...stylesheet.matchAll(/(?:\[data-theme=['"]([a-z]+)['"]\][^{]*|:root\s*)\{([^}]+)\}/g)];
       expect(themeBlocks.length).toBeGreaterThanOrEqual(4);
-      const rootBlock = themeBlocks.find((block) => block[1] === undefined)?.[2] ?? '';
+      const rootBlock = themeBlocks.find((block) => block[1] === undefined || block[1] === 'light')?.[2] ?? '';
       const baseVars = new Set(extractCssVariableNames(rootBlock));
       for (const [, theme, body] of themeBlocks) {
         if (!theme) continue;

@@ -74,7 +74,7 @@ export const AiExamples: React.FC = () => {
             <AnimatePresence mode="wait" initial={false}>
               <m.div key={example.key} className="space-y-4" exit={{ opacity: 0 }} transition={{ duration: LANDING_STAGGER_S * 2 }}>
                 <m.div {...step(0)} className="flex justify-end">
-                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary text-white px-4 py-2.5 text-sm leading-relaxed">
+                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary text-on-primary px-4 py-2.5 text-sm leading-relaxed">
                     {text('question')}
                   </p>
                 </m.div>
@@ -105,7 +105,7 @@ export const AiExamples: React.FC = () => {
                     <p className="text-sm text-primary mb-3">{text('confirm')}</p>
                     {/* Shown, not wired: the real buttons live in the app */}
                     <div className="flex gap-2" aria-hidden="true">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-bold">
                         <Check size={14} />
                         {t('landing:aiChoice.examples.approve')}
                       </span>

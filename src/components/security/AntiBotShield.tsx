@@ -5,6 +5,7 @@ import {
     getTurnstileSiteKey,
     isTurnstileEnabled,
 } from '../../services/security/antiBotService';
+import { isDarkTheme } from '../../constants/themeCatalog';
 import { Result, ValidationError } from '../../types/result';
 
 export interface AntiBotShieldHandle {
@@ -131,10 +132,9 @@ export const AntiBotShield = forwardRef<AntiBotShieldHandle, AntiBotShieldProps>
 
             let isCancelled = false;
 
-            const isLight =
-                typeof document !== 'undefined' &&
-                document.documentElement.getAttribute('data-theme') === 'light';
-            const theme: 'light' | 'dark' = isLight ? 'light' : 'dark';
+            const theme: 'light' | 'dark' = isDarkTheme(document.documentElement.getAttribute('data-theme'))
+                ? 'dark'
+                : 'light';
 
             loadTurnstileScript().then(() => {
                 if (isCancelled || !turnstileContainerRef.current) return;

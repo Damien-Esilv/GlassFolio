@@ -835,6 +835,20 @@
       }
     },
     {
+      "name": "get_logo_color",
+      "description": "Whether the GlassFolio logo takes the main colour of the theme on this device (Settings → Appearance → Logo), or stays blue, the default. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_logo_color",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_net_worth",
       "description": "Net worth: total assets minus the user's share of the capital due on loans, with the net equity of each asset a loan is linked to.",
       "inputSchema": {
@@ -2344,6 +2358,28 @@
       "annotations": {
         "title": "set_cost_basis_method",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_logo_color",
+      "description": "Sets the logo colour on this device: followsTheme true for the main colour of the theme, false for GlassFolio blue. A display preference of this device only, applied at once; no financial data changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "followsTheme": {
+            "type": "boolean",
+            "description": "true: main colour of the theme. false: GlassFolio blue."
+          }
+        },
+        "required": [
+          "followsTheme"
+        ]
+      },
+      "annotations": {
+        "title": "set_logo_color",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }

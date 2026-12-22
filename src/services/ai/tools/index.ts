@@ -9,7 +9,7 @@ import { getTaxSummaryTool, simulateTaxImpactTool } from './fiscalTools';
 import { listGoalsTool, createGoalTool } from './goalTools';
 import { projectPortfolioTool, compareProjectionScenariosTool, estimateRetirementAgeTool } from './projectionTools';
 import { checkForUpdateTool, getReleaseNotesTool } from './releaseTools';
-import { getAnimationPreferenceTool, setAnimationPreferenceTool } from './preferenceTools';
+import { getAnimationPreferenceTool, getLogoColorTool, setAnimationPreferenceTool, setLogoColorTool } from './preferenceTools';
 import {
   listLiabilitiesTool,
   getAmortizationScheduleTool,
@@ -173,6 +173,8 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(recordCashOperationTool);
   aiToolRegistry.registerTool(getAnimationPreferenceTool);
   aiToolRegistry.registerTool(setAnimationPreferenceTool);
+  aiToolRegistry.registerTool(getLogoColorTool);
+  aiToolRegistry.registerTool(setLogoColorTool);
 }
 
 // Auto-register on import

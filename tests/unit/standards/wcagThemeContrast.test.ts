@@ -4,10 +4,9 @@ import path from 'node:path';
 import { THEME_CATALOG } from '../../../src/constants/themeCatalog';
 
 /**
- * WCAG 2.1 Typography Contrast Audit across all 5 Themes in `src/index.css` (TGLA-212).
+ * WCAG 2.1 Typography Contrast Audit across every theme in `src/index.css` (TGLA-212).
  *
- * Ensures every theme registered in `THEME_CATALOG` (`light`, `night`, `dark`, `emerald`, `cyber`)
- * defines `--bg-canvas`, `--bg-card`, `--bg-subtle`, `--text-primary`, `--text-secondary`, and
+ * Ensures every theme registered in `THEME_CATALOG` defines `--bg-canvas`, `--bg-card`, `--bg-subtle`, `--text-primary`, `--text-secondary`, and
  * `--text-tertiary` with sufficient WCAG relative luminance contrast so text never becomes unreadable.
  */
 
@@ -43,13 +42,34 @@ function contrastRatio(hexA: string, hexB: string): number {
   return (brightest + 0.05) / (darkest + 0.05);
 }
 
+/** Perceptual distance (OKLab): under about 0.06 two colours read as the same one. */
+function colorDistance(hexA: string, hexB: string): number {
+  const oklab = (hex: string): [number, number, number] => {
+    const [r, g, b] = parseHexToRgb(hex).map((channel) => {
+      const s = channel / 255;
+      return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+  };
+  const a = oklab(hexA);
+  const b = oklab(hexB);
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
 function extractThemeVariables(cssContent: string): Record<string, Record<string, string>> {
   const blocks: Record<string, string> = {};
 
   const rootMatch = cssContent.match(/:root\s*\{([^}]+)\}/);
   if (rootMatch) blocks.light = rootMatch[1];
 
-  for (const themeId of ['dark', 'night', 'emerald', 'cyber']) {
+  for (const themeId of THEME_CATALOG.map((t) => t.key).filter((key) => key !== 'light')) {
     const regex = new RegExp(`\\[data-theme=['"]${themeId}['"]\\][^{]*\\{([^}]+)\\}`);
     const match = cssContent.match(regex);
     if (match) blocks[themeId] = match[1];
@@ -67,7 +87,10 @@ function extractThemeVariables(cssContent: string): Record<string, Record<string
   return parsed;
 }
 
-describe('5-Theme WCAG 2.1 Typography Contrast Invariants (TGLA-212)', () => {
+/** The unlockable themes: each has its own accent, also used for the selected sidebar entry (TGLA-369). */
+const COLOURED_THEMES = ['coral', 'azure', 'salmon', 'forest', 'vermilion-night', 'crimson', 'latte', 'vermilion', 'sakura', 'amethyst'] as const;
+
+describe('WCAG 2.1 Typography Contrast Invariants (TGLA-212)', () => {
   const cssPath = path.resolve(process.cwd(), 'src/index.css');
   const cssContent = fs.readFileSync(cssPath, 'utf8');
   const themeVars = extractThemeVariables(cssContent);
@@ -107,4 +130,41 @@ describe('5-Theme WCAG 2.1 Typography Contrast Invariants (TGLA-212)', () => {
       expect(contrastRatio(vars['--text-tertiary'], vars['--bg-subtle'])).toBeGreaterThanOrEqual(4.3);
     }
   );
+
+  // Coral and Vermilion have a red or orange accent: a loss must never look like a button or a link (TGLA-369).
+  it.each(COLOURED_THEMES)('keeps losses apart from buttons and links in the "%s" theme', (themeId) => {
+    const vars = themeVars[themeId];
+    for (const accent of ['--color-primary', '--color-brand'] as const) {
+      expect(colorDistance(vars['--color-negative'], vars[accent]), accent).toBeGreaterThan(0.12);
+    }
+    for (const surface of ['--bg-canvas', '--bg-card', '--bg-subtle'] as const) {
+      expect(contrastRatio(vars['--color-negative'], vars[surface]), surface).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrastRatio(vars['--color-brand'], vars['--bg-card'])).toBeGreaterThanOrEqual(4);
+    // "Delete" buttons are filled with the loss colour, light in the dark themes
+    const danger = vars['--text-on-negative'] ?? themeVars.light['--text-on-negative'];
+    expect(contrastRatio(danger, vars['--color-negative'])).toBeGreaterThanOrEqual(3.7);
+    // Button labels: white, or the dark label of a theme whose buttons are too bright for white (Forest)
+    const label = vars['--text-on-primary'] ?? themeVars.light['--text-on-primary'];
+    expect(contrastRatio(label, vars['--color-primary'])).toBeGreaterThanOrEqual(3.7);
+    expect(contrastRatio(label, vars['--color-primary-hover'])).toBeGreaterThanOrEqual(3.7);
+  });
+
+  it.each(COLOURED_THEMES)('gives the selected sidebar entry a strong, readable colour of the "%s" theme', (themeId) => {
+    const body = cssContent.match(new RegExp(`\\[data-theme='${themeId}'\\]\\s*\\{([^}]+)\\}`))?.[1] ?? '';
+    const token = (name: string): string => {
+      const value = body.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1] ?? '';
+      const reference = value.match(/^var\((--[a-z-]+)\)$/)?.[1];
+      return reference ? themeVars[themeId][reference] ?? themeVars.light[reference] : value;
+    };
+    expect(contrastRatio(token('--text-nav-active'), token('--bg-nav-active'))).toBeGreaterThanOrEqual(3.7);
+    // Not the discreet fill of the base themes: it stands out from the sidebar
+    expect(colorDistance(token('--bg-nav-active'), themeVars[themeId]['--bg-card'])).toBeGreaterThan(0.1);
+    expect(body).toMatch(/--bg-nav-section:\s*color-mix\(in srgb, var\(--(?:color-primary|bg-nav-active)\)/);
+  });
+
+  // A light coloured theme has a tinted page: the white cards must stand out from it.
+  it.each(['coral', 'azure', 'salmon', 'crimson', 'latte', 'vermilion', 'amethyst'])('tints the page behind the cards in the "%s" theme', (themeId) => {
+    expect(colorDistance(themeVars[themeId]['--bg-canvas'], themeVars[themeId]['--bg-card'])).toBeGreaterThan(0.02);
+  });
 });

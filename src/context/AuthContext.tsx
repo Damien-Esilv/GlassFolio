@@ -13,7 +13,7 @@ import {
   getSyncedPublicTheme,
   setSyncedPublicTheme,
   setSyncedPublicLanguage,
-  applyPublicDomTheme,
+  applyDomTheme,
 } from '../services/storage/publicPreferencesSync';
 
 import { consumeUrlBootstrapParams } from '../config/urlBootstrap';
@@ -212,7 +212,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Theme Effect
   useEffect(() => {
-    const root = document.documentElement;
     const fallbackTheme = getSyncedPublicTheme();
 
     // Determine theme preference
@@ -224,24 +223,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       theme = systemDark ? 'night' : 'light';
     }
 
-    // Apply Data Attribute for CSS Variables
-    root.setAttribute('data-theme', theme);
-
-    // Toggle 'dark' class for Tailwind utilities
-    if (theme === 'light') {
-      root.classList.remove('dark');
-    } else {
-      root.classList.add('dark');
-    }
+    // data-theme (CSS variables) and the 'dark' class (Tailwind utilities)
+    applyDomTheme(theme);
 
     // System listener for auto-switching
     if (user?.preferences?.theme === 'system') {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
       const handleChange = (e: MediaQueryListEvent) => {
-        const newTheme = e.matches ? 'night' : 'light';
-        root.setAttribute('data-theme', newTheme);
-        if (newTheme === 'light') root.classList.remove('dark');
-        else root.classList.add('dark');
+        applyDomTheme(e.matches ? 'night' : 'light');
       };
       mediaQuery.addEventListener('change', handleChange);
       return () => mediaQuery.removeEventListener('change', handleChange);
@@ -384,7 +373,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     authService.signOut().catch(err => console.error('Error locking vault on logout', err));
     // Apply synced public base theme
     const storedPublicTheme = getSyncedPublicTheme();
-    applyPublicDomTheme(storedPublicTheme);
+    applyDomTheme(storedPublicTheme);
   }, []);
 
   const lockVault = async () => {

@@ -202,10 +202,10 @@ const Dashboard: React.FC = () => {
       <div className="grid grid-cols-1 gap-6">
         <div className={`${cardStyle} relative overflow-hidden flex flex-col`}>
           {/* Header of the card */}
-          <div className="flex justify-between items-start z-10">
+          <div className="flex flex-wrap justify-between items-start gap-4 z-10">
             <div>
               <h3 className="text-secondary text-sm font-medium">{t('dashboard:totalPortfolioValue')}</h3>
-              <div className="flex items-center gap-3 mt-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                 <h1 className="text-4xl font-bold text-primary">
                   <AnimatedCounter value={summary.totalValue} currency={currency} locale={locale} />
                 </h1>

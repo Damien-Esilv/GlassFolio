@@ -662,7 +662,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => handleSaveEdit(msg.id)}
-                            className="px-3 py-1 text-xs font-semibold bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+                            className="px-3 py-1 text-xs font-semibold bg-primary text-on-primary rounded-lg hover:opacity-90 transition-opacity"
                           >
                             {t('ai:edit.saveAndSubmit')}
                           </button>
@@ -789,7 +789,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
                   [settings.activeProvider]: true,
                 }))
               }
-              className="px-2.5 py-1 rounded-lg bg-primary text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+              className="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:opacity-90 transition-opacity"
             >
               {t('ai:attachments.cloudNotice.confirm')}
             </button>
@@ -858,7 +858,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
               isPreparingFiles ||
               needsCloudConsent
             }
-            className="mr-1.5 p-2 rounded-lg bg-primary text-white hover:opacity-90 disabled:opacity-40 transition-opacity"
+            className="mr-1.5 p-2 rounded-lg bg-primary text-on-primary hover:opacity-90 disabled:opacity-40 transition-opacity"
             title={t('ai:chat.send')}
             aria-label={t('ai:chat.send')}
           >

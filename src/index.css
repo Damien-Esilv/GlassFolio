@@ -33,6 +33,7 @@
   }
 }
 
+[data-theme='light'],
 :root {
   /* Base Palette - Light (Default) */
   --bg-canvas: #f8fafc;
@@ -51,6 +52,19 @@
   --border-subtle: #e2e8f0;
   --border-strong: #cbd5e1;
 
+  /* Selected sidebar entry, and the section it belongs to (inherited by the themes that do not set their own) */
+  --bg-nav-active: var(--bg-subtle);
+  --border-nav-active: var(--border-subtle);
+  --text-nav-active: var(--text-primary);
+  --bg-nav-section: var(--bg-subtle);
+  --border-nav-section: var(--border-subtle);
+
+  /* Label on a main-colour fill, and the hexagon inside the logo */
+  --text-on-primary: #ffffff;
+  /* Labels on a fill of the loss colour (delete buttons) and of the gain colour (approve buttons) */
+  --text-on-negative: #ffffff;
+  --text-on-positive: #ffffff;
+  --text-logo-mark: #ffffff;
   --color-primary: #137fec;
   --color-primary-hover: #0f6fd1;
   --color-brand: #137fec;
@@ -301,58 +315,67 @@
   --color-cashflow-ramp-7: #d74553;
 }
 
-/* Emerald Prestige (Level 10 Unlockable Theme) */
-[data-theme='emerald'] {
-  --bg-canvas: #021a12;
-  --bg-card: #062b1f;
-  --bg-card-hover: #0d3a2b;
-  --bg-logo-tile: #f1f5f9;
+/* Coral (light, unlocked at level 6). Losses are a dark brick red: the usual red would read as a button (TGLA-369). */
+[data-theme='coral'] {
+  /* Coolors palette: Alice Blue page, Lobster Pink accent */
+  --bg-canvas: #e3f2fd;
+  --bg-card: #fafdff;
+  --bg-card-hover: #cbe3f7;
+  --bg-logo-tile: #ffffff;
   --text-logo-tile: #0f172a;
-  --bg-subtle: #0d3a2b;
-  --bg-app: #021a12;
+  --bg-subtle: #cbe3f7;
+  --bg-app: #e3f2fd;
 
-  --text-primary: #f0fdf4;
-  --text-secondary: #86efac;
-  --text-tertiary: #4ade80;
+  --text-primary: #14213d;
+  --text-secondary: #40516a;
+  --text-tertiary: #4c5e76;
 
-  --border-subtle: #0f4a36;
-  --border-strong: #166534;
+  --border-subtle: #bfdaf0;
+  --border-strong: #8fb8d9;
 
-  --color-primary: #10b981;
-  --color-primary-hover: #059669;
-  --color-brand: #10b981;
+  /* Selected sidebar entry: the button colour; its section only gets a tint */
+  --bg-nav-active: var(--color-primary);
+  --border-nav-active: var(--color-primary);
+  --text-nav-active: #ffffff;
+  --bg-nav-section: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --border-nav-section: color-mix(in srgb, var(--color-primary) 30%, transparent);
+
+  --color-primary: #db5461;
+  --color-primary-hover: #c93f4e;
+  --color-brand: #c23645;
   --color-brand-static: #137fec;
 
-  /* Business Intent Tokens */
-  --color-positive: #10b981;
-  --color-positive-subtle: rgba(16, 185, 129, 0.15);
-  --color-negative: #f43f5e;
-  --color-negative-subtle: rgba(244, 63, 94, 0.15);
-  --color-warning-subtle: rgba(251, 191, 36, 0.15);
+  /* Business Intent Tokens (Single Source of Truth) */
+  --color-positive: #0b7a55;
+  --color-positive-subtle: rgba(11, 122, 85, 0.12);
+  --color-negative: #8f1414;
+  --color-negative-subtle: rgba(143, 20, 20, 0.1);
+  --color-warning-subtle: rgba(180, 83, 9, 0.12);
 
   --color-success: var(--color-positive);
   --color-error: var(--color-negative);
-  --color-warning: #fbbf24;
-  --color-info: #10b981;
-  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --color-warning: #b45309;
+  --color-info: #137fec;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
 
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #fbbf24;
-  --color-accent-blue: #38bdf8;
-  --color-accent-indigo: #818cf8;
-  --color-accent-purple: #a78bfa;
-  --color-accent-rose: #fb7185;
-  --color-accent-cyan: #2dd4bf;
-  --color-accent-orange: #fb923c;
-  --color-accent-gold: #d8c08a;
-  --color-accent-teal: #2dd4bf;
-  --color-accent-fuchsia: #e879f9;
-  --color-accent-slate: #a8b4c6;
-  --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
+  --color-accent-amber: #f59e0b;
+  --color-accent-blue: #137fec;
+  --color-accent-indigo: #6366f1;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-rose: #f43f5e;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-orange: #f97316;
+  --color-accent-gold: #a16207;
+  --color-accent-teal: #0d9488;
+  --color-accent-fuchsia: #c026d3;
+  --color-accent-slate: #64748b;
+  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
   --color-cashflow-income: #b2bfce;
   --color-cashflow-expense: #f180b5;
   --color-cashflow-expense-fixed: #df5770;
@@ -380,57 +403,259 @@
   --color-cashflow-income-2: #49c1ea;
   --color-cashflow-income-3: #10a89b;
   --color-cashflow-income-4: #3080bc;
-  --color-cashflow-ramp-1: #fedee9;
-  --color-cashflow-ramp-2: #ffc3d5;
-  --color-cashflow-ramp-3: #f8abbe;
-  --color-cashflow-ramp-4: #f193a6;
-  --color-cashflow-ramp-5: #e97a8c;
-  --color-cashflow-ramp-6: #e16171;
-  --color-cashflow-ramp-7: #d74553;
+  --color-cashflow-ramp-1: #ac8694;
+  --color-cashflow-ramp-2: #a77182;
+  --color-cashflow-ramp-3: #a25c6f;
+  --color-cashflow-ramp-4: #9c465b;
+  --color-cashflow-ramp-5: #942d45;
+  --color-cashflow-ramp-6: #8c062d;
+  --color-cashflow-ramp-7: #76041d;
 }
 
-/* Cyber Neon (Level 15 Unlockable Theme) */
-[data-theme='cyber'] {
-  --bg-canvas: #0a0518;
-  --bg-card: #140c2e;
-  --bg-card-hover: #211447;
+/* Lemon Sky (light, unlocked at level 7): sky blue page, deep blue buttons, a lemon selected entry. */
+[data-theme='azure'] {
+  --bg-canvas: #8ec0c9;
+  --bg-card: #f8fcfd;
+  --bg-card-hover: #d2e8ec;
+  --bg-logo-tile: #ffffff;
+  --text-logo-tile: #0f172a;
+  --bg-subtle: #d2e8ec;
+  --bg-app: #8ec0c9;
+
+  --text-primary: #0d1f2c;
+  --text-secondary: #233846;
+  --text-tertiary: #273d4b;
+
+  --border-subtle: #bcdce2;
+  --border-strong: #5f9faa;
+
+  /* Selected sidebar entry: the lemon of the palette; its section only gets a tint */
+  --bg-nav-active: #efff2a;
+  --border-nav-active: var(--bg-nav-active);
+  --text-nav-active: #0d1f2c;
+  --bg-nav-section: color-mix(in srgb, var(--bg-nav-active) 40%, transparent);
+  --border-nav-section: color-mix(in srgb, var(--bg-nav-active) 80%, transparent);
+
+  --color-primary: #2c5e85;
+  --color-primary-hover: #224a69;
+  --color-brand: #1f4f75;
+  --color-brand-static: #137fec;
+
+  /* Business Intent Tokens (Single Source of Truth) */
+  --color-positive: #00512f;
+  --color-positive-subtle: rgba(0, 81, 47, 0.12);
+  --color-negative: #8a0f1a;
+  --color-negative-subtle: rgba(138, 15, 26, 0.12);
+  --color-warning-subtle: rgba(180, 83, 9, 0.12);
+
+  --color-success: var(--color-positive);
+  --color-error: var(--color-negative);
+  --color-warning: #b45309;
+  --color-info: #137fec;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  /* Chart & Accent Palette Tokens */
+  --color-accent-green: var(--color-positive);
+  --color-accent-red: var(--color-negative);
+  --color-accent-amber: #f59e0b;
+  --color-accent-blue: #137fec;
+  --color-accent-indigo: #6366f1;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-rose: #f43f5e;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-orange: #f97316;
+  --color-accent-gold: #a16207;
+  --color-accent-teal: #0d9488;
+  --color-accent-fuchsia: #c026d3;
+  --color-accent-slate: #64748b;
+  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #ac8694;
+  --color-cashflow-ramp-2: #a77182;
+  --color-cashflow-ramp-3: #a25c6f;
+  --color-cashflow-ramp-4: #9c465b;
+  --color-cashflow-ramp-5: #942d45;
+  --color-cashflow-ramp-6: #8c062d;
+  --color-cashflow-ramp-7: #76041d;
+}
+
+/* Salmon paper (light, unlocked at level 8): the pink paper of financial newspapers, with petrol blue. */
+[data-theme='salmon'] {
+  --bg-canvas: #fff1e5;
+  --bg-card: #fffaf5;
+  --bg-card-hover: #f8dfcc;
+  --bg-logo-tile: #ffffff;
+  --text-logo-tile: #0f172a;
+  --bg-subtle: #f8dfcc;
+  --bg-app: #fff1e5;
+
+  --text-primary: #2a2118;
+  --text-secondary: #5e5043;
+  --text-tertiary: #66574a;
+
+  --border-subtle: #f0d5c0;
+  --border-strong: #d9b598;
+
+  /* Selected sidebar entry: the button colour; its section only gets a tint */
+  --bg-nav-active: var(--color-primary);
+  --border-nav-active: var(--color-primary);
+  --text-nav-active: #ffffff;
+  --bg-nav-section: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --border-nav-section: color-mix(in srgb, var(--color-primary) 30%, transparent);
+
+  --color-primary: #0b6e78;
+  --color-primary-hover: #085760;
+  --color-brand: #0b6e78;
+  --color-brand-static: #137fec;
+
+  /* Business Intent Tokens (Single Source of Truth) */
+  --color-positive: #10803f;
+  --color-positive-subtle: rgba(16, 128, 63, 0.12);
+  --color-negative: #b3261e;
+  --color-negative-subtle: rgba(179, 38, 30, 0.1);
+  --color-warning-subtle: rgba(180, 83, 9, 0.12);
+
+  --color-success: var(--color-positive);
+  --color-error: var(--color-negative);
+  --color-warning: #b45309;
+  --color-info: #0b6e78;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  /* Chart & Accent Palette Tokens */
+  --color-accent-green: var(--color-positive);
+  --color-accent-red: var(--color-negative);
+  --color-accent-amber: #f59e0b;
+  --color-accent-blue: #137fec;
+  --color-accent-indigo: #6366f1;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-rose: #f43f5e;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-orange: #f97316;
+  --color-accent-gold: #a16207;
+  --color-accent-teal: #0d9488;
+  --color-accent-fuchsia: #c026d3;
+  --color-accent-slate: #64748b;
+  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #ac8694;
+  --color-cashflow-ramp-2: #a77182;
+  --color-cashflow-ramp-3: #a25c6f;
+  --color-cashflow-ramp-4: #9c465b;
+  --color-cashflow-ramp-5: #942d45;
+  --color-cashflow-ramp-6: #8c062d;
+  --color-cashflow-ramp-7: #76041d;
+}
+
+/* Forest (dark, unlocked at level 9): forest green page, lime buttons with a dark label. */
+[data-theme='forest'] {
+  --bg-canvas: #0a4533;
+  --bg-card: #06291f;
+  --bg-card-hover: #0f4a37;
   --bg-logo-tile: #f1f5f9;
   --text-logo-tile: #0f172a;
-  --bg-subtle: #211447;
-  --bg-app: #0a0518;
+  --bg-subtle: #0f4a37;
+  --bg-app: #0a4533;
 
-  --text-primary: #faf5ff;
-  --text-secondary: #d8b4fe;
-  --text-tertiary: #a78bfa;
+  --text-primary: #f7f6f5;
+  --text-secondary: #c6d8cf;
+  --text-tertiary: #b9cfc4;
 
-  --border-subtle: #2d1656;
-  --border-strong: #4c1d95;
+  --border-subtle: #13553f;
+  --border-strong: #2c7a5e;
 
-  --color-primary: #06b6d4;
-  --color-primary-hover: #0891b2;
-  --color-brand: #06b6d4;
+  /* Selected sidebar entry: the button colour; its section only gets a tint */
+  --bg-nav-active: var(--color-primary);
+  --border-nav-active: var(--color-primary);
+  --text-nav-active: #06291f;
+  --bg-nav-section: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --border-nav-section: color-mix(in srgb, var(--color-primary) 30%, transparent);
+
+  --text-on-primary: #06291f;
+  --color-primary: #c8f366;
+  --color-primary-hover: #b5e04f;
+  --color-brand: #c8f366;
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens */
-  --color-positive: #10b981;
-  --color-positive-subtle: rgba(16, 185, 129, 0.15);
-  --color-negative: #f43f5e;
-  --color-negative-subtle: rgba(244, 63, 94, 0.15);
+  --color-positive: #4ade9f;
+  --color-positive-subtle: rgba(74, 222, 159, 0.12);
+  --text-on-negative: #06291f;
+  --text-on-positive: #06291f;
+  --color-negative: #ffa59e;
+  --color-negative-subtle: rgba(255, 165, 158, 0.12);
   --color-warning-subtle: rgba(251, 191, 36, 0.15);
 
   --color-success: var(--color-positive);
   --color-error: var(--color-negative);
   --color-warning: #fbbf24;
-  --color-info: #06b6d4;
+  --color-info: #6aa5fd;
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
 
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
   --color-accent-amber: #fbbf24;
-  --color-accent-blue: #06b6d4;
+  --color-accent-blue: #137fec;
   --color-accent-indigo: #818cf8;
-  --color-accent-purple: #c084fc;
+  --color-accent-purple: #a78bfa;
   --color-accent-rose: #fb7185;
   --color-accent-cyan: #22d3ee;
   --color-accent-orange: #fb923c;
@@ -475,6 +700,596 @@
   --color-cashflow-ramp-5: #e97a8c;
   --color-cashflow-ramp-6: #e16171;
   --color-cashflow-ramp-7: #d74553;
+}
+
+/* Vermilion night (dark, unlocked at level 10; palette of the Focal project): night blue, off-white and orange. Losses are a light pink, away from the orange. */
+[data-theme='vermilion-night'] {
+  --bg-canvas: #031b36;
+  --bg-card: #0a2747;
+  --bg-card-hover: #123a68;
+  --bg-logo-tile: #f1f5f9;
+  --text-logo-tile: #0f172a;
+  --bg-subtle: #123a68;
+  --bg-app: #031b36;
+
+  --text-primary: #fdffee;
+  --text-secondary: #b9c6d6;
+  --text-tertiary: #a9b8ca;
+
+  --border-subtle: #123a68;
+  --border-strong: #2a5688;
+
+  /* Selected sidebar entry: the button colour; its section only gets a tint */
+  --bg-nav-active: var(--color-primary);
+  --border-nav-active: var(--color-primary);
+  --text-nav-active: #ffffff;
+  --bg-nav-section: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --border-nav-section: color-mix(in srgb, var(--color-primary) 30%, transparent);
+
+  --color-primary: #ff2c17;
+  --color-primary-hover: #e0200c;
+  --color-brand: #ff4a33;
+  --color-brand-static: #137fec;
+
+  /* Business Intent Tokens */
+  --color-positive: #10b981;
+  --color-positive-subtle: rgba(16, 185, 129, 0.15);
+  --text-on-negative: #031b36;
+  --text-on-positive: #031b36;
+  --color-negative: #ff8fa3;
+  --color-negative-subtle: rgba(255, 143, 163, 0.15);
+  --color-warning-subtle: rgba(251, 191, 36, 0.15);
+
+  --color-success: var(--color-positive);
+  --color-error: var(--color-negative);
+  --color-warning: #fbbf24;
+  --color-info: #6aa5fd;
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  /* Chart & Accent Palette Tokens */
+  --color-accent-green: var(--color-positive);
+  --color-accent-red: var(--color-negative);
+  --color-accent-amber: #fbbf24;
+  --color-accent-blue: #137fec;
+  --color-accent-indigo: #818cf8;
+  --color-accent-purple: #a78bfa;
+  --color-accent-rose: #fb7185;
+  --color-accent-cyan: #22d3ee;
+  --color-accent-orange: #fb923c;
+  --color-accent-gold: #d8c08a;
+  --color-accent-teal: #2dd4bf;
+  --color-accent-fuchsia: #e879f9;
+  --color-accent-slate: #a8b4c6;
+  --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #fedee9;
+  --color-cashflow-ramp-2: #ffc3d5;
+  --color-cashflow-ramp-3: #f8abbe;
+  --color-cashflow-ramp-4: #f193a6;
+  --color-cashflow-ramp-5: #e97a8c;
+  --color-cashflow-ramp-6: #e16171;
+  --color-cashflow-ramp-7: #d74553;
+}
+
+/* Crimson (light, unlocked at level 11): pearl page, warm sand surfaces, crimson buttons. Losses are a burnt orange. */
+[data-theme='crimson'] {
+  --bg-canvas: #f2f1ed;
+  --bg-card: #fffefc;
+  --bg-card-hover: #e6d6c5;
+  --bg-logo-tile: #ffffff;
+  --text-logo-tile: #0f172a;
+  --bg-subtle: #e6d6c5;
+  --bg-app: #f2f1ed;
+
+  --text-primary: #161616;
+  --text-secondary: #4b423a;
+  --text-tertiary: #574c42;
+
+  --border-subtle: #decdba;
+  --border-strong: #b38f6f;
+
+  /* Selected sidebar entry: the button colour; its section only gets a tint */
+  --bg-nav-active: var(--color-primary);
+  --border-nav-active: var(--color-primary);
+  --text-nav-active: #ffffff;
+  --bg-nav-section: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --border-nav-section: color-mix(in srgb, var(--color-primary) 30%, transparent);
+
+  --color-primary: #710014;
+  --color-primary-hover: #560010;
+  --color-brand: #710014;
+  --color-brand-static: #137fec;
+
+  /* Business Intent Tokens (Single Source of Truth) */
+  --color-positive: #0b6b42;
+  --color-positive-subtle: rgba(11, 107, 66, 0.12);
+  --color-negative: #a82c00;
+  --color-negative-subtle: rgba(168, 44, 0, 0.12);
+  --color-warning-subtle: rgba(180, 83, 9, 0.12);
+
+  --color-success: var(--color-positive);
+  --color-error: var(--color-negative);
+  --color-warning: #b45309;
+  --color-info: #137fec;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  /* Chart & Accent Palette Tokens */
+  --color-accent-green: var(--color-positive);
+  --color-accent-red: var(--color-negative);
+  --color-accent-amber: #f59e0b;
+  --color-accent-blue: #137fec;
+  --color-accent-indigo: #6366f1;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-rose: #f43f5e;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-orange: #f97316;
+  --color-accent-gold: #a16207;
+  --color-accent-teal: #0d9488;
+  --color-accent-fuchsia: #c026d3;
+  --color-accent-slate: #64748b;
+  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #ac8694;
+  --color-cashflow-ramp-2: #a77182;
+  --color-cashflow-ramp-3: #a25c6f;
+  --color-cashflow-ramp-4: #9c465b;
+  --color-cashflow-ramp-5: #942d45;
+  --color-cashflow-ramp-6: #8c062d;
+  --color-cashflow-ramp-7: #76041d;
+}
+
+/* Latte (light, unlocked at level 12): cream page, coffee brown accent. Losses lean to crimson, away from the brown. */
+[data-theme='latte'] {
+  --bg-canvas: #f1e4d4;
+  --bg-card: #fdf8f1;
+  --bg-card-hover: #e4d0b8;
+  --bg-logo-tile: #ffffff;
+  --text-logo-tile: #0f172a;
+  --bg-subtle: #e4d0b8;
+  --bg-app: #f1e4d4;
+
+  --text-primary: #2b1b12;
+  --text-secondary: #5c4636;
+  --text-tertiary: #644d3c;
+
+  --border-subtle: #dfc9af;
+  --border-strong: #bf9f7e;
+
+  /* Selected sidebar entry: the button colour; its section only gets a tint */
+  --bg-nav-active: var(--color-primary);
+  --border-nav-active: var(--color-primary);
+  --text-nav-active: #ffffff;
+  --bg-nav-section: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --border-nav-section: color-mix(in srgb, var(--color-primary) 30%, transparent);
+
+  --color-primary: #6f4a2c;
+  --color-primary-hover: #583920;
+  --color-brand: #7d5431;
+  --color-brand-static: #137fec;
+
+  /* Business Intent Tokens (Single Source of Truth) */
+  --color-positive: #0b7a45;
+  --color-positive-subtle: rgba(11, 122, 69, 0.12);
+  --color-negative: #b5122e;
+  --color-negative-subtle: rgba(181, 18, 46, 0.1);
+  --color-warning-subtle: rgba(180, 83, 9, 0.12);
+
+  --color-success: var(--color-positive);
+  --color-error: var(--color-negative);
+  --color-warning: #b45309;
+  --color-info: #137fec;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  /* Chart & Accent Palette Tokens */
+  --color-accent-green: var(--color-positive);
+  --color-accent-red: var(--color-negative);
+  --color-accent-amber: #f59e0b;
+  --color-accent-blue: #137fec;
+  --color-accent-indigo: #6366f1;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-rose: #f43f5e;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-orange: #f97316;
+  --color-accent-gold: #a16207;
+  --color-accent-teal: #0d9488;
+  --color-accent-fuchsia: #c026d3;
+  --color-accent-slate: #64748b;
+  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #ac8694;
+  --color-cashflow-ramp-2: #a77182;
+  --color-cashflow-ramp-3: #a25c6f;
+  --color-cashflow-ramp-4: #9c465b;
+  --color-cashflow-ramp-5: #942d45;
+  --color-cashflow-ramp-6: #8c062d;
+  --color-cashflow-ramp-7: #76041d;
+}
+
+/* Vermilion (light, unlocked at level 13): off-white page, night blue text, the same orange red. Losses are a dark wine red. */
+[data-theme='vermilion'] {
+  --bg-canvas: #fdffee;
+  --bg-card: #ffffff;
+  --bg-card-hover: #dde5ec;
+  --bg-logo-tile: #ffffff;
+  --text-logo-tile: #0f172a;
+  --bg-subtle: #dde5ec;
+  --bg-app: #fdffee;
+
+  --text-primary: #031b36;
+  --text-secondary: #3d4f63;
+  --text-tertiary: #4a5b6e;
+
+  --border-subtle: #d3dbe0;
+  --border-strong: #9fb0bf;
+
+  /* Selected sidebar entry: the button colour; its section only gets a tint */
+  --bg-nav-active: var(--color-primary);
+  --border-nav-active: var(--color-primary);
+  --text-nav-active: #ffffff;
+  --bg-nav-section: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --border-nav-section: color-mix(in srgb, var(--color-primary) 30%, transparent);
+
+  --color-primary: #ff2c17;
+  --color-primary-hover: #e0200c;
+  --color-brand: #cf1f0d;
+  --color-brand-static: #137fec;
+
+  /* Business Intent Tokens (Single Source of Truth) */
+  --color-positive: #0b7a55;
+  --color-positive-subtle: rgba(11, 122, 85, 0.12);
+  --color-negative: #7d1030;
+  --color-negative-subtle: rgba(125, 16, 48, 0.1);
+  --color-warning-subtle: rgba(180, 83, 9, 0.12);
+
+  --color-success: var(--color-positive);
+  --color-error: var(--color-negative);
+  --color-warning: #b45309;
+  --color-info: #137fec;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  /* Chart & Accent Palette Tokens */
+  --color-accent-green: var(--color-positive);
+  --color-accent-red: var(--color-negative);
+  --color-accent-amber: #f59e0b;
+  --color-accent-blue: #137fec;
+  --color-accent-indigo: #6366f1;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-rose: #f43f5e;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-orange: #f97316;
+  --color-accent-gold: #a16207;
+  --color-accent-teal: #0d9488;
+  --color-accent-fuchsia: #c026d3;
+  --color-accent-slate: #64748b;
+  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #ac8694;
+  --color-cashflow-ramp-2: #a77182;
+  --color-cashflow-ramp-3: #a25c6f;
+  --color-cashflow-ramp-4: #9c465b;
+  --color-cashflow-ramp-5: #942d45;
+  --color-cashflow-ramp-6: #8c062d;
+  --color-cashflow-ramp-7: #76041d;
+}
+
+/* Sakura (dark, unlocked at level 14): black page, one bold pink. Losses are orange. */
+[data-theme='sakura'] {
+  --bg-canvas: #000002;
+  --bg-card: #131015;
+  --bg-card-hover: #2a1c26;
+  --bg-logo-tile: #f1f5f9;
+  --text-logo-tile: #0f172a;
+  --bg-subtle: #2a1c26;
+  --bg-app: #000002;
+
+  --text-primary: #fefefe;
+  --text-secondary: #cbbfc8;
+  --text-tertiary: #b8aab4;
+
+  --border-subtle: #2f202b;
+  --border-strong: #5c3a50;
+
+  /* Selected sidebar entry: the button colour; its section only gets a tint */
+  --bg-nav-active: var(--color-primary);
+  --border-nav-active: var(--color-primary);
+  --text-nav-active: #ffffff;
+  --bg-nav-section: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --border-nav-section: color-mix(in srgb, var(--color-primary) 30%, transparent);
+
+  --color-primary: #fa0980;
+  --color-primary-hover: #d6006a;
+  --color-brand: #ff4da3;
+  --color-brand-static: #137fec;
+
+  /* Business Intent Tokens */
+  --color-positive: #34d399;
+  --color-positive-subtle: rgba(52, 211, 153, 0.12);
+  --text-on-negative: #131015;
+  --text-on-positive: #131015;
+  --color-negative: #ffa06b;
+  --color-negative-subtle: rgba(255, 160, 107, 0.12);
+  --color-warning-subtle: rgba(251, 191, 36, 0.15);
+
+  --color-success: var(--color-positive);
+  --color-error: var(--color-negative);
+  --color-warning: #fbbf24;
+  --color-info: #6aa5fd;
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  /* Chart & Accent Palette Tokens */
+  --color-accent-green: var(--color-positive);
+  --color-accent-red: var(--color-negative);
+  --color-accent-amber: #fbbf24;
+  --color-accent-blue: #137fec;
+  --color-accent-indigo: #818cf8;
+  --color-accent-purple: #a78bfa;
+  --color-accent-rose: #fb7185;
+  --color-accent-cyan: #22d3ee;
+  --color-accent-orange: #fb923c;
+  --color-accent-gold: #d8c08a;
+  --color-accent-teal: #2dd4bf;
+  --color-accent-fuchsia: #e879f9;
+  --color-accent-slate: #a8b4c6;
+  --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #fedee9;
+  --color-cashflow-ramp-2: #ffc3d5;
+  --color-cashflow-ramp-3: #f8abbe;
+  --color-cashflow-ramp-4: #f193a6;
+  --color-cashflow-ramp-5: #e97a8c;
+  --color-cashflow-ramp-6: #e16171;
+  --color-cashflow-ramp-7: #d74553;
+}
+
+/* Amethyst (light, unlocked at level 15): lilac page, Deep Lilac accent. */
+[data-theme='amethyst'] {
+  /* Coolors palette: Deep Lilac, with tints of it for the surfaces */
+  --bg-canvas: #f0e9fe;
+  --bg-card: #fdfbff;
+  --bg-card-hover: #e0d3f9;
+  --bg-logo-tile: #ffffff;
+  --text-logo-tile: #0f172a;
+  --bg-subtle: #e0d3f9;
+  --bg-app: #f0e9fe;
+
+  --text-primary: #1c1238;
+  --text-secondary: #51456f;
+  --text-tertiary: #5c5079;
+
+  --border-subtle: #d9caf5;
+  --border-strong: #b39ddf;
+
+  /* Selected sidebar entry: the button colour; its section only gets a tint */
+  --bg-nav-active: var(--color-primary);
+  --border-nav-active: var(--color-primary);
+  --text-nav-active: #ffffff;
+  --bg-nav-section: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --border-nav-section: color-mix(in srgb, var(--color-primary) 30%, transparent);
+
+  --color-primary: #7353ba;
+  --color-primary-hover: #6244a6;
+  --color-brand: #6a49b3;
+  --color-brand-static: #137fec;
+
+  /* Business Intent Tokens (Single Source of Truth) */
+  --color-positive: #0b7a55;
+  --color-positive-subtle: rgba(11, 122, 85, 0.12);
+  --color-negative: #b3261e;
+  --color-negative-subtle: rgba(179, 38, 30, 0.1);
+  --color-warning-subtle: rgba(180, 83, 9, 0.12);
+
+  --color-success: var(--color-positive);
+  --color-error: var(--color-negative);
+  --color-warning: #b45309;
+  --color-info: #6a49b3;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  /* Chart & Accent Palette Tokens */
+  --color-accent-green: var(--color-positive);
+  --color-accent-red: var(--color-negative);
+  --color-accent-amber: #f59e0b;
+  --color-accent-blue: #137fec;
+  --color-accent-indigo: #6366f1;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-rose: #f43f5e;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-orange: #f97316;
+  --color-accent-gold: #a16207;
+  --color-accent-teal: #0d9488;
+  --color-accent-fuchsia: #c026d3;
+  --color-accent-slate: #64748b;
+  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+
+  /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
+  /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
+  --color-cashflow-income: #b2bfce;
+  --color-cashflow-expense: #f180b5;
+  --color-cashflow-expense-fixed: #df5770;
+  --color-cashflow-available: #6aa5fd;
+  --color-cashflow-savings: #6ccd83;
+  --color-cashflow-transfer: #848078;
+  --color-cashflow-forecast: #b28fef;
+  --color-cashflow-cat-1: #f88d98;
+  --color-cashflow-cat-2: #13b28e;
+  --color-cashflow-cat-3: #de92da;
+  --color-cashflow-cat-4: #84a647;
+  --color-cashflow-cat-5: #a7a6fd;
+  --color-cashflow-cat-6: #c18f23;
+  --color-cashflow-cat-7: #56bcfa;
+  --color-cashflow-cat-8: #dc795e;
+  --color-cashflow-cat-9: #00cac9;
+  --color-cashflow-cat-10: #d474a2;
+  --color-cashflow-cat-11: #72c882;
+  --color-cashflow-cat-12: #ad82d7;
+  --color-cashflow-cat-13: #bfb547;
+  --color-cashflow-cat-14: #6a97e8;
+  --color-cashflow-cat-15: #ee9b57;
+  --color-cashflow-cat-16: #17aac6;
+  --color-cashflow-income-1: #5ce9f0;
+  --color-cashflow-income-2: #49c1ea;
+  --color-cashflow-income-3: #10a89b;
+  --color-cashflow-income-4: #3080bc;
+  --color-cashflow-ramp-1: #ac8694;
+  --color-cashflow-ramp-2: #a77182;
+  --color-cashflow-ramp-3: #a25c6f;
+  --color-cashflow-ramp-4: #9c465b;
+  --color-cashflow-ramp-5: #942d45;
+  --color-cashflow-ramp-6: #8c062d;
+  --color-cashflow-ramp-7: #76041d;
+}
+
+/* Logo in the theme's main colour, when chosen in Settings (src/services/preferences/logoPreference.ts). */
+:root[data-logo='theme'] {
+  --color-brand-static: var(--color-primary);
+  --text-logo-mark: var(--text-on-primary);
+}
+
+/* The knob of a switch that is on, readable on every main colour. Unlayered: it must win over the bg-white utility. */
+button.bg-primary > .rounded-full.bg-white {
+  background-color: var(--text-on-primary);
 }
 
 /* One soft neutral shadow for what floats above the page (menus, dialogs, popovers); cards get none (TGLA-339).

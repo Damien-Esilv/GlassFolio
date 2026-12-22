@@ -133,7 +133,7 @@ const Positions: React.FC = () => {
             </Button>
           </Link>
           <Link to="/import">
-            <Button className="flex items-center gap-2 bg-primary text-white hover:bg-primary/90">
+            <Button className="flex items-center gap-2 bg-primary text-on-primary hover:bg-primary/90">
               <Download size={16} />
               {t('common:buttons.import')}
             </Button>
@@ -320,7 +320,7 @@ const Positions: React.FC = () => {
                       )}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <span className={`px-2 py-0.5 rounded-sm text-xs ${isForeign ? 'bg-primary/10 text-primary font-bold' : 'text-secondary'}`}>
+                      <span className={`px-2 py-0.5 rounded-sm text-xs ${isForeign ? 'bg-subtle text-primary font-bold' : 'text-secondary'}`}>
                         {posCurr}
                       </span>
                     </td>

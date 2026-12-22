@@ -7,7 +7,7 @@ import { defineConfig, devices } from '@playwright/test';
  *  - `chromium-core`  (Tier 1): Fast deterministic critical user journeys + `@axe-core/playwright`
  *                               accessibility gates (`tests/e2e/*.core.spec.ts`).
  *  - `chromium-tier2` (Tier 2): Offline-to-online sync chaos, multi-tab vault lock propagation,
- *                               and 5-theme visual stability (`tests/e2e/*.tier2.spec.ts`).
+ *                               and 13-theme visual stability (`tests/e2e/*.tier2.spec.ts`).
  *
  * Each test spawns an isolated ephemeral `server/docker-server.mjs` instance via `tests/e2e/fixtures.ts`
  * backed by a temporary `DATA_DIR` so parallel workers never share vault headers or encrypted records.

@@ -91,7 +91,7 @@ export const DesktopUpdatePrompt: React.FC = () => {
                         <button
                             type="button"
                             onClick={() => void openDesktopReleasePage()}
-                            className="px-4 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors"
+                            className="px-4 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-on-primary transition-colors"
                         >
                             {t('desktop:update.openReleasePage')}
                         </button>

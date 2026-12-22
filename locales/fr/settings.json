@@ -55,6 +55,10 @@
     "assetLookupInfo": "À l’import, recherche les symboles et ISIN inconnus auprès de Yahoo Finance et CoinGecko pour distinguer actions, ETF et cryptos. Seul le symbole ou l’ISIN est envoyé. Désactivé : le type du compte et les règles intégrées sont utilisés.",
     "performerClasses": "Meilleure et moins bonne performance",
     "performerClassesInfo": "Le tableau de bord ne classe que les catégories choisies. Véhicules, immobilier, objets de collection et non coté sont exclus par défaut : leur valeur est une estimation, pas un cours.",
+    "logo": {
+      "title": "Logo à la couleur du thème",
+      "info": "Le logo, l’icône de l’onglet et celle de l’application de bureau ouverte prennent la couleur principale du thème au lieu du bleu GlassFolio. Enregistré sur cet appareil."
+    },
     "motion": {
       "title": "Animations",
       "info": "Enregistré sur cet appareil.",

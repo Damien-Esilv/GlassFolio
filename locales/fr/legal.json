@@ -466,6 +466,12 @@
         "category": "Strictement Nécessaire (Préférences)",
         "purpose": "Mémorise votre choix d’animations sur cet appareil (Complètes, Aucune ou Personnalisées, et les types d’animation gardés), pour qu’il s’applique avant la connexion. Ne contient aucune donnée personnelle ni financière.",
         "lifespan": "Jusqu’à ce que vous le changiez"
+      },
+      "logoColor": {
+        "key": "gf_logo_color",
+        "category": "Strictement Nécessaire (Préférences)",
+        "purpose": "Mémorise si le logo prend la couleur principale du thème sur cet appareil, pour qu’il s’affiche ainsi dès le chargement. Ne contient aucune donnée personnelle ni financière.",
+        "lifespan": "Jusqu’à ce que vous le changiez"
       }
     },
     "managerTitle": "Gestionnaire Interactif du Consentement",

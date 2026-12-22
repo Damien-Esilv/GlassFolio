@@ -83,7 +83,7 @@ export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, oper
                     {t('operationDialog.deleteConfirm')}
                     {operation.synced && <> {t('operationDialog.deleteSynced')}</>}
                 </span>
-                <button type="button" onClick={() => void remove()} disabled={deleting} className="px-3 py-1.5 rounded-lg bg-error text-white text-xs font-semibold hover:bg-error/80 disabled:opacity-50">
+                <button type="button" onClick={() => void remove()} disabled={deleting} className="px-3 py-1.5 rounded-lg bg-error text-on-negative text-xs font-semibold hover:bg-error/80 disabled:opacity-50">
                     {deleting ? t('operationDialog.deleting') : t('operationDialog.deleteYes')}
                 </button>
                 <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting} className="px-3 py-1.5 rounded-lg bg-subtle text-secondary text-xs font-semibold hover:bg-card-hover">

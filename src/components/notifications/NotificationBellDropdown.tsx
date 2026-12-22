@@ -97,7 +97,7 @@ export const NotificationBellDropdown: React.FC<NotificationBellDropdownProps> =
         {unreadAlertsCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 bg-primary text-white text-xs font-bold rounded-full flex items-center justify-center border-2 border-card animate-menu-in"
+            className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 bg-primary text-on-primary text-xs font-bold rounded-full flex items-center justify-center border-2 border-card animate-menu-in"
           >
             {unreadAlertsCount > 99 ? '99+' : unreadAlertsCount}
           </span>
@@ -142,7 +142,7 @@ export const NotificationBellDropdown: React.FC<NotificationBellDropdownProps> =
               onClick={() => setActiveTab('all')}
               className={`text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
                 activeTab === 'all'
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-on-primary'
                   : 'text-secondary hover:bg-subtle hover:text-primary'
               }`}
             >
@@ -153,7 +153,7 @@ export const NotificationBellDropdown: React.FC<NotificationBellDropdownProps> =
               onClick={() => setActiveTab('unread')}
               className={`text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
                 activeTab === 'unread'
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-on-primary'
                   : 'text-secondary hover:bg-subtle hover:text-primary'
               }`}
             >

@@ -23,11 +23,11 @@ const Button: React.FC<ButtonProps> = ({
   const baseStyles = "inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-offset-canvas disabled:opacity-50 disabled:cursor-not-allowed";
 
   const variants = {
-    // The theme's accent (cyan in Neon, jade in Emerald), never the logo's fixed blue; no glow (TGLA-339)
-    primary: "bg-primary hover:bg-primary-hover text-white focus:ring-primary",
+    // The theme's accent (coral in Coral, lime in Forest), never the logo's fixed blue; no glow (TGLA-339)
+    primary: "bg-primary hover:bg-primary-hover text-on-primary focus:ring-primary",
     secondary: "bg-subtle hover:bg-card-hover text-primary border border-border focus:ring-border-strong",
     outline: "border border-border text-secondary hover:bg-subtle hover:text-primary hover:border-border-strong",
-    danger: "bg-error hover:bg-error/90 text-white focus:ring-error",
+    danger: "bg-error hover:bg-error/90 text-on-negative focus:ring-error",
     ghost: "text-secondary hover:text-primary hover:bg-subtle",
   };
 

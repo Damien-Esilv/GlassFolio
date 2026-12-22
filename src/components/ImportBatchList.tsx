@@ -339,7 +339,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                                     </span>
                                                     <button
                                                         onClick={() => handleRollback(batch.id, batch.transactionCount)}
-                                                        className="px-2 py-1 bg-error text-white text-xs rounded-sm hover:bg-error/80 disabled:opacity-50"
+                                                        className="px-2 py-1 bg-error text-on-negative text-xs rounded-sm hover:bg-error/80 disabled:opacity-50"
                                                         disabled={isRollingBack}
                                                     >
                                                         {isRollingBack ? t('importHistory.rollingBack') : t('importHistory.confirm')}

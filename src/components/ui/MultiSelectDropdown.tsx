@@ -136,7 +136,7 @@ export const MultiSelectDropdown: React.FC<Props> = ({
 };
 
 const Tick: React.FC<{ on: boolean }> = ({ on }) => (
-    <span className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border ${on ? 'bg-primary border-primary text-white' : 'border-subtle bg-card'}`} aria-hidden="true">
+    <span className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border ${on ? 'bg-primary border-primary text-on-primary' : 'border-subtle bg-card'}`} aria-hidden="true">
         {on && <Check size={14} strokeWidth={3} />}
     </span>
 );

@@ -24,6 +24,7 @@ import { authService } from '../services/security/authService';
 import { StepUpAuthModal } from '../components/security/StepUpAuthModal';
 import { LocalStorageStatusCard } from '../components/security/LocalStorageStatusCard';
 import { CloudStorageStatusCard } from '../components/security/CloudStorageStatusCard';
+import { LogoColorSetting } from '../components/settings/LogoColorSetting';
 import { AssetLookupToggle } from '../components/settings/AssetLookupToggle';
 import { MotionPreferenceSetting } from '../components/settings/MotionPreferenceSetting';
 import { useSuccessFeedback } from '../hooks/useSuccessFeedback';
@@ -328,49 +329,49 @@ const Settings: React.FC = () => {
                 <div className="w-full md:w-60 lg:w-64 shrink-0 space-y-2">
                     <button
                         onClick={() => setActiveTab('profile')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'profile' ? 'bg-primary text-white' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'profile' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <User size={18} className="shrink-0" />
                         <span>{t('settings:tabs.profile')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('preferences')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'preferences' ? 'bg-primary text-white' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'preferences' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Globe size={18} className="shrink-0" />
                         <span>{t('settings:tabs.preferences')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('security')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'security' ? 'bg-primary text-white' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'security' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Lock size={18} className="shrink-0" />
                         <span>{t('settings:tabs.security')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('connections')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'connections' ? 'bg-primary text-white' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'connections' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Link2 size={18} className="shrink-0" />
                         <span>{t('settings:tabs.connections')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('accounts')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'accounts' ? 'bg-primary text-white' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'accounts' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Building2 size={18} className="shrink-0" />
                         <span>{t('settings:tabs.accounts')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('fiscal')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'fiscal' ? 'bg-primary text-white' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'fiscal' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Scale size={18} className="shrink-0" />
                         <span>{t('tax:settings.title')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('ai')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'ai' ? 'bg-primary text-white' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'ai' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <MessageSquareText size={18} className="shrink-0" />
                         <span>{t('ai:settings.tab')}</span>
@@ -387,7 +388,7 @@ const Settings: React.FC = () => {
                                 <h2 className="text-xl font-semibold text-primary mb-6">{t('settings:profile.publicProfile')}</h2>
 
                                 {/* Avatar Section */}
-                                <div className="flex items-center gap-6 mb-8 pb-8 border-b border-border">
+                                <div className="flex flex-wrap items-center gap-6 mb-8 pb-8 border-b border-border">
                                     <UserAvatar
                                         name={user?.name}
                                         email={user?.email}
@@ -399,7 +400,7 @@ const Settings: React.FC = () => {
                                     <div>
                                         <h3 className="text-lg font-medium text-primary">{t('settings:profile.profilePicture')}</h3>
                                         <p className="text-sm text-tertiary mb-3">{t('settings:profile.profilePictureInfo')}</p>
-                                        <div className="flex gap-3">
+                                        <div className="flex flex-wrap gap-3">
                                             <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleAvatarUpload} />
                                             <Button size="sm" variant="secondary" onClick={triggerFileInput}>
                                                 <Upload size={14} className="mr-2" />
@@ -638,7 +639,7 @@ const Settings: React.FC = () => {
 
                                                             <div className="shrink-0">
                                                                 {isSelected ? (
-                                                                    <div className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center">
+                                                                    <div className="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center">
                                                                         <Check size={14} strokeWidth={3} />
                                                                     </div>
                                                                 ) : !isUnlocked ? (
@@ -653,7 +654,10 @@ const Settings: React.FC = () => {
                                             </div>
                                         </div>
 
-                                        {/* 3. Animations (TGLA-348) */}
+                                        {/* 3. Logo colour (TGLA-369) */}
+                                        <LogoColorSetting />
+
+                                        {/* 4. Animations (TGLA-348) */}
                                         <MotionPreferenceSetting />
                                     </div>
 

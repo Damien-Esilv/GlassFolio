@@ -20,7 +20,7 @@ export interface NotificationCategoryPreferences {
 }
 
 export interface UserPreferences {
-  theme: 'light' | 'dark' | 'night' | 'emerald' | 'cyber' | 'system';
+  theme: 'light' | 'dark' | 'night' | 'coral' | 'azure' | 'salmon' | 'forest' | 'vermilion-night' | 'crimson' | 'latte' | 'vermilion' | 'sakura' | 'amethyst' | 'system';
   currency: string;
   notifications: boolean;
   notificationPreferences?: NotificationCategoryPreferences;

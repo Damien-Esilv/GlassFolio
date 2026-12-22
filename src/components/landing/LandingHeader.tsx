@@ -111,7 +111,7 @@ export const LandingHeader: React.FC = () => {
 
           <AppLink
             path="/signup"
-            className="hidden sm:inline-flex items-center bg-primary hover:bg-primary-hover text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
+            className="hidden sm:inline-flex items-center bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
           >
             {t('landing:common.createAccount')}
           </AppLink>
@@ -193,7 +193,7 @@ export const LandingHeader: React.FC = () => {
               <AppLink
                 path="/signup"
                 onClick={closeMenu}
-                className="flex-1 text-center px-4 py-2 rounded-lg bg-primary text-white text-xs font-bold"
+                className="flex-1 text-center px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-bold"
               >
                 {t('landing:common.createAccount')}
               </AppLink>

@@ -231,7 +231,7 @@ const DynamicCalendarSection: React.FC = () => {
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-bold text-primary">{t('tax:guide.calendar.zone1Title')}</span>
                             {userDeadlines.userZone === 'zone_1' && (
-                                <span className="px-1.5 py-0.5 rounded-sm text-xs font-bold bg-brand text-white">
+                                <span className="px-1.5 py-0.5 rounded-sm text-xs font-bold bg-brand text-on-primary">
                                     {t('tax:guide.calendar.activeZoneBadge')}
                                 </span>
                             )}
@@ -250,7 +250,7 @@ const DynamicCalendarSection: React.FC = () => {
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-bold text-primary">{t('tax:guide.calendar.zone2Title')}</span>
                             {userDeadlines.userZone === 'zone_2' && (
-                                <span className="px-1.5 py-0.5 rounded-sm text-xs font-bold bg-brand text-white">
+                                <span className="px-1.5 py-0.5 rounded-sm text-xs font-bold bg-brand text-on-primary">
                                     {t('tax:guide.calendar.activeZoneBadge')}
                                 </span>
                             )}
@@ -269,7 +269,7 @@ const DynamicCalendarSection: React.FC = () => {
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-bold text-primary">{t('tax:guide.calendar.zone3Title')}</span>
                             {userDeadlines.userZone === 'zone_3' && (
-                                <span className="px-1.5 py-0.5 rounded-sm text-xs font-bold bg-brand text-white">
+                                <span className="px-1.5 py-0.5 rounded-sm text-xs font-bold bg-brand text-on-primary">
                                     {t('tax:guide.calendar.activeZoneBadge')}
                                 </span>
                             )}

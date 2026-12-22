@@ -262,7 +262,7 @@ const CashflowRecurring: React.FC = () => {
                                     // The calendar comes in week by week
                                     style={{ animationDelay: `${staggerDelayMs(Math.floor(index / 7))}ms` }}
                                 >
-                                    <span className={`text-sm w-8 h-8 flex items-center justify-center rounded-full ${isToday ? 'font-bold bg-primary text-white ring-4 ring-primary/25' : 'font-semibold text-primary'}`}>
+                                    <span className={`text-sm w-8 h-8 flex items-center justify-center rounded-full ${isToday ? 'font-bold bg-primary text-on-primary ring-4 ring-primary/25' : 'font-semibold text-primary'}`}>
                                         {Number(day.slice(8, 10))}
                                     </span>
                                     {payments.length > 0 && (
