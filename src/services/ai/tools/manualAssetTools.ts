@@ -12,12 +12,8 @@ import { db } from '../../db';
 import { METAL_PRODUCTS, metalProductById } from '../../../constants/metalCatalog';
 import { instrumentService } from '../../instrumentService';
 import { portfolioService } from '../../portfolioService';
-import {
-  MANUAL_ASSET_TYPES,
-  createManualAsset,
-  ensureHoldingAccount,
-  type ManualAssetType,
-} from '../../portfolio/manualAssetService';
+import { MANUAL_ASSET_TYPES, type ManualAssetType } from '../../../constants/instrumentTypes';
+import { createManualAsset, ensureHoldingAccount } from '../../portfolio/manualAssetService';
 import { getValuationPoints, latestValuation, localDay } from '../../portfolio/valuationHistory';
 import {
   hasAcquisitionProof, preciousGoodsCategoryOf, simulatePreciousPosition, simulatePreciousSale,

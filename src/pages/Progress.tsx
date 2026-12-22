@@ -6,11 +6,6 @@ import { useData } from '../context/DataContext';
 import Button from '../components/Button';
 import { FinancialGoal, Achievement, AssetGroup, ThemeReward } from '../types';
 import { 
-    Home, 
-    Plane, 
-    Car, 
-    Shield, 
-    Wallet, 
     PlusCircle, 
     Target, 
     Trophy, 
@@ -36,15 +31,8 @@ import { gamificationService } from '../services/gamificationService';
 import { computeProgressStats } from '../services/progressStatsService';
 import ProgressStatsTab from '../components/progress/ProgressStatsTab';
 import { useEscapeKey } from '../hooks/useEscapeKey';
-
-const ICON_MAP = { home: Home, plane: Plane, car: Car, emergency: Shield, other: Wallet };
-const GOAL_COLOR_TOKENS: Record<string, string> = {
-    blue: 'var(--color-accent-blue)',
-    indigo: 'var(--color-accent-indigo)',
-    emerald: 'var(--color-accent-green)',
-    orange: 'var(--color-accent-amber)',
-    rose: 'var(--color-accent-red)'
-};
+import { GOAL_ICONS } from '../constants/goalStyles';
+import { GOAL_SWATCHES, NAMED_COLORS } from '../constants/namedColors';
 
 type ProgressTab = 'goals' | 'achievements' | 'quests' | 'ranks' | 'stats';
 type AchievementCategoryFilter = 'all' | 'discipline' | 'wealth' | 'explorer' | 'mastery';
@@ -486,14 +474,14 @@ const Progress: React.FC = () => {
                                         {t('progress:goals.form.icon')}
                                     </p>
                                     <div className="flex gap-2">
-                                        {Object.keys(ICON_MAP).map((key) => {
-                                            const Icon = ICON_MAP[key as keyof typeof ICON_MAP];
+                                        {(Object.keys(GOAL_ICONS) as Array<keyof typeof GOAL_ICONS>).map((key) => {
+                                            const Icon = GOAL_ICONS[key];
                                             const isSelected = editingGoal.iconType === key;
                                             return (
                                                 <button
                                                     key={key}
                                                     type="button"
-                                                    onClick={() => setEditingGoal({ ...editingGoal, iconType: key as keyof typeof ICON_MAP })}
+                                                    onClick={() => setEditingGoal({ ...editingGoal, iconType: key })}
                                                     className={`p-2.5 rounded-lg border transition-colors ${
                                                         isSelected ? 'bg-brand/10 border-brand text-brand' : 'border-subtle text-secondary hover:bg-subtle'
                                                     }`}
@@ -508,9 +496,9 @@ const Progress: React.FC = () => {
                                 <div>
                                     <p className="text-xs font-bold text-secondary mb-2">{t('progress:goals.color')}</p>
                                     <div className="flex gap-2">
-                                        {Object.keys(GOAL_COLOR_TOKENS).map((c) => {
+                                        {NAMED_COLORS.map((c) => {
                                             const isSelected = editingGoal.color === c;
-                                            const colorValue = GOAL_COLOR_TOKENS[c];
+                                            const colorValue = GOAL_SWATCHES[c];
                                             return (
                                                 <button
                                                     key={c}

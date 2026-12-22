@@ -6,6 +6,7 @@ import { authService } from '../../services/security/authService';
 import type { KnownDevice } from '../../services/security/deviceRecognitionService';
 import { mapAuthErrorMessage } from '../../services/security/authErrorMapper';
 import { staggerDelayMs } from '../../constants/animations';
+import { formatLocalizedDate } from '../../utils/date';
 
 /**
  * Devices a cloud account was opened from (Epic E36, TGLA-316). Forgetting one makes its next sign-in
@@ -36,10 +37,7 @@ export const KnownDevicesPanel: React.FC = () => {
 
     if (!supported) return null;
 
-    const formatDate = (iso: string): string => {
-        const date = new Date(iso);
-        return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
-    };
+    const formatDate = (iso: string): string => formatLocalizedDate(iso, i18n.language, { time: 'short' });
 
     const handleForget = async (hash: string) => {
         setForgettingHash(hash);

@@ -32,6 +32,30 @@ export const formatDate = (
     }
 };
 
+export interface LocalizedDateOptions {
+    /** Add the time: 'short' as the language writes it (9:05 AM), 'padded' always on two digits (09:05 AM) */
+    time?: 'short' | 'padded';
+    /** Shown without a date, or when it cannot be read */
+    fallback?: string;
+}
+
+/**
+ * Format a date in words, as the language writes it ("22 déc. 2026", "Dec 22, 2026"), with its time when asked.
+ */
+export const formatLocalizedDate = (
+    dateInput: Date | string | number | null | undefined,
+    locale: string | undefined,
+    { time, fallback = '' }: LocalizedDateOptions = {}
+): string => {
+    if (dateInput === null || dateInput === undefined || dateInput === '') return fallback;
+    const date = new Date(dateInput);
+    if (isNaN(date.getTime())) return fallback;
+    if (time === 'padded') {
+        return date.toLocaleString(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+    return date.toLocaleString(locale, { dateStyle: 'medium', ...(time ? { timeStyle: time } : {}) });
+};
+
 /**
  * Format chart axis labels cleanly and unambiguously, respecting active locale AND user's dateFormat pattern order.
  */

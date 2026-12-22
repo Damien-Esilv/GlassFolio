@@ -1,14 +1,14 @@
 import React from 'react';
 import { FinancialGoal } from '../types';
-import { Home, Plane, Car, Shield, Wallet, Pin, Trash2, Edit2, Zap, Link as LinkIcon } from 'lucide-react';
+import { Pin, Trash2, Edit2, Zap, Link as LinkIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { AnimatedCounter } from './AnimatedCounter';
 import { AnimatedNumber } from './ui/AnimatedNumber';
 import { useEntranceAnimation } from '../hooks/useEntranceAnimation';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
-
-const ICON_MAP = { home: Home, plane: Plane, car: Car, emergency: Shield, other: Wallet };
+import { GOAL_ICONS } from '../constants/goalStyles';
+import { goalColorClasses } from '../constants/namedColors';
 
 interface GoalCardProps {
     goal: FinancialGoal;
@@ -23,22 +23,12 @@ const GoalCardComponent: React.FC<GoalCardProps> = ({ goal, onEdit, onDelete, on
     const { user } = useAuth();
     const locale = user?.preferences?.language === 'fr' ? 'fr-FR' : 'en-US';
     const currency = user?.preferences?.currency || 'EUR';
-    const Icon = ICON_MAP[goal.iconType] || Wallet;
+    const Icon = GOAL_ICONS[goal.iconType] || GOAL_ICONS.other;
     const safeCurrent = goal.currentAmount || 0;
     const progress = goal.targetAmount > 0 ? Math.min((safeCurrent / goal.targetAmount) * 100, 100) : 0;
     const entered = useEntranceAnimation();
 
-    let colorClass = 'bg-accent-blue';
-    if (goal.color === 'emerald') colorClass = 'bg-accent-green';
-    if (goal.color === 'rose') colorClass = 'bg-accent-rose';
-    if (goal.color === 'orange') colorClass = 'bg-accent-orange';
-    if (goal.color === 'indigo') colorClass = 'bg-accent-indigo';
-
-    let iconBgClass = 'bg-accent-blue/10 text-accent-blue';
-    if (goal.color === 'emerald') iconBgClass = 'bg-accent-green/10 text-accent-green';
-    if (goal.color === 'rose') iconBgClass = 'bg-accent-rose/10 text-accent-rose';
-    if (goal.color === 'orange') iconBgClass = 'bg-accent-orange/10 text-accent-orange';
-    if (goal.color === 'indigo') iconBgClass = 'bg-accent-indigo/10 text-accent-indigo';
+    const { solid: colorClass, tint: iconBgClass } = goalColorClasses(goal.color);
 
     return (
         <div className="relative group rounded-2xl bg-card p-6 border border-border hover:border-strong transition-colors">

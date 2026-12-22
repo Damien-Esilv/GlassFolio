@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Achievement } from '../types';
 import { useEntranceAnimation } from '../hooks/useEntranceAnimation';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
+import { badgeColorClasses } from '../constants/namedColors';
 import { 
     Trophy, 
     Wallet, 
@@ -69,17 +70,7 @@ const AchievementBadgeComponent: React.FC<AchievementBadgeProps> = ({
 
     const Icon = getIcon();
 
-    let colorClass = 'text-secondary bg-subtle';
-    let progressColor = 'bg-brand/50';
-
-    if (ach.unlocked) {
-        if (ach.color === 'indigo') { colorClass = 'text-accent-indigo bg-accent-indigo/10'; progressColor = 'bg-accent-indigo'; }
-        else if (ach.color === 'blue') { colorClass = 'text-accent-blue bg-accent-blue/10'; progressColor = 'bg-accent-blue'; }
-        else if (ach.color === 'emerald') { colorClass = 'text-positive bg-positive-subtle'; progressColor = 'bg-positive'; }
-        else if (ach.color === 'orange') { colorClass = 'text-accent-amber bg-accent-amber/10'; progressColor = 'bg-accent-amber'; }
-        else if (ach.color === 'rose') { colorClass = 'text-accent-rose bg-accent-rose/10'; progressColor = 'bg-accent-rose'; }
-        else { colorClass = 'text-brand bg-brand/10'; progressColor = 'bg-brand'; }
-    }
+    const { solid: progressColor, tint: colorClass } = badgeColorClasses(ach.color, ach.unlocked);
 
     const badgeTitle = ach.badgeKey 
         ? t(`gamification:badges.${ach.badgeKey}.title`, { defaultValue: ach.title })

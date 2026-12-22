@@ -22,6 +22,7 @@ import {
     VALID_CRYPTO_SYMBOLS,
     ISIN_REGEX
 } from '../types';
+import { INSTRUMENT_TYPES, instrumentTypeConfig } from '../constants/instrumentTypes';
 import { db, delay } from './db';
 import { validateISIN } from './core/validationService';
 import { portfolioService } from './portfolioService';
@@ -134,10 +135,8 @@ export function validateMarketReadiness(
         errors.push('Symbol is required for all instrument types');
     }
 
-    switch (type) {
-        case 'stock':
-        case 'etf':
-        case 'fund': {
+    switch (instrumentTypeConfig(type)?.identifiers) {
+        case 'security': {
             // ISIN OR (symbol + exchange) required
             const hasIsin = marketIdentifier.isin && ISIN_REGEX.test(marketIdentifier.isin);
             const hasSymbolAndExchange = marketIdentifier.symbol && marketIdentifier.exchange;
@@ -185,8 +184,7 @@ export function validateMarketReadiness(
             break;
         }
 
-        case 'bond':
-        case 'other': {
+        case 'best_effort': {
             // Best-effort — warn but don't error
             if (!marketIdentifier.isin && !marketIdentifier.exchange) {
                 warnings.push(`${type} instrument: ISIN or exchange recommended for market data`);
@@ -205,11 +203,6 @@ export function validateMarketReadiness(
 // ============================================================================
 // EDITING: PATCH, INTEGRITY CHECKS, DUPLICATES
 // ============================================================================
-
-export const INSTRUMENT_TYPES: readonly InstrumentType[] = [
-    'stock', 'etf', 'fund', 'crypto', 'cash', 'bond',
-    'precious_metal', 'real_estate', 'collectible', 'vehicle', 'private_equity', 'other',
-];
 
 /** Fields of an instrument the user can change. `null` clears an optional field. */
 export interface InstrumentPatch {

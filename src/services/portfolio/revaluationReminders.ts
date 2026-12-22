@@ -11,6 +11,7 @@
  * the stones.
  */
 import type { Alert, Instrument, InstrumentType, RevaluationReminder } from '../../types';
+import { instrumentTypeConfig } from '../../constants/instrumentTypes';
 import { db } from '../db';
 import { instrumentService } from '../instrumentService';
 import { valuationModeOf } from './valuationMode';
@@ -21,11 +22,10 @@ export const REMINDER_INTERVALS: readonly number[] = [3, 6, 9, 12];
 export const MIN_INTERVAL_MONTHS = 1;
 export const MAX_INTERVAL_MONTHS = 60;
 
-/** Unlisted holdings move with each funding round; the rest is revalued once a year. */
-const DEFAULT_INTERVAL: Partial<Record<InstrumentType, number>> = { private_equity: 6 };
+/** Once a year, unless the type has its own interval in the registry (reminderMonths). */
 const FALLBACK_INTERVAL = 12;
 
-export const defaultIntervalMonths = (type: InstrumentType): number => DEFAULT_INTERVAL[type] ?? FALLBACK_INTERVAL;
+export const defaultIntervalMonths = (type: InstrumentType): number => instrumentTypeConfig(type)?.reminderMonths ?? FALLBACK_INTERVAL;
 
 export const isValidInterval = (months: number | undefined): months is number =>
     months !== undefined && Number.isInteger(months) && months >= MIN_INTERVAL_MONTHS && months <= MAX_INTERVAL_MONTHS;

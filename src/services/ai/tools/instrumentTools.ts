@@ -1,6 +1,6 @@
 import { AIToolDefinition } from '../types';
+import { INSTRUMENT_TYPES } from '../../../constants/instrumentTypes';
 import {
-  INSTRUMENT_TYPES,
   InstrumentPatch,
   InstrumentValidationError,
   instrumentService,

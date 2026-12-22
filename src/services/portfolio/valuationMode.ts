@@ -6,33 +6,16 @@
  * everything else by the market.
  */
 import type { Instrument, InstrumentType, Position, ValuationMode } from '../../types';
+import { instrumentTypeConfig } from '../../constants/instrumentTypes';
 
 export const VALUATION_MODES: readonly ValuationMode[] = ['market', 'reference', 'estimate', 'manual'];
 
 /** Modes that have an engine today: `reference` values precious metals (TGLA-277), `estimate` vehicles (TGLA-280). */
 const IMPLEMENTED_MODES: ReadonlySet<ValuationMode> = new Set<ValuationMode>(['market', 'manual', 'reference', 'estimate']);
 
-/** Modes that make sense for each type, the default first. */
-const MODES_BY_TYPE: Record<InstrumentType, readonly ValuationMode[]> = {
-    stock: ['market', 'manual'],
-    etf: ['market', 'manual'],
-    fund: ['market', 'manual'],
-    crypto: ['market', 'manual'],
-    cash: ['market'],
-    bond: ['manual', 'market'],
-    other: ['manual'],
-    precious_metal: ['manual', 'reference'],
-    // The local price estimate of a property comes with TGLA-279
-    real_estate: ['manual'],
-    // A vehicle follows its depreciation curve unless the user prefers values entered by hand
-    vehicle: ['estimate', 'manual'],
-    collectible: ['manual'],
-    private_equity: ['manual'],
-};
-
 /** The modes a user can pick for this type today, the default first. */
 export function availableValuationModes(type: InstrumentType): ValuationMode[] {
-    return (MODES_BY_TYPE[type] ?? ['manual']).filter(mode => IMPLEMENTED_MODES.has(mode));
+    return (instrumentTypeConfig(type)?.valuationModes ?? ['manual']).filter(mode => IMPLEMENTED_MODES.has(mode));
 }
 
 /** The mode a type gets when the user chose none. */

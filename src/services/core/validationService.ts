@@ -14,6 +14,7 @@ import {
     VALID_CRYPTO_SYMBOLS,
     ISIN_REGEX
 } from '../../types/types.backend';
+import { instrumentTypeConfig } from '../../constants/instrumentTypes';
 
 // Define locally to avoid circular import issues
 export interface FieldError {
@@ -444,9 +445,9 @@ export function validateInstrumentIdentification(
     const errors: FieldError[] = [];
 
     // For actions/etfs/funds, we require symbol OR ISIN
-    const isClassic = ['stock', 'etf', 'fund'].includes(instrumentType || '');
+    const identifiers = instrumentTypeConfig(instrumentType)?.identifiers;
 
-    if (isClassic) {
+    if (identifiers === 'security') {
         if ((!symbol || symbol.trim() === '') && (!opts?.isin || opts.isin.trim() === '')) {
             errors.push({
                 field: 'assetSymbol',
@@ -474,10 +475,8 @@ export function validateInstrumentIdentification(
         return errors;
     }
 
-    switch (instrumentType) {
-        case 'stock':
-        case 'etf':
-        case 'fund': {
+    switch (identifiers) {
+        case 'security': {
             const hasIsin = opts?.isin && ISIN_REGEX.test(opts.isin.toUpperCase());
             const hasSymbolAndExchange = symbol && opts?.exchange;
             if (!hasIsin && !hasSymbolAndExchange) {
@@ -519,7 +518,7 @@ export function validateInstrumentIdentification(
             }
             break;
         }
-        // bond, other — best-effort, no hard errors
+        // Other rules (best_effort, none): no hard errors
     }
 
     return errors;

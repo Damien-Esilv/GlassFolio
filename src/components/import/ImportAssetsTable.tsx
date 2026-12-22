@@ -4,8 +4,8 @@ import { AlertTriangle, Check, Info, Pencil } from 'lucide-react';
 import Button from '../Button';
 import type { Instrument, InstrumentType } from '../../types';
 import type { ImportInstrumentSummary } from '../../services/import/importManager';
+import { INSTRUMENT_TYPES, instrumentTypeLabelKey } from '../../constants/instrumentTypes';
 import {
-    INSTRUMENT_TYPES,
     InstrumentIssue,
     InstrumentPatch,
     InstrumentValidationError,
@@ -173,7 +173,7 @@ export const ImportAssetsTable: React.FC<ImportAssetsTableProps> = ({ instrument
                                                 className="bg-subtle text-primary border border-subtle text-xs rounded-lg p-1.5 focus:ring-primary focus:border-primary"
                                             >
                                                 {INSTRUMENT_TYPES.map(type => (
-                                                    <option key={type} value={type}>{t(`portfolio:positions.editAsset.types.${type}`)}</option>
+                                                    <option key={type} value={type}>{t(instrumentTypeLabelKey(type))}</option>
                                                 ))}
                                             </select>
                                         </td>

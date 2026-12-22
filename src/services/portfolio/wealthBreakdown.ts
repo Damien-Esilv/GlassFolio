@@ -7,12 +7,10 @@
  * anything else priced by hand), and what takes months (property, vehicles, objects, unlisted holdings).
  */
 import type { Position } from '../../types';
-import { getCanonicalAssetClass } from '../../constants/assetClasses';
+import { getAssetClassConfig } from '../../constants/assetClasses';
 import { isMarketValued, positionValuationMode } from './valuationMode';
 
 export type Liquidity = 'liquid' | 'semi_liquid' | 'illiquid';
-
-const ILLIQUID_CLASSES: ReadonlySet<string> = new Set(['RealEstate', 'Vehicles', 'Collectibles', 'PrivateEquity']);
 
 /** True for a position valued at a market price (a listed price or a metal's price). */
 export function isFinancial(position: Pick<Position, 'type' | 'valuationMode'>): boolean {
@@ -21,7 +19,7 @@ export function isFinancial(position: Pick<Position, 'type' | 'valuationMode'>):
 }
 
 export function liquidityOf(position: Pick<Position, 'type' | 'valuationMode'>): Liquidity {
-    if (ILLIQUID_CLASSES.has(getCanonicalAssetClass(position.type))) return 'illiquid';
+    if (getAssetClassConfig(position.type).illiquid) return 'illiquid';
     return isMarketValued(positionValuationMode(position)) ? 'liquid' : 'semi_liquid';
 }
 
