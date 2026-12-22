@@ -6,7 +6,8 @@
     "preferences": "Préférences",
     "security": "Sécurité & Accès",
     "connections": "Connexions",
-    "accounts": "Établissements et comptes"
+    "accounts": "Établissements et comptes",
+    "data": "Données et sauvegardes"
   },
   "profile": {
     "publicProfile": "Profil public",
@@ -86,6 +87,15 @@
           "info": "Une brève pulsation quand un enregistrement réussit, des icônes qui se fondent l’une dans l’autre."
         }
       }
+    },
+    "cheat": {
+      "toastTitle": "Cheat code activé",
+      "toastInfo": "Tous les thèmes sont débloqués. Choisissez dans Paramètres > Préférences.",
+      "onTitle": "Cheat code activé",
+      "onInfo": "Tous les thèmes sont débloqués, quel que soit votre niveau. En revenant à votre niveau ({{level}}), vous ne gardez que les thèmes déjà gagnés.",
+      "reset": "Revenir à mon niveau",
+      "offTitle": "Cheat code désactivé",
+      "offInfo": "Pour tout débloquer à nouveau, tapez ces touches au clavier, ici dans les Paramètres. Sur téléphone, touchez {{taps}} fois de suite le titre des thèmes déblocables."
     }
   },
   "dataAndBackup": {

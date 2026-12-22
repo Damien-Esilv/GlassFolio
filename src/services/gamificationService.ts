@@ -1,5 +1,6 @@
 import { InvestorRank, GamificationQuest, ThemeReward, XpEvent } from '../types';
 import { db, delay } from './db';
+import { isThemeCheatOn } from './preferences/themeCheat';
 
 export const INVESTOR_RANKS: InvestorRank[] = [
     {
@@ -305,13 +306,13 @@ export const gamificationService = {
     },
 
     /**
-     * Returns all unlockable theme rewards with unlocked status evaluated against level.
+     * Returns all unlockable theme rewards with unlocked status: the level, or the cheat code.
      */
     getThemeRewards: async (userLevel: number): Promise<ThemeReward[]> => {
         await delay(150);
         return THEME_REWARDS.map(theme => ({
             ...theme,
-            unlocked: userLevel >= theme.requiredLevel
+            unlocked: isThemeCheatOn() || userLevel >= theme.requiredLevel
         }));
     },
 

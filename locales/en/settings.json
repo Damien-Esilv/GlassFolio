@@ -6,7 +6,8 @@
     "preferences": "Preferences",
     "security": "Security & Access",
     "connections": "Connections",
-    "accounts": "Institutions & accounts"
+    "accounts": "Institutions & accounts",
+    "data": "Data & Backups"
   },
   "profile": {
     "publicProfile": "Public Profile",
@@ -86,6 +87,15 @@
           "info": "A short pulse when a save succeeds, icons that fade into one another."
         }
       }
+    },
+    "cheat": {
+      "toastTitle": "Cheat code on",
+      "toastInfo": "Every theme is unlocked. Pick one in Settings > Preferences.",
+      "onTitle": "Cheat code on",
+      "onInfo": "Every theme is unlocked, whatever your level. Back at your level ({{level}}), you keep only the themes you have earned.",
+      "reset": "Back to my level",
+      "offTitle": "Cheat code off",
+      "offInfo": "To unlock everything again, press these keys here in Settings. On a phone, tap the unlockable themes title {{taps}} times in a row."
     }
   },
   "dataAndBackup": {

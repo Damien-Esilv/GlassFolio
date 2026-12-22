@@ -18,6 +18,7 @@ import { DesktopUpdatePrompt } from './desktop/DesktopUpdatePrompt';
 import { UpdatePill } from './updates/UpdatePill';
 import { ConnectionSyncHost } from './connections/ConnectionSyncHost';
 import { onAskAssistant } from '../services/ai/assistantRequests';
+import { ThemeCheatHost } from './settings/ThemeCheatHost';
 import { ConsentBanner } from './ConsentBanner';
 import { NotificationBellDropdown } from './notifications/NotificationBellDropdown';
 import { NotificationToastContainer } from './notifications/NotificationToastContainer';
@@ -883,6 +884,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Automatic syncs of the connected sources, while this tab holds the unlocked vault (TGLA-221) */}
       <ConnectionSyncHost />
+
+      {/* The theme cheat code of the README (TGLA-371) */}
+      <ThemeCheatHost />
 
       {/* Real-time Floating Notification Toasts */}
       <NotificationToastContainer />

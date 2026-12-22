@@ -278,7 +278,7 @@
     "vaultIntegrity": {
         "corrupted": {
             "title": "Une partie de vos données n’a pas pu être déchiffrée",
-            "description": "Elle est conservée telle quelle et toute modification est bloquée pour ne jamais l’écraser. Déconnectez-vous puis reconnectez-vous ; si ce message reste, restaurez une sauvegarde depuis Paramètres > Préférences."
+            "description": "Elle est conservée telle quelle et toute modification est bloquée pour ne jamais l’écraser. Déconnectez-vous puis reconnectez-vous ; si ce message reste, restaurez une sauvegarde depuis Paramètres > Données et sauvegardes."
         },
         "writeFailed": {
             "title": "Vos dernières modifications ne sont pas encore enregistrées",

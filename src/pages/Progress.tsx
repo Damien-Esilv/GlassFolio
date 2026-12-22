@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { getThemeCheat, subscribeThemeCheat } from '../services/preferences/themeCheat';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -87,10 +88,11 @@ const Progress: React.FC = () => {
     useEscapeKey(() => setIsModalOpen(false), isModalOpen);
     useEscapeKey(() => handleCloseAchievementModal(), selectedAchievement !== null);
 
-    // Load theme rewards
+    // Load theme rewards, again when the cheat code changes what is unlocked
+    const themeCheat = useSyncExternalStore(subscribeThemeCheat, getThemeCheat, getThemeCheat);
     useEffect(() => {
         gamificationService.getThemeRewards(user?.level || 1).then(setThemeRewards);
-    }, [user?.level]);
+    }, [user?.level, themeCheat]);
 
     const handleCloseAchievementModal = () => {
         setSelectedAchievement(null);
