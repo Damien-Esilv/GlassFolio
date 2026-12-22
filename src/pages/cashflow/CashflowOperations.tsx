@@ -175,7 +175,7 @@ const CashflowOperations: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={() => askAssistant(t('cashflow:ai.categorizePrompt'))}
-                                className="flex items-center gap-2 h-9 px-3 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white"
+                                className="flex items-center gap-2 h-9 px-3 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-on-primary"
                             >
                                 <Bot size={14} aria-hidden="true" /> {t('cashflow:actions.categorizeAi')}
                             </button>
@@ -252,7 +252,7 @@ const CashflowOperations: React.FC = () => {
                         <button type="button" onClick={() => setPendingRule(null)} className="px-3 py-2 rounded-xl text-sm font-semibold text-secondary hover:bg-subtle">
                             {t('cashflow:operations.applySimilarNo')}
                         </button>
-                        <button type="button" onClick={() => void confirmRule()} className="px-3 py-2 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary/90">
+                        <button type="button" onClick={() => void confirmRule()} className="px-3 py-2 rounded-xl text-sm font-semibold bg-primary text-on-primary hover:bg-primary/90">
                             {t('cashflow:operations.applySimilarYes')}
                         </button>
                     </div>

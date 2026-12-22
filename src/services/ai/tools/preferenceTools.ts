@@ -1,7 +1,9 @@
 /**
- * AI / MCP tools of the animation preference (Epic E53 — TGLA-348). A device preference, not financial data:
+ * AI / MCP tools of the display preferences: animations (Epic E53, TGLA-348) and logo colour (TGLA-369).
+ * Device preferences, not financial data:
  *   - get_animation_preference: Full, None or Custom, the switch of each kind of animation, and what plays.
  *   - set_animation_preference: chooses the mode (and, for Custom, the switches) on this device.
+ *   - get_logo_color / set_logo_color: GlassFolio blue, or the main colour of the theme.
  */
 import { AIToolDefinition } from '../types';
 import {
@@ -15,6 +17,7 @@ import {
     type MotionPreference,
     type MotionToggles,
 } from '../../preferences/motionPreferences';
+import { getLogoFollowsTheme, setLogoFollowsTheme } from '../../preferences/logoPreference';
 
 interface AnimationPreferenceResult {
     mode: MotionMode;
@@ -75,5 +78,35 @@ export const setAnimationPreferenceTool: AIToolDefinition<SetAnimationParams, An
             if (typeof value === 'boolean') toggles[category] = value;
         }
         return describe(setMotionPreference({ mode: params.mode, toggles }));
+    },
+};
+
+interface LogoColorResult {
+    /** True: the logo takes the theme's main colour. False: GlassFolio blue. */
+    followsTheme: boolean;
+}
+
+export const getLogoColorTool: AIToolDefinition<Record<string, never>, LogoColorResult> = {
+    name: 'get_logo_color',
+    description: 'Whether the GlassFolio logo takes the main colour of the theme on this device (Settings → Appearance → Logo), or stays blue, the default. Read-only.',
+    requiresConfirmation: false,
+    parameters: { type: 'object', properties: {} },
+    execute: async () => ({ followsTheme: getLogoFollowsTheme() }),
+};
+
+export const setLogoColorTool: AIToolDefinition<LogoColorResult, LogoColorResult> = {
+    name: 'set_logo_color',
+    description: 'Sets the logo colour on this device: followsTheme true for the main colour of the theme, false for GlassFolio blue. A display preference of this device only, applied at once; no financial data changes.',
+    requiresConfirmation: false,
+    parameters: {
+        type: 'object',
+        properties: {
+            followsTheme: { type: 'boolean', description: 'true: main colour of the theme. false: GlassFolio blue.' },
+        },
+        required: ['followsTheme'],
+    },
+    execute: async (params) => {
+        if (typeof params?.followsTheme !== 'boolean') throw new Error('followsTheme must be true or false');
+        return { followsTheme: setLogoFollowsTheme(params.followsTheme) };
     },
 };

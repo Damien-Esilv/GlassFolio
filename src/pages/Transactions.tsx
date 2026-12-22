@@ -91,7 +91,7 @@ const Transactions: React.FC = () => {
          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-subtle">
             <h1 className="text-3xl font-bold text-primary">{t('transactions:title')}</h1>
             <Link to="/import">
-               <Button className="flex items-center gap-2 bg-primary text-white hover:bg-primary/90">
+               <Button className="flex items-center gap-2 bg-primary text-on-primary hover:bg-primary/90">
                   <Download size={16} />
                   {t('transactions:importButton')}
                </Button>
@@ -262,7 +262,7 @@ const Transactions: React.FC = () => {
                                <td className="px-4 py-3">
                                   <span className={`px-2 py-1 rounded text-xs font-semibold ${tx.type === 'Buy' ? 'bg-positive-subtle text-positive border border-positive/20' :
                                      tx.type === 'Sell' ? 'bg-negative-subtle text-negative border border-negative/20' :
-                                        'bg-primary/10 text-primary'
+                                        'bg-subtle text-primary border border-subtle'
                                      }`}>
                                      {typeLabels[tx.type] ?? tx.type}
                                   </span>

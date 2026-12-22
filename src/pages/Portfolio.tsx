@@ -251,7 +251,7 @@ const Portfolio: React.FC = () => {
                     </div>
 
                     <Link to="/import">
-                        <Button className="flex items-center gap-2 bg-primary text-white hover:bg-primary/90">
+                        <Button className="flex items-center gap-2 bg-primary text-on-primary hover:bg-primary/90">
                             <Download size={16} />
                             {t('common:buttons.import')}
                         </Button>

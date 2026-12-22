@@ -102,6 +102,7 @@ describe('Design Standards Audit — Visual Theming & Semantic Tokens', () => {
     // bg-primary / text-brand change with the theme (cyan in Neon, green in Emerald); brand-static never does
     const logoFiles = new Set([
       'src/components/brand/BrandMark.tsx',
+      'src/services/preferences/appIcon.ts',
       'src/components/Layout.tsx',
       'src/components/ui/LoadingScreen.tsx',
       'src/components/landing/LandingHeader.tsx',
@@ -115,6 +116,15 @@ describe('Design Standards Audit — Visual Theming & Semantic Tokens', () => {
         .map((line, index) => ({ file, line: index + 1, content: line.trim() }))
         .filter((entry) => /\bbrand-static\b/.test(entry.content)));
     expect(violations.map((v) => `${v.file}:${v.line} ${v.content}`)).toEqual([]);
+  });
+
+  it('writes labels on the main, loss and gain colours with their text-on-* token, never white (TGLA-369)', () => {
+    // The Forest theme has lime buttons: a white label would be unreadable there
+    const violations = filesToScan.flatMap((file) => fs.readFileSync(file, 'utf-8').split('\n').flatMap((line, index) =>
+      line.split(/['"`]/)
+        .filter((text) => /(^|\s)bg-(primary|brand|negative|error|positive|success)(\s|$)/.test(text) && /(^|\s)text-white(\s|$)/.test(text))
+        .map(() => `${file}:${index + 1}`)));
+    expect(violations).toEqual([]);
   });
 
   it('should not contain any direct rgba/rgb function literals in UI components', () => {

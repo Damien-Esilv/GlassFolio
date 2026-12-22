@@ -13,7 +13,7 @@ En cas de conflit entre des règles, `AI_CODING_STANDARDS.md` prime.
 
 - **Type** : Application web frontend (Vite + React). Pas de backend à ce stade.
 - **Objectif** : Dashboard financier « premium » (portefeuille, transactions, positions, objectifs), **offline-first** et prêt pour une future migration InstantDB.
-- **Contraintes clés** : multi-thèmes (Light/Dark/Midnight), i18n FR/EN, zéro hardcoding (texte + visuel), typage strict.
+- **Contraintes clés** : multi-thèmes (Light/Dark/Midnight, plus Corail, Ciel citron, Papier saumon, Forêt, Vermillon nuit, Cramoisi, Café crème, Vermillon, Sakura et Améthyste à débloquer ; catalogue et clair/sombre dans `src/constants/themeCatalog.ts`), i18n FR/EN, zéro hardcoding (texte + visuel), typage strict.
 
 ## Stack technique (réelle)
 
@@ -61,7 +61,7 @@ Les détails complets sont dans `AI_CODING_STANDARDS.md`.
   - Pas de hex, raw RGB/RGBA, ni classes Tailwind brutes (`text-emerald-*`, `bg-rose-*`, `text-amber-*`, etc.) dans les `.tsx`.
   - Utiliser obligatoirement les tokens d'intention `positive`, `negative`, `warning`, `neutral`, `brand` (`THEME_INTENT` de `src/constants/themeTokens.ts`) et les micro-composants `<TrendValue>` / `<TrendBadge>`.
   - Pour les comparatifs multi-courbes et dashboards comparatifs (jusqu'à 8 couleurs sans confusion avec les gains/pertes), utiliser `CHART_SERIES_PALETTE` via `getComparisonSeriesTokens(index)` ou `getAssetStableColor(symbol)`.
-  - Pour le cash flow (catégories de dépenses, rôles entrées/sorties/disponible/épargne, dégradé des tranches de montant), utiliser la palette dédiée `src/constants/cashflowPalette.ts` (`--color-cashflow-*`, déclarées dans les 5 thèmes) et `getCashflowCategoryTokens(categoryId)` ; une hausse de dépenses s'affiche avec `TrendBadge goodDirection="down"`.
+  - Pour le cash flow (catégories de dépenses, rôles entrées/sorties/disponible/épargne, dégradé des tranches de montant), utiliser la palette dédiée `src/constants/cashflowPalette.ts` (`--color-cashflow-*`, déclarées dans les 13 thèmes) et `getCashflowCategoryTokens(categoryId)` ; une hausse de dépenses s'affiche avec `TrendBadge goodDirection="down"`.
   - Toute modification de `--color-positive` dans `src/index.css` doit cascader sur l'ensemble des écrans sans contradiction sémantique.
 - **Cohérence avec la page existante** : avant de modifier une page, l'analyser et reprendre ce qu'elle fait déjà (cartes, titres, liens « See all », boutons, espacements) pour un rendu uniforme (`AI_CODING_STANDARDS.md` §1.5).
 - **Form elements** : respecter le pattern `bg-subtle text-primary border-subtle focus:ring-primary focus:border-primary`.

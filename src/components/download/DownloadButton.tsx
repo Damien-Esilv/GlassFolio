@@ -77,7 +77,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({ os, label, forma
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
       transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className={`${base} ${sizes[size]} bg-primary hover:bg-primary-hover text-white ${className}`}
+      className={`${base} ${sizes[size]} bg-primary hover:bg-primary-hover text-on-primary ${className}`}
     >
       {content}
     </m.a>

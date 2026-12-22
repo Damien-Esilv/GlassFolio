@@ -466,6 +466,12 @@
         "category": "Strictly Necessary (Preferences)",
         "purpose": "Remembers your animation choice on this device (Full, None or Custom, and which kinds of animation stay on), so it applies before you sign in. Holds no personal or financial data.",
         "lifespan": "Until you change it"
+      },
+      "logoColor": {
+        "key": "gf_logo_color",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Remembers whether the logo takes the main colour of the theme on this device, so that it shows that way from the loading screen. Holds no personal or financial data.",
+        "lifespan": "Until you change it"
       }
     },
     "managerTitle": "Interactive Analytics Consent Manager",

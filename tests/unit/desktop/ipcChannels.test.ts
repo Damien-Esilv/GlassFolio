@@ -8,7 +8,7 @@ const channels = (source: string): string[] => [...new Set(source.match(/'glassf
 describe('desktop IPC contract', () => {
   it('uses the same channel names in the preload and the main process', () => {
     expect(channels(read('preload.cjs'))).toEqual(channels(read('main.mjs')));
-    expect(channels(read('preload.cjs')).length).toBeGreaterThanOrEqual(7);
+    expect(channels(read('preload.cjs')).length).toBeGreaterThanOrEqual(8);
   });
 
   it('exposes only the documented, frozen API to the page', () => {

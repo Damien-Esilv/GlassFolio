@@ -7,7 +7,7 @@
  */
 
 /** Tools registered by `registerAllStandardTools()` (in-app assistant + MCP clients). */
-export const AI_TOOL_COUNT = 90;
+export const AI_TOOL_COUNT = 92;
 
 export interface SupportedBroker {
   name: string;
@@ -29,7 +29,7 @@ export const SUPPORTED_BROKERS: readonly SupportedBroker[] = [
 
 /** Themes offered to every visitor; the others are unlocked through progression. */
 export const PUBLIC_THEME_IDS = ['light', 'dark', 'night'] as const;
-export const UNLOCKABLE_THEME_COUNT = 2;
+export const UNLOCKABLE_THEME_COUNT = 10;
 
 export const SUPPORTED_LANGUAGE_COUNT = 2;
 

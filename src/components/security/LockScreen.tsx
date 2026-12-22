@@ -356,7 +356,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
                             <button
                                 type="button"
                                 onClick={handleResetVault}
-                                className="px-4 py-2 text-xs font-semibold text-white bg-error hover:bg-error/90 transition-colors rounded-lg inline-flex items-center gap-1.5"
+                                className="px-4 py-2 text-xs font-semibold text-on-negative bg-error hover:bg-error/90 transition-colors rounded-lg inline-flex items-center gap-1.5"
                                 disabled={isResetting}
                             >
                                 {isResetting && <RefreshCw size={14} className="animate-spin" />}

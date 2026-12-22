@@ -44,6 +44,9 @@ export const INVESTOR_RANKS: InvestorRank[] = [
     }
 ];
 
+/** Swatches of a theme card: rendered inside the theme's own data-theme, so they show that theme's colours. */
+const THEME_PREVIEW_COLORS = ['var(--bg-canvas)', 'var(--bg-subtle)', 'var(--color-primary)'];
+
 export const THEME_REWARDS: ThemeReward[] = [
     {
         id: 'theme_light',
@@ -51,7 +54,7 @@ export const THEME_REWARDS: ThemeReward[] = [
         nameKey: 'settings:preferences.light',
         requiredLevel: 1,
         unlocked: true,
-        previewColors: ['var(--bg-card)', 'var(--color-primary)']
+        previewColors: THEME_PREVIEW_COLORS
     },
     {
         id: 'theme_night',
@@ -59,7 +62,7 @@ export const THEME_REWARDS: ThemeReward[] = [
         nameKey: 'settings:preferences.night',
         requiredLevel: 1,
         unlocked: true,
-        previewColors: ['var(--bg-subtle)', 'var(--color-accent-indigo)']
+        previewColors: THEME_PREVIEW_COLORS
     },
     {
         id: 'theme_dark',
@@ -67,23 +70,87 @@ export const THEME_REWARDS: ThemeReward[] = [
         nameKey: 'settings:preferences.dark',
         requiredLevel: 2,
         unlocked: false,
-        previewColors: ['var(--bg-canvas)', 'var(--color-primary)']
+        previewColors: THEME_PREVIEW_COLORS
     },
     {
-        id: 'theme_emerald',
-        themeKey: 'emerald',
-        nameKey: 'gamification:themes.emeraldPrestige',
+        id: 'theme_coral',
+        themeKey: 'coral',
+        nameKey: 'gamification:themes.coral',
         requiredLevel: 6,
         unlocked: false,
-        previewColors: ['var(--color-positive)', 'var(--color-brand)']
+        previewColors: THEME_PREVIEW_COLORS
     },
     {
-        id: 'theme_cyber',
-        themeKey: 'cyber',
-        nameKey: 'gamification:themes.cyberNeon',
+        id: 'theme_azure',
+        themeKey: 'azure',
+        nameKey: 'gamification:themes.azure',
+        requiredLevel: 7,
+        unlocked: false,
+        previewColors: THEME_PREVIEW_COLORS
+    },
+    {
+        id: 'theme_salmon',
+        themeKey: 'salmon',
+        nameKey: 'gamification:themes.salmon',
+        requiredLevel: 8,
+        unlocked: false,
+        previewColors: THEME_PREVIEW_COLORS
+    },
+    {
+        id: 'theme_forest',
+        themeKey: 'forest',
+        nameKey: 'gamification:themes.forest',
+        requiredLevel: 9,
+        unlocked: false,
+        previewColors: THEME_PREVIEW_COLORS
+    },
+    {
+        id: 'theme_vermilion_night',
+        themeKey: 'vermilion-night',
+        nameKey: 'gamification:themes.vermilionNight',
+        requiredLevel: 10,
+        unlocked: false,
+        previewColors: THEME_PREVIEW_COLORS
+    },
+    {
+        id: 'theme_crimson',
+        themeKey: 'crimson',
+        nameKey: 'gamification:themes.crimson',
+        requiredLevel: 11,
+        unlocked: false,
+        previewColors: THEME_PREVIEW_COLORS
+    },
+    {
+        id: 'theme_latte',
+        themeKey: 'latte',
+        nameKey: 'gamification:themes.latte',
+        requiredLevel: 12,
+        unlocked: false,
+        previewColors: THEME_PREVIEW_COLORS
+    },
+    {
+        id: 'theme_vermilion',
+        themeKey: 'vermilion',
+        nameKey: 'gamification:themes.vermilion',
+        requiredLevel: 13,
+        unlocked: false,
+        previewColors: THEME_PREVIEW_COLORS
+    },
+    {
+        id: 'theme_sakura',
+        themeKey: 'sakura',
+        nameKey: 'gamification:themes.sakura',
+        requiredLevel: 14,
+        unlocked: false,
+        previewColors: THEME_PREVIEW_COLORS
+    },
+    {
+        id: 'theme_amethyst',
+        themeKey: 'amethyst',
+        nameKey: 'gamification:themes.amethyst',
         requiredLevel: 15,
         unlocked: false,
-        previewColors: ['var(--color-accent-cyan)', 'var(--color-accent-purple)']
+        previewColors: THEME_PREVIEW_COLORS
     }
 ];
 

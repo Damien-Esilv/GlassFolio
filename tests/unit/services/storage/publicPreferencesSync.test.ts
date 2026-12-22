@@ -8,7 +8,7 @@ import {
   isPublicBaseTheme,
   isSupportedLanguage,
   bootstrapPublicPreferences,
-  applyPublicDomTheme,
+  applyDomTheme,
 } from '../../../../src/services/storage/publicPreferencesSync';
 import { appStorage } from '../../../../src/services/storage/appStorage';
 import {
@@ -39,8 +39,9 @@ describe('publicPreferencesSync service', () => {
     });
 
     it('identifies custom or level-unlocked themes as non-public base themes', () => {
-      expect(isPublicBaseTheme('emerald')).toBe(false);
-      expect(isPublicBaseTheme('cyber')).toBe(false);
+      expect(isPublicBaseTheme('coral')).toBe(false);
+      expect(isPublicBaseTheme('vermilion-night')).toBe(false);
+      expect(isPublicBaseTheme('amethyst')).toBe(false);
       expect(isPublicBaseTheme('sunset')).toBe(false);
       expect(isPublicBaseTheme('unknown')).toBe(false);
     });
@@ -49,8 +50,9 @@ describe('publicPreferencesSync service', () => {
       expect(getPublicThemeFallback('light')).toBe('light');
       expect(getPublicThemeFallback('dark')).toBe('dark');
       expect(getPublicThemeFallback('night')).toBe('night');
-      expect(getPublicThemeFallback('emerald')).toBe('night');
-      expect(getPublicThemeFallback('cyber')).toBe('night');
+      expect(getPublicThemeFallback('coral')).toBe('light');
+      expect(getPublicThemeFallback('vermilion-night')).toBe('night');
+      expect(getPublicThemeFallback('amethyst')).toBe('light');
       expect(getPublicThemeFallback('any-future-theme')).toBe('light');
     });
   });
@@ -64,7 +66,7 @@ describe('publicPreferencesSync service', () => {
     });
 
     it('converts advanced themes to public fallback when writing synced public theme', () => {
-      setSyncedPublicTheme('cyber');
+      setSyncedPublicTheme('vermilion-night');
       expect(appStorage.getItem(PUBLIC_THEME_STORAGE_KEY)).toBe('night');
       expect(document.cookie).toContain('gf_public_theme=night');
       expect(getSyncedPublicTheme()).toBe('night');
@@ -78,12 +80,20 @@ describe('publicPreferencesSync service', () => {
     });
 
     it('applies DOM theme and dark class properly', () => {
-      applyPublicDomTheme('light');
+      applyDomTheme('light');
       expect(document.documentElement.getAttribute('data-theme')).toBe('light');
       expect(document.documentElement.classList.contains('dark')).toBe(false);
 
-      applyPublicDomTheme('night');
+      applyDomTheme('night');
       expect(document.documentElement.getAttribute('data-theme')).toBe('night');
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+
+      // An unlockable light theme must drop the class a dark one left behind (TGLA-369)
+      applyDomTheme('coral');
+      expect(document.documentElement.getAttribute('data-theme')).toBe('coral');
+      expect(document.documentElement.classList.contains('dark')).toBe(false);
+
+      applyDomTheme('vermilion-night');
       expect(document.documentElement.classList.contains('dark')).toBe(true);
     });
 

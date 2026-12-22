@@ -320,7 +320,7 @@ const Progress: React.FC = () => {
                     <div className="flex justify-end">
                         <Button 
                             onClick={handleAddNew} 
-                            className="flex items-center gap-2 bg-brand text-white hover:bg-brand/90"
+                            className="flex items-center gap-2 bg-brand text-on-primary hover:bg-brand/90"
                         >
                             <PlusCircle size={18} /> {t('progress:goals.createNew')}
                         </Button>
@@ -338,7 +338,7 @@ const Progress: React.FC = () => {
                             </p>
                             <Button 
                                 onClick={handleAddNew} 
-                                className="flex items-center gap-2 bg-brand text-white hover:bg-brand/90"
+                                className="flex items-center gap-2 bg-brand text-on-primary hover:bg-brand/90"
                             >
                                 <PlusCircle size={18} /> {t('progress:goals.createNew')}
                             </Button>
@@ -370,7 +370,7 @@ const Progress: React.FC = () => {
                                 onClick={() => setCategoryFilter(cat)}
                                 className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-colors border ${
                                     categoryFilter === cat 
-                                        ? 'bg-brand text-white border-brand' 
+                                        ? 'bg-brand text-on-primary border-brand' 
                                         : 'bg-card border-subtle text-secondary hover:text-primary hover:bg-subtle'
                                 }`}
                             >
@@ -671,7 +671,7 @@ const Progress: React.FC = () => {
                                                             />
                                                             <button 
                                                                 onClick={handleCreateGroup} 
-                                                                className="bg-brand text-white text-xs px-3 rounded-sm flex items-center gap-1 hover:bg-brand/90"
+                                                                className="bg-brand text-on-primary text-xs px-3 rounded-sm flex items-center gap-1 hover:bg-brand/90"
                                                             >
                                                                 <Plus size={14} /> Create
                                                             </button>

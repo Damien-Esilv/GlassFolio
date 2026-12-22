@@ -57,7 +57,7 @@ import {
 const card = 'rounded-2xl bg-card p-6 border border-border';
 const field = 'w-full rounded-lg px-3 py-2 text-sm bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
 const label = 'block text-xs font-semibold text-secondary mb-1';
-const primaryButton = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-primary text-white hover:opacity-90 disabled:opacity-50';
+const primaryButton = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-primary text-on-primary hover:opacity-90 disabled:opacity-50';
 const ghostButton = 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm border border-subtle text-secondary hover:text-primary hover:bg-subtle';
 const today = (): string => new Date().toISOString().slice(0, 10);
 const MODES: EarlyRepaymentMode[] = ['reduce_duration', 'reduce_payment', 'full'];

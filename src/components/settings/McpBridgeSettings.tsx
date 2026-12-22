@@ -201,7 +201,7 @@ export const McpBridgeSettings: React.FC = () => {
                 setPromptCopied(true);
                 setTimeout(() => setPromptCopied(false), 2500);
               }}
-              className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
             >
               <IconSwap swapped={promptCopied} from={<Copy size={14} />} to={<Check size={14} />} />
               <span>{promptCopied ? t('ai:mcpBridge.setup.copied') : t('ai:mcpBridge.setup.copy')}</span>

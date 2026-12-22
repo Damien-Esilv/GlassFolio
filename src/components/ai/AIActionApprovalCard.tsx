@@ -184,7 +184,7 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
           <button
             onClick={handleApprove}
             disabled={isProcessing}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-success text-white font-medium text-xs hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-success text-on-positive font-medium text-xs hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             {isProcessing ? (
               <>

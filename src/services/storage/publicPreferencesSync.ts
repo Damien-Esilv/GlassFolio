@@ -1,4 +1,5 @@
 import { appStorage } from './appStorage';
+import { isDarkTheme, normalizeThemeKey, type ThemeKey } from '../../constants/themeCatalog';
 import { languageFromPath } from '../../config/publicRoutes';
 import {
   PUBLIC_LANG_STORAGE_KEY,
@@ -24,7 +25,7 @@ export function isSupportedLanguage(value: unknown): value is SupportedLanguage 
 
 /**
  * Returns a valid public base theme from any theme string (including system,
- * unlockable themes like emerald/cyber, or any future custom themes).
+ * unlockable themes like coral/vermilion, or any future custom themes).
  */
 export function getPublicThemeFallback(theme: unknown): PublicBaseTheme {
   if (isPublicBaseTheme(theme)) {
@@ -38,9 +39,8 @@ export function getPublicThemeFallback(theme: unknown): PublicBaseTheme {
       return 'light';
     }
   }
-  // The unlockable themes are dark: their closest public theme is Midnight; anything else falls back to light
-  if (theme === 'emerald' || theme === 'cyber') return 'night';
-  return 'light';
+  // An unlockable theme shows as the public theme closest to it: Midnight when dark, light otherwise
+  return typeof theme === 'string' && isDarkTheme(normalizeThemeKey(theme)) ? 'night' : 'light';
 }
 
 function readCookie(name: string): string | null {
@@ -112,7 +112,7 @@ export function getSyncedPublicTheme(): PublicBaseTheme {
 
 /**
  * Stores synced public theme in both local storage and shared root-domain cookie.
- * Advanced or custom themes (emerald, cyber, etc.) are safely converted to a public fallback
+ * Advanced or custom themes (coral, vermilion, etc.) are safely converted to a public fallback
  * for the showcase, preserving cross-theme stability.
  */
 export function setSyncedPublicTheme(theme: string): void {
@@ -183,15 +183,12 @@ export function setSyncedPublicLanguage(lang: string): void {
 /**
  * Applies the given theme to document.documentElement synchronously to prevent visual flash.
  */
-export function applyPublicDomTheme(theme: PublicBaseTheme): void {
+export function applyDomTheme(theme: ThemeKey): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.setAttribute('data-theme', theme);
-  if (theme === 'light') {
-    root.classList.remove('dark');
-  } else {
-    root.classList.add('dark');
-  }
+  // `.dark` drives Tailwind's dark: utilities; some unlockable themes are light
+  root.classList.toggle('dark', isDarkTheme(theme));
 }
 
 /**
@@ -206,7 +203,7 @@ export function bootstrapPublicPreferences(): {
 
   setSyncedPublicTheme(theme);
   setSyncedPublicLanguage(language);
-  applyPublicDomTheme(theme);
+  applyDomTheme(theme);
 
   if (typeof document !== 'undefined') {
     document.documentElement.lang = language;

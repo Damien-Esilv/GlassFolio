@@ -563,7 +563,7 @@ const PortfolioPerformance: React.FC = () => {
                         onClick={() => setBenchmarkRate(rate)}
                         className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors ${
                            benchmarkRate === rate
-                              ? 'bg-brand text-white'
+                              ? 'bg-brand text-on-primary'
                               : 'bg-card text-secondary hover:text-primary border border-subtle'
                         }`}
                      >
@@ -828,7 +828,7 @@ const PortfolioPerformance: React.FC = () => {
                         <button 
                            onClick={handleAddSearchItem}
                            disabled={selectedReferenceAssets.length >= 4 || !searchInputValue.trim() || searchResults.length === 0}
-                           className="p-2 bg-brand text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand/90 transition-colors"
+                           className="p-2 bg-brand text-on-primary rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand/90 transition-colors"
                         >
                            <Plus size={16} />
                         </button>
@@ -1248,7 +1248,7 @@ const PortfolioPerformance: React.FC = () => {
                         )}
                         <button
                            onClick={handleApplyCatalog}
-                           className="px-5 py-2 text-xs font-bold rounded-xl bg-brand text-white hover:bg-brand/90 transition-colors"
+                           className="px-5 py-2 text-xs font-bold rounded-xl bg-brand text-on-primary hover:bg-brand/90 transition-colors"
                         >
                            {t('reports:performance.applySelection')}
                         </button>

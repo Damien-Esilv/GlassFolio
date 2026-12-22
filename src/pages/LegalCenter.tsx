@@ -54,6 +54,7 @@ const COOKIE_ROW_KEYS = [
   'marketCaches',
   'assetLookup',
   'motion',
+  'logoColor',
   'uiState',
   'passkeyRpId',
   'deviceId',
@@ -234,7 +235,7 @@ const LegalCenter: React.FC = () => {
                 onClick={() => handleTabChange(id)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'bg-primary text-white'
+                    ? 'bg-primary text-on-primary'
                     : 'bg-subtle hover:bg-card-hover text-secondary hover:text-primary border border-subtle'
                 }`}
               >

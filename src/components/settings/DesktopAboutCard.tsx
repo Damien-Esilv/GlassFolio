@@ -43,7 +43,7 @@ export const DesktopAboutCard: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={() => (update.strategy === 'manual' ? void openDesktopReleasePage() : void install())}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-on-primary transition-colors"
                             >
                                 {t(update.strategy === 'manual' ? 'desktop:update.openReleasePage' : status === 'ready' ? 'desktop:update.restartNow' : 'desktop:update.now')}
                             </button>

@@ -44,15 +44,19 @@ test.describe('Critical Journey 3 — Non-Modal AI Side Panel, Simultaneous Navi
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
 
-    // Switch to Cyber Neon theme and run full axe-core WCAG 2.1 AA audit
-    await page.evaluate(() => {
-      document.documentElement.setAttribute('data-theme', 'cyber');
-    });
-    await expectAccessible(page);
+    // Audit each unlockable theme with the full axe-core WCAG 2.1 AA rules (only forest, vermilion night and sakura are dark: .dark class)
+    for (const [theme, dark] of [['coral', false], ['salmon', false], ['azure', false], ['forest', true], ['vermilion-night', true], ['crimson', false], ['latte', false], ['vermilion', false], ['sakura', true], ['amethyst', false]] as const) {
+      await page.evaluate(([key, isDark]) => {
+        document.documentElement.setAttribute('data-theme', key);
+        document.documentElement.classList.toggle('dark', isDark);
+      }, [theme, dark] as const);
+      await expectAccessible(page);
+    }
 
     // Switch to Dark theme and audit Settings page
     await page.evaluate(() => {
       document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.classList.add('dark');
     });
     await navigateSpa(page, '/settings');
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 10_000 });

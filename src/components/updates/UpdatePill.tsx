@@ -19,7 +19,7 @@ import {
 } from '../../services/updates/updateCheckService';
 import { IconSwap } from '../ui/IconSwap';
 
-const pill = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-white hover:bg-primary-hover transition-colors animate-fade-in';
+const pill = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover transition-colors animate-fade-in';
 
 export const UpdatePill: React.FC = () => {
     const { t } = useTranslation();

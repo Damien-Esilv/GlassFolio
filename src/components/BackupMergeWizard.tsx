@@ -270,7 +270,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                                 onClick={() => setActiveEntityTab(key)}
                                                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors ${
                                                     activeEntityTab === key 
-                                                        ? 'bg-primary text-white' 
+                                                        ? 'bg-primary text-on-primary' 
                                                         : 'bg-subtle text-secondary hover:bg-card-hover'
                                                 }`}
                                             >
@@ -348,7 +348,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                         disabled={!backupData} 
                         isLoading={isImporting} 
                         onClick={handleExecuteImport}
-                        className={mode === 'reset' ? 'bg-negative hover:bg-negative/90 text-white' : 'bg-primary text-white'}
+                        className={mode === 'reset' ? 'bg-negative hover:bg-negative/90 text-on-negative' : 'bg-primary text-on-primary'}
                     >
                         {mode === 'reset' ? t('settings:backupWizard.executeReset') : t('settings:backupWizard.executeMerge')}
                     </Button>

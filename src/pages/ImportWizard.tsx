@@ -277,8 +277,8 @@ const StepIndicator: React.FC<{ currentStep: WizardStep }> = ({ currentStep }) =
         <React.Fragment key={step.num}>
           <div className={`
             w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold
-            ${currentStep === step.num ? 'bg-brand text-white' :
-              currentStep > step.num ? 'bg-success text-white' :
+            ${currentStep === step.num ? 'bg-brand text-on-primary' :
+              currentStep > step.num ? 'bg-success text-on-positive' :
                 'bg-subtle text-secondary'}
           `}>
             {currentStep > step.num ? <Check size={14} /> : step.num}
@@ -1081,7 +1081,7 @@ const StagingRow: React.FC<{
               <button
                 onClick={() => wizard.setRowResolution(tx.id, tx.resolution === 'import' ? 'skip' : 'import')}
                 className={`px-2 py-1 rounded text-xs ${tx.resolution === 'import'
-                  ? 'bg-brand text-white'
+                  ? 'bg-brand text-on-primary'
                   : 'bg-subtle text-secondary hover:bg-card-hover'
                   }`}
               >

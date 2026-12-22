@@ -33,7 +33,7 @@ const About: React.FC = () => {
       intro={t('about:intro')}
       actions={
         <>
-          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={`${linkButton} bg-primary hover:bg-primary-hover text-white`}>
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={`${linkButton} bg-primary hover:bg-primary-hover text-on-primary`}>
             <Github size={16} />
             <span>{t('about:links.repo')}</span>
           </a>

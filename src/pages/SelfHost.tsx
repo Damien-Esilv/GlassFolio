@@ -142,7 +142,7 @@ const SelfHost: React.FC = () => {
                   href={GITHUB_REPO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas"
                 >
                   <Github size={16} />
                   <span>{t('selfhost:ctaGithub')}</span>

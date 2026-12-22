@@ -34,6 +34,19 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+/** Sidebar entry: the open page takes the theme's nav colour, the section it belongs to only a tint of it. */
+const NAV_STATE_CLASS = {
+  current: 'bg-nav-active border-nav-active text-nav-active font-semibold',
+  section: 'bg-nav-section border-nav-section text-primary font-semibold',
+  idle: 'border-transparent text-secondary hover:bg-subtle hover:text-primary',
+} as const;
+
+/** State of a section header: folded, it stands for the open page it hides. */
+const sectionState = (path: string, pathname: string, active: boolean, expanded: boolean): keyof typeof NAV_STATE_CLASS => {
+  if (!active) return 'idle';
+  return pathname === path || !expanded ? 'current' : 'section';
+};
+
 /**
  * Sidebar nav item. Kept at module level: declared inside Layout it was a new component type on every
  * render, so every link was unmounted and rebuilt each time the layout re-rendered.
@@ -47,24 +60,23 @@ const NavItem: React.FC<{
   collapsed?: boolean;
   /** Active on the path and every page below it (a section whose parts are tabs) */
   matchPrefix?: boolean;
-}> = ({ path, icon: Icon, name, indent = false, onClick, collapsed = false, matchPrefix = false }) => {
+  /** Active on pages whose path does not start with this one (a section on the icon rail) */
+  sectionActive?: boolean;
+}> = ({ path, icon: Icon, name, indent = false, onClick, collapsed = false, matchPrefix = false, sectionActive = false }) => {
   const { pathname } = useLocation();
-  const active = pathname === path || (matchPrefix && pathname.startsWith(`${path}/`));
+  const active = sectionActive || pathname === path || (matchPrefix && pathname.startsWith(`${path}/`));
   return (
     <Link
       to={path}
       onClick={onClick}
       title={name}
       aria-label={name}
+      aria-current={pathname === path ? 'page' : undefined}
       className={`flex items-center gap-3 h-9 rounded-lg border text-sm transition-colors ${
         collapsed ? 'justify-center px-2' : `px-4 ${indent ? 'ml-6' : ''}`
-      } ${
-        active
-          ? 'bg-subtle border-subtle text-primary font-semibold'
-          : 'border-transparent text-secondary hover:bg-subtle hover:text-primary'
-      }`}
+      } ${NAV_STATE_CLASS[active ? 'current' : 'idle']}`}
     >
-      <Icon size={18} className={`shrink-0 ${active ? 'text-primary' : 'text-tertiary'}`} />
+      <Icon size={18} className={`shrink-0 ${active ? '' : 'text-tertiary'}`} />
       {!collapsed && <span className="truncate">{name}</span>}
     </Link>
   );
@@ -332,6 +344,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const isPortfolioActive = ['/portfolio', '/portfolio/summary', '/positions', '/transactions'].includes(location.pathname);
   const isAnalyticsActive = location.pathname.startsWith('/analytics');
   const isFiscaliteActive = location.pathname.startsWith('/tax');
+  const portfolioState = sectionState('/portfolio', location.pathname, isPortfolioActive, isPortfolioExpanded);
+  const analyticsState = sectionState('/analytics', location.pathname, isAnalyticsActive, isAnalyticsExpanded);
+  const fiscaliteState = sectionState('/tax', location.pathname, isFiscaliteActive, isFiscaliteExpanded);
 
   const handleLogout = () => {
     logout();
@@ -364,18 +379,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           name={t('navigation:menu.portfolio')}
           onClick={() => setIsMobileMenuOpen(false)}
           collapsed
+          sectionActive={isPortfolioActive}
         />
       ) : (
         <div>
           <div
-            className={`flex items-center rounded-lg border text-sm transition-colors ${
-              isPortfolioActive
-                ? 'bg-subtle border-subtle text-primary font-semibold'
-                : 'border-transparent text-secondary hover:bg-subtle hover:text-primary'
-            }`}
+            className={`flex items-center rounded-lg border text-sm transition-colors ${NAV_STATE_CLASS[portfolioState]}`}
           >
             <Link
               to="/portfolio"
+              aria-current={location.pathname === '/portfolio' ? 'page' : undefined}
               onClick={() => {
                 setIsPortfolioExpanded(true);
                 setIsMobileMenuOpen(false);
@@ -387,7 +400,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </Link>
             <button
               onClick={() => setIsPortfolioExpanded(!isPortfolioExpanded)}
-              className="px-3 h-[34px] text-tertiary hover:text-primary"
+              className={`px-3 h-[34px] ${portfolioState === 'current' ? '' : 'text-tertiary hover:text-primary'}`}
               aria-label={t('navigation:toggleMenu', { menu: t('navigation:menu.portfolio') })}
             >
               {isPortfolioExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -430,18 +443,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           name={t('navigation:menu.analytics')}
           onClick={() => setIsMobileMenuOpen(false)}
           collapsed
+          sectionActive={isAnalyticsActive}
         />
       ) : (
         <div>
           <div
-            className={`flex items-center rounded-lg border text-sm transition-colors ${
-              isAnalyticsActive
-                ? 'bg-subtle border-subtle text-primary font-semibold'
-                : 'border-transparent text-secondary hover:bg-subtle hover:text-primary'
-            }`}
+            className={`flex items-center rounded-lg border text-sm transition-colors ${NAV_STATE_CLASS[analyticsState]}`}
           >
             <Link
               to="/analytics"
+              aria-current={location.pathname === '/analytics' ? 'page' : undefined}
               onClick={() => {
                 setIsAnalyticsExpanded(true);
                 setIsMobileMenuOpen(false);
@@ -453,7 +464,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </Link>
             <button
               onClick={() => setIsAnalyticsExpanded(!isAnalyticsExpanded)}
-              className="px-3 h-[34px] text-tertiary hover:text-primary"
+              className={`px-3 h-[34px] ${analyticsState === 'current' ? '' : 'text-tertiary hover:text-primary'}`}
               aria-label={t('navigation:toggleMenu', { menu: t('navigation:menu.analytics') })}
             >
               {isAnalyticsExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -522,18 +533,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           name={t('navigation:menu.fiscalite')}
           onClick={() => setIsMobileMenuOpen(false)}
           collapsed
+          sectionActive={isFiscaliteActive}
         />
       ) : (
         <div>
           <div
-            className={`flex items-center rounded-lg border text-sm transition-colors ${
-              isFiscaliteActive
-                ? 'bg-subtle border-subtle text-primary font-semibold'
-                : 'border-transparent text-secondary hover:bg-subtle hover:text-primary'
-            }`}
+            className={`flex items-center rounded-lg border text-sm transition-colors ${NAV_STATE_CLASS[fiscaliteState]}`}
           >
             <Link
               to="/tax"
+              aria-current={location.pathname === '/tax' ? 'page' : undefined}
               onClick={() => {
                 setIsFiscaliteExpanded(true);
                 setIsMobileMenuOpen(false);
@@ -545,7 +554,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </Link>
             <button
               onClick={() => setIsFiscaliteExpanded(!isFiscaliteExpanded)}
-              className="px-3 h-[34px] text-tertiary hover:text-primary"
+              className={`px-3 h-[34px] ${fiscaliteState === 'current' ? '' : 'text-tertiary hover:text-primary'}`}
               aria-label={t('navigation:toggleMenu', { menu: t('navigation:menu.fiscalite') })}
             >
               {isFiscaliteExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}

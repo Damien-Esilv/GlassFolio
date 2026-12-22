@@ -55,6 +55,10 @@
     "assetLookupInfo": "When you import, look up unknown symbols and ISINs with Yahoo Finance and CoinGecko to tell stocks, ETFs and crypto apart. Only the symbol or ISIN is sent. Off: the account type and built-in rules are used.",
     "performerClasses": "Best and worst performers",
     "performerClassesInfo": "The dashboard ranks only the classes you pick. Vehicles, property, collectibles and unlisted holdings are left out by default: their value is an estimate, not a market price.",
+    "logo": {
+      "title": "Logo in the theme colour",
+      "info": "The logo, the tab icon and the icon of the open desktop app take the main colour of the theme instead of GlassFolio blue. Saved on this device."
+    },
     "motion": {
       "title": "Animations",
       "info": "Saved on this device.",

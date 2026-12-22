@@ -5,10 +5,11 @@
  * loopback port, then shows it in its own window at http://localhost:<port>. The web app, its CSP, the vault API,
  * the market-data proxy and the MCP bridge are therefore exactly the local edition: nothing is re-implemented here.
  */
-import { app, BrowserWindow, dialog, ipcMain, Menu, screen, session, shell, utilityProcess } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, screen, session, shell, utilityProcess } from 'electron';
 import electronUpdater from 'electron-updater';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isIconDataUrl } from './lib/appIcon.mjs';
 import { DATA_DIR_NAME, SETTINGS_FILE_NAME, UPDATE_CHECK_INTERVAL_MS, UPDATE_FIRST_CHECK_DELAY_MS } from './lib/constants.mjs';
 import { messagesFor } from './lib/messages.mjs';
 import { appUrl, isAppUrl, isExternalOpenable } from './lib/navigation.mjs';
@@ -251,6 +252,15 @@ function registerIpc() {
   handle('glassfolio:set-auto-update-check', (enabled) => {
     settings.update({ autoUpdateCheck: enabled === true });
     return settings.get().autoUpdateCheck;
+  });
+  // Dock (macOS) or window and taskbar icon, while the app runs: the logo in the theme colour
+  handle('glassfolio:set-app-icon', (dataUrl) => {
+    if (!isIconDataUrl(dataUrl)) return false;
+    const icon = nativeImage.createFromDataURL(dataUrl);
+    if (icon.isEmpty()) return false;
+    if (isMac) app.dock?.setIcon(icon);
+    else mainWindow?.setIcon(icon);
+    return true;
   });
 }
 
