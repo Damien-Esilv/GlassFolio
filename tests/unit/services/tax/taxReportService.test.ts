@@ -13,9 +13,21 @@ vi.mock('../../../../src/services/tax/collect/historicalPrices', () => ({
     },
     setManualPrices: (entries: Array<{ symbol: string; day: string; price: number }>) => entries.forEach(({ symbol, day, price }) => { market.prices[`${symbol} ${day}`] = price; }),
 }));
-vi.mock('../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), keep: () => undefined }) }));
+const fx = vi.hoisted(() => ({ known: true }));
+vi.mock('../../../../src/services/tax/collect/historicalRates', () => ({
+    loadTaxRates: async () => ({
+        lookup: () => (fx.known ? { rate: 1, estimated: false } : undefined),
+        fetchMissing: async () => {
+            const found = !fx.known;
+            fx.known = true;
+            return found;
+        },
+        keep: () => undefined,
+    }),
+}));
 
 import { db } from '../../../../src/services/db';
+import { householdService } from '../../../../src/services/tax/household/householdService';
 import { taxReportService } from '../../../../src/services/tax/taxReportService';
 
 const coin = (symbol: string, coingeckoId?: string): Instrument =>
@@ -42,6 +54,7 @@ describe('taxReportService', () => {
     beforeEach(() => {
         market.prices = {};
         market.requests = [];
+        fx.known = true;
         taxReportService.clearCache();
         vi.spyOn(db, 'getAccounts').mockReturnValue([{ id: 'wallet', ownerId: 'u', instituteId: 'i', name: 'Wallet', type: 'crypto_spot', defaultCurrency: 'EUR' } as Account]);
         vi.spyOn(db, 'getInstitutes').mockReturnValue([]);
@@ -114,5 +127,37 @@ describe('taxReportService', () => {
         await taxReportService.getTaxReport('2025', FR);
         await taxReportService.getTaxReport('2025-26', UK);
         expect(market.requests).toEqual([]);
+    });
+
+    it('computes again once a rate that was missing has been read', async () => {
+        const dividend = row('GHOST', 'INCOME', '2025-05-01', 0, { amountPrimary: '100', originalCurrency: 'USD', subType: 'DIVIDEND', metadata: {} } as Partial<UnifiedTransaction>);
+        journal(dividend);
+        const known = await taxReportService.getTaxReport('2025', FR);
+        taxReportService.clearCache();
+        fx.known = false;
+        const report = await taxReportService.getTaxReport('2025', FR);
+        expect(report.headline).toEqual(known.headline);
+        expect(report.dataQuality).toEqual(known.dataQuality);
+        expect(report.dataQuality.totalLines).toBeGreaterThan(0);
+        expect(report.sections.flatMap(section => section.lines).flatMap(line => line.missing)).not.toContain('fx_rate_missing');
+    });
+
+    it('takes the shares of the household and leaves out what the other holder declares', async () => {
+        const holder = (id: string, holderId?: string): Account => ({ id, ownerId: 'u', instituteId: 'i', name: id, type: 'investment', wrapperType: 'CTO', defaultCurrency: 'EUR', ...(holderId ? { holderId } : {}) } as Account);
+        vi.spyOn(db, 'getAccounts').mockReturnValue([holder('wallet'), holder('ours', 'joint'), holder('theirs', 'partner')]);
+        const dividend = (accountId: string): UnifiedTransaction => row('GHOST', 'INCOME', '2025-05-01', 0, { accountId, amountPrimary: '100', subType: 'DIVIDEND', metadata: {} } as Partial<UnifiedTransaction>);
+        journal(dividend('wallet'), dividend('ours'), dividend('theirs'));
+        const alone = { status: 'single' as const, filing: 'own' as const, dependants: [] };
+        const household = vi.spyOn(householdService, 'yearOf').mockReturnValue(null);
+        vi.spyOn(householdService, 'members').mockReturnValue([{ id: 'partner', relation: 'partner', name: 'Alix' }]);
+        // Without a household every account is the user's
+        expect((await taxReportService.getTaxReport('2025', FR)).headline.taxableIncome).toBe(300);
+        household.mockReturnValue(alone);
+        expect((await taxReportService.getTaxReport('2025', FR)).headline.taxableIncome).toBe(150);
+        household.mockReturnValue({ ...alone, status: 'married' });
+        expect((await taxReportService.getTaxReport('2025', FR)).headline.taxableIncome).toBe(300);
+        expect(taxReportService.profileOf(FR, '2025')).toMatchObject({ fiscalShares: 2, familyStatus: 'married' });
+        // One return per adult in the United Kingdom
+        expect((await taxReportService.getTaxReport('2025-26', UK)).headline.taxableIncome).toBe(150);
     });
 });

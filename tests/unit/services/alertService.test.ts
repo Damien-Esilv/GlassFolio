@@ -268,12 +268,20 @@ describe('alertService', () => {
 
       it('warns a month before, then again in the last week', async () => {
         const france = { jurisdiction: 'FR', subdivisionId: '75' };
-        expect(await taxAlerts('2026-04-20', france)).toEqual([]);
+        expect(await taxAlerts('2026-03-20', france)).toEqual([]);
         expect(await taxAlerts('2026-05-10', france)).toEqual([
-          expect.objectContaining({ type: 'info', titleKey: 'notifications:engine.taxFilingTitle', messageKey: 'notifications:engine.taxFiling', params: { year: '2025', deadline: '2026-06-04' }, actionUrl: '/tax/declaration?year=2025' }),
+          expect.objectContaining({ type: 'info', titleKey: 'notifications:engine.taxFilingTitle', messageKey: 'notifications:engine.taxFiling', params: { year: '2025', deadline: '2026-06-04' }, actionUrl: '/tax/prepare?year=2025' }),
         ]);
         expect(await taxAlerts('2026-05-12', france)).toEqual([]);
         expect(await taxAlerts('2026-05-30', france)).toEqual([expect.objectContaining({ type: 'warning' })]);
+      });
+
+      it('says when the online return opens, once', async () => {
+        const france = { jurisdiction: 'FR', subdivisionId: '75' };
+        expect(await taxAlerts('2026-04-20', france)).toEqual([
+          expect.objectContaining({ type: 'info', titleKey: 'notifications:engine.taxOpeningTitle', messageKey: 'notifications:engine.taxOpening', params: { year: '2025', deadline: '2026-06-04' }, actionUrl: '/tax/prepare?year=2025' }),
+        ]);
+        expect(await taxAlerts('2026-04-25', france)).toEqual([]);
       });
 
       it('follows the calendar of the tax country, and guesses none', async () => {

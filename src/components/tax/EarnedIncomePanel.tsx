@@ -12,8 +12,10 @@ import { DeleteInPlace } from '../ui/DeleteInPlace';
 import { FIELD_CLASS } from './rental/fields';
 import { useReportFormat } from './TaxReportView';
 import { getJurisdiction, type JurisdictionId } from '../../services/tax/jurisdictions';
-import type { EarnedIncomeKind, EarnedIncomeSource } from '../../services/tax/engine/earnedIncome';
+import type { EarnedIncomeKind, EarnedIncomeNature, EarnedIncomeSource } from '../../services/tax/engine/earnedIncome';
 import { earnedIncomeService, type CashflowIncomeEstimate, type EarnedIncomeLine } from '../../services/tax/income/earnedIncomeService';
+import { holderShare, PARTNER_ID, SELF_ID } from '../../services/tax/household/household';
+import { householdService } from '../../services/tax/household/householdService';
 import { readPayslipFile, type PayslipReading } from '../../services/tax/documents/payslip';
 import { formatLocalizedDay } from '../../utils/date';
 
@@ -21,6 +23,8 @@ interface Draft {
     editingId?: string;
     taxYear: string;
     kind: EarnedIncomeKind;
+    nature: EarnedIncomeNature;
+    memberId: string;
     label: string;
     amount: string;
     taxWithheld: string;
@@ -51,7 +55,9 @@ export const EarnedIncomePanel: React.FC<{
     years: readonly string[];
     /** Called after every change, so the report is computed again */
     onChange: () => void;
-}> = ({ jurisdiction, taxYear, years, onChange }) => {
+    /** A payslip already picked elsewhere on the page: read as soon as the panel opens */
+    file?: File;
+}> = ({ jurisdiction, taxYear, years, onChange, file: picked }) => {
     const { t, i18n } = useTranslation();
     const module = getJurisdiction(jurisdiction);
     const spec = module.earnedIncome;
@@ -65,6 +71,11 @@ export const EarnedIncomePanel: React.FC<{
     const [notice, setNotice] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+
+    // Whose income goes on the return: everyone's while the household is unknown
+    const year = householdService.yearOf(jurisdiction, taxYear);
+    const members = year ? module.household.returnMembers(year) : null;
+    const isOnReturn = (line: EarnedIncomeLine): boolean => !members || holderShare(line.memberId, members) > 0;
 
     const load = async (): Promise<EarnedIncomeLine[]> => {
         const next = await earnedIncomeService.list(jurisdiction, taxYear);
@@ -85,18 +96,33 @@ export const EarnedIncomePanel: React.FC<{
             const costs = earnedIncomeService.actualExpenses(jurisdiction, taxYear);
             setActual(costs ? String(costs) : '');
             // An unknown year opens the panel: the report needs these figures
-            setOpen(next.length === 0);
+            setOpen(!next.some(isOnReturn));
         });
         return () => { cancelled = true; };
-    }, [jurisdiction, taxYear]);
+    }, [jurisdiction, taxYear]); // eslint-disable-line react-hooks/exhaustive-deps -- the household is read again with the lines
+
+    useEffect(() => {
+        if (!picked) return;
+        setOpen(true);
+        void pickFile(picked);
+    }, [picked]); // eslint-disable-line react-hooks/exhaustive-deps -- read once, when the file is given
 
     const changed = async (): Promise<void> => {
         await load();
         onChange();
     };
 
-    const total = (lines ?? []).reduce((sum, line) => sum + line.amount, 0);
+    const onReturn = (lines ?? []).filter(isOnReturn);
+    const offReturn = (lines ?? []).filter(line => !isOnReturn(line));
+    const total = onReturn.reduce((sum, line) => sum + line.amount, 0);
     const kindLabel = (kind: EarnedIncomeKind): string => t(`tax:earnedIncome.kinds.${kind}`);
+    const natureLabel = (kind: EarnedIncomeKind, nature: EarnedIncomeNature): string => t(`tax:earnedIncome.${kind === 'pension' ? 'pensionNatures' : 'natures'}.${nature}`);
+    // Who a line can belong to: the people on the return, a partner who files apart, and the owner of the line being edited.
+    // The question appears once there is more than the user
+    const couple = year?.status === 'married' || year?.status === 'civil_partnership';
+    const owner = mode.kind === 'manual' || mode.kind === 'payslip' ? mode.draft.memberId : SELF_ID;
+    const people = [...new Set([...(members ?? [SELF_ID]), ...(couple ? [PARTNER_ID] : []), owner])];
+    const personName = (id: string): string => (id === SELF_ID ? t('tax:earnedIncome.you') : householdService.members().find(member => member.id === id)?.name || t(id === PARTNER_ID ? 'tax:earnedIncome.partner' : 'tax:earnedIncome.memberUnnamed'));
     const lineTitle = (line: EarnedIncomeLine): string => line.label || (line.kind === 'other' && line.source === 'manual' ? t('tax:earnedIncome.formerFigure') : kindLabel(line.kind));
     const day = (iso: string): string => formatLocalizedDay(iso, i18n.language);
     const yearOf = (iso: string | undefined): string => {
@@ -105,14 +131,14 @@ export const EarnedIncomePanel: React.FC<{
         return years.includes(year) ? year : taxYear;
     };
 
-    const emptyDraft = (): Draft => ({ taxYear, kind: spec.kinds[0] ?? 'salary', label: '', amount: '', taxWithheld: '' });
+    const emptyDraft = (): Draft => ({ taxYear, kind: spec.kinds[0] ?? 'salary', nature: 'ordinary', memberId: SELF_ID, label: '', amount: '', taxWithheld: '' });
 
     const startEdit = (line: EarnedIncomeLine): void => {
         setNotice(null);
         setError(null);
         setMode({
             kind: 'manual',
-            draft: { editingId: line.id, taxYear: line.taxYear, kind: line.kind, label: line.label, amount: String(line.amount), taxWithheld: line.taxWithheld !== undefined ? String(line.taxWithheld) : '' },
+            draft: { editingId: line.id, taxYear: line.taxYear, kind: line.kind, nature: line.nature ?? 'ordinary', memberId: line.memberId ?? SELF_ID, label: line.label, amount: String(line.amount), taxWithheld: line.taxWithheld !== undefined ? String(line.taxWithheld) : '' },
         });
     };
 
@@ -138,6 +164,8 @@ export const EarnedIncomePanel: React.FC<{
             draft: {
                 taxYear: reading.taxYear && years.includes(reading.taxYear) ? reading.taxYear : yearOf(reading.periodEnd),
                 kind: 'salary',
+                nature: 'ordinary',
+                memberId: SELF_ID,
                 label: reading.employer,
                 amount: amount !== undefined ? String(amount) : '',
                 taxWithheld: withheld !== undefined ? String(withheld) : '',
@@ -159,11 +187,13 @@ export const EarnedIncomePanel: React.FC<{
         }
         setSaving(true);
         setError(null);
-        const fields = { jurisdiction, taxYear: draft.taxYear, kind: draft.kind, label: draft.label, amount, taxWithheld: withheld, periodStart: draft.periodStart, periodEnd: draft.periodEnd };
+        const nature = (spec.natures[draft.kind] ?? []).includes(draft.nature) && draft.nature !== 'ordinary' ? draft.nature : undefined;
+        const memberId = draft.memberId === SELF_ID ? undefined : draft.memberId;
+        const fields = { jurisdiction, taxYear: draft.taxYear, kind: draft.kind, nature, memberId, label: draft.label, amount, taxWithheld: withheld, periodStart: draft.periodStart, periodEnd: draft.periodEnd };
         const result = mode.kind === 'payslip'
             ? await earnedIncomeService.savePayslip({ ...fields, fileName: draft.fileName }, mode.cumulative)
             : draft.editingId
-                ? await earnedIncomeService.updateLine(draft.editingId, { taxYear: draft.taxYear, kind: draft.kind, label: draft.label, amount, taxWithheld: withheld })
+                ? await earnedIncomeService.updateLine(draft.editingId, { taxYear: draft.taxYear, kind: draft.kind, nature, memberId, label: draft.label, amount, taxWithheld: withheld })
                 : await earnedIncomeService.addLine({ ...fields, source: 'manual' });
         setSaving(false);
         if (!result.success) {
@@ -218,6 +248,42 @@ export const EarnedIncomePanel: React.FC<{
         : [];
     const panelId = `${baseId}-panel`;
 
+    const renderLine = (line: EarnedIncomeLine): React.ReactElement => (
+        <li key={line.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
+            <div className="flex-1 min-w-48">
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-medium text-primary">{lineTitle(line)}</span>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${SOURCE_TONE[line.source]}`}>{t(`tax:earnedIncome.sources.${line.source}`)}</span>
+                </div>
+                <p className="text-xs text-secondary mt-0.5">
+                    {[
+                        people.length > 1 || line.memberId ? personName(line.memberId ?? SELF_ID) : null,
+                        line.nature ? natureLabel(line.kind, line.nature) : kindLabel(line.kind),
+                        line.periodStart && line.periodEnd ? t('tax:earnedIncome.period', { start: day(line.periodStart), end: day(line.periodEnd) }) : null,
+                        line.fileName ?? null,
+                    ].filter(Boolean).join(' · ')}
+                </p>
+            </div>
+            <div className="text-right">
+                <div className="text-sm font-semibold text-primary tabular-nums">{money(line.amount)}</div>
+                {line.taxWithheld !== undefined && line.taxWithheld > 0 && (
+                    <div className="text-xs text-secondary tabular-nums">{t('tax:earnedIncome.withheld', { amount: money(line.taxWithheld) })}</div>
+                )}
+            </div>
+            <div className="flex items-center gap-1">
+                <Button size="sm" variant="ghost" aria-label={t('tax:earnedIncome.edit', { name: lineTitle(line) })} title={t('tax:earnedIncome.edit', { name: lineTitle(line) })} onClick={() => startEdit(line)}>
+                    <Pencil size={14} aria-hidden="true" />
+                </Button>
+                <DeleteInPlace
+                    label={t('tax:earnedIncome.delete', { name: lineTitle(line) })}
+                    warning={t('tax:earnedIncome.deleteWarning')}
+                    confirmLabel={t('tax:earnedIncome.deleteConfirm')}
+                    onDelete={async () => { await earnedIncomeService.removeLine(line.id); await changed(); }}
+                />
+            </div>
+        </li>
+    );
+
     return (
         <section aria-labelledby={`${baseId}-title`} className="rounded-2xl bg-card border border-subtle p-5 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -226,10 +292,10 @@ export const EarnedIncomePanel: React.FC<{
                     <div className="min-w-0">
                         <h2 id={`${baseId}-title`} className="text-sm font-semibold text-primary">{t('tax:earnedIncome.title', { year: taxYear })}</h2>
                         {lines && (
-                            <p className={`text-xs mt-0.5 ${lines.length === 0 ? 'text-warning' : 'text-secondary'}`}>
-                                {lines.length === 0
+                            <p className={`text-xs mt-0.5 ${onReturn.length === 0 ? 'text-warning' : 'text-secondary'}`}>
+                                {onReturn.length === 0
                                     ? t('tax:earnedIncome.unknown')
-                                    : t('tax:earnedIncome.summary', { count: lines.length, total: money(total) })}
+                                    : t('tax:earnedIncome.summary', { count: onReturn.length, total: money(total) })}
                             </p>
                         )}
                     </div>
@@ -244,50 +310,29 @@ export const EarnedIncomePanel: React.FC<{
                 <div id={panelId} className="space-y-4">
                     <p className="text-xs text-secondary leading-relaxed">{t(spec.amountHintKey)} {t('tax:earnedIncome.oneLinePerPayer')}</p>
 
-                    {lines && lines.length > 0 && (
-                        <ul className="divide-y divide-subtle rounded-xl border border-subtle">
-                            {lines.map(line => (
-                                <li key={line.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
-                                    <div className="flex-1 min-w-48">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="text-sm font-medium text-primary">{lineTitle(line)}</span>
-                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${SOURCE_TONE[line.source]}`}>{t(`tax:earnedIncome.sources.${line.source}`)}</span>
-                                        </div>
-                                        <p className="text-xs text-secondary mt-0.5">
-                                            {[
-                                                kindLabel(line.kind),
-                                                line.periodStart && line.periodEnd ? t('tax:earnedIncome.period', { start: day(line.periodStart), end: day(line.periodEnd) }) : null,
-                                                line.fileName ?? null,
-                                            ].filter(Boolean).join(' · ')}
-                                        </p>
-                                    </div>
-                                    <div className="text-right">
-                                        <div className="text-sm font-semibold text-primary tabular-nums">{money(line.amount)}</div>
-                                        {line.taxWithheld !== undefined && line.taxWithheld > 0 && (
-                                            <div className="text-xs text-secondary tabular-nums">{t('tax:earnedIncome.withheld', { amount: money(line.taxWithheld) })}</div>
-                                        )}
-                                    </div>
-                                    <div className="flex items-center gap-1">
-                                        <Button size="sm" variant="ghost" aria-label={t('tax:earnedIncome.edit', { name: lineTitle(line) })} title={t('tax:earnedIncome.edit', { name: lineTitle(line) })} onClick={() => startEdit(line)}>
-                                            <Pencil size={14} aria-hidden="true" />
-                                        </Button>
-                                        <DeleteInPlace
-                                            label={t('tax:earnedIncome.delete', { name: lineTitle(line) })}
-                                            warning={t('tax:earnedIncome.deleteWarning')}
-                                            confirmLabel={t('tax:earnedIncome.deleteConfirm')}
-                                            onDelete={async () => { await earnedIncomeService.removeLine(line.id); await changed(); }}
-                                        />
-                                    </div>
-                                </li>
-                            ))}
+                    {onReturn.length > 0 && (
+                        <ul aria-label={t('tax:earnedIncome.onReturn')} className="divide-y divide-subtle rounded-xl border border-subtle">
+                            {onReturn.map(renderLine)}
                             <li className="flex items-center justify-between gap-3 p-3 bg-subtle/40">
                                 <span className="text-xs font-semibold text-secondary">{t('tax:earnedIncome.total')}</span>
-                                <span className="text-sm font-bold text-primary tabular-nums">{money(total)}</span>
+                                <span data-testid="earned-income-total" className="text-sm font-bold text-primary tabular-nums">{money(total)}</span>
                             </li>
                         </ul>
                     )}
 
-                    {spec.actualExpenses && lines && lines.some(line => line.kind === 'salary' || line.kind === 'unemployment') && (
+                    {offReturn.length > 0 && (
+                        <div className="space-y-2">
+                            <div>
+                                <h3 id={`${baseId}-off`} className="text-xs font-semibold text-primary">{t('tax:earnedIncome.offReturn')}</h3>
+                                <p className="text-xs text-secondary">{t('tax:earnedIncome.offReturnHint')}</p>
+                            </div>
+                            <ul aria-labelledby={`${baseId}-off`} className="divide-y divide-subtle rounded-xl border border-subtle">
+                                {offReturn.map(renderLine)}
+                            </ul>
+                        </div>
+                    )}
+
+                    {spec.actualExpenses && onReturn.some(line => line.kind === 'salary' || line.kind === 'unemployment') && (
                         <label className="flex flex-col gap-1 text-xs text-secondary max-w-sm">
                             {t('tax:earnedIncome.actualExpenses')}
                             <input
@@ -363,10 +408,27 @@ export const EarnedIncomePanel: React.FC<{
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <label className="flex flex-col gap-1 text-xs text-secondary">
                                     {t('tax:earnedIncome.fields.kind')}
-                                    <select value={mode.draft.kind} onChange={event => updateDraft({ kind: event.target.value as EarnedIncomeKind })} className={FIELD_CLASS}>
+                                    <select value={mode.draft.kind} onChange={event => updateDraft({ kind: event.target.value as EarnedIncomeKind, nature: 'ordinary' })} className={FIELD_CLASS}>
                                         {spec.kinds.map(kind => <option key={kind} value={kind}>{kindLabel(kind)}</option>)}
                                     </select>
                                 </label>
+                                {(spec.natures[mode.draft.kind] ?? []).length > 1 && (
+                                    <label className="flex flex-col gap-1 text-xs text-secondary">
+                                        {t('tax:earnedIncome.fields.nature')}
+                                        <select value={mode.draft.nature} onChange={event => updateDraft({ nature: event.target.value as EarnedIncomeNature })} className={FIELD_CLASS}>
+                                            {(spec.natures[mode.draft.kind] ?? []).map(nature => <option key={nature} value={nature}>{natureLabel(mode.draft.kind, nature)}</option>)}
+                                        </select>
+                                        {mode.draft.kind === 'salary' && mode.draft.nature !== 'ordinary' && <span className="text-tertiary">{t(`tax:earnedIncome.natureHint.${mode.draft.nature}`)}</span>}
+                                    </label>
+                                )}
+                                {people.length > 1 && (
+                                    <label className="flex flex-col gap-1 text-xs text-secondary">
+                                        {t('tax:earnedIncome.fields.member')}
+                                        <select value={mode.draft.memberId} onChange={event => updateDraft({ memberId: event.target.value })} className={FIELD_CLASS}>
+                                            {people.map(id => <option key={id} value={id}>{personName(id)}</option>)}
+                                        </select>
+                                    </label>
+                                )}
                                 <label className="flex flex-col gap-1 text-xs text-secondary">
                                     {t('tax:earnedIncome.fields.label')}
                                     <input type="text" maxLength={80} value={mode.draft.label} placeholder={t('tax:earnedIncome.fields.labelPlaceholder')} onChange={event => updateDraft({ label: event.target.value })} className={FIELD_CLASS} />

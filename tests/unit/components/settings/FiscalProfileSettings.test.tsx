@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '../../../../src/i18n';
+import '../../../../src/services/tax/taxI18n';
 import { FiscalProfileSettings } from '../../../../src/components/settings/FiscalProfileSettings';
 import type { FiscalProfile } from '../../../../src/types';
 
@@ -22,6 +23,11 @@ describe('FiscalProfileSettings', () => {
         expect(losses().value).toBe('100');
         rerender(form(withLosses(250), async () => undefined));
         expect(losses().value).toBe('250');
+    });
+
+    it('sends to the return page for the household (TGLA-384)', () => {
+        render(form(withLosses(100), async () => undefined));
+        expect(screen.getByRole('link', { name: 'Prepare my return' }).getAttribute('href')).toBe('/tax/prepare');
     });
 
     it('keeps what is being typed while earlier keystrokes are saved', async () => {

@@ -184,3 +184,70 @@ describe('bundled values checked by hand against the sources (TGLA-351)', () => 
         expect(entry.params.chattels.marginalReliefFactor).toMatchObject({ numerator: 5, denominator: 3 });
     });
 });
+
+describe('household, credits and high-income rules (TGLA-377)', () => {
+    type Fr = Extract<RegistryEntry, { countryCode: 'FR' }>;
+    type Uk = Extract<RegistryEntry, { countryCode: 'UK' }>;
+    const fr = (year: string): Fr => read(`FR-${year}.json`) as Fr;
+    const uk = (year: string): Uk => read(`UK-${year}.json`) as Uk;
+    const boxOf = (entry: RegistryEntry, concept: string): string[] => entry.forms.filter(box => box.concept === concept).map(box => `${box.formId}:${box.boxId}`);
+
+    it('holds the youth exemptions of each income year', () => {
+        expect(fr('2024').params.youth).toMatchObject({ studentJobExemption: { value: 5318 }, apprenticeExemption: { value: 21273 } });
+        expect(fr('2025').params.youth).toMatchObject({
+            studentJobExemption: { value: 5405 }, studentMaximumAge: { value: 25, unit: 'years' }, apprenticeExemption: { value: 21622 },
+            attachmentBeforeAge: { value: 21 }, studentAttachmentBeforeAge: { value: 25 },
+        });
+    });
+
+    it('holds the family quotient caps and the discount of each income year', () => {
+        expect(fr('2025').params.familyQuotient).toMatchObject({
+            halfShareCap: { value: 1807 }, singleParentCap: { value: 4262 }, formerSingleParentCap: { value: 1079 }, disabilityComplement: { value: 1801 }, widowedComplement: { value: 2011 },
+        });
+        expect(fr('2024').params.familyQuotient.halfShareCap.value).toBe(1791);
+        expect(fr('2025').params.taxDiscount).toMatchObject({ single: { value: 897 }, couple: { value: 1483 }, rate: { value: 0.4525 }, collectionThreshold: { value: 61 } });
+        expect(fr('2024').params.taxDiscount).toMatchObject({ single: { value: 889 }, couple: { value: 1470 } });
+    });
+
+    it('caps the higher rate of aid donations by date in 2025', () => {
+        expect(fr('2025').params.credits.donations.aidCap.value).toEqual([{ from: '2025-01-01', amount: 1000 }, { from: '2025-10-14', amount: 2000 }]);
+        const backwards = clone(fr('2025'));
+        backwards.params.credits.donations.aidCap.value[1].from = '2025-01-01';
+        expect(RegistryEntrySchema.safeParse(backwards).success).toBe(false);
+    });
+
+    it('has a minimum tax on high incomes from 2025 only', () => {
+        expect(fr('2024').params.highIncome.minimumTax).toBeUndefined();
+        expect(fr('2025').params.highIncome.minimumTax).toMatchObject({ rate: { value: 0.2 }, coupleIncrease: { value: 12500 } });
+        expect(fr('2025').params.highIncome.single.value).toEqual([{ from: 0, to: 250000, rate: 0 }, { from: 250000, to: 500000, rate: 0.03 }, { from: 500000, to: null, rate: 0.04 }]);
+    });
+
+    it('holds the UK allowances shared by a couple and the child benefit charge', () => {
+        expect(uk('2025-26').params.marriageAllowance.transfer.value).toBe(1260);
+        expect(uk('2025-26').params.childBenefitCharge).toMatchObject({ threshold: { value: 60000 }, fullChargeFrom: { value: 80000 }, eldestWeekly: { value: 26.05 }, otherWeekly: { value: 17.25 } });
+        expect(uk('2024-25').params.childBenefitCharge.eldestWeekly.value).toBe(25.6);
+        expect(uk('2026-27').params.childBenefitCharge.eldestWeekly.value).toBe(27.05);
+        expect(uk('2025-26').params.selfAssessment).toMatchObject({ paymentOnAccountFrom: { value: 1000 }, taxedAtSourceShare: { value: 0.8 } });
+    });
+
+    it('names the box of each person and of each rental regime', () => {
+        const entry = fr('2025');
+        expect(boxOf(entry, 'salaries_spouse')).toEqual(['2042:1BJ']);
+        expect(boxOf(entry, 'actual_expenses')).toEqual(['2042:1AK']);
+        expect(boxOf(entry, 'withholding_tax')).toEqual(['2042:8HV']);
+        expect(boxOf(entry, 'micro_property_income')).toEqual(['2042:4BE']);
+        expect(boxOf(entry, 'crypto_progressive_scale_option')).toEqual(['2042-C:3CN']);
+        expect(boxOf(entry, 'furnished_long_term_receipts')).toEqual(['2042-C-PRO:5NI']);
+        expect(boxOf(uk('2025-26'), 'employment_pay')).toEqual(['SA102:1']);
+        expect(boxOf(uk('2025-26'), 'property_income')).toEqual(['SA105:20']);
+    });
+
+    it.each(FILES)('%s gives each concept one box per form', file => {
+        const seen = new Set<string>();
+        for (const box of (read(file) as RegistryEntry).forms) {
+            const key = `${box.formId}:${box.concept}`;
+            expect(seen.has(key), key).toBe(false);
+            seen.add(key);
+        }
+    });
+});

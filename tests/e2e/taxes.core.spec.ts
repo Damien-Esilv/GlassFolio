@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { test, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
+import { box, setTaxResidence } from './taxHelpers';
 import type { Page } from '@playwright/test';
 
 /**
@@ -45,13 +46,6 @@ async function importFile(page: Page, target: ImportTarget, rows: string[]): Pro
   await expect(page.getByRole('heading', { name: 'Import complete' })).toBeHidden();
 }
 
-/** Sets where the user pays tax, as the settings do. */
-async function setTaxResidence(page: Page, country: string, subdivision: { label: string; value: string }): Promise<void> {
-  await navigateSpa(page, '/settings?tab=fiscal');
-  await page.getByRole('combobox', { name: 'Tax Residence' }).selectOption({ label: country });
-  await page.getByRole('combobox', { name: subdivision.label }).selectOption(subdivision.value);
-}
-
 /** Types the earned income of the year on the page of the return. */
 async function enterIncome(page: Page, amount: string): Promise<void> {
   await page.getByRole('button', { name: 'Add by hand' }).click();
@@ -75,14 +69,6 @@ async function decemberPayslip(): Promise<Buffer> {
   ].forEach((line, index) => sheet.drawText(line, { x: 50, y: 780 - index * 24, size: 11, font }));
   return Buffer.from(await document.save());
 }
-
-/** The value of a box of the return, as shown on its line. */
-const box = (page: Page, form: string, id: string) => page
-  .locator(`section[aria-labelledby="tax-form-${form}"]`)
-  .getByRole('row')
-  .filter({ has: page.getByRole('cell', { name: id, exact: true }) })
-  .getByRole('cell')
-  .last();
 
 /** A page of the module opens, with real figures and no blocking accessibility fault. */
 async function expectPageReads(page: Page, path: string, title: string): Promise<void> {

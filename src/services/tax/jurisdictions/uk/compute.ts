@@ -77,6 +77,16 @@ export function ukWrapperTreatment(wrapper: WrapperType | undefined): Treatment 
 
 const REWARD_SUBTYPES = new Set(['STAKING_REWARD', 'AIRDROP', 'MINING_REWARD']);
 
+/** Box of the main return each kind of income adds up in. */
+const INCOME_BOXES: Readonly<Record<string, string>> = {
+    ukMiscIncome: 'other_taxable_income',
+    ukForeignDividend: 'foreign_dividends_small',
+    ukFundDividend: 'other_dividends',
+    ukDividend: 'uk_dividends',
+    ukForeignInterest: 'foreign_interest_small',
+    ukInterest: 'uk_interest_untaxed',
+};
+
 const worst = (values: FiscalConfidence[]): FiscalConfidence => {
     if (values.includes('insufficient_data')) return 'insufficient_data';
     if (values.includes('complex')) return 'complex';
@@ -209,6 +219,7 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
             steps: withholding > 0 ? [{ key: 'withholdingTax', params: { amount: round2(withholding) } }] : [],
             missing,
             noteKey,
+            box: INCOME_BOXES[noteKey],
         });
     }
     if (complexWrapperRows.length > 0) anomalies.add('ukForeignWrapper', 'warning', { ids: complexWrapperRows });

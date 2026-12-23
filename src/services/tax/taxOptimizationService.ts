@@ -8,6 +8,7 @@ import { db, delay } from '../db';
 import { currencyService } from '../currencyService';
 import { portfolioService } from '../portfolioService';
 import { buildLedger, QTY_EPSILON } from '../portfolio/positionLedger';
+import { householdService } from './household/householdService';
 import { getJurisdiction } from './jurisdictions';
 import { taxReportService, TaxProfileMissingError } from './taxReportService';
 import { sortLevers, type LeverAccount, type LeverHoldings, type LeverPosition, type TaxLever } from './engine/levers';
@@ -95,12 +96,13 @@ export const taxOptimizationService = {
         const earnedTaxable = report.summary.figures.find(figure => figure.key === 'earnedTaxable')?.amount;
         const levers = module.levers({
             report,
-            profile: { ...resolved.profile, otherTaxableIncome: earnedTaxable ?? 0 },
+            profile: { ...taxReportService.profileOf(profile, taxYear), otherTaxableIncome: earnedTaxable ?? 0 },
             today,
             yearOpen,
             yearEnd: window.end,
             positions: leverPositions,
             accounts: leverAccounts,
+            household: householdService.yearOf(resolved.jurisdiction, taxYear),
         });
         const holdings: LeverHoldings = {
             taxClasses: [...new Set(leverPositions.filter(position => position.value > 0).map(position => position.taxClass))],

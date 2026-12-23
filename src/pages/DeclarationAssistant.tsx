@@ -5,6 +5,7 @@ import { AlertTriangle } from 'lucide-react';
 import Button from '../components/Button';
 import { useTaxReport } from '../hooks/useTaxReport';
 import { STAGGER_DELAY_MS } from '../constants/animations';
+import { DeclarationStatus } from '../components/tax/prepare/DeclarationStatus';
 import { TaxRegistryBadge } from '../components/tax/TaxRegistryBadge';
 import { TaxYearPicker } from '../components/tax/TaxYearPicker';
 import { AnomalyPanel, FormSheetsView, ReportExport, ReportHeadline, SectionView, SummaryView } from '../components/tax/TaxReportView';
@@ -17,7 +18,7 @@ import { EarnedIncomePanel } from '../components/tax/EarnedIncomePanel';
 const DeclarationAssistant: React.FC = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { jurisdiction, years, taxYear, setTaxYear, refresh, report: latest, isLoading, failed } = useTaxReport();
+    const { profile, jurisdiction, years, taxYear, setTaxYear, refresh, report: latest, isLoading, failed } = useTaxReport();
     // While the report of the same year is computed again (earned income changed), the current one stays shown
     const report = latest && latest.taxYear === taxYear ? latest : null;
     const [activeTab, setActiveTab] = useState<string>('summary');
@@ -51,7 +52,8 @@ const DeclarationAssistant: React.FC = () => {
             )}
 
             {jurisdiction && taxYear && (
-                <div className="animate-slide-in-left" style={{ animationDelay: `${STAGGER_DELAY_MS}ms` }}>
+                <div className="animate-slide-in-left space-y-6" style={{ animationDelay: `${STAGGER_DELAY_MS}ms` }}>
+                    {report && <DeclarationStatus key={taxYear} taxYear={taxYear} profile={profile} />}
                     <EarnedIncomePanel jurisdiction={jurisdiction} taxYear={taxYear} years={years} onChange={refresh} />
                 </div>
             )}

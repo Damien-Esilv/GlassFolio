@@ -2,7 +2,7 @@
     "schemaVersion": 1,
     "countryCode": "UK",
     "taxYear": "2025-26",
-    "revision": 4,
+    "revision": 5,
     "status": "final",
     "currency": "GBP",
     "period": {
@@ -153,6 +153,60 @@
             "effectiveFrom": "2021-10-27",
             "lastVerifiedAt": "2026-12-21",
             "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-marriage-allowance",
+            "sourceName": "GOV.UK — Marriage Allowance",
+            "sourceUrl": "https://www.gov.uk/marriage-allowance",
+            "officialReference": "Income Tax Act 2007, ss. 55A–55E",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-23",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-child-benefit-charge",
+            "sourceName": "GOV.UK — High Income Child Benefit Charge",
+            "sourceUrl": "https://www.gov.uk/child-benefit-tax-charge",
+            "officialReference": "Income Tax (Earnings and Pensions) Act 2003, ss. 681B–681H",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-23",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-child-benefit-rates",
+            "sourceName": "GOV.UK — Child Benefit rates",
+            "sourceUrl": "https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance",
+            "officialReference": "Child Benefit (Rates) Regulations 2006",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-23",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-payments-on-account",
+            "sourceName": "GOV.UK — Payments on account",
+            "sourceUrl": "https://www.gov.uk/understand-self-assessment-bill/payments-on-account",
+            "officialReference": "Taxes Management Act 1970, s. 59A ; SI 1996/1654",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-23",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-sa102",
+            "sourceName": "HMRC — Employment pages (SA102)",
+            "sourceUrl": "https://assets.publishing.service.gov.uk/media/69bd6a7a7e02b81c0d1c75ae/SA102-2026.pdf",
+            "officialReference": "Taxes Management Act 1970, s. 8",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-23",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-sa105",
+            "sourceName": "HMRC — UK property pages (SA105)",
+            "sourceUrl": "https://assets.publishing.service.gov.uk/media/69cd19d6eafd66b876458ba9/SA105_2026_v0.1.pdf",
+            "officialReference": "Taxes Management Act 1970, s. 8",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-23",
+            "retrievedVia": "manual"
         }
     ],
     "params": {
@@ -348,6 +402,55 @@
                 "kind": "amount",
                 "value": 2000,
                 "sourceId": "hmrc-sa100"
+            },
+            "paymentOnAccountFrom": {
+                "kind": "amount",
+                "value": 1000,
+                "sourceId": "govuk-payments-on-account"
+            },
+            "taxedAtSourceShare": {
+                "kind": "rate",
+                "value": 0.8,
+                "sourceId": "govuk-payments-on-account"
+            }
+        },
+        "marriageAllowance": {
+            "transfer": {
+                "kind": "amount",
+                "value": 1260,
+                "sourceId": "govuk-marriage-allowance"
+            }
+        },
+        "childBenefitCharge": {
+            "threshold": {
+                "kind": "amount",
+                "value": 60000,
+                "sourceId": "govuk-child-benefit-charge"
+            },
+            "fullChargeFrom": {
+                "kind": "amount",
+                "value": 80000,
+                "sourceId": "govuk-child-benefit-charge"
+            },
+            "stepAmount": {
+                "kind": "amount",
+                "value": 200,
+                "sourceId": "govuk-child-benefit-charge"
+            },
+            "stepRate": {
+                "kind": "rate",
+                "value": 0.01,
+                "sourceId": "govuk-child-benefit-charge"
+            },
+            "eldestWeekly": {
+                "kind": "amount",
+                "value": 26.05,
+                "sourceId": "govuk-child-benefit-rates"
+            },
+            "otherWeekly": {
+                "kind": "amount",
+                "value": 17.25,
+                "sourceId": "govuk-child-benefit-rates"
             }
         }
     },
@@ -524,6 +627,228 @@
             "formId": "SA100",
             "boxId": "17",
             "concept": "other_taxable_income",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA102",
+            "boxId": "1",
+            "concept": "employment_pay",
+            "sourceId": "hmrc-sa102"
+        },
+        {
+            "formId": "SA102",
+            "boxId": "2",
+            "concept": "employment_tax_taken_off",
+            "sourceId": "hmrc-sa102"
+        },
+        {
+            "formId": "SA102",
+            "boxId": "3",
+            "concept": "employment_tips",
+            "sourceId": "hmrc-sa102"
+        },
+        {
+            "formId": "SA102",
+            "boxId": "17",
+            "concept": "employment_travel_expenses",
+            "sourceId": "hmrc-sa102"
+        },
+        {
+            "formId": "SA102",
+            "boxId": "18",
+            "concept": "employment_fixed_deductions",
+            "sourceId": "hmrc-sa102"
+        },
+        {
+            "formId": "SA102",
+            "boxId": "19",
+            "concept": "employment_professional_fees",
+            "sourceId": "hmrc-sa102"
+        },
+        {
+            "formId": "SA102",
+            "boxId": "20",
+            "concept": "employment_other_expenses",
+            "sourceId": "hmrc-sa102"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "1",
+            "concept": "properties_let",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "3",
+            "concept": "property_let_jointly",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "4",
+            "concept": "rent_a_room_claim",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "20",
+            "concept": "property_income",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "20.1",
+            "concept": "property_allowance_used",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "21",
+            "concept": "property_tax_taken_off",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "24",
+            "concept": "property_rent_rates_insurance",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "25",
+            "concept": "property_repairs",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "27",
+            "concept": "property_professional_fees",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "28",
+            "concept": "property_services",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "29",
+            "concept": "property_other_expenses",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "36",
+            "concept": "property_domestic_items",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "37",
+            "concept": "rent_a_room_exempt",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "38",
+            "concept": "property_adjusted_profit",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "39",
+            "concept": "property_losses_used",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "40",
+            "concept": "property_taxable_profit",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "41",
+            "concept": "property_loss",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "43",
+            "concept": "property_loss_carried_forward",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "44",
+            "concept": "residential_finance_costs",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA105",
+            "boxId": "45",
+            "concept": "residential_finance_costs_brought_forward",
+            "sourceId": "hmrc-sa105"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "1",
+            "concept": "uk_interest_taxed",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "8",
+            "concept": "state_pension",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "11",
+            "concept": "other_pensions",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "12",
+            "concept": "other_pensions_tax_taken_off",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "15",
+            "concept": "jobseekers_allowance",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "19",
+            "concept": "other_income_tax_taken_off",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 4 · 1",
+            "concept": "pension_payments_relief_at_source",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 4 · 5",
+            "concept": "gift_aid_payments",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 5 · 1",
+            "concept": "child_benefit_received",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 5 · 2",
+            "concept": "child_benefit_children",
             "sourceId": "hmrc-sa100"
         }
     ]

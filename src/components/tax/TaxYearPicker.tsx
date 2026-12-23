@@ -21,7 +21,7 @@ export const TaxYearPicker: React.FC<TaxYearPickerProps> = ({ jurisdiction, year
         return t(`tax:report.yearLabel.${jurisdiction}`, { year, next: String(start + 1), after: String(start + 2) });
     };
     return (
-        <div className="relative">
+        <div className="relative self-start sm:self-auto">
             <select
                 value={value}
                 aria-label={t('tax:report.yearPicker')}

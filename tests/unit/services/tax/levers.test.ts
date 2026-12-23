@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import frTax from '../../../../locales/fr/tax.json';
 import enTax from '../../../../locales/en/tax.json';
 import { addYears, groupLevers, sortLevers, type LeverAccount, type LeverContext, type LeverHoldings, type LeverPosition, type TaxLever } from '../../../../src/services/tax/engine/levers';
+import { emptyHouseholdYear, type HouseholdYear } from '../../../../src/services/tax/household/household';
 import type { CalcStep, TaxReport } from '../../../../src/services/tax/engine/report';
 import { buildFrLevers, frFlatTaxRate } from '../../../../src/services/tax/jurisdictions/fr/levers';
 import { buildUkLevers } from '../../../../src/services/tax/jurisdictions/uk/levers';
@@ -157,6 +158,50 @@ describe('buildUkLevers', () => {
         const lever = byId(levers, 'ukReportLosses');
         expect(lever?.status).toBe('check');
         expect(lever?.params?.date).toBe('2031-04-05');
+    });
+});
+
+describe('levers of a student and of a couple (TGLA-383)', () => {
+    const student = (overrides: Partial<HouseholdYear> = {}, more: Partial<LeverContext> = {}): TaxLever[] => buildFrLevers(context(report('FR', '2026', {}), {
+        household: { ...emptyHouseholdYear(), studying: true, birthDate: '2006-05-01', ...overrides }, ...more,
+    }));
+
+    it('reminds a student of the exemption and of filing even without income', () => {
+        const levers = student();
+        expect(byId(levers, 'frStudentExemption')).toMatchObject({ status: 'check' });
+        expect(byId(levers, 'frFileWithoutIncome')).toMatchObject({ status: 'check' });
+        expect(byId(buildFrLevers(context(report('FR', '2026', {}))), 'frStudentExemption')?.status).toBe('info');
+    });
+
+    it('points to the plans whose clock is worth starting early', () => {
+        expect(byId(student(), 'frOpenPea')?.status).toBe('check');
+        expect(byId(student(), 'frPeac')?.status).toBe('check');
+        // 21 already
+        expect(byId(student({ birthDate: '2004-05-01' }), 'frPeac')?.status).toBe('info');
+    });
+
+    it('offers the LEP to a student who files alone, never to one attached to their parents', () => {
+        expect(byId(student(), 'frLep')?.status).toBe('check');
+        expect(byId(student({ filing: 'attached' }), 'frLep')?.status).toBe('info');
+    });
+
+    it('says that a PER is of little use while no tax is due', () => {
+        expect(byId(student(), 'frPerNoTax')).toBeDefined();
+        expect(byId(buildFrLevers(context(report('FR', '2026', {}), { profile: { otherTaxableIncome: 40000 } })), 'frPerNoTax')).toBeUndefined();
+    });
+
+    it('does not take an unknown income for a zero rate', () => {
+        const unknown = { ...report('FR', '2026', {}), anomalies: [{ key: 'earnedIncomeMissing', severity: 'warning' }] } as unknown as TaxReport;
+        const levers = buildFrLevers(context(unknown, { household: { ...emptyHouseholdYear(), studying: true } }));
+        expect(byId(levers, 'frZeroBand')?.status).toBe('info');
+        expect(byId(levers, 'frPerNoTax')).toBeUndefined();
+    });
+
+    it('suggests the Marriage Allowance to a British couple and a refund to a student', () => {
+        const of = (household: Partial<HouseholdYear>): TaxLever[] => buildUkLevers(context(report('UK', '2026-27', {}), { profile: { otherTaxableIncome: 9000 }, household: { ...emptyHouseholdYear(), ...household } }));
+        expect(byId(of({ status: 'married' }), 'ukMarriageAllowance')).toMatchObject({ status: 'check', saving: 252 });
+        expect(byId(of({}), 'ukMarriageAllowance')).toMatchObject({ status: 'info' });
+        expect(byId(of({ studying: true }), 'ukRefund')?.status).toBe('check');
     });
 });
 

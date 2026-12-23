@@ -257,7 +257,7 @@ const BoxTable: React.FC<{ boxes: FormSheet['boxes']; currency: string }> = ({ b
     );
 };
 
-export const FormSheetsView: React.FC<{ report: TaxReport }> = ({ report }) => {
+export const FormSheetsView: React.FC<{ report: Pick<TaxReport, 'forms' | 'currency'> }> = ({ report }) => {
     const { t } = useTranslation();
     if (report.forms.length === 0) return <p className="text-secondary text-sm text-center py-8">{t('tax:report.noForms')}</p>;
     return (

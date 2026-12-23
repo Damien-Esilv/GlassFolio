@@ -41,10 +41,15 @@ export interface UkIncomeInput {
     savings: number;
     /** Dividends outside an ISA, UK and foreign */
     dividends: number;
+    /** Pension and Gift Aid payments, tax relief included: they widen the bands and lower the adjusted net income */
+    bandExtension?: number;
+    /** Part of the personal allowance given to the partner (Marriage Allowance) */
+    allowanceGiven?: number;
 }
 
 export interface UkIncomeResult {
     personalAllowance: number;
+    adjustedNetIncome: number;
     taxableIncome: number;
     /** Basic rate band left for gains */
     remainingBasicBand: number;
@@ -55,6 +60,8 @@ export interface UkIncomeResult {
     personalSavingsAllowanceUsed: number;
     dividendAllowanceUsed: number;
     miscTax: number;
+    /** Tax on all the income that is neither savings nor dividends, `miscTax` included */
+    nonSavingsTax: number;
     savingsTax: number;
     dividendTax: number;
     steps: CalcStep[];
@@ -62,7 +69,8 @@ export interface UkIncomeResult {
 
 export function computeUkIncomeTax(input: UkIncomeInput, params: UkParams): UkIncomeResult {
     const tax = params.incomeTax;
-    const bands: Bands = { basicBand: tax.basicRateBand.value, additionalThreshold: tax.additionalRateThreshold.value };
+    const extension = Math.max(0, input.bandExtension ?? 0);
+    const bands: Bands = { basicBand: tax.basicRateBand.value + extension, additionalThreshold: tax.additionalRateThreshold.value + extension };
     const nonSavingsRates = [tax.basicRate.value, tax.higherRate.value, tax.additionalRate.value] as const;
     const dividendRates = [params.dividends.ordinaryRate.value, params.dividends.upperRate.value, params.dividends.additionalRate.value] as const;
 
@@ -71,9 +79,9 @@ export function computeUkIncomeTax(input: UkIncomeInput, params: UkParams): UkIn
     const savings = Math.max(0, input.savings);
     const dividends = Math.max(0, input.dividends);
 
-    const adjustedNetIncome = other + misc + savings + dividends;
+    const adjustedNetIncome = Math.max(0, other + misc + savings + dividends - extension);
     const taper = Math.max(0, adjustedNetIncome - tax.allowanceTaperThreshold.value) * ratioOf(tax.allowanceTaperRatio);
-    const personalAllowance = Math.max(0, tax.personalAllowance.value - taper);
+    const personalAllowance = Math.max(0, tax.personalAllowance.value - taper - Math.max(0, input.allowanceGiven ?? 0));
 
     // The allowance goes to other income first, then savings, then dividends
     const nonSavings = other + misc;
@@ -85,6 +93,7 @@ export function computeUkIncomeTax(input: UkIncomeInput, params: UkParams): UkIn
     const dividendsTaxable = Math.max(0, dividends - allowanceLeft);
     const taxableIncome = nonSavingsTaxable + savingsTaxable + dividendsTaxable;
 
+    const nonSavingsTax = slice(0, nonSavingsTaxable, bands, nonSavingsRates);
     const miscTax = slice(otherTaxable, nonSavingsTaxable - otherTaxable, bands, nonSavingsRates);
 
     const startingRateUsed = Math.min(savingsTaxable, Math.max(0, params.savings.startingRateBand.value - nonSavingsTaxable));
@@ -109,6 +118,7 @@ export function computeUkIncomeTax(input: UkIncomeInput, params: UkParams): UkIn
 
     return {
         personalAllowance: round2(personalAllowance),
+        adjustedNetIncome: round2(adjustedNetIncome),
         taxableIncome: round2(taxableIncome),
         remainingBasicBand: round2(Math.max(0, bands.basicBand - taxableIncome)),
         band,
@@ -117,6 +127,7 @@ export function computeUkIncomeTax(input: UkIncomeInput, params: UkParams): UkIn
         personalSavingsAllowanceUsed: round2(personalSavingsAllowanceUsed),
         dividendAllowanceUsed: round2(dividendAllowanceUsed),
         miscTax: round2(miscTax),
+        nonSavingsTax: round2(nonSavingsTax),
         savingsTax: round2(savingsTax),
         dividendTax: round2(dividendTax),
         steps,

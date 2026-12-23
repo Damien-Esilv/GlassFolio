@@ -57,6 +57,13 @@ describe.each(['fr', 'en'] as const)('legal documents (%s)', (lang) => {
   const locale = readLocale(lang);
   const raw = readFileSync(resolve(root, `locales/${lang}/legal.json`), 'utf-8');
 
+  it('privacy policy says what the return page records, about whom, and that documents are not kept (TGLA-386)', () => {
+    const items = locale.privacy.sections.find(section => section.id === 'data')?.items ?? [];
+    const item = items.find(text => (lang === 'fr' ? /déclaration/ : /tax return/).test(text)) ?? '';
+    const words = lang === 'fr' ? ['conjoint', 'enfants', 'dates de naissance', 'invalidité', 'jamais conservé', 'coffre'] : ['partner', 'children', 'dates of birth', 'disability', 'never kept', 'vault'];
+    words.forEach(word => expect(item).toContain(word));
+  });
+
   it('privacy policy covers every GDPR Art. 13 topic', () => {
     expect(ids(locale.privacy.sections)).toEqual(expect.arrayContaining([
       'controller', 'data', 'purposes', 'recipients', 'transfers', 'retention', 'rights', 'security', 'minors', 'changes',

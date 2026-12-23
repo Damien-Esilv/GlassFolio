@@ -13,8 +13,11 @@ import type { TaxComputationInput } from '../engine/transactions';
 import type { LeverContext, TaxLever } from '../engine/levers';
 import type { GainSimulation, GainSimulationRequest } from '../engine/gainSimulation';
 import type { GuideTopic } from '../engine/guide';
-import type { EarnedIncomeKind, EarnedIncomeYear } from '../engine/earnedIncome';
+import type { EarnedIncomeKind, EarnedIncomeNature, EarnedIncomeYear } from '../engine/earnedIncome';
 import type { PayslipKind } from '../documents/payslip';
+import type { RentalField, RentalKind } from '../rental/rentalYear';
+import type { DeclarationSpec } from '../declaration/declaration';
+import type { DependantCare, HouseholdMember, HouseholdYear } from '../household/household';
 
 export type JurisdictionId = TaxJurisdictionId & RegistryCountry;
 
@@ -77,12 +80,37 @@ export interface Deadline {
 export interface EarnedIncomeSpec {
     /** Kinds of income offered, in the order shown */
     kinds: readonly EarnedIncomeKind[];
+    /** What a line of a kind can be, when it changes the tax (E58); the first one is the default */
+    natures: Partial<Record<EarnedIncomeKind, readonly EarnedIncomeNature[]>>;
     /** Actual professional costs can replace the flat deduction */
     actualExpenses: boolean;
     /** Documents read on the device */
     documents: ReadonlyArray<Exclude<PayslipKind, 'unknown'>>;
     /** What the amount of a line is: net taxable (France), gross pay (United Kingdom) */
     amountHintKey: string;
+}
+
+/** Something that does not hold together in a year's household: `tax:household.issues.<key>`. */
+export interface HouseholdIssue {
+    key: 'partnerMissing' | 'careNotAllowed' | 'birthDateMissing';
+    memberId?: string;
+}
+
+/** Questions about the household a country needs; the page asks only these (Epic E58 — TGLA-378). */
+export type HouseholdQuestion = 'separateReturns' | 'livesAlone' | 'raisedChildAlone' | 'disabled' | 'studying' | 'filing' | 'schooling' | 'support';
+
+/** What a jurisdiction reads from the household of a year. */
+export interface HouseholdSpec<P extends object> {
+    questions: readonly HouseholdQuestion[];
+    /** The profile the year is computed with */
+    applyTo(profile: P, members: readonly HouseholdMember[], year: HouseholdYear): P;
+    /** Everyone whose income and accounts go on the user's return */
+    returnMembers(year: HouseholdYear): string[];
+    /** How a person may count in the year, from their age */
+    cares(member: HouseholdMember, facts: { studying: boolean; disabled: boolean }, taxYear: string): DependantCare[];
+    issues(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): HouseholdIssue[];
+    /** Shares of the household (France); null where there is no such thing */
+    shares(members: readonly HouseholdMember[], year: HouseholdYear): number | null;
 }
 
 export interface TaxJurisdictionModule<P extends object = object> {
@@ -106,9 +134,16 @@ export interface TaxJurisdictionModule<P extends object = object> {
     wrappers: readonly WrapperSpec[];
     forms: readonly FormSpec[];
     earnedIncome: EarnedIncomeSpec;
+    household: HouseholdSpec<P>;
+    /** Kinds of letting its rules tell apart, the usual one first (Epic E58 — TGLA-381) */
+    rentalKinds: readonly RentalKind[];
+    /** Figures asked for each kind of letting */
+    rentalFields(kind: RentalKind): readonly RentalField[];
+    /** The year's return, prepared from every source, and the cheapest way to file it (Epic E58) */
+    declaration: DeclarationSpec;
     calendar(taxYear: string, subdivisionId?: string): Deadline[];
     /** The year's report: pure, from the journal and the profile, every rate from the registry. `earnedIncome`: salaries, benefits and pensions of the year (TGLA-374); absent, the profile's single figure is used */
-    compute(input: TaxComputationInput, options: { taxYear: string; profile: P; subdivisionId?: string | null; earnedIncome?: EarnedIncomeYear }): TaxReport;
+    compute(input: TaxComputationInput, options: { taxYear: string; profile: P; subdivisionId?: string | null; earnedIncome?: EarnedIncomeYear; birthDates?: Readonly<Record<string, string>> }): TaxReport;
     /** What one more gain would add to the tax of the year of a report */
     simulateGain(report: TaxReport, profile: P, request: GainSimulationRequest): GainSimulation;
     /** Legal ways to pay less: the whole catalogue of the jurisdiction, marked against the user's figures */

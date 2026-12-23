@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
-import { ArrowRight, FileText, Lightbulb, BookOpen, AlertTriangle, TrendingUp, TrendingDown, Receipt, ShieldCheck, MapPin } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, FileText, Lightbulb, BookOpen, AlertTriangle, TrendingUp, TrendingDown, Receipt, ShieldCheck, MapPin } from 'lucide-react';
 import { STAGGER_DELAY_MS } from '../constants/animations';
 import { getJurisdiction } from '../services/tax/jurisdictions';
 import { TaxRegistryBadge } from '../components/tax/TaxRegistryBadge';
@@ -26,6 +26,7 @@ const TaxHub: React.FC = () => {
     const yearQuery = taxYear ? `?year=${taxYear}` : '';
 
     const cards: TaxHubCardItem[] = [
+        { id: 'prepare', icon: ClipboardCheck, titleKey: 'tax:hub.cards.prepare.title', descKey: `tax:hub.cards.prepare.desc.${jurisdiction ?? 'FR'}`, route: `/tax/prepare${yearQuery}` },
         { id: 'declaration', icon: FileText, titleKey: 'tax:hub.cards.declaration.title', descKey: `tax:hub.cards.declaration.desc.${jurisdiction ?? 'FR'}`, route: `/tax/declaration${yearQuery}` },
         { id: 'optimization', icon: Lightbulb, titleKey: 'tax:hub.cards.optimization.title', descKey: `tax:hub.cards.optimization.desc.${jurisdiction ?? 'FR'}`, route: `/tax/optimization${yearQuery}` },
         { id: 'guide', icon: BookOpen, titleKey: 'tax:hub.cards.guide.title', descKey: `tax:hub.cards.guide.desc.${jurisdiction ?? 'FR'}`, route: '/tax/guide' },
@@ -108,7 +109,7 @@ const TaxHub: React.FC = () => {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                 {cards.map((card, idx) => {
                     const IconComponent = card.icon;
                     return (

@@ -140,6 +140,49 @@
       }
     },
     {
+      "name": "confirm_declaration_item",
+      "description": "Record a decision of the user on their return: either a step they checked (step, with confirmed false to open it again), or the option they take for a choice (choice and option from get_best_declaration; option \"cheapest\" goes back to the cheapest). A confirmed step opens again by itself when its figures change. Confirm a step only when the user says they have checked it. Some options bind for several years or cannot be changed later: give the warning of the choice first. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "household",
+              "documents",
+              "income",
+              "charges",
+              "checks",
+              "best"
+            ],
+            "description": "Step the user checked"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "false opens the step again; true by default"
+          },
+          "choice": {
+            "type": "string",
+            "description": "Choice from get_best_declaration"
+          },
+          "option": {
+            "type": "string",
+            "description": "Option of that choice, or cheapest"
+          }
+        }
+      },
+      "annotations": {
+        "title": "confirm_declaration_item",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "create_alert_rule",
       "description": "Create a new custom alert rule for real-time portfolio monitoring (e.g. price threshold, P&L %, cash ratio). Requires user confirmation.",
       "inputSchema": {
@@ -713,6 +756,25 @@
       }
     },
     {
+      "name": "get_best_declaration",
+      "description": "Give the cheapest legal way to file the return of a year: every choice the law leaves (flat tax or income tax scale, actual or flat costs, rental scheme, alone or with the parents, one return or two…), what the whole return costs with each option, the option kept and what it saves; then the tax worked out line by line, what is already paid and what is left, and the legal ways to pay less that concern the user. A choice marked advisory depends on someone else: explain it, never decide it. When complete is false the income of the year is unknown: no tax is announced, ask for the income. An estimate, not tax advice. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_best_declaration",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_budget_status",
       "description": "The user's monthly budgets (a spending cap per category) against what each category spent in a budget month: limit, spent, ratio, remaining and state (ok under 80 %, near from 80 %, over above the cap). Amounts in the base currency.",
       "inputSchema": {
@@ -829,6 +891,29 @@
       },
       "annotations": {
         "title": "get_cost_basis_method",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_declaration_progress",
+      "description": "Say how far the user is in preparing the tax return of a year: whether they must file, the household and its shares, every amount with its box and where it comes from (manual, document, app, estimate), the documents expected and received, the let properties, the points to check, and which steps are confirmed. Call it before any set_ tool of the return: it gives the concepts of the boxes, the ids of the people and those of the let properties. search also lists the boxes still empty whose wording or number matches, to fill one with set_declaration_amount. Read-only: the app never files a return. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "search": {
+            "type": "string",
+            "description": "Words or box number of an empty box to look for, for example \"donation\" or \"7UF\""
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_declaration_progress",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -1398,7 +1483,7 @@
     },
     {
       "name": "list_earned_income",
-      "description": "List the earned income of a tax year in the user's tax country: salaries, unemployment or taxable benefits, pensions and other income, one line per payer, each with its source (payslip, manual, cashflow estimate). France: amounts are net taxable (net imposable) before the flat 10 % deduction, which the report applies; United Kingdom: gross pay. Also returns the actual professional costs claimed (France), the years that have lines, and the salaries seen in the cash flow of the year as an estimate. A year without lines is unknown: the tax report then shows no tax band and no PFU/scale recommendation.",
+      "description": "List the earned income of a tax year in the user's tax country: salaries, unemployment or taxable benefits, pensions and other income, one line per payer, each with its source (payslip, manual, cashflow estimate). France: amounts are net taxable (net imposable) before the flat 10 % deduction, which the report applies; United Kingdom: gross pay. nature tells a student job, an apprenticeship or an internship apart (France: part of it is exempt); memberId is the person of the household whose income it is, the user when absent; notOnReturn marks someone whose income goes on another return (a former partner, a couple filing apart), left out of the total. Also returns the actual professional costs claimed (France), the years that have lines, and the salaries seen in the cash flow of the year as an estimate. A year without lines is unknown: the tax report then shows no tax band and no PFU/scale recommendation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2469,6 +2554,33 @@
       }
     },
     {
+      "name": "set_account_holder",
+      "description": "Say who an account belongs to: self (the user), partner, joint (both partners), or the id of someone of the household from get_declaration_progress. The return only counts the accounts of the people on it, and half of a joint account when the partners file apart. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Use list_institutions to find the account id, and set_household first when the person is not known yet.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account id from list_institutions"
+          },
+          "holderId": {
+            "type": "string",
+            "description": "self, partner, joint, or the id of a person of the household"
+          }
+        },
+        "required": [
+          "accountId",
+          "holderId"
+        ]
+      },
+      "annotations": {
+        "title": "set_account_holder",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "set_account_wrapper",
       "description": "Set the tax wrapper of an investment account: CTO (ordinary French brokerage account), PEA, PEA_PME, ASSURANCE_VIE, PER, LIVRET, or GIA (ordinary UK account), ISA, LISA, SIPP; OTHER when none applies. The tax report reads it to decide what is taxed, exempt or deferred, so a wrong one makes the tax wrong. Requires explicit human confirmation. Never guess it: ask the user. Use list_institutions to find the id and the current wrapper.",
       "inputSchema": {
@@ -2648,8 +2760,42 @@
       }
     },
     {
+      "name": "set_declaration_amount",
+      "description": "Type the amount of one box of the return, by its concept from get_declaration_progress (amounts, or emptyBoxes with search). A typed amount wins over the documents and over what the app worked out; useAppFigure true removes it. Prefer the tool that fixes the source when there is one: set_earned_income for salaries and pensions, set_rental_year for rents. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "concept": {
+            "type": "string",
+            "description": "Concept of the box, from get_declaration_progress"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount for the year in the country's currency, 0 or more"
+          },
+          "useAppFigure": {
+            "type": "boolean",
+            "description": "true: forget the typed amount and go back to the documents and the app"
+          }
+        },
+        "required": [
+          "concept"
+        ]
+      },
+      "annotations": {
+        "title": "set_declaration_amount",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "set_earned_income",
-      "description": "Set the earned income of a tax year in the user's tax country, one line per payer (employer, benefit, pension). mode \"replace\" replaces every line of the year, mode \"add\" adds the lines to the existing ones. Use source \"payslip\" for figures read on a payslip, P60 or P45 the user shared, \"manual\" for figures the user gave, \"cashflow\" for an estimate from list_earned_income's cashflowEstimate. France: give the net taxable amount (net imposable, the yearly total of the December or last payslip), never net pay; United Kingdom: gross pay. actualExpenses (France) replaces the flat 10 % deduction by actual professional costs, 0 goes back to the flat deduction. Requires explicit human confirmation. Call list_earned_income first.",
+      "description": "Set the earned income of a tax year in the user's tax country, one line per payer (employer, benefit, pension). mode \"replace\" replaces every line of the year, mode \"add\" adds the lines to the existing ones. Use source \"payslip\" for figures read on a payslip, P60 or P45 the user shared, \"manual\" for figures the user gave, \"cashflow\" for an estimate from list_earned_income's cashflowEstimate. France: give the net taxable amount (net imposable, the yearly total of the December or last payslip), never net pay; United Kingdom: gross pay. actualExpenses (France) replaces the flat 10 % deduction by actual professional costs, 0 goes back to the flat deduction; memberId says whose costs they are. France: set the nature of a student job, an apprenticeship or an internship, part of which is exempt, and give the whole taxable amount: the app removes the exempt part. Mode \"replace\" also replaces the lines of the other people of the household: send them all. Requires explicit human confirmation. Call list_earned_income first.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2690,6 +2836,22 @@
                   "type": "number",
                   "description": "Yearly amount in the country's currency (France: net taxable; United Kingdom: gross pay)"
                 },
+                "nature": {
+                  "type": "string",
+                  "enum": [
+                    "ordinary",
+                    "student_job",
+                    "apprenticeship",
+                    "internship",
+                    "disability",
+                    "support"
+                  ],
+                  "description": "France: student_job, apprenticeship or internship for a salary; disability or support for a pension; ordinary otherwise"
+                },
+                "memberId": {
+                  "type": "string",
+                  "description": "Person of the household who earned it, from get_declaration_progress; the user when absent"
+                },
                 "source": {
                   "type": "string",
                   "enum": [
@@ -2722,6 +2884,10 @@
           "actualExpenses": {
             "type": "number",
             "description": "France only: actual professional costs of the year instead of the flat deduction; 0 to remove"
+          },
+          "memberId": {
+            "type": "string",
+            "description": "Person whose actual costs are given; the user when absent"
           }
         },
         "required": [
@@ -2732,6 +2898,190 @@
       },
       "annotations": {
         "title": "set_earned_income",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_household",
+      "description": "Fill the user's household for a tax year: their own situation (birth date, studies, living alone, disability, attached to their parents' return or not), the partner, the children and the other people they support. The shares, the student exemption and the choices of the return follow from it. Only the facts given change; false, or an empty text, removes one. people adds someone, or changes the person whose id is given (ids come from get_declaration_progress); notDependants takes people out of this year's return without forgetting them. care: full (in the user's charge), shared (shared custody), attached (adult child on the user's return), attached_family (with a partner or children of their own), supported (adult who files alone and receives support). parents, optional, lets the app compare filing alone with being on the parents' return. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "single",
+              "married",
+              "civil_partnership",
+              "divorced",
+              "widowed"
+            ],
+            "description": "Situation at the end of the year; living together unmarried is single"
+          },
+          "unionDate": {
+            "type": "string",
+            "description": "Date of the marriage or civil partnership when it took place in the year, YYYY-MM-DD"
+          },
+          "separateReturns": {
+            "type": "boolean",
+            "description": "Year of the union: two returns instead of one (France)"
+          },
+          "birthDate": {
+            "type": "string",
+            "description": "The user's birth date, YYYY-MM-DD"
+          },
+          "studying": {
+            "type": "boolean",
+            "description": "The user was a student on 1 January or 31 December of the year"
+          },
+          "livesAlone": {
+            "type": "boolean",
+            "description": "No partner at home on 1 January of the year"
+          },
+          "raisedChildAlone": {
+            "type": "boolean",
+            "description": "Raised a child alone for at least five years (France, box L)"
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "The user holds a disability card, or an equivalent pension"
+          },
+          "filing": {
+            "type": "string",
+            "enum": [
+              "own",
+              "attached"
+            ],
+            "description": "own: files a return; attached: on their parents' return"
+          },
+          "parents": {
+            "type": "object",
+            "description": "What the user knows of their parents' return",
+            "properties": {
+              "taxableIncome": {
+                "type": "number",
+                "description": "The parents' taxable income"
+              },
+              "shares": {
+                "type": "number",
+                "description": "The parents' number of shares, without the user"
+              },
+              "couple": {
+                "type": "boolean",
+                "description": "The parents file together"
+              }
+            },
+            "required": [
+              "taxableIncome",
+              "shares"
+            ]
+          },
+          "partner": {
+            "type": "object",
+            "description": "The spouse or civil partner; only with status married or civil_partnership",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "First name"
+              },
+              "birthDate": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "disabled": {
+                "type": "boolean",
+                "description": "Holds a disability card, or an equivalent pension"
+              }
+            }
+          },
+          "people": {
+            "type": "array",
+            "description": "Children and other people to add, or to change when an id is given",
+            "items": {
+              "type": "object",
+              "description": "One person",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Id of someone already known; leave out to add someone"
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "child",
+                    "other"
+                  ],
+                  "description": "child, or another person living with the user"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "First name"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "care": {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "shared",
+                    "attached",
+                    "attached_family",
+                    "supported"
+                  ],
+                  "description": "How they count in the return"
+                },
+                "studying": {
+                  "type": "boolean",
+                  "description": "A student that year"
+                },
+                "disabled": {
+                  "type": "boolean",
+                  "description": "Holds a disability card"
+                },
+                "schooling": {
+                  "type": "string",
+                  "enum": [
+                    "lower_secondary",
+                    "upper_secondary",
+                    "higher"
+                  ],
+                  "description": "Level on 31 December (France, tax reduction)"
+                },
+                "supportPaid": {
+                  "type": "number",
+                  "description": "Support paid over the year to an adult who files alone"
+                },
+                "livesWithUs": {
+                  "type": "boolean",
+                  "description": "That adult lives in the user's home"
+                },
+                "familySize": {
+                  "type": "number",
+                  "description": "Attached with a family: number of people, themselves included"
+                }
+              }
+            }
+          },
+          "notDependants": {
+            "type": "array",
+            "description": "Ids of the people no longer on the return this year",
+            "items": {
+              "type": "string",
+              "description": "Person id"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "set_household",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
@@ -2847,6 +3197,107 @@
       },
       "annotations": {
         "title": "set_recurring_status",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_rental_year",
+      "description": "Record what a let property brought in and cost over a tax year, for the user's share: from the letting agent's yearly statement, the loan's interest certificate, bank operations (list_cashflow_transactions) or the user's own figures. The app then works out the boxes and compares the schemes. With an id from get_declaration_progress only the facts and figures given change; without one a property is added, with its name and kind. kind in France: unfurnished, longTerm (furnished, lived in all year), touristClassified, touristUnclassified; in the United Kingdom: let, lodger (a room in the user's home). Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of a property already recorded for the year; leave out to add one"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the property"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "unfurnished",
+              "longTerm",
+              "touristClassified",
+              "touristUnclassified",
+              "let",
+              "lodger"
+            ],
+            "description": "How it is let"
+          },
+          "holderId": {
+            "type": "string",
+            "description": "Who owns it: self by default, partner, joint, or the id of a person of the household"
+          },
+          "propertyId": {
+            "type": "string",
+            "description": "Id of the property in the portfolio, from list_instruments, optional"
+          },
+          "amounts": {
+            "type": "object",
+            "description": "Yearly figures in the country's currency, for the user's share",
+            "properties": {
+              "rents": {
+                "type": "number",
+                "description": "Rents received over the year, charges paid by the tenant left out"
+              },
+              "management": {
+                "type": "number",
+                "description": "Fees of the letting agent"
+              },
+              "insurance": {
+                "type": "number",
+                "description": "Insurance of the property and unpaid rent insurance"
+              },
+              "repairs": {
+                "type": "number",
+                "description": "Repairs, upkeep and improvement works"
+              },
+              "energyWorks": {
+                "type": "number",
+                "description": "Part of the works that improves the energy rating"
+              },
+              "propertyTax": {
+                "type": "number",
+                "description": "Property tax, without the waste collection charged to the tenant"
+              },
+              "condominium": {
+                "type": "number",
+                "description": "Provisions paid to the building manager"
+              },
+              "otherCosts": {
+                "type": "number",
+                "description": "Other deductible costs"
+              },
+              "loanInterest": {
+                "type": "number",
+                "description": "Loan interest of the year"
+              },
+              "loanInsurance": {
+                "type": "number",
+                "description": "Loan insurance of the year"
+              },
+              "earlierLosses": {
+                "type": "number",
+                "description": "Losses of earlier years still to use"
+              },
+              "propertyPrice": {
+                "type": "number",
+                "description": "Price of the property without the land, for its depreciation"
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "set_rental_year",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false

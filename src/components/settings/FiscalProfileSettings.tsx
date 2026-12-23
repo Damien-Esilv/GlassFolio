@@ -274,6 +274,10 @@ export const FiscalProfileSettings: React.FC<FiscalProfileSettingsProps> = ({ fi
                         <span>
                             {t('tax:earnedIncome.settingsHint')}{' '}
                             <Link to="/tax/declaration" className="font-medium text-brand hover:underline">{t('tax:earnedIncome.settingsLink')}</Link>
+                            <span className="mt-1 block">
+                                {t('tax:prepare.settingsHint')}{' '}
+                                <Link to="/tax/prepare" className="font-medium text-brand hover:underline">{t('tax:prepare.title')}</Link>
+                            </span>
                         </span>
                     </p>
                 )}

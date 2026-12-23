@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }),
@@ -18,6 +18,8 @@ vi.mock('../../../../src/services/cashflow/cashflowService', () => ({ cashflowSe
 
 import { EarnedIncomePanel } from '../../../../src/components/tax/EarnedIncomePanel';
 import { earnedIncomeService, EARNED_INCOME_STORAGE_KEY } from '../../../../src/services/tax/income/earnedIncomeService';
+import { HOUSEHOLD_STORAGE_KEY } from '../../../../src/services/tax/household/householdService';
+import { emptyHouseholdYear, PARTNER_ID, type HouseholdYear } from '../../../../src/services/tax/household/household';
 import { appStorage } from '../../../../src/services/storage/appStorage';
 
 const YEARS = ['2024', '2025', '2026'];
@@ -28,8 +30,17 @@ const pdf = (name: string): File => {
     return file;
 };
 
+/** Camille is still among the people of the household, whatever the situation of the year. */
+const household = (year: Partial<HouseholdYear>): void => appStorage.setItem(HOUSEHOLD_STORAGE_KEY, JSON.stringify({
+    version: 1, members: [{ id: PARTNER_ID, relation: 'partner', name: 'Camille' }], years: { 'FR:2025': { ...emptyHouseholdYear(), ...year } },
+}));
+const salary = (label: string, amount: number, memberId?: string): ReturnType<typeof earnedIncomeService.addLine> =>
+    earnedIncomeService.addLine({ jurisdiction: 'FR', taxYear: '2025', kind: 'salary', label, amount, source: 'manual', ...(memberId ? { memberId } : {}) });
+const digits = (element: HTMLElement): string => (element.textContent ?? '').replace(/\D/g, '');
+
 describe('EarnedIncomePanel', () => {
     beforeEach(() => {
+        appStorage.removeItem(HOUSEHOLD_STORAGE_KEY);
         appStorage.setItem(EARNED_INCOME_STORAGE_KEY, JSON.stringify({ version: 1, lines: [], actualExpenses: {}, legacyMigrated: true }));
         reader.read.mockReset();
         operations.list.mockReset();
@@ -103,5 +114,48 @@ describe('EarnedIncomePanel', () => {
         fireEvent.click(await screen.findByText('tax:earnedIncome.show'));
         expect(screen.getByText('tax:earnedIncome.import.uk_p60')).toBeInTheDocument();
         expect(screen.queryByLabelText(/tax:earnedIncome.actualExpenses/)).not.toBeInTheDocument();
+    });
+
+    it('leaves the income of someone who is not on the return out of the total, and still shows it (TGLA-387)', async () => {
+        household({ status: 'single' });
+        await salary('ACME SAS', 32000);
+        await salary('Mairie Exemple', 25100, PARTNER_ID);
+        render(<EarnedIncomePanel jurisdiction="FR" taxYear="2025" years={YEARS} onChange={vi.fn()} />);
+        fireEvent.click(await screen.findByText('tax:earnedIncome.show'));
+        const own = screen.getByRole('list', { name: 'tax:earnedIncome.onReturn' });
+        expect(within(own).getByText('ACME SAS')).toBeInTheDocument();
+        expect(within(own).queryByText('Mairie Exemple')).not.toBeInTheDocument();
+        expect(digits(screen.getByTestId('earned-income-total'))).toBe('3200000');
+        const apart = screen.getByRole('list', { name: 'tax:earnedIncome.offReturn' });
+        expect(within(apart).getByText('Mairie Exemple')).toBeInTheDocument();
+        // Its owner is kept while it is edited
+        fireEvent.click(within(apart).getByLabelText('tax:earnedIncome.edit'));
+        expect(screen.getByLabelText('tax:earnedIncome.fields.member')).toHaveValue(PARTNER_ID);
+    });
+
+    it('says the year is not entered when only someone else has an income', async () => {
+        household({ status: 'single' });
+        await salary('Mairie Exemple', 25100, PARTNER_ID);
+        render(<EarnedIncomePanel jurisdiction="FR" taxYear="2025" years={YEARS} onChange={vi.fn()} />);
+        expect(await screen.findByText('tax:earnedIncome.unknown')).toBeInTheDocument();
+        expect(screen.getByText('Mairie Exemple')).toBeInTheDocument();
+    });
+
+    it('counts both partners on a joint return, and lets a couple filing apart enter both', async () => {
+        household({ status: 'married' });
+        await salary('ACME SAS', 32000);
+        await salary('Mairie Exemple', 25100, PARTNER_ID);
+        const { unmount } = render(<EarnedIncomePanel jurisdiction="FR" taxYear="2025" years={YEARS} onChange={vi.fn()} />);
+        fireEvent.click(await screen.findByText('tax:earnedIncome.show'));
+        expect(digits(screen.getByTestId('earned-income-total'))).toBe('5710000');
+        expect(screen.queryByRole('list', { name: 'tax:earnedIncome.offReturn' })).not.toBeInTheDocument();
+        unmount();
+
+        household({ status: 'married', unionDate: '2025-06-14', separateReturns: true });
+        render(<EarnedIncomePanel jurisdiction="FR" taxYear="2025" years={YEARS} onChange={vi.fn()} />);
+        fireEvent.click(await screen.findByText('tax:earnedIncome.show'));
+        expect(digits(screen.getByTestId('earned-income-total'))).toBe('3200000');
+        fireEvent.click(screen.getByText('tax:earnedIncome.addManual'));
+        expect(within(screen.getByLabelText('tax:earnedIncome.fields.member')).getByText('Camille')).toBeInTheDocument();
     });
 });

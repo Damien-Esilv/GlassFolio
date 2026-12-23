@@ -1,0 +1,11 @@
+{
+  "id": "impot_revenu.contributions_exceptionnelles.contribution_exceptionnelle_hauts_revenus.celibataire_ou_assimile",
+  "brackets": {
+    "2011-01-01": {
+      "0": 0,
+      "250000": 0.03,
+      "500000": 0.04
+    }
+  },
+  "lastValueStillValidOn": "2026-04-09"
+}

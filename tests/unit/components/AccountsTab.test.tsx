@@ -3,7 +3,7 @@
  * are renamed in place and deleted after a confirmation that says what goes with them.
  */
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '../../../src/i18n';
@@ -21,6 +21,8 @@ const service = vi.hoisted(() => ({
 vi.mock('../../../src/services/accountManagementService', () => ({ accountManagementService: service }));
 
 import { AccountsTab } from '../../../src/components/accounts/AccountsTab';
+import { appStorage } from '../../../src/services/storage/appStorage';
+import { HOUSEHOLD_STORAGE_KEY } from '../../../src/services/tax/household/householdService';
 
 service.listInstitutions.mockResolvedValue([
   { id: 'inst-bourso', name: 'BoursoBank', type: 'bank', accounts: [
@@ -32,6 +34,9 @@ service.listInstitutions.mockResolvedValue([
 ]);
 
 describe('<AccountsTab />', () => {
+  // Nobody but the user: whose account it is is not asked
+  beforeEach(() => appStorage.setItem(HOUSEHOLD_STORAGE_KEY, JSON.stringify({ version: 1, members: [], years: {} })));
+
   it('shows what feeds each account, renames in place and deletes after confirming', async () => {
     render(<MemoryRouter><AccountsTab /></MemoryRouter>);
 

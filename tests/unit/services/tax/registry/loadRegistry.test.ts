@@ -30,7 +30,7 @@ describe('loadRegistry (TGLA-351)', () => {
 
     it('describes the vintage in use for the badge', () => {
         const info = getRegistryInfo('UK', '2026-27');
-        expect(info).toMatchObject({ entryTaxYear: '2026-27', revision: 4, status: 'final', carriedOver: false, lastVerifiedAt: '2026-12-21' });
+        expect(info).toMatchObject({ entryTaxYear: '2026-27', revision: 5, status: 'final', carriedOver: false, lastVerifiedAt: '2026-12-23' });
         expect(info?.sources.length).toBeGreaterThan(0);
         expect(getRegistryInfo('FR', '2027')).toMatchObject({ entryTaxYear: '2026', carriedOver: true, status: 'provisional' });
     });

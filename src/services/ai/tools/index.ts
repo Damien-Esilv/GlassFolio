@@ -70,6 +70,15 @@ import { listConnectionsTool, syncConnectionTool, addWatchOnlyWalletTool, getBan
 import { listInstitutionsTool, renameAccountTool, setAccountDetailsTool, setAccountWrapperTool, setCashAccountKindTool, setInstitutionCountryTool, setInstitutionDetailsTool } from './accountTools';
 import { listEarnedIncomeTool, setEarnedIncomeTool } from './earnedIncomeTools';
 import {
+  confirmDeclarationItemTool,
+  getBestDeclarationTool,
+  getDeclarationProgressTool,
+  setAccountHolderTool,
+  setDeclarationAmountTool,
+  setHouseholdTool,
+  setRentalYearTool,
+} from './declarationTools';
+import {
   getCashflowSummaryTool,
   listCashflowTransactionsTool,
   listCashflowCategoriesTool,
@@ -178,6 +187,13 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(setAccountWrapperTool);
   aiToolRegistry.registerTool(listEarnedIncomeTool);
   aiToolRegistry.registerTool(setEarnedIncomeTool);
+  aiToolRegistry.registerTool(getDeclarationProgressTool);
+  aiToolRegistry.registerTool(getBestDeclarationTool);
+  aiToolRegistry.registerTool(setHouseholdTool);
+  aiToolRegistry.registerTool(setAccountHolderTool);
+  aiToolRegistry.registerTool(setRentalYearTool);
+  aiToolRegistry.registerTool(setDeclarationAmountTool);
+  aiToolRegistry.registerTool(confirmDeclarationItemTool);
   // Cash flow (Epic E52)
   aiToolRegistry.registerTool(getCashflowSummaryTool);
   aiToolRegistry.registerTool(listCashflowTransactionsTool);

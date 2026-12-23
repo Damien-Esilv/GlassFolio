@@ -113,6 +113,7 @@
           "Account identity: email address, display name, technical identifier, sign-in method (email or Google).",
           "Security data: two-factor authentication factors (TOTP, passkeys) and authentication logs kept by Supabase (sign-in dates, IP address, browser).",
           "Encrypted vault: vault header (salt, derivation parameters) and encrypted envelopes holding your financial data, unreadable on the server side.",
+          "Preparing your tax return (optional): your household, meaning you, your partner, your children and your dependants (first names, dates of birth, studies, disability, custody), their income, your rents and the amounts on your tax documents. This information only serves to work out the tax and stays in your encrypted vault. A PDF is read on your device and is never kept or sent: only its amounts, kind, year and file name remain. Enter only what the calculation asks for, and tell the people concerned.",
           "Interface preferences (theme, language) stored locally in your browser.",
           "Local mode (desktop app or Docker): none of this data leaves your machine.",
           "French banks (local mode only, optional): when you link a bank, your computer signs in to the bank's website itself with Woob, a library published under the LGPL licence. Your bank credentials stay encrypted in your vault; the bank session (cookies) is kept in the app's data folder on your machine and deleted when you remove the bank. Nothing goes through the publisher.",
@@ -314,7 +315,7 @@
         "id": "disclaimer",
         "title": "5. Non-Financial & Non-Tax Advice Disclaimer (AMF / DGFiP)",
         "paragraphs": [
-          "Tax simulations (PFU flat tax vs progressive scale Box 2OP, French forms 2042 / 2042-C / 2086 / 3916, UK forms SA100 / SA108) and ETF fee erosion projections are computed from user-entered data and known legal brackets. The user remains solely responsible for verifying official declarations with the tax authority (DGFiP in France, HMRC in the United Kingdom) or a qualified professional (chartered accountant, tax lawyer)."
+          "Tax simulations (PFU flat tax vs progressive scale Box 2OP, French forms 2042 / 2042-C / 2042-C-PRO / 2042-RICI / 2044 / 2086 / 3916, UK forms SA100 / SA102 / SA105 / SA108), the household's total tax, the comparisons between ways of filing and ETF fee erosion projections are computed from user-entered data and known legal brackets. The user remains solely responsible for verifying official declarations with the tax authority (DGFiP in France, HMRC in the United Kingdom) or a qualified professional (chartered accountant, tax lawyer)."
         ],
         "callout": {
           "tone": "warning",

@@ -134,7 +134,9 @@
     "stonesValueTitle": "Stones without a value",
     "stonesValue": "{{asset}} counts its metal only: add the value of its stones.",
     "renegotiationTitle": "Renegotiation worth a look",
-    "renegotiation": "{{loan}}: about {{gain}} {{currency}} saved at {{rate}} %, net of costs."
+    "renegotiation": "{{loan}}: about {{gain}} {{currency}} saved at {{rate}} %, net of costs.",
+    "taxOpeningTitle": "Tax return {{year}} is open",
+    "taxOpening": "You can prepare it now and send it until {{deadline}}."
   },
   "quickActions": {
     "revaluation_keep": "Keep the value",

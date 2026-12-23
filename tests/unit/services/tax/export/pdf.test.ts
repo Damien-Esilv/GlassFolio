@@ -9,6 +9,7 @@ import type { Account, Institute, Instrument, UnifiedTransaction, WrapperType } 
 import { computeFrReport } from '../../../../../src/services/tax/jurisdictions/fr/compute';
 import { computeUkReport } from '../../../../../src/services/tax/jurisdictions/uk/compute';
 import { buildTaxReportPdf, renderTaxPdf, toWinAnsi, type PdfTexts } from '../../../../../src/services/tax/export/pdf';
+import type { Declaration } from '../../../../../src/services/tax/declaration/declaration';
 import type { TaxReport } from '../../../../../src/services/tax/engine/report';
 import frTax from '../../../../../locales/fr/tax.json';
 import enTax from '../../../../../locales/en/tax.json';
@@ -70,6 +71,38 @@ async function readPdf(bytes: Uint8Array): Promise<{ pages: string[]; title: str
     await task.destroy();
     return { pages, title: info.Title };
 }
+
+describe('the prepared return in the PDF (TGLA-384)', () => {
+    const declaration = {
+        jurisdiction: 'FR', taxYear: '2025', currency: 'EUR', complete: true, duty: { status: 'required', attachable: false }, shares: 2, amounts: [], fields: [], saving: 0, documents: [],
+        tax: { lines: [{ key: 'grossTax', amount: 3000, steps: [] }], total: 3000, alreadyPaid: [{ key: 'withheld', amount: 3400 }], balance: -400, marginalRate: 0.11 },
+        choices: [{ id: 'expenses:member-1', memberId: 'member-1', options: [{ value: 'standard' }, { value: 'actual' }], chosen: 'actual', saving: 0 }],
+        checks: [{ key: 'reportAnomalies', tone: 'warning', params: { count: 2 } }],
+        forms: [{ formId: '2042', titleKey: 'tax:report.forms.2042', boxes: [{ boxId: '1AJ', labelKey: 'tax:report.boxes.2042.1AJ', amount: 30000, confidence: 'determined', steps: [] }] }],
+    } as unknown as Declaration;
+    const build = async (change: Partial<Declaration> = {}): Promise<string> => {
+        const texts = { ...textsFor(await translator('fr'), 'fr-FR', 'EUR'), person: (id: string) => (id === 'member-1' ? 'Lou' : id) };
+        const report = computeFrReport({ transactions: [], accounts: [], institutes: [], instruments: [], rateLookup: () => ({ rate: 1, estimated: false }) }, { taxYear: '2025', profile: { fiscalShares: 2, otherTaxableIncome: 0, hasOpted2OP: false } } as never);
+        return (await readPdf(await buildTaxReportPdf(report, texts, { ...declaration, ...change }))).pages.join(' ');
+    };
+
+    it('starts with the tax, what is already paid, what is left and the choices, people by their name', async () => {
+        const text = await build();
+        expect(text).toContain(frTax.prepare.summary.taxTitle);
+        expect(text).toContain(frTax.prepare.summary.toReceive);
+        expect(text).toMatch(/400,00 €/);
+        expect(text).toContain('Lou');
+        expect(text).toContain(frTax.prepare.choices.expenses.options.actual);
+        expect(text).toContain('1AJ');
+        expect(text).not.toMatch(/member-1|tax:|prepare\.|\{\{/);
+    });
+
+    it('announces no tax while the income is unknown', async () => {
+        const text = await build({ complete: false });
+        expect(text).toContain(frTax.prepare.summary.incomplete.slice(0, 30));
+        expect(text).not.toContain(frTax.prepare.summary.toReceive);
+    });
+});
 
 describe('tax report PDF (TGLA-362)', () => {
     it('prints the French report on numbered A4 pages: summary, forms box by box, every disposal, sources', async () => {

@@ -134,7 +134,9 @@
     "stonesValueTitle": "Des pierres sans valeur",
     "stonesValue": "{{asset}} ne compte que son métal : ajoutez la valeur de ses pierres.",
     "renegotiationTitle": "Renégociation à étudier",
-    "renegotiation": "{{loan}} : environ {{gain}} {{currency}} d'économie à {{rate}} %, frais déduits."
+    "renegotiation": "{{loan}} : environ {{gain}} {{currency}} d'économie à {{rate}} %, frais déduits.",
+    "taxOpeningTitle": "Déclaration de revenus {{year}} ouverte",
+    "taxOpening": "Vous pouvez la préparer dès maintenant et l'envoyer jusqu'au {{deadline}}."
   },
   "quickActions": {
     "revaluation_keep": "Garder la valeur",

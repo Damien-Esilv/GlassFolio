@@ -52,6 +52,13 @@ export const ScheduleParamSchema = z.object({
     sourceId,
 }).strict();
 
+/** An amount that changes during the tax year (cap on aid donations, 14 October 2025): each item applies from its date. */
+export const AmountScheduleParamSchema = z.object({
+    kind: z.literal('amountSchedule'),
+    value: z.array(z.object({ from: IsoDateSchema, amount: amountValue }).strict()).min(1),
+    sourceId,
+}).strict();
+
 /** A fraction kept exact (UK chattels marginal relief: 5/3). */
 export const RatioParamSchema = z.object({
     kind: z.literal('ratio'),
@@ -66,7 +73,8 @@ export type CountParam = z.infer<typeof CountParamSchema>;
 export type BracketsParam = z.infer<typeof BracketsParamSchema>;
 export type ScheduleParam = z.infer<typeof ScheduleParamSchema>;
 export type RatioParam = z.infer<typeof RatioParamSchema>;
-export type RegistryParam = RateParam | AmountParam | CountParam | BracketsParam | ScheduleParam | RatioParam;
+export type AmountScheduleParam = z.infer<typeof AmountScheduleParamSchema>;
+export type RegistryParam = RateParam | AmountParam | CountParam | BracketsParam | ScheduleParam | AmountScheduleParam | RatioParam;
 
 /** France, by income year (calendar year). */
 export const FrParamsSchema = z.object({
@@ -100,6 +108,111 @@ export const FrParamsSchema = z.object({
         pensionAllowanceRate: RateParamSchema,
         pensionAllowanceMinimum: AmountParamSchema,
         pensionAllowanceMaximum: AmountParamSchema,
+    }).strict(),
+    /** Part of a purchased life annuity that is taxed, by age when it started (CGI, art. 158, 6) */
+    lifeAnnuity: z.object({
+        under50: RateParamSchema,
+        from50: RateParamSchema,
+        from60: RateParamSchema,
+        from70: RateParamSchema,
+    }).strict(),
+    /** Students, apprentices and interns (TGLA-377): pay exempt per person and year, and until when a child is attached */
+    youth: z.object({
+        /** Student jobs, all employers together (CGI, art. 81, 36°) */
+        studentJobExemption: AmountParamSchema,
+        /** Oldest age on 1 January of the income year for the student-job exemption */
+        studentMaximumAge: CountParamSchema,
+        /** Apprentices (CGI, art. 81 bis) and internship allowances */
+        apprenticeExemption: AmountParamSchema,
+        attachmentBeforeAge: CountParamSchema,
+        studentAttachmentBeforeAge: CountParamSchema,
+    }).strict(),
+    /** What each extra half share may save at most (CGI, art. 197, I-2) */
+    familyQuotient: z.object({
+        halfShareCap: AmountParamSchema,
+        /** Lone parent (box T): for the first two half shares together */
+        singleParentCap: AmountParamSchema,
+        /** Lived alone and raised a child alone for five years (box L) */
+        formerSingleParentCap: AmountParamSchema,
+        /** Further reduction per capped half share given for a disability or a veteran's card */
+        disabilityComplement: AmountParamSchema,
+        /** Further reduction for a widowed parent whose first two half shares are capped */
+        widowedComplement: AmountParamSchema,
+    }).strict(),
+    /** Décote (CGI, art. 197, I-4) and the amount under which nothing is collected (art. 1657, 1 bis) */
+    taxDiscount: z.object({
+        single: AmountParamSchema,
+        couple: AmountParamSchema,
+        rate: RateParamSchema,
+        collectionThreshold: AmountParamSchema,
+    }).strict(),
+    /** Reduction for residents of the overseas departments (CGI, art. 197, I-3) */
+    overseasReduction: z.object({
+        rate: RateParamSchema,
+        cap: AmountParamSchema,
+        /** French Guiana and Mayotte */
+        remoteRate: RateParamSchema,
+        remoteCap: AmountParamSchema,
+    }).strict(),
+    specialAllowances: z.object({
+        /** Over 65 or disabled, per person (CGI, art. 157 bis) */
+        senior: AmountParamSchema,
+        seniorIncomeLimit: AmountParamSchema,
+        seniorReduced: AmountParamSchema,
+        seniorReducedIncomeLimit: AmountParamSchema,
+        /** Per person attached who is married or has children (CGI, art. 196 B) */
+        attachedFamily: AmountParamSchema,
+    }).strict(),
+    /** Support paid to adult children (CGI, art. 156, II-2°) */
+    familySupport: z.object({
+        adultChildCap: AmountParamSchema,
+        /** Flat amount, without receipts, for an adult child living with the taxpayer */
+        hostedChildFlat: AmountParamSchema,
+    }).strict(),
+    /** Reductions and credits of the return, and the ceilings of retirement savings */
+    credits: z.object({
+        donations: z.object({
+            rate: RateParamSchema,
+            incomeShareCap: RateParamSchema,
+            aidRate: RateParamSchema,
+            aidCap: AmountScheduleParamSchema,
+        }).strict(),
+        homeServices: z.object({ rate: RateParamSchema, cap: AmountParamSchema, perDependant: AmountParamSchema, maximumCap: AmountParamSchema }).strict(),
+        childcare: z.object({ rate: RateParamSchema, capPerChild: AmountParamSchema, beforeAge: CountParamSchema }).strict(),
+        unionDues: z.object({ rate: RateParamSchema, salaryShareCap: RateParamSchema }).strict(),
+        /** Reduction per child studying on 31 December */
+        schooling: z.object({ lowerSecondary: AmountParamSchema, upperSecondary: AmountParamSchema, higherEducation: AmountParamSchema }).strict(),
+        retirementSavings: z.object({ floor: AmountParamSchema, ceiling: AmountParamSchema }).strict(),
+    }).strict(),
+    highIncome: z.object({
+        /** Exceptional contribution on the reference income (CGI, art. 223 sexies) */
+        single: BracketsParamSchema,
+        couple: BracketsParamSchema,
+        /** Minimum tax on high incomes (CDHR, CGI, art. 224), from 2025 */
+        minimumTax: z.object({
+            rate: RateParamSchema,
+            singleThreshold: AmountParamSchema,
+            coupleThreshold: AmountParamSchema,
+            dependantIncrease: AmountParamSchema,
+            coupleIncrease: AmountParamSchema,
+            smoothingRate: RateParamSchema,
+            smoothingSingleLimit: AmountParamSchema,
+            smoothingCoupleLimit: AmountParamSchema,
+        }).strict().optional(),
+    }).strict(),
+    /** Reference income (two years before) under which the 12.8 % advance on income can be waived on request */
+    advanceWaiver: z.object({
+        interestSingle: AmountParamSchema,
+        interestCouple: AmountParamSchema,
+        dividendsSingle: AmountParamSchema,
+        dividendsCouple: AmountParamSchema,
+    }).strict(),
+    /** Savings accounts whose access depends on age or income */
+    popularSavings: z.object({
+        /** LEP: highest reference income for one share, and per extra half share; absent when not checked for the year */
+        lep: z.object({ oneShare: AmountParamSchema, perHalfShare: AmountParamSchema }).strict().optional(),
+        /** Plan d'épargne avenir climat */
+        peac: z.object({ depositCap: AmountParamSchema, openBeforeAge: CountParamSchema }).strict(),
     }).strict(),
     securities: z.object({
         lossCarryForward: CountParamSchema,
@@ -145,6 +258,8 @@ export const FrParamsSchema = z.object({
     rentalIncome: z.object({
         microThreshold: AmountParamSchema,
         microAllowance: RateParamSchema,
+        /** Other management costs, a flat amount per property (line 222 of the 2044) */
+        managementFlat: AmountParamSchema,
         /** Deficit (other than loan interest) set against the household's total income */
         deficitCap: AmountParamSchema,
         /** The same cap when the deficit comes from energy-renovation works that lift the home to class A–D */
@@ -240,6 +355,24 @@ export const UkParamsSchema = z.object({
     selfAssessment: z.object({
         /** Foreign interest or dividends up to this go on the main return (SA100); above it, on the Foreign pages (SA106) */
         foreignIncomeOnMainReturn: AmountParamSchema,
+        /** Two payments on account are due when last year's bill reaches this… */
+        paymentOnAccountFrom: AmountParamSchema,
+        /** …unless more than this share of the tax was taken at source */
+        taxedAtSourceShare: RateParamSchema,
+    }).strict(),
+    /** Part of the personal allowance a low earner gives to a basic-rate spouse or civil partner */
+    marriageAllowance: z.object({
+        transfer: AmountParamSchema,
+    }).strict(),
+    /** High Income Child Benefit Charge, on the higher earner of the couple */
+    childBenefitCharge: z.object({
+        threshold: AmountParamSchema,
+        fullChargeFrom: AmountParamSchema,
+        /** One step of the charge for each of these pounds above the threshold */
+        stepAmount: AmountParamSchema,
+        stepRate: RateParamSchema,
+        eldestWeekly: AmountParamSchema,
+        otherWeekly: AmountParamSchema,
     }).strict(),
 }).strict();
 
@@ -348,8 +481,8 @@ function checkEntry(entry: RegistryEntry, ctx: z.RefinementCtx): void {
                 if (bracket.to !== null && bracket.to <= bracket.from) ctx.addIssue({ code: 'custom', message: `${path} bracket is empty`, path: ['params', ...path.split('.')] });
             });
         }
-        if (param.kind === 'schedule') {
-            const items = param.value;
+        if (param.kind === 'schedule' || param.kind === 'amountSchedule') {
+            const items: ReadonlyArray<{ from: string }> = param.value;
             if (items[0]?.from !== entry.period.start) ctx.addIssue({ code: 'custom', message: `${path} must start on ${entry.period.start}`, path: ['params', ...path.split('.')] });
             items.forEach((item, index) => {
                 if (item.from > entry.period.end || (index > 0 && item.from <= items[index - 1].from)) {

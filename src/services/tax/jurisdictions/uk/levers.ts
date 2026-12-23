@@ -166,6 +166,27 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
     });
 
     // ---- Household ----
+    const couple = context.household?.status === 'married' || context.household?.status === 'civil_partnership';
+    const transfer = params.marriageAllowance.transfer.value;
+    levers.push({
+        id: 'ukMarriageAllowance',
+        category: 'household',
+        status: couple && bandKnown && !higherRateTaxpayer ? 'check' : 'info',
+        concerns: { earnedIncome: true },
+        saving: couple && bandKnown && !higherRateTaxpayer ? round2(transfer * params.incomeTax.basicRate.value) : undefined,
+        params: { transfer, saving: round2(transfer * params.incomeTax.basicRate.value), allowance: params.incomeTax.personalAllowance.value },
+        legalRef: 'ITA 2007, ss. 55A–55E',
+        officialUrl: sourceUrl(entry, 'govuk-marriage-allowance'),
+    });
+    levers.push({
+        id: 'ukRefund',
+        category: 'income',
+        status: context.household?.studying || (bandKnown && income > 0 && income <= params.incomeTax.personalAllowance.value) ? 'check' : 'info',
+        concerns: { earnedIncome: true },
+        params: { allowance: params.incomeTax.personalAllowance.value },
+        legalRef: 'ITEPA 2003, Part 11',
+        officialUrl: 'https://www.gov.uk/claim-tax-refund',
+    });
     levers.push({ id: 'ukSpouseTransfer', category: 'household', status: 'info', concerns: { taxClasses: ['securities', 'crypto'] }, params: { exempt }, legalRef: 'TCGA 1992, s. 58', officialUrl: sourceUrl(entry, 'govuk-cgt-allowances') });
     levers.push({ id: 'ukGiftAid', category: 'household', status: higherRateTaxpayer ? 'check' : 'info', concerns: { earnedIncome: true }, params: { basicRate: params.incomeTax.basicRate.value }, legalRef: 'ITA 2007, ss. 413–430', officialUrl: sourceUrl(entry, 'govuk-income-tax-rates') });
 

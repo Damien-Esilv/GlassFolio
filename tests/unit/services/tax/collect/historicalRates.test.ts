@@ -9,6 +9,8 @@ vi.mock('../../../../../src/services/storage/appStorage', () => ({
     },
 }));
 const fetchYahoo = vi.fn();
+let realVault = true;
+vi.mock('../../../../../src/services/db', () => ({ isRealUserVaultActive: () => realVault }));
 vi.mock('../../../../../src/services/market/yahooClient', () => ({ fetchYahoo: (...args: unknown[]) => fetchYahoo(...args) }));
 
 const ECB_CSV = ['TIME_PERIOD,OBS_VALUE', '2025-10-27,1.1600', '2025-10-28,1.2500'].join('\n');
@@ -17,6 +19,7 @@ describe('loadTaxRates', () => {
     const fetchMock = vi.fn();
     beforeEach(() => {
         stored.clear();
+        realVault = true;
         fetchYahoo.mockReset();
         fetchYahoo.mockResolvedValue(null);
         fetchMock.mockReset();
@@ -43,8 +46,12 @@ describe('loadTaxRates', () => {
 
         vi.resetModules();
         fetchMock.mockImplementation(async () => ({ ok: false, json: async () => ({}) }));
+        fetchMock.mockClear();
         const offline = await load('EUR', ['USD']);
         expect(offline.lookup('USD', '2025-10-28')).toEqual({ rate: 0.8, estimated: false });
+        expect(await offline.fetchMissing()).toBe(false);
+        // The ECB can take twenty seconds to answer: nothing waits for it when every rate is known
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('never keeps an estimated rate', async () => {
@@ -61,6 +68,29 @@ describe('loadTaxRates', () => {
             : null));
         const rates = await load('EUR', ['USD']);
         expect(rates.lookup('USD', '2025-10-28')).toMatchObject({ rate: 0.81, estimated: false });
+        rates.keep();
+        expect(stored.has('glassfolio_tax_fx')).toBe(false);
+    });
+
+    it('asks the ECB only once a day it does not have is needed', async () => {
+        stored.set('glassfolio_tax_fx', JSON.stringify({ EUR: { USD: { '2025-10-28': 0.8 } } }));
+        const rates = await load('EUR', ['USD']);
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(rates.lookup('USD', '2025-10-27')).toBeUndefined();
+        expect(await rates.fetchMissing()).toBe(true);
+        expect(rates.lookup('USD', '2025-10-27')).toEqual({ rate: 1 / 1.16, estimated: false });
+        // Read once: a rate nobody has is not asked for again
+        expect(await rates.fetchMissing()).toBe(false);
+    });
+
+    it('takes the market closes for the demo account, which answer at once', async () => {
+        realVault = false;
+        fetchYahoo.mockImplementation(async (path: string, query: string) => (path.includes('USDEUR') && query.includes('range=max')
+            ? { ok: true, json: async () => ({ chart: { result: [{ timestamp: [Date.parse('2025-10-28T12:00:00Z') / 1000], indicators: { quote: [{ close: [0.81] }] } }] } }) }
+            : null));
+        const rates = await load('EUR', ['USD']);
+        expect(rates.lookup('USD', '2025-10-28')).toEqual({ rate: 0.81, estimated: false });
+        expect(fetchMock.mock.calls.some(([url]) => String(url).includes('ecb'))).toBe(false);
         rates.keep();
         expect(stored.has('glassfolio_tax_fx')).toBe(false);
     });

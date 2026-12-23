@@ -319,7 +319,7 @@ export const alertService = {
       }
     }
 
-    // 2. The tax return to file, in the user's tax country: a month before, then again in the last week
+    // 2. The tax return to file, in the user's tax country: when it opens, a month before, then again in the last week
     if (categoryFlags.fiscal) {
       try {
         const filing = upcomingFilingDeadline(preferences?.fiscalProfile, nowIso.slice(0, 10));
@@ -337,7 +337,23 @@ export const alertService = {
             date: nowIso,
             read: false,
             dedupKey: `smart-tax-filing-${filing.jurisdiction}-${filing.taxYear}-${lastWeek ? 'last-week' : 'month'}`,
-            actionUrl: `/tax/declaration?year=${filing.taxYear}`,
+            actionUrl: `/tax/prepare?year=${filing.taxYear}`,
+            actionLabelKey: 'tax:deadlines.prepare',
+          });
+        } else if (filing?.opening && filing.opening <= nowIso.slice(0, 10)) {
+          generatedCandidates.push({
+            id: generateId('fiscal-alert'),
+            type: 'info',
+            category: 'fiscal',
+            title: `Tax return ${filing.taxYear}`,
+            message: `The online return is open until ${filing.date}.`,
+            titleKey: 'notifications:engine.taxOpeningTitle',
+            messageKey: 'notifications:engine.taxOpening',
+            params: { year: filing.taxYear, deadline: filing.date },
+            date: nowIso,
+            read: false,
+            dedupKey: `smart-tax-filing-${filing.jurisdiction}-${filing.taxYear}-opening`,
+            actionUrl: `/tax/prepare?year=${filing.taxYear}`,
             actionLabelKey: 'tax:deadlines.prepare',
           });
         }

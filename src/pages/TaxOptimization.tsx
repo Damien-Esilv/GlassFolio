@@ -47,7 +47,7 @@ const TaxOptimization: React.FC = () => {
         };
     }, [report]); // eslint-disable-line react-hooks/exhaustive-deps -- the report already follows the year and the profile
 
-    const jurisdictionProfile = useMemo(() => taxReportService.resolveProfile(profile)?.profile ?? {}, [profile]);
+    const jurisdictionProfile = useMemo(() => (taxYear ? taxReportService.profileOf(profile, taxYear) : null) ?? {}, [profile, taxYear, report]); // eslint-disable-line react-hooks/exhaustive-deps -- the report changes with the household
     // For you this year, for what you hold, already in place, to discover (folded)
     const groups = useMemo(() => (result ? groupLevers(result.levers, result.holdings) : null), [result]);
     const personal = groups?.personal ?? [];

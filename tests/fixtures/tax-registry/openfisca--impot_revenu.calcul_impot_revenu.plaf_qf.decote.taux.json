@@ -1,0 +1,10 @@
+{
+  "id": "impot_revenu.calcul_impot_revenu.plaf_qf.decote.taux",
+  "values": {
+    "2001-01-01": 0.5,
+    "2014-01-01": 1,
+    "2015-01-01": 0.75,
+    "2020-01-01": 0.4525
+  },
+  "lastValueStillValidOn": "2025-02-04"
+}
