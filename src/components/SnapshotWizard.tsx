@@ -63,7 +63,12 @@ const SnapshotWizard: React.FC<SnapshotWizardProps> = ({
     onComplete
 }) => {
     const { t } = useTranslation('transactions');
+    const { refreshData } = useData();
     const snapshot = useSnapshotImport(accountId, rawCSVText, headers, previewRows, userId, fileName);
+    // Reloaded as soon as the import is written: the user may leave by the menu, which reloads nothing (TGLA-376)
+    const importPositions = async (): Promise<void> => {
+        if (await snapshot.commitImport()) await refreshData();
+    };
 
     return (
         <div className="space-y-8">
@@ -138,7 +143,7 @@ const SnapshotWizard: React.FC<SnapshotWizardProps> = ({
                     )}
 
                     {snapshot.step === 'preview' && (
-                        <Button onClick={snapshot.commitImport} disabled={!snapshot.canCommit}>
+                        <Button onClick={importPositions} disabled={!snapshot.canCommit}>
                             {t('snapshotWizard.buttons.importPositions')}
                         </Button>
                     )}
@@ -542,7 +547,6 @@ const SnapshotCompleteStep: React.FC<{
     onComplete: () => void;
 }> = ({ snapshot, onComplete }) => {
     const { t } = useTranslation('transactions');
-    const { refreshData } = useData();
 
     return (
         <div className="max-w-2xl mx-auto text-center space-y-8">
@@ -582,13 +586,10 @@ const SnapshotCompleteStep: React.FC<{
             )}
 
             <div className="flex justify-center gap-4">
-                <Link to="/" onClick={() => { refreshData(); }}>
+                <Link to="/">
                     <Button size="lg">{t('snapshotWizard.complete.goToDashboard')}</Button>
                 </Link>
-                <Button variant="secondary" size="lg" onClick={async () => {
-                    await refreshData();
-                    onComplete();
-                }}>
+                <Button variant="secondary" size="lg" onClick={onComplete}>
                     {t('snapshotWizard.complete.importMore')}
                 </Button>
             </div>

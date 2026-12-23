@@ -742,10 +742,11 @@ export const useImportWizard = (userId: string = 'default-user') => {
     // STEP 5: FINALIZATION
     // =========================================================================
 
-    const finalizeImport = useCallback(async () => {
+    /** Writes the import; true once it is done. */
+    const finalizeImport = useCallback(async (): Promise<boolean> => {
         if (!state.selectedAccountId || !state.file) {
             updateState({ error: i18n.t('transactions:importWizard.errors.missingAccountOrFile') });
-            return;
+            return false;
         }
 
         updateState({ isLoading: true, error: null });
@@ -775,7 +776,7 @@ export const useImportWizard = (userId: string = 'default-user') => {
 
             if (!result.success) {
                 updateState({ error: result.error || i18n.t('transactions:importWizard.errors.importFailed'), isLoading: false });
-                return;
+                return false;
             }
 
             updateState({
@@ -783,8 +784,10 @@ export const useImportWizard = (userId: string = 'default-user') => {
                 isLoading: false,
                 step: 5
             });
+            return true;
         } catch (err) {
             updateState({ error: i18n.t('transactions:importWizard.errors.failedToCompleteImport'), isLoading: false });
+            return false;
         }
     }, [state.selectedAccountId, state.file, state.rawCSVText, state.stagedTransactions, state.importMode, state.delimiter, state.dateFormat, userId, updateState]);
 
