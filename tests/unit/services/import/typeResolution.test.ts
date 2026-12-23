@@ -10,6 +10,7 @@ import {
   detectAmountSignConvention,
   resolveTransactionType,
   normalizeTransactionType,
+  inferTransactionSubType,
 } from '../../../../src/services/import/typeNormalizer';
 
 const resolve = (
@@ -202,4 +203,23 @@ describe('credited income (TGLA-188)', () => {
     expect(normalizeTransactionType('Intérêts débiteurs')).toBe('WITHDRAW');
     expect(normalizeTransactionType('Virement crédité')).toBe('DEPOSIT');
   });
+});
+
+describe('tax kept from a dividend or an interest (TGLA-360)', () => {
+  it.each([
+    'Dividend Tax', 'Dividend withholding tax', 'Withholding Tax (US)', 'Foreign Tax Withheld', 'Tax on dividends', 'WHT',
+    'Impôts sur dividende', 'Impôt retenu à la source', 'Retenue à la source', 'RETENUE A LA SOURCE', 'Taxe sur les dividendes',
+    'Dividendensteuer', 'Quellensteuer', 'Kapitalertragsteuer', 'Dividendbelasting', 'Ritenuta su dividendi', 'Retención sobre dividendos',
+  ])('reads %s as a cost, not as the income itself', label => {
+    expect(resolve(label, null, '-1.2')).toMatchObject({ type: 'EXPENSE', source: 'label', recognized: true });
+    expect(inferTransactionSubType(label)).toBe('WITHHOLDING_TAX');
+  });
+
+  it.each(['Dividend', 'Dividend (net of withholding tax)', 'Dividende après retenue à la source', 'Dividend tax refund', 'Tax refund', 'TAX_REFUND'])(
+    'keeps %s as income',
+    label => {
+      expect(resolve(label, null, '1.2').type).toBe('INCOME');
+      expect(inferTransactionSubType(label)).not.toBe('WITHHOLDING_TAX');
+    },
+  );
 });

@@ -258,7 +258,11 @@
             },
             "legacyIgnored": {
                 "title": "A different vault was found in this browser",
-                "description": "This browser still holds another vault than the one on the local server. The server vault is used and the browser copy was left untouched. Export it from the old setup if you need it."
+                "description": "This browser still holds a different vault from the local server's. The server vault is used and the browser copy was left untouched. Download it if you want to keep it, then delete it to clear this message.",
+                "download": "Download this copy",
+                "discard": "Delete the browser copy",
+                "discardWarning": "The vault left in this browser will be erased for good. The local server's vault and your preferences (theme, language) do not change.",
+                "discardConfirm": "Delete for good"
             }
         },
         "settings": {

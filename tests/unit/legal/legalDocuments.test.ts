@@ -6,6 +6,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { LEGAL_CONTACT_EMAIL, SUBPROCESSOR_IDS } from '../../../src/config/legal';
+import { AI_AND_MARKET_ORIGINS, CONNECTOR_DIRECT_ORIGINS, PUBLIC_DATA_ORIGINS, RELEASE_CHECK_ORIGINS, USER_KEY_ORIGINS } from '../../../server/securityHeaders.mjs';
+import { RELAY_PROVIDERS } from '../../../server/connectorRelaySpec.mjs';
 
 type Section = { id: string; title: string; paragraphs?: string[]; items?: string[]; table?: string };
 type LegalLocale = {
@@ -18,6 +20,38 @@ type LegalLocale = {
 const root = process.cwd();
 const readLocale = (lang: 'fr' | 'en'): LegalLocale => JSON.parse(readFileSync(resolve(root, `locales/${lang}/legal.json`), 'utf-8'));
 const ids = (sections: Section[]) => sections.map(section => section.id);
+
+/** The services the app calls on behalf of the user, by host, as the privacy policy names them. */
+const SERVICE_NAMES: Record<string, string> = {
+  'api.openai.com': 'OpenAI',
+  'api.anthropic.com': 'Anthropic',
+  'api.groq.com': 'Groq',
+  'openrouter.ai': 'OpenRouter',
+  'generativelanguage.googleapis.com': 'Gemini',
+  'api.coingecko.com': 'CoinGecko',
+  'coins.llama.fi': 'DefiLlama',
+  'data-api.ecb.europa.eu': 'BCE|ECB',
+  'blockstream.info': 'Blockstream',
+  'publicnode.com': 'PublicNode',
+  'blockscout.com': 'Blockscout',
+  'explorer.optimism.io': 'Optimism',
+  'api.routescan.io': 'Routescan',
+  'gateway.liquify.com': 'Liquify',
+  'geo.api.gouv.fr': 'geo.api.gouv.fr',
+  'tabular-api.data.gouv.fr': 'data.gouv.fr',
+  'bdm.insee.fr': 'Insee',
+  'api.watchcharts.com': 'WatchCharts',
+  'api.etherscan.io': 'Etherscan',
+  'api.github.com': 'GitHub',
+  'api.snaptrade.com': 'SnapTrade',
+  'api.openfigi.com': 'OpenFIGI',
+  'api.mainnet-beta.solana.com': 'Solana',
+  'query1.finance.yahoo.com': 'Yahoo Finance',
+};
+const CALLED_HOSTS: string[] = [
+  ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...USER_KEY_ORIGINS, ...RELEASE_CHECK_ORIGINS,
+  ...Object.values(RELAY_PROVIDERS).map(provider => provider.origin),
+].map(origin => new URL(origin).hostname);
 
 describe.each(['fr', 'en'] as const)('legal documents (%s)', (lang) => {
   const locale = readLocale(lang);
@@ -38,6 +72,24 @@ describe.each(['fr', 'en'] as const)('legal documents (%s)', (lang) => {
       expect(entry?.purpose).toBeTruthy();
       expect(entry?.location).toBeTruthy();
     });
+  });
+
+  it('names every outside service the app calls', () => {
+    const policy = locale.privacy.sections
+      .filter(section => section.id === 'external' || section.id === 'data')
+      .flatMap(section => [...(section.paragraphs ?? []), ...(section.items ?? [])])
+      .join('\n');
+    CALLED_HOSTS.forEach(host => {
+      const name = Object.entries(SERVICE_NAMES).find(([suffix]) => host === suffix || host.endsWith(`.${suffix}`))?.[1];
+      expect(name, `${host} has no name: add it here and to the privacy policy`).toBeDefined();
+      expect(policy, host).toMatch(new RegExp(name ?? ''));
+    });
+  });
+
+  it('says who receives the addresses of a crypto wallet', () => {
+    const wallets = locale.privacy.sections.find(section => section.id === 'external')?.items?.find(item => /Blockstream/.test(item)) ?? '';
+    ['Blockstream', 'PublicNode', 'Blockscout', 'Routescan', 'Liquify', 'Etherscan', 'Solana'].forEach(name => expect(wallets).toContain(name));
+    expect(wallets).toMatch(lang === 'fr' ? /adresses publiques/ : /public addresses/);
   });
 
   it('terms cover account loss, eligibility, liability, termination and governing law', () => {

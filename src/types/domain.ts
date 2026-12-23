@@ -79,16 +79,21 @@ export interface Position {
   accountName?: string;
 }
 
+/** What an operation is, as the Transactions page and its filter name it. */
+export const TRANSACTION_TYPES = ['Buy', 'Sell', 'Deposit', 'Withdrawal', 'Income', 'Fee', 'Transfer', 'Adjustment'] as const;
+
 export interface Transaction {
   id: string;
   ownerId?: string;
   date: string;
-  type: 'Buy' | 'Sell' | 'Deposit' | 'Withdrawal';
+  type: typeof TRANSACTION_TYPES[number];
   instrument: string;
   symbol: string;
   amount: number;
   price: number;
   total: number;
+  /** The journal knows the quantity and nothing of its value: `price` and `total` are 0 by lack of anything better */
+  unpriced?: true;
   currency: string;
   source: string;
   fees: number;

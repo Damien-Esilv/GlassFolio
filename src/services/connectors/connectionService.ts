@@ -139,7 +139,7 @@ export interface ConnectionUpdate {
     mode?: Connection['mode'];
     syncIntervalHours?: number;
     historyStartDate?: string;
-    /** Bank (Woob): read the operations of the checking and savings accounts (TGLA-254). */
+    /** Bank (Woob): read the operations of its accounts (TGLA-254, TGLA-360). */
     cashHistory?: boolean;
     /** Merged into the stored cursor (start date of a newly linked account). */
     cursor?: Record<string, ConnectionCursor>;
@@ -194,7 +194,8 @@ export const connectionService = {
             accountMap: { ...(input.accountMap ?? {}) },
             credentials: cleanCredentials(input.credentials),
             publicParams: { ...(input.publicParams ?? {}) },
-            mode: input.mode ?? (input.sourceId === 'snaptrade' ? 'history' : 'holdings'),
+            // A bank gives the operations of its investment accounts on few websites: it is read by its balances
+            mode: input.mode ?? (input.sourceId === 'woob' ? 'holdings' : 'history'),
             syncIntervalHours: clampInterval(input.syncIntervalHours),
             historyStartDate: input.historyStartDate,
             ...(input.cashHistory !== undefined ? { cashHistory: input.cashHistory } : {}),
@@ -249,6 +250,16 @@ export const connectionService = {
             cursor: outcome.cursor ?? items[index].cursor,
         };
         writeAll(items);
+    },
+
+    /** The next sync of these wallets reads their blockchains from the start; the other sources are left as they are. */
+    async readFromStart(ids: readonly string[]): Promise<void> {
+        const items = readAll();
+        const concerned = (item: Connection): boolean => ids.includes(item.id) && Object.values(item.cursor).some(cursor => cursor.chains);
+        if (!items.some(concerned)) return;
+        writeAll(items.map(item => (concerned(item)
+            ? { ...item, cursor: Object.fromEntries(Object.entries(item.cursor).map(([account, { chains: _chains, ...cursor }]) => [account, cursor])) }
+            : item)));
     },
 
     async deleteConnection(id: string): Promise<void> {

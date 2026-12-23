@@ -195,6 +195,10 @@
         "CTO": "CTO",
         "ASSURANCE_VIE": "Life ins.",
         "PER": "PER",
-        "LIVRET": "Livret"
+        "LIVRET": "Livret",
+        "GIA": "GIA",
+        "ISA": "ISA",
+        "LISA": "LISA",
+        "SIPP": "SIPP"
     }
 }

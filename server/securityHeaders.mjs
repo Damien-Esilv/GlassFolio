@@ -19,6 +19,8 @@ export const AI_AND_MARKET_ORIGINS = Object.freeze([
   'https://openrouter.ai',
   'https://generativelanguage.googleapis.com',
   'https://api.coingecko.com',
+  // DefiLlama, keyless and public: prices of coins by their id, the whole history (TGLA-358)
+  'https://coins.llama.fi',
   // ECB data portal, keyless and public: French mortgage rates for the loans rate watch (TGLA-037)
   'https://data-api.ecb.europa.eu',
 ]);
@@ -34,7 +36,17 @@ export const CONNECTOR_DIRECT_ORIGINS = Object.freeze([
   'https://base-rpc.publicnode.com',
   'https://optimism-rpc.publicnode.com',
   'https://polygon-bor-rpc.publicnode.com',
+  'https://avalanche-c-chain-rpc.publicnode.com',
   'https://solana-rpc.publicnode.com',
+  // Public indexers, no key: the transactions of a wallet (TGLA-359)
+  'https://eth.blockscout.com',
+  'https://arbitrum.blockscout.com',
+  'https://base.blockscout.com',
+  'https://polygon.blockscout.com',
+  'https://explorer.optimism.io',
+  'https://api.routescan.io',
+  // THORChain balances and actions (TGLA-359)
+  'https://gateway.liquify.com',
 ]);
 
 /**
@@ -48,11 +60,12 @@ export const PUBLIC_DATA_ORIGINS = Object.freeze([
 ]);
 
 /**
- * Paid services the user reaches with their own API key, kept in the vault (TGLA-287): the WatchCharts watch price
- * API (CORS open, `x-api-key` header). Nothing is called without a key.
+ * Services the user reaches with their own API key, kept in the vault: the WatchCharts watch price API (TGLA-287, paid,
+ * `x-api-key` header) and Etherscan (TGLA-359, free or paid, wallet transactions). Nothing is called without a key.
  */
 export const USER_KEY_ORIGINS = Object.freeze([
   'https://api.watchcharts.com',
+  'https://api.etherscan.io',
 ]);
 
 /**

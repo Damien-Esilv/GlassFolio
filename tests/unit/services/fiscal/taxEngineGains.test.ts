@@ -5,11 +5,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   calculateCTOCapitalGains,
-  calculateCryptoGains,
   calculateDividendTax,
   EnrichedTransaction,
 } from '../../../../src/services/fiscal/taxEngine';
 import { getFiscalRulesOrThrow } from '../../../../src/services/fiscal/taxRules';
+import { frCryptoGains } from '../../../../src/services/tax/jurisdictions/fr/cryptoGains';
 import type { Instrument } from '../../../../src/types/types.backend';
 
 const rules2024 = getFiscalRulesOrThrow('2024', 'FR');
@@ -39,11 +39,11 @@ const stock = (symbol: string, overrides: Partial<EnrichedTransaction>) => tx(sy
 
 describe('crypto gains — art. 150 VH bis', () => {
   it('reduces the total acquisition price after each cession', () => {
-    const events = calculateCryptoGains([
+    const events = frCryptoGains([
       coin('BTC', { type: 'BUY', transactionDate: '2024-01-01T00:00:00Z', quantity: '10', priceUnit: '100', amountPrimary: '1000' }),
       coin('BTC', { type: 'SELL', transactionDate: '2024-02-01T00:00:00Z', quantity: '5', priceUnit: '200', amountPrimary: '1000' }),
       coin('BTC', { type: 'SELL', transactionDate: '2024-03-01T00:00:00Z', quantity: '2.5', priceUnit: '200', amountPrimary: '500' }),
-    ], '2024', rules2024);
+    ], '2024').events;
 
     expect(events.map(e => [e.grossAmount, Math.round(e.acquisitionCost), Math.round(e.taxableAmount)])).toEqual([
       [1000, 500, 500],
@@ -52,11 +52,11 @@ describe('crypto gains — art. 150 VH bis', () => {
   });
 
   it('values the whole crypto portfolio, not only the asset that is sold', () => {
-    const events = calculateCryptoGains([
+    const events = frCryptoGains([
       coin('BTC', { type: 'BUY', transactionDate: '2024-01-01T00:00:00Z', quantity: '1', priceUnit: '10000', amountPrimary: '10000' }),
       coin('ETH', { type: 'BUY', transactionDate: '2024-01-02T00:00:00Z', quantity: '10', priceUnit: '1000', amountPrimary: '10000' }),
       coin('BTC', { type: 'SELL', transactionDate: '2024-06-01T00:00:00Z', quantity: '0.5', priceUnit: '20000', amountPrimary: '10000' }),
-    ], '2024', rules2024);
+    ], '2024').events;
 
     expect(events).toHaveLength(1);
     // V = 1 × 20000 + 10 × 1000 = 30000 → 20000 × 10000 / 30000
@@ -66,11 +66,11 @@ describe('crypto gains — art. 150 VH bis', () => {
   });
 
   it('flags a portfolio valuation that misses the price of a held asset', () => {
-    const events = calculateCryptoGains([
+    const events = frCryptoGains([
       coin('ETH', { type: 'DEPOSIT', transactionDate: '2024-01-02T00:00:00Z', quantity: '10', amountPrimary: '0' }),
       coin('BTC', { type: 'BUY', transactionDate: '2024-01-03T00:00:00Z', quantity: '1', priceUnit: '10000', amountPrimary: '10000' }),
       coin('BTC', { type: 'SELL', transactionDate: '2024-06-01T00:00:00Z', quantity: '0.5', priceUnit: '20000', amountPrimary: '10000' }),
-    ], '2024', rules2024);
+    ], '2024').events;
 
     expect(events[0].missingData).toContain('portfolio_valuation_incomplete');
   });
@@ -79,14 +79,14 @@ describe('crypto gains — art. 150 VH bis', () => {
     const base = [
       coin('BTC', { type: 'BUY', transactionDate: '2024-01-01T00:00:00Z', quantity: '1', priceUnit: '1000', amountPrimary: '1000' }),
     ];
-    const negative = calculateCryptoGains([
+    const negative = frCryptoGains([
       ...base,
       coin('BTC', { type: 'SELL', transactionDate: '2024-02-01T00:00:00Z', quantity: '0.5', priceUnit: '2000', amountPrimary: '1000', feeAmount: '-100' }),
-    ], '2024', rules2024);
-    const inBnb = calculateCryptoGains([
+    ], '2024').events;
+    const inBnb = frCryptoGains([
       ...base,
       coin('BTC', { type: 'SELL', transactionDate: '2024-02-01T00:00:00Z', quantity: '0.5', priceUnit: '2000', amountPrimary: '1000', feeAmount: '0.01', feeAsset: 'BNB' }),
-    ], '2024', rules2024);
+    ], '2024').events;
 
     expect(negative[0].fees).toBe(100);
     expect(negative[0].taxableAmount).toBeCloseTo(1000 - 500 - 100);
@@ -95,33 +95,33 @@ describe('crypto gains — art. 150 VH bis', () => {
   });
 
   it('does not count a transfer between own wallets as a new acquisition', () => {
-    const events = calculateCryptoGains([
+    const events = frCryptoGains([
       coin('BTC', { type: 'BUY', accountId: 'wallet-a', transactionDate: '2024-01-01T00:00:00Z', quantity: '1', priceUnit: '10000', amountPrimary: '10000' }),
       coin('BTC', { type: 'WITHDRAW', accountId: 'wallet-a', transactionDate: '2024-02-01T10:00:00Z', quantity: '1', amountPrimary: '0' }),
       coin('BTC', { type: 'DEPOSIT', accountId: 'wallet-b', transactionDate: '2024-02-01T10:30:00Z', quantity: '0.9995', priceUnit: '11000', amountPrimary: '10994.5' }),
       coin('BTC', { type: 'SELL', accountId: 'wallet-b', transactionDate: '2024-06-01T00:00:00Z', quantity: '0.9995', priceUnit: '12000', amountPrimary: '11994' }),
-    ], '2024', rules2024);
+    ], '2024').events;
 
     expect(events).toHaveLength(1);
-    // The deposit adds no cost: only the original 10000 is attributed, 0.9995 / 1 of it
-    expect(events[0].acquisitionCost).toBeCloseTo(9995, 0);
-    expect(events[0].taxableAmount).toBeCloseTo(11994 - 9995, 0);
+    // The deposit adds no cost. The fee took coins, not their price: what is left is sold whole, with the whole 10000
+    expect(events[0].acquisitionCost).toBeCloseTo(10000, 2);
+    expect(events[0].taxableAmount).toBeCloseTo(1994, 2);
   });
 
   it('keeps an unpaired deposit as an acquisition', () => {
-    const events = calculateCryptoGains([
+    const events = frCryptoGains([
       coin('SOL', { type: 'DEPOSIT', transactionDate: '2024-03-01T10:00:00Z', quantity: '10', priceUnit: '100', amountPrimary: '1000' }),
       coin('SOL', { type: 'SELL', transactionDate: '2024-08-01T10:00:00Z', quantity: '10', priceUnit: '150', amountPrimary: '1500' }),
-    ], '2024', rules2024);
+    ], '2024').events;
 
     expect(events[0].acquisitionCost).toBe(1000);
   });
 
   it('flags a sale made in a foreign currency without an exchange rate', () => {
-    const events = calculateCryptoGains([
+    const events = frCryptoGains([
       coin('BTC', { type: 'BUY', transactionDate: '2024-01-01T00:00:00Z', quantity: '1', priceUnit: '1000', amountPrimary: '1000' }),
       coin('BTC', { type: 'SELL', transactionDate: '2024-02-01T00:00:00Z', quantity: '1', priceUnit: '2000', amountPrimary: '2000', originalCurrency: 'USD' }),
-    ], '2024', rules2024);
+    ], '2024').events;
 
     expect(events[0].currency).toBe('USD');
     expect(events[0].missingData).toContain('fx_rate_missing');
@@ -218,6 +218,26 @@ describe('CTO gains — PMP, art. 150-0 D', () => {
     ], '2024', rules2024);
 
     expect(events[0].missingData ?? []).not.toContain('fx_rate_missing');
+  });
+});
+
+describe('shares divided, tax withheld (TGLA-360)', () => {
+  it('spreads the average price over the shares a split gave', () => {
+    const events = calculateCTOCapitalGains([
+      stock('NVDA', { transactionDate: '2023-01-02T00:00:00Z', quantity: '10', priceUnit: '500', amountPrimary: '-5000' }),
+      stock('NVDA', { type: 'BALANCE_ADJUSTMENT', subType: 'SPLIT', isFiscal: false, transactionDate: '2024-06-10T00:00:00Z', quantity: '90', metadata: { reconciliationType: 'increase', costDelta: 0 } }),
+      stock('NVDA', { type: 'SELL', transactionDate: '2024-09-02T00:00:00Z', quantity: '20', priceUnit: '110', amountPrimary: '2200' }),
+    ], '2024', rules2024);
+    // 5,000 for 100 shares: 20 cost 1,000
+    expect(events).toEqual([expect.objectContaining({ acquisitionCost: 1000, taxableAmount: 1200, confidence: 'determined', missingData: undefined })]);
+  });
+
+  it('adds the tax written on a line of its own to what the dividend carries, and keeps the dividend gross', () => {
+    const [event] = calculateDividendTax([
+      stock('MSFT', { type: 'INCOME', subType: 'DIVIDEND', transactionDate: '2024-06-13T00:00:00Z', amountPrimary: '10' }),
+      stock('MSFT', { type: 'EXPENSE', subType: 'WITHHOLDING_TAX', transactionDate: '2024-06-13T00:00:00Z', amountPrimary: '-1.5' }),
+    ], '2024', rules2024);
+    expect(event).toMatchObject({ grossAmount: 10, taxableAmount: 10, withholdingTax: 1.5, explanationParams: { amount: 10, withholding: 1.5 } });
   });
 });
 

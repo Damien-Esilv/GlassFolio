@@ -1,9 +1,13 @@
 import { Alert, AlertRule, AlertRuleMetric, NotificationCategory, UserPreferences, Position, FinancialGoal, GamificationQuest } from '../types/domain';
 import { db, delay } from './db';
-import { getEffectiveCalendar, getUserFiscalDeadline } from './fiscal/taxCalendarService';
 import { cashflowAlertCandidates } from './cashflow/cashflowAlerts';
+import { upcomingFilingDeadline } from './tax/filingDeadline';
 import { revaluationAlertCandidates } from './portfolio/revaluationReminders';
 import { liabilityAlertCandidates } from './liabilities/liabilityAlerts';
+
+/** Days before the deadline of a tax return when it is first mentioned, then repeated as a warning */
+const FILING_REMINDER_DAYS = 30;
+const FILING_LAST_DAYS = 7;
 
 function generateId(prefix: string = 'alrt'): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -36,7 +40,6 @@ function dismissAlerts(alerts: Alert[], shouldDismiss: (a: Alert) => boolean): A
 export interface EvaluateAlertsParams {
   positions: Position[];
   totalPortfolioValue: number;
-  taxZone?: string;
   preferences?: UserPreferences;
   goals?: FinancialGoal[];
   quests?: GamificationQuest[];
@@ -316,30 +319,30 @@ export const alertService = {
       }
     }
 
-    // 2. Fiscal Smart Deadlines Check
+    // 2. The tax return to file, in the user's tax country: a month before, then again in the last week
     if (categoryFlags.fiscal) {
-      const currentYear = new Date().getFullYear().toString();
-      const calendar = getEffectiveCalendar(currentYear);
-      const userDept = preferences?.fiscalProfile?.department || '75';
-      const deadlineInfo = getUserFiscalDeadline(calendar, userDept);
-
-      if (deadlineInfo.daysRemaining >= 0 && deadlineInfo.daysRemaining <= 30) {
-        const urgency = deadlineInfo.daysRemaining <= 7 ? 'warning' : 'info';
-        generatedCandidates.push({
-          id: generateId('fiscal-alert'),
-          type: urgency,
-          category: 'fiscal',
-          title: `Tax deadline: ${deadlineInfo.departmentName}`,
-          message: `Online filing deadline ${deadlineInfo.userDeadline} (in ${deadlineInfo.daysRemaining} days).`,
-          titleKey: 'notifications:engine.fiscalDeadlineTitle',
-          messageKey: 'notifications:engine.fiscalDeadline',
-          params: { department: deadlineInfo.departmentName, deadline: deadlineInfo.userDeadline, count: deadlineInfo.daysRemaining },
-          date: nowIso,
-          read: false,
-          dedupKey: `smart-fiscal-${currentYear}-${deadlineInfo.userZone}`,
-          actionUrl: '/tax/declaration',
-          actionLabelKey: 'tax:deadlines.prepare',
-        });
+      try {
+        const filing = upcomingFilingDeadline(preferences?.fiscalProfile, nowIso.slice(0, 10));
+        if (filing && filing.daysLeft <= FILING_REMINDER_DAYS) {
+          const lastWeek = filing.daysLeft <= FILING_LAST_DAYS;
+          generatedCandidates.push({
+            id: generateId('fiscal-alert'),
+            type: lastWeek ? 'warning' : 'info',
+            category: 'fiscal',
+            title: `Tax return ${filing.taxYear}`,
+            message: `It must be filed online by ${filing.date}.`,
+            titleKey: 'notifications:engine.taxFilingTitle',
+            messageKey: 'notifications:engine.taxFiling',
+            params: { year: filing.taxYear, deadline: filing.date },
+            date: nowIso,
+            read: false,
+            dedupKey: `smart-tax-filing-${filing.jurisdiction}-${filing.taxYear}-${lastWeek ? 'last-week' : 'month'}`,
+            actionUrl: `/tax/declaration?year=${filing.taxYear}`,
+            actionLabelKey: 'tax:deadlines.prepare',
+          });
+        }
+      } catch {
+        // The tax reminder never blocks the other alerts
       }
     }
 

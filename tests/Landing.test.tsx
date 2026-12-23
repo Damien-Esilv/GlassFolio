@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Landing from '../src/pages/Landing';
 import Login from '../src/pages/Login';
 import Signup from '../src/pages/Signup';
@@ -137,6 +137,20 @@ describe('<Landing /> & Dual-Mode Access Suite', () => {
     );
     expect(mockLogout).toHaveBeenCalled();
     expect(screen.queryByText('Dashboard page')).toBeNull();
+  });
+
+  it('comes back after sign-in to the exact page asked for, its tab and its year included', () => {
+    mockUser = { id: 'real-user', email: 'real@example.test', name: 'Real', xp: 0, level: 1 };
+    const Where: React.FC = () => { const { pathname, search, hash } = useLocation(); return <p>{`${pathname}${search}${hash}`}</p>; };
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: { pathname: '/settings', search: '?tab=fiscal', hash: '#rates' } } }]}>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    expect(screen.getByText('/settings?tab=fiscal#rates')).toBeTruthy();
   });
 
   it('still redirects a real account away from /login', () => {

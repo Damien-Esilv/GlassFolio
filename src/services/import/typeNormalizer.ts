@@ -14,6 +14,19 @@ const CANONICAL_TYPES: ReadonlySet<string> = new Set([
 /** Stock splits, reverse splits, spin-offs: they change quantities without any cash flow. */
 const CORPORATE_ACTION_PATTERN = /\b(?:reverse\s+)?split\b|regroupement|spin[\s-]?off|scission|attribution gratuite/;
 
+/** Tax the payer of a dividend or an interest kept, written on a line of its own (TGLA-360). Read without accents. */
+const WITHHELD_TAX_PATTERN = new RegExp([
+    'withh(?:eld|olding)', '\\bwht\\b', 'quellensteuer', 'kapitalertrags?steuer', 'retenue?s? a la source', 'ritenut', 'retencion',
+    'dividend(?:e|en|s)?[\\s-]*(?:tax|steuer|belasting)', '(?:tax|taxe|impots?) (?:on|sur)(?: les)? dividend',
+].join('|'));
+/** The income once that tax is taken, or the tax given back: still money received. */
+const NET_OR_REFUND_PATTERN = /\b(?:net|nette?|after|apres|nach)\b|refund|rembours|erstattung/;
+
+function isWithheldTax(rawType: string): boolean {
+    const label = stripAccents(rawType.toLowerCase());
+    return WITHHELD_TAX_PATTERN.test(label) && !NET_OR_REFUND_PATTERN.test(label);
+}
+
 /**
  * Classify a raw type label. Returns null when the label is empty or unknown, so callers
  * can tell "recognized" apart from "defaulted".
@@ -29,6 +42,9 @@ function classifyLabel(rawType: string): TransactionType | null {
     const has = (...needles: string[]): boolean => needles.some(needle => lower.includes(needle));
 
     if (CORPORATE_ACTION_PATTERN.test(lower)) return 'ADJUSTMENT';
+
+    // "Dividend tax" is what was taken from the dividend, not the dividend
+    if (isWithheldTax(rawType)) return 'EXPENSE';
 
     // Sell wording that contains a buy keyword ("rachat" holds "achat", "verkauf" holds "kauf") is tested first
     if (has('verkauf', 'rachat', 'transaction sold', 'transaction spend', 'vendita', 'venta', 'cession')) {
@@ -67,7 +83,7 @@ function classifyLabel(rawType: string): TransactionType | null {
     }
 
     // Income patterns (dividends, interest, staking, cashback)
-    if (has('dividend', 'dividende', 'interest', 'intérêt', 'distribution', 'staking', 'reward', 'cashback',
+    if (has('dividend', 'dividende', 'interest', 'intérêt', 'distribution', 'staking', 'reward', 'rebate', 'cashback',
         'saveback', 'airdrop', 'mining', 'coupon', 'zinsen')) {
         return 'INCOME';
     }
@@ -117,6 +133,7 @@ export function inferTransactionSubType(rawType: string): TransactionSubType | u
     if (!rawType) return undefined;
     const lower = rawType.toLowerCase().trim();
 
+    if (isWithheldTax(rawType)) return 'WITHHOLDING_TAX';
     if (lower.includes('dividend') || lower.includes('dividende')) return 'DIVIDEND';
     if (lower.includes('interest') || lower.includes('intérêt')) return 'INTEREST';
     if (lower.includes('staking') || lower.includes('stake reward')) return 'STAKING_REWARD';

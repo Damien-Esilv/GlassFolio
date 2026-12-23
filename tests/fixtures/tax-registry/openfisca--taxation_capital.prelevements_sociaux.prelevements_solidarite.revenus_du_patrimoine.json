@@ -1,0 +1,8 @@
+{
+  "id": "taxation_capital.prelevements_sociaux.prelevements_solidarite.revenus_du_patrimoine",
+  "values": {
+    "2012-01-01": 0.02,
+    "2018-01-01": 0.075
+  },
+  "lastValueStillValidOn": null
+}

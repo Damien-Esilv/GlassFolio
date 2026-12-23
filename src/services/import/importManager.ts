@@ -45,10 +45,16 @@ import {
     stageInstrument,
 } from './instrumentDrafts';
 import { portfolioService } from '../portfolioService';
-import { buildLedger, resolveQuantity, sortChronologically } from '../portfolio/positionLedger';
+import { connectionService } from '../connectors/connectionService';
+import { hashKey } from '../connectors/walletPlan';
+import { decimalText } from '../../utils/decimal';
+import { buildLedger, quantityDelta, sortChronologically, STABLECOINS } from '../portfolio/positionLedger';
 import { validateCSVRow } from '../../types/schemas';
-import { buildRowContext, normalizeRow } from './rowNormalizer';
+import { readLines } from './coinStatement';
+import { isCurrency } from './exchangeTrades';
+import { buildRowContext } from './rowNormalizer';
 import { attachLegacyManualRows } from './legacyManualRows';
+import { withPositionRates } from './positionRates';
 
 // ============================================================================
 // TYPES
@@ -95,6 +101,10 @@ export interface FieldMappings {
     counterparty?: string | number;
     /** Bank operation type code (OFX TRNTYPE: POS, ATM, FEE, INT…) */
     bankTxType?: string | number;
+    /** What the lines of one operation share in a file that writes a line per asset (Kraken ledgers: `refid`) */
+    operationId?: string | number;
+    /** Exact nature of the operation (DIVIDEND, STAKING_REWARD…), as GlassFolio's own export writes it */
+    subType?: string | number;
 }
 
 /**
@@ -120,6 +130,11 @@ export interface StagedTransaction {
     originalRow: Record<string, string>;
     originalRowArray: string[];
     parsed: Partial<UnifiedTransaction>;
+    /**
+     * What the same line also moves, imported or skipped with it: the other coin of an exchange, the money that paid for
+     * a purchase, the coins spent on the fee (TGLA-360). Empty for an exchange whose other half is not in the file.
+     */
+    also?: Partial<UnifiedTransaction>[];
     rowHash: string;
     /** Hash an older version gave this row (see hashParts.legacySymbol), for duplicate detection only */
     legacyRowHash?: string;
@@ -255,13 +270,11 @@ export async function parseFile(
     // row re-reads and re-parses the whole instrument store)
     const instrumentCache = new Map<string, Promise<Instrument>>();
     const resolveInstrument = (hint: Parameters<typeof instrumentService.findOrCreateInstrument>[0]): Promise<Instrument> => {
-        const key = [hint.symbol, hint.isin, hint.exchange, hint.network, hint.contractAddress, hint.denominationCurrency].join('|');
+        const key = [hint.symbol, hint.isin, hint.exchange, hint.network, hint.contractAddress, hint.denominationCurrency, hint.type].join('|');
         let pending = instrumentCache.get(key);
         if (!pending) {
-            pending = instrumentService.findOrCreateInstrument(hint, { persist: false }).then(instrument => {
-                if (!db.getInstrumentById(instrument.id)) stageInstrument(instrument);
-                return instrument;
-            });
+            pending = instrumentService.findOrCreateInstrument(hint, { persist: false })
+                .then(instrument => (db.getInstrumentById(instrument.id) ? instrument : stageInstrument(instrument)));
             instrumentCache.set(key, pending);
         }
         return pending;
@@ -270,7 +283,7 @@ export async function parseFile(
     // New instruments are denominated in the target account currency (EUR for a PEA, not USD)
     const accountCurrency = db.getAccountById(config.accountId)?.defaultCurrency;
     // Where the assets are held steers their class; a crypto institution is also their exchange
-    const { accountType, instituteType, exchange: exchangeAccountName } = getAccountContext(config.accountId);
+    const { accountType, instituteType, exchange: exchangeAccountName, holdsCrypto } = getAccountContext(config.accountId);
     // File-wide conventions (day/month order, decimal separator, amount signs), read once
     const rowContext = buildRowContext(headers, rows, mappings, {
         mode: config.mode,
@@ -278,17 +291,19 @@ export async function parseFile(
         delimiter,
         referenceDate: config.referenceDate,
         accountCurrency,
-        accountType
+        accountType,
+        cryptoAccount: holdsCrypto
     });
 
-    // Parse each row
-    const candidates: StagedTransaction[] = await Promise.all(rows.map(async (row, rowIndex) => {
+    // One line of the review per operation of the file
+    const candidates: StagedTransaction[] = await Promise.all(readLines(rows, rowContext).map(async ({ row, rowIndex, normalized }) => {
         const rawRowObj: Record<string, string> = {};
         headers.forEach((h, i) => { rawRowObj[h] = row[i] || ''; });
         const { sanitized: originalRow } = validateCSVRow(rawRowObj);
 
-        const normalized = normalizeRow(row, rowContext);
         const { parsed, hashParts } = normalized;
+        // The reference two rows share holds in this file and this account only
+        if (parsed.metadata?.swapId) parsed.metadata = { ...parsed.metadata, swapId: `${config.accountId}:${fileHash.slice(0, 12)}:${parsed.metadata.swapId}` };
 
         const rowHash = await computeRowHash(
             hashParts.date,
@@ -317,7 +332,8 @@ export async function parseFile(
                     network,
                     contractAddress,
                     accountType,
-                    instituteType
+                    instituteType,
+                    ...(normalized.isCoin ? { type: 'crypto' as const } : {})
                 });
                 instrumentId = instrument.id;
                 parsed.instrumentId = instrumentId;
@@ -326,6 +342,20 @@ export async function parseFile(
                 // Instrument resolution failed — will be caught by validation
             }
         }
+
+        // What the line also moves has its own asset: another coin, or the currency that paid
+        const also = normalized.also && await Promise.all(normalized.also.map(async row => {
+            const symbol = row.assetSymbol ?? '';
+            const instrument = await resolveInstrument({
+                symbol,
+                denominationCurrency: isCurrency(symbol) ? symbol : accountCurrency,
+                exchange: exchangeAccountName,
+                accountType,
+                instituteType,
+                ...(isCurrency(symbol) ? {} : { type: 'crypto' as const })
+            }).catch(() => undefined);
+            return { ...row, instrumentId: instrument?.id };
+        }));
 
         // Store raw row in metadata
         // A bank statement line keeps only its bank hints: a checking account adds hundreds of rows a
@@ -371,6 +401,7 @@ export async function parseFile(
             originalRow,
             originalRowArray: row,
             parsed,
+            ...(also ? { also } : {}),
             rowHash,
             ...(legacyRowHash ? { legacyRowHash } : {}),
             status,
@@ -380,6 +411,7 @@ export async function parseFile(
     }));
 
     flagDuplicates(candidates, existingHashCounts);
+    flagRecordedRows(candidates, config.accountId);
     flagOversells(candidates, config.accountId);
 
     // Calculate stats
@@ -424,6 +456,24 @@ export function flagDuplicates(candidates: StagedTransaction[], storedCounts: Ma
 }
 
 /**
+ * A row the account already has under another shape is a duplicate too: a transaction a wallet sync read on its
+ * blockchain (the file gives its hash), or a row of this account that GlassFolio exported (the file gives its id).
+ */
+function flagRecordedRows(candidates: StagedTransaction[], accountId: string): void {
+    if (!candidates.some(candidate => candidate.parsed.externalId)) return;
+    const recorded = new Set<string>();
+    for (const row of db.getUnifiedTransactionsByAccount(accountId)) {
+        recorded.add(hashKey(row.id));
+        if (typeof row.metadata?.txHash === 'string') recorded.add(hashKey(row.metadata.txHash));
+    }
+    for (const candidate of candidates) {
+        if (candidate.status === 'error' || !candidate.parsed.externalId || !recorded.has(hashKey(candidate.parsed.externalId))) continue;
+        candidate.status = 'duplicate';
+        candidate.resolution = 'skip';
+    }
+}
+
+/**
  * Warn (never reject) when a sell exceeds what the account holds at that date: earlier imports
  * plus earlier rows of this file. Partial histories are normal, so this stays a warning.
  */
@@ -442,25 +492,26 @@ export function flagOversells(candidates: StagedTransaction[], accountId: string
     );
 
     for (const { candidate } of importable) {
-        const { parsed } = candidate;
-        const asset = parsed.instrumentId || parsed.assetIsin || parsed.assetSymbol;
-        if (!asset || !parsed.type) continue;
-        const symbol = parsed.assetSymbol || asset;
-        if (symbol && (VALID_FIAT_CURRENCIES as readonly string[]).includes(symbol) && !parsed.assetIsin) continue;
+        for (const row of journalRowsOf(candidate)) {
+            const asset = row.instrumentId || row.assetIsin || row.assetSymbol;
+            if (!asset || !row.type) continue;
+            const symbol = row.assetSymbol || asset;
+            if (symbol && (VALID_FIAT_CURRENCIES as readonly string[]).includes(symbol) && !row.assetIsin) continue;
 
-        const key = `${accountId}:${asset}`;
-        const quantity = resolveQuantity({ quantity: parsed.quantity, amountPrimary: parsed.amountPrimary ?? '0', priceUnit: parsed.priceUnit });
-        const current = held.get(key) ?? 0;
+            const key = `${accountId}:${asset}`;
+            const current = held.get(key) ?? 0;
+            const change = changeOf(row, candidate);
 
-        if (parsed.type === 'BUY' || parsed.type === 'DEPOSIT') {
-            held.set(key, current + quantity);
-        } else if (parsed.type === 'SELL' || parsed.type === 'WITHDRAW') {
-            const problem = validationService.validateSellQuantity(String(quantity), String(current), symbol);
-            if (problem && quantity > current + QTY_TOLERANCE) {
-                candidate.errors.push({ ...problem, severity: 'warning' });
-                if (candidate.status === 'valid') candidate.status = 'warning';
+            if (row.type === 'SELL' || row.type === 'WITHDRAW' || (row.type === 'SWAP' && change < 0)) {
+                const problem = validationService.validateSellQuantity(String(-change), String(current), symbol);
+                // Stablecoins are the cash of an exchange: a file rarely tells where they come from
+                const isCash = row.type === 'SWAP' && STABLECOINS.has(symbol);
+                if (problem && !isCash && -change > current + QTY_TOLERANCE) {
+                    candidate.errors.push({ ...problem, severity: 'warning' });
+                    if (candidate.status === 'valid') candidate.status = 'warning';
+                }
             }
-            held.set(key, Math.max(0, current - quantity));
+            held.set(key, Math.max(0, current + change));
         }
     }
 }
@@ -472,6 +523,22 @@ const QTY_TOLERANCE = 1e-9;
 // BATCH COMMIT
 // ============================================================================
 
+/** Units a row of the review will move once it is imported: the legs of an exchange have a direction when they are linked. */
+const changeOf = (row: Partial<UnifiedTransaction>, line: Pick<StagedTransaction, 'also'>): number =>
+    quantityDelta({ ...row, amountPrimary: row.amountPrimary ?? '0', metadata: line.also ? { ...row.metadata, swapId: 'review' } : row.metadata } as UnifiedTransaction);
+
+/** What a line moves besides its own asset, signed: the other coin of an exchange, the money that paid, the coins of a fee. */
+export const movesBeside = (line: Pick<StagedTransaction, 'also'>): { symbol: string; change: string; isFee: boolean }[] =>
+    (line.also ?? []).map(row => ({ symbol: row.assetSymbol ?? '', change: decimalText(changeOf(row, line)), isFee: row.type === 'EXPENSE' }));
+
+const isLegGiven = (row: Partial<UnifiedTransaction>): boolean => row.type === 'SWAP' && parseFloat(row.quantity ?? '') < 0;
+
+/** Every row a line writes in the journal: the coin given before the coin received, which takes its cost; the fees last. */
+function journalRowsOf(staged: StagedTransaction): Partial<UnifiedTransaction>[] {
+    const rank = (row: Partial<UnifiedTransaction>): number => (isLegGiven(row) ? 0 : row.type === 'EXPENSE' ? 2 : 1);
+    return staged.also ? [staged.parsed, ...staged.also].sort((a, b) => rank(a) - rank(b)) : [staged.parsed];
+}
+
 /**
  * The assets the rows of an import point at (one entry per asset), drafts included. Recomputed after
  * an asset is edited or merged in the review.
@@ -479,10 +546,9 @@ const QTY_TOLERANCE = 1e-9;
 export function describeImportInstruments(candidates: StagedTransaction[]): ImportInstrumentSummary[] {
     const counts = new Map<string, number>();
     for (const staged of candidates) {
-        const id = staged.parsed.instrumentId;
-        if (!id) continue;
-        const resolved = resolveInstrumentId(id);
-        counts.set(resolved, (counts.get(resolved) ?? 0) + 1);
+        // A line counts once for an asset it moves twice (a fee paid in the coin bought)
+        const used = new Set(journalRowsOf(staged).flatMap(row => row.instrumentId || []).map(resolveInstrumentId));
+        for (const id of used) counts.set(id, (counts.get(id) ?? 0) + 1);
     }
     const summaries: ImportInstrumentSummary[] = [];
     for (const [id, rowCount] of counts) {
@@ -512,8 +578,7 @@ export async function resolveStagedInstrument(
         },
         { persist: false }
     );
-    if (!db.getInstrumentById(instrument.id)) stageInstrument(instrument);
-    return instrument;
+    return db.getInstrumentById(instrument.id) ? instrument : stageInstrument(instrument);
 }
 
 /** Validates a row again after the user edited it or its asset, with the same rules as the parse. */
@@ -546,10 +611,21 @@ export function revalidateStagedRow(staged: StagedTransaction, mode: ImportMode)
             : validation.warnings.length > 0 ? 'warning' : 'valid';
     return {
         ...staged,
+        // One operation, one moment
+        ...(staged.also ? { also: staged.also.map(row => ({ ...row, transactionDate: parsed.transactionDate })) } : {}),
         errors: [...validation.errors, ...validation.warnings],
         status,
         resolution: hasErrors ? 'skip' : staged.status === 'error' && staged.resolution === 'skip' ? 'pending' : staged.resolution
     };
+}
+
+/** Ties the rows of one line: the coins of an exchange to each other, a fee to what it paid for. */
+function linkRows(rows: UnifiedTransaction[], exchangeId: string): UnifiedTransaction[] {
+    const paidFor = rows.find(row => isLegGiven(row)) ?? rows.find(row => row.type !== 'EXPENSE');
+    return rows.map(row => {
+        if (row.type === 'SWAP') return { ...row, metadata: { ...row.metadata, swapId: exchangeId } };
+        return row.type === 'EXPENSE' && paidFor ? { ...row, metadata: { ...row.metadata, feeOf: paidFor.id } } : row;
+    });
 }
 
 /** Where committed rows come from, for batches not produced by a file (TGLA-221). */
@@ -622,51 +698,59 @@ export async function commitBatch(
         transactionManager.begin();
 
         // A draft that was lost (another analysis ran meanwhile) is rebuilt from its row, so no row loses its asset
+        const withAsset = async (row: Partial<UnifiedTransaction>): Promise<Partial<UnifiedTransaction>> => {
+            const id = row.instrumentId ? resolveInstrumentId(row.instrumentId) : '';
+            if (!id || isStagedInstrument(id) || db.getInstrumentById(id)) return row;
+            const rebuilt = await resolveStagedInstrument({ symbol: row.assetSymbol, isin: row.assetIsin }, accountId);
+            return { ...row, instrumentId: rebuilt?.id };
+        };
         for (const staged of toImport) {
-            const id = staged.parsed.instrumentId ? resolveInstrumentId(staged.parsed.instrumentId) : '';
-            if (id && !isStagedInstrument(id) && !db.getInstrumentById(id)) {
-                const rebuilt = await resolveStagedInstrument({ symbol: staged.parsed.assetSymbol, isin: staged.parsed.assetIsin }, accountId);
-                staged.parsed = { ...staged.parsed, instrumentId: rebuilt?.id };
-            }
+            staged.parsed = await withAsset(staged.parsed);
+            if (staged.also) staged.also = await Promise.all(staged.also.map(withAsset));
         }
-        addedInstrumentIds = commitStagedInstruments(toImport.map(t => t.parsed.instrumentId).filter((id): id is string => Boolean(id)));
+        addedInstrumentIds = commitStagedInstruments(toImport.flatMap(journalRowsOf).map(row => row.instrumentId).filter((id): id is string => Boolean(id)));
 
         // Convert to UnifiedTransaction
-        const unifiedTxs: UnifiedTransaction[] = toImport.map(staged => ({
+        const toUnified = (row: Partial<UnifiedTransaction>, rowHash: string): UnifiedTransaction => ({
             id: `utx-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
             ownerId: userId,
             batchId,
             accountId,
-            instrumentId: resolveInstrumentId(staged.parsed.instrumentId || ''),
-            rowHash: staged.rowHash,
-            externalId: staged.parsed.externalId,
+            instrumentId: resolveInstrumentId(row.instrumentId || ''),
+            rowHash,
+            externalId: row.externalId,
             sourceOrigin: options.sourceOrigin ?? ('FILE' as SourceOrigin),
             isSynthetic: false,
             // Bank movements of checking and savings accounts feed the cash flow, not the tax engine (Epic E52)
-            isFiscal: staged.parsed.isFiscal ?? true,
+            isFiscal: row.isFiscal ?? true,
             sourceMode: mode,
-            transactionDate: staged.parsed.transactionDate || now,
-            valueDate: staged.parsed.valueDate,
-            type: staged.parsed.type || 'BUY',
-            subType: staged.parsed.subType,
-            rawType: staged.parsed.rawType || 'Unknown',
-            label: staged.parsed.label,
-            rawLabel: staged.parsed.rawLabel || '',
-            amountPrimary: staged.parsed.amountPrimary || '0',
-            assetSymbol: staged.parsed.assetSymbol || 'UNKNOWN',
-            assetIsin: staged.parsed.assetIsin,
-            priceUnit: staged.parsed.priceUnit,
-            quantity: staged.parsed.quantity,
-            feeAmount: staged.parsed.feeAmount,
-            feeAsset: staged.parsed.feeAsset,
-            taxAmount: staged.parsed.taxAmount,
-            originalCurrency: staged.parsed.originalCurrency,
-            fxRate: staged.parsed.fxRate,
-            balanceAfter: staged.parsed.balanceAfter,
+            transactionDate: row.transactionDate || now,
+            valueDate: row.valueDate,
+            type: row.type || 'BUY',
+            subType: row.subType,
+            rawType: row.rawType || 'Unknown',
+            label: row.label,
+            rawLabel: row.rawLabel || '',
+            amountPrimary: row.amountPrimary || '0',
+            assetSymbol: row.assetSymbol || 'UNKNOWN',
+            assetIsin: row.assetIsin,
+            priceUnit: row.priceUnit,
+            quantity: row.quantity,
+            feeAmount: row.feeAmount,
+            feeAsset: row.feeAsset,
+            taxAmount: row.taxAmount,
+            originalCurrency: row.originalCurrency,
+            fxRate: row.fxRate,
+            balanceAfter: row.balanceAfter,
             createdAt: now,
             updatedAt: now,
             version: 1,
-            metadata: staged.parsed.metadata
+            metadata: row.metadata
+        });
+        const unifiedTxs = await withPositionRates(toImport.flatMap(staged => {
+            // Only the row of the line itself is recognised when the file comes back; its others follow it
+            const rows = journalRowsOf(staged).map(row => toUnified(row, row === staged.parsed ? staged.rowHash : ''));
+            return staged.also ? linkRows(rows, `${batchId}:${staged.id}`) : rows;
         }));
 
         // Create batch record
@@ -733,32 +817,7 @@ export async function commitBatch(
  */
 export async function rollbackBatch(batchId: string): Promise<{ deleted: number; success: boolean; error?: string }> {
     await delay(200);
-
-    try {
-        transactionManager.begin();
-
-        // Mark for deletion
-        transactionManager.deleteTransactionsByBatch(batchId);
-        transactionManager.updateBatchStatus(batchId, 'rolled_back');
-
-        // Commit
-        const result = transactionManager.commit();
-
-        if (result.success) {
-            // Recalculate positions
-            await recalculatePositions();
-            return { deleted: result.transactionCount, success: true };
-        }
-
-        return { deleted: 0, success: false, error: result.error };
-    } catch (error) {
-        transactionManager.rollback();
-        return {
-            deleted: 0,
-            success: false,
-            error: error instanceof Error ? error.message : 'Rollback failed'
-        };
-    }
+    return rollbackBatches([batchId]);
 }
 
 /**
@@ -775,6 +834,9 @@ export async function rollbackBatches(batchIds: string[]): Promise<{ deleted: nu
         }
         const result = transactionManager.commit();
         if (!result.success) return { deleted: 0, success: false, error: result.error };
+        // A wallet whose rows are gone is read from the start at its next sync
+        const undone = db.getImportBatches().filter(batch => batchIds.includes(batch.id));
+        await connectionService.readFromStart(undone.flatMap(batch => batch.metadata?.connectionId ?? []));
         await recalculatePositions();
         return { deleted: result.transactionCount, success: true };
     } catch (error) {

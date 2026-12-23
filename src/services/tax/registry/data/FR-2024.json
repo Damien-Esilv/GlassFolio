@@ -1,0 +1,665 @@
+{
+  "schemaVersion": 1,
+  "countryCode": "FR",
+  "taxYear": "2024",
+  "revision": 5,
+  "status": "final",
+  "currency": "EUR",
+  "period": {
+    "start": "2024-01-01",
+    "end": "2024-12-31"
+  },
+  "sources": [
+    {
+      "id": "brochure-ir",
+      "sourceName": "DGFiP — Brochure pratique de l'impôt sur le revenu 2025",
+      "sourceUrl": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2025/accueil.htm",
+      "officialReference": "CGI, art. 125-0 A, 150-0 A à 150-0 D, 158, 163 quinquies D, 197 et 200 A ; CSS, art. L. 136-6 à L. 136-8 ; ordonnance n° 96-50, art. 15 et 16",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "bareme",
+      "sourceName": "Loi de finances pour 2025 — indexation du barème (revenus 2024)",
+      "sourceUrl": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2025/accueil.htm",
+      "officialReference": "Loi n° 2025-127 du 14 février 2025, art. 2 ; CGI, art. 197",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "crypto",
+      "sourceName": "impots.gouv.fr — Déclarer les plus ou moins-values sur cessions d'actifs numériques",
+      "sourceUrl": "https://www.impots.gouv.fr/particulier/questions/comment-declarer-les-plus-ou-moins-values-sur-cessions-dactifs-numeriques",
+      "officialReference": "CGI, art. 150 VH bis",
+      "effectiveFrom": "2019-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "objets-precieux",
+      "sourceName": "BOFiP — Taxe forfaitaire sur les objets précieux et plus-values sur biens meubles",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/4151-PGP.html/identifiant=BOI-RPPM-PVBMC-20-10-20181231",
+      "officialReference": "CGI, art. 150 UA, 150 VI à 150 VM",
+      "effectiveFrom": "2014-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "pea",
+      "sourceName": "Service-Public.fr — Plan d'épargne en actions (PEA)",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2385",
+      "officialReference": "CMF, art. L. 221-30 à L. 221-32-3 ; CGI, art. 157-5° bis et 163 quinquies D",
+      "effectiveFrom": "2019-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "assurance-vie",
+      "sourceName": "Service-Public.fr — Contrat d'assurance-vie",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F15274",
+      "officialReference": "CGI, art. 125-0 A",
+      "effectiveFrom": "2018-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "ifi",
+      "sourceName": "Service-Public.fr — Calcul de l'impôt sur la fortune immobilière (IFI)",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F138",
+      "officialReference": "CGI, art. 964 et 977",
+      "effectiveFrom": "2018-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "comptes-etrangers",
+      "sourceName": "DGFiP — Formulaire n° 3916-3916-bis et sa notice",
+      "sourceUrl": "https://www.impots.gouv.fr/sites/default/files/formulaires/3916/2026/3916_5454.pdf",
+      "officialReference": "CGI, art. 1649 A, 1649 bis C et 1736",
+      "effectiveFrom": "2020-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "form-2086",
+      "sourceName": "DGFiP — Notice du formulaire n° 2086",
+      "sourceUrl": "https://static.impots.gouv.fr/tdir/static/2026-02-16T11:45:24Z/aide/notices/notices2021/2086/notice2086.pdf",
+      "officialReference": "Formulaire 2086, lignes 211 à 224 ; CGI, art. 150 VH bis",
+      "effectiveFrom": "2019-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "revenus-fonciers",
+      "sourceName": "impots.gouv.fr — Revenus fonciers : micro-foncier et régime réel",
+      "sourceUrl": "https://www.impots.gouv.fr/particulier/location-vide-de-meubles",
+      "officialReference": "CGI, art. 28, 31 et 32",
+      "effectiveFrom": "2017-01-01",
+      "lastVerifiedAt": "2026-12-22",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "deficit-foncier",
+      "sourceName": "BOFiP — Imputation des déficits fonciers (BOI-RFPI-BASE-30-20)",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/3922-PGP.html",
+      "officialReference": "CGI, art. 156, I-3° ; LF 2026 (loi n° 2026-103), art. 47",
+      "effectiveFrom": "2023-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "lmnp",
+      "sourceName": "impots.gouv.fr — Location meublée : régimes micro-BIC et réel",
+      "sourceUrl": "https://www.impots.gouv.fr/particulier/location-meublee",
+      "officialReference": "CGI, art. 50-0, 39 C et 155 IV ; loi n° 2024-1039 (loi Le Meur)",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-22",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "lmnp-amortissement",
+      "sourceName": "BOFiP — Amortissements et petits matériels (BOI-BIC-AMT-20-20, BOI-BIC-CHG-20-30-10)",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/4010-PGP.html",
+      "officialReference": "CGI, art. 39, 1-2° et 39 C ; BOI-BIC-CHG-20-30-10",
+      "effectiveFrom": "2012-09-12",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "assurance-vie-deces",
+      "sourceName": "impots.gouv.fr — Je suis bénéficiaire d'une assurance-vie, comment la déclarer ?",
+      "sourceUrl": "https://www.impots.gouv.fr/particulier/questions/je-suis-beneficiaire-dune-assurance-vie-comment-la-declarer",
+      "officialReference": "CGI, art. 990 I et 757 B",
+      "effectiveFrom": "2014-01-01",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "donations",
+      "sourceName": "Service-Public.fr — Droits de donation selon le lien de parenté",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14203",
+      "officialReference": "CGI, art. 779 et 784",
+      "effectiveFrom": "2012-08-17",
+      "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    }
+  ],
+  "params": {
+    "pfu": {
+      "incomeTax": {
+        "kind": "rate",
+        "value": 0.128,
+        "sourceId": "brochure-ir"
+      }
+    },
+    "socialContributions": {
+      "csgInvestmentIncome": {
+        "kind": "rate",
+        "value": 0.092,
+        "sourceId": "brochure-ir"
+      },
+      "csgCapitalGains": {
+        "kind": "rate",
+        "value": 0.092,
+        "sourceId": "brochure-ir"
+      },
+      "csgReducedCategories": {
+        "kind": "rate",
+        "value": 0.092,
+        "sourceId": "brochure-ir"
+      },
+      "crds": {
+        "kind": "rate",
+        "value": 0.005,
+        "sourceId": "brochure-ir"
+      },
+      "solidarityLevy": {
+        "kind": "rate",
+        "value": 0.075,
+        "sourceId": "brochure-ir"
+      },
+      "deductibleCsg": {
+        "kind": "rate",
+        "value": 0.068,
+        "sourceId": "brochure-ir"
+      }
+    },
+    "incomeTax": {
+      "brackets": {
+        "kind": "brackets",
+        "sourceId": "bareme",
+        "value": [
+          {
+            "from": 0,
+            "to": 11497,
+            "rate": 0
+          },
+          {
+            "from": 11497,
+            "to": 29315,
+            "rate": 0.11
+          },
+          {
+            "from": 29315,
+            "to": 83823,
+            "rate": 0.3
+          },
+          {
+            "from": 83823,
+            "to": 180294,
+            "rate": 0.41
+          },
+          {
+            "from": 180294,
+            "to": null,
+            "rate": 0.45
+          }
+        ]
+      },
+      "dividendAllowanceRate": {
+        "kind": "rate",
+        "value": 0.4,
+        "sourceId": "brochure-ir"
+      }
+    },
+    "earnedIncome": {
+      "salaryDeductionRate": {
+        "kind": "rate",
+        "value": 0.1,
+        "sourceId": "brochure-ir"
+      },
+      "salaryDeductionMinimum": {
+        "kind": "amount",
+        "value": 504,
+        "sourceId": "brochure-ir"
+      },
+      "salaryDeductionMaximum": {
+        "kind": "amount",
+        "value": 14426,
+        "sourceId": "brochure-ir"
+      },
+      "pensionAllowanceRate": {
+        "kind": "rate",
+        "value": 0.1,
+        "sourceId": "brochure-ir"
+      },
+      "pensionAllowanceMinimum": {
+        "kind": "amount",
+        "value": 450,
+        "sourceId": "brochure-ir"
+      },
+      "pensionAllowanceMaximum": {
+        "kind": "amount",
+        "value": 4399,
+        "sourceId": "brochure-ir"
+      }
+    },
+    "securities": {
+      "lossCarryForward": {
+        "kind": "count",
+        "value": 10,
+        "unit": "years",
+        "sourceId": "brochure-ir"
+      }
+    },
+    "crypto": {
+      "exemptionThreshold": {
+        "kind": "amount",
+        "value": 305,
+        "sourceId": "crypto"
+      }
+    },
+    "movables": {
+      "metalsFlatTax": {
+        "kind": "rate",
+        "value": 0.11,
+        "sourceId": "objets-precieux"
+      },
+      "objectsFlatTax": {
+        "kind": "rate",
+        "value": 0.06,
+        "sourceId": "objets-precieux"
+      },
+      "flatTaxCrds": {
+        "kind": "rate",
+        "value": 0.005,
+        "sourceId": "objets-precieux"
+      },
+      "objectsExemptionThreshold": {
+        "kind": "amount",
+        "value": 5000,
+        "sourceId": "objets-precieux"
+      },
+      "gainsIncomeTax": {
+        "kind": "rate",
+        "value": 0.19,
+        "sourceId": "objets-precieux"
+      },
+      "abatementPerYear": {
+        "kind": "rate",
+        "value": 0.05,
+        "sourceId": "objets-precieux"
+      },
+      "abatementStartsAfter": {
+        "kind": "count",
+        "value": 2,
+        "unit": "years",
+        "sourceId": "objets-precieux"
+      },
+      "exemptAfter": {
+        "kind": "count",
+        "value": 22,
+        "unit": "years",
+        "sourceId": "objets-precieux"
+      }
+    },
+    "pea": {
+      "depositCap": {
+        "kind": "amount",
+        "value": 150000,
+        "sourceId": "pea"
+      },
+      "combinedCapWithPme": {
+        "kind": "amount",
+        "value": 225000,
+        "sourceId": "pea"
+      },
+      "taxFreeAfter": {
+        "kind": "count",
+        "value": 5,
+        "unit": "years",
+        "sourceId": "pea"
+      }
+    },
+    "lifeInsurance": {
+      "allowanceSingle": {
+        "kind": "amount",
+        "value": 4600,
+        "sourceId": "assurance-vie"
+      },
+      "allowanceCouple": {
+        "kind": "amount",
+        "value": 9200,
+        "sourceId": "assurance-vie"
+      },
+      "reducedRateAfter": {
+        "kind": "count",
+        "value": 8,
+        "unit": "years",
+        "sourceId": "assurance-vie"
+      },
+      "reducedRate": {
+        "kind": "rate",
+        "value": 0.075,
+        "sourceId": "assurance-vie"
+      },
+      "premiumsThreshold": {
+        "kind": "amount",
+        "value": 150000,
+        "sourceId": "assurance-vie"
+      },
+      "deathAllowancePerBeneficiary": {
+        "kind": "amount",
+        "value": 152500,
+        "sourceId": "assurance-vie-deces"
+      },
+      "premiumsBeforeAge": {
+        "kind": "count",
+        "value": 70,
+        "unit": "years",
+        "sourceId": "assurance-vie-deces"
+      }
+    },
+    "gifts": {
+      "childAllowance": {
+        "kind": "amount",
+        "value": 100000,
+        "sourceId": "donations"
+      },
+      "renewalAfter": {
+        "kind": "count",
+        "value": 15,
+        "unit": "years",
+        "sourceId": "donations"
+      }
+    },
+    "wealthTax": {
+      "realEstateThreshold": {
+        "kind": "amount",
+        "value": 1300000,
+        "sourceId": "ifi"
+      }
+    },
+    "rentalIncome": {
+      "microThreshold": {
+        "kind": "amount",
+        "value": 15000,
+        "sourceId": "revenus-fonciers"
+      },
+      "microAllowance": {
+        "kind": "rate",
+        "value": 0.3,
+        "sourceId": "revenus-fonciers"
+      },
+      "deficitCap": {
+        "kind": "amount",
+        "value": 10700,
+        "sourceId": "deficit-foncier"
+      },
+      "deficitEnergyCap": {
+        "kind": "amount",
+        "value": 21400,
+        "sourceId": "deficit-foncier"
+      },
+      "deficitCarryForward": {
+        "kind": "count",
+        "value": 10,
+        "unit": "years",
+        "sourceId": "deficit-foncier"
+      }
+    },
+    "furnishedLetting": {
+      "longTermThreshold": {
+        "kind": "amount",
+        "value": 77700,
+        "sourceId": "lmnp"
+      },
+      "longTermAllowance": {
+        "kind": "rate",
+        "value": 0.5,
+        "sourceId": "lmnp"
+      },
+      "touristClassifiedThreshold": {
+        "kind": "amount",
+        "value": 188700,
+        "sourceId": "lmnp"
+      },
+      "touristClassifiedAllowance": {
+        "kind": "rate",
+        "value": 0.71,
+        "sourceId": "lmnp"
+      },
+      "touristUnclassifiedThreshold": {
+        "kind": "amount",
+        "value": 77700,
+        "sourceId": "lmnp"
+      },
+      "touristUnclassifiedAllowance": {
+        "kind": "rate",
+        "value": 0.5,
+        "sourceId": "lmnp"
+      },
+      "smallEquipmentThreshold": {
+        "kind": "amount",
+        "value": 500,
+        "sourceId": "lmnp-amortissement"
+      },
+      "furnitureUsefulLife": {
+        "kind": "count",
+        "value": 7,
+        "unit": "years",
+        "sourceId": "lmnp-amortissement"
+      },
+      "buildingUsefulLife": {
+        "kind": "count",
+        "value": 30,
+        "unit": "years",
+        "sourceId": "lmnp-amortissement"
+      },
+      "landShare": {
+        "kind": "rate",
+        "value": 0.15,
+        "sourceId": "lmnp-amortissement"
+      },
+      "professionalThreshold": {
+        "kind": "amount",
+        "value": 23000,
+        "sourceId": "lmnp"
+      },
+      "deficitCarryForward": {
+        "kind": "count",
+        "value": 10,
+        "unit": "years",
+        "sourceId": "lmnp"
+      }
+    },
+    "foreignAccounts": {
+      "bankAccountPenalty": {
+        "kind": "amount",
+        "value": 1500,
+        "sourceId": "comptes-etrangers"
+      },
+      "cryptoAccountPenalty": {
+        "kind": "amount",
+        "value": 750,
+        "sourceId": "comptes-etrangers"
+      }
+    }
+  },
+  "forms": [
+    {
+      "formId": "2042",
+      "boxId": "1AJ",
+      "concept": "salaries",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1AP",
+      "concept": "unemployment_benefits",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1AS",
+      "concept": "pensions",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "2DC",
+      "concept": "dividends_with_allowance",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "2TR",
+      "concept": "other_investment_income",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "2CK",
+      "concept": "advance_flat_tax_paid",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "2AB",
+      "concept": "foreign_tax_credit",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "2BH",
+      "concept": "income_already_taxed_social_deductible_csg",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "2OP",
+      "concept": "progressive_scale_option",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "2CH",
+      "concept": "life_insurance_income_over_8_years",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "3VG",
+      "concept": "securities_net_gain",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "3VH",
+      "concept": "securities_net_loss",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8TT",
+      "concept": "foreign_contracts",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8UU",
+      "concept": "foreign_accounts",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-C",
+      "boxId": "3AN",
+      "concept": "crypto_net_gain",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-C",
+      "boxId": "3BN",
+      "concept": "crypto_net_loss",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2086",
+      "boxId": "211",
+      "concept": "cession_date",
+      "sourceId": "form-2086"
+    },
+    {
+      "formId": "2086",
+      "boxId": "212",
+      "concept": "portfolio_value",
+      "sourceId": "form-2086"
+    },
+    {
+      "formId": "2086",
+      "boxId": "213",
+      "concept": "cession_price",
+      "sourceId": "form-2086"
+    },
+    {
+      "formId": "2086",
+      "boxId": "214",
+      "concept": "cession_fees",
+      "sourceId": "form-2086"
+    },
+    {
+      "formId": "2086",
+      "boxId": "215",
+      "concept": "cession_net_of_fees",
+      "sourceId": "form-2086"
+    },
+    {
+      "formId": "2086",
+      "boxId": "217",
+      "concept": "cession_net_of_balancing",
+      "sourceId": "form-2086"
+    },
+    {
+      "formId": "2086",
+      "boxId": "218",
+      "concept": "cession_net",
+      "sourceId": "form-2086"
+    },
+    {
+      "formId": "2086",
+      "boxId": "220",
+      "concept": "total_acquisition_price",
+      "sourceId": "form-2086"
+    },
+    {
+      "formId": "2086",
+      "boxId": "221",
+      "concept": "prior_capital_fractions",
+      "sourceId": "form-2086"
+    },
+    {
+      "formId": "2086",
+      "boxId": "223",
+      "concept": "net_acquisition_price",
+      "sourceId": "form-2086"
+    },
+    {
+      "formId": "2086",
+      "boxId": "224",
+      "concept": "cession_result",
+      "sourceId": "form-2086"
+    }
+  ]
+}

@@ -81,11 +81,81 @@ describe('accountManagementService', () => {
 describe('checking and savings accounts (Epic E52)', () => {
   it('a checking account becomes a savings account and back; an investment account keeps its type', async () => {
     db.saveAccounts([...db.getAccounts(), { id: 'acc-cc', ownerId: 'u', instituteId: 'inst-bourso', name: 'Courant', type: 'checking', wrapperType: 'OTHER', defaultCurrency: 'EUR', isActive: true } as never]);
-    expect(await accountManagementService.setCashAccountKind('acc-cc', 'savings')).toEqual({ success: true });
+    expect(await accountManagementService.setCashAccountKind('acc-cc', 'livret')).toEqual({ success: true });
     expect(db.getAccountById('acc-cc')).toMatchObject({ type: 'savings', wrapperType: 'LIVRET' });
+    // A taxed savings account (compte sur livret, term deposit) is not a tax wrapper
+    expect(await accountManagementService.setCashAccountKind('acc-cc', 'savings')).toEqual({ success: true });
+    expect(db.getAccountById('acc-cc')).toMatchObject({ type: 'savings', wrapperType: 'OTHER' });
     expect(await accountManagementService.setCashAccountKind('acc-cc', 'checking')).toEqual({ success: true });
     expect(db.getAccountById('acc-cc')).toMatchObject({ type: 'checking', wrapperType: 'OTHER' });
     expect(await accountManagementService.setCashAccountKind('acc-pea', 'savings')).toEqual({ success: false, error: 'not_cash_account' });
     expect(db.getAccountById('acc-pea')).toMatchObject({ type: 'investment', wrapperType: 'PEA' });
+  });
+});
+
+describe('institution country (Epic E55)', () => {
+  it('sets an ISO code or OTHER, and refuses anything else', async () => {
+    expect(await accountManagementService.setInstitutionCountry('inst-bourso', 'de')).toEqual({ success: true });
+    expect(db.getInstitutes().find(i => i.id === 'inst-bourso')?.country).toBe('DE');
+    expect(await accountManagementService.setInstitutionCountry('inst-bourso', 'OTHER')).toEqual({ success: true });
+    expect(await accountManagementService.setInstitutionCountry('inst-bourso', 'Allemagne')).toEqual({ success: false, error: 'invalid_country' });
+    expect(await accountManagementService.setInstitutionCountry('nope', 'FR')).toEqual({ success: false, error: 'not_found' });
+    const listed = await accountManagementService.listInstitutions();
+    expect(listed.find(i => i.id === 'inst-bourso')?.country).toBe('OTHER');
+  });
+});
+
+
+describe('what a declaration asks about an institution and an account (TGLA-360)', () => {
+  const institution = async (id: string) => (await accountManagementService.listInstitutions()).find(item => item.id === id)!;
+  const account = async (id: string) => (await accountManagementService.listInstitutions()).flatMap(item => item.accounts).find(item => item.id === id)!;
+
+  it('keeps the registered name, address and website of an institution, one by one', async () => {
+    expect(await accountManagementService.setInstitutionDetails('inst-old', { legalName: ' Old Broker Ltd ', address: '1 Main Street, Dublin', website: 'www.oldbroker.ie' })).toEqual({ success: true });
+    expect(await institution('inst-old')).toMatchObject({ legalName: 'Old Broker Ltd', address: '1 Main Street, Dublin', website: 'https://www.oldbroker.ie' });
+    // Only what is given changes, and an empty text clears it
+    expect(await accountManagementService.setInstitutionDetails('inst-old', { address: '  ' })).toEqual({ success: true });
+    expect(await institution('inst-old')).toMatchObject({ legalName: 'Old Broker Ltd', website: 'https://www.oldbroker.ie' });
+    expect(await institution('inst-old')).not.toHaveProperty('address');
+  });
+
+  it.each(['a broker', 'javascript:alert(1)', 'ftp://oldbroker.ie', 'localhost'])('refuses %s as a website', async website => {
+    expect(await accountManagementService.setInstitutionDetails('inst-old', { address: 'Dublin', website })).toEqual({ success: false, error: 'invalid_website' });
+    expect(await institution('inst-old')).not.toHaveProperty('address');
+  });
+
+  it('keeps the dates of an account and only the end of its number', async () => {
+    expect(await accountManagementService.setAccountDetails('acc-cto', { openedAt: '2019-05-02', numberEnding: 'IE12 BOFI 9000 0112 3456' })).toEqual({ success: true });
+    expect(await account('acc-cto')).toMatchObject({ openedAt: '2019-05-02', numberEnding: '3456' });
+    expect(JSON.stringify(db.getAccounts())).not.toContain('9000');
+    expect(await accountManagementService.setAccountDetails('acc-cto', { openedAt: '' })).toEqual({ success: true });
+    expect(await account('acc-cto')).not.toHaveProperty('openedAt');
+    expect((await account('acc-cto')).numberEnding).toBe('3456');
+  });
+
+  it('a closed account is no longer offered for new entries, until its closing date is removed', async () => {
+    await accountManagementService.setAccountDetails('acc-cto', { closedAt: '2025-03-31' });
+    expect(db.getAccountById('acc-cto')).toMatchObject({ closedAt: '2025-03-31', isActive: false });
+    // Another detail leaves it closed
+    await accountManagementService.setAccountDetails('acc-cto', { numberEnding: '1234' });
+    expect(db.getAccountById('acc-cto')?.isActive).toBe(false);
+    await accountManagementService.setAccountDetails('acc-cto', { closedAt: '' });
+    expect(db.getAccountById('acc-cto')?.isActive).toBe(true);
+    expect(db.getAccountById('acc-cto')).not.toHaveProperty('closedAt');
+  });
+
+  it('refuses a day that does not exist or is still to come, and a closing before the opening', async () => {
+    const tomorrow = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+    for (const openedAt of ['2025-02-30', '02/05/2019', tomorrow]) {
+      expect(await accountManagementService.setAccountDetails('acc-cto', { openedAt })).toEqual({ success: false, error: 'invalid_date' });
+    }
+    await accountManagementService.setAccountDetails('acc-cto', { openedAt: '2020-06-01' });
+    expect(await accountManagementService.setAccountDetails('acc-cto', { closedAt: '2020-05-31' })).toEqual({ success: false, error: 'closed_before_opened' });
+    expect(await account('acc-cto')).not.toHaveProperty('closedAt');
+  });
+
+  it('says when the institution or the account no longer exists', async () => {
+    expect(await accountManagementService.setInstitutionDetails('nope', { address: 'Dublin' })).toEqual({ success: false, error: 'not_found' });
+    expect(await accountManagementService.setAccountDetails('nope', { openedAt: '2020-01-01' })).toEqual({ success: false, error: 'not_found' });
   });
 });

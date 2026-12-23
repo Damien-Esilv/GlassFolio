@@ -56,6 +56,10 @@ export const formatLocalizedDate = (
     return date.toLocaleString(locale, { dateStyle: 'medium', ...(time ? { timeStyle: time } : {}) });
 };
 
+/** Format a day without a time (YYYY-MM-DD) in words, as the language writes it: the same day in every time zone. */
+export const formatLocalizedDay = (day: string, locale: string | undefined, dateStyle: 'medium' | 'long' = 'medium'): string =>
+    new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString(locale, { dateStyle, timeZone: 'UTC' });
+
 /**
  * Format chart axis labels cleanly and unambiguously, respecting active locale AND user's dateFormat pattern order.
  */

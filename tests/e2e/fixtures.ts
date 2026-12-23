@@ -195,7 +195,7 @@ export async function expectAccessible(
 
   const bodyText = await page.evaluate(() => document.body.innerText || '');
   expect(bodyText).not.toMatch(
-    /\b(common|dashboard|portfolio|transactions|settings|security|auth|ai|gamification):[a-zA-Z0-9_.]+\b/
+    /\b(common|dashboard|portfolio|transactions|settings|security|auth|ai|gamification|tax|legal|liabilities|cashflow):[a-zA-Z0-9_.]+\b/
   );
 }
 

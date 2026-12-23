@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
     listConnections: vi.fn(),
     getConnection: vi.fn(),
     createConnection: vi.fn(),
+    updateConnection: vi.fn(),
     runSync: vi.fn(),
     status: vi.fn(),
     getAccounts: vi.fn(),
@@ -21,14 +22,14 @@ const mocks = vi.hoisted(() => ({
     mode: vi.fn(),
 }));
 
+vi.mock('../../../../../src/services/connectors/connectionService', async importOriginal => {
+    const actual = await importOriginal<typeof import('../../../../../src/services/connectors/connectionService')>();
+    const { listConnections, getConnection, createConnection, updateConnection } = mocks;
+    return { ...actual, connectionService: { ...actual.connectionService, listConnections, getConnection, createConnection, updateConnection } };
+});
 vi.mock('../../../../../src/services/connectors', async importOriginal => {
     const actual = await importOriginal<typeof import('../../../../../src/services/connectors')>();
-    return {
-        ...actual,
-        connectionService: { listConnections: mocks.listConnections, getConnection: mocks.getConnection, createConnection: mocks.createConnection },
-        syncEngine: { runSync: mocks.runSync },
-        woobClient: { status: mocks.status },
-    };
+    return { ...actual, syncEngine: { runSync: mocks.runSync }, woobClient: { status: mocks.status } };
 });
 vi.mock('../../../../../src/services/instituteService', () => ({
     accountService: { getAccounts: mocks.getAccounts, getAccountById: mocks.getAccountById, createAccount: mocks.createAccount },
@@ -85,20 +86,29 @@ describe('connectionTools (AI & MCP)', () => {
 
     it('lists the sources with their accounts and state, never a credential', async () => {
         const listed = await listConnectionsTool.execute({});
+        const nothingRecorded = (account: string) => ({
+            account, operations: 0, firstDay: null, lastDay: null, statementsFrom: null, statementsTo: null, assetsWithoutFullHistory: [],
+        });
         expect(listed).toEqual([
             {
                 id: 'conn-bank', label: 'BoursoBank', source: 'woob', mode: 'holdings', status: 'reauth_required',
                 lastSyncAt: '2026-11-25T08:00:00.000Z', lastError: 'reauth_required', accounts: ['Compte courant', 'PEA'],
-                watchedAddresses: 0, readsBankOperations: true,
+                watchedAddresses: 0, readsBankOperations: true, historyFrom: null, stillReading: false, history: [nothingRecorded('Compte courant'), nothingRecorded('PEA')],
             },
             {
                 id: 'conn-btc', label: 'Ledger', source: 'wallet_btc', mode: 'holdings', status: 'ok', lastSyncAt: null, lastError: null,
-                accounts: ['Ledger'], watchedAddresses: 1, readsBankOperations: false,
+                accounts: ['Ledger'], watchedAddresses: 1, readsBankOperations: false, historyFrom: null, stillReading: false, history: [nothingRecorded('Ledger')],
             },
         ]);
         const text = JSON.stringify(listed);
         expect(text).not.toContain('5678');
         expect(text).not.toContain('credential');
+    });
+
+    it('says from which day a wallet is read, and whether parts of its history are still to come', async () => {
+        const reading = { ...WALLET, mode: 'history', historyStartDate: '2025-02-01', cursor: { wallet: { chains: { solana: { signatures: {}, pending: true } } } } };
+        mocks.listConnections.mockResolvedValue([reading]);
+        expect(await listConnectionsTool.execute({})).toMatchObject([{ mode: 'history', historyFrom: '2025-02-01', stillReading: true }]);
     });
 
     describe('sync_connection', () => {
@@ -109,11 +119,22 @@ describe('connectionTools (AI & MCP)', () => {
                 { externalAccountId: 'pea-1', accountId: 'acc-pea', imported: 1, skippedDuplicates: 0, drift: [{ asset: 'FR0011869353', providerQuantity: '10', journalQuantity: '9' }] },
             ]));
             const result = await syncConnectionTool.execute({ connectionId: 'conn-bank' });
-            expect(mocks.runSync).toHaveBeenCalledWith('conn-bank');
+            expect(mocks.runSync).toHaveBeenCalledWith('conn-bank', {});
+            expect(mocks.updateConnection).not.toHaveBeenCalled();
             expect(mocks.notify).toHaveBeenCalledOnce();
             expect(result).toMatchObject({
                 success: true, status: 'ok', imported: 5, skippedDuplicates: 1, assetsWithDifferences: ['FR0011869353'],
                 bankOperations: { updated: 2, cancelled: 1, upcoming: 3, warnings: ['coming_failed'] },
+            });
+        });
+
+        it('says what a bank did not give for a PEA alone (TGLA-360)', async () => {
+            mocks.getConnection.mockResolvedValue(BANK);
+            mocks.runSync.mockResolvedValue(report('ok', [
+                { externalAccountId: 'pea-1', accountId: 'acc-pea', imported: 1, skippedDuplicates: 0, drift: [], historyWarnings: ['market_history_unavailable'] },
+            ]));
+            expect(await syncConnectionTool.execute({ connectionId: 'conn-bank' })).toMatchObject({
+                bankOperations: { updated: 0, cancelled: 0, upcoming: 0, warnings: ['market_history_unavailable'] },
             });
         });
 
@@ -126,6 +147,42 @@ describe('connectionTools (AI & MCP)', () => {
             expect(result).not.toHaveProperty('bankOperations');
         });
 
+        it('reads the operations of a wallet from the start, or from the day asked, and from now on', async () => {
+            mocks.getConnection.mockResolvedValue(WALLET);
+            mocks.runSync.mockResolvedValue(report('ok', [
+                { externalAccountId: 'wallet', accountId: 'acc-ledger', imported: 12, skippedDuplicates: 0, drift: [], historyWarnings: ['history_truncated'] },
+            ]));
+            mocks.listConnections.mockResolvedValue([WALLET]);
+            const result = await syncConnectionTool.execute({ connectionId: 'conn-btc', fullHistory: true });
+            expect(mocks.updateConnection).toHaveBeenCalledWith('conn-btc', { mode: 'history', historyStartDate: '' });
+            expect(mocks.runSync).toHaveBeenCalledWith('conn-btc', { deepHistory: true });
+            expect(result).toMatchObject({ success: true, imported: 12, warnings: ['history_truncated'] });
+            await syncConnectionTool.execute({ connectionId: 'conn-btc', fullHistory: true, startDate: '2025-02-01' });
+            expect(mocks.updateConnection).toHaveBeenLastCalledWith('conn-btc', { mode: 'history', historyStartDate: '2025-02-01' });
+        });
+
+        it('says when a part of the history of a wallet is still to come', async () => {
+            const reading = { ...WALLET, mode: 'history', cursor: { wallet: { chains: { bitcoin: { pending: true } } } } };
+            mocks.getConnection.mockResolvedValue(reading);
+            mocks.runSync.mockResolvedValue(report('ok', [{ externalAccountId: 'wallet', accountId: 'acc-ledger', imported: 60, skippedDuplicates: 0, drift: [] }]));
+            expect(await syncConnectionTool.execute({ connectionId: 'conn-btc' })).toMatchObject({ success: true, stillReading: true });
+        });
+
+        it('counts the operations of a wallet given a price as changes', async () => {
+            mocks.getConnection.mockResolvedValue(WALLET);
+            mocks.runSync.mockResolvedValue(report('ok', [{ externalAccountId: 'wallet', accountId: 'acc-ledger', imported: 0, updated: 202, removed: 0, skippedDuplicates: 1116, drift: [] }]));
+            expect(await syncConnectionTool.execute({ connectionId: 'conn-btc' })).toMatchObject({ imported: 0, message: 'Sync complete: 202 change(s) recorded.' });
+        });
+
+        it('does not read a bank or a broker from the start, nor from a day that makes no sense', async () => {
+            mocks.getConnection.mockResolvedValue(BANK);
+            expect(await syncConnectionTool.execute({ connectionId: 'conn-bank', fullHistory: true })).toMatchObject({ success: false, message: expect.stringContaining('wallet') });
+            mocks.getConnection.mockResolvedValue(WALLET);
+            expect(await syncConnectionTool.execute({ connectionId: 'conn-btc', fullHistory: true, startDate: '01/02/2025' })).toMatchObject({ success: false, message: expect.stringContaining('YYYY-MM-DD') });
+            expect(mocks.runSync).not.toHaveBeenCalled();
+            expect(mocks.updateConnection).not.toHaveBeenCalled();
+        });
+
         it('an unknown connection syncs nothing', async () => {
             mocks.getConnection.mockResolvedValue(null);
             const result = await syncConnectionTool.execute({ connectionId: 'nope' });
@@ -136,6 +193,7 @@ describe('connectionTools (AI & MCP)', () => {
 
     describe('add_watch_only_wallet', () => {
         it('creates a crypto account named after the wallet, records the addresses once, then syncs', async () => {
+            mocks.listConnections.mockResolvedValue([BANK]);
             mocks.createInstitute.mockResolvedValue({ id: 'inst-new' });
             mocks.createAccount.mockResolvedValue({ id: 'acc-new' });
             mocks.createConnection.mockResolvedValue({ id: 'conn-new', sourceId: 'wallet_btc', label: 'Cold wallet' });
@@ -143,11 +201,23 @@ describe('connectionTools (AI & MCP)', () => {
             const result = await addWatchOnlyWalletTool.execute({ label: ' Cold wallet ', addresses: `${BTC_ADDRESS}, ${BTC_ADDRESS}` }, { currency: 'USD' } as never);
             expect(mocks.createInstitute).toHaveBeenCalledWith({ name: 'Cold wallet', type: 'wallet' });
             expect(mocks.createAccount).toHaveBeenCalledWith(expect.objectContaining({ instituteId: 'inst-new', type: 'crypto_spot', defaultCurrency: 'USD' }));
-            expect(mocks.createConnection).toHaveBeenCalledWith(expect.objectContaining({
-                sourceId: 'wallet_btc', label: 'Cold wallet', publicParams: { addresses: [BTC_ADDRESS] },
-            }));
+            expect(mocks.createConnection).toHaveBeenCalledWith({
+                sourceId: 'wallet_btc', label: 'Cold wallet', publicParams: { addresses: [BTC_ADDRESS] }, accountMap: { wallet: 'acc-new' }, mode: 'history',
+            });
             expect(mocks.runSync).toHaveBeenCalledWith('conn-new');
-            expect(result).toEqual({ success: true, connectionId: 'conn-new', message: 'Wallet "Cold wallet" added and synced.' });
+            expect(result).toEqual({ success: true, connectionId: 'conn-new', message: 'Wallet "Cold wallet" added and synced: 0 change(s) recorded.' });
+        });
+
+        it('follows a THORChain wallet by its balance only, or its operations from a day', async () => {
+            const address = 'thor1v8d6kaw8c5efmkqsurcnl43c8m2mmdcnzucjv8';
+            mocks.getAccountById.mockResolvedValue({ id: 'acc-ledger' });
+            mocks.createConnection.mockResolvedValue({ id: 'conn-thor', sourceId: 'wallet_thor', label: 'Vultisig' });
+            mocks.runSync.mockResolvedValue(report('ok'));
+            const add = (fields: object) => addWatchOnlyWalletTool.execute({ label: 'Vultisig', addresses: address, chain: 'thorchain', accountId: 'acc-ledger', ...fields });
+            await add({ readHistory: false });
+            expect(mocks.createConnection).toHaveBeenLastCalledWith(expect.objectContaining({ sourceId: 'wallet_thor', mode: 'holdings' }));
+            await add({ startDate: '2025-02-01' });
+            expect(mocks.createConnection).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'history', historyStartDate: '2025-02-01' }));
         });
 
         it('records an EVM wallet in an existing account, and reports a first sync that failed', async () => {
@@ -168,6 +238,8 @@ describe('connectionTools (AI & MCP)', () => {
             expect((await addWatchOnlyWalletTool.execute({ label: 'W', addresses: BTC_ADDRESS, chain: 'solana' })).success).toBe(false);
             expect((await addWatchOnlyWalletTool.execute({ label: '  ', addresses: BTC_ADDRESS })).success).toBe(false);
             expect((await addWatchOnlyWalletTool.execute({ label: 'W', addresses: BTC_ADDRESS, chain: 'dogecoin' as never })).message).toBe('Unknown network.');
+            expect((await addWatchOnlyWalletTool.execute({ label: 'W', addresses: BTC_ADDRESS })).message).toBe('The wallet "Ledger" already follows one of these addresses.');
+            mocks.listConnections.mockResolvedValue([]);
             mocks.getAccountById.mockResolvedValue(null);
             expect(await addWatchOnlyWalletTool.execute({ label: 'W', addresses: BTC_ADDRESS, accountId: 'missing' }))
                 .toEqual({ success: false, connectionId: null, message: 'Account not found.' });

@@ -6,7 +6,7 @@
 
 **Votre patrimoine, chiffré de votre côté. Auto-hébergé ou dans le cloud.**
 
-Un tableau de bord patrimonial qui garde vos données chiffrées, prépare votre déclaration avec un moteur fiscal modulaire (règles françaises intégrées) et tourne sur votre machine ou dans le cloud géré.
+Un tableau de bord patrimonial qui garde vos données chiffrées, prépare votre déclaration avec un moteur fiscal modulaire (règles françaises et britanniques intégrées) et tourne sur votre machine ou dans le cloud géré.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Damien-Esilv/GlassFolio/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/Damien-Esilv/GlassFolio/actions/workflows/ci.yml)
 [![Licence : PolyForm Noncommercial](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
@@ -33,7 +33,7 @@ Un tableau de bord patrimonial qui garde vos données chiffrées, prépare votre
 
 1. **Chiffré avant de quitter votre navigateur.** Transactions, positions, objectifs et secrets vivent dans un coffre côté client : AES-256-GCM, avec des clés dérivées de votre mot de passe maître par PBKDF2 (600 000 itérations) et HKDF. Un serveur ne voit jamais que du texte chiffré.
 2. **Bureau, auto-hébergé ou cloud, à vous de choisir.** Installez l'application de bureau sur Mac, Windows ou Linux, ou démarrez un conteneur Docker durci sur votre machine ou votre NAS en une commande : sans compte ni télémétrie dans les deux cas. Ou utilisez la version cloud gérée : rien à installer, synchronisée sur vos appareils. Même application, même chiffrement.
-3. **Un moteur fiscal modulaire.** Les règles françaises sont intégrées nativement : comparez le PFU et le barème progressif sur vos chiffres réels et préparez les Cerfa 2042, 2074 et 3916. Les règles sont isolées par juridiction pour accueillir de nouveaux pays.
+3. **Un moteur fiscal par pays.** La France et le Royaume-Uni sont intégrés : comparez le PFU et le barème progressif sur vos chiffres réels, et recopiez les cases des formulaires 2042, 2042-C, 2086 et 3916, ou SA100 et SA108. Les règles sont isolées par juridiction pour accueillir de nouveaux pays.
 4. **Un assistant IA qui demande d'abord.** Interrogez votre portefeuille en langage naturel, avec un modèle local (Ollama) ou votre propre clé d'API. 65 outils sont exposés à l'assistant intégré et aux clients MCP externes, et toute action qui modifie des données financières exige votre approbation explicite.
 5. **Importez votre historique, puis gardez-le à jour.** Importez les exports CSV de vos courtiers et banques avec mappage des colonnes, aperçu en direct, protection contre les doublons et annulation en un clic. Ou laissez vos courtiers, wallets crypto et banques françaises se synchroniser seuls, en lecture seule.
 6. **Voyez où va votre argent.** Une section cash flow suit vos revenus et vos dépenses : un Sankey de votre mois, des catégories, les paiements récurrents, des budgets et une prévision de fin de mois.
@@ -59,7 +59,7 @@ Plus de détails sur la [page des fonctionnalités](https://glassfolio.dev/fr/fe
 
 ### Synchronisation automatique
 - **Courtiers et plateformes d'échange** via SnapTrade Personal, avec vos propres clés d'API SnapTrade : Interactive Brokers, Trading 212, DEGIRO, eToro, Binance, Kraken, Coinbase et les autres que vous reliez sur le portail de SnapTrade. Les requêtes sont signées dans votre navigateur ; la clé ne le quitte jamais.
-- **Wallets crypto**, en lecture seule : adresses publiques Bitcoin (ou une xpub, ypub, zpub), Ethereum, Arbitrum, Base, Optimism, Polygon et Solana. Rien qui permette de dépenser n'est jamais demandé.
+- **Wallets crypto**, en lecture seule : soldes et opérations à partir des adresses publiques Bitcoin (ou une xpub, ypub, zpub), Ethereum, Arbitrum, Base, Optimism, Polygon, Avalanche, Solana et THORChain. Rien qui permette de dépenser n'est jamais demandé.
 - **Banques françaises** via [Woob](https://woob.tech) (open source), sur votre propre machine : positions de votre PEA, compte-titres, assurance-vie et PER, solde et opérations de vos comptes courants et livrets. Woob tourne uniquement dans l'[application de bureau](#-application-de-bureau) et dans [Docker](#banques-françaises-woob-optionnel), pas dans la version cloud.
 - Les synchronisations tournent dans votre onglet ouvert et déverrouillé : clés et adresses restent chiffrées dans votre coffre, jamais stockées sur un serveur. Chaque synchronisation passe par le même chemin qu'un import (protection contre les doublons, annulation).
 
@@ -71,9 +71,11 @@ Plus de détails sur la [page synchronisation](https://glassfolio.dev/fr/sync).
 - Objectifs financiers avec suivi de progression, et système de progression d'investisseur (rangs, quêtes, séries).
 
 ### Moteur fiscal
-- Moteur modulaire : les règles sont isolées par juridiction. Les règles françaises sont intégrées aujourd'hui ; de nouvelles juridictions s'ajoutent au même pipeline.
-- Comparaison PFU et barème progressif, avec les règles du PEA et des durées de détention.
-- Assistant de déclaration pour les Cerfa **2042**, **2074** et **3916**, et pistes d'optimisation fiscale.
+- La **France** et le **Royaume-Uni** (Angleterre, pays de Galles, Irlande du Nord), chacun avec ses règles, ses années fiscales, ses formulaires et ses échéances. De nouvelles juridictions s'ajoutent au même pipeline.
+- Chaque taux vient d'un registre versionné qui cite sa source officielle, comparé chaque semaine à OpenFisca et GOV.UK. Les taux sont livrés avec chaque version : l'app n'en télécharge aucun.
+- Aide déclarative : les cases à recopier (**2042**, **2042-C**, **2086**, **3916**…, ou **SA100**, **SA108**, **SA106**), chaque chiffre expliqué pas à pas, ce qui manque, et un export PDF, CSV ou JSON.
+- PFU ou barème progressif, plus-values crypto sur l'ensemble du portefeuille (France), rattachement du jour même, des 30 jours et Section 104 (Royaume-Uni).
+- Fiches de paie, P60 et P45 lus sur votre appareil ; pistes pour payer moins triées selon ce que vous détenez ; un guide avec ses sources officielles.
 - Prix de revient calculé sur un registre commun, avec une méthode au choix.
 
 > GlassFolio fournit des estimations et un accompagnement pédagogique. Ce n'est pas un conseil fiscal ou en investissement certifié.

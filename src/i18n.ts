@@ -13,7 +13,6 @@ import progressEN from '../locales/en/progress.json';
 import gamificationEN from '../locales/en/gamification.json';
 import settingsEN from '../locales/en/settings.json';
 import reportsEN from '../locales/en/reports.json';
-import taxEN from '../locales/en/tax.json';
 import aiEN from '../locales/en/ai.json';
 import securityEN from '../locales/en/security.json';
 import landingEN from '../locales/en/landing.json';
@@ -39,7 +38,6 @@ import progressFR from '../locales/fr/progress.json';
 import gamificationFR from '../locales/fr/gamification.json';
 import settingsFR from '../locales/fr/settings.json';
 import reportsFR from '../locales/fr/reports.json';
-import taxFR from '../locales/fr/tax.json';
 import aiFR from '../locales/fr/ai.json';
 import securityFR from '../locales/fr/security.json';
 import landingFR from '../locales/fr/landing.json';
@@ -67,7 +65,6 @@ const resources = {
         gamification: gamificationEN,
         settings: settingsEN,
         reports: reportsEN,
-        tax: taxEN,
         ai: aiEN,
         security: securityEN,
         landing: landingEN,
@@ -94,7 +91,6 @@ const resources = {
         gamification: gamificationFR,
         settings: settingsFR,
         reports: reportsFR,
-        tax: taxFR,
         ai: aiFR,
         security: securityFR,
         landing: landingFR,

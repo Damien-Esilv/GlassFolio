@@ -12,7 +12,8 @@
  */
 import type { NormalizedActivity } from '../../types/connections';
 import type { CashflowUpcoming } from '../../types/cashflow';
-import type { UnifiedTransaction } from '../../types/types.backend';
+import type { AccountType, UnifiedTransaction, WrapperType } from '../../types/types.backend';
+import { CASH_ACCOUNT_TYPES } from '../cashflow/operations';
 import { merchantKey, normalizeText } from '../cashflow/text';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -21,11 +22,22 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const LIVE_WINDOW_DAYS = 45;
 /** History read at the first sync of an account (or after "Reconnect") when no start date is set. */
 export const DEFAULT_HISTORY_MONTHS = 12;
+/** An operation may be listed a few days after its date: those before the last read are read again after an absence. */
+const LISTED_LATE_DAYS = 10;
 /** A cash balance closer than half a cent to the bank's is the same balance (sums of many 2-decimal amounts drift). */
 export const CASH_BALANCE_TOLERANCE = 0.005;
 /** The same operation, its id changed: same direction, amount within 1 %, date within 5 days, a similar label. */
 const MATCH_DAYS = 5;
 const MATCH_AMOUNT_SHARE = 0.01;
+
+/** Wrappers whose operations a bank gives in a form worth recording; an insurer works out the tax of its contracts. */
+const MARKET_HISTORY_WRAPPERS: ReadonlySet<WrapperType> = new Set<WrapperType>(['CTO', 'PEA', 'PEA_PME']);
+
+/** Which operations a bank account is read with: those of its money (TGLA-254), of its investments (TGLA-360), or none. */
+export function operationsKind(account: { type?: AccountType; wrapperType?: WrapperType }): 'cash' | 'market' | undefined {
+    if (CASH_ACCOUNT_TYPES.has(account.type ?? '')) return 'cash';
+    return account.type === 'investment' && MARKET_HISTORY_WRAPPERS.has(account.wrapperType ?? 'CTO') ? 'market' : undefined;
+}
 
 export const dayOf = (iso: string): string => iso.slice(0, 10);
 
@@ -44,9 +56,9 @@ export interface OperationsWindow {
 
 /**
  * What one sync reads for one account: the whole history (12 months, or from the connection's start date) the first
- * time or when asked, else the live window only.
+ * time or when asked, else the live window only, or everything since the last read when it is older than that window.
  */
-export function operationsWindow(input: { now: number; historyStartDate?: string; operationsFrom?: string; deep?: boolean }): OperationsWindow {
+export function operationsWindow(input: { now: number; historyStartDate?: string; operationsFrom?: string; readTo?: string; deep?: boolean }): OperationsWindow {
     const today = new Date(input.now).toISOString().slice(0, 10);
     const start = input.historyStartDate ? dayOf(input.historyStartDate) : undefined;
     const yearAgo = new Date(input.now);
@@ -55,7 +67,9 @@ export function operationsWindow(input: { now: number; historyStartDate?: string
     const live = shiftDay(today, -LIVE_WINDOW_DAYS);
     const liveStart = start && start > live ? start : live;
     const deep = input.deep === true || !input.operationsFrom;
-    return { since: deep && deepStart < liveStart ? deepStart : liveStart, liveStart, deep };
+    const lastRead = input.readTo ? shiftDay(dayOf(input.readTo), -LISTED_LATE_DAYS) : liveStart;
+    const since = deep || lastRead < deepStart ? deepStart : lastRead;
+    return { since: since < liveStart ? since : liveStart, liveStart, deep };
 }
 
 const words = (label: string): Set<string> => new Set(normalizeText(label).split(' ').filter(word => word.length > 2 && !/^\d+$/.test(word)));

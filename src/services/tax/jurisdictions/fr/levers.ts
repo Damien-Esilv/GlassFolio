@@ -1,0 +1,326 @@
+/**
+ * Legal levers in France (Epic E55 — TGLA-364): the choices the law gives a household investor, and the ones that
+ * fit the user's figures this year. Optimisation only: each lever is an option written in the code or a doctrine,
+ * and the texts recall where the abus de droit (LPF, art. L64) starts. Every amount and rate comes from the registry.
+ */
+import type { FrTaxProfile } from '../../../../types';
+import { resolveRegistryEntry } from '../../registry/loadRegistry';
+import type { FrParams, RegistryEntry } from '../../registry/schema';
+import { addYears, reportFigure, type LeverContext, type TaxLever } from '../../engine/levers';
+import { round2 } from '../../engine/report';
+
+/** Accounts outside any tax wrapper: their gains are taxed in the year of the sale */
+const TAXABLE_WRAPPERS = new Set(['', 'CTO', 'OTHER']);
+
+type FrEntry = Extract<RegistryEntry, { countryCode: 'FR' }>;
+
+const sourceUrl = (entry: FrEntry, id: string): string | undefined => entry.sources.find(source => source.id === id)?.sourceUrl;
+
+/** Flat tax on securities gains: income tax part plus the social contributions on capital gains */
+export function frFlatTaxRate(params: FrParams): number {
+    const social = params.socialContributions;
+    return params.pfu.incomeTax.value + social.csgCapitalGains.value + social.crds.value + social.solidarityLevy.value;
+}
+
+/** Marginal income-tax rate of the household (barème, per share), 0 below the first taxed bracket */
+export function frMarginalRate(params: FrParams, income: number, shares: number): number {
+    const perShare = Math.max(0, income) / Math.max(1, shares);
+    const bracket = params.incomeTax.brackets.value.find(item => perShare >= item.from && (item.to === null || perShare < item.to));
+    return bracket?.rate ?? 0;
+}
+
+export function buildFrLevers(context: LeverContext): TaxLever[] {
+    const resolved = resolveRegistryEntry('FR', context.report.taxYear);
+    if (!resolved) return [];
+    const entry = resolved.entry;
+    const params = entry.params;
+    const profile = context.profile as Partial<FrTaxProfile>;
+    const report = context.report;
+    const levers: TaxLever[] = [];
+    const flatRate = frFlatTaxRate(params);
+    const marginal = frMarginalRate(params, profile.otherTaxableIncome ?? 0, profile.fiscalShares ?? 1);
+
+    // ---- Flat tax or progressive scale (option 2OP) ----
+    const pfu = reportFigure(report, 'frPfuTotal');
+    const bareme = reportFigure(report, 'frBaremeTotal');
+    const optedScale = profile.hasOpted2OP === true;
+    // The report's own verdict, so the page and the summary agree: no advice on a small gap, nor while the
+    // household's other income, which sets the marginal rate, is unknown
+    const recommendation = report.summary.steps.find(step => step.key === 'frRecommendation')?.params?.recommendation;
+    const scaleCheaper = recommendation === 'BAREME';
+    const flatCheaper = recommendation === 'PFU';
+    levers.push({
+        id: scaleCheaper && !optedScale ? 'frScaleCheaper' : flatCheaper && optedScale ? 'frFlatCheaper' : 'frRegimeChoice',
+        category: 'regime',
+        status: (scaleCheaper && !optedScale) || (flatCheaper && optedScale) ? 'act' : 'info',
+        saving: (scaleCheaper && !optedScale) || (flatCheaper && optedScale) ? round2(Math.abs(pfu - bareme)) : undefined,
+        params: { pfu, bareme, rate: flatRate, allowanceRate: params.incomeTax.dividendAllowanceRate.value, deductible: params.socialContributions.deductibleCsg.value },
+        concerns: { taxClasses: ['securities'] },
+        legalRef: 'CGI, art. 200 A, 2 ; 158, 3-2°',
+        officialUrl: sourceUrl(entry, 'brochure-ir'),
+    });
+
+    // ---- Selling positions at a loss before the year ends ----
+    const securitiesNet = reportFigure(report, 'net', 'securities');
+    const carriedUsed = reportFigure(report, 'lossesUsed', 'securities');
+    const taxedGain = Math.max(0, securitiesNet - carriedUsed);
+    const latentLosses = context.positions
+        .filter(position => position.taxClass === 'securities' && TAXABLE_WRAPPERS.has(position.wrapper) && position.unrealized < 0)
+        .reduce((sum, position) => sum - position.unrealized, 0);
+    const harvestable = Math.min(taxedGain, latentLosses);
+    levers.push({
+        id: 'frHarvestLosses',
+        category: 'losses',
+        status: context.yearOpen && harvestable > 0 ? 'act' : 'info',
+        saving: context.yearOpen && harvestable > 0 ? round2(harvestable * flatRate) : undefined,
+        params: { gain: round2(taxedGain), losses: round2(latentLosses), harvestable: round2(harvestable), date: context.yearEnd },
+        concerns: { taxClasses: ['securities'] },
+        legalRef: 'CGI, art. 150-0 D, 11 ; LPF, art. L64',
+        officialUrl: sourceUrl(entry, 'brochure-ir'),
+    });
+
+    // ---- Carried losses: oldest first, ten years ----
+    const carried = report.carryforwards.filter(item => item.amount > 0);
+    const carriedTotal = carried.reduce((sum, item) => sum + item.amount, 0);
+    const firstExpiry = carried.map(item => item.expiresAfter).filter((year): year is string => Boolean(year)).sort()[0];
+    const expiringSoon = firstExpiry !== undefined && Number(firstExpiry) <= Number(context.today.slice(0, 4)) + 1;
+    levers.push({
+        id: 'frCarriedLosses',
+        category: 'losses',
+        status: expiringSoon ? 'check' : carriedTotal > 0 ? 'check' : 'info',
+        params: {
+            amount: round2(carriedTotal),
+            expiring: round2(carried.filter(item => item.expiresAfter === firstExpiry).reduce((sum, item) => sum + item.amount, 0)),
+            year: firstExpiry ?? '',
+            years: params.securities.lossCarryForward.value,
+        },
+        concerns: { taxClasses: ['securities'] },
+        legalRef: 'CGI, art. 150-0 D, 11',
+        officialUrl: sourceUrl(entry, 'brochure-ir'),
+    });
+
+    // ---- Crypto: the yearly threshold, and losses that only count in their own year ----
+    const cryptoSales = reportFigure(report, 'cessionsTotal', 'crypto');
+    const threshold = params.crypto.exemptionThreshold.value;
+    levers.push({
+        id: 'frCryptoThreshold',
+        category: 'crypto',
+        status: context.yearOpen && cryptoSales < threshold && context.positions.some(position => position.taxClass === 'crypto') ? 'check' : 'info',
+        params: { threshold, sales: round2(cryptoSales), room: round2(Math.max(0, threshold - cryptoSales)), rate: flatRate },
+        concerns: { taxClasses: ['crypto'] },
+        legalRef: 'CGI, art. 150 VH bis',
+        officialUrl: sourceUrl(entry, 'crypto'),
+    });
+    const cryptoNet = reportFigure(report, 'net', 'crypto');
+    const cryptoLatent = context.positions.filter(position => position.taxClass === 'crypto').reduce((sum, position) => sum + position.unrealized, 0);
+    levers.push({
+        id: 'frCryptoSameYearLoss',
+        category: 'crypto',
+        status: context.yearOpen && cryptoNet > 0 && cryptoLatent < 0 ? 'check' : 'info',
+        params: { gain: round2(Math.max(0, cryptoNet)), latent: round2(Math.max(0, -cryptoLatent)), date: context.yearEnd },
+        concerns: { taxClasses: ['crypto'] },
+        legalRef: 'CGI, art. 150 VH bis, VI',
+        officialUrl: sourceUrl(entry, 'crypto'),
+    });
+
+    // ---- PEA: the five-year clock and the deposit cap ----
+    const peas = context.accounts.filter(account => account.wrapper === 'PEA' || account.wrapper === 'PEA_PME');
+    const taxableSecurities = context.positions.some(position => position.taxClass === 'securities' && TAXABLE_WRAPPERS.has(position.wrapper));
+    const peaYears = params.pea.taxFreeAfter.value;
+    const youngest = peas.map(account => account.openedAt?.slice(0, 10)).filter((day): day is string => Boolean(day)).sort().pop();
+    const peaPaidIn = peas.filter(account => account.wrapper === 'PEA').reduce((sum, account) => sum + account.paidInTotal, 0);
+    const peaMatures = youngest ? addYears(youngest, peaYears) : '';
+    levers.push({
+        id: peas.length === 0 ? 'frOpenPea' : peaMatures > context.today ? 'frPeaClock' : 'frPeaMature',
+        category: 'wrappers',
+        status: peas.length === 0 && taxableSecurities ? 'check' : 'info',
+        params: {
+            years: peaYears,
+            date: peaMatures,
+            cap: params.pea.depositCap.value,
+            combinedCap: params.pea.combinedCapWithPme.value,
+            room: round2(Math.max(0, params.pea.depositCap.value - peaPaidIn)),
+        },
+        concerns: peas.length === 0 ? { taxClasses: ['securities'] } : { wrappers: ['PEA', 'PEA_PME'] },
+        inPlace: peas.length > 0,
+        legalRef: 'CMF, art. L221-30 ; CGI, art. 157, 5° bis',
+        officialUrl: sourceUrl(entry, 'pea'),
+    });
+
+    // ---- Life insurance: the eight-year allowance on withdrawn gains ----
+    const contracts = context.accounts.filter(account => account.wrapper === 'ASSURANCE_VIE');
+    const avYears = params.lifeInsurance.reducedRateAfter.value;
+    const couple = profile.familyStatus === 'married' || profile.familyStatus === 'pacs';
+    const allowance = couple ? params.lifeInsurance.allowanceCouple.value : params.lifeInsurance.allowanceSingle.value;
+    const oldest = contracts.map(account => account.openedAt?.slice(0, 10)).filter((day): day is string => Boolean(day)).sort()[0];
+    const avMatures = oldest ? addYears(oldest, avYears) : '';
+    levers.push({
+        id: contracts.length === 0 ? 'frOpenLifeInsurance' : avMatures && avMatures <= context.today ? 'frLifeInsuranceAllowance' : 'frLifeInsuranceClock',
+        category: 'wrappers',
+        status: avMatures && avMatures <= context.today ? 'check' : 'info',
+        params: {
+            years: avYears,
+            date: avMatures,
+            allowance,
+            single: params.lifeInsurance.allowanceSingle.value,
+            couple: params.lifeInsurance.allowanceCouple.value,
+            rate: params.lifeInsurance.reducedRate.value,
+            threshold: params.lifeInsurance.premiumsThreshold.value,
+        },
+        concerns: contracts.length === 0 ? { taxClasses: ['securities', 'cash'] } : { wrappers: ['ASSURANCE_VIE'] },
+        inPlace: contracts.length > 0,
+        legalRef: 'CGI, art. 125-0 A',
+        officialUrl: sourceUrl(entry, 'assurance-vie'),
+    });
+
+    // ---- Retirement savings plan: deductible now, taxed on the way out. Paying in needs a plan: open one first ----
+    const hasPer = context.accounts.some(account => account.wrapper === 'PER');
+    levers.push({
+        id: hasPer ? 'frPerDeduction' : 'frOpenPer',
+        category: 'retirement',
+        status: marginal >= frSecondBracketRate(params) ? 'check' : 'info',
+        params: { rate: marginal },
+        concerns: hasPer ? { wrappers: ['PER'] } : { earnedIncome: true },
+        inPlace: hasPer,
+        legalRef: 'CGI, art. 163 quatervicies',
+        officialUrl: sourceUrl(entry, 'brochure-ir'),
+    });
+
+    // ---- Property ----
+    const rental = params.rentalIncome;
+    const furnished = params.furnishedLetting;
+    levers.push({
+        id: 'frRentalRegime',
+        category: 'property',
+        status: 'info',
+        concerns: { propertyTypes: ['rental'] },
+        simulator: 'rental',
+        params: { threshold: rental.microThreshold.value, allowanceRate: rental.microAllowance.value },
+        legalRef: 'CGI, art. 32 ; 28',
+        officialUrl: sourceUrl(entry, 'revenus-fonciers'),
+    });
+    levers.push({
+        id: 'frPropertyDeficit',
+        category: 'property',
+        status: 'info',
+        concerns: { propertyTypes: ['rental'] },
+        simulator: 'rental',
+        params: { cap: rental.deficitCap.value, energyCap: rental.deficitEnergyCap.value, years: rental.deficitCarryForward.value },
+        legalRef: 'CGI, art. 156, I-3°',
+        officialUrl: sourceUrl(entry, 'deficit-foncier'),
+    });
+    levers.push({
+        id: 'frLmnpFurniture',
+        category: 'property',
+        status: 'info',
+        concerns: { propertyTypes: ['rental'] },
+        simulator: 'rental',
+        params: {
+            smallEquipment: furnished.smallEquipmentThreshold.value,
+            furnitureYears: furnished.furnitureUsefulLife.value,
+            buildingYears: furnished.buildingUsefulLife.value,
+            landShare: furnished.landShare.value,
+            threshold: furnished.longTermThreshold.value,
+            allowanceRate: furnished.longTermAllowance.value,
+            professional: furnished.professionalThreshold.value,
+        },
+        legalRef: 'CGI, art. 39 C ; 39, 1-2° ; art. 50-0',
+        officialUrl: sourceUrl(entry, 'lmnp-amortissement'),
+    });
+    levers.push({
+        id: 'frLmnpResale',
+        category: 'property',
+        status: 'info',
+        concerns: { propertyTypes: ['rental'] },
+        legalRef: 'CGI, art. 150 VB, II (loi n° 2025-127, art. 84)',
+        officialUrl: sourceUrl(entry, 'lmnp'),
+    });
+
+    // ---- Gold, silver and collectibles ----
+    const movables = params.movables;
+    levers.push({
+        id: 'frMetalsRegime',
+        category: 'movables',
+        status: report.sections.some(section => section.id === 'movables') ? 'check' : 'info',
+        concerns: { taxClasses: ['movable'] },
+        params: {
+            flatRate: movables.metalsFlatTax.value + movables.flatTaxCrds.value,
+            abatement: movables.abatementPerYear.value,
+            after: movables.abatementStartsAfter.value,
+            exemptAfter: movables.exemptAfter.value,
+        },
+        legalRef: 'CGI, art. 150 VI ; 150 UA',
+        officialUrl: sourceUrl(entry, 'objets-precieux'),
+    });
+    levers.push({
+        id: 'frCollectiblesThreshold',
+        category: 'movables',
+        status: 'info',
+        concerns: { taxClasses: ['movable'] },
+        params: { threshold: movables.objectsExemptionThreshold.value, flatRate: movables.objectsFlatTax.value + movables.flatTaxCrds.value },
+        legalRef: 'CGI, art. 150 VJ ; 150 UA',
+        officialUrl: sourceUrl(entry, 'objets-precieux'),
+    });
+
+    // ---- Household credits found in the cash flow ----
+    levers.push({ id: 'frHouseholdCredits', category: 'household', status: 'info', concerns: { earnedIncome: true }, legalRef: 'CGI, art. 200, 199 sexdecies ; 200 quater B', officialUrl: sourceUrl(entry, 'brochure-ir') });
+
+    // ---- Passing wealth on ----
+    levers.push({
+        id: 'frGiftPurge',
+        category: 'estate',
+        status: 'info',
+        concerns: { taxClasses: ['securities'] },
+        params: { allowance: params.gifts.childAllowance.value, years: params.gifts.renewalAfter.value },
+        legalRef: 'CGI, art. 150-0 D, 1 ; art. 779 ; 784 ; LPF, art. L64',
+        officialUrl: sourceUrl(entry, 'donations'),
+    });
+    levers.push({
+        id: 'frLifeInsuranceEstate',
+        category: 'estate',
+        status: 'info',
+        concerns: { wrappers: ['ASSURANCE_VIE'] },
+        params: { allowance: params.lifeInsurance.deathAllowancePerBeneficiary.value, age: params.lifeInsurance.premiumsBeforeAge.value },
+        legalRef: 'CGI, art. 990 I ; 757 B',
+        officialUrl: sourceUrl(entry, 'assurance-vie-deces'),
+    });
+    levers.push({
+        id: 'frWealthTaxThreshold',
+        category: 'estate',
+        status: 'info',
+        concerns: { taxClasses: ['realEstate'] },
+        params: { threshold: params.wealthTax.realEstateThreshold.value },
+        legalRef: 'CGI, art. 964',
+        officialUrl: sourceUrl(entry, 'ifi'),
+    });
+
+    // ---- Foreign tax and accounts ----
+    const withheld = reportFigure(report, 'withholdingTax', 'income');
+    levers.push({
+        id: 'frForeignTaxCredit',
+        category: 'compliance',
+        status: withheld > 0 ? 'check' : 'info',
+        concerns: { taxClasses: ['securities'] },
+        params: { amount: round2(withheld) },
+        legalRef: 'CGI, art. 199 ter ; conventions fiscales',
+        officialUrl: sourceUrl(entry, 'brochure-ir'),
+    });
+    const foreignToCheck = report.anomalies.some(anomaly => anomaly.key === 'institutionCountryMissing') || report.forms.some(form => form.formId === '3916');
+    levers.push({
+        id: 'frForeignAccounts',
+        category: 'compliance',
+        status: foreignToCheck ? 'check' : 'info',
+        concerns: { taxClasses: ['securities', 'crypto', 'cash'] },
+        params: { bank: params.foreignAccounts.bankAccountPenalty.value, crypto: params.foreignAccounts.cryptoAccountPenalty.value },
+        legalRef: 'CGI, art. 1649 A ; 1649 bis C ; art. 1736, IV',
+        officialUrl: sourceUrl(entry, 'comptes-etrangers'),
+    });
+
+    return levers;
+}
+
+/** Rate of the second taxed bracket: from there, a deduction saves a meaningful share of what is paid in */
+function frSecondBracketRate(params: FrParams): number {
+    const taxed = params.incomeTax.brackets.value.filter(item => item.rate > 0).map(item => item.rate);
+    return taxed[1] ?? taxed[0] ?? Number.POSITIVE_INFINITY;
+}

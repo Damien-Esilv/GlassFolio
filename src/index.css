@@ -27,6 +27,11 @@
     color: var(--text-tertiary);
   }
 
+  /* A page inside a frame that does not say its own scheme gets a white background when the two differ */
+  iframe {
+    color-scheme: light;
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -35,6 +40,9 @@
 
 [data-theme='light'],
 :root {
+  /* What the browser draws itself: date pickers, checkboxes, spinners */
+  color-scheme: light;
+
   /* Base Palette - Light (Default) */
   --bg-canvas: #f8fafc;
   --bg-card: #ffffff;
@@ -141,6 +149,8 @@
 /* Dark Mode (Zinc/Slate Mix) */
 [data-theme='dark'],
 .dark {
+  color-scheme: dark;
+
   --bg-canvas: #09090b;
   --bg-card: #18181b;
   --bg-card-hover: #27272a;

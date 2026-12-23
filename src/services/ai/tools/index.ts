@@ -5,7 +5,17 @@ import { listInstrumentsTool, updateInstrumentTool } from './instrumentTools';
 import { listValuationHistoryTool, recordValuationTool, deleteValuationTool } from './valuationTools';
 import { createManualAssetTool, listManualAssetsTool, setRevaluationReminderTool, confirmAssetValueTool, estimatePropertyValueTool, simulatePreciousSaleTool, getWatchMarketPriceTool } from './manualAssetTools';
 import { listTransactionsTool, recordTransactionTool, updateTransactionTool, deleteTransactionTool } from './transactionTools';
-import { getTaxSummaryTool, simulateTaxImpactTool } from './fiscalTools';
+import {
+  computeTaxReportTool,
+  getTaxFormSheetTool,
+  getTaxRegistryInfoTool,
+  getTaxSummaryTool,
+  listTaxAnomaliesTool,
+  listTaxDisposalsTool,
+  setTaxJurisdictionTool,
+  setTaxPricesTool,
+  simulateTaxImpactTool,
+} from './fiscalTools';
 import { listGoalsTool, createGoalTool } from './goalTools';
 import { projectPortfolioTool, compareProjectionScenariosTool, estimateRetirementAgeTool } from './projectionTools';
 import { checkForUpdateTool, getReleaseNotesTool } from './releaseTools';
@@ -57,7 +67,8 @@ import {
   setCostBasisMethodTool,
 } from './importTools';
 import { listConnectionsTool, syncConnectionTool, addWatchOnlyWalletTool, getBankSyncStatusTool } from './connectionTools';
-import { listInstitutionsTool, renameAccountTool, setCashAccountKindTool } from './accountTools';
+import { listInstitutionsTool, renameAccountTool, setAccountDetailsTool, setAccountWrapperTool, setCashAccountKindTool, setInstitutionCountryTool, setInstitutionDetailsTool } from './accountTools';
+import { listEarnedIncomeTool, setEarnedIncomeTool } from './earnedIncomeTools';
 import {
   getCashflowSummaryTool,
   listCashflowTransactionsTool,
@@ -102,7 +113,14 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(updateTransactionTool);
   aiToolRegistry.registerTool(deleteTransactionTool);
   aiToolRegistry.registerTool(getTaxSummaryTool);
+  aiToolRegistry.registerTool(computeTaxReportTool);
+  aiToolRegistry.registerTool(listTaxDisposalsTool);
+  aiToolRegistry.registerTool(getTaxFormSheetTool);
+  aiToolRegistry.registerTool(listTaxAnomaliesTool);
+  aiToolRegistry.registerTool(getTaxRegistryInfoTool);
   aiToolRegistry.registerTool(simulateTaxImpactTool);
+  aiToolRegistry.registerTool(setTaxJurisdictionTool);
+  aiToolRegistry.registerTool(setTaxPricesTool);
   aiToolRegistry.registerTool(listGoalsTool);
   aiToolRegistry.registerTool(createGoalTool);
   aiToolRegistry.registerTool(listLiabilitiesTool);
@@ -154,6 +172,12 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(listInstitutionsTool);
   aiToolRegistry.registerTool(renameAccountTool);
   aiToolRegistry.registerTool(setCashAccountKindTool);
+  aiToolRegistry.registerTool(setInstitutionCountryTool);
+  aiToolRegistry.registerTool(setInstitutionDetailsTool);
+  aiToolRegistry.registerTool(setAccountDetailsTool);
+  aiToolRegistry.registerTool(setAccountWrapperTool);
+  aiToolRegistry.registerTool(listEarnedIncomeTool);
+  aiToolRegistry.registerTool(setEarnedIncomeTool);
   // Cash flow (Epic E52)
   aiToolRegistry.registerTool(getCashflowSummaryTool);
   aiToolRegistry.registerTool(listCashflowTransactionsTool);

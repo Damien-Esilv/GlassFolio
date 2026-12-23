@@ -24,6 +24,7 @@ import { instituteService, accountService } from '../services/instituteService';
 import {
     describeImportInstruments,
     resolveStagedInstrument,
+    movesBeside,
     revalidateStagedRow,
 } from '../services/import/importManager';
 import type { ImportInstrumentSummary } from '../services/import/importManager';
@@ -45,12 +46,16 @@ import {
     HISTORY_COLUMN_SPECS,
 } from '../services/import/columnMatcher';
 import type { ColumnProposal, ColumnStatus, HistoryField } from '../services/import/columnMatcher';
-import { buildRowContext, normalizeRow } from '../services/import/rowNormalizer';
+import { getAccountContext } from '../services/import/accountContext';
+import { readLines } from '../services/import/coinStatement';
+import { buildRowContext } from '../services/import/rowNormalizer';
 import { findTemplateForHeaders } from '../services/import/mappingTemplateService';
 import type { DateFormatHint } from '../services/import/typeNormalizer';
 import type { CsvEncoding } from '../services/import/types';
 import type { CostBasisMethod } from '../types/types.backend';
 import { computeFileHash, isFileAlreadyImported } from '../services/core/transactionManager';
+import { CSV_BOM, csvRow } from '../services/files/csv';
+import { saveText } from '../services/files/saveBlob';
 import i18n from '../i18n';
 
 // ============================================================================
@@ -137,6 +142,9 @@ export const MAPPABLE_FIELDS = [
     { key: 'categoryParent', labelKey: 'importWizard.fields.categoryParent', required: false },
     { key: 'counterparty', labelKey: 'importWizard.fields.counterparty', required: false },
     { key: 'bankTxType', labelKey: 'importWizard.fields.bankTxType', required: false },
+    // Statements of crypto exchanges (TGLA-360)
+    { key: 'operationId', labelKey: 'importWizard.fields.operationId', required: false },
+    { key: 'subType', labelKey: 'importWizard.fields.subType', required: false },
 ] as const;
 
 export type MappableField = (typeof MAPPABLE_FIELDS)[number]['key'];
@@ -180,7 +188,8 @@ const PREVIEW_FIELDS = [
 ] as const;
 
 export interface MappedPreviewEntry {
-    field: MappableField;
+    /** `also`: what the operation moves besides its own asset */
+    field: MappableField | 'also';
     value: string;
 }
 
@@ -725,27 +734,8 @@ export const useImportWizard = (userId: string = 'default-user') => {
         const invalidRows = state.stagedTransactions.filter(t => t.status === 'error');
         if (invalidRows.length === 0) return;
 
-        const csvRows = [state.headers.join(',')];
-        invalidRows.forEach(row => {
-            const sanitizedRow = row.originalRowArray.map(v => {
-                let val = v;
-                // Security: Mitigate CSV Formula Injection (OWASP) by escaping formula trigger characters
-                if (typeof val === 'string' && /^[=+\-@\t\r]/.test(val)) {
-                    val = `'${val}`;
-                }
-                return `"${val.replace(/"/g, '""')}"`;
-            });
-            csvRows.push(sanitizedRow.join(','));
-        });
-        const csv = csvRows.join('\n');
-
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `invalid_rows_${new Date().toISOString().split('T')[0]}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const csv = [state.headers, ...invalidRows.map(row => row.originalRowArray)].map(csvRow).join('\n');
+        saveText(CSV_BOM + csv, 'text/csv;charset=utf-8', `invalid_rows_${new Date().toISOString().split('T')[0]}.csv`);
     }, [state.stagedTransactions, state.headers]);
 
     // =========================================================================
@@ -877,15 +867,20 @@ export const useImportWizard = (userId: string = 'default-user') => {
             dateFormat: state.dateFormat === 'auto' ? undefined : state.dateFormat,
             delimiter: state.delimiter,
             accountCurrency: selectedAccount?.defaultCurrency,
-            accountType: selectedAccount?.type
+            accountType: selectedAccount?.type,
+            cryptoAccount: selectedAccount ? getAccountContext(selectedAccount.id).holdsCrypto : false
         });
-        return state.sampleRows.slice(0, MAPPED_PREVIEW_ROWS).map(row => {
-            const { parsed } = normalizeRow(row, context);
-            return PREVIEW_FIELDS.flatMap((field): MappedPreviewEntry[] => {
-                const value = parsed[field];
-                if (value === undefined || value === '') return [];
-                return [{ field: field === 'originalCurrency' ? 'currency' : field, value: String(value) }];
-            });
+        return readLines(state.sampleRows, context).slice(0, MAPPED_PREVIEW_ROWS).map(({ normalized }) => {
+            const { parsed } = normalized;
+            const beside = movesBeside(normalized).map(move => `${move.change} ${move.symbol}`).join(' · ');
+            return [
+                ...PREVIEW_FIELDS.flatMap((field): MappedPreviewEntry[] => {
+                    const value = parsed[field];
+                    if (value === undefined || value === '') return [];
+                    return [{ field: field === 'originalCurrency' ? 'currency' : field, value: String(value) }];
+                }),
+                ...(beside ? [{ field: 'also' as const, value: beside }] : []),
+            ];
         });
     }, [state.headers, state.sampleRows, state.mappings, state.importMode, state.dateFormat, state.delimiter, selectedAccount]);
 
@@ -904,11 +899,12 @@ export const useImportWizard = (userId: string = 'default-user') => {
         [state.selectedInstituteId, state.selectedAccountId]
     );
 
+    /** Operations the journal will hold: a line that moves several assets writes one for each */
     const importableTxCount = useMemo(() => {
         return state.stagedTransactions.filter(t =>
             t.resolution === 'import' ||
             (t.resolution === 'pending' && (t.status === 'valid' || t.status === 'warning'))
-        ).length;
+        ).reduce((sum, t) => sum + 1 + (t.also?.length ?? 0), 0);
     }, [state.stagedTransactions]);
 
     // =========================================================================

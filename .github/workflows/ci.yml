@@ -368,7 +368,14 @@ jobs:
             #               + wealth projection page (E43, TGLA-320): 5648 KB measured alone, still under
             # 5696 -> 5760: unknown-device alert, known devices, "It wasn't me?" dialog (E36, TGLA-312..317) on top of
             #               E27, E43 and E44: CI measured 5700 KB (2026-12-19)
-            limit_kb: 5760
+            # 5760 -> 5824: sourced tax registry (6 country-year entries with their official sources), FR and UK
+            #               jurisdiction modules, fiscal profile settings and rates badge (E55 lot 1, TGLA-351..353):
+            #               CI measured 5768 KB, develop 5712 KB (2026-12-21)
+            # 5824 -> 6848: the rest of the tax section (E55, TGLA-354..368): pdf-lib (412 KB) in its own chunk, loaded
+            #               when the PDF of the report is asked for; the engine, the FR and UK box sheets, the guide and
+            #               its EN/FR texts (280 KB, was 61), the on-chain history of the wallets; the Mac measures
+            #               6756 KB, develop 5752 KB (2026-12-23)
+            limit_kb: 6848
             landing: absent
             smoke: false
           - label: cloud-app
@@ -419,7 +426,14 @@ jobs:
             #               + wealth projection page (E43, TGLA-320): 5648 KB measured alone, still under
             # 5696 -> 5760: unknown-device alert, known devices, "It wasn't me?" dialog (E36, TGLA-312..317) on top of
             #               E27, E43 and E44: CI measured 5700 KB (2026-12-19)
-            limit_kb: 5760
+            # 5760 -> 5824: sourced tax registry (6 country-year entries with their official sources), FR and UK
+            #               jurisdiction modules, fiscal profile settings and rates badge (E55 lot 1, TGLA-351..353):
+            #               CI measured 5768 KB, develop 5712 KB (2026-12-21)
+            # 5824 -> 6848: the rest of the tax section (E55, TGLA-354..368): pdf-lib (412 KB) in its own chunk, loaded
+            #               when the PDF of the report is asked for; the engine, the FR and UK box sheets, the guide and
+            #               its EN/FR texts (280 KB, was 61), the on-chain history of the wallets; the Mac measures
+            #               6756 KB, develop 5752 KB (2026-12-23)
+            limit_kb: 6848
             landing: absent
             smoke: false
           - label: showcase

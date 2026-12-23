@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { PenLine, Undo2, X } from 'lucide-react';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { formatCurrency } from '../../utils/currency';
+import { formatLocalizedDay } from '../../utils/date';
 import { getManualEntrySummaries, type ManualEntryGroup, type ManualEntrySummary } from '../../services/import/importHistoryGroups';
 
 interface ManualEntryGroupDialogProps {
@@ -46,6 +47,7 @@ export const ManualEntryGroupDialog: React.FC<ManualEntryGroupDialogProps> = ({ 
         if (summary.quantity !== undefined && summary.price !== undefined) {
             return t('importHistory.group.trade', { quantity: number(summary.quantity), symbol: summary.symbol, price: money(summary.price, summary.currency) });
         }
+        if (summary.quantity !== undefined) return `${number(summary.quantity)} ${summary.symbol}`;
         return t('importHistory.group.amountOn', { amount: money(summary.amount, summary.currency), symbol: summary.symbol });
     };
 
@@ -94,14 +96,14 @@ export const ManualEntryGroupDialog: React.FC<ManualEntryGroupDialogProps> = ({ 
                                         </span>
                                     </div>
                                     <p className="text-xs text-secondary mt-0.5">
-                                        {summary && <>{t('importHistory.group.operationDate', { date: new Date(`${summary.date}T12:00:00Z`).toLocaleDateString(i18n.language) })} · </>}
+                                        {summary && <>{t('importHistory.group.operationDate', { date: formatLocalizedDay(summary.date, i18n.language) })} · </>}
                                         {accountName(batch.accountId)}
                                         {' · '}
                                         {t('importHistory.group.recordedAt', { date: formatDate(batch.importedAt) })}
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-2 shrink-0">
-                                    {summary && (
+                                    {summary && (summary.quantity === undefined || summary.price !== undefined) && (
                                         <span className="text-primary font-bold tabular-nums">
                                             {money(summary.amount + (summary.kind === 'buy' ? summary.fees ?? 0 : 0), summary.currency)}
                                         </span>

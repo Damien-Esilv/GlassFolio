@@ -275,15 +275,16 @@ export class MockProvider implements AIProvider {
       }
 
       if (toolMsg.toolName === 'get_tax_summary') {
+        if (!data.success) return { content: t('ai:mock.tax.chooseCountry') };
+        const rows = (Array.isArray(data.calculation) ? data.calculation : [])
+          .map((line: { label: string; amount: number }) => `- **${line.label}:** ${num(line.amount)} ${data.currency}`)
+          .join('\n');
+        const blocking = data.pointsToCheck?.blocking ?? 0;
         return {
           content:
-            `### ${t('ai:mock.tax.title', { year: data.fiscalYear })}\n\n` +
-            `- **${t('ai:mock.tax.grossGains')}:** +${num(data.totalGrossCapitalGains)} €\n` +
-            `- **${t('ai:mock.tax.carriedLosses')}:** -${num(data.totalGrossCapitalLosses)} €\n` +
-            `- **${t('ai:mock.tax.netTaxable')}:** **${num(data.netTaxableGain)} €**\n` +
-            `- **${t('ai:mock.tax.estimatedTax')}:** ${num(data.totalTaxDue)} €\n` +
-            `- **${t('ai:mock.tax.regime')}:** **${data.recommendedRegime || t('ai:mock.tax.defaultRegime')}**\n\n` +
-            `*(${t('ai:mock.tax.savings', { amount: num(data.taxSavingsWithOptimalRegime) })})*`,
+            `### ${t('ai:mock.tax.title', { year: data.taxYear })}\n\n${rows}\n\n` +
+            (blocking > 0 ? `**${t('ai:mock.tax.toCheck', { count: blocking })}**\n\n` : '') +
+            `*${data.disclaimer}*`,
         };
       }
 

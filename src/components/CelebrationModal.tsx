@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Trophy, Star, Award, ChevronRight } from 'lucide-react';
@@ -25,6 +25,7 @@ const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onClose, da
     useEscapeKey(onClose, isOpen);
     const { t } = useTranslation(['gamification', 'common']);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const titleId = useId();
 
     // Particle / Confetti explosion animation
     useEffect(() => {
@@ -119,6 +120,7 @@ const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onClose, da
             onClick={onClose}
             role="dialog"
             aria-modal="true"
+            aria-labelledby={titleId}
         >
             {/* Canvas Confetti Layer */}
             <canvas 
@@ -145,7 +147,7 @@ const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onClose, da
                 </div>
 
                 {/* Celebration Title */}
-                <h3 className="text-2xl font-black text-primary mb-2">
+                <h3 id={titleId} className="text-2xl font-black text-primary mb-2">
                     {isLevelUp 
                         ? t('gamification:celebration.levelUpTitle') 
                         : isRank 
@@ -155,7 +157,7 @@ const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onClose, da
 
                 {/* Subtitle / Details */}
                 <p className="text-sm font-semibold text-secondary mb-4">
-                    {data.subtitle || data.title}
+                    {data.subtitle || (isLevelUp && data.level ? t('gamification:celebration.levelUpSubtitle', { level: data.level }) : data.title)}
                 </p>
 
                 {/* Level / Reward Tag */}

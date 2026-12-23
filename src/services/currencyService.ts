@@ -116,8 +116,32 @@ export function getFallbackExchangeRate(fromCurr: string, toCurr: string): numbe
 /** Daily closes of one currency in EUR, oldest first: [YYYY-MM-DD, rate] */
 type DailyRates = Array<[string, number]>;
 
-/** Session cache: history does not change; a failed fetch is retried next time */
-const historyCache = new Map<string, Promise<DailyRates>>();
+/**
+ * Where past rates come from first: market closes (Yahoo), or the ECB's reference rates, the official daily rates a tax
+ * return converts with (TGLA-358). Either way the other one answers when the first does not.
+ */
+export type HistoricalRateSource = 'market' | 'reference';
+
+/** A currency's value in euros at past dates. */
+export interface HistoricalRate {
+  rate: number;
+  /** No rate near that day: the closest earlier one, or today's */
+  estimated: boolean;
+  /** A market close in place of the reference rate, because the ECB could not be read this time */
+  standIn?: true;
+}
+export type HistoricalRateLookup = (currency: string, date: string) => HistoricalRate | undefined;
+
+interface DailyHistory {
+  rates: DailyRates;
+  standIn?: true;
+}
+
+/** Session cache: history does not change. A failed fetch is retried next time, the ECB a few minutes after it failed */
+const historyCache = new Map<string, { history: Promise<DailyHistory>; until: number }>();
+const ECB_PAUSE_MS = 5 * 60 * 1000;
+/** The ECB's server can take half a minute when it has not prepared the series; the next answer is immediate */
+const ECB_TIMEOUTS_MS = [10_000, 20_000];
 
 /** A rate older than this before the requested day is reported as estimated */
 const HISTORY_MAX_GAP_DAYS = 7;
@@ -141,16 +165,63 @@ async function fetchYahooFxHistory(ticker: string): Promise<DailyRates> {
   }
 }
 
-function dailyHistoryToEur(currency: string): Promise<DailyRates> {
-  let pending = historyCache.get(currency);
-  if (!pending) {
-    pending = fetchYahooFxHistory(`${currency}EUR=X`).then(rates => {
-      if (rates.length === 0) historyCache.delete(currency);
-      return rates;
-    });
-    historyCache.set(currency, pending);
+/**
+ * Euro reference rates of the European Central Bank (official, published each working day): first for taxes, the
+ * fallback when Yahoo does not answer elsewhere. The ECB quotes units of the currency for one euro; 1 unit is worth
+ * 1 / rate euros. Empty for a currency it does not quote, null when it could not be read.
+ */
+async function fetchEcbFxHistory(currency: string): Promise<DailyRates | null> {
+  if (!/^[A-Z]{3}$/.test(currency)) return [];
+  const url = `https://data-api.ecb.europa.eu/service/data/EXR/D.${currency}.EUR.SP00.A?format=csvdata&detail=dataonly&startPeriod=2000-01-01`;
+  for (const timeout of ECB_TIMEOUTS_MS) {
+    try {
+      const response = await fetch(url, { headers: { Accept: 'text/csv' }, signal: AbortSignal.timeout(timeout) });
+      if (response.ok) return parseEcbRates(await response.text());
+      if (response.status === 404) return [];
+    } catch {
+      // Too slow, or no network: asked once more
+    }
   }
-  return pending;
+  return null;
+}
+
+function parseEcbRates(csv: string): DailyRates {
+  const [header, ...lines] = csv.trim().split(/\r?\n/);
+  const columns = header.split(',');
+  const dateAt = columns.indexOf('TIME_PERIOD');
+  const valueAt = columns.indexOf('OBS_VALUE');
+  if (dateAt < 0 || valueAt < 0) return [];
+  const rates: DailyRates = [];
+  for (const line of lines) {
+    const cells = line.split(',');
+    const perEuro = Number(cells[valueAt]);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(cells[dateAt] ?? '') && perEuro > 0) rates.push([cells[dateAt], 1 / perEuro]);
+  }
+  return rates.sort((left, right) => left[0].localeCompare(right[0]));
+}
+
+async function readDailyHistory(currency: string, source: HistoricalRateSource): Promise<DailyHistory> {
+  const market = (): Promise<DailyRates> => fetchYahooFxHistory(`${currency}EUR=X`);
+  if (source === 'market') {
+    const rates = await market();
+    return { rates: rates.length > 0 ? rates : await fetchEcbFxHistory(currency) ?? [] };
+  }
+  const reference = await fetchEcbFxHistory(currency);
+  if (reference && reference.length > 0) return { rates: reference };
+  return { rates: await market(), ...(reference ? {} : { standIn: true }) };
+}
+
+function dailyHistoryToEur(currency: string, source: HistoricalRateSource): Promise<DailyHistory> {
+  const key = `${source}:${currency}`;
+  const cached = historyCache.get(key);
+  if (cached && Date.now() < cached.until) return cached.history;
+  const entry = { history: readDailyHistory(currency, source), until: Infinity };
+  historyCache.set(key, entry);
+  void entry.history.then(({ rates, standIn }) => {
+    if (rates.length === 0) historyCache.delete(key);
+    else if (standIn) entry.until = Date.now() + ECB_PAUSE_MS;
+  });
+  return entry.history;
 }
 
 /** Latest rate on or before `date` (binary search) */
@@ -171,28 +242,51 @@ const daysBetween = (from: string, to: string): number =>
 
 export const currencyService = {
   /**
-   * Builds a lookup of the EUR value of each currency at past dates (Yahoo daily closes).
+   * Builds a lookup of the EUR value of each currency at past dates (daily closes, or the ECB's reference rates).
    * Without history for that day, the closest earlier close is used, else today's rate; both are
-   * reported as `estimated`.
+   * reported as `estimated`. Asked for reference rates, a market close is reported as `standIn` when the ECB is down.
    */
   getHistoricalRatesToEur: async (
-    currencies: string[]
-  ): Promise<(currency: string, date: string) => { rate: number; estimated: boolean } | undefined> => {
+    currencies: string[],
+    source: HistoricalRateSource = 'market'
+  ): Promise<HistoricalRateLookup> => {
     const codes = Array.from(new Set(currencies.map(c => c.trim().toUpperCase()).filter(c => c && c !== 'EUR')));
-    const histories = new Map<string, DailyRates>();
+    const histories = new Map<string, DailyHistory>();
     const current = new Map<string, number>();
     await Promise.all(codes.map(async code => {
-      histories.set(code, await dailyHistoryToEur(code));
+      histories.set(code, await dailyHistoryToEur(code, source));
       current.set(code, await currencyService.getExchangeRate(code, 'EUR'));
     }));
 
     return (currency, date) => {
       const code = currency.trim().toUpperCase();
       if (code === 'EUR') return { rate: 1, estimated: false };
-      const point = rateOnOrBefore(histories.get(code) ?? [], date);
-      if (point) return { rate: point[1], estimated: daysBetween(point[0], date) > HISTORY_MAX_GAP_DAYS };
+      const history = histories.get(code);
+      const point = rateOnOrBefore(history?.rates ?? [], date);
+      if (point) return { rate: point[1], estimated: daysBetween(point[0], date) > HISTORY_MAX_GAP_DAYS, ...(history?.standIn ? { standIn: true } : {}) };
       const today = current.get(code);
       return today && today > 0 ? { rate: today, estimated: true } : undefined;
+    };
+  },
+
+  /**
+   * The same daily rates into any currency (Epic E55): 1 unit of a currency in `target` on a day, crossed through the
+   * euro reference rates. Estimated, or a stand-in, when either side is.
+   */
+  getHistoricalRatesTo: async (
+    target: string,
+    currencies: string[],
+    source: HistoricalRateSource = 'market'
+  ): Promise<HistoricalRateLookup> => {
+    const goal = target.trim().toUpperCase();
+    const toEur = await currencyService.getHistoricalRatesToEur([...currencies, goal], source);
+    return (currency, date) => {
+      const code = currency.trim().toUpperCase();
+      if (code === goal) return { rate: 1, estimated: false };
+      const from = toEur(code, date);
+      const into = toEur(goal, date);
+      if (!from || !into || into.rate <= 0) return undefined;
+      return { rate: from.rate / into.rate, estimated: from.estimated || into.estimated, ...(from.standIn || into.standIn ? { standIn: true } : {}) };
     };
   },
 

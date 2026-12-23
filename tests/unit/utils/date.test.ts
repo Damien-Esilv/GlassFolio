@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { formatDate, formatLocalizedDate, formatChartDate, getRolling12MonthsLabels, getISOWeekNumber, getStartOfCurrentWeek } from '../../../src/utils/date';
+import { formatDate, formatLocalizedDate, formatLocalizedDay, formatChartDate, getRolling12MonthsLabels, getISOWeekNumber, getStartOfCurrentWeek } from '../../../src/utils/date';
 
 // ══════════════════════════════════════════════════════════════════════════════
 // formatDate
@@ -184,5 +184,26 @@ describe('formatLocalizedDate', () => {
     expect(formatLocalizedDate(null, 'fr', { fallback: '—' })).toBe('—');
     expect(formatLocalizedDate('not a date', 'fr', { fallback: '—' })).toBe('—');
     expect(formatLocalizedDate(undefined, 'fr')).toBe('');
+  });
+});
+
+describe('formatLocalizedDay', () => {
+  it('writes a day in words, in the given language', () => {
+    expect(formatLocalizedDay('2026-04-06', 'fr')).toBe('6 avr. 2026');
+    expect(formatLocalizedDay('2026-04-06', 'en')).toBe('Apr 6, 2026');
+    expect(formatLocalizedDay('2026-04-06', 'fr', 'long')).toBe('6 avril 2026');
+  });
+
+  it('names the same day in every time zone', () => {
+    const zone = process.env.TZ;
+    try {
+      for (const other of ['America/Los_Angeles', 'Europe/Paris', 'Pacific/Auckland']) {
+        process.env.TZ = other;
+        expect(formatLocalizedDay('2026-04-06', 'en'), other).toBe('Apr 6, 2026');
+      }
+    } finally {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    }
   });
 });

@@ -59,7 +59,7 @@
     "assetAllocation": "Répartition des actifs",
     "assetAllocationPrompt": "Quelle est la répartition actuelle de mes actifs entre actions, cryptos et liquidités ?",
     "taxOptimization": "Optimisation fiscale",
-    "taxOptimizationPrompt": "Analyse mes plus-values et propose-moi des conseils d'optimisation fiscale pour la France.",
+    "taxOptimizationPrompt": "Analyse mes plus-values et propose-moi des conseils d'optimisation fiscale.",
     "goalsProgress": "Avancement des objectifs",
     "goalsProgressPrompt": "Où en sont mes différents objectifs financiers ?",
     "recordBuy": "Enregistrer un achat",
@@ -102,7 +102,7 @@
       "create_categorization_rule": "Créer une règle de catégorisation",
       "record_cash_operation": "Ajouter une opération bancaire",
       "set_recurring_status": "Confirmer ou écarter un paiement récurrent",
-      "set_cash_account_kind": "Passer un compte en compte courant ou en livret",
+      "set_cash_account_kind": "Changer le type d'un compte d'épargne (courant, livret réglementé, épargne imposable)",
       "set_budget": "Fixer un budget mensuel",
       "update_cashflow_operation": "Modifier la note ou le libellé d’une opération",
       "record_valuation": "Enregistrer la valeur d'un actif",
@@ -112,7 +112,27 @@
       "confirm_asset_value": "Garder la valeur actuelle d'un actif",
       "get_watch_market_price": "Obtenir la cote d'une montre sur WatchCharts (consomme vos crédits)",
       "create_liability": "Ajouter un emprunt",
-      "record_liability_event": "Modifier un emprunt à partir d'une date"
+      "record_liability_event": "Modifier un emprunt à partir d'une date",
+      "set_institution_country": "Indiquer le pays d'un établissement",
+      "set_earned_income": "Renseigner les revenus d'activité d'une année",
+      "set_institution_details": "Compléter les coordonnées d'un établissement",
+      "set_account_details": "Compléter les dates et le numéro d'un compte",
+      "update_instrument": "Modifier un actif",
+      "lock_vault": "Verrouiller le coffre",
+      "sign_out_other_sessions": "Déconnecter les autres appareils",
+      "forget_known_device": "Oublier un appareil connu",
+      "rotate_encryption_key": "Renouveler la clé de chiffrement",
+      "resend_verification_email": "Renvoyer l'e-mail de vérification",
+      "sync_connection": "Synchroniser une connexion",
+      "add_watch_only_wallet": "Suivre un wallet par son adresse publique",
+      "set_cost_basis_method": "Changer le calcul du prix de revient",
+      "manage_notifications": "Modifier les notifications",
+      "create_alert_rule": "Créer une alerte",
+      "rename_account": "Renommer un établissement ou un compte",
+      "export_gdpr_archive": "Exporter toutes vos données",
+      "set_account_wrapper": "Indiquer l'enveloppe fiscale d'un compte",
+      "set_tax_jurisdiction": "Choisir le pays où vous payez vos impôts",
+      "set_tax_prices": "Saisir des cours qu'aucune source ne donne"
     },
     "importPreview": {
       "account": "Compte cible",
@@ -124,7 +144,8 @@
       "date": "Date",
       "type": "Type",
       "asset": "Actif",
-      "amount": "Montant"
+      "amount": "Montant",
+      "fee": "Frais : {{change}}"
     },
     "fields": {
       "instrument": "Actif",
@@ -172,8 +193,30 @@
       "insurer": "Assureur",
       "insurancePaidSeparately": "Prime prélevée à part",
       "insuranceAccountId": "Compte de la prime",
-      "penalty": "Pénalité facturée"
-    }
+      "penalty": "Pénalité facturée",
+      "day": "Jour",
+      "prices": "Cours",
+      "jurisdiction": "Pays fiscal",
+      "subdivisionId": "Région",
+      "wrapper": "Enveloppe fiscale",
+      "taxYear": "Année fiscale",
+      "lines": "Lignes",
+      "source": "Source",
+      "taxWithheld": "Impôt retenu",
+      "periodStart": "Du",
+      "periodEnd": "Au",
+      "actualExpenses": "Frais réels",
+      "openedAt": "Ouvert le",
+      "closedAt": "Fermé le",
+      "numberEnding": "Fin du numéro",
+      "institutionId": "Établissement",
+      "country": "Pays",
+      "legalName": "Raison sociale",
+      "address": "Adresse",
+      "website": "Site web"
+    },
+    "more_one": "et {{count}} autre",
+    "more_other": "et {{count}} autres"
   },
   "settings": {
     "tab": "IA & MCP",
@@ -404,14 +447,10 @@
       "count": "{{count}} position(s) détenue(s) au total."
     },
     "tax": {
-      "title": "Bilan fiscal ({{year}})",
-      "grossGains": "Plus-values brutes",
-      "carriedLosses": "Moins-values reportables",
-      "netTaxable": "Plus-value nette imposable",
-      "estimatedTax": "Estimation d'impôt (PFU)",
-      "regime": "Régime recommandé",
-      "defaultRegime": "PFU (flat tax)",
-      "savings": "Économie potentielle : {{amount}} €"
+      "title": "Impôt {{year}}",
+      "chooseCountry": "Dites-moi d'abord dans quel pays vous payez vos impôts : choisissez-le dans **Réglages → Impôts**, puis reposez la question.",
+      "toCheck_one": "{{count}} point est à régler avant de vous fier à ces chiffres : voyez le rapport fiscal.",
+      "toCheck_other": "{{count}} points sont à régler avant de vous fier à ces chiffres : voyez le rapport fiscal."
     },
     "goals": {
       "title": "Avancement de vos objectifs",

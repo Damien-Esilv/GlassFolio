@@ -25,10 +25,10 @@ import { InstrumentValidationError } from '../../../../src/services/instrumentSe
 import type { Instrument } from '../../../../src/types';
 
 const CSV = [
-  'Time,Symbol,Side,Qty,Price,Fee,Fee_Ccy,Total_USDT',
-  '2024-07-05 08:15:32,BTC,Buy,0.012,58500.00,0.702,USDT,702.70',
-  '2024-07-06 09:00:00,NEAR,Buy,100,5.11,0.5,USDT,511.50',
-  '2024-07-08 09:00:00,NEAR,Buy,20,5.50,0.1,USDT,110.10',
+  'Time,Symbol,Side,Qty,Price,Fee,Fee_Ccy,Total',
+  '2024-07-05 08:15:32,BTC,Buy,0.012,58500.00,0.702,EUR,702.70',
+  '2024-07-06 09:00:00,NEAR,Buy,100,5.11,0.5,EUR,511.50',
+  '2024-07-08 09:00:00,NEAR,Buy,20,5.50,0.1,EUR,110.10',
 ].join('\n');
 
 const seed = async (accountType = 'investment', instituteName = 'Broker'): Promise<void> => {

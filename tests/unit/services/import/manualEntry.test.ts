@@ -134,6 +134,46 @@ describe('manual entry service', () => {
     expect(db.getUnifiedTransactions()).toHaveLength(0);
   });
 
+  describe('a deposit, a withdrawal, a fee or an interest that moves an asset (TGLA-359)', () => {
+    it('records the coins received, with the price of that day', async () => {
+      const result = await recordManualEntry({ accountId: ACCOUNT, kind: 'deposit', date: '2026-03-05', symbol: 'ETH', name: 'Ethereum', quantity: 2, price: 1500 });
+
+      expect(result).toMatchObject({ success: true, total: 3000 });
+      expect(db.getUnifiedTransactions()[0]).toMatchObject({ type: 'DEPOSIT', assetSymbol: 'ETH', quantity: '2', priceUnit: '1500', amountPrimary: '3000' });
+      expect(position('ETH')).toMatchObject({ quantity: 2, avgCost: 1500 });
+    });
+
+    it('takes a deposit whose price nobody knows, and says so instead of zero', async () => {
+      const result = await recordManualEntry({ accountId: ACCOUNT, kind: 'deposit', date: '2026-03-05', symbol: 'ETH', quantity: 2 });
+
+      expect(result).toMatchObject({ success: true, total: null });
+      expect(db.getUnifiedTransactions()[0].priceUnit).toBeUndefined();
+      expect(position('ETH')?.quantity).toBe(2);
+    });
+
+    it('takes the coins sent and the network fees out of the position', async () => {
+      await recordManualEntry({ ...buy, symbol: 'ETH', name: 'Ethereum', quantity: 3, price: 1500, fees: undefined });
+      await recordManualEntry({ accountId: ACCOUNT, kind: 'withdrawal', date: '2026-03-05', symbol: 'ETH', quantity: 1 });
+      await recordManualEntry({ accountId: ACCOUNT, kind: 'fee', date: '2026-03-05', symbol: 'ETH', quantity: 0.5 });
+
+      expect(position('ETH')?.quantity).toBe(1.5);
+    });
+
+    it('tells apart two deposits of the same day that have no price', async () => {
+      const deposit = { accountId: ACCOUNT, kind: 'deposit' as const, date: '2026-03-05', symbol: 'ETH', quantity: 2 };
+      await recordManualEntry(deposit);
+
+      expect(await previewManualEntry({ ...deposit, quantity: 5 })).toMatchObject({ success: true, duplicate: false });
+      expect(await previewManualEntry(deposit)).toMatchObject({ success: true, duplicate: true });
+    });
+
+    it('needs the quantity of the asset, and refuses a negative price', async () => {
+      const deposit = { accountId: ACCOUNT, kind: 'deposit' as const, date: '2026-03-05', symbol: 'ETH' };
+      expect(await previewManualEntry({ ...deposit, amount: 100 })).toMatchObject({ success: false, error: 'invalid_quantity' });
+      expect(await previewManualEntry({ ...deposit, quantity: 1, price: -5 })).toMatchObject({ success: false, error: 'invalid_price' });
+    });
+  });
+
   it('keeps the price currency when it differs from the account currency', async () => {
     await recordManualEntry({ ...buy, symbol: 'AAPL', name: 'Apple', currency: 'USD' });
 
@@ -144,6 +184,16 @@ describe('manual entry service', () => {
 
 describe('manual entry summaries for the import history', () => {
   beforeEach(seed);
+
+  it('reads back the coins a deposit moved', async () => {
+    const received = await recordManualEntry({ accountId: ACCOUNT, kind: 'deposit', date: '2026-03-05', symbol: 'ETH', quantity: 2 });
+    if (received.success === false) throw new Error('setup');
+
+    const summary = (await getManualEntrySummaries([received.batchId]))[received.batchId];
+
+    expect(summary).toMatchObject({ kind: 'deposit', symbol: 'ETH', quantity: 2 });
+    expect(summary.price).toBeUndefined();
+  });
 
   it('reads back what each entry recorded', async () => {
     const bought = await recordManualEntry(buy);
@@ -168,6 +218,13 @@ describe('legacy manual rows (TGLA-268)', () => {
     const [tx] = db.getUnifiedTransactions();
     expect(tx.batchId).not.toBe('batch-manual');
     expect(db.getImportBatchById(tx.batchId)?.fileName).toBe(MANUAL_ENTRY_FILE_NAME);
+  });
+
+  it('are refused when the entry form has no such operation, never recorded as a purchase', async () => {
+    const adjustment = { id: 'x', date: '2026-02-01', type: 'Adjustment' as const, instrument: 'Airbus', symbol: 'AIR.PA', amount: 5, price: 140, total: 700, currency: 'EUR', source: 'Import', fees: 0, status: 'Completed' as const };
+
+    await expect(transactionService.addTransactions([adjustment])).rejects.toThrow('invalid_kind');
+    expect(db.getUnifiedTransactions()).toHaveLength(0);
   });
 
   it('stored by older versions under batch-manual get their own batch when the history loads', async () => {

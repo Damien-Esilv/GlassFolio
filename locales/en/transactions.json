@@ -17,6 +17,10 @@
         "sell": "Sell",
         "deposit": "Deposit",
         "withdrawal": "Withdrawal",
+        "income": "Income",
+        "fee": "Fee",
+        "transfer": "Transfer",
+        "adjustment": "Adjustment",
         "source": "Source",
         "currency": "Currency",
         "allSources": "All sources",
@@ -51,6 +55,11 @@
         "showing": "Showing",
         "of": "of",
         "transactions": "transactions"
+    },
+    "pagination": {
+        "range": "Operations {{from}}–{{to}} of {{total}}",
+        "previous": "Previous",
+        "next": "Next"
     },
     "noResults": "No transactions found",
     "loading": "Loading transactions...",
@@ -98,9 +107,16 @@
             "accountKinds": {
                 "CTO": "Securities account (CTO)",
                 "PEA": "Equity savings plan (PEA)",
+                "AV": "Life insurance (assurance vie)",
+                "PER": "Retirement savings plan (PER)",
+                "GIA": "General investment account (GIA)",
+                "ISA": "Stocks and shares ISA",
+                "LISA": "Lifetime ISA (LISA)",
+                "SIPP": "Pension (SIPP)",
                 "CRYPTO": "Crypto",
                 "CASH": "Checking account",
-                "SAVINGS": "Savings account (Livret…)",
+                "LIVRET": "Regulated tax-free livret (France)",
+                "SAVINGS": "Taxed savings account",
                 "OTHER": "Other (priced by hand)"
             },
             "countries": {
@@ -117,7 +133,10 @@
                 "SC": "Seychelles (SC)",
                 "SG": "Singapore (SG)",
                 "OTHER": "Other foreign country"
-            }
+            },
+            "institutionName": "Institution name",
+            "institutionType": "Kind of institution",
+            "accountName": "Account name"
         },
         "mode": {
             "title": "3. Import Mode",
@@ -221,7 +240,10 @@
             "category": "Bank category",
             "categoryParent": "Bank parent category",
             "counterparty": "Merchant / counterparty",
-            "bankTxType": "Bank operation type"
+            "bankTxType": "Bank operation type",
+            "operationId": "Operation reference (shared by its lines)",
+            "also": "Also moves",
+            "subType": "Exact nature (GlassFolio export)"
         },
         "staging": {
             "stats": {
@@ -260,7 +282,9 @@
                 "range": "Rows {{from}}–{{to}} of {{total}}",
                 "previous": "Previous",
                 "next": "Next"
-            }
+            },
+            "readTogether": "The lines of one operation are read together: the coin traded, what paid for it and the fee.",
+            "fee": "Fee: {{change}}"
         },
         "common": {
             "emptyValue": "—"
@@ -372,6 +396,11 @@
                 "deposit": "Deposit",
                 "withdrawal": "Withdrawal"
             },
+            "moved": {
+                "label": "What the operation moves",
+                "money": "Money",
+                "asset": "An asset (coins, shares)"
+            },
             "date": "Date",
             "currency": "Currency",
             "account": "Account",
@@ -382,6 +411,9 @@
             "namePlaceholder": "Airbus",
             "quantity": "Quantity",
             "price": "Unit price",
+            "priceIfKnown": "Unit price that day (optional)",
+            "depositPriceHint": "Without a price, these units enter the portfolio at a cost of zero.",
+            "dayPriceHint": "Without a price, GlassFolio counts what they were worth that day ({{price}} each). For taxes, that is an estimate: enter what you paid for them if you know it.",
             "fees": "Fees",
             "amount": "Amount",
             "grossAmount": "Gross amount",
@@ -395,8 +427,10 @@
                 "interest": "Amount received",
                 "fee": "Amount paid",
                 "deposit": "Amount deposited",
-                "withdrawal": "Amount withdrawn"
+                "withdrawal": "Amount withdrawn",
+                "value": "Value of the operation"
             },
+            "unknownValue": "Unknown",
             "newAsset": "New asset: it will be added to the portfolio.",
             "duplicateHint": "The same operation is already on this account (same date, amount, asset and fees).",
             "duplicateConfirm": "This operation is already recorded. If it really happened twice, save it anyway.",
@@ -525,7 +559,8 @@
             "undoneEntry": "Entry undone",
             "undoAll": "Undo all {{count}} entries",
             "undoAllConfirm": "Delete these {{count}} operations?"
-        }
+        },
+        "readInPart": "An earlier version read only part of this file: exchanges, fees or interest paid in coins may be missing. Undo this import, then import the file again."
     },
     "snapshotWizard": {
         "title": "Snapshot Import",

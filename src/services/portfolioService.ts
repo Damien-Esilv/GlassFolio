@@ -10,7 +10,7 @@ import { portfolioRepository, transactionRepository } from './repositories';
 import { instrumentPositionType } from './portfolio/assetTypeMapping';
 import { isMarketValued, positionValuationMode, valuationModeOf } from './portfolio/valuationMode';
 import { groupValuationPoints, valuationAnchors, valueOnCurve, ValuationAnchor } from './portfolio/valuationHistory';
-import { buildLedger, buildRealizedEvents, applyTransaction, defaultLedgerKey, emptyLedgerState, overdraftRule, rowSymbol, sortChronologically, LedgerState } from './portfolio/positionLedger';
+import { buildLedger, buildRealizedEvents, LedgerReplay, overdraftRule, positionRateOf, rowSymbol, sortChronologically } from './portfolio/positionLedger';
 
 /** Asset class shown for a position, from its instrument (no instrument: equity) */
 const positionTypeOf = (instrument: Instrument | undefined): Position['type'] => instrumentPositionType(instrument);
@@ -130,7 +130,7 @@ export const portfolioService = {
             const institute = account ? instituteMap.get(account.instituteId) : null;
             const symbol = instrument?.marketIdentifier.symbol || rowSymbol(firstTx) || firstTx.assetSymbol;
             const isCash = instrument?.type === 'cash';
-            const lastPrice = isCash ? 1 : parseFloat(lastTx.priceUnit || '0') || (state.quantity > 0 ? state.costBasis / state.quantity : 0);
+            const lastPrice = isCash ? 1 : parseFloat(lastTx.priceUnit || '0') * positionRateOf(lastTx) || (state.quantity > 0 ? state.costBasis / state.quantity : 0);
 
             positionMap.set(key, {
                 // Stable across recalculations (account + asset), so a selection or a link survives them
@@ -406,8 +406,8 @@ export const portfolioService = {
             if (previous <= 0 && (assetQuantities[symbol] ?? 0) > 0) heldSince[symbol] = timeMs;
         };
         const unifiedWithTime = unifiedTxs.map(tx => ({ tx, time: new Date(tx.transactionDate).getTime() }));
-        const ledgerStates = new Map<string, LedgerState>();
         const accountMethods = new Map(db.getAccounts().map(a => [a.id, a.costBasisMethod ?? 'WAC']));
+        const replay = new LedgerReplay(unifiedTxs, { methodFor: accountId => accountMethods.get(accountId) ?? 'WAC' });
         let unifiedIdx = 0;
 
         const chartData = Array.from({ length: pointCount }, (_, i) => {
@@ -416,18 +416,16 @@ export const portfolioService = {
 
             while (unifiedIdx < unifiedWithTime.length && unifiedWithTime[unifiedIdx].time <= pointTimeMs) {
                 const { tx } = unifiedWithTime[unifiedIdx];
-                const key = defaultLedgerKey(tx);
-                if (key) {
-                    const prev = ledgerStates.get(key) ?? emptyLedgerState();
-                    const next = applyTransaction(prev, tx, accountMethods.get(tx.accountId) ?? 'WAC');
-                    ledgerStates.set(key, next);
+                const step = replay.apply(tx);
+                if (step) {
+                    const { before: prev, after: next } = step;
                     const symbol = instrumentSymbols.get(tx.instrumentId) || rowSymbol(tx) || tx.assetSymbol;
                     // Incrementally update this symbol across accounts in O(1)
                     const previousQuantity = assetQuantities[symbol] ?? 0;
                     assetQuantities[symbol] = previousQuantity + (next.quantity - prev.quantity);
                     noteQuantity(symbol, previousQuantity, unifiedWithTime[unifiedIdx].time);
                     assetCost[symbol] = (assetCost[symbol] ?? 0) + (next.costBasis - prev.costBasis);
-                    const tradePrice = parseFloat(tx.priceUnit || '');
+                    const tradePrice = parseFloat(tx.priceUnit || '') * positionRateOf(tx);
                     if (tradePrice > 0) lastTradePrice[symbol] = tradePrice;
                     const currency = instrumentCurrencies.get(tx.instrumentId) || accountCurrencies.get(tx.accountId);
                     if (currency) assetCurrency[symbol] = currency;

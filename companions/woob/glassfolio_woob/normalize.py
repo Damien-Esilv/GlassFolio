@@ -7,6 +7,7 @@ the app does its own rounding. Nothing here talks to a bank; every function is p
 from __future__ import annotations
 
 import hashlib
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
@@ -22,15 +23,18 @@ T = Account
 ACCOUNT_TYPES: dict[Any, tuple[str, str | None, str]] = {
     T.TYPE_CHECKING: ("checking", None, "cash"),
     T.TYPE_JOINT: ("checking", None, "cash"),
+    # Regulated, tax-free livrets keep "LIVRET". A generic savings account is usually one too (LEP, livret jeune);
+    # the user can switch it to a taxed savings account in the settings.
     T.TYPE_SAVINGS: ("savings", "LIVRET", "cash"),
-    T.TYPE_DEPOSIT: ("savings", "LIVRET", "cash"),
     T.TYPE_LIVRET_A: ("savings", "LIVRET", "cash"),
-    T.TYPE_LIVRET_B: ("savings", "LIVRET", "cash"),
     T.TYPE_LDDS: ("savings", "LIVRET", "cash"),
-    T.TYPE_PEL: ("savings", "LIVRET", "cash"),
-    T.TYPE_CEL: ("savings", "LIVRET", "cash"),
-    T.TYPE_CSL: ("savings", "LIVRET", "cash"),
-    T.TYPE_CAT: ("savings", "LIVRET", "cash"),
+    # Taxed savings: their interest is income of the year (PFU), so they are not a tax wrapper
+    T.TYPE_DEPOSIT: ("savings", "OTHER", "cash"),
+    T.TYPE_LIVRET_B: ("savings", "OTHER", "cash"),
+    T.TYPE_PEL: ("savings", "OTHER", "cash"),
+    T.TYPE_CEL: ("savings", "OTHER", "cash"),
+    T.TYPE_CSL: ("savings", "OTHER", "cash"),
+    T.TYPE_CAT: ("savings", "OTHER", "cash"),
     T.TYPE_MARKET: ("investment", "CTO", "investment"),
     T.TYPE_PEA: ("investment", "PEA", "investment"),
     T.TYPE_LIFE_INSURANCE: ("investment", "ASSURANCE_VIE", "investment"),
@@ -271,31 +275,99 @@ def day_of(value: Any) -> str | None:
     return None
 
 
-def normalize_transaction(transaction: Any, seen: dict[str, int]) -> dict[str, Any] | None:
-    """One bank operation (TGLA-254). `seen` counts identical operations of the same read, so two coffees at the
-    same price on the same day keep two distinct ids. Woob ids are often empty: the id then comes from the
-    operation date, the amount and the raw label, stable from one read to the next."""
-    booked = day_of(transaction.date)
-    operated = day_of(transaction.rdate)
-    amount = dec(transaction.amount)
-    if not (operated or booked) or amount is None:
-        return None
-    raw = text(transaction.raw) or text(transaction.label) or ""
-    label = text(transaction.label) or raw
-    native = text(getattr(transaction, "id", None))
-    base = native or "h" + hashlib.sha256(f"{operated or booked}|{amount}|{raw}".encode()).hexdigest()[:20]
+def stable_id(transaction: Any, fingerprint: str, seen: dict[str, int]) -> str:
+    """The bank's id, else one made of what identifies the operation: the same from one read to the next. `seen` counts
+    identical operations of the same read, so two coffees at the same price on the same day keep two distinct ids."""
+    base = text(getattr(transaction, "id", None)) or "h" + hashlib.sha256(fingerprint.encode()).hexdigest()[:20]
     count = seen.get(base, 0)
     seen[base] = count + 1
+    return base if count == 0 else f"{base}-{count}"
+
+
+def _operation(transaction: Any) -> dict[str, Any] | None:
+    """What every bank operation says, its id apart; None without a day."""
+    booked = day_of(transaction.date)
+    operated = day_of(transaction.rdate)
+    if not (operated or booked):
+        return None
+    raw = text(transaction.raw) or text(transaction.label) or ""
     kind = transaction.type if not empty(transaction.type) else None
     return {
-        "id": base if count == 0 else f"{base}-{count}",
+        "id": "",
         # The day the operation was made (card payment day), else the booking day: matches a CSV "date opération"
         "date": operated or booked,
         "bookingDate": booked,
         "valueDate": day_of(transaction.vdate),
-        "amount": amount,
-        "label": label,
+        "amount": dec(transaction.amount),
+        "label": text(transaction.label) or raw,
         "raw": raw,
         "type": TRANSACTION_TYPES.get(kind, "unknown"),
         "category": text(transaction.category),
     }
+
+
+def normalize_transaction(transaction: Any, seen: dict[str, int]) -> dict[str, Any] | None:
+    """One operation of a checking or savings account (TGLA-254)."""
+    item = _operation(transaction)
+    if item is None or item["amount"] is None:
+        return None
+    return {**item, "id": stable_id(transaction, f"{item['date']}|{item['amount']}|{item['raw']}", seen)}
+
+
+#: Two letters, nine letters or digits, a check digit: an ISIN written inside a label
+ISIN_IN_TEXT = re.compile(r"(?<![A-Z0-9])[A-Z]{2}[A-Z0-9]{9}[0-9](?![A-Z0-9])")
+
+
+def isin_in(label: str) -> str | None:
+    return next((code for code in ISIN_IN_TEXT.findall(label.upper()) if is_isin_valid(code)), None)
+
+
+def positive(value: Any) -> str | None:
+    """A price or a number of shares; None for the 0 some banks write where there is none."""
+    number = dec(value)
+    return None if number is None or Decimal(number) == 0 else number
+
+
+def moved_security(investment: Any) -> dict[str, Any] | None:
+    """A security an operation is about, or None for the cash line."""
+    code = text(getattr(investment, "code", None))
+    if code == LIQUIDITY_CODE:
+        return None
+    unit_value = next((price for field in ("original_unitvalue", "original_unitprice", "unitvalue", "unitprice")
+                       if (price := positive(getattr(investment, field, None)))), None)
+    return {
+        "isin": isin_of(investment),
+        "code": code,
+        "name": text(getattr(investment, "label", None)),
+        "quantity": positive(getattr(investment, "quantity", None)),
+        "unitValue": unit_value,
+        "marketValue": positive(getattr(investment, "valuation", None)),
+    }
+
+
+def normalize_market_operation(transaction: Any, seen: dict[str, int]) -> dict[str, Any] | None:
+    """One operation of a securities account or a PEA (TGLA-360), with the securities it is about.
+
+    What the operation was (a buy, a coupon) is only in its label, and each bank fills the rest its own way: the app
+    reads both together, knowing what the account holds."""
+    item = _operation(transaction)
+    if item is None:
+        return None
+    investments = getattr(transaction, "investments", None)
+    securities = [line for line in map(moved_security, [] if empty(investments) else investments) if line]
+    isin = isin_in(f"{item['raw']} {item['label']}")
+    if isin and not securities:
+        securities = [{"isin": isin, "code": None, "name": None, "quantity": None, "unitValue": None, "marketValue": None}]
+    original = positive(getattr(transaction, "original_amount", None))
+    if item["amount"] is None and original is None and not any(line["quantity"] for line in securities):
+        return None
+
+    about = "|".join(f"{line['isin'] or line['code'] or line['name']}:{line['quantity']}" for line in securities)
+    item["id"] = stable_id(transaction, f"{item['date']}|{item['amount'] or original}|{item['raw']}|{about}", seen)
+    commission = positive(getattr(transaction, "commission", None))
+    if commission:
+        item["commission"] = commission
+    if original:
+        item["originalAmount"] = original
+        item["originalCurrency"] = (text(getattr(transaction, "original_currency", None)) or "").upper() or None
+    return {**item, "securities": securities}

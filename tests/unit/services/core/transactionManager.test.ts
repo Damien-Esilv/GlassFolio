@@ -4,12 +4,15 @@
  * Note: commitBatch / rollbackBatch depend on db (localStorage) — tested via integration tests.
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   computeHash,
   computeFileHash,
   computeRowHash,
+  transactionManager,
 } from '../../../../src/services/core/transactionManager';
+import { db } from '../../../../src/services/db';
+import type { ImportBatch, UnifiedTransaction } from '../../../../src/types/types.backend';
 
 // ══════════════════════════════════════════════════════════════════════════════
 // computeHash
@@ -152,5 +155,62 @@ describe('computeRowHash', () => {
     const h1 = await computeRowHash(base.date, '1000', base.symbol, base.type);
     const h2 = await computeRowHash(base.date, '1000.00000000', base.symbol, base.type);
     expect(h1).toBe(h2);
+  });
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// commit
+// ══════════════════════════════════════════════════════════════════════════════
+describe('commit', () => {
+  const row = (id: string, batchId: string): UnifiedTransaction => ({ id, batchId, accountId: 'acc', transactionDate: '2026-01-01T00:00:00.000Z', type: 'DEPOSIT' } as UnifiedTransaction);
+  const batch = (id: string, transactionCount: number): ImportBatch => ({ id, accountId: 'acc', status: 'completed', transactionCount } as ImportBatch);
+
+  beforeEach(() => {
+    localStorage.clear();
+    db.saveUnifiedTransactions([row('a', 'one'), row('b', 'two')]);
+    db.saveImportBatches([batch('one', 1), batch('two', 1)]);
+  });
+
+  it('removes the batches that have no row left', () => {
+    transactionManager.begin();
+    transactionManager.deleteTransactions(['a']);
+    transactionManager.deleteBatches(['one']);
+    expect(transactionManager.commit().success).toBe(true);
+    expect(db.getUnifiedTransactions().map(item => item.id)).toEqual(['b']);
+    expect(db.getImportBatches().map(item => item.id)).toEqual(['two']);
+  });
+
+  it('counts the rows of every batch deleted', () => {
+    db.saveUnifiedTransactions([row('a', 'one'), row('b', 'two'), row('c', 'two')]);
+    transactionManager.begin();
+    transactionManager.deleteTransactionsByBatch('two');
+    transactionManager.deleteTransactionsByBatch('one');
+    expect(transactionManager.commit()).toMatchObject({ success: true, transactionCount: 3 });
+  });
+
+  it('writes several rows again where they were', () => {
+    db.saveUnifiedTransactions([row('a', 'one'), row('b', 'two'), row('c', 'two')]);
+    transactionManager.begin();
+    transactionManager.replaceTransactions([{ ...row('c', 'two'), quantity: '3' }, { ...row('b', 'two'), quantity: '2' }]);
+    expect(transactionManager.commit()).toMatchObject({ success: true, transactionCount: 2 });
+    expect(db.getUnifiedTransactions().map(item => [item.id, item.quantity])).toEqual([['a', undefined], ['b', '2'], ['c', '3']]);
+  });
+
+  it('refuses to write again a row that is gone', () => {
+    transactionManager.begin();
+    transactionManager.replaceTransactions([{ ...row('gone', 'one'), quantity: '3' }]);
+    expect(transactionManager.commit().success).toBe(false);
+    expect(db.getUnifiedTransactions()).toHaveLength(2);
+  });
+
+  it('gives the error of a write that failed, and leaves everything as it was', () => {
+    const full = new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    const save = vi.spyOn(db, 'saveUnifiedTransactions').mockImplementationOnce(() => { throw full; });
+    transactionManager.begin();
+    transactionManager.deleteTransactions(['a']);
+    const result = transactionManager.commit();
+    save.mockRestore();
+    expect(result).toMatchObject({ success: false, cause: full });
+    expect(db.getUnifiedTransactions().map(item => item.id).sort()).toEqual(['a', 'b']);
   });
 });

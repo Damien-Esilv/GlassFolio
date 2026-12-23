@@ -237,21 +237,24 @@ describe('audited real-world broker fixtures (TGLA-223)', () => {
     expect(sell).toMatchObject({ externalId: '67800003', type: 'SELL', assetSymbol: 'BTC', quantity: '0.002', amountPrimary: '176' });
   });
 
-  it('Binance-Spot 2025: splits Pair into base asset and extracts trailing fee units (0.001BNB)', async () => {
+  it('Binance-Spot 2025: splits Pair into the two coins exchanged and extracts trailing fee units (0.001BNB)', async () => {
     const parsed = await parsePreset(readFixture('binance_spot_2025.csv'), 'Binance-Spot');
     expect(parsed.stats.total).toBe(2);
     expect(parsed.stats.errors).toBe(0);
 
     const [buyBtc, sellEth] = parsed.candidates.map(c => c.parsed);
     expect(buyBtc).toMatchObject({
-      type: 'BUY',
+      type: 'SWAP',
       assetSymbol: 'BTC',
       quantity: '0.05',
       priceUnit: '95000',
       amountPrimary: '4750',
-      feeAmount: '0.001',
-      feeAsset: 'BNB',
+      originalCurrency: 'USD',
     });
+    expect(parsed.candidates[0].also).toMatchObject([
+      { type: 'SWAP', assetSymbol: 'USDT', quantity: '-4750' },
+      { type: 'EXPENSE', assetSymbol: 'BNB', quantity: '0.001' },
+    ]);
     expect(sellEth).toMatchObject({
       type: 'SELL',
       assetSymbol: 'ETH',
@@ -306,25 +309,12 @@ describe('audited real-world broker fixtures (TGLA-223)', () => {
     expect(parsed.stats.errors).toBe(0);
 
     const [buy, sell] = parsed.candidates.map(c => c.parsed);
-    expect(buy).toMatchObject({
-      externalId: 'BG-1001',
-      type: 'BUY',
-      assetSymbol: 'BTC',
-      quantity: '0.01',
-      priceUnit: '94000',
-      amountPrimary: '940',
-      feeAmount: '0.94',
-      feeAsset: 'USDT',
-    });
-    expect(sell).toMatchObject({
-      externalId: 'BG-1002',
-      type: 'SELL',
-      assetSymbol: 'ETH',
-      quantity: '0.2',
-      priceUnit: '2900',
-      amountPrimary: '580',
-      feeAsset: 'USDT',
-    });
+    expect(buy).toMatchObject({ externalId: 'BG-1001', type: 'SWAP', assetSymbol: 'BTC', quantity: '0.01', priceUnit: '94000', amountPrimary: '940' });
+    expect(sell).toMatchObject({ externalId: 'BG-1002', type: 'SWAP', assetSymbol: 'ETH', quantity: '-0.2', priceUnit: '2900', amountPrimary: '580' });
+    expect(parsed.candidates.map(c => c.also?.map(row => [row.type, row.assetSymbol, row.quantity]))).toEqual([
+      [['SWAP', 'USDT', '-940'], ['EXPENSE', 'USDT', '0.94']],
+      [['SWAP', 'USDT', '580'], ['EXPENSE', 'USDT', '0.58']],
+    ]);
   });
 });
 

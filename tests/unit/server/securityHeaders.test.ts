@@ -86,14 +86,17 @@ describe('Content-Security-Policy (E31 — TGLA-127)', () => {
 
   it('covers every external API origin the app calls (add new hosts to server/securityHeaders.mjs)', () => {
     const files: string[] = [];
-    const walk = (dir: string): void => {
+    const walk = (dir: string, skip: readonly string[] = []): void => {
       for (const entry of readdirSync(dir)) {
         const full = join(dir, entry);
-        if (statSync(full).isDirectory()) walk(full);
+        if (skip.includes(full)) continue;
+        if (statSync(full).isDirectory()) walk(full, skip);
         else if (/\.(ts|tsx)$/.test(entry)) files.push(full);
       }
     };
     walk(join(root, 'src/services/ai'));
+    // Tax module (Epic E55): the jurisdiction modules only hold links to official pages, opened by the user
+    walk(join(root, 'src/services/tax'), [join(root, 'src/services/tax/jurisdictions')]);
     walk(join(root, 'src/services/connectors'));
     walk(join(root, 'src/services/market'));
     files.push(

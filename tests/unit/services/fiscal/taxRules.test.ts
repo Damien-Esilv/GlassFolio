@@ -36,7 +36,6 @@ describe('taxRules', () => {
         socialRate: 0.172,
       });
       expect(rules?.irBrackets).toHaveLength(5);
-      expect(rules?.calendar.declarationOpening).toBe('2025-04-10');
     });
 
     it('returns 2024 fiscal rules for France with explicit country parameter', () => {
@@ -68,8 +67,6 @@ describe('taxRules', () => {
       // Should inherit PFU and IR brackets from 2025 rules; from 2026 every item is at 18.6 %
       expect(rules?.pfu.totalRate).toBe(0.314);
       expect(rules?.socialContributions.placementIncomeRate).toBeUndefined();
-      expect(rules?.calendar).toBeDefined();
-      expect(rules?.calendar.declarationOpening).toBeTruthy();
     });
 
     it('returns undefined for invalid non-numeric year strings in France', () => {

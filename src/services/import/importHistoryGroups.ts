@@ -8,7 +8,7 @@
 
 import type { ImportBatch, UnifiedTransaction } from '../../types/types.backend';
 import { db, delay } from '../db';
-import { isManualEntryBatch, type ManualEntryKind } from './manualEntryService';
+import { isManualEntryBatch, isStoredInUnits, type ManualEntryKind } from './manualEntryService';
 
 export interface ManualEntryGroup {
     kind: 'manual_group';
@@ -77,7 +77,7 @@ export interface ManualEntrySummary {
     label: string;
     quantity?: number;
     price?: number;
-    /** Gross amount, always positive. */
+    /** Gross amount, always positive; 0 for units whose price nobody gave. */
     amount: number;
     fees?: number;
     currency: string;
@@ -110,14 +110,14 @@ export async function getManualEntrySummaries(batchIds: string[]): Promise<Recor
         if (!wanted.has(tx.batchId) || summaries[tx.batchId]) continue;
         const account = db.getAccountById(tx.accountId);
         const kind = kindOf(tx);
-        const isTrade = kind === 'buy' || kind === 'sell';
+        const inUnits = kind !== 'other' && isStoredInUnits(tx, kind);
         summaries[tx.batchId] = {
             batchId: tx.batchId,
             kind,
             date: tx.transactionDate.slice(0, 10),
             symbol: tx.assetSymbol ?? '',
             label: tx.label ?? tx.rawLabel ?? '',
-            ...(isTrade ? { quantity: numberOf(tx.quantity), price: numberOf(tx.priceUnit) } : {}),
+            ...(inUnits ? { quantity: numberOf(tx.quantity), price: numberOf(tx.priceUnit) } : {}),
             amount: Math.abs(numberOf(tx.amountPrimary) ?? 0),
             ...(numberOf(tx.feeAmount) ? { fees: numberOf(tx.feeAmount) } : {}),
             currency: tx.originalCurrency ?? account?.defaultCurrency ?? 'EUR',

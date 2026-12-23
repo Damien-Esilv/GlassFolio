@@ -1,138 +1,41 @@
 {
     "hub": {
         "title": "Aide Fiscale",
-        "subtitle": "Outils d'aide à la déclaration, optimisation fiscale et ressources pédagogiques",
         "disclaimer": "Ce module fournit une aide préparatoire à votre déclaration fiscale. Il ne se substitue PAS aux conseils d'un professionnel. Vérifiez toujours les informations avec la documentation officielle de la DGFiP et votre IFU (Imprimé Fiscal Unique). GlassFolio ne peut être tenu responsable d'erreurs dans les déclarations basées sur ces données.",
         "disclaimerTitle": "Avertissement important",
-        "fiscalYear": "Année fiscale",
-        "fiscalYearLabel": "Année fiscale {{year}} (déclarée en {{declarationYear}})",
-        "selectFiscalYear": "Choisir l'année fiscale",
         "quickStats": {
-            "totalTaxableGains": "Plus-values imposables",
-            "totalLosses": "Moins-values totales",
-            "foreignAccounts": "Comptes étrangers",
             "dataQuality": "Qualité des données"
         },
         "cards": {
             "declaration": {
                 "title": "Aide Déclarative",
-                "desc": "Consultez vos événements imposables, les valeurs pré-remplies (2042, 2042-C, 2086, 3916) et les indicateurs de qualité des données."
+                "desc": {
+                    "FR": "Chaque vente et chaque revenu de l'année avec son calcul, les cases à recopier (2042, 2042-C, 2086, 2091, 2092, 3916) et ce qu'il faut vérifier avant de déclarer.",
+                    "UK": "Chaque cession et chaque revenu de l'année fiscale avec son calcul, les cases à recopier (SA100, SA108, SA106) et ce qu'il faut vérifier avant de déclarer."
+                }
             },
             "optimization": {
                 "title": "Optimisation Fiscale",
-                "desc": "Comparez PFU vs Barème (2OP), identifiez les opportunités de récolte de pertes et évaluez l'arbitrage d'enveloppes."
+                "desc": {
+                    "FR": "Les leviers légaux pour payer moins : PFU ou barème, report des moins-values, PEA, assurance vie, PER, déficit foncier, LMNP et l'amortissement du mobilier.",
+                    "UK": "Les leviers légaux pour payer moins : ISA et Bed & ISA, abattement annuel, report des pertes, pension, location et remplacement du mobilier."
+                }
             },
             "guide": {
                 "title": "Guide Fiscal",
-                "desc": "Référence pédagogique sur la fiscalité française de l'investisseur : CTO, PEA, crypto, dividendes et comptes étrangers."
+                "desc": {
+                    "FR": "Comment chaque placement est imposé en France et comment le déclarer : titres, PEA, assurance vie, PER, crypto, métaux, immobilier, comptes à l'étranger.",
+                    "UK": "Comment chaque placement est imposé au Royaume-Uni et comment le déclarer : actions, crypto, ISA, pensions, biens meubles, location, revenus étrangers."
+                }
             }
         },
         "explore": "Ouvrir le module",
         "profileRequired": "Profil fiscal requis",
         "profileRequiredDesc": "Veuillez remplir votre profil fiscal dans les Paramètres pour activer les calculs fiscaux personnalisés.",
-        "goToSettings": "Aller aux Paramètres",
-        "profileIncomplete": "Certains champs optionnels du profil fiscal sont manquants",
-        "profileIncompleteDesc": "Pour des résultats plus précis (ex : PFU vs Barème), complétez votre profil fiscal.",
-        "completeProfile": "Compléter le profil"
+        "goToSettings": "Aller aux Paramètres"
     },
     "declaration": {
         "title": "Aide Déclarative",
-        "subtitle": "Consultez les événements imposables et les valeurs pré-remplies pour l'année {{year}}",
-        "backToHub": "Retour à l'Aide Fiscale",
-        "tabs": {
-            "cto": "CTO — Plus-values",
-            "dividends": "Dividendes & Revenus",
-            "pea": "PEA",
-            "crypto": "Crypto (Art. 150 VH bis)",
-            "foreign": "Comptes étrangers",
-            "forms": "Récapitulatif formulaires"
-        },
-        "cto": {
-            "title": "Plus-values & Moins-values CTO",
-            "subtitle": "Plus-values et moins-values sur valeurs mobilières en CTO (Art. 150-0 A du CGI)",
-            "totalGains": "Plus-values totales",
-            "totalLosses": "Moins-values totales",
-            "netResult": "Résultat net",
-            "lossCarryforward": "Report de moins-values antérieures",
-            "lossesApplied": "Moins-values imputées cette année",
-            "remainingCarryforward": "Report restant",
-            "eventTable": "Détail des événements",
-            "instrument": "Instrument",
-            "date": "Date",
-            "type": "Type",
-            "grossAmount": "Montant de cession",
-            "costBasis": "Prix de revient (PMP)",
-            "netGain": "Plus/Moins-value nette",
-            "confidence": "Fiabilité",
-            "noEvents": "Aucun événement de plus-value CTO pour cette année fiscale."
-        },
-        "dividends": {
-            "title": "Dividendes & Revenus",
-            "subtitle": "Revenus de dividendes, intérêts et coupons perçus dans l'année",
-            "totalDividends": "Dividendes totaux",
-            "totalInterest": "Intérêts totaux",
-            "totalCoupons": "Coupons totaux",
-            "withholdingTax": "Retenue à la source payée",
-            "noEvents": "Aucun événement de dividende ou revenu pour cette année fiscale."
-        },
-        "pea": {
-            "title": "Événements PEA",
-            "subtitle": "Retraits et événements internes sur comptes PEA / PEA-PME",
-            "planAge": "Âge du plan",
-            "years": "ans",
-            "taxRegime": "Régime fiscal applicable",
-            "noEvents": "Aucun événement de retrait PEA pour cette année fiscale.",
-            "internalNote": "Les opérations internes au PEA (achats, ventes, dividendes) ne sont pas individuellement imposables. Seuls les retraits déclenchent un événement fiscal.",
-            "taxableGain": "Gain imposable",
-            "incomeTax": "Impôt sur le revenu",
-            "socialContributions": "Prélèvements sociaux",
-            "closesPlan": "Plan clôturé",
-            "ifuNote": "Votre banque prélève ces montants et reporte le gain sur l'IFU qu'elle vous envoie : comparez-le à ces chiffres."
-        },
-        "crypto": {
-            "title": "Actifs numériques (Art. 150 VH bis)",
-            "subtitle": "Cessions crypto vers monnaie fiduciaire imposables sous l'Art. 150 VH bis du CGI",
-            "totalCessions": "Total des cessions",
-            "totalGains": "Plus-values totales",
-            "totalLosses": "Moins-values totales",
-            "netResult": "Résultat net",
-            "threshold": "Seuil annuel",
-            "thresholdExceeded": "Seuil dépassé — les gains sont imposables",
-            "thresholdNotExceeded": "Sous le seuil — gains exonérés mais déclarables",
-            "cryptoCryptoNote": "Les échanges crypto-crypto sont fiscalement neutres selon les règles actuelles.",
-            "noEvents": "Aucune cession crypto pour cette année fiscale.",
-            "portfolioWarning": "La valorisation du portefeuille au moment de la cession est approximée. Pour un calcul précis, les valeurs exactes du portefeuille à chaque date de cession sont nécessaires."
-        },
-        "foreign": {
-            "title": "Obligations — Comptes à l'étranger",
-            "subtitle": "Comptes détenus hors de France nécessitant une déclaration (3916 / 3916-bis)",
-            "institution": "Établissement",
-            "country": "Pays",
-            "accounts": "Comptes",
-            "form": "Formulaire requis",
-            "certainty": "Certitude",
-            "certain": "Certaine",
-            "probable": "Probable",
-            "toVerify": "À vérifier",
-            "penalty": "Amende en cas de non-déclaration",
-            "perAccount": "par compte non déclaré",
-            "noAccounts": "Aucun compte étranger détecté. Tous vos comptes semblent être détenus en France.",
-            "reasons": {
-                "bankAccount": "Compte bancaire ou titres détenu à l'étranger ({{country}}) : formulaire 3916 obligatoire.",
-                "cryptoAccount": "Compte d'actifs numériques détenu à l'étranger ({{country}}) : formulaire 3916-bis obligatoire."
-            }
-        },
-        "forms": {
-            "title": "Récapitulatif des formulaires",
-            "subtitle": "Valeurs pré-remplies pour vos formulaires de déclaration",
-            "form": "Formulaire",
-            "case": "Case",
-            "description": "Description",
-            "value": "Valeur",
-            "confidence": "Fiabilité",
-            "noMappings": "Aucun mapping de formulaire généré. Cela peut indiquer qu'aucun événement imposable n'a eu lieu.",
-            "downloadNote": "Ces valeurs sont fournies à titre indicatif. Vérifiez toujours avec votre IFU."
-        },
         "confidence": {
             "determined": "Déterminé",
             "determinedDesc": "Toutes les données sont présentes — calcul fiable",
@@ -150,112 +53,107 @@
             "income": "Revenu perçu : {{amount, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}}.",
             "peaBefore5": "Plan de {{age}} an(s) : retrait {{amount, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} − (versements nets {{deposits, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} × {{amount, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} / valeur du plan {{planValue, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}}) = gain {{net, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}}. Avant 5 ans le plan est clôturé ; le gain supporte {{incomeTaxRate, number(maximumFractionDigits: 1)}} % d'impôt sur le revenu et {{socialRate, number(maximumFractionDigits: 1)}} % de prélèvements sociaux.",
             "peaAfter5": "Plan de {{age}} an(s) : retrait {{amount, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} − (versements nets {{deposits, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} × {{amount, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} / valeur du plan {{planValue, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}}) = gain {{net, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}}. Après 5 ans : pas d'impôt sur le revenu, {{socialRate, number(maximumFractionDigits: 1)}} % de prélèvements sociaux."
-        },
-        "missingData": {
-            "acquisition_cost_unknown": "Prix d'acquisition inconnu",
-            "quantity_exceeds_holdings": "Vente supérieure à la quantité enregistrée",
-            "fx_rate_missing": "Pas de taux de change : montant laissé dans sa devise",
-            "fx_rate_estimated": "Taux de change approché (aucun taux ce jour-là)",
-            "portfolio_valuation_approximated": "Portefeuille valorisé aux derniers prix d'achat ou de vente",
-            "portfolio_valuation_incomplete": "Certains actifs n'ont pas de prix connu",
-            "crypto_withdrawal_unmatched": "Un retrait n'a pas de dépôt correspondant : vérifiez qu'il ne s'agit pas d'une vente",
-            "pea_valuation_approximated": "Plan valorisé aux derniers prix d'achat ou de vente",
-            "pea_open_date_missing": "Date d'ouverture absente : première opération utilisée"
         }
     },
     "optimization": {
         "title": "Optimisation Fiscale",
-        "subtitle": "Identifiez les opportunités d'optimisation pour l'année fiscale {{year}}",
-        "backToHub": "Retour à l'Aide Fiscale",
-        "pfuVsBareme": {
-            "title": "PFU vs Barème (Option 2OP)",
-            "subtitle": "Comparez la flat tax ({{total}} %) avec le barème progressif de l'IR",
-            "pfuLabel": "PFU (Flat Tax {{total}} %)",
-            "baremeLabel": "Barème Progressif",
-            "pfuAmount": "Impôt avec le PFU",
-            "baremeAmount": "Impôt avec le Barème",
-            "savings": "Économie estimée",
-            "recommendation": "Recommandation",
-            "recommendPFU": "Le PFU (flat tax) est plus avantageux pour votre situation",
-            "recommendBareme": "Le barème progressif (2OP) vous ferait économiser de l'argent",
-            "recommendNeutral": "Les deux options donnent des résultats similaires",
-            "needsProfile": "Complétez votre profil fiscal (revenus, parts fiscales) pour une comparaison précise",
-            "pfuDescription": "Prélèvement forfaitaire de {{total}} % ({{ir}} % IR + {{social}} % PS). Aucune action requise.",
-            "baremeDescription": "Barème progressif de l'IR avec abattement de 40 % sur les dividendes. Nécessite de cocher la case 2OP. S'applique globalement à TOUS les revenus du capital."
+        "status": {
+            "act": "À faire",
+            "check": "À regarder",
+            "info": "Bon à savoir"
         },
-        "harvesting": {
-            "title": "Récolte de pertes fiscales",
-            "subtitle": "Compensez les plus-values réalisées avec des moins-values matérialisées",
-            "realizedGains": "Plus-values réalisées (cumul annuel)",
-            "realizedLosses": "Moins-values réalisées (cumul annuel)",
-            "potentialTaxSaved": "Économie fiscale potentielle",
-            "noOpportunities": "Aucune opportunité de récolte de pertes identifiée.",
-            "note": "Les moins-values peuvent être reportées pendant 10 ans pour compenser de futures plus-values."
+        "saving": "Économie estimée {{amount}}",
+        "how": "Comment faire",
+        "openSimulator": "Simuler",
+        "officialSource": "Source officielle",
+        "personalTitle": "Pour vous cette année",
+        "personalOpen": "L'année fiscale est en cours : ces leviers peuvent encore changer votre impôt.",
+        "personalClosed": "Cette année fiscale est terminée : seules les options de la déclaration peuvent encore changer l'impôt. Choisissez l'année en cours pour agir.",
+        "personalEmpty": "Aucun levier ne s'applique à vos chiffres pour cette année. Les règles ci-dessous restent utiles pour la suite.",
+        "categories": {
+            "regime": "Choix du régime",
+            "losses": "Plus-values et moins-values",
+            "wrappers": "Enveloppes",
+            "income": "Revenus du capital",
+            "retirement": "Retraite",
+            "property": "Immobilier et location",
+            "crypto": "Crypto-actifs",
+            "movables": "Métaux et objets",
+            "household": "Foyer",
+            "estate": "Transmission et patrimoine",
+            "compliance": "Obligations à l'étranger"
         },
-        "envelope": {
-            "title": "Comparaison d'enveloppes",
-            "subtitle": "CTO vs PEA vs Assurance-Vie — quelle est la meilleure pour votre situation ?",
-            "wrapper": "Enveloppe",
-            "taxOnGains": "Fiscalité des gains",
-            "taxOnDividends": "Fiscalité des dividendes",
-            "flexibility": "Flexibilité",
-            "ceiling": "Plafond de versement",
-            "cto": {
-                "name": "CTO (Ordinaire)",
-                "gains": "PFU {{pfu}} % ou Barème",
-                "dividends": "PFU {{dividendPfu}} % ou Barème",
-                "flexibility": "Totale — aucune restriction",
-                "ceiling": "Aucun"
-            },
-            "pea": {
-                "name": "PEA",
-                "gains": "0 % IR après 5 ans ({{peaSocial}} % PS uniquement)",
-                "dividends": "Exonérés (capitalisation interne)",
-                "flexibility": "Restreinte — retrait avant 5 ans = clôture",
-                "ceiling": "150 000 €"
-            },
-            "av": {
-                "name": "Assurance-Vie",
-                "gains": "Avantageuse après 8 ans",
-                "dividends": "Capitalisation interne",
-                "flexibility": "Rachats partiels possibles",
-                "ceiling": "Aucun (mais avantages fiscaux plafonnés)"
-            }
+        "boundary": {
+            "title": "Optimiser, pas frauder",
+            "FR": "Chaque levier ci-dessous est une option prévue par la loi ou admise par l'administration. La limite est l'abus de droit (article L64 du livre des procédures fiscales) : un montage qui n'a pas d'autre but que d'éviter l'impôt peut être écarté, avec une majoration pouvant aller jusqu'à 80 %. Gardez vos justificatifs : facture, relevé, acte.",
+            "UK": "Chaque levier ci-dessous est un abattement ou un allègement prévu par la loi. La limite est la règle générale anti-abus du HMRC (GAAR, Finance Act 2013) : un montage abusif qui n'a pas d'autre but que d'éviter l'impôt est neutralisé, avec une pénalité. Gardez vos justificatifs : reçus, relevés, avis d'opéré."
         },
-        "suggestions": {
-            "title": "Suggestions personnalisées",
-            "noSuggestions": "Aucune suggestion d'optimisation spécifique. Votre situation fiscale semble efficiente.",
-            "impact": "Impact estimé",
-            "categories": {
-                "regime": "Régime fiscal",
-                "harvesting": "Récolte de pertes",
-                "compliance": "Conformité",
-                "crypto": "Crypto-actifs",
-                "envelope": "Stratégie d'enveloppe"
+        "rental": {
+            "title": "Simulateur de location",
+            "subtitle": {
+                "FR": "Comparez micro et réel pour un logement vide ou meublé. Listez les meubles et équipements : ceux sans facture sont exclus du réel.",
+                "UK": "Comparez frais réels et abattement pour un logement loué, ou « rent-a-room » pour une chambre. Listez les meubles remplacés : ceux sans reçu sont exclus."
             },
-            "items": {
-                "harvesting": {
-                    "title": "Compensez vos plus-values avant le 31 décembre",
-                    "text": "{{gain}} € de plus-values sur titres sont imposés cette année, et vos comptes imposables portent {{losses}} € de moins-values latentes. En vendre jusqu'à {{harvestable}} € avant le 31 décembre compenserait autant de plus-values."
-                },
-                "foreignAccounts": {
-                    "title": "Comptes à l'étranger à déclarer",
-                    "text": "{{count}} compte(s) détenu(s) à l'étranger doivent être déclarés sur le formulaire 3916 / 3916-bis. L'amende est de {{fine}} € par compte non déclaré."
-                },
-                "cryptoThreshold": {
-                    "title": "Crypto sous le seuil de 305 €",
-                    "text": "Vos cessions crypto totalisent {{cessions}} €, sans dépasser {{threshold}} € : les plus-values sont exonérées et rien n'est à reporter en case 3AN."
-                },
-                "peaEarlyWithdrawal": {
-                    "title": "Retrait PEA avant 5 ans",
-                    "text": "{{count}} retrait(s) avant le 5e anniversaire ont clôturé le plan ; le gain supporte environ {{tax}} € d'impôt sur le revenu en plus des prélèvements sociaux. Attendez les 5 ans avant un prochain retrait."
-                }
+            "kind": "Type de location",
+            "kinds": {
+                "unfurnished": "Location vide",
+                "longTerm": "Meublé, longue durée",
+                "touristClassified": "Meublé de tourisme classé",
+                "touristUnclassified": "Meublé de tourisme non classé",
+                "let": "Logement loué",
+                "lodger": "Chambre chez soi (rent-a-room)"
             },
-            "impactKinds": {
-                "savings": "Économie",
-                "risk": "Amende",
-                "cost": "Impôt"
-            }
+            "rents": "Loyers de l'année",
+            "charges": "Charges (hors intérêts)",
+            "loanInterest": "Intérêts d'emprunt",
+            "works": "Travaux d'entretien et de réparation",
+            "energyWorks": "Travaux de rénovation énergétique",
+            "propertyPrice": "Prix du logement (frais de notaire compris)",
+            "carried": "Déficits ou amortissements reportés",
+            "otherIncome": "Autres revenus imposables du foyer",
+            "shares": "Nombre de parts",
+            "expenses": "Frais déductibles",
+            "financeCosts": "Intérêts et frais d'emprunt",
+            "propertyLosses": "Pertes locatives reportées",
+            "furniture": "Meubles et équipements",
+            "furnitureHint": "Canapé, lit, four, lave-linge… Au réel, chaque objet s'amortit ; sous le seuil du petit équipement, il se déduit en une fois.",
+            "replacements": "Meubles et équipements remplacés",
+            "replacementsHint": "Seuls les remplacements se déduisent, pas le premier équipement. Indiquez le prix moins ce que l'ancien objet a rapporté.",
+            "addItem": "Ajouter un objet",
+            "removeItem": "Retirer l'objet",
+            "itemLabel": "Objet",
+            "itemPlaceholder": "Canapé",
+            "itemCost": "Prix",
+            "itemYears": "Durée d'amortissement (ans)",
+            "hasInvoice": "Facture conservée",
+            "hasReceipt": "Reçu conservé",
+            "regimes": {
+                "micro": "Micro",
+                "real": "Régime réel"
+            },
+            "methods": {
+                "actual": "Frais réels",
+                "allowance": "Abattement forfaitaire",
+                "rentARoom": "Rent-a-room"
+            },
+            "unavailable": "Indisponible : les recettes dépassent le seuil de ce régime.",
+            "taxableIncome": "Revenu imposable",
+            "globalDeficit": "Déficit imputé sur le revenu global",
+            "depreciation": "Amortissements de l'année",
+            "smallEquipment": "Petit équipement déduit",
+            "incomeTax": "Impôt sur le revenu",
+            "socialContributions": "Prélèvements sociaux",
+            "total": "Total",
+            "carriedForward": "Reporté sur les années suivantes",
+            "profit": "Bénéfice imposable",
+            "financeCredit": "Crédit pour frais d'emprunt",
+            "financeCarried": "Frais d'emprunt reportés",
+            "best": "Le régime le moins cher : {{regime}}, qui économise {{saving}}.",
+            "mayBeProfessional": "Vos recettes dépassent le seuil de la location meublée professionnelle : si elles dépassent aussi vos autres revenus d'activité, d'autres règles s'appliquent (LMP).",
+            "withoutInvoice_one": "{{count}} objet sans facture est exclu du régime réel.",
+            "withoutInvoice_other": "{{count}} objets sans facture sont exclus du régime réel.",
+            "withoutReceipt_one": "{{count}} objet sans reçu est exclu.",
+            "withoutReceipt_other": "{{count}} objets sans reçu sont exclus."
         },
         "cashflowCredits": {
             "title": "Réductions et crédits repérés en {{year}}",
@@ -276,177 +174,75 @@
             "see_one": "Voir l’opération",
             "see_other": "Voir les {{count}} opérations",
             "disclaimer": "Une estimation à partir de vos opérations bancaires, pas un conseil fiscal : les reçus et attestations des organismes font foi, et les plafonds dépendent de votre foyer. Les taux sont ceux de l’année des revenus."
+        },
+        "groups": {
+            "holdings": {
+                "title": "Pour ce que vous détenez",
+                "subtitle": "Les règles qui s'appliquent à vos placements, vos comptes et vos biens."
+            },
+            "inPlace": {
+                "title": "Déjà en place",
+                "subtitle": "Ce que vous utilisez déjà : rien à faire, sauf suivre les dates."
+            },
+            "discover": {
+                "title": "À découvrir",
+                "subtitle": "Le reste de ce que la loi permet, avec la règle, la marche à suivre et la source officielle.",
+                "show_one": "Afficher le levier",
+                "show_other": "Afficher les {{count}} leviers",
+                "hide": "Masquer"
+            }
         }
     },
     "guide": {
-        "title": "Guide Fiscal",
-        "subtitle": "Référence pédagogique sur la fiscalité française de l'investisseur particulier",
-        "backToHub": "Retour à l'Aide Fiscale",
-        "disclaimer": "Ce guide présente les principes généraux du droit fiscal français pour les investisseurs particuliers. Il ne constitue pas un conseil fiscal. Consultez les sources officielles (Légifrance, BOFiP, impots.gouv.fr) pour des informations faisant autorité.",
-        "searchPlaceholder": "Rechercher un sujet...",
-        "topics": {
-            "cto": {
-                "title": "CTO — Plus-values mobilières",
-                "desc": "Comment sont imposées les plus-values sur CTO, calcul du PMP et report des moins-values.",
-                "category": "Valeurs mobilières"
-            },
-            "pea": {
-                "title": "PEA — Plan d'Épargne en Actions",
-                "desc": "Enveloppe fiscale avantageuse, seuils d'âge (2/5 ans) et règles de retrait.",
-                "category": "Enveloppes"
-            },
-            "crypto": {
-                "title": "Actifs numériques",
-                "desc": "Art. 150 VH bis, événements imposables vs non imposables, seuil de 305 € et staking.",
-                "category": "Actifs numériques"
-            },
-            "dividends": {
-                "title": "Dividendes & Revenus",
-                "desc": "PFU vs barème, abattement de 40 %, retenue à la source étrangère et crédits d'impôt.",
-                "category": "Revenus"
-            },
-            "foreign": {
-                "title": "Comptes étrangers",
-                "desc": "Obligations déclaratives (3916/3916-bis), sanctions et conformité.",
-                "category": "Conformité"
-            },
-            "pfuBareme": {
-                "title": "PFU vs Barème",
-                "desc": "Quand choisir la flat tax vs le barème progressif, option 2OP et TMI de basculement.",
-                "category": "Régime fiscal"
-            },
-            "losses": {
-                "title": "Moins-values",
-                "desc": "Report sur 10 ans, règles d'imputation et stratégie de récolte de pertes.",
-                "category": "Stratégie"
-            },
-            "calendar": {
-                "title": "Calendrier fiscal",
-                "desc": "Dates clés : IFU, fenêtre de déclaration, avis d'imposition et optimisation de fin d'année.",
-                "category": "Planification"
-            }
+        "title": "Guide fiscal",
+        "subtitle": {
+            "FR": "Les règles françaises de l'investissement, avec les chiffres de l'année et la marche à suivre pour déclarer.",
+            "UK": "Les règles britanniques (Angleterre, pays de Galles, Irlande du Nord), avec les chiffres de l'année et la marche à suivre pour déclarer."
         },
-        "calendar": {
-            "title": "Calendrier fiscal {{year}}",
-            "subtitle": "Échéances officielles DGFiP adaptées à votre département de résidence et modulables dans le temps.",
-            "ifuReception": "Réception de l'IFU",
-            "declarationOpening": "Ouverture de la déclaration en ligne",
-            "declarationDeadline": "Date limite de déclaration",
-            "taxNotice": "Avis d'imposition",
-            "yearEndPlanning": "Date limite de planification fiscale de fin d'année",
-            "paperDeclaration": "Déclaration papier (tous départements)",
-            "selectDepartment": "Département de résidence fiscale",
-            "yourDeadline": "Votre date limite personnalisée",
-            "yourZone": "Votre zone",
-            "zone1": "Zone 1 (Dép. 01 à 19 & Non-résidents)",
-            "zone2": "Zone 2 (Dép. 20 à 54 & Corse)",
-            "zone3": "Zone 3 (Dép. 55 à 976, Paris & DOM)",
-            "syncOnline": "Actualiser depuis Internet",
-            "syncing": "Vérification en cours...",
-            "syncedOnline": "Données synchronisées en ligne",
-            "computedAutonomous": "Mode prédictif autonome pérenne",
-            "lastChecked": "Dernière vérification : {{date}}",
-            "daysRemaining": "{{count}} jours restants",
-            "passed": "Échéance passée",
-            "activeZoneBadge": "Votre zone",
-            "zoneBreakdown": "Découpage officiel par zone en France",
-            "yearSelector": "Année fiscale",
-            "autoUpdating": "Mise à jour automatique pérenne sans ajout manuel futur",
-            "zone1Title": "Zone 1",
-            "zone2Title": "Zone 2",
-            "zone3Title": "Zone 3",
-            "paperTitle": "Papier",
-            "deadlineAt": "{{date}} à 23h59"
+        "country": "Pays",
+        "categoryFilter": "Filtrer par thème",
+        "searchPlaceholder": "Rechercher un sujet…",
+        "read": "Lire",
+        "noResult": "Aucun sujet ne correspond à votre recherche.",
+        "backToTopics": "Tous les sujets",
+        "sourcesTitle": "Sources officielles",
+        "sourcesIntro": "Les chiffres du guide viennent de ces textes, vérifiés à la date indiquée sur le badge du barème.",
+        "calendarNoSubdivision": "Indiquez votre département dans Paramètres → Fiscalité pour voir votre propre date limite.",
+        "openOptimization": "Voir dans Optimisation fiscale",
+        "officialSource": "Source officielle",
+        "categories": {
+            "all": "Tout",
+            "securities": "Titres",
+            "wrappers": "Enveloppes",
+            "income": "Revenus",
+            "crypto": "Crypto-actifs",
+            "losses": "Moins-values",
+            "property": "Immobilier",
+            "movables": "Métaux et objets",
+            "household": "Foyer",
+            "estate": "Transmission et patrimoine",
+            "compliance": "Étranger",
+            "calendar": "Calendrier"
         },
-        "topicContent": {
-            "cto": {
-                "rule1": "Imposition au PFU ({{rate}} % : {{ir}} % d'impôt sur le revenu + {{social}} % de prélèvements sociaux) ou sur option au barème progressif",
-                "rulesNotice": "Règles appliquées pour l'année fiscale {{year}}. Ce guide est informatif et ne constitue pas un conseil fiscal : vérifiez sur impots.gouv.fr ou auprès d'un professionnel avant de déclarer.",
-                "rateExceptions": "Exceptions de taux : les produits d'assurance-vie et de contrats de capitalisation (hors contrats de rente-survie et d'épargne-handicap), les intérêts des CEL et PEL ouverts jusqu'au 31 décembre 2017 (12 premières années pour les PEL) et les produits de PEP exonérés d'impôt restent à 17,2 % de prélèvements sociaux. Les dividendes et intérêts versés et prélevés en 2025 restent à 17,2 %. Source : impots.gouv.fr, 2026.",
-                "rule2": "Prix de revient calculé selon la méthode du Prix Moyen Pondéré (PMP)",
-                "rule3": "Moins-values imputables sur les plus-values de même nature, reportables pendant 10 ans",
-                "rule4": "Formulaire 2074 pour le détail des cessions, 2042 cases 3VG / 3VH"
-            },
-            "pea": {
-                "tableHeaders": {
-                    "age": "Âge du plan",
-                    "incomeTax": "IR sur gains",
-                    "socialCharges": "Prélèvements sociaux",
-                    "closes": "Clôture ?"
-                },
-                "status": {
-                    "exempt": "Exonéré",
-                    "yes": "Oui",
-                    "noPartial": "Non (partiel possible)",
-                    "years": "ans",
-                    "overYears": "> {{count}} ans"
-                },
-                "depositCap": "Plafond versements: {{peaCap}} € (PEA), {{pmeCap}} € (PEA-PME)",
-                "rule1": "Les dividendes et plus-values internes ne sont pas imposables",
-                "rule2": "Après 5 ans: retraits partiels sans clôture, seuls les PS s'appliquent"
-            },
-            "crypto": {
-                "threshold": "Seuil d'exonération: {{amount}} € de cessions annuelles",
-                "rule1Prefix": "Échanges crypto-crypto :",
-                "rule1Highlight": "fiscalement neutres",
-                "rule1Suffix": "(pas d'imposition)",
-                "rule2": "Cessions vers monnaie fiduciaire (€, $) ou bien réel : imposables à {{rate}} %",
-                "rule3": "Moins-values non reportables (contrairement au CTO)",
-                "rule4": "Formulaire 2042-C cases 3AN (gain) / 3BN (perte)"
-            },
-            "comingSoon": "Contenu détaillé à venir pour ce sujet."
-        },
-        "sources": {
-            "title": "Sources officielles",
-            "legifrance": "Légifrance (CGI)",
-            "bofip": "BOFiP-Impôts",
-            "impots": "impots.gouv.fr",
-            "formulaires": "Formulaires officiels DGFiP",
-            "be": {
-                "spf": "SPF Finances (administration fiscale belge)",
-                "myminfin": "MyMinfin"
-            },
-            "de": {
-                "bzst": "Office fédéral central des impôts (BZSt)",
-                "elster": "ELSTER"
-            },
-            "ch": {
-                "estv": "Administration fédérale des contributions (AFC)"
-            }
-        },
-        "topicDetail": {
-            "backToGuide": "Retour au Guide",
-            "legalReferences": "Références juridiques",
-            "examples": "Exemples détaillés",
-            "keyRules": "Règles clés",
-            "relatedTopics": "Sujets connexes"
-        },
-        "examples": {
-            "cto": {
-                "buy1": "// Achat : 100 actions @ 50 € = 5 000 € (PMP : 50 €)",
-                "buy2": "// Achat : 50 actions @ 80 € = 4 000 € (PMP : 60 €)",
-                "sell": "// Vente : 80 actions @ 70 € = 5 600 €",
-                "gain": "// PV = 5 600 − (60 × 80) = 5 600 − 4 800 =",
-                "tax": "// Impôt PFU : 800 × {{rate}} % ="
-            },
-            "crypto": {
-                "formula": "// Formule (art. 150 VH bis du CGI) :",
-                "formulaText": "// PV = Prix de cession − (Coût total du portefeuille × Prix de cession / Valeur totale du portefeuille)",
-                "sale": "// Cession de 0,5 BTC @ 50 k€ = 25 000 €",
-                "cost": "// Coût total du portefeuille : 30 000 €",
-                "value": "// Valeur totale du portefeuille : 75 000 €",
-                "gain": "// PV = 25 k − (30 k × 25 k / 75 k) = 25 k − 10 k ="
-            }
+        "sections": {
+            "rules": "Ce que dit la loi",
+            "example": "Exemple",
+            "declare": "Comment déclarer",
+            "calendar": "Dates clés pour {{year}}",
+            "pitfalls": "Erreurs fréquentes",
+            "forms": "Formulaires",
+            "levers": "Leviers d'optimisation liés",
+            "legal": "Références",
+            "related": "Sujets proches"
         }
     },
     "settings": {
         "title": "Profil Fiscal",
         "subtitle": "Ces informations sont utilisées pour calculer vos estimations fiscales personnalisées. Elles sont stockées localement et jamais partagées.",
         "taxResidence": "Résidence fiscale",
-        "taxResidenceInfo": "Pays où vous êtes résident fiscal. Seule la France est actuellement supportée.",
+        "taxResidenceInfo": "Pays où vous êtes résident fiscal : la France ou le Royaume-Uni (Angleterre, pays de Galles, Irlande du Nord). Les calculs, les années fiscales et les formulaires suivent ce pays.",
         "department": "Département de résidence fiscale",
         "departmentInfo": "Détermine automatiquement votre date limite de déclaration en ligne selon les 3 zones françaises.",
-        "taxZone": "Zone d'échéance déclarative",
         "familyStatus": "Situation familiale",
         "familyStatusInfo": "Votre situation matrimoniale/familiale pour l'année fiscale en cours.",
         "familyStatusOptions": {
@@ -458,62 +254,1206 @@
         },
         "fiscalShares": "Parts fiscales",
         "fiscalSharesInfo": "Nombre de parts fiscales du foyer (ex : 1 pour célibataire, 2 pour couple, 2,5 avec un enfant).",
-        "otherIncome": "Autres revenus imposables (€)",
-        "otherIncomeInfo": "Votre revenu imposable total HORS revenus du capital. Utilisé pour la comparaison PFU vs Barème.",
-        "estimatedTMI": "TMI estimée",
-        "estimatedTMIInfo": "Votre tranche marginale d'imposition. Calculée automatiquement si les autres revenus et parts sont renseignés.",
-        "tmiValues": {
-            "0": "0 % (jusqu'à {{max}} €)",
-            "11": "11 % ({{min}} € – {{max}} €)",
-            "30": "30 % ({{min}} € – {{max}} €)",
-            "41": "41 % ({{min}} € – {{max}} €)",
-            "45": "45 % (au-delà de {{min}} €)"
-        },
         "hasOpted2OP": "Option barème (2OP) choisie",
         "hasOpted2OPInfo": "Cochez si vous avez déjà choisi le barème progressif pour l'ensemble de vos revenus du capital.",
         "saved": "Profil fiscal enregistré avec succès",
         "autoSaved": "Enregistré automatiquement",
-        "selectCountry": "Sélectionner un pays",
         "noneOrUnspecified": "Aucun / Non spécifié",
-        "france": "France (FR)",
-        "selectDepartment": "Sélectionnez votre département",
         "requiredFields": "Champs obligatoires",
         "optionalFields": "Champs optionnels (améliorent la précision)",
-        "lossCarryforwards": "Report de moins-values",
-        "lossCarryforwardsInfo": "Moins-values des années précédentes pouvant compenser de futures plus-values (limite de 10 ans)."
-    },
-    "common": {
-        "gain": "Plus-value",
-        "loss": "Moins-value",
-        "taxable": "Imposable",
-        "exempt": "Exonéré",
-        "yes": "Oui",
-        "no": "Non",
-        "amount": "Montant",
-        "rate": "Taux",
-        "total": "Total",
-        "details": "Détails",
-        "legalReference": "Référence juridique",
-        "source": "Source",
-        "noData": "Aucune donnée disponible",
-        "loading": "Chargement des données fiscales...",
-        "error": "Une erreur est survenue lors du chargement des données fiscales",
-        "retry": "Réessayer",
-        "country": {
-            "FR": "France",
-            "DE": "Allemagne",
-            "BE": "Belgique",
-            "MT": "Malte",
-            "NL": "Pays-Bas",
-            "US": "États-Unis",
-            "SC": "Seychelles",
-            "LU": "Luxembourg",
-            "IE": "Irlande",
-            "CH": "Suisse",
-            "GB": "Royaume-Uni"
-        }
+        "lossCarryforwards": "Moins-values sur titres restant à reporter",
+        "lossCarryforwardsInfo": "Celles indiquées sur votre dernier avis d'imposition (« moins-values restant à reporter »), par année d'origine. Les années suivantes sont lues dans vos opérations : une moins-value s'impute toute seule sur les plus-values suivantes, la plus ancienne d'abord, pendant 10 ans.",
+        "selectSubdivision": {
+            "department": "Sélectionnez votre département",
+            "region": "Sélectionnez votre nation",
+            "state": "Sélectionnez votre État"
+        },
+        "lossCarryforwardsAsOf": "Montants tirés de l'avis d'imposition des",
+        "lossNoticeLatest": "mon dernier avis (revenus de l'an passé)",
+        "lossNoticeYear": "revenus {{year}}",
+        "lossOfYear": "Moins-value {{year}}"
     },
     "deadlines": {
         "prepare": "Préparer la déclaration"
+    },
+    "jurisdictions": {
+        "FR": "France",
+        "UK": "Royaume-Uni",
+        "chip": "Juridiction : {{name}}",
+        "chipUnset": "Choisir votre juridiction",
+        "chipAria": "Changer la juridiction fiscale dans les paramètres",
+        "ukNation": "Nation de résidence",
+        "ukNationInfo": "L'Écosse fixe ses propres tranches d'impôt sur le revenu, qui décident aussi de votre taux d'impôt sur les plus-values.",
+        "ukNations": {
+            "england": "Angleterre",
+            "wales": "Pays de Galles",
+            "northern_ireland": "Irlande du Nord",
+            "scotland": "Écosse"
+        },
+        "subdivisionNotSupported": "Les règles de cette région ne sont pas encore calculées : les montants utilisent les taux du reste du pays.",
+        "frZones": {
+            "zone_1": "Zone 1",
+            "zone_2": "Zone 2",
+            "zone_3": "Zone 3"
+        },
+        "deadlines": {
+            "fr": {
+                "yearEnd": "Fin de l'année de revenus",
+                "statements": "Imprimés fiscaux uniques (IFU) envoyés par les établissements",
+                "opening": "Ouverture de la déclaration en ligne",
+                "paper": "Date limite de la déclaration papier",
+                "online": "Date limite de la déclaration en ligne (votre département)",
+                "notice": "Avis d'imposition"
+            },
+            "uk": {
+                "yearEnd": "Fin de l'année fiscale",
+                "register": "Inscription au Self Assessment",
+                "paper": "Date limite de la déclaration papier",
+                "online": "Date limite de la déclaration en ligne et du paiement",
+                "paymentOnAccount": "Second acompte"
+            }
+        },
+        "wrappers": {
+            "CTO": "Compte-titres",
+            "PEA": "PEA",
+            "PEA_PME": "PEA-PME",
+            "ASSURANCE_VIE": "Assurance-vie",
+            "PER": "PER",
+            "LIVRET": "Livret réglementé",
+            "GIA": "General Investment Account",
+            "ISA": "ISA",
+            "LISA": "Lifetime ISA",
+            "SIPP": "SIPP"
+        },
+        "forms": {
+            "fr2042": "2042 — Déclaration des revenus",
+            "fr2042C": "2042-C — Déclaration complémentaire",
+            "fr2074": "2074 — Plus-values sur titres",
+            "fr2086": "2086 — Plus-values sur actifs numériques",
+            "fr2091": "2091-SD — Taxe forfaitaire sur les métaux précieux",
+            "fr2092": "2092-SD — Option pour le régime général des biens meubles",
+            "fr2044": "2044 — Revenus fonciers",
+            "fr3916": "3916 / 3916-bis — Comptes à l'étranger",
+            "sa100": "SA100 — Déclaration de revenus",
+            "sa108": "SA108 — Plus-values",
+            "sa106": "SA106 — Revenus étrangers",
+            "fr2042CPro": "2042-C-PRO — Revenus des professions non salariées (location meublée)",
+            "fr2042Rici": "2042-RICI — Réductions et crédits d'impôt",
+            "fr2042Ifi": "2042-IFI — Impôt sur la fortune immobilière",
+            "sa105": "SA105 — Revenus fonciers au Royaume-Uni"
+        },
+        "ukProfile": {
+            "lossesBroughtForward": "Moins-values reportées",
+            "lossesBroughtForwardInfo": "Moins-values des années précédentes déclarées au HMRC et pas encore utilisées."
+        }
+    },
+    "registry": {
+        "vintage": "Barème {{year}}",
+        "carriedOver": "Barème {{year}} (dernier publié)",
+        "revision": "rév. {{revision}}",
+        "verifiedOn": "vérifié le {{date}}",
+        "provisional": "provisoire",
+        "bundled": "Taux fournis avec cette version de GlassFolio, qui ne les télécharge jamais : les nouveaux taux arrivent avec une mise à jour. Chacun cite sa source officielle :"
+    },
+    "report": {
+        "computing": "Calcul de votre déclaration : journal, taux de change de chaque jour, cours du marché, puis les formulaires…",
+        "failed": "Le rapport n'a pas pu être calculé. Vérifiez votre profil fiscal puis réessayez.",
+        "tabsLabel": "Parties du rapport",
+        "yearPicker": "Année fiscale",
+        "yearLabel": {
+            "FR": "Revenus {{year}} (déclarés en {{next}})",
+            "UK": "{{year}} (déclaration en ligne avant le 31 janvier {{after}})"
+        },
+        "headline": {
+            "gains": "Plus-values",
+            "losses": "Moins-values",
+            "taxableIncome": "Revenus du capital",
+            "estimatedTax": "Impôt estimé sur vos placements",
+            "estimatedTaxHint": "Hors impôt sur le salaire : votre salaire sert seulement à situer votre tranche."
+        },
+        "tabs": {
+            "summary": "Synthèse",
+            "securities": "Titres",
+            "crypto": "Crypto",
+            "income": "Revenus",
+            "wrappers": "Enveloppes",
+            "movables": "Métaux et objets",
+            "chattels": "Biens meubles",
+            "realEstate": "Immobilier",
+            "forms": "Formulaires"
+        },
+        "sections": {
+            "securities": {
+                "title": "Actions, ETF et fonds",
+                "subtitle": "Chaque vente hors enveloppe fiscale, avec le prix de revient retenu par la loi."
+            },
+            "crypto": {
+                "title": "Actifs numériques",
+                "subtitle": "Chaque cession imposable d'un actif numérique, avec son calcul."
+            },
+            "income": {
+                "title": "Dividendes, intérêts et autres revenus",
+                "subtitle": "Les revenus perçus hors enveloppe, et l'impôt déjà retenu."
+            },
+            "wrappers": {
+                "title": "Enveloppes fiscales",
+                "subtitle": "Ce qui s'est passé dans les PEA, ISA, SIPP et comptes semblables."
+            },
+            "movables": {
+                "title": "Métaux précieux, objets et véhicules",
+                "subtitle": "Chaque vente, sous le régime qui coûte le moins."
+            },
+            "chattels": {
+                "title": "Biens meubles (chattels)",
+                "subtitle": "Pièces, lingots, œuvres, montres, voitures : la règle des 6 000 £ et ses exonérations."
+            },
+            "realEstate": {
+                "title": "Immobilier",
+                "subtitle": "Les ventes de biens immobiliers, déclarées à part."
+            }
+        },
+        "columns": {
+            "proceeds": "Prix de cession",
+            "amount": "Montant",
+            "cost": "Prix de revient",
+            "fees": "Frais",
+            "tax": "Impôt",
+            "box": "Case",
+            "label": "Ce que c'est",
+            "value": "Valeur"
+        },
+        "figures": {
+            "disposals": "Cessions",
+            "proceeds": "Total des cessions",
+            "allowableCosts": "Coûts déductibles",
+            "gains": "Plus-values",
+            "losses": "Moins-values",
+            "net": "Résultat net",
+            "ukDividends": "Dividendes britanniques",
+            "ukFundDividends": "Dividendes de fonds britanniques",
+            "foreignDividends": "Dividendes étrangers",
+            "ukInterest": "Intérêts britanniques",
+            "foreignInterest": "Intérêts étrangers",
+            "miscIncome": "Revenus crypto (staking, minage)",
+            "withholdingTax": "Impôt retenu à l'étranger",
+            "exemptAmount": "Cessions exonérées (montant)",
+            "exemptDisposals": "Cessions exonérées",
+            "cessionsTotal": "Total vendu contre monnaie",
+            "dividends": "Dividendes",
+            "interest": "Intérêts",
+            "coupons": "Coupons",
+            "lossesBroughtForward": "Moins-values antérieures disponibles",
+            "lossesUsed": "Moins-values antérieures imputées",
+            "peaTaxableGain": "Gain compris dans les retraits",
+            "peaIncomeTax": "Impôt sur le revenu",
+            "peaSocialContributions": "Prélèvements sociaux",
+            "movablesTax": "Taxe sur ces ventes",
+            "frPfuTotal": "Au prélèvement forfaitaire (PFU)",
+            "frBaremeTotal": "Au barème progressif",
+            "frCryptoTax": "Impôt sur les plus-values crypto",
+            "frPeaTax": "Impôt sur les retraits de PEA",
+            "estimatedTax": "Impôt estimé",
+            "ukTaxableIncome": "Revenu imposable",
+            "ukPersonalAllowance": "Abattement personnel",
+            "ukSavingsTax": "Impôt sur les intérêts",
+            "ukDividendTax": "Impôt sur les dividendes",
+            "ukMiscIncomeTax": "Impôt sur les revenus crypto",
+            "ukNetGains": "Plus-values nettes",
+            "ukAnnualExemptUsed": "Abattement annuel utilisé",
+            "ukLossesBroughtForwardUsed": "Moins-values antérieures imputées",
+            "ukTaxableGains": "Plus-values imposables",
+            "ukCgt": "Capital Gains Tax",
+            "ukCgtRateChangeAdjustment": "Ajustement du changement de taux (case 51)",
+            "earnedTaxable": "Revenus d'activité imposables",
+            "frCryptoRewards": "Récompenses crypto (pour information)"
+        },
+        "notes": {
+            "ukShareMatching": "Chaque vente est rapprochée d'abord des titres achetés le même jour, puis de ceux achetés dans les {{days}} jours suivants, puis du pool « Section 104 » (coût moyen de tout le reste).",
+            "ukCryptoPooling": "Les cryptos suivent les mêmes règles, un pool par jeton. Échanger un jeton contre un autre est une cession, à la valeur de marché reçue.",
+            "ukIncomeAllowances": "Les premiers {{dividend}} de dividendes et jusqu'à {{psa}} d'intérêts (personal savings allowance) sont imposés à 0 %.",
+            "ukWrappers": "ISA, Lifetime ISA et SIPP : ni Capital Gains Tax ni impôt sur les revenus qu'ils contiennent. Rien à déclarer.",
+            "ukChattels": "Un bien meuble vendu {{threshold}} ou moins est exonéré ; au-delà, le gain est plafonné à {{factor}} de l'excédent. Les biens qui s'usent (montres), les voitures particulières et les pièces britanniques ayant cours légal sont exonérés.",
+            "ukProperty": "La vente d'un logement au Royaume-Uni avec un impôt à payer se déclare et se paie dans les 60 jours, puis figure aussi dans la déclaration annuelle.",
+            "frPmpAllAccounts": "Le prix de revient de chaque titre est le prix moyen pondéré de tous ses achats, sur l'ensemble de vos comptes-titres (CGI, art. 150-0 D).",
+            "frLossCarryforward": "Une moins-value nette se reporte sur les plus-values des {{years}} années suivantes, la plus ancienne d'abord.",
+            "frCryptoTaxable": "Les cessions contre monnaie ou biens ont dépassé {{threshold}} cette année : la plus-value nette est imposable au prélèvement forfaitaire.",
+            "frCryptoExempt": "Les cessions contre monnaie ou biens sont restées sous {{threshold}} : rien d'imposable cette année, mais la 2086 et la déclaration des comptes à l'étranger peuvent rester dues.",
+            "frCryptoSwapNeutral": "Échanger un actif numérique contre un autre (stablecoins compris) n'est pas imposé ; seules les ventes contre euros, biens ou services le sont.",
+            "frCryptoNoCarryforward": "Une moins-value crypto nette ne réduit que les plus-values crypto de la même année : elle ne se reporte pas.",
+            "frIncomePfu": "Dividendes et intérêts supportent le prélèvement forfaitaire, ou le barème avec un abattement de 40 % sur les dividendes si vous optez (case 2OP) pour l'ensemble de vos revenus du capital.",
+            "frPeaCollectedByBank": "Les prélèvements sociaux d'un retrait de PEA sont retenus par la banque ; un retrait avant 5 ans clôture le plan.",
+            "frMovablesBest": "Chaque vente est calculée à la taxe forfaitaire sur le prix et au régime des plus-values (abattement de 5 % par an à partir de la 3e année, exonération après 22 ans) ; le moins cher est retenu.",
+            "frMovablesPaidAtSale": "La taxe se paie dans le mois de la vente (formulaire 2091 ou 2092), en général par le négociant ou la maison de ventes : elle ne figure pas dans la déclaration de revenus.",
+            "frPropertyNotary": "Le notaire calcule et paie l'impôt d'une vente immobilière ; la plus-value n'est indiquée ici qu'à titre d'information.",
+            "frForeignPerAccount": "Une déclaration par compte ou contrat, chaque année où il est ouvert, détenu, utilisé ou clos, même sans aucun mouvement. Les numéros de cadre sont ceux du formulaire 2026.",
+            "frForeignToState": "À préciser vous-même : compte détenu en propre ou par procuration (cadres 3.2 et 4.3), usage personnel ou professionnel (cadre 5).",
+            "frForeignWallets": "Un portefeuille dont vous seul gardez les clés n'est pas dans cette liste : l'obligation vise les comptes ouverts auprès d'un organisme établi à l'étranger.",
+            "ukTradingAllowance": "Les premiers {{allowance}} de revenus crypto (staking, minage) sont exonérés grâce au trading allowance. Il est partagé avec vos revenus d'indépendant : ce que vous y avez déjà utilisé ne compte plus ici."
+        },
+        "steps": {
+            "matchSameDay": "Règle du même jour : {{quantity}} unités pour un coût de {{cost}}.",
+            "matchBedAndBreakfast": "Règle des 30 jours : {{quantity}} unités rachetées le {{date}}, coût {{cost}}.",
+            "matchSection104": "Pool Section 104 : {{quantity}} unités au coût moyen du pool, {{cost}}.",
+            "matchUnmatched": "{{quantity}} unités vendues sans achat dans le journal : coût retenu {{cost}}.",
+            "disposalResult": "Prix {{proceeds}} − frais {{fees}} − coût déductible {{cost}} = {{result}}.",
+            "withholdingTax": "Impôt retenu à l'étranger : {{amount}} (un crédit d'impôt peut s'appliquer).",
+            "ukCgtRateChange": "Plus-values réalisées avant le 30 octobre 2024 aux anciens taux : ajustement de {{adjustment}} en case 51.",
+            "ukForeignIncomeLimit": "Dividendes et intérêts étrangers jusqu'à {{limit}} : déclaration principale ; au-delà, pages « Foreign » (SA106).",
+            "chattelExempt": "{{units}} bien(s) vendu(s) {{proceeds}} l'unité, au plus {{threshold}} : exonéré.",
+            "chattelMarginalRelief": "{{units}} bien(s) vendu(s) {{proceeds}} l'unité : gain plafonné par l'allègement marginal au-delà de {{threshold}}.",
+            "chattelLossRestricted": "{{units}} bien(s) vendu(s) {{proceeds}} l'unité : perte calculée comme pour une vente à {{threshold}}.",
+            "ukPersonalAllowance": "Abattement personnel de {{allowance}} pour un revenu de {{income}}.",
+            "ukTaxableIncome": "Revenu imposable {{taxable}} : {{band}}.",
+            "ukSavings": "Intérêts {{savings}} : {{starting}} au taux de départ, {{psa}} dans la franchise d'épargne, impôt {{tax}}.",
+            "ukDividends": "Dividendes {{dividends}} : {{allowance}} dans la franchise de dividendes, impôt {{tax}}.",
+            "ukMiscIncome": "Revenus crypto {{income}} imposés comme autres revenus : {{tax}}.",
+            "ukCgtNet": "Plus-values {{gains}} − moins-values de l'année {{losses}} = {{net}}.",
+            "ukCgtBroughtForward": "Moins-values antérieures imputées : {{used}}, jusqu'à l'abattement annuel seulement.",
+            "ukCgtExempt": "Abattement annuel utilisé : {{used}} sur {{allowance}}.",
+            "ukCgtSegment": "{{segment}} : {{basic}} au taux de base et {{higher}} au taux supérieur, impôt {{tax}}.",
+            "ukRentalActual": "Loyers {{rents}} − charges {{expenses}} − meubles et appareils remplacés {{replacements}} = bénéfice {{profit}}.",
+            "ukRentalLossUsed": "Déficits locatifs antérieurs imputés : {{used}}.",
+            "ukRentalFinanceCredit": "Intérêts d'emprunt {{finance}} : {{relieved}} pris en compte à {{rate}}, soit une réduction d'impôt de {{credit}}.",
+            "ukPropertyAllowance": "Forfait propriété : loyers {{rents}} − {{limit}} = {{profit}} imposable, sans aucune charge déduite.",
+            "ukRentARoom": "Rent-a-room : recettes {{rents}} − {{limit}} = {{profit}} imposable.",
+            "frRecommendation": "Option la plus favorable : {{recommendation}}. Option choisie aujourd'hui : {{option}}.",
+            "frMovableFlat": "Taxe forfaitaire sur le prix : {{rate}}, soit {{tax}}.",
+            "frMovableGains": "Régime des plus-values : gain {{gain}}, détenu {{years}} années pleines, abattement {{abatement}}, impôt {{tax}}.",
+            "frMovableGainsUnavailable_no_proof": "Régime des plus-values fermé : aucune facture ni certificat ne prouve le prix et la date d'achat.",
+            "frMovableGainsUnavailable_no_acquisition": "Régime des plus-values fermé : l'achat n'est pas dans le journal.",
+            "legalReference": "Référence : {{reference}}.",
+            "frRentalMicroFoncier": "Micro-foncier : loyers {{rents}} moins l'abattement de {{allowanceRate}} = {{taxable}} imposable (ouvert jusqu'à {{threshold}} de loyers).",
+            "frRentalMicroBic": "Micro-BIC : recettes {{rents}} moins l'abattement de {{allowanceRate}} = {{taxable}} imposable (ouvert jusqu'à {{threshold}} de recettes).",
+            "frRentalReal": "Régime réel : loyers {{rents}} − charges et travaux {{charges}} − intérêts d'emprunt {{interest}} = {{result}}.",
+            "frRentalCarriedUsed": "Déficits fonciers antérieurs imputés : {{used}}.",
+            "frRentalDeficit": "Déficit foncier {{deficit}} : {{global}} réduit votre revenu global (plafond {{cap}}), {{carried}} se reporte sur les revenus fonciers des 10 années suivantes.",
+            "frRentalTax": "Impôt sur le revenu {{incomeTax}} et prélèvements sociaux {{social}} ({{socialRate}}).",
+            "frLmnpReal": "Régime réel : recettes {{rents}} − charges, intérêts et petit équipement {{charges}} (dont {{smallEquipment}} déduits tout de suite) = {{result}} avant amortissements.",
+            "frLmnpDeficit": "Déficit avant amortissements {{deficit}} : imputable sur les seuls revenus de location meublée des 10 années suivantes.",
+            "frLmnpDepreciation": "Amortissements : bâti {{building}} (terrain de {{landShare}} exclu), mobilier {{furniture}}, report des années passées {{carried}} ; {{used}} utilisés, le reste se reporte sans limite de durée.",
+            "frPrivateCarExempt": "Voiture particulière : la plus-value est exonérée, rien à déclarer.",
+            "frSalaryDeduction": "Salaires et allocations chômage {{salaries}} : déduction forfaitaire de {{rate}} pour frais professionnels, au moins {{minimum}} et au plus {{maximum}}, soit {{deduction}}.",
+            "frSalaryActualCosts": "Salaires et allocations chômage {{salaries}} : frais réels déduits {{costs}} au lieu de la déduction forfaitaire.",
+            "frPensionAllowance": "Pensions {{pensions}} : abattement de {{rate}}, au moins {{minimum}} par pensionné et au plus {{maximum}} par foyer, soit {{allowance}}.",
+            "frEarnedTaxable": "Revenus d'activité imposables au barème : {{taxable}}.",
+            "frRecommendationUnavailable": "Aucune option recommandée : renseignez vos revenus de l'année pour comparer le prélèvement forfaitaire et le barème.",
+            "marketValue": "Valeur au cours du jour : {{quantity}} {{symbol}} = {{value}}.",
+            "cryptoRewards": "{{quantity}} {{symbol}} reçus en {{receipts}} fois, chaque réception à la valeur de son jour.",
+            "networkFees": "Frais payés en {{symbol}} sur {{count}} jour(s) : {{quantity}} au total, au cours de chaque jour.",
+            "ukTradingAllowance": "Revenus crypto {{income}} − abattement (trading allowance) {{allowance}} = {{taxable}} imposables."
+        },
+        "segments": {
+            "all": "Plus-values de l'année",
+            "beforeRateChange": "Plus-values avant le 30 octobre 2024",
+            "afterRateChange": "Plus-values à partir du 30 octobre 2024"
+        },
+        "bands": {
+            "basic": "tranche du taux de base",
+            "higher": "tranche du taux supérieur",
+            "additional": "tranche du taux additionnel"
+        },
+        "regimes": {
+            "PFU": "prélèvement forfaitaire (PFU)",
+            "BAREME": "barème progressif",
+            "NEUTRAL": "indifférent, l'écart est négligeable"
+        },
+        "lineNotes": {
+            "frStaking": "Les récompenses de staking, les airdrops et les intérêts en crypto n'ont pas encore de régime fiscal arrêté en France : ils sont listés pour information, hors des totaux, et entrent dans le portefeuille sans prix d'achat. Demandez conseil si les montants sont importants.",
+            "frMovable_flat": "La taxe forfaitaire sur le prix de vente coûte moins : déclarée sur le formulaire 2091.",
+            "frMovable_gains": "Le régime des plus-values coûte moins : déclaré sur le formulaire 2092.",
+            "frMovable_exempt": "Exonéré : aucune taxe sur cette vente.",
+            "frPropertyNotary": "Impôt calculé et payé par le notaire à la signature.",
+            "ukWrapperISA": "Dans un ISA : exonéré, rien à déclarer.",
+            "ukWrapperLISA": "Dans un Lifetime ISA : exonéré (un retrait hors premier achat de logement ou avant 60 ans subit une pénalité de 25 %).",
+            "ukWrapperSIPP": "Dans un SIPP : exonéré tant que l'argent reste investi ; les pensions versées sont imposées comme des revenus.",
+            "ukForeignWrapper": "Une enveloppe française n'est pas reconnue par le fisc britannique : ses gains et revenus peuvent être imposables au Royaume-Uni. Demandez conseil.",
+            "ukMiscIncome": "Les récompenses de staking et de minage sont un revenu à leur réception ; cette valeur devient leur coût pour une cession ultérieure.",
+            "ukDividend": "Dividende d'une société britannique : case 4.",
+            "ukFundDividend": "Distribution d'un fonds britannique : case 5.",
+            "ukForeignDividend": "Dividende d'une société étrangère : case 6, ou pages « Foreign » au-delà du plafond.",
+            "ukInterest": "Intérêts britanniques versés bruts : case 2.",
+            "ukForeignInterest": "Intérêts étrangers : case 3, ou pages « Foreign » au-delà du plafond.",
+            "chattelExempt": "Vendu 6 000 £ ou moins : exonéré.",
+            "chattelMarginalRelief": "Gain plafonné par l'allègement marginal des biens meubles.",
+            "chattelLossRestricted": "Perte limitée : calculée comme pour une vente à 6 000 £.",
+            "privateCar": "Une voiture particulière est exonérée de Capital Gains Tax.",
+            "wastingAsset": "Une montre est un bien qui s'use (durée de vie de moins de 50 ans) : exonérée.",
+            "legalTenderCoin": "Pièce britannique ayant cours légal (Sovereign, Britannia) : exonérée.",
+            "ukProperty": "Cession immobilière : à déclarer à part (déclaration sous 60 jours pour un logement au Royaume-Uni).",
+            "frMovable_privateCar": "Exonérée : la vente d'une voiture particulière n'est pas imposée. Une voiture de collection s'enregistre comme objet de collection : elle relève alors de la taxe sur les objets précieux.",
+            "frMining": "Le minage relève des bénéfices non commerciaux : ces montants se déclarent à part (2042-C-PRO). Ils sont listés pour information, hors des totaux.",
+            "ukAirdrop": "Un airdrop reçu sans rien faire en échange n'est pas forcément un revenu ; reçu contre un service, il l'est. Il est compté ici comme un revenu, et cette valeur devient son coût pour une cession ultérieure.",
+            "ukNetworkFees": "Payer des frais en crypto est une cession des jetons dépensés. Ces petites cessions sont regroupées sur une ligne ; chaque jour compte pour une cession dans le formulaire."
+        },
+        "missing": {
+            "deposit_cost_assumed": "transfert entrant sans coût : valeur du jour retenue",
+            "swap_value_missing": "échange sans valeur",
+            "cost_from_snapshot": "coût tiré d'un relevé de solde",
+            "cost_unknown": "prix d'achat inconnu",
+            "holdings_shortfall": "plus vendu que détenu",
+            "fx_rate_missing": "aucun taux de change pour ce jour",
+            "fx_rate_estimated": "taux de change d'un jour proche",
+            "acquisition_cost_unknown": "prix d'achat inconnu",
+            "quantity_exceeds_holdings": "plus vendu que détenu",
+            "exchange_exceeds_holdings": "échange de plus de cryptos que détenu",
+            "portfolio_valuation_approximated": "portefeuille valorisé au dernier prix vu, pas au cours du jour",
+            "portfolio_valuation_incomplete": "un actif du portefeuille n'a aucun prix",
+            "crypto_withdrawal_unmatched": "un retrait n'a pas été rapproché d'un de vos comptes",
+            "pea_valuation_approximated": "valeur du plan estimée",
+            "pea_open_date_missing": "date d'ouverture du plan manquante",
+            "acquisition_cost_assumed": "prix d'achat estimé au cours du jour",
+            "sale_price_assumed": "prix de vente estimé au cours du jour",
+            "sale_price_missing": "aucun cours le jour de la vente",
+            "crypto_history_incomplete": "historique crypto incomplet",
+            "reward_price_missing": "récompense reçue un jour sans cours"
+        },
+        "anomalies": {
+            "ratesCarriedOver": {
+                "title": "Barème d'une année précédente",
+                "text": "Les taux officiels de cette année ne sont pas encore publiés : ceux de {{year}} sont utilisés jusqu'à la prochaine version de l'app."
+            },
+            "scottishTaxpayer": {
+                "title": "Contribuable écossais",
+                "text": "Plus-values, intérêts et dividendes suivent les tranches britanniques, ce qui est juste ; les autres revenus utilisent les tranches du reste du Royaume-Uni, pas celles de l'Écosse : considérez cette partie comme une estimation."
+            },
+            "withdrawalUnmatched": {
+                "title": "Transferts sortants non rapprochés",
+                "text": "{{count}} transfert(s) sortant(s) ({{symbols}}) n'ont pas été rapprochés d'un de vos comptes : ils sont traités comme une sortie du portefeuille, pas comme une vente. Si vous avez payé un bien ou un service avec, c'est une vente à déclarer."
+            },
+            "ukForeignWrapper": {
+                "title": "Enveloppe française détenue en résident britannique",
+                "text": "L'assurance vie et le PER ne sont pas des enveloppes fiscales pour le fisc britannique : leur résultat peut être imposable au Royaume-Uni."
+            },
+            "ukPropertyDisposal": {
+                "title": "Vente immobilière",
+                "text": "Un logement britannique vendu avec un impôt à payer se déclare et se paie dans les 60 jours, à part de la déclaration annuelle."
+            },
+            "disposalExceedsHoldings": {
+                "title": "Plus vendu que détenu",
+                "text": "{{symbols}} : les ventes et les échanges dépassent ce que contient le journal. Importez les achats ou les transferts manquants."
+            },
+            "exchangeExceedsHoldings": {
+                "title": "Échange de cryptos non enregistrées",
+                "text": "{{symbols}} : {{count}} échange(s) donnent plus de cryptos que le journal n'en contient. Celles qui manquent comptent à leur valeur de ce jour-là, à justifier. Importez leurs achats ou leurs dépôts pour un calcul exact."
+            },
+            "acquisitionCostUnknown": {
+                "title": "Prix d'achat manquant",
+                "text": "{{symbols}} : un prix d'achat ou une valeur d'échange manque et compte pour zéro. Complétez l'opération concernée."
+            },
+            "fxRateMissing": {
+                "title": "Taux de change manquant",
+                "text": "Certains montants n'ont pas pu être convertis : aucun taux de change pour leur date."
+            },
+            "fxRateEstimated": {
+                "title": "Taux de change d'un jour proche",
+                "text": "Certains montants utilisent le taux d'un jour proche (week-end ou jour férié)."
+            },
+            "cryptoPortfolioApproximated": {
+                "title": "Valeur du portefeuille crypto estimée",
+                "text": "Le cours de certains actifs un jour de vente n'a pas été trouvé : le dernier prix vu dans votre journal a été utilisé, la plus-value est donc estimée. En ligne, les cours sont récupérés puis conservés ; hors ligne, ils restent estimés."
+            },
+            "cryptoPortfolioIncomplete": {
+                "title": "Actif sans aucun prix",
+                "text": "Un actif détenu un jour de vente n'a aucun prix : la valeur du portefeuille, et donc la plus-value, sont fausses. Ajoutez un prix ou les opérations manquantes."
+            },
+            "peaValuationApproximated": {
+                "title": "Valeur du PEA estimée",
+                "text": "La valeur du plan le jour du retrait a été estimée à partir du journal."
+            },
+            "peaOpenDateMissing": {
+                "title": "Date d'ouverture du PEA manquante",
+                "text": "Indiquez la date d'ouverture du plan : avant ou après 5 ans, l'impôt n'est pas le même."
+            },
+            "foreignAccountIncomplete": {
+                "title": "Comptes à l'étranger à compléter",
+                "text": "Il manque la date d'ouverture, ou les coordonnées de l'établissement, pour : {{names}}. La fiche 3916 les demande."
+            },
+            "movableDetailsMissing": {
+                "title": "Nature de l'objet à préciser",
+                "text": "{{count}} vente(s) de métal précieux ou d'objet n'indiquent pas ce qui a été vendu (métal, bijou, objet d'art, de collection…) : le régime ne peut pas être choisi et l'impôt n'est pas compté. Complétez la fiche de l'actif."
+            },
+            "institutionCountryMissing": {
+                "title": "Pays d'établissement à préciser",
+                "text": "{{count}} établissement(s) n'ont pas de pays ({{names}}) : impossible de savoir si un formulaire 3916 ou 3916-bis est dû. Indiquez leur pays."
+            },
+            "taxClassUnknown": {
+                "title": "Nature fiscale à préciser",
+                "text": "{{count}} opération(s) portent sur un actif de type « autre » ou inconnu : elles sont traitées comme des titres d'un compte-titres. Précisez le type de l'actif pour un calcul exact."
+            },
+            "earnedIncomeMissing": {
+                "title": "Revenus de l'année à renseigner",
+                "text": "Aucun salaire, pension ou autre revenu n'est renseigné pour {{year}} : votre tranche d'imposition est inconnue. Le prélèvement forfaitaire est appliqué et aucune option n'est recommandée. Ajoutez vos revenus dans « Revenus d'activité »."
+            },
+            "earnedIncomeEstimated": {
+                "title": "Revenus estimés depuis le cash flow",
+                "text": "Une partie de vos revenus vient du cash flow : c'est le net versé, pas le net imposable. Importez vos fiches de paie ou corrigez les montants pour un calcul exact."
+            },
+            "ukWithdrawalUnmatched": {
+                "title": "Transferts sortants non rapprochés",
+                "text": "{{count}} transfert(s) sortant(s) ({{symbols}}) n'ont pas été rapprochés d'un de vos comptes : ils sont traités comme une sortie du portefeuille, pas comme une cession. Un paiement en crypto, ou un don à quelqu'un d'autre que votre conjoint ou partenaire civil, est une cession à déclarer."
+            },
+            "ukPlacementNeutral": {
+                "title": "Cryptos placées dans un contrat",
+                "text": "{{count}} placement(s) ({{symbols}}) en staking, prêt ou liquidité ne sont pas comptés comme des cessions. Selon les conditions du contrat, le fisc britannique peut y voir une cession, si la plateforme devient propriétaire des jetons : vérifiez les placements importants."
+            },
+            "ukNetworkFeesUnpriced": {
+                "title": "Frais de réseau sans cours",
+                "text": "{{count}} paiement(s) de frais en crypto ({{symbols}}) n'ont pas de cours ce jour-là : les jetons sortent sans gain ni perte. L'effet est en général minime."
+            },
+            "cryptoCostUnknown": {
+                "title": "Prix d'achat crypto introuvable",
+                "text": "{{symbols}} : des jetons reçus n'ont ni prix d'achat ni cours ce jour-là, leur coût compte pour zéro. Indiquez leur cours, ou ce que vous avez payé dans l'opération."
+            },
+            "cryptoCostAssumed": {
+                "title": "Prix d'achat crypto estimé",
+                "text": "{{symbols}} : {{count}} entrée(s) sans prix d'achat sont comptées au cours du jour de réception. Si vous connaissez le prix payé, saisissez-le dans l'opération et gardez le justificatif."
+            },
+            "cryptoPriceMissing": {
+                "title": "Cours introuvable un jour d'opération",
+                "text": "{{symbols}} : aucune source ne donne de cours ce jour-là, le montant compte pour zéro. Indiquez-le pour terminer le calcul."
+            },
+            "cryptoSalePriceAssumed": {
+                "title": "Prix de vente crypto estimé",
+                "text": "{{symbols}} : {{count}} vente(s) sans montant sont comptées au cours du jour. Saisissez le montant reçu pour un calcul exact."
+            },
+            "cryptoHistoryIncomplete": {
+                "title": "Historique crypto incomplet",
+                "text": "{{symbols}} : {{count}} opération(s) ne disent pas tout (échange dont l'autre crypto est inconnue, écart avec un solde) : le calcul qui en dépend est estimé. Complétez-les ou importez l'historique manquant."
+            }
+        },
+        "missingPrices": {
+            "title": "Prix introuvables",
+            "hint": "Aucune source ne cote ces cryptos ce jour-là. Indiquez le prix d'une unité en {{currency}}, par exemple celui affiché par votre plateforme ce jour-là.",
+            "label": "{{symbol}}, le {{day}}",
+            "save": "Enregistrer les prix",
+            "invalid": "Entrez des prix positifs, par exemple 12,50.",
+            "failed": "Les prix n'ont pas pu être enregistrés. Réessayez."
+        },
+        "boxes": {
+            "2042": {
+                "1AJ": "Salaires (déclarant 1)",
+                "1AP": "Allocations chômage (déclarant 1)",
+                "1AS": "Pensions et retraites (déclarant 1)",
+                "2DC": "Dividendes ouvrant droit à l'abattement de 40 %",
+                "2TR": "Intérêts et autres revenus de placement",
+                "2CK": "Prélèvement forfaitaire déjà payé",
+                "2AB": "Crédit d'impôt étranger",
+                "2BH": "Revenus déjà soumis aux prélèvements sociaux avec CSG déductible",
+                "2OP": "Option pour le barème progressif",
+                "2CH": "Produits d'assurance vie (plus de 8 ans)",
+                "3VG": "Plus-value nette sur valeurs mobilières",
+                "3VH": "Moins-value nette sur valeurs mobilières",
+                "8TT": "Contrats de capitalisation ou d'assurance vie souscrits à l'étranger",
+                "8UU": "Comptes ouverts, détenus, utilisés ou clos à l'étranger"
+            },
+            "2042-C": {
+                "3AN": "Plus-value nette sur actifs numériques",
+                "3BN": "Moins-value nette sur actifs numériques"
+            },
+            "2086": {
+                "cession_date": "Date de la cession",
+                "portfolio_value": "Valeur globale du portefeuille",
+                "cession_price": "Prix de cession",
+                "cession_fees": "Frais de cession",
+                "cession_net_of_fees": "Prix net des frais",
+                "cession_net_of_balancing": "Prix net des soultes",
+                "cession_net": "Prix de cession net",
+                "total_acquisition_price": "Prix total d'acquisition",
+                "prior_capital_fractions": "Fractions de capital initial déjà cédées",
+                "net_acquisition_price": "Prix total d'acquisition net",
+                "cession_result": "Plus ou moins-value"
+            },
+            "2091": {
+                "object": "Bien vendu",
+                "salePrice": "Prix de vente",
+                "tax": "Taxe forfaitaire et CRDS"
+            },
+            "2092": {
+                "object": "Bien vendu",
+                "salePrice": "Prix de vente",
+                "tax": "Impôt sur la plus-value"
+            },
+            "3916": {
+                "nature": "Nature du compte",
+                "number": "Numéro de compte",
+                "numberOrEmail": "Numéro de compte, ou adresse e-mail d'ouverture",
+                "features": "Caractéristiques du compte",
+                "opened": "Date d'ouverture",
+                "closed": "Date de clôture",
+                "organisation": "Désignation de l'organisme",
+                "address": "Adresse de l'organisme",
+                "country": "Pays",
+                "listedPlatform": "Prestataire choisi dans la liste",
+                "platform": "Nom du prestataire",
+                "platformAddress": "Adresse postale du prestataire",
+                "website": "Adresse de son site internet",
+                "contract": "Désignation du contrat",
+                "contractReference": "Référence du contrat",
+                "insurer": "Désignation de l'assureur",
+                "insurerAddress": "Adresse de l'assureur",
+                "coverStart": "Début de la garantie (souscription)",
+                "coverMonths": "Durée de la garantie, en mois",
+                "premiums": "Primes versées dans l'année",
+                "surrenderValue": "Valeur de rachat au 1er janvier"
+            },
+            "SA108": {
+                "crypto_disposals": "Crypto : nombre de cessions",
+                "crypto_proceeds": "Crypto : prix de cession",
+                "crypto_costs": "Crypto : coûts déductibles",
+                "crypto_gains": "Crypto : plus-values",
+                "crypto_losses": "Crypto : moins-values",
+                "other_disposals": "Autres biens : cessions",
+                "other_proceeds": "Autres biens : prix de cession",
+                "other_costs": "Autres biens : coûts déductibles",
+                "other_gains": "Autres biens : plus-values",
+                "other_losses": "Autres biens : moins-values",
+                "listed_disposals": "Titres cotés : cessions",
+                "listed_proceeds": "Titres cotés : prix de cession",
+                "listed_costs": "Titres cotés : coûts déductibles",
+                "listed_gains": "Titres cotés : plus-values",
+                "listed_losses": "Titres cotés : moins-values",
+                "unlisted_disposals": "Titres non cotés : cessions",
+                "unlisted_proceeds": "Titres non cotés : prix de cession",
+                "unlisted_costs": "Titres non cotés : coûts déductibles",
+                "unlisted_gains": "Titres non cotés : plus-values",
+                "unlisted_losses": "Titres non cotés : moins-values",
+                "losses_brought_forward_used": "Moins-values antérieures imputées cette année",
+                "losses_carried_forward": "Moins-values reportables",
+                "estimates_or_valuations": "Estimations ou évaluations utilisées",
+                "cgt_rate_change_adjustment": "Ajustement du changement de taux du 30 octobre 2024"
+            },
+            "SA100": {
+                "uk_interest_untaxed": "Intérêts britanniques non imposés à la source",
+                "foreign_interest_small": "Intérêts étrangers jusqu'à 2 000 £",
+                "uk_dividends": "Dividendes de sociétés britanniques",
+                "other_dividends": "Autres dividendes (fonds britanniques)",
+                "foreign_dividends_small": "Dividendes étrangers jusqu'à 2 000 £",
+                "other_taxable_income": "Autres revenus imposables (récompenses crypto au-delà du trading allowance ; décrivez-les en case 21)"
+            },
+            "SA106": {
+                "foreign_dividends": "Dividendes étrangers",
+                "foreign_interest": "Intérêts étrangers",
+                "foreign_tax_paid": "Impôt étranger payé"
+            }
+        },
+        "forms": {
+            "2042": "Formulaire 2042 — déclaration des revenus",
+            "2042-C": "Formulaire 2042-C — déclaration complémentaire",
+            "2086": "Formulaire 2086 — cessions d'actifs numériques",
+            "2091": "Formulaire 2091 — taxe forfaitaire sur les biens précieux",
+            "2092": "Formulaire 2092 — plus-values sur biens précieux",
+            "3916": "Formulaire 3916 / 3916-bis — comptes à l'étranger",
+            "SA100": "SA100 — déclaration de revenus britannique",
+            "SA108": "SA108 — plus-values (Capital gains summary)",
+            "SA106": "SA106 — revenus étrangers (Foreign)"
+        },
+        "noAnomalies": "Aucune anomalie : chaque chiffre vient de vos opérations.",
+        "anomaliesTitle": "À vérifier avant de déclarer",
+        "exempt": "Exonéré",
+        "noLines": "Rien dans cette partie pour cette année.",
+        "noForms": "Aucune case à remplir pour cette année.",
+        "formsIntro": "Recopiez chaque valeur dans la case du même numéro. Les valeurs marquées estimées reposent sur une hypothèse : vérifiez-les d'abord.",
+        "officialForm": "Formulaire officiel",
+        "formRow": "Ligne {{index}}",
+        "toComplete": "À compléter",
+        "foreign": {
+            "tick": "À cocher",
+            "numberEnding": "Se termine par {{ending}} : à recopier en entier depuis un relevé",
+            "numberToCopy": "À recopier depuis un relevé",
+            "kinds": {
+                "bank": "Compte bancaire ou de titres",
+                "digital_assets": "Compte d'actifs numériques",
+                "insurance": "Contrat de capitalisation ou d'assurance vie"
+            },
+            "features": {
+                "current": "Compte courant",
+                "savings": "Compte d'épargne",
+                "other": "Autre : compte de titres"
+            }
+        },
+        "carryforwardsTitle": "Moins-values reportées sur les années suivantes",
+        "carryforwardUntil": "Moins-value de {{year}}, utilisable jusqu'en {{until}}",
+        "carryforwardOpen": "Moins-value de {{year}}, utilisable sans limite de durée",
+        "engineInfo": "Moteur version {{engine}}, révision des taux {{revision}}, sources vérifiées le {{date}}.",
+        "exportCsv": "CSV",
+        "exportJson": "JSON",
+        "downloadPdf": "Télécharger le PDF",
+        "pdfPreparing": "Préparation du PDF…",
+        "pdfFailed": "Le PDF n'a pas pu être créé. Réessayez, ou exportez en CSV.",
+        "blockingInHub": "{{count}} point(s) à corriger avant de déclarer : ouvrez l'aide déclarative.",
+        "disclaimer": {
+            "FR": "Ce module fournit une aide préparatoire à votre déclaration fiscale. Il ne se substitue PAS aux conseils d'un professionnel. Vérifiez toujours les informations avec la documentation officielle de la DGFiP et votre IFU (Imprimé Fiscal Unique). GlassFolio ne peut être tenu responsable d'erreurs dans les déclarations basées sur ces données.",
+            "UK": "Ce module fournit une aide préparatoire à votre déclaration britannique (Self Assessment). Il ne se substitue PAS aux conseils d'un professionnel. Vérifiez toujours les chiffres avec la documentation officielle du HMRC et les relevés de vos courtiers. GlassFolio ne peut être tenu responsable d'erreurs dans les déclarations basées sur ces données."
+        },
+        "csv": {
+            "part": "Partie",
+            "date": "Date",
+            "symbol": "Symbole",
+            "name": "Nom",
+            "kind": "Nature",
+            "quantity": "Quantité",
+            "result": "Résultat",
+            "confidence": "Fiabilité",
+            "missing": "À compléter",
+            "form": "Formulaire",
+            "line": "Ligne",
+            "kinds": {
+                "disposal": "Cession",
+                "income": "Revenu",
+                "withdrawal": "Retrait",
+                "exempt": "Exonéré"
+            }
+        }
+    },
+    "levers": {
+        "frRegimeChoice": {
+            "title": "PFU ou barème progressif",
+            "text": "Les plus-values, dividendes et intérêts sont taxés par défaut au prélèvement forfaitaire unique (PFU) de {{rate}}. Cocher la case 2OP les soumet tous au barème de l'impôt sur le revenu : les dividendes ont alors un abattement de {{allowanceRate}}, et une part de CSG ({{deductible}}) devient déductible l'année suivante. L'option vaut pour tous ces revenus du foyer de l'année et se choisit à chaque déclaration.",
+            "how": "Comparez les deux montants dans l'Aide déclarative, onglet Synthèse.\nSi le barème coûte moins, cochez la case 2OP sur la déclaration 2042-C.\nSans case cochée, le PFU s'applique.",
+            "detail": "Pour cette année : PFU {{pfu}}, barème {{bareme}}."
+        },
+        "frScaleCheaper": {
+            "title": "Le barème vous coûterait moins que le PFU",
+            "text": "Avec vos revenus, le barème progressif coûterait {{bareme}} contre {{pfu}} au PFU. Cocher la case 2OP applique le barème à tous vos revenus du capital de l'année, avec l'abattement de {{allowanceRate}} sur les dividendes et la CSG déductible.",
+            "how": "Cochez la case 2OP sur la déclaration 2042-C.\nL'option vaut pour toutes les plus-values, dividendes et intérêts du foyer de l'année.\nRevérifiez le calcul après avoir renseigné vos revenus de l'année dans l'Aide déclarative (Revenus d'activité)."
+        },
+        "frFlatCheaper": {
+            "title": "Le PFU vous coûterait moins que le barème",
+            "text": "Votre profil indique l'option pour le barème (case 2OP), mais le PFU coûterait {{pfu}} contre {{bareme}}. L'option se choisit à chaque déclaration.",
+            "how": "Ne cochez pas la case 2OP cette année.\nSi la déclaration est déjà envoyée, corrigez-la avec le service de correction en ligne.\nMettez à jour l'option dans Paramètres → Fiscalité."
+        },
+        "frHarvestLosses": {
+            "title": "Vendre des titres en moins-value avant le 31 décembre",
+            "text": "Une moins-value réalisée sur un compte-titres s'impute sur les plus-values de la même année, puis se reporte. Vendre avant la fin de l'année une ligne en perte réduit la plus-value taxée. La loi ne fixe pas de délai avant un rachat, mais une vente suivie d'un rachat immédiat, sans autre motif que l'impôt, peut être contestée au titre de l'abus de droit.",
+            "how": "Repérez dans Positions les lignes en perte sur vos comptes-titres (pas le PEA ni l'assurance vie).\nVendez avant le 31 décembre : c'est la date de l'opération qui compte.\nNe vendez que ce que vous ne souhaitez plus garder, ou attendez avant de racheter.",
+            "detail": "Plus-value taxable de l'année : {{gain}}. Moins-values latentes sur vos comptes-titres : {{losses}}. En réaliser {{harvestable}} avant le {{date}} annulerait cette part de la plus-value."
+        },
+        "frCarriedLosses": {
+            "title": "Moins-values reportables",
+            "text": "Une moins-value nette sur titres se reporte sur les plus-values des {{years}} années suivantes, les plus anciennes d'abord. Passé ce délai, elle est perdue. Elle ne s'impute jamais sur les salaires ni sur les autres revenus.",
+            "how": "Saisissez dans Paramètres → Fiscalité les moins-values indiquées sur votre dernier avis d'impôt ; GlassFolio ajoute ensuite celles de votre historique.\nAvant qu'une moins-value expire, réaliser des plus-values latentes permet de l'utiliser.\nGardez vos avis d'impôt : ils prouvent les montants reportés.",
+            "detail": "Moins-values encore disponibles : {{amount}}, dont {{expiring}} expirent fin {{year}}."
+        },
+        "frCryptoThreshold": {
+            "title": "Seuil annuel de ventes de crypto-actifs",
+            "text": "Les plus-values sur crypto-actifs sont exonérées l'année où le total des cessions du foyer (le prix de vente, pas le gain) ne dépasse pas {{threshold}}. Un échange entre crypto-actifs, stablecoins compris, n'est pas une cession. Au-delà du seuil, tout le gain de l'année est taxé à {{rate}}.",
+            "how": "Si vous devez vendre, étalez les ventes sur plusieurs années pour rester sous le seuil.\nUn échange crypto contre crypto n'entre pas dans le seuil.\nGardez vos relevés de plateformes : ils prouvent les montants.",
+            "detail": "Ventes de l'année : {{sales}}. Vous pouvez encore vendre {{room}} sans dépasser le seuil."
+        },
+        "frCryptoSameYearLoss": {
+            "title": "Moins-values crypto : seulement l'année même",
+            "text": "Une moins-value sur crypto-actifs s'impute uniquement sur les plus-values crypto de la même année : elle ne se reporte pas et ne s'impute pas sur les titres. Le gain de chaque vente dépend de la valeur de tout votre portefeuille crypto, pas de la seule monnaie vendue.",
+            "how": "Si votre portefeuille crypto vaut moins que ce que vous l'avez payé, une vente contre euros avant le 31 décembre dégage une moins-value qui réduit le gain de l'année.\nVérifiez le résultat dans l'Aide déclarative après la vente.",
+            "detail": "Gain crypto de l'année : {{gain}}. Moins-value latente du portefeuille : {{latent}}."
+        },
+        "frOpenPea": {
+            "title": "Ouvrir un PEA pour lancer le compteur",
+            "text": "Après {{years}} ans, les gains d'un PEA sont exonérés d'impôt sur le revenu (seuls les prélèvements sociaux restent dus) et un retrait ne ferme plus le plan. C'est la date d'ouverture qui compte : un PEA ouvert tôt avec un petit versement prend date. Versements plafonnés à {{cap}} ({{combinedCap}} avec un PEA-PME).",
+            "how": "Ouvrez un PEA dans votre banque ou chez un courtier, avec un premier versement.\nPlacez-y des actions européennes ou des ETF éligibles.\nIndiquez sa date d'ouverture dans Paramètres → Comptes (type PEA)."
+        },
+        "frPeaClock": {
+            "title": "PEA : exonéré à partir du {{date}}",
+            "text": "Avant {{years}} ans, un retrait ferme le plan (sauf exceptions prévues par la loi) et le gain est taxé au PFU. Ensuite, les gains sont exonérés d'impôt sur le revenu et les retraits partiels ne ferment plus le plan. Versements plafonnés à {{cap}}.",
+            "how": "Évitez de retirer avant le {{date}}.\nPour changer de placement, vendez et rachetez dans le PEA : rien n'est imposé tant que l'argent y reste.",
+            "detail": "Il reste {{room}} de versements possibles, d'après les dépôts connus."
+        },
+        "frPeaMature": {
+            "title": "PEA de plus de {{years}} ans",
+            "text": "Les gains que vous retirez sont exonérés d'impôt sur le revenu ; seuls les prélèvements sociaux sont dus. Un retrait ne ferme plus le plan, et vous pouvez encore verser jusqu'au plafond de {{cap}}.",
+            "how": "Préférez le PEA au compte-titres pour les actions européennes et les ETF éligibles.\nUn PEA ne reçoit pas de titres déjà détenus : il faut vendre sur le compte-titres et racheter dans le PEA.",
+            "detail": "Il reste {{room}} de versements possibles, d'après les dépôts connus."
+        },
+        "frOpenLifeInsurance": {
+            "title": "Assurance vie : prendre date",
+            "text": "Après {{years}} ans, les gains retirés d'une assurance vie ont chaque année un abattement de {{single}} ({{couple}} pour un couple). Au-delà, ils sont taxés à {{rate}} pour la part des versements sous {{threshold}}, plus les prélèvements sociaux. C'est la date du premier versement qui compte.",
+            "how": "Ouvrez un contrat avec un premier versement, même faible.\nIndiquez sa date d'ouverture dans Paramètres → Comptes (type assurance vie)."
+        },
+        "frLifeInsuranceClock": {
+            "title": "Assurance vie : abattement à partir du {{date}}",
+            "text": "Après {{years}} ans de contrat, les gains retirés ont chaque année un abattement de {{single}} ({{couple}} pour un couple). Avant, ils sont taxés au PFU.",
+            "how": "Si vous le pouvez, attendez le {{date}} pour retirer.\nLes arbitrages entre supports à l'intérieur du contrat ne sont pas imposés."
+        },
+        "frLifeInsuranceAllowance": {
+            "title": "Retirer chaque année jusqu'à l'abattement de l'assurance vie",
+            "text": "Votre contrat a plus de {{years}} ans : chaque année, les gains compris dans vos retraits sont exonérés d'impôt sur le revenu jusqu'à {{allowance}}. Un retrait contient une part de capital et une part de gain, au prorata. Les prélèvements sociaux restent dus sur les gains.",
+            "how": "Part de gain d'un retrait = retrait × gains du contrat ÷ valeur du contrat : choisissez le retrait dont la part de gain atteint l'abattement.\nRéinvestir ensuite la somme, dans le même contrat ou ailleurs, efface ces gains sans impôt sur le revenu.\nL'abattement non utilisé d'une année est perdu.",
+            "detail": "Abattement de votre foyer : {{allowance}} par an."
+        },
+        "frOpenPer": {
+            "title": "Ouvrir un PER pour déduire vos versements",
+            "text": "Les versements sur un plan d'épargne retraite se déduisent du revenu imposable, dans la limite du plafond inscrit sur votre avis d'impôt. Vous n'avez pas encore de PER dans l'application : il faut d'abord en ouvrir un. L'économie suit votre taux marginal ; en contrepartie, la sortie est imposée.",
+            "how": "Comparez les frais des PER (banque, assureur, courtier) avant d'ouvrir.\nRetrouvez votre plafond sur l'avis d'impôt, rubrique « plafond épargne retraite ».\nVersez avant le 31 décembre pour déduire cette année, puis ajoutez le compte dans l'application.",
+            "detail": "Votre taux marginal estimé : {{rate}}. Chaque euro versé réduirait l'impôt de ce taux, dans la limite du plafond."
+        },
+        "frPerDeduction": {
+            "title": "PER : déduire ses versements",
+            "text": "Les versements sur un plan d'épargne retraite se déduisent du revenu imposable, dans la limite du plafond inscrit sur votre avis d'impôt. L'économie suit votre taux marginal ; en contrepartie, la sortie est imposée. Le PER est surtout utile quand votre taux marginal d'aujourd'hui dépasse celui attendu à la retraite.",
+            "how": "Retrouvez votre plafond sur l'avis d'impôt, rubrique « plafond épargne retraite ».\nVersez avant le 31 décembre pour déduire cette année.\nDéclarez les versements en case 6NS (6NT pour le conjoint).",
+            "detail": "Votre taux marginal estimé : {{rate}}. Chaque euro versé réduit l'impôt de ce taux, dans la limite du plafond."
+        },
+        "frRentalRegime": {
+            "title": "Location vide : micro-foncier ou régime réel",
+            "text": "Jusqu'à {{threshold}} de loyers par an, le micro-foncier applique un abattement forfaitaire de {{allowanceRate}}. Le régime réel déduit les charges réelles : intérêts d'emprunt, travaux, taxe foncière, assurance, frais de gestion. Le réel est plus avantageux dès que vos charges dépassent l'abattement ; choisi alors que le micro était possible, il engage pour trois ans.",
+            "how": "Comparez les deux régimes dans le simulateur ci-dessous avec vos loyers et charges de l'année.\nAu micro-foncier, déclarez les loyers bruts en case 4BE de la 2042.\nAu réel, remplissez la déclaration 2044 et reportez le résultat en case 4BA (ou le déficit en 4BB et 4BC)."
+        },
+        "frPropertyDeficit": {
+            "title": "Déficit foncier",
+            "text": "Au régime réel, si les charges hors intérêts d'emprunt dépassent les loyers, le déficit s'impute sur votre revenu global jusqu'à {{cap}} par an ({{energyCap}} pour des travaux de rénovation énergétique éligibles). Le reste, et la part due aux intérêts, se reporte sur les revenus fonciers des {{years}} années suivantes. Le logement doit rester loué jusqu'au 31 décembre de la troisième année qui suit.",
+            "how": "Payez les travaux d'entretien, de réparation ou d'amélioration l'année où vous voulez réduire l'impôt.\nGardez toutes les factures des entreprises : sans facture, la dépense n'est pas déductible.\nLes travaux de construction ou d'agrandissement ne se déduisent pas."
+        },
+        "frLmnpFurniture": {
+            "title": "Location meublée (LMNP) : amortir le logement et les meubles",
+            "text": "Au régime réel, le loueur en meublé non professionnel déduit ses charges et amortit le logement (sur environ {{buildingYears}} ans, hors terrain estimé à {{landShare}} du prix) et le mobilier (environ {{furnitureYears}} ans). Un équipement de moins de {{smallEquipment}} hors taxe (vaisselle, petit électroménager, une chaise) se déduit en une fois l'année de l'achat ; un canapé, un four, un lit ou un lave-linge plus chers s'amortissent. L'amortissement ne crée jamais de déficit : le surplus se reporte sans limite. Au micro-BIC, l'abattement est de {{allowanceRate}} jusqu'à {{threshold}} de recettes, sans amortissement.",
+            "how": "Gardez chaque facture : achat du logement, meubles, électroménager, travaux. Sans facture, la dépense n'est pas retenue.\nListez vos meubles et équipements dans le simulateur ci-dessous pour comparer micro-BIC et réel.\nAu réel, déposez la liasse 2031 et ses annexes, puis reportez le résultat sur la 2042-C-PRO.\nAu-delà de {{professional}} de recettes, si elles dépassent vos autres revenus d'activité, la location devient professionnelle (LMP), avec d'autres règles."
+        },
+        "frLmnpResale": {
+            "title": "Revente d'un meublé : amortissements réintégrés",
+            "text": "Pour une vente depuis le 15 février 2025, les amortissements du logement déduits pendant la location s'ajoutent à la plus-value imposable (loi de finances pour 2025). Les résidences étudiantes, seniors et les EHPAD sont exclus de cette règle. L'amortissement allège l'impôt pendant la location, mais l'augmente à la revente.",
+            "how": "Avant de choisir le réel, estimez combien de temps vous garderez le bien : la plus-value immobilière est exonérée d'impôt sur le revenu après 22 ans et de prélèvements sociaux après 30 ans.\nConservez le tableau d'amortissements : il est demandé à la vente."
+        },
+        "frMetalsRegime": {
+            "title": "Or et argent : taxe forfaitaire ou régime des plus-values",
+            "text": "À la vente d'or, d'argent ou de platine, la taxe forfaitaire de {{flatRate}} du prix de vente s'applique par défaut. Si vous prouvez la date et le prix d'achat (facture, relevé), vous pouvez choisir le régime des plus-values : le gain est taxé, avec un abattement de {{abatement}} par année de détention au-delà de {{after}} ans, et une exonération totale après {{exemptAfter}} ans.",
+            "how": "Gardez la facture d'achat et la preuve du paiement.\nComparez les deux régimes avant de vendre : l'Aide déclarative le fait pour chaque vente.\nLa taxe se déclare dans le mois de la vente : formulaire 2091 pour la taxe forfaitaire, 2092 pour le régime des plus-values (souvent rempli par l'intermédiaire)."
+        },
+        "frCollectiblesThreshold": {
+            "title": "Bijoux, objets d'art et de collection : seuil d'exonération",
+            "text": "Une vente de bijou, d'objet d'art, de collection ou d'antiquité de {{threshold}} ou moins est exonérée. Au-delà, c'est la taxe forfaitaire de {{flatRate}} du prix, ou le régime des plus-values avec l'abattement pour durée de détention, si vous prouvez l'achat.",
+            "how": "Conservez certificats, factures et preuves de la date d'achat.\nPour un ensemble vendu à un même acheteur (une paire, une collection), le seuil s'apprécie sur l'ensemble."
+        },
+        "frHouseholdCredits": {
+            "title": "Dons, emploi à domicile, garde d'enfants",
+            "text": "Les dons aux associations, l'emploi d'un salarié à domicile et la garde des enfants de moins de 6 ans donnent droit à une réduction ou à un crédit d'impôt, dans des plafonds. GlassFolio les repère dans votre cash flow (carte « Réductions et crédits » de cette page).",
+            "how": "Gardez les reçus fiscaux des dons et les attestations annuelles (Urssaf, crèche, assistante maternelle).\nDéclarez les dons (cases 7UF et 7UD) et l'emploi à domicile (7DB) sur la 2042 ; la garde d'enfants (7GA à 7GC) se déclare sur la 2042-RICI."
+        },
+        "frGiftPurge": {
+            "title": "Donner des titres plutôt que les vendre",
+            "text": "Des titres reçus par donation ont pour prix de revient leur valeur au jour du don : la plus-value acquise chez le donateur n'est jamais imposée. Chaque parent peut donner {{allowance}} à chaque enfant sans droits de donation, de nouveau après {{years}} ans. Le don doit être réel : si le donateur récupère le prix de vente, l'administration y voit un abus de droit.",
+            "how": "Passez par un notaire, ou déclarez le don manuel en ligne (seule voie depuis 2026).\nLe bénéficiaire peut ensuite vendre : sa plus-value se calcule à partir de la valeur déclarée.\nLe prix de vente doit rester au bénéficiaire."
+        },
+        "frLifeInsuranceEstate": {
+            "title": "Assurance vie et transmission",
+            "text": "Au décès, chaque bénéficiaire reçoit jusqu'à {{allowance}} sans prélèvement, pour les primes versées avant {{age}} ans. Le conjoint ou le partenaire de PACS est exonéré. Les primes versées après {{age}} ans relèvent d'un régime moins favorable.",
+            "how": "Rédigez une clause bénéficiaire précise (noms, parts, bénéficiaires de second rang).\nVersez de préférence avant {{age}} ans.\nDes primes manifestement exagérées au regard de vos revenus peuvent être réintégrées dans la succession."
+        },
+        "frWealthTaxThreshold": {
+            "title": "Impôt sur la fortune immobilière (IFI)",
+            "text": "L'IFI ne concerne que les foyers dont le patrimoine immobilier net dépasse {{threshold}} au 1er janvier. Les dettes liées aux biens (emprunts, travaux) se déduisent, la résidence principale a un abattement et les biens professionnels sont exonérés.",
+            "how": "Valorisez vos biens au 1er janvier et déduisez les emprunts en cours.\nSi le seuil est dépassé, déclarez l'IFI avec votre déclaration de revenus (annexe 2042-IFI)."
+        },
+        "frForeignTaxCredit": {
+            "title": "Impôt étranger retenu sur vos revenus",
+            "text": "Les dividendes et intérêts étrangers subissent souvent une retenue à la source. Selon la convention fiscale avec le pays, cette retenue donne droit à un crédit d'impôt en France, dans la limite de l'impôt français. Une retenue supérieure au taux de la convention se récupère auprès du pays étranger.",
+            "how": "Déclarez les revenus étrangers bruts et le crédit d'impôt en case 2AB de la 2042.\nGardez l'imprimé fiscal unique (IFU) ou le relevé du courtier qui indique la retenue.\nPour un trop-perçu, demandez le remboursement à l'administration du pays concerné.",
+            "detail": "Retenues à la source connues cette année : {{amount}}."
+        },
+        "frForeignAccounts": {
+            "title": "Comptes à l'étranger : formulaires 3916 et 3916-bis",
+            "text": "Chaque compte bancaire, compte-titres ou compte d'actifs numériques ouvert, utilisé ou clos à l'étranger dans l'année se déclare. L'oubli coûte {{bank}} par compte bancaire et {{crypto}} par compte crypto, davantage dans un pays non coopératif. Déclarer un compte ne crée aucun impôt.",
+            "how": "Listez vos comptes chez des courtiers et plateformes étrangers, y compris en ligne.\nRemplissez un formulaire 3916 par compte, avec l'adresse de l'établissement, dans votre déclaration en ligne.\nL'onglet Formulaires de l'Aide déclarative liste les comptes à vérifier."
+        },
+        "ukIsaAllowance": {
+            "title": "Utiliser l'enveloppe ISA de l'année",
+            "text": "Les gains, dividendes et intérêts d'un ISA sont exonérés et ne figurent pas sur la déclaration. Vous pouvez y verser jusqu'à {{allowance}} par année fiscale, tous ISA confondus ; ce qui n'est pas utilisé au 5 avril est perdu.",
+            "how": "Ouvrez un « stocks and shares ISA » chez votre courtier si vous n'en avez pas.\nVersez avant le {{date}} pour utiliser l'enveloppe de cette année.\nIndiquez le type ISA du compte dans Paramètres → Comptes pour que GlassFolio l'exclue de la déclaration.",
+            "detail": "Versé cette année (dépôts connus) : {{used}}. Il reste {{room}}."
+        },
+        "ukBedAndIsa": {
+            "title": "« Bed & ISA » : faire entrer vos titres dans l'ISA",
+            "text": "On ne peut pas transférer dans un ISA des titres déjà détenus, mais on peut les vendre sur le compte imposable (GIA) et les racheter dans l'ISA. La vente est une cession imposable ; la règle des {{days}} jours ne la rapproche pas du rachat dans l'ISA, qui est tenu à part.",
+            "how": "Demandez un « Bed & ISA » à votre courtier : la plupart font la vente et le rachat le même jour.\nGardez le gain de la vente sous votre abattement annuel, ou compensez-le avec des pertes.\nLe même principe vaut avec un SIPP (« Bed & SIPP »), avec l'allègement d'impôt sur le versement.",
+            "detail": "Vous pourriez y faire entrer jusqu'à {{room}} cette année."
+        },
+        "ukUseAnnualExempt": {
+            "title": "Utiliser l'abattement annuel sur les plus-values avant le 5 avril",
+            "text": "Les {{exempt}} premiers de gains nets de chaque année fiscale sont exonérés de Capital Gains Tax ; la part inutilisée est perdue. Réaliser des gains jusqu'à ce montant chaque année relève le prix de revient de ce que vous gardez et réduit l'impôt des ventes futures.",
+            "how": "Vendez une partie d'une ligne en gain pour utiliser le reste de l'abattement, avant le {{date}}.\nPour garder l'investissement, rachetez après {{days}} jours, dans un ISA ou une pension, ou laissez votre conjoint racheter : sinon, le rachat est rapproché de la vente et le gain disparaît.\nDéclarez la vente sur le SA108 si vos cessions dépassent les seuils de déclaration.",
+            "detail": "Abattement inutilisé : {{left}}. Vos gains latents pourraient en utiliser {{realisable}}."
+        },
+        "ukHarvestLosses": {
+            "title": "Vendre en perte pour compenser les gains de l'année",
+            "text": "Les pertes de l'année fiscale s'imputent d'abord, en totalité, sur les gains de la même année. Vendre avant le 5 avril des lignes en perte réduit les gains imposés cette année. Racheter les mêmes titres dans les {{days}} jours rapproche le rachat de la vente et annule la perte.",
+            "how": "Repérez dans Positions les lignes en perte de votre compte imposable (GIA).\nVendez avant le {{date}} ; attendez {{days}} jours avant de racheter les mêmes titres, ou achetez un fonds proche mais différent, ou rachetez dans un ISA.\nDéclarez la perte sur le SA108.",
+            "detail": "Gains imposables de l'année : {{gains}}. Pertes latentes : {{losses}} ; en réaliser {{harvestable}} annulerait autant de gain imposable."
+        },
+        "ukReportLosses": {
+            "title": "Déclarer vos pertes dans les {{years}} ans",
+            "text": "Une moins-value ne compte que si elle est déclarée au HMRC, dans les {{years}} ans qui suivent la fin de l'année fiscale où elle a été faite. Une fois déclarée, elle se reporte sans limite de durée et sert seulement à ramener les gains futurs au niveau de l'abattement annuel.",
+            "how": "Inscrivez la perte sur le SA108, ou écrivez au HMRC si vous ne remplissez pas de déclaration.\nGardez les avis d'opéré de la vente et de l'achat.\nSaisissez les pertes reportées dans Paramètres → Fiscalité pour que GlassFolio les utilise.",
+            "detail": "Perte nette de l'année : {{loss}}. Déclarez-la avant le {{date}}."
+        },
+        "ukNegligibleValue": {
+            "title": "Titres devenus sans valeur : « negligible value claim »",
+            "text": "Si une ligne ne vaut presque plus rien (société en liquidation, titre radié), vous pouvez constater la perte sans vendre, comme si vous l'aviez vendue et rachetée à cette valeur. La demande peut remonter jusqu'à deux années fiscales en arrière si les titres ne valaient déjà plus rien.",
+            "how": "Vérifiez que les titres figurent sur la liste « negligible value » du HMRC, ou prouvez qu'ils ne valent plus rien.\nFaites la demande sur le SA108 avec la date et la valeur ; la perte se traite ensuite comme une autre."
+        },
+        "ukIncomeAllowances": {
+            "title": "Abattement sur dividendes et intérêts",
+            "text": "Les {{dividendAllowance}} premiers de dividendes ne sont pas imposés, et les intérêts le sont au-delà de {{psaBasic}} ({{psaHigher}} en tranche supérieure). Avec peu de revenus d'activité, le taux de départ sur l'épargne exonère jusqu'à {{startingBand}} de plus. Au-delà, ces revenus sont imposés dans votre tranche.",
+            "how": "Placez d'abord dans un ISA ou une pension les placements qui versent le plus de dividendes ou d'intérêts.\nEntre conjoints, celui de la tranche la plus basse peut en détenir davantage : les dons entre conjoints ne sont pas imposés."
+        },
+        "ukPensionTaper": {
+            "title": "Verser sur une pension pour retrouver votre abattement personnel",
+            "text": "Au-delà de {{threshold}} de revenu, l'abattement personnel diminue progressivement : cette part du revenu est imposée très lourdement. Les versements sur une pension réduisent le revenu retenu pour ce calcul : ils rétablissent l'abattement et bénéficient de l'allègement à votre taux marginal.",
+            "how": "Versez sur une pension personnelle ou un SIPP : le gestionnaire ajoute l'allègement au taux de base.\nRéclamez le reste sur votre déclaration (montant brut des versements).\nRespectez le plafond annuel de {{allowance}} ; le plafond inutilisé des {{years}} années précédentes peut être reporté.",
+            "detail": "Un versement brut de {{contribution}} réduirait votre impôt sur le revenu d'environ {{saving}}."
+        },
+        "ukPensionRelief": {
+            "title": "Pension : allègement à votre taux marginal",
+            "text": "Les versements sur une pension agréée bénéficient d'un allègement d'impôt à votre taux marginal, jusqu'au plafond annuel de {{allowance}} (ou de vos revenus d'activité s'ils sont plus bas) ; le plafond inutilisé des {{years}} années précédentes peut être reporté. Gains et revenus y sont exonérés ; les retraits sont imposés comme un revenu, sauf la part non imposable.",
+            "how": "Les versements sur une pension personnelle ou un SIPP reçoivent l'allègement au taux de base du gestionnaire.\nEn tranche supérieure ou additionnelle, réclamez le reste sur votre déclaration.\nUn versement de l'employeur par « salary sacrifice » économise aussi les cotisations sociales (National Insurance)."
+        },
+        "ukLifetimeIsa": {
+            "title": "Lifetime ISA : une prime de l'État",
+            "text": "Entre 18 et 39 ans, vous pouvez ouvrir un Lifetime ISA et y verser jusqu'à {{allowance}} par an (compris dans l'enveloppe ISA) ; l'État ajoute une prime de {{bonus}} de vos versements. L'argent sert à un premier achat immobilier ou à la retraite après 60 ans ; les autres retraits subissent une pénalité.",
+            "how": "Ouvrez-le avant vos 40 ans : vous pourrez ensuite y verser jusqu'à 50 ans.\nUtilisez-le pour un premier logement dans la limite de prix, ou gardez-le jusqu'à 60 ans."
+        },
+        "ukSpouseTransfer": {
+            "title": "Transferts entre conjoints et partenaires civils",
+            "text": "Les biens donnés entre conjoints ou partenaires civils qui vivent ensemble passent sans gain ni perte. Transférer des titres avant une vente permet au couple d'utiliser deux abattements annuels ({{exempt}} chacun) et la tranche la plus basse des deux.",
+            "how": "Transférez la ligne à votre conjoint avant la vente : un don réel et sans condition.\nLe conjoint vend en son nom et déclare le gain ; son prix de revient est le vôtre."
+        },
+        "ukGiftAid": {
+            "title": "Gift Aid sur vos dons",
+            "text": "Avec le Gift Aid, l'association récupère l'impôt au taux de base ({{basicRate}}) en plus de votre don. En tranche supérieure ou additionnelle, vous récupérez la différence entre votre taux et le taux de base, et vos dons élargissent la tranche de base. Un don fait avant le dépôt de la déclaration peut être rattaché à l'année précédente.",
+            "how": "Cochez Gift Aid quand vous donnez et gardez la trace du don.\nInscrivez les dons dans la rubrique Gift Aid du SA100."
+        },
+        "ukPropertyAllowance": {
+            "title": "Location : abattement forfaitaire ou frais réels ; location d'une chambre",
+            "text": "Jusqu'à {{allowance}} de revenus locatifs par an, rien n'est imposé ni déclaré ; au-delà, vous pouvez déduire {{allowance}} au lieu de vos frais réels. Louer une chambre meublée dans votre propre logement est exonéré jusqu'à {{rentARoom}} par an (« rent-a-room »).",
+            "how": "Comparez l'abattement et vos frais réels dans le simulateur ci-dessous.\nGardez factures et reçus de chaque dépense : agence, assurance, réparations, charges.\nDéclarez les revenus locatifs sur le SA105."
+        },
+        "ukReplacementItems": {
+            "title": "Remplacer les meubles et l'électroménager d'un logement loué",
+            "text": "Quand vous remplacez un canapé, un lit, un réfrigérateur, un four ou des moquettes dans un logement loué, le coût du remplacement à l'identique (moins ce que vous a rapporté l'ancien) se déduit. Le premier équipement du logement ne se déduit pas : seulement les remplacements.",
+            "how": "Gardez le reçu du nouvel objet et la trace de la vente de l'ancien.\nUne montée en gamme ne se déduit qu'à hauteur du prix d'un objet équivalent.\nListez les objets dans le simulateur ci-dessous pour voir l'effet sur votre impôt."
+        },
+        "ukFinanceCosts": {
+            "title": "Intérêts d'emprunt : un crédit au taux de base",
+            "text": "Les intérêts d'emprunt et autres frais de financement d'un logement loué ne se déduisent pas des loyers : ils donnent un crédit d'impôt au taux de base ({{basicRate}}). Ce que le crédit ne peut pas utiliser se reporte.",
+            "how": "Gardez le relevé annuel des intérêts de votre banque (les intérêts seuls, pas le capital).\nInscrivez les frais de financement dans la case prévue du SA105."
+        },
+        "ukCryptoRecords": {
+            "title": "Crypto : chaque échange est une cession",
+            "text": "Vendre des crypto-actifs contre des livres, échanger un jeton contre un autre, payer en crypto ou les donner (sauf au conjoint) sont des cessions. Les règles de rapprochement des actions s'appliquent, règle des {{days}} jours comprise. Une perte ne compte que si la cession a eu lieu : des clés perdues ne créent pas de perte, sauf « negligible value claim » acceptée.",
+            "how": "Importez toutes vos plateformes et tous vos wallets pour que GlassFolio rapproche l'ensemble de vos jetons.\nGardez une trace de chaque opération : date, quantité, valeur en livres, frais."
+        },
+        "ukChattels": {
+            "title": "Biens meubles (« chattels »)",
+            "text": "Un objet (tableau, bijou, montre) vendu {{exemption}} ou moins est exonéré de Capital Gains Tax ; au-delà, le gain est plafonné par un allègement marginal. Les biens qui s'usent, d'une durée de vie de 50 ans ou moins (la plupart des montres et machines), et les voitures sont exonérés.",
+            "how": "Gardez la preuve du prix d'achat.\nUn ensemble vendu à la même personne (une paire de boucles d'oreilles, un lot de chaises) compte comme un seul objet pour le seuil."
+        },
+        "ukForeignTaxCredit": {
+            "title": "Revenus étrangers et impôt étranger",
+            "text": "Les dividendes et intérêts étrangers sont imposables au Royaume-Uni. L'impôt retenu à l'étranger s'impute sur l'impôt britannique dû sur ces revenus, dans la limite du taux de la convention. Jusqu'à {{threshold}} de revenus d'épargne étrangers, la déclaration principale suffit ; au-delà, il faut les pages Foreign (SA106).",
+            "how": "Gardez le relevé du courtier qui indique l'impôt retenu à l'étranger.\nDemandez le « Foreign Tax Credit Relief » sur le SA106.\nRéclamez l'impôt retenu au-delà du taux de la convention auprès de l'administration étrangère."
+        }
+    },
+    "guideTopics": {
+        "frSecurities": {
+            "title": "Actions, ETF et obligations (compte-titres)",
+            "summary": "Les plus-values réalisées sur un compte-titres ordinaire sont taxées au prélèvement forfaitaire unique de {{pfuRate}}, ou au barème sur option.",
+            "rules": "La plus-value est le prix de vente, net de frais, moins le prix d'achat moyen pondéré du titre, frais compris. Ce prix moyen se calcule par titre sur l'ensemble de vos comptes-titres, pas compte par compte.\nElle est taxée au PFU de {{pfuRate}} : {{incomeTaxRate}} d'impôt sur le revenu et {{socialRate}} de prélèvements sociaux.\nSeules les ventes comptent : une plus-value latente n'est pas imposée, et un arbitrage dans un PEA ou une assurance vie n'est pas une vente.\nPlus-values et moins-values de l'année se compensent ; une moins-value nette se reporte (voir « Moins-values »).\nUn échange de titres lors d'une fusion ou d'une offre publique d'échange est en principe neutre : le prix de revient d'origine est conservé.\nUn ETF capitalisant ne verse rien : l'impôt ne tombe qu'à la vente.",
+            "declare": "Votre courtier français envoie au printemps l'imprimé fiscal unique (IFU), qui indique la plus-value de l'année.\nAvec un seul courtier français, reportez la plus-value nette en case 3VG de la 2042-C, ou la moins-value en 3VH ; la déclaration en ligne préremplit souvent ces cases.\nAvec plusieurs courtiers, ou un courtier étranger qui n'envoie pas d'IFU, faites le total sur la déclaration 2074 : l'Aide déclarative de GlassFolio le prépare.\nLes prélèvements sociaux se calculent sur le même montant : rien à ajouter.",
+            "example": "Achat de 10 actions à 100 €, puis de 10 autres à 140 € : prix moyen pondéré 120 €.\nVente de 10 actions à 200 € : plus-value = 10 × (200 € − 120 €) = {{exampleGain}}.\nImpôt au PFU : {{exampleGain}} × {{pfuRate}} = {{exampleTax}}.",
+            "pitfalls": "Calculer le prix de revient compte par compte : la loi impose un prix moyen par titre sur tous vos comptes-titres.\nAdditionner les IFU de plusieurs courtiers sans compenser gains et pertes entre eux : utilisez la 2074.\nOublier un courtier étranger : il n'envoie pas d'IFU, ses ventes sont pourtant imposables et le compte se déclare sur le formulaire 3916.",
+            "notes": {
+                "socialExceptions": "Le taux de {{socialRate}} ne s'applique pas partout : l'assurance vie et les contrats de capitalisation, les intérêts des PEL et CEL ouverts jusqu'au 31 décembre 2017, les PEP, les revenus fonciers et les plus-values immobilières restent à {{reducedSocialRate}} de prélèvements sociaux."
+            }
+        },
+        "frRegime": {
+            "title": "PFU ou barème progressif (case 2OP)",
+            "summary": "Chaque année, vous choisissez pour l'ensemble de vos revenus du capital entre le prélèvement forfaitaire unique et le barème de l'impôt sur le revenu.",
+            "rules": "Par défaut, plus-values, dividendes et intérêts sont imposés au PFU : {{incomeTaxRate}} d'impôt sur le revenu, plus les prélèvements sociaux.\nEn cochant la case 2OP, tous ces revenus du foyer pour l'année passent au barème progressif : on ne choisit pas revenu par revenu.\nAu barème, les dividendes ont un abattement de {{allowanceRate}}, et {{deductibleRate}} de CSG se déduit du revenu de l'année suivante.\nAu barème, les plus-values sur des titres achetés avant 2018 peuvent bénéficier d'abattements pour durée de détention.\nLes prélèvements sociaux sont les mêmes dans les deux cas.\nLe barème est en général plus avantageux si votre taux marginal est de {{bracketRate}} ou moins.",
+            "declare": "Comparez les deux montants dans l'Aide déclarative, onglet Synthèse, ou sur la page Optimisation fiscale.\nPour le barème, cochez la case 2OP de la 2042-C ; sans case cochée, le PFU s'applique.\nL'option se choisit à chaque déclaration ; elle peut se corriger en ligne après l'envoi avec le service de correction.",
+            "example": "Dividendes de {{exampleAmount}} pour un foyer dont le taux marginal est de {{bracketRate}}.\nAu PFU : {{exampleAmount}} × {{incomeTaxRate}} = {{examplePfu}} d'impôt sur le revenu.\nAu barème : {{exampleAmount}} × (1 − {{allowanceRate}}) × {{bracketRate}} = {{exampleScale}}, puis {{exampleDeduction}} de moins l'année suivante grâce à la CSG déductible.\nLes prélèvements sociaux étant identiques, le barème coûte ici moins cher."
+        },
+        "frLosses": {
+            "title": "Moins-values : imputation et report",
+            "summary": "Une moins-value sur titres réduit les plus-values de l'année, puis celles des {{years}} années suivantes.",
+            "rules": "Les moins-values de l'année s'imputent d'abord sur les plus-values de la même année, quel que soit le compte-titres.\nLe solde négatif se reporte sur les plus-values des {{years}} années suivantes, les plus anciennes d'abord ; au-delà, il est perdu.\nUne moins-value ne s'impute jamais sur les salaires, les loyers, les dividendes ou les intérêts.\nLes moins-values sur crypto-actifs ne s'imputent que sur les gains crypto de la même année ; elles ne se reportent pas.\nLes pertes réalisées dans un PEA ou une assurance vie restent en principe dans l'enveloppe.\nL'annulation des titres d'une société en liquidation judiciaire constitue une moins-value, même sans vente.",
+            "declare": "Votre avis d'impôt indique les moins-values encore reportables : saisissez-les dans Paramètres → Fiscalité.\nL'Aide déclarative applique les moins-values de l'année puis le report, les plus anciennes d'abord.\nSur la 2074, l'imputation se fait dans le cadre prévu ; reportez le résultat net en case 3VG, ou la moins-value nette en 3VH.",
+            "pitfalls": "Laisser expirer une moins-value ancienne alors que des plus-values latentes permettraient de l'utiliser.\nVendre puis racheter aussitôt le même titre sans autre raison que l'impôt : l'administration peut y voir un abus de droit.\nPerdre le stock de moins-values en changeant de courtier : il appartient au foyer, pas au compte."
+        },
+        "frDividends": {
+            "title": "Dividendes et intérêts",
+            "summary": "Dividendes et intérêts sont imposés au PFU de {{pfuRate}}, avec un acompte prélevé l'année du versement.",
+            "rules": "Le PFU comprend {{incomeTaxRate}} d'impôt sur le revenu et {{socialRate}} de prélèvements sociaux.\nUn établissement français prélève au versement un acompte de {{incomeTaxRate}} et les prélèvements sociaux ; l'acompte est déduit de l'impôt calculé l'année suivante.\nSi votre revenu fiscal de référence est sous le seuil légal, vous pouvez demander à votre banque, avant le 30 novembre, d'être dispensé de l'acompte l'année suivante.\nAu barème (case 2OP), les dividendes ont un abattement de {{allowanceRate}} ; les intérêts n'en ont pas.\nLes intérêts des livrets réglementés (Livret A, LDDS, LEP) sont exonérés et ne se déclarent pas.\nLes dividendes étrangers ont souvent subi une retenue à la source : elle ouvre droit à un crédit d'impôt selon la convention fiscale.",
+            "declare": "Vérifiez les montants préremplis d'après votre IFU : dividendes en case 2DC, intérêts en 2TR, acompte déjà prélevé en 2CK.\nPour un compte à l'étranger, rien n'est prérempli : déclarez vous-même les montants bruts, et l'impôt étranger en case 2AB.\nL'Aide déclarative totalise vos dividendes et intérêts de l'année depuis vos transactions.",
+            "pitfalls": "Déclarer le montant net reçu au lieu du brut pour un dividende étranger.\nOublier l'acompte de la case 2CK : il serait payé deux fois.\nDéclarer les intérêts d'un Livret A : ils sont exonérés.",
+            "notes": {
+                "socialExceptions": "Le taux de {{socialRate}} ne s'applique pas partout : l'assurance vie et les contrats de capitalisation, les intérêts des PEL et CEL ouverts jusqu'au 31 décembre 2017, les PEP, les revenus fonciers et les plus-values immobilières restent à {{reducedSocialRate}} de prélèvements sociaux."
+            }
+        },
+        "frPea": {
+            "title": "Plan d'épargne en actions (PEA)",
+            "summary": "Après {{years}} ans, les gains retirés d'un PEA sont exonérés d'impôt sur le revenu ; seuls les prélèvements sociaux restent dus.",
+            "rules": "Versements plafonnés à {{cap}} sur un PEA ({{combinedCap}} au total avec un PEA-PME) ; les gains peuvent faire dépasser ce plafond.\nUn seul PEA par personne ; il reçoit des actions européennes et des fonds ou ETF éligibles.\nVentes et dividendes à l'intérieur du plan ne sont pas imposés tant que l'argent y reste.\nAvant {{years}} ans, un retrait ferme en principe le plan et le gain est taxé au PFU de {{pfuRate}} ; la loi prévoit des exceptions (licenciement, invalidité, création d'entreprise…).\nAprès {{years}} ans, le gain retiré ne supporte que les prélèvements sociaux ({{socialRate}}), et un retrait partiel ne ferme plus le plan.\nC'est la date d'ouverture qui fait courir le délai : un PEA ouvert tôt avec un petit versement prend date.",
+            "declare": "Tant que vous ne retirez rien, il n'y a rien à déclarer.\nAprès un retrait, l'établissement prélève les prélèvements sociaux et indique le gain sur l'IFU.\nAvant {{years}} ans, le gain imposable figure sur l'IFU et se déclare avec vos plus-values.\nIndiquez la date d'ouverture du PEA dans Paramètres → Comptes pour que GlassFolio suive le délai.",
+            "pitfalls": "Vouloir transférer des titres d'un compte-titres vers le PEA : c'est impossible, il faut vendre puis racheter.\nRetirer avant {{years}} ans sans en mesurer les conséquences : le plan est clos et le gain imposé.\nAcheter des titres non éligibles (actions hors Union européenne, certains ETF)."
+        },
+        "frLifeInsurance": {
+            "title": "Assurance vie",
+            "summary": "Les gains d'une assurance vie ne sont imposés qu'au retrait, avec un abattement annuel après {{years}} ans.",
+            "rules": "Aucun impôt sur le revenu tant que l'argent reste dans le contrat ; les arbitrages entre supports ne sont pas imposés.\nUn retrait contient une part de capital et une part de gain, au prorata : seule la part de gain est imposée.\nAvant {{years}} ans, la part de gain est taxée au PFU ({{incomeTaxRate}} d'impôt sur le revenu, plus les prélèvements sociaux).\nAprès {{years}} ans, elle bénéficie chaque année d'un abattement de {{single}} ({{couple}} pour un couple), puis est taxée à {{reducedRate}} pour la part des versements sous {{threshold}} et à {{incomeTaxRate}} au-delà.\nLes prélèvements sociaux ({{socialRate}}) sont dus sur les gains : chaque année sur le fonds en euros, au retrait sur les unités de compte.\nLe contrat sert aussi à transmettre (voir « Donner et transmettre »).",
+            "declare": "L'assureur prélève un acompte au retrait et vous envoie un IFU au printemps.\nReportez les montants de l'IFU dans la rubrique assurance vie de la 2042 : l'abattement s'applique automatiquement.\nL'acompte déjà prélevé figure en case 2CK et vient en déduction de l'impôt.\nIndiquez la date d'ouverture du contrat dans Paramètres → Comptes.",
+            "example": "Contrat de 50 000 €, dont 40 000 € de versements et 10 000 € de gains ; vous retirez 20 000 €.\nPart de gain du retrait : 20 000 € × 10 000 € ÷ 50 000 € = {{exampleGainShare}}.\nAprès {{years}} ans, avec l'abattement de {{single}}, la part soumise à l'impôt sur le revenu est de {{exampleTaxable}}.\nLes prélèvements sociaux restent dus sur la part de gain qui n'y a pas encore été soumise."
+        },
+        "frPer": {
+            "title": "Plan d'épargne retraite (PER)",
+            "summary": "Les versements sur un PER se déduisent du revenu imposable dans la limite d'un plafond annuel ; l'argent est imposé à la sortie.",
+            "rules": "Chaque versement volontaire réduit le revenu imposable de l'année, dans la limite du plafond « épargne retraite » inscrit sur votre avis d'impôt.\nLe plafond inutilisé des trois années précédentes s'y ajoute ; un couple marié ou pacsé peut mutualiser ses plafonds.\nL'économie dépend de votre taux marginal : plus il est élevé, plus la déduction rapporte.\nÀ la sortie, le capital issu des versements déduits est imposé au barème, et les gains au PFU.\nL'argent est bloqué jusqu'à la retraite, sauf achat de la résidence principale et accidents de la vie.\nVous pouvez renoncer à la déduction à l'entrée : la sortie est alors moins imposée.",
+            "declare": "Trouvez votre plafond sur l'avis d'impôt, rubrique « plafond épargne retraite ».\nVersez avant le 31 décembre pour déduire sur l'année.\nDéclarez les versements en case 6NS (6NT pour le conjoint, 6NU pour une personne à charge).\nPour mutualiser les plafonds du couple, cochez la case 6QR.",
+            "pitfalls": "Verser au-delà du plafond : l'excédent n'est pas déductible.\nDéduire alors que votre taux marginal à la retraite sera aussi élevé : l'avantage disparaît à la sortie.\nOublier de déclarer les versements : la déduction n'est pas automatique."
+        },
+        "frCrypto": {
+            "title": "Crypto-actifs",
+            "summary": "Les ventes de crypto-actifs contre des euros, un bien ou un service sont imposées à {{pfuRate}} sur un gain calculé sur tout le portefeuille, au-delà de {{threshold}} de ventes par an.",
+            "rules": "Seule une cession contre de la monnaie ayant cours légal, un bien ou un service est imposable ; un échange entre crypto-actifs, stablecoins compris, ne l'est pas.\nGain d'une vente = prix de vente − prix d'achat total du portefeuille × prix de vente ÷ valeur totale du portefeuille au moment de la vente.\nSi le total des ventes du foyer dans l'année ne dépasse pas {{threshold}}, les gains sont exonérés.\nAu-delà, le gain net est taxé au PFU de {{pfuRate}}, ou au barème sur option (case 2OP).\nLes moins-values ne s'imputent que sur les gains crypto de la même année.\nChaque compte ouvert sur une plateforme étrangère se déclare sur le formulaire 3916-bis ; un oubli coûte {{penalty}} par compte.\nLes jetons reçus sans achat (staking, airdrop) ont un régime encore discuté : notez leur valeur à la réception et gardez-en la trace.",
+            "declare": "Remplissez une ligne de la déclaration 2086 par cession imposable, avec la valeur du portefeuille au moment de la vente : l'Aide déclarative les prépare.\nReportez le gain net en case 3AN de la 2042-C, ou la perte en 3BN.\nDéclarez chaque compte de plateforme étrangère sur un formulaire 3916-bis, même sans vente.\nGardez les relevés de chaque plateforme et l'historique de vos wallets.",
+            "example": "Vous avez acheté pour 10 000 € de crypto-actifs ; le portefeuille vaut 20 000 € quand vous vendez pour 5 000 €.\nGain : 5 000 € − 10 000 € × 5 000 € ÷ 20 000 € = {{exampleGain}}.\nImpôt : {{exampleGain}} × {{pfuRate}} = {{exampleTax}}.",
+            "pitfalls": "Calculer le gain monnaie par monnaie : la loi impose la valeur du portefeuille entier.\nCroire qu'un passage vers un stablecoin est imposable : en France, il ne l'est pas.\nOublier un compte sur une plateforme étrangère : un formulaire 3916-bis par compte."
+        },
+        "frMetals": {
+            "title": "Or, argent et objets précieux",
+            "summary": "La vente d'or, d'argent ou de platine supporte une taxe forfaitaire de {{metalsRate}} du prix, ou le régime des plus-values si vous prouvez l'achat.",
+            "rules": "Par défaut, la vente de métaux précieux supporte une taxe forfaitaire de {{metalsRate}} du prix de vente, même en cas de perte.\nSi vous prouvez la date et le prix d'achat, vous pouvez opter pour le régime des plus-values : le gain est taxé à {{gainsRate}}, plus {{socialRate}} de prélèvements sociaux.\nCe gain est réduit de {{abatementRate}} par année de détention au-delà de {{after}} ans ; il est exonéré après {{exemptAfter}} ans.\nBijoux, objets d'art, de collection et antiquités : taxe forfaitaire de {{objectsRate}} du prix, sauf vente de {{threshold}} ou moins, exonérée ; la même option pour le régime des plus-values est possible.\nUne perte au régime des plus-values ne s'impute sur rien.",
+            "declare": "Le professionnel qui achète (bijoutier, négociant) calcule, retient et verse la taxe, et vous remet un bordereau.\nPour une vente entre particuliers ou à l'étranger, déposez vous-même le formulaire 2091-SD (taxe forfaitaire) ou 2092-SD (régime des plus-values) dans le mois de la vente.\nGardez la facture d'achat : sans elle, seule la taxe forfaitaire est possible.",
+            "example": "Or acheté 6 000 € il y a 10 ans, revendu 10 000 €.\nTaxe forfaitaire : 10 000 € × {{metalsRate}} = {{exampleFlat}}.\nRégime des plus-values : gain de 4 000 €, abattement de {{exampleAbatementRate}} pour 10 ans de détention, reste {{exampleTaxable}} ; impôt {{exampleReal}}.\nAvec la facture, vous choisissez le moins cher des deux."
+        },
+        "frRentalUnfurnished": {
+            "title": "Location vide (revenus fonciers)",
+            "summary": "Les loyers d'un logement vide sont imposés au barème et aux prélèvements sociaux, au micro-foncier ou au régime réel.",
+            "rules": "Micro-foncier : jusqu'à {{threshold}} de loyers par an, un abattement forfaitaire de {{allowanceRate}} représente toutes les charges.\nRégime réel : vous déduisez les charges réelles (intérêts d'emprunt, travaux d'entretien et d'amélioration, taxe foncière, assurance, frais de gestion) ; il est obligatoire au-delà du seuil et engage pour trois ans s'il est choisi en dessous.\nUn déficit hors intérêts d'emprunt s'impute sur le revenu global jusqu'à {{cap}} par an ({{energyCap}} pour certains travaux de rénovation énergétique) ; le reste se reporte sur les revenus fonciers des {{years}} années suivantes.\nLe logement doit alors rester loué jusqu'au 31 décembre de la troisième année qui suit l'imputation.\nLe revenu foncier net s'ajoute à vos autres revenus au barème, et supporte {{socialRate}} de prélèvements sociaux.\nLes travaux de construction ou d'agrandissement ne se déduisent pas.",
+            "declare": "Micro-foncier : déclarez les loyers bruts en case 4BE de la 2042.\nRégime réel : remplissez la déclaration 2044, puis reportez le résultat en case 4BA, ou le déficit en 4BB (revenus fonciers) et 4BC (revenu global).\nComparez les deux régimes dans le simulateur de la page Optimisation fiscale.",
+            "pitfalls": "Déduire des travaux sans facture d'entreprise : ils seront refusés en cas de contrôle.\nVendre ou cesser de louer moins de trois ans après avoir imputé un déficit : il est réintégré.\nDéduire le capital remboursé : seuls les intérêts d'emprunt sont déductibles."
+        },
+        "frRentalFurnished": {
+            "title": "Location meublée (LMNP)",
+            "summary": "Les loyers d'un meublé sont des bénéfices industriels et commerciaux : micro-BIC avec abattement, ou régime réel avec amortissement du logement et des meubles.",
+            "rules": "Micro-BIC : jusqu'à {{threshold}} de recettes, abattement de {{allowanceRate}} (meublé de longue durée ou de tourisme classé) ; pour un meublé de tourisme non classé, {{touristRate}} jusqu'à {{touristThreshold}}.\nRégime réel : vous déduisez les charges et amortissez le logement (environ {{buildingYears}} ans, hors terrain estimé à {{landShare}} du prix) et le mobilier (environ {{furnitureYears}} ans).\nUn équipement de moins de {{smallEquipment}} hors taxe se déduit en une fois ; un canapé, un four ou un lave-linge plus chers s'amortissent.\nL'amortissement ne peut pas créer de déficit : l'excédent se reporte sans limite de durée ; un déficit de charges s'impute sur les loyers meublés des {{years}} années suivantes.\nAu-delà de {{professional}} de recettes, si elles dépassent aussi vos autres revenus d'activité, la location devient professionnelle (LMP).\nPour une vente depuis le 15 février 2025, les amortissements déduits s'ajoutent à la plus-value (sauf résidences étudiantes, seniors et EHPAD).",
+            "declare": "Déclarez le début d'activité sur le guichet unique des formalités d'entreprises pour obtenir un numéro SIRET.\nMicro-BIC : reportez les recettes sur la 2042-C-PRO, rubrique des locations meublées non professionnelles.\nRégime réel : déposez la liasse 2031 et ses annexes (souvent avec un expert-comptable ou un service en ligne), puis reportez le résultat sur la 2042-C-PRO.\nGardez toutes les factures : achat, meubles, électroménager, travaux.",
+            "example": "12 000 € de loyers par an pour un logement acheté 200 000 €, meublé pour 7 000 €, avec 3 000 € de charges.\nMicro-BIC : revenu imposable {{exampleMicro}}.\nRéel : amortissements de l'année {{exampleDepreciation}} ; revenu imposable 9 000 € − amortissements = {{exampleReal}}.",
+            "pitfalls": "Amortir le terrain : seule la construction s'amortit.\nDéduire un meuble sans facture.\nOublier que les amortissements augmentent la plus-value imposable à la revente."
+        },
+        "frHousehold": {
+            "title": "Dons, emploi à domicile et garde d'enfants",
+            "summary": "Certaines dépenses du foyer donnent droit à une réduction ou à un crédit d'impôt, dans des plafonds.",
+            "rules": "Dons aux associations : la réduction d'impôt est un pourcentage du don, plus élevé pour les organismes d'aide aux personnes en difficulté, dans la limite d'une part du revenu imposable.\nEmploi d'un salarié à domicile (ménage, garde, soutien scolaire) : crédit d'impôt sur la moitié des dépenses, dans un plafond annuel.\nGarde des enfants de moins de 6 ans hors du domicile (crèche, assistante maternelle) : crédit d'impôt sur une partie des frais, par enfant, dans un plafond.\nUn crédit d'impôt est remboursé même si vous n'êtes pas imposable ; une réduction ne peut que diminuer l'impôt.\nUne avance sur ces réductions et crédits est versée en janvier, d'après les dépenses de l'année précédente.",
+            "declare": "GlassFolio repère ces dépenses dans votre cash flow (page Optimisation fiscale, carte des réductions et crédits).\nDons (cases 7UF et 7UD) et emploi à domicile (7DB) se déclarent sur la 2042 ; la garde d'enfants (7GA à 7GC) et les autres réductions sur la 2042-RICI.\nGardez les reçus fiscaux et les attestations annuelles (Urssaf, crèche, assistante maternelle)."
+        },
+        "frEstate": {
+            "title": "Donner et transmettre",
+            "summary": "Donations et assurance vie permettent de transmettre une partie du patrimoine sans droits, dans les limites fixées par la loi.",
+            "rules": "Chaque parent peut donner {{childAllowance}} à chaque enfant sans droits de donation ; l'abattement se renouvelle tous les {{renewalYears}} ans.\nDes titres donnés ont pour prix de revient leur valeur au jour du don : la plus-value acquise avant n'est jamais imposée.\nAu décès, chaque bénéficiaire d'une assurance vie reçoit jusqu'à {{deathAllowance}} sans prélèvement pour les primes versées avant {{premiumsAge}} ans.\nLe conjoint et le partenaire de PACS sont exonérés de droits de succession.\nLe don doit être réel et définitif : un donateur qui récupère l'argent s'expose à l'abus de droit.",
+            "declare": "Un don manuel (argent, titres) se déclare en ligne dans votre espace particulier ; depuis 2026, c'est la seule voie.\nUne donation peut aussi se faire devant notaire, qui enregistre l'acte.\nPour une assurance vie, rédigez une clause bénéficiaire précise et tenez-la à jour."
+        },
+        "frWealthTax": {
+            "title": "Impôt sur la fortune immobilière (IFI)",
+            "summary": "L'IFI concerne les foyers dont le patrimoine immobilier net dépasse {{threshold}} au 1er janvier.",
+            "rules": "Seul l'immobilier compte : logements, terrains, parts de SCPI et de sociétés immobilières, y compris la part immobilière de certains supports d'assurance vie.\nLes dettes liées aux biens (emprunts, travaux) se déduisent, et la résidence principale bénéficie d'un abattement.\nLes biens professionnels sont exonérés.\nUne décote réduit l'impôt des patrimoines proches du seuil.\nActions, ETF, crypto-actifs et liquidités n'entrent pas dans l'IFI.",
+            "declare": "Valorisez chaque bien au 1er janvier et déduisez les emprunts restant dus.\nAu-delà du seuil, remplissez l'annexe 2042-IFI avec votre déclaration de revenus.\nGardez les estimations (agence, notaire, ventes comparables) qui justifient les valeurs."
+        },
+        "frForeign": {
+            "title": "Comptes et revenus à l'étranger",
+            "summary": "Chaque compte ouvert à l'étranger se déclare, et les revenus étrangers sont imposables en France.",
+            "rules": "Tout compte bancaire, compte-titres ou compte de plateforme crypto ouvert, utilisé ou clos à l'étranger dans l'année se déclare (formulaires 3916 et 3916-bis).\nL'oubli coûte {{bank}} par compte bancaire et {{crypto}} par compte crypto, davantage dans un pays non coopératif.\nLes courtiers en ligne établis dans un autre pays, y compris en Europe, sont concernés.\nDividendes, intérêts et plus-values étrangers sont imposables en France ; l'impôt retenu à l'étranger ouvre droit à un crédit selon la convention fiscale.\nRien n'est prérempli : c'est à vous de déclarer ces revenus.",
+            "declare": "Remplissez un formulaire 3916 par compte, avec l'adresse de l'établissement et le numéro de compte, dans la rubrique « Comptes à l'étranger » de la déclaration en ligne.\nDéclarez les revenus étrangers bruts sur la 2042 et la 2042-C, et l'impôt étranger en case 2AB.\nCalculez les ventes faites sur un compte-titres étranger sur la 2074.",
+            "pitfalls": "Ne déclarer que les comptes actifs : un compte ouvert, utilisé ou clos dans l'année se déclare, même vide.\nOublier un compte sur une plateforme crypto étrangère.\nDéclarer un dividende étranger net de retenue au lieu du brut."
+        },
+        "frCalendar": {
+            "title": "Calendrier de la déclaration",
+            "summary": "Les revenus de {{year}} se déclarent au printemps suivant ; la date limite en ligne dépend de votre département.",
+            "rules": "L'année de revenus est l'année civile : ce qui doit compter se fait au plus tard le 31 décembre.\nLes établissements envoient les IFU en février et en mars.\nLa déclaration en ligne ouvre au printemps ; les dates limites sont échelonnées en trois zones selon le département.\nLa déclaration papier est réservée à ceux qui ne peuvent pas déclarer en ligne.\nL'avis d'impôt arrive l'été ; le solde est prélevé à partir de septembre.",
+            "declare": "Indiquez votre département dans Paramètres → Fiscalité pour afficher votre date limite.\nVérifiez les montants préremplis avant de valider : l'Aide déclarative les recalcule.\nUne erreur se corrige en ligne après l'envoi, avec le service de correction, jusqu'en décembre."
+        },
+        "ukShares": {
+            "title": "Actions et fonds (Capital Gains Tax)",
+            "summary": "Les gains sur actions et fonds d'un compte imposable (GIA) sont soumis à la Capital Gains Tax au-delà de l'abattement annuel de {{exempt}}.",
+            "rules": "Chaque année fiscale (du 6 avril au 5 avril), les {{exempt}} premiers de gains nets sont exonérés.\nAu-delà, le gain est taxé à {{basicRate}} dans ce qui reste de votre tranche de base, et à {{higherRate}} au-dessus.\nLe coût des titres vendus suit un ordre fixé par la loi : achats du même jour, puis achats des {{days}} jours suivants, puis le « pool » de la section 104 (coût moyen de tout ce qui a été acheté avant).\nVentes, dons (sauf au conjoint) et échanges sont des cessions ; les gains dans un ISA ou une pension ne sont pas imposés.\nLes frais d'achat et de vente s'ajoutent au coût ou se déduisent du prix.\nLes montants se convertissent en livres au cours du jour de chaque opération.",
+            "notes": {
+                "rateChange": "Les taux ont changé le {{changeDate}} : {{earlierBasicRate}} et {{earlierHigherRate}} pour les cessions faites avant cette date, {{basicRate}} et {{higherRate}} ensuite."
+            },
+            "declare": "Si vos gains dépassent l'abattement, si vos ventes dépassent le seuil de déclaration ou si vous voulez faire valoir une perte, remplissez les pages SA108 de votre Self Assessment.\nIndiquez le total des cessions, des coûts, des gains et des pertes, et joignez le calcul pour les cas complexes : l'Aide déclarative le prépare.\nSans Self Assessment, vous pouvez déclarer et payer en ligne avec le service « real time Capital Gains Tax » de GOV.UK.\nGardez les avis d'opéré (contract notes) de chaque achat et de chaque vente.",
+            "example": "1 000 actions achetées 4 000 £ en 2019 : le pool vaut 4 £ par action.\nLe 10 juin, vente de 400 actions pour 2 400 £ ; le 25 juin, rachat de 100 actions pour 550 £.\nLes 100 actions rachetées dans les {{days}} jours sont rapprochées de la vente (coût 550 £) ; les 300 autres viennent du pool (coût 1 200 £).\nGain : 2 400 £ − 550 £ − 1 200 £ = {{exampleGain}} ; imposable après l'abattement annuel : {{exampleTaxable}}.",
+            "pitfalls": "Racheter le même titre dans les {{days}} jours pour réaliser une perte : le rachat est rapproché de la vente et la perte disparaît.\nCalculer un coût moyen par compte : le pool de la section 104 regroupe tous vos comptes imposables.\nOublier de convertir en livres, au cours du jour, les opérations en dollars ou en euros."
+        },
+        "ukCrypto": {
+            "title": "Crypto-actifs",
+            "summary": "Au Royaume-Uni, chaque vente, échange ou dépense de crypto-actifs est une cession soumise à la Capital Gains Tax.",
+            "rules": "Vendre contre des livres, échanger un jeton contre un autre (stablecoin compris), payer en crypto ou donner (sauf au conjoint) sont des cessions.\nLes règles de rapprochement des actions s'appliquent jeton par jeton : même jour, {{days}} jours suivants, puis pool.\nL'abattement annuel de {{exempt}} est commun à toutes vos plus-values ; au-delà, taux de {{basicRate}} ou {{higherRate}}.\nLes jetons reçus en rémunération (staking, minage, travail) sont des revenus imposés à leur valeur en livres à la réception ; cette valeur devient leur coût.\nLes premiers {{tradingAllowance}} de revenus de staking et de minage sont exonérés (trading allowance, partagé avec les revenus d'indépendant).\nTransférer entre vos propres wallets n'est pas une cession.",
+            "notes": {
+                "rateChange": "Les taux ont changé le {{changeDate}} : {{earlierBasicRate}} et {{earlierHigherRate}} pour les cessions faites avant cette date, {{basicRate}} et {{higherRate}} ensuite."
+            },
+            "declare": "Déclarez les gains et pertes sur crypto-actifs dans la rubrique dédiée des pages SA108.\nLes revenus de staking ou de minage au-delà de {{tradingAllowance}} vont en case 17 du SA100 (autres revenus imposables) ; décrivez-les en case 21.\nGardez pour chaque opération la date, la quantité, la valeur en livres et les frais : HMRC peut demander le détail.",
+            "pitfalls": "Ne déclarer que les ventes contre des livres : les échanges entre jetons sont aussi imposables.\nOublier une plateforme ou un wallet : le pool doit contenir tous vos jetons.\nConsidérer des clés perdues comme une perte : il faut une « negligible value claim » acceptée."
+        },
+        "ukLosses": {
+            "title": "Pertes en capital",
+            "summary": "Une perte en capital réduit vos gains, à condition d'être déclarée au HMRC dans les {{years}} ans.",
+            "rules": "Les pertes de l'année s'imputent d'abord, en totalité, sur les gains de la même année, même si cela gaspille l'abattement annuel.\nUne perte nette se reporte sans limite de durée ; reportée, elle ne sert qu'à ramener les gains futurs au niveau de l'abattement de {{exempt}}.\nElle doit être déclarée dans les {{years}} ans qui suivent la fin de l'année fiscale où elle a été réalisée.\nUne perte sur une cession à une personne liée (famille, société contrôlée) ne s'impute que sur des gains réalisés avec cette même personne.\nUn titre devenu presque sans valeur peut faire l'objet d'une « negligible value claim », sans le vendre.",
+            "declare": "Inscrivez la perte sur la SA108, ou écrivez au HMRC si vous ne remplissez pas de déclaration.\nIndiquez sur la SA108 les pertes reportées utilisées cette année.\nSaisissez votre stock de pertes dans Paramètres → Fiscalité pour que GlassFolio l'utilise.",
+            "pitfalls": "Ne pas déclarer une perte faute de gain cette année : passé {{years}} ans, elle est perdue.\nRacheter dans les {{days}} jours le titre vendu en perte : la perte disparaît.\nUtiliser une perte reportée au-delà de ce qu'il faut pour revenir à l'abattement : le reste doit rester reporté."
+        },
+        "ukDividendsInterest": {
+            "title": "Dividendes et intérêts",
+            "summary": "Dividendes et intérêts ont chacun leur abattement ; au-delà, ils sont imposés selon votre tranche.",
+            "rules": "Les {{dividendAllowance}} premiers de dividendes ne sont pas imposés ; au-delà, taux de {{ordinaryRate}} en tranche de base, {{upperRate}} en tranche supérieure et {{additionalRate}} en tranche additionnelle.\nLes intérêts sont exonérés jusqu'à {{psaBasic}} en tranche de base et {{psaHigher}} en tranche supérieure ; rien en tranche additionnelle.\nAvec peu de revenus d'activité, le taux de départ pour l'épargne exonère jusqu'à {{startingBand}} d'intérêts de plus, au-delà de l'abattement personnel de {{personalAllowance}}.\nLes montants exonérés occupent quand même votre tranche : ils peuvent faire passer d'autres revenus dans la tranche supérieure.\nLes revenus d'un ISA ou d'une pension ne sont pas imposés et ne se déclarent pas.",
+            "declare": "Sous les abattements et sans Self Assessment, il n'y a rien à faire.\nAu-delà, HMRC peut prélever l'impôt par votre code d'impôt (PAYE) ; à partir d'un certain montant de dividendes, la déclaration Self Assessment est obligatoire.\nDéclarez dividendes et intérêts britanniques sur le SA100, les revenus étrangers sur le SA106 s'ils dépassent le seuil (voir « Revenus étrangers »).",
+            "example": "Contribuable en tranche de base, {{exampleDividends}} de dividendes.\n{{dividendAllowance}} exonérés ; reste imposable {{exampleTaxable}}.\nImpôt : {{exampleTaxable}} × {{ordinaryRate}} = {{exampleTax}}."
+        },
+        "ukIsa": {
+            "title": "ISA (Individual Savings Account)",
+            "summary": "Tout ce qui est gagné dans un ISA est exonéré, dans la limite de {{allowance}} de versements par année fiscale.",
+            "rules": "Vous pouvez verser jusqu'à {{allowance}} par année fiscale, répartis entre vos ISA (cash, stocks and shares, innovative finance, Lifetime).\nIntérêts, dividendes et plus-values y sont exonérés et ne figurent pas sur la déclaration.\nL'enveloppe inutilisée au 5 avril est perdue ; un retrait ne la reconstitue pas, sauf dans un ISA « flexible ».\nLe Lifetime ISA, ouvert entre 18 et 39 ans, reçoit jusqu'à {{lisaAllowance}} par an, compris dans l'enveloppe, avec une prime de l'État de {{bonusRate}}.\nDes titres déjà détenus ne peuvent pas être transférés dans un ISA : il faut les vendre et les racheter dedans (« Bed & ISA »).\nPour changer de fournisseur, utilisez la procédure de transfert d'ISA à ISA, sans retirer l'argent.",
+            "declare": "Rien à déclarer : ni les versements ni les revenus.\nIndiquez le type ISA du compte dans Paramètres → Comptes pour que GlassFolio l'exclue des calculs.\nPour un « Bed & ISA », déclarez seulement la vente faite sur le compte imposable.",
+            "pitfalls": "Dépasser l'enveloppe annuelle en cumulant plusieurs ISA.\nRetirer l'argent pour changer de fournisseur : l'enveloppe déjà utilisée ne revient pas.\nRetirer d'un Lifetime ISA hors premier achat immobilier ou retraite : une pénalité s'applique."
+        },
+        "ukPensions": {
+            "title": "Pensions (épargne retraite)",
+            "summary": "Les versements sur une pension bénéficient d'un allègement d'impôt à votre taux marginal, dans la limite de {{allowance}} par an.",
+            "rules": "Pour une pension personnelle ou un SIPP, le gestionnaire ajoute l'allègement au taux de base ({{basicRate}}) ; à {{higherRate}} ou plus, vous récupérez le reste par la déclaration.\nLe plafond annuel est de {{allowance}}, ou de vos revenus d'activité s'ils sont plus bas ; le plafond inutilisé des {{years}} années précédentes peut être reporté.\nAu-delà de {{threshold}} de revenu, l'abattement personnel diminue : les versements sur une pension réduisent le revenu retenu et le rétablissent.\nGains et revenus sont exonérés dans la pension ; les retraits sont imposés comme un revenu, sauf une part sans impôt.\nAprès certains retraits, un plafond réduit (« money purchase annual allowance ») s'applique.",
+            "declare": "Indiquez les versements bruts sur une pension personnelle dans la rubrique des versements sur pensions du SA100.\nLes versements de l'employeur ou par « salary sacrifice » ne se déclarent pas : l'allègement est déjà appliqué.\nGardez les relevés annuels du gestionnaire."
+        },
+        "ukProperty": {
+            "title": "Revenus locatifs et immobilier",
+            "summary": "Les loyers sont imposés à l'impôt sur le revenu, avec un abattement forfaitaire ou les frais réels ; la vente d'un logement autre que la résidence principale relève de la Capital Gains Tax.",
+            "rules": "Jusqu'à {{allowance}} de revenus locatifs par an, rien n'est imposé ; au-delà, vous déduisez soit {{allowance}}, soit vos frais réels.\nLouer une chambre meublée chez vous est exonéré jusqu'à {{rentARoom}} par an (« rent-a-room »).\nFrais déductibles : agence, assurance, réparations, charges, comptabilité, remplacement à l'identique des meubles et appareils ; ni le premier équipement, ni les améliorations.\nLes intérêts d'emprunt ne se déduisent pas : ils donnent un crédit d'impôt au taux de base ({{basicRate}}).\nÀ la vente d'un logement locatif ou secondaire, le gain est taxé à {{gainsBasicRate}} ou {{gainsHigherRate}} ; la résidence principale est exonérée (« Private Residence Relief »).\nUn gain sur un logement au Royaume-Uni se déclare et se paie dans les {{reportingDays}} jours qui suivent la vente.",
+            "declare": "Déclarez les revenus locatifs sur les pages SA105 (UK property) du Self Assessment.\nÀ la vente d'un logement, déclarez le gain dans les {{reportingDays}} jours avec un compte « Capital Gains Tax on UK property », puis reprenez-le sur la SA108.\nComparez abattement et frais réels dans le simulateur de la page Optimisation fiscale.",
+            "pitfalls": "Déduire les intérêts d'emprunt comme une charge : ils n'ouvrent qu'un crédit au taux de base.\nDéduire le premier ameublement : seuls les remplacements le sont.\nManquer le délai de {{reportingDays}} jours après une vente : pénalités et intérêts."
+        },
+        "ukChattels": {
+            "title": "Biens meubles (« chattels »)",
+            "summary": "Tableaux, bijoux et objets de collection vendus {{exemption}} ou moins sont exonérés ; au-delà, un allègement plafonne le gain.",
+            "rules": "Un objet vendu {{exemption}} ou moins est exonéré de Capital Gains Tax.\nAu-delà, le gain imposable est plafonné à {{factor}} de la part du prix qui dépasse {{exemption}}.\nLes biens qui s'usent, dont la durée de vie est de 50 ans ou moins (la plupart des montres et machines), sont exonérés.\nLes voitures particulières et les pièces britanniques ayant cours légal (Sovereign, Britannia) sont exonérées.\nUn ensemble vendu à la même personne (une paire, un service) compte comme un seul objet pour le seuil.",
+            "declare": "Déclarez le gain sur la SA108 s'il dépasse, avec vos autres gains, l'abattement annuel.\nGardez la preuve du prix d'achat et de la vente.",
+            "example": "Tableau acheté 3 000 £, vendu 8 000 £.\nGain : {{exampleGain}} ; plafond : {{factor}} × (8 000 £ − {{exemption}}) = {{exampleCap}}.\nGain imposable : {{exampleTaxable}}, avant l'abattement annuel."
+        },
+        "ukGiving": {
+            "title": "Dons et transferts entre conjoints",
+            "summary": "Le Gift Aid augmente vos dons, et les transferts entre conjoints permettent d'utiliser deux abattements.",
+            "rules": "Avec le Gift Aid, l'association récupère l'impôt au taux de base ({{basicRate}}) sur votre don.\nEn tranche supérieure ou additionnelle, vous récupérez la différence, et vos dons élargissent votre tranche de base.\nLes biens transférés entre conjoints ou partenaires civils qui vivent ensemble passent sans gain ni perte.\nLe couple peut ainsi utiliser deux abattements annuels ({{exempt}} chacun) et la tranche la plus basse des deux.\nLe Marriage Allowance transfère une part de l'abattement personnel à un conjoint imposé au taux de base.",
+            "declare": "Inscrivez les dons Gift Aid dans la rubrique dédiée du SA100 ; un don fait avant l'envoi peut être rattaché à l'année précédente.\nUn transfert entre conjoints ne se déclare pas ; le conjoint reprend votre coût d'origine.\nDemandez le Marriage Allowance en ligne sur GOV.UK."
+        },
+        "ukForeign": {
+            "title": "Revenus étrangers",
+            "summary": "Les revenus et gains étrangers sont imposables au Royaume-Uni, avec un crédit pour l'impôt payé à l'étranger.",
+            "rules": "Un résident britannique est imposé sur ses revenus et gains du monde entier.\nL'impôt retenu à l'étranger s'impute sur l'impôt britannique dû sur les mêmes revenus, dans la limite du taux de la convention.\nUne retenue au-delà du taux de la convention se réclame à l'administration étrangère.\nJusqu'à {{threshold}} de revenus d'épargne étrangers, la déclaration principale suffit ; au-delà, il faut les pages Foreign (SA106).\nLes nouveaux arrivants peuvent bénéficier du régime des revenus et gains étrangers (FIG) pendant leurs quatre premières années de résidence.\nLes montants se convertissent en livres au cours du jour, ou à un cours moyen appliqué de façon constante.",
+            "declare": "Remplissez la SA106 avec les revenus bruts et l'impôt étranger retenu, et demandez le « Foreign Tax Credit Relief ».\nGardez les relevés du courtier qui indiquent les retenues à la source.",
+            "pitfalls": "Déclarer des dividendes étrangers nets de retenue.\nDemander un crédit supérieur au taux de la convention.\nOublier les intérêts d'un compte à l'étranger."
+        },
+        "ukSelfAssessment": {
+            "title": "Calendrier du Self Assessment",
+            "summary": "L'année fiscale {{year}} se déclare et se paie au plus tard le 31 janvier de l'année qui suit sa fin.",
+            "rules": "L'année fiscale va du 6 avril au 5 avril.\nSi vous devez déclarer pour la première fois, inscrivez-vous au plus tard le 5 octobre qui suit la fin de l'année.\nDéclaration papier au plus tard le 31 octobre, en ligne au plus tard le 31 janvier ; l'impôt dû se paie aussi le 31 janvier.\nAu-delà d'un certain montant d'impôt, deux acomptes (« payments on account ») sont dus au 31 janvier et au 31 juillet pour l'année suivante.\nUn retard entraîne des pénalités et des intérêts.",
+            "declare": "Inscrivez-vous au Self Assessment sur GOV.UK pour obtenir votre numéro UTR.\nRemplissez en ligne le SA100 et les pages nécessaires (SA108, SA105, SA106) : l'Aide déclarative prépare les montants.\nPayez par virement ou prélèvement avant le 31 janvier."
+        }
+    },
+    "earnedIncome": {
+        "title": "Revenus d'activité {{year}}",
+        "unknown": "Non renseignés : votre tranche d'imposition est inconnue.",
+        "summary_one": "{{count}} ligne · {{total}}",
+        "summary_other": "{{count}} lignes · {{total}}",
+        "show": "Afficher",
+        "hide": "Masquer",
+        "amountHint": {
+            "netTaxable": "Indiquez le net imposable : il figure sur la fiche de paie (cumul annuel de la fiche de décembre) et sur votre déclaration préremplie. La déduction forfaitaire pour frais est appliquée par le calcul.",
+            "grossPay": "Indiquez le salaire imposable de l'année, tel qu'il figure sur votre P60 (ou sur le P45 remis à un départ)."
+        },
+        "oneLinePerPayer": "Une ligne par employeur, allocation ou pension : un contrat de deux mois ou une prime sont des lignes de l'année où ils sont versés.",
+        "formerFigure": "Revenu repris de votre ancien profil fiscal",
+        "kinds": {
+            "salary": "Salaire",
+            "unemployment": "Allocations chômage et indemnités imposables",
+            "pension": "Pension ou retraite",
+            "other": "Autre revenu"
+        },
+        "sources": {
+            "payslip": "Fiche de paie",
+            "manual": "Saisi",
+            "cashflow": "Estimé (cash flow)"
+        },
+        "period": "du {{start}} au {{end}}",
+        "withheld": "dont {{amount}} prélevés à la source",
+        "edit": "Modifier {{name}}",
+        "delete": "Supprimer {{name}}",
+        "deleteWarning": "Cette ligne sera retirée du calcul de l'année.",
+        "deleteConfirm": "Supprimer",
+        "total": "Total de l'année",
+        "actualExpenses": "Frais réels (au lieu de la déduction forfaitaire)",
+        "actualExpensesPlaceholder": "Vide : déduction forfaitaire",
+        "actualExpensesHint": "Frais professionnels justifiés de l'année : trajets, repas, double résidence…",
+        "import": {
+            "fr_payslip": "Importer une fiche de paie (PDF)",
+            "uk_p60": "Importer un P60 ou un P45 (PDF)",
+            "uk_p45": "Importer un P45 (PDF)"
+        },
+        "addManual": "Ajouter à la main",
+        "estimateFromCashflow": "Estimer depuis le cash flow",
+        "save": "Enregistrer",
+        "savedOtherYear": "Enregistré dans l'année {{year}}.",
+        "payslip": {
+            "reading": "Lecture du document sur votre appareil…",
+            "scanned": "Ce PDF est une image (document scanné) : il ne peut pas être lu sur votre appareil. Saisissez les montants ci-dessous.",
+            "unreadable": "Ce fichier n'a pas pu être lu. Saisissez les montants ci-dessous.",
+            "notPayslip": "Ce document ne ressemble pas à une fiche de paie reconnue. Saisissez les montants ci-dessous.",
+            "check": "Chiffres lus dans {{file}} : vérifiez-les avant d'enregistrer. Le document n'est pas conservé.",
+            "cumulative": {
+                "fr_payslip": "Cumul net imposable de l'année, arrêté au {{end}}.",
+                "uk_p60": "Salaire et impôt de l'année fiscale entière (P60).",
+                "uk_p45": "Salaire et impôt de l'année fiscale jusqu'au départ, le {{end}} (P45)."
+            },
+            "monthOnly": "Montant du mois seulement : il s'ajoute aux autres mois. Importez plutôt la fiche de décembre, ou la dernière du contrat, qui porte le cumul de l'année.",
+            "replaces_one": "Remplace la ligne « {{name}} » déjà enregistrée pour cette année.",
+            "replaces_other": "Remplace les {{count}} lignes « {{name}} » déjà enregistrées pour cette année.",
+            "save": "Enregistrer ces chiffres"
+        },
+        "fields": {
+            "kind": "Type de revenu",
+            "label": "Employeur ou organisme",
+            "labelPlaceholder": "ACME SAS, France Travail, caisse de retraite…",
+            "amount": "Montant de l'année",
+            "taxWithheld": "Impôt prélevé à la source (facultatif)",
+            "taxYear": "Année fiscale"
+        },
+        "errors": {
+            "invalid_amount": "Indiquez un montant positif.",
+            "invalid_year": "Cette année fiscale n'est pas prise en charge.",
+            "invalid_kind": "Type de revenu inconnu.",
+            "invalid_source": "Origine du montant inconnue.",
+            "invalid_period": "La période est incorrecte.",
+            "not_found": "Cette ligne n'existe plus."
+        },
+        "cashflow": {
+            "loading": "Recherche des salaires dans le cash flow…",
+            "none": "Aucun salaire repéré dans le cash flow de {{year}} (catégorie « Salaires »).",
+            "intro": "Salaires reçus en {{year}} d'après le cash flow :",
+            "operations_one": "({{count}} versement)",
+            "operations_other": "({{count}} versements)",
+            "netWarning": "C'est le net versé sur votre compte, pas le net imposable : l'impôt sera estimé. Importez vos fiches de paie pour un calcul exact.",
+            "use": "Utiliser cette estimation"
+        },
+        "settingsHint": "Vos salaires, allocations et pensions se renseignent année par année : depuis une fiche de paie, à la main, ou estimés par le cash flow.",
+        "settingsLink": "Ouvrir l'Aide déclarative",
+        "missingTitle": "Revenus de {{year}} non renseignés",
+        "missingLevers": "Votre tranche d'imposition est inconnue : les conseils qui en dépendent ne sont pas chiffrés.",
+        "missingAction": "Renseigner mes revenus"
+    },
+    "pdf": {
+        "title": "Rapport fiscal {{year}} · {{country}}",
+        "summary": "Synthèse",
+        "sources": "Sources officielles des taux",
+        "source": "{{name}} : {{reference}}",
+        "registry": "Barème {{year}}, révision {{revision}}, vérifié le {{verified}}",
+        "provisional": "provisoire",
+        "generated": "Préparé par GlassFolio le {{date}} (moteur de calcul v{{engine}})",
+        "footer": "Aide préparatoire, pas une déclaration : vérifiez chaque montant avec vos documents officiels.",
+        "page": "Page {{page}} sur {{total}}",
+        "subject": "Préparation de la déclaration fiscale",
+        "columns": {
+            "date": "Date",
+            "asset": "Actif",
+            "result": "Résultat"
+        }
     }
 }

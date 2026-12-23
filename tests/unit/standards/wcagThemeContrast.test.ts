@@ -163,6 +163,19 @@ describe('WCAG 2.1 Typography Contrast Invariants (TGLA-212)', () => {
     expect(body).toMatch(/--bg-nav-section:\s*color-mix\(in srgb, var\(--(?:color-primary|bg-nav-active)\)/);
   });
 
+  // Without it the browser draws its own parts for a light page: a black calendar icon in the date fields of a dark theme.
+  it('tells the browser whether the page is light or dark', () => {
+    const block = (selector: string): string => cssContent.slice(cssContent.indexOf(`${selector} {`)).match(/\{([^}]+)\}/)?.[1] ?? '';
+    expect(block(':root')).toMatch(/^\s*color-scheme:\s*light;/m);
+    // The anti-bot widget keeps its transparent background
+    expect(block('iframe')).toMatch(/^\s*color-scheme:\s*light;/m);
+    // Every dark theme puts `.dark` on <html> (applyDomTheme)
+    expect(block('.dark')).toMatch(/^\s*color-scheme:\s*dark;/m);
+    for (const { key } of THEME_CATALOG.filter((theme) => !['light', 'dark'].includes(theme.key))) {
+      expect(block(`[data-theme='${key}']`), key).not.toMatch(/color-scheme/);
+    }
+  });
+
   // A light coloured theme has a tinted page: the white cards must stand out from it.
   it.each(['coral', 'azure', 'salmon', 'crimson', 'latte', 'vermilion', 'amethyst'])('tints the page behind the cards in the "%s" theme', (themeId) => {
     expect(colorDistance(themeVars[themeId]['--bg-canvas'], themeVars[themeId]['--bg-card'])).toBeGreaterThan(0.02);

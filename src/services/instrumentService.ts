@@ -23,12 +23,11 @@ import {
     ISIN_REGEX
 } from '../types';
 import { INSTRUMENT_TYPES, instrumentTypeConfig } from '../constants/instrumentTypes';
-import { db, delay } from './db';
+import { db, delay, instrumentKind, type InstrumentKind } from './db';
 import { validateISIN } from './core/validationService';
 import { portfolioService } from './portfolioService';
-import { taxService } from './fiscal/taxService';
 import { forgetCachedPrices } from './priceService';
-import { classifyAsset } from './assetClassifier';
+import { classifyAsset, defaultTypeForAccount } from './assetClassifier';
 import { isMarketValued, isValuationModeAllowed, valuationModeOf } from './portfolio/valuationMode';
 import { metalDetailsOf } from './portfolio/metalValuation';
 import { moveValuations } from './portfolio/valuationHistory';
@@ -113,6 +112,25 @@ function inferInstrumentType(hint: AssetHint): InstrumentType {
 
     // Default to stock (most common for CSV imports with unknown symbols)
     return 'stock';
+}
+
+/**
+ * Whether a hint is about a coin or a listed security, when it tells: the two can share a symbol (an Ethereum fund is
+ * listed as ETH). Some brokers number coins with an XF code instead of an ISIN.
+ */
+function kindOfHint(hint: AssetHint): InstrumentKind | undefined {
+    if (hint.type) return instrumentKind(hint.type);
+    if (hint.network || hint.contractAddress || hint.coingeckoId) return 'coin';
+    if (hint.isin) return hint.isin.toUpperCase().startsWith('XF') ? 'coin' : 'security';
+    return instrumentKind(defaultTypeForAccount(hint.accountType, hint.instituteType));
+}
+
+/** The instrument a hint is about, among those already known. */
+function findKnownInstrument(hint: AssetHint, symbol: string, isin: string | undefined): Instrument | undefined {
+    const find = (kind?: InstrumentKind): Instrument | undefined => db.findInstrumentByMarketId({ isin, symbol, currencyCode: hint.currencyCode?.toUpperCase(), kind });
+    const kind = kindOfHint(hint);
+    // Nothing says which of the two it is: a securities account holds the security, if there is one
+    return kind ? find(kind) : (hint.accountType === 'investment' ? find('security') : undefined) ?? find();
 }
 
 // ============================================================================
@@ -388,7 +406,6 @@ async function afterInstrumentChange(opts: { forgetSymbols: string[]; renamed?: 
         }
     }
     await portfolioService.recalculatePositions();
-    taxService.clearCache();
 }
 
 /** Moves every transaction of `source` to `target`, completes the target's empty fields, removes `source`. */
@@ -452,7 +469,7 @@ export const instrumentService = {
      * Resolution order:
      * 1. Match by ISIN (most specific)
      * 2. Match by currencyCode (for cash)
-     * 3. Match by symbol (least specific)
+     * 3. Match by symbol (least specific): a coin and a listed security of the same symbol are two assets
      * 4. If no match → create new instrument
      *
      * No hardcoded lookup — all instruments come from prior imports
@@ -466,11 +483,7 @@ export const instrumentService = {
         const upperIsin = hint.isin?.toUpperCase().trim();
 
         // Try to find existing instrument
-        const existing = db.findInstrumentByMarketId({
-            isin: upperIsin,
-            symbol: upperSymbol,
-            currencyCode: hint.currencyCode?.toUpperCase()
-        });
+        const existing = findKnownInstrument(hint, upperSymbol, upperIsin);
 
         if (existing) {
             // Optionally enrich existing instrument with new data

@@ -150,7 +150,8 @@ describe('exportService - generateBackupData', () => {
     vi.spyOn(vaultService, 'isUnlocked').mockReturnValue(true);
     // Mock document.createElement & click for downloadFile helper
     const clickMock = vi.fn();
-    const linkMock = { href: '', download: '', click: clickMock };
+    // The shared save helper (saveBlob) hides the link and removes it after the click
+    const linkMock = { href: '', download: '', rel: '', style: {}, click: clickMock, remove: vi.fn() };
     vi.spyOn(document, 'createElement').mockReturnValue(linkMock as any);
     vi.spyOn(document.body, 'appendChild').mockImplementation(() => linkMock as any);
     vi.spyOn(document.body, 'removeChild').mockImplementation(() => linkMock as any);

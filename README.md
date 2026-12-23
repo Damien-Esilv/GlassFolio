@@ -6,7 +6,7 @@
 
 **Your wealth, encrypted on your side. Self-hosted or in the cloud.**
 
-A wealth dashboard that keeps your data encrypted, prepares your tax return with a modular tax engine (French rules built in), and runs on your own machine or in the managed cloud.
+A wealth dashboard that keeps your data encrypted, prepares your tax return with a modular tax engine (French and UK rules built in), and runs on your own machine or in the managed cloud.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Damien-Esilv/GlassFolio/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/Damien-Esilv/GlassFolio/actions/workflows/ci.yml)
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
@@ -33,7 +33,7 @@ A wealth dashboard that keeps your data encrypted, prepares your tax return with
 
 1. **Encrypted before it leaves your browser.** Transactions, holdings, goals and secrets live in a client-side vault: AES-256-GCM, with keys derived from your master password through PBKDF2 (600,000 iterations) and HKDF. A server only ever sees ciphertext.
 2. **Desktop, self-hosted or cloud, your choice.** Install the desktop app on Mac, Windows or Linux, or start a hardened Docker container on your own machine or NAS with one command: no account and no telemetry either way. Or use the managed cloud version: nothing to install, synced across your devices. Same app, same encryption.
-3. **A modular tax engine.** French rules are built in natively: compare the flat tax (PFU) with the progressive scale on your real numbers and prepare Cerfa 2042, 2074 and 3916. Rules are isolated by jurisdiction so new countries can be added.
+3. **A tax engine per country.** France and the United Kingdom are built in: compare the flat tax (PFU) with the progressive scale on your real numbers, and copy the boxes of forms 2042, 2042-C, 2086 and 3916, or SA100 and SA108. Rules are isolated by jurisdiction so new countries can be added.
 4. **An AI assistant that asks first.** Ask questions about your portfolio in plain language, with a local model (Ollama) or your own API key. 65 tools are exposed to the in-app assistant and to external MCP clients, and every action that changes financial data needs your explicit approval.
 5. **Bring your history, then keep it current.** Import CSV exports from your brokers and banks with column mapping, a live preview, duplicate protection and one-click rollback. Or let your brokers, crypto wallets and French banks sync on their own, read-only.
 6. **See where your money goes.** A cash flow section follows your income and spending: a Sankey of your month, categories, recurring payments, budgets and an end-of-month forecast.
@@ -59,8 +59,8 @@ More on the [features page](https://glassfolio.dev/en/features).
 
 ### Automatic sync
 - **Brokers and exchanges** through SnapTrade Personal, with your own SnapTrade API keys: Interactive Brokers, Trading 212, DEGIRO, eToro, Binance, Kraken, Coinbase and the others you link on SnapTrade's portal. Requests are signed in your browser; the key never leaves it.
-- **Crypto wallets**, read-only: public addresses on Bitcoin (or an xpub, ypub, zpub), Ethereum, Arbitrum, Base, Optimism, Polygon and Solana. Nothing that can spend is ever asked.
-- **French banks** through [Woob](https://woob.tech) (open source), on your own machine: positions of your PEA, securities account, life insurance and PER, the balance and operations of your current and savings accounts. Woob runs only in the [desktop app](#-desktop-app) and in [Docker](#french-banks-woob-optional), not in the cloud version.
+- **Crypto wallets**, read-only: balances and operations from public addresses on Bitcoin (or an xpub, ypub, zpub), Ethereum, Arbitrum, Base, Optimism, Polygon, Avalanche, Solana and THORChain. Nothing that can spend is ever asked.
+- **French banks** through [Woob](https://woob.tech) (open source), on your own machine: positions of your PEA, securities account, life insurance and PER, the balance of your current and savings accounts, and the operations of all but the insurance contracts when the bank gives them. Woob runs only in the [desktop app](#-desktop-app) and in [Docker](#french-banks-woob-optional), not in the cloud version.
 - Syncs run in your open, unlocked tab: keys and addresses stay encrypted in your vault, never stored on a server. Each sync goes through the same path as an import (duplicate protection, rollback).
 
 More on the [sync page](https://glassfolio.dev/en/sync).
@@ -71,9 +71,11 @@ More on the [sync page](https://glassfolio.dev/en/sync).
 - Financial goals with progress tracking, and an investor progression system (ranks, quests, streaks).
 
 ### Tax engine
-- Modular engine: rules are isolated by jurisdiction. French rules are built in today; new jurisdictions plug into the same pipeline.
-- PFU vs progressive scale comparison, with PEA and holding-period rules.
-- Declaration assistant for Cerfa **2042**, **2074** and **3916**, plus tax optimization hints.
+- **France** and the **United Kingdom** (England, Wales, Northern Ireland), each with its own rules, tax years, forms and deadlines. New jurisdictions plug into the same pipeline.
+- Every rate comes from a versioned registry that names its official source, checked against OpenFisca and GOV.UK every week. Rates ship with each version: the app downloads none.
+- Declaration assistant: the boxes to copy (**2042**, **2042-C**, **2086**, **3916**…, or **SA100**, **SA108**, **SA106**), each figure explained step by step, what is missing, and a PDF, CSV or JSON export.
+- PFU vs progressive scale, crypto gains on the whole portfolio (France), same-day, 30-day and Section 104 matching (United Kingdom).
+- Payslips, P60 and P45 read on your device; levers to pay less sorted by what you hold; a guide with its official sources.
 - Cost basis computed on a shared ledger, with a selectable method.
 
 > GlassFolio gives estimates and educational guidance. It is not certified tax or investment advice.
@@ -261,7 +263,7 @@ In Settings, choose the Ollama provider and enter its address (`http://localhost
 
 ### French banks (Woob)
 
-BoursoBank, Fortuneo and other French banks are read by [Woob](https://woob.tech) (open source), from your own machine: positions of your PEA, securities account, life insurance and PER, plus the balance and operations of your current and savings accounts. The bank worker starts with the app in both ways above, nothing to add; it stays idle until you link a bank.
+BoursoBank, Fortuneo and other French banks are read by [Woob](https://woob.tech) (open source), from your own machine: positions of your PEA, securities account, life insurance and PER, the balance of your current and savings accounts, and the operations of all but the insurance contracts when the bank gives them. The bank worker starts with the app in both ways above, nothing to add; it stays idle until you link a bank.
 
 Then link your bank in Settings > Connections. Your bank credentials stay encrypted in your vault and are only passed to the worker for the time of a sync; the worker keeps the bank session (cookies) in the `glassfolio-woob` volume. Its port is never published: only the GlassFolio container reaches it, with a token it writes on first start. The desktop app ships the same worker, nothing to install.
 

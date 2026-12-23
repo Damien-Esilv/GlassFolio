@@ -185,10 +185,20 @@
     "lastSync": "Last sync: {{date}}",
     "syncNow": "Sync now",
     "delete": "Remove this source",
-    "confirmDelete": "Confirm removal",
+    "removeChoice": "Removing this source stops its sync. Keep what it recorded (its accounts, operations, balances and dated statements, as if imported), or remove everything? Removing everything cannot be undone.",
+    "keepHistory": "Remove, keep the history",
+    "deleteAll": "Remove everything",
+    "coverage": {
+      "operations_one": "{{count}} operation, {{from}} to {{to}}",
+      "operations_other": "{{count}} operations, {{from}} to {{to}}",
+      "noOperations": "No operation recorded: positions only",
+      "none": "No history recorded yet",
+      "statements": "statements since {{from}}",
+      "gaps_one": "1 position its operations do not explain ({{assets}}): its cost price, and the gain on a sale, may be wrong.",
+      "gaps_other": "{{count}} positions its operations do not explain ({{assets}}): their cost prices, and the gains on a sale, may be wrong."
+    },
     "syncedAccounts": "Synced accounts",
     "recordedInAccount": "Recorded in {{account}}",
-    "deleteWarning": "Removes this source, the operations it imported and its accounts left empty. This cannot be undone.",
     "result_one": "{{count}} change recorded.",
     "result_other": "{{count}} changes recorded.",
     "drift": "The provider shows other quantities than your journal for: {{assets}}. Check your imports.",
@@ -197,7 +207,8 @@
       "wallet_btc": "Bitcoin wallet (watch-only)",
       "wallet_evm": "Ethereum wallet (watch-only)",
       "wallet_sol": "Solana wallet (watch-only)",
-      "woob": "French banks (Woob)"
+      "woob": "French banks (Woob)",
+      "wallet_thor": "THORChain wallet (watch-only)"
     },
     "status": {
       "never_synced": "Never synced",
@@ -219,23 +230,26 @@
       "unknown": "unexpected error",
       "reauth_required": "the bank asks for a new validation: use Reconnect",
       "action_needed": "the bank's website asks you to do something",
-      "companion_unavailable": "this computer's bank module does not respond"
+      "companion_unavailable": "this computer's bank module does not respond",
+      "storage_full": "the history does not fit in the vault: read it again from a later day"
     },
     "form": {
       "title": "Add a watch-only wallet",
-      "description": "Paste the public addresses of a wallet (Ledger, Trezor, MetaMask, Phantom…). A public address or extended public key only lets GlassFolio read balances; it can never move funds. No account or key is needed.",
+      "description": "Paste the public addresses of a wallet (Ledger, Trezor, MetaMask, Phantom, Vultisig…). A public address or extended public key only lets GlassFolio read the balance and the operations; it can never move funds. No account or key is needed.",
       "label": "Name",
       "labelPlaceholder": "Ledger cold wallet",
       "addresses": "Public addresses",
       "addressesPlaceholder": {
         "bitcoin": "bc1q… or zpub… (one per line)",
         "evm": "0x… (one per line)",
-        "solana": "Solana address (one per line)"
+        "solana": "Solana address (one per line)",
+        "thorchain": "thor1… (one per line)"
       },
       "addressesHelp": {
         "bitcoin": "Addresses starting with 1, 3 or bc1, or an extended public key (xpub, ypub, zpub): every used address of the wallet is found.",
-        "evm": "ETH and the main tokens (USDC, USDT, DAI, WBTC, LINK, UNI, stETH, ARB, OP, POL) are read on Ethereum, Arbitrum, Base, Optimism and Polygon. Other tokens are left out, unsolicited airdrops included.",
-        "solana": "SOL and the main tokens (USDC, USDT, JUP, mSOL, JitoSOL, BONK) are read. Other tokens are left out, unsolicited airdrops included."
+        "evm": "ETH, AVAX, POL and the main tokens (USDC, USDT, DAI, WBTC, LINK, UNI, stETH, ARB, OP…) are followed on Ethereum, Arbitrum, Avalanche, Base, Optimism and Polygon, and so are the listed tokens you exchanged yourself. Those sent to you unasked are left out.",
+        "solana": "SOL and the main tokens (USDC, USDT, JUP, mSOL, JitoSOL, BONK) are followed, and so are the listed tokens you exchanged yourself. Those sent to you unasked are left out.",
+        "thorchain": "RUNE and TCY are followed, with your swaps, pool deposits and node bonds. The other coins THORChain sends you are followed by the wallet of their own network."
       },
       "account": "Record in",
       "newAccount": "A new account with this name",
@@ -245,18 +259,32 @@
         "addresses": {
           "bitcoin": "Enter at least one valid Bitcoin address or extended public key.",
           "evm": "Enter at least one valid address (0x followed by 40 hexadecimal characters).",
-          "solana": "Enter at least one valid Solana address."
+          "solana": "Enter at least one valid Solana address.",
+          "thorchain": "Enter at least one valid THORChain address (thor1…)."
         },
-        "generic": "The wallet could not be added. Try again."
+        "generic": "The wallet could not be added. Try again.",
+        "too_many": "One wallet can follow {{max}} addresses at most: split them between several.",
+        "already_followed": "Your wallet “{{wallet}}” already follows one of these addresses.",
+        "account_missing": "This account no longer exists: choose another one.",
+        "start_date": "Choose a past day."
       },
       "chain": "Network",
       "chains": {
         "bitcoin": "Bitcoin",
-        "evm": "Ethereum & EVM (Arbitrum, Base, Optimism, Polygon)",
-        "solana": "Solana"
+        "evm": "Ethereum & EVM (Arbitrum, Avalanche, Base, Optimism, Polygon)",
+        "solana": "Solana",
+        "thorchain": "THORChain"
       },
       "newAccountNamed": "A new account “{{name}}”",
-      "accountHelp": "Pick an existing account to add the wallet to what you already track there (a Bitget account, for example), or keep a new account of its own."
+      "accountHelp": "Pick an existing account to add the wallet to what you already track there (a Bitget account, for example), or keep a new account of its own.",
+      "indexers": "Free public services read these networks. An Etherscan key saved in your vault is used first: useful for a very active wallet.",
+      "openVault": "Open the vault",
+      "history": {
+        "label": "Read its operations too",
+        "help": "Swaps, deposits, withdrawals, staking and network fees: they give the cost prices and are used for taxes. Without them, only the balance is followed."
+      },
+      "startDate": "Starting from (optional)",
+      "startHelp": "Empty: from the first operation. If this account already has operations of this wallet, imported or typed, start the day after the last one so nothing counts twice. The balance on that day becomes the starting point."
     },
     "notifications": {
       "action": "Open connections",
@@ -300,6 +328,7 @@
       "skip": "Do not sync this account",
       "startDate": "Import operations from",
       "startHelp": "Empty date: the whole history the broker gives. For an account that already holds imported rows, the day after the last one is proposed, so nothing is imported twice.",
+      "countryHelp": "The country is on your statements or your contract. It tells whether the account is held abroad and must be declared; you can also set it later in Institutions & accounts.",
       "save": "Connect and sync",
       "errors": {
         "keys": "Enter your Client ID and Consumer key.",
@@ -316,13 +345,21 @@
     "recordedIn": "recorded in {{account}}",
     "wallets": {
       "title": "Your wallets",
-      "empty": "No wallet added yet."
+      "empty": "No wallet added yet.",
+      "readOperations": "Read its operations",
+      "readAgain": "Read its operations again",
+      "read": "Read",
+      "stillReading": "Long history, read a part at a time: the rest comes by itself while GlassFolio is open, or with Sync now.",
+      "warnings": {
+        "history_failed": "A network did not answer: its operations will be read at the next sync.",
+        "history_truncated": "This history is too long to be read whole: the oldest operations are missing."
+      }
     },
     "banks": {
       "title": "French banks",
-      "description": "BoursoBank, Fortuneo and other French banks, read on this computer by Woob (open source): positions of your PEA, securities account, life insurance and PER, and the balance of your current and savings accounts. Nothing goes through a GlassFolio server.",
+      "description": "BoursoBank, Fortuneo and other French banks, read on this computer by Woob (open source): positions of your PEA, securities account, life insurance and PER, the balance of your current and savings accounts, and the operations when the bank gives them. Nothing goes through a GlassFolio server.",
       "unavailable": {
-        "cloud": "French banks are read on your own computer, never by a server: connect them from the GlassFolio desktop app or the self-hosted version.",
+        "cloud": "French banks are read on your own computer, never by a server: connect them from the GlassFolio desktop app or the self-hosted version. Here, import the histories (account, PEA, securities account) exported from your bank's website.",
         "cloudLink": "Download the desktop app",
         "local": "The bank module is not running here. With Docker, it starts with the app: download the latest compose.yaml (or pull the latest code) and run \"docker compose up -d\" again; in development, run \"npm run woob:setup\".",
         "localLink": "Self-hosting guide"
@@ -366,7 +403,11 @@
         "ASSURANCE_VIE": "Life insurance",
         "PER": "Retirement savings (PER)",
         "LIVRET": "Savings account",
-        "OTHER": "Other"
+        "OTHER": "Other",
+        "GIA": "General investment account (GIA)",
+        "ISA": "Stocks and shares ISA",
+        "LISA": "Lifetime ISA",
+        "SIPP": "Self-invested personal pension (SIPP)"
       },
       "errors": {
         "auth_failed": "The bank refused the identifier or password.",
@@ -403,8 +444,8 @@
         "balancesOnly": "Woob reads the balances of this bank, not the detail of its investments.",
         "strongAuth": "Woob cannot complete this bank's strong authentication: the connection will probably be refused.",
         "validationEachLogin": "This bank will ask for a validation (code) at each connection, automatic syncs included.",
-        "history": "Reads the operations of your checking and savings accounts, for the cash flow.",
-        "noHistory": "Does not read the operations: for the cash flow, import a statement of your checking account."
+        "history": "Also reads the operations: money in and out of your checking and savings accounts, purchases, sales and dividends of your PEA and securities accounts when the bank gives them.",
+        "noHistory": "Does not read the operations: for the cash flow and your taxes, import the history exported from your bank's website."
       },
       "modules": {
         "title": "Bank modules: where they come from and how they update",
@@ -429,19 +470,18 @@
         "failed": "The bank modules could not be changed ({{detail}}). The modules in use did not change."
       },
       "cashHistory": {
-        "label": "Read the operations of my checking and savings accounts (cash flow)",
-        "help": "The first sync reads up to 12 months, as far back as the bank's website goes. The next ones read the last 45 days again, which the bank may still change. What was read stays in GlassFolio, editable, even once the bank no longer shows it."
-      },
-      "deleteWarning": "Removing this bank stops its sync. Keep what it recorded (its accounts, operations and balances, as if imported), or delete it all?",
-      "keepHistory": "Remove, keep the history",
-      "deleteAll": "Remove everything"
+        "label": "Read the operations of my accounts",
+        "help": "Checking and savings accounts: money in and out, for the cash flow. PEA and securities accounts: purchases, sales and dividends, for your capital gains and your taxes. The first sync reads up to 12 months, as far back as the bank's website goes. The next ones read the last 45 days again, which the bank may still change. What was read stays in GlassFolio, editable, even once the bank no longer shows it."
+      }
     },
     "operationsResult": "Bank operations: {{updated}} updated, {{removed}} cancelled by the bank, {{upcoming}} coming.",
     "historyWarnings": {
       "history_unavailable": "The bank's module does not read operations: the balance is synced, import a statement for the cash flow.",
-      "history_failed": "The bank did not give the operations this time; the balance is synced. If it lasts, use Reconnect.",
+      "history_failed": "The bank did not give the operations this time; the balances and positions are synced. If it lasts, use Reconnect.",
       "history_truncated": "Only the most recent operations were read (5,000 per account).",
-      "coming_failed": "The coming operations could not be read this time."
+      "coming_failed": "The coming operations could not be read this time.",
+      "market_history_unavailable": "The bank does not give the operations of this securities account or PEA: only its positions are synced. For your taxes, import the history exported from its website.",
+      "trades_without_quantity": "Some purchases or sales were not recorded: the bank does not say how many shares they cover. Your positions stay right; for your taxes, enter these operations from your trade confirmations."
     }
   },
   "accounts": {
@@ -471,12 +511,36 @@
       "not_found": "This item no longer exists.",
       "synced": "A sync feeds this account: remove it in Connections.",
       "empty_name": "Enter a name.",
-      "not_cash_account": "Only a checking or savings account changes type."
+      "not_cash_account": "Only a checking or savings account changes type.",
+      "invalid_country": "Invalid country code.",
+      "not_investment_account": "Only an investment account can change its wrapper.",
+      "invalid_website": "Invalid website address.",
+      "invalid_date": "This date does not exist, or is still to come.",
+      "closed_before_opened": "The closing date cannot come before the opening date."
     },
     "importLink": "Manage institutions and accounts",
     "deleteSyncedAccount": "Stop syncing and delete {{name}}",
     "deleteSyncedAccountWarning_one": "Stops syncing this account from {{source}} (its other accounts keep syncing), then deletes it and its {{count}} operation. This cannot be undone.",
     "deleteSyncedAccountWarning_other": "Stops syncing this account from {{source}} (its other accounts keep syncing), then deletes it and its {{count}} operations. This cannot be undone.",
-    "cashKind": "Type of {{name}}"
+    "cashKind": "Type of {{name}}",
+    "wrapperKind": "Tax wrapper of {{name}}",
+    "country": "Country of {{name}}",
+    "countryMissing": "Country to set",
+    "details": "Details",
+    "detailsLabel": "Details of {{name}}",
+    "detailsHelp": "Used on your tax forms, for example for an account abroad.",
+    "closedOn": "Closed on {{date}}",
+    "fields": {
+      "legalName": "Registered name",
+      "address": "Postal address",
+      "website": "Website",
+      "openedAt": "Opening date",
+      "closedAt": "Closing date",
+      "numberEnding": "End of the account number"
+    },
+    "fieldHelp": {
+      "closedAt": "Leave empty while the account is open.",
+      "numberEnding": "Only the last 4 characters are kept."
+    }
   }
 }

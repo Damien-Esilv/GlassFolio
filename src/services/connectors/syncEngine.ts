@@ -9,14 +9,17 @@
  *   skipped by provider id first, then by row hash, so a re-sync never duplicates anything.
  * - `holdings` mode: the provider's holdings are reconciled as a snapshot, and nothing is
  *   committed when they match the journal.
+ * - A wallet in `history` mode (TGLA-359) has its own path, `walletSync.ts`: its operations and its balance together.
  * - Checking and savings accounts of a bank read with its operations (`cashHistory`, TGLA-254): the operations
  *   become journal rows (kept for good, the last 45 days matched again at every sync), then the balance is
  *   reconciled like a snapshot.
+ * - Securities accounts and PEA of the same banks (TGLA-360): `marketHistory.ts` records their operations, then the
+ *   positions are reconciled as in `holdings` mode.
  */
-import type { Instrument } from '../../types';
-import { ENGINE_VERSION, VALID_FIAT_CURRENCIES } from '../../types/types.backend';
-import type { ImportBatch, UnifiedTransaction } from '../../types/types.backend';
+import { VALID_FIAT_CURRENCIES } from '../../types/types.backend';
+import type { UnifiedTransaction } from '../../types/types.backend';
 import type {
+    ChainCursor,
     ConnectionCursor,
     ConnectionErrorCode,
     ConnectionStatus,
@@ -27,34 +30,27 @@ import type {
     SyncAccountReport,
     SyncReport,
 } from '../../types/connections';
-import {
-    computeFileHash,
-    computeRowHash,
-    getExistingExternalIds,
-    getExistingRowHashCounts,
-    transactionManager,
-} from '../core/transactionManager';
+import { computeFileHash, computeRowHash } from '../core/transactionManager';
+import { decimalText } from '../../utils/decimal';
 import { db } from '../db';
-import { commitBatch, flagDuplicates, rollbackBatches, type StagedTransaction } from '../import/importManager';
+import { commitBatch, rollbackBatches } from '../import/importManager';
 import { accountService, instituteService } from '../instituteService';
-import { getAccountContext } from '../import/accountContext';
 import { removeInstruments } from '../import/instrumentDrafts';
 import {
     calculateReconciliation,
     commitSnapshotImport,
     getExistingPositions,
+    type ExistingPosition,
     type SnapshotPosition,
 } from '../import/snapshotService';
-import { instrumentService, type AssetHint } from '../instrumentService';
-import { isinResolver } from '../market/isinResolver';
 import { buildLedger, overdraftRule, quantityDelta } from '../portfolio/positionLedger';
 import { userRepository } from '../repositories';
 import { portfolioService } from '../portfolioService';
 import { withBankHints } from '../cashflow/bankHints';
-import { CASH_ACCOUNT_TYPES } from '../cashflow/operations';
 import {
     CASH_BALANCE_TOLERANCE,
     dayOf,
+    operationsKind,
     operationsWindow,
     planCashOperations,
     rawLabelOf,
@@ -62,44 +58,58 @@ import {
     toUpcoming,
     type OperationsWindow,
 } from './cashHistory';
+import { holdingStatements } from './holdingStatements';
 import { connectionService } from './connectionService';
+import { recordMarketOperations, withJournalCosts } from './marketHistory';
 import { sourceRegistry } from './sourceRegistry';
-import { ConnectorError, type AdapterContext, type CashOperationsRead, type SourceAdapter } from './types';
+import { balanceRow, commitBalanceRows, markAlreadyStored, stageActivities } from './syncRows';
+import {
+    ADJUSTMENT_TYPES,
+    assetKeyOf,
+    assetKeyReader,
+    computeDrift,
+    connectionBatchIds,
+    fallbackAverageCost,
+    heldByOthers,
+    isValidActivity,
+    journalQuantities,
+    mergeHoldings,
+    recordStatement,
+    resolveInstrument,
+    today,
+    waitForIdleImport,
+    type AccountRunContext,
+} from './syncShared';
+import { ConnectorError, type AdapterContext, type CashOperationsRead } from './types';
+import { syncWallet } from './walletSync';
 
-const LOCK_WAIT_MS = 30_000;
-const LOCK_POLL_MS = 500;
-const FUTURE_TOLERANCE_MS = 24 * 60 * 60 * 1000;
-const DRIFT_RELATIVE_TOLERANCE = 1e-6;
-const DRIFT_ABSOLUTE_TOLERANCE = 1e-8;
-const ADJUSTMENT_TYPES: ReadonlySet<string> = new Set(['BALANCE_ADJUSTMENT', 'SNAPSHOT_ADJUSTMENT']);
+export { computeDrift, mergeHoldings, setListingResolver, type ListingResolver } from './syncShared';
 
 /** What a sync run is asked for beyond the usual. */
 export interface SyncOptions {
     /**
-     * Read the whole history of the checking and savings accounts again (12 months, or from the start date): right
-     * after the user connected or reconnected the bank, the one moment its website gives the deep history.
+     * Read the whole history again. Checking and savings accounts: 12 months, or from the start date, right after the
+     * user connected or reconnected the bank, the one moment its website gives the deep history. Wallet: from its first
+     * transaction, when the user asks for it.
      */
     deepHistory?: boolean;
 }
 
-/** Resolves the market symbol of a listing (e.g. ISIN → CW8.PA); set by the ISIN resolver. */
-export type ListingResolver = (isin: string, currency: string) => Promise<string | undefined>;
-let listingResolver: ListingResolver | null = (isin, currency) => isinResolver.resolve(isin, currency);
+const NEXT_PART_MS = 60 * 1000;
+const FAILED_PART_MS = 30 * 60 * 1000;
 
-export function setListingResolver(resolver: ListingResolver | null): void {
-    listingResolver = resolver;
-}
+const chainsOf = (cursor: Readonly<Record<string, ConnectionCursor>> = {}): ChainCursor[] =>
+    Object.values(cursor).flatMap(account => Object.values(account.chains ?? {}));
 
-const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
+/** Whether the history of a wallet has parts left to read. */
+export const isStillReading = (cursor?: Readonly<Record<string, ConnectionCursor>>): boolean => chainsOf(cursor).some(chain => chain.pending);
 
-async function waitForIdleImport(): Promise<boolean> {
-    const deadline = Date.now() + LOCK_WAIT_MS;
-    while (transactionManager.isBusy()) {
-        if (Date.now() > deadline) return false;
-        await sleep(LOCK_POLL_MS);
-    }
-    return true;
-}
+/** How many rows of the journal a sync wrote, changed or removed. */
+export const journalChanges = (report: SyncReport): number =>
+    report.accounts.reduce((total, account) => total + account.imported + (account.updated ?? 0) + (account.removed ?? 0), 0);
+
+/** Whether a sync touched the journal at all: the screens are then to be read again. */
+export const changedJournal = (report: SyncReport): boolean => journalChanges(report) > 0;
 
 const statusForError = (code: ConnectionErrorCode): ConnectionStatus => {
     if (code === 'auth_failed') return 'auth_failed';
@@ -109,188 +119,18 @@ const statusForError = (code: ConnectionErrorCode): ConnectionStatus => {
     return 'error';
 };
 
-const isFiniteDecimal = (value: string | undefined): boolean =>
-    value === undefined || value === '' || Number.isFinite(Number(value));
-
-function isValidActivity(activity: NormalizedActivity, now: number): boolean {
-    const time = Date.parse(activity.date);
-    if (Number.isNaN(time) || time > now + FUTURE_TOLERANCE_MS) return false;
-    return isFiniteDecimal(activity.amount) && isFiniteDecimal(activity.quantity)
-        && isFiniteDecimal(activity.price) && isFiniteDecimal(activity.fee);
-}
-
-/** Key the dedup hash and the drift check use for an asset, like a file import does. */
-const assetKeyOf = (item: { isin?: string; symbol?: string; currency: string }): string =>
-    (item.isin || item.symbol || item.currency).toUpperCase().trim();
-
-async function resolveInstrument(
-    item: Pick<NormalizedActivity, 'isin' | 'symbol' | 'name' | 'instrumentType' | 'network' | 'contractAddress' | 'coingeckoId' | 'currency'>,
-    accountId: string,
-    created: string[]
-): Promise<Instrument> {
-    const context = getAccountContext(accountId);
-    const isin = item.isin?.toUpperCase().trim();
-    const isCash = !isin && !item.symbol;
-    let symbol = item.symbol?.toUpperCase().trim();
-    if (isin && !db.findInstrumentByMarketId({ isin }) && listingResolver) {
-        symbol = (await listingResolver(isin, item.currency).catch(() => undefined)) ?? symbol;
-    }
-    const hint: AssetHint = isCash
-        ? { symbol: item.currency, currencyCode: item.currency, type: 'cash', denominationCurrency: item.currency }
-        : {
-            symbol: symbol || isin || 'UNKNOWN',
-            isin,
-            name: item.name,
-            type: item.instrumentType,
-            network: item.network,
-            contractAddress: item.contractAddress,
-            coingeckoId: item.coingeckoId,
-            exchange: context.exchange,
-            denominationCurrency: item.currency,
-            accountType: context.accountType,
-            instituteType: context.instituteType,
-        };
-    const before = new Set(db.getInstruments().map(instrument => instrument.id));
-    const instrument = await instrumentService.findOrCreateInstrument(hint);
-    if (!before.has(instrument.id)) created.push(instrument.id);
-    return instrument;
-}
-
 /**
- * Activities as staged import rows. Bank operations of a checking or savings account (`cash`) are hashed like the
- * same statement imported from a file (no symbol), stay out of the tax engine and keep the bank's hints.
+ * Days of a brokerage history read again at each sync (TGLA-368): a provider books some operations late with an
+ * earlier date (a dividend, a corporate action). What was already recorded is recognised and skipped.
  */
-async function stageActivities(
-    activities: NormalizedActivity[],
-    accountId: string,
-    created: string[],
-    cash = false
-): Promise<StagedTransaction[]> {
-    const now = Date.now();
-    const staged: StagedTransaction[] = [];
-    for (const [index, activity] of activities.entries()) {
-        const valid = isValidActivity(activity, now);
-        const instrument = valid ? await resolveInstrument(activity, accountId, created) : undefined;
-        const hashSymbol = cash ? '' : activity.symbol || activity.isin || activity.currency;
-        staged.push({
-            id: `sync-${index}`,
-            rowIndex: index,
-            originalRow: {},
-            originalRowArray: [],
-            parsed: {
-                transactionDate: activity.date,
-                type: activity.type,
-                subType: activity.subType,
-                rawType: activity.rawType,
-                label: activity.label,
-                rawLabel: rawLabelOf(activity),
-                amountPrimary: activity.amount,
-                assetSymbol: instrument?.marketIdentifier.symbol ?? (hashSymbol || activity.currency),
-                assetIsin: activity.isin,
-                priceUnit: activity.price,
-                quantity: activity.quantity,
-                feeAmount: activity.fee,
-                feeAsset: activity.feeAsset,
-                taxAmount: activity.tax,
-                originalCurrency: activity.currency,
-                fxRate: activity.fxRate,
-                externalId: activity.externalId,
-                instrumentId: instrument?.id,
-                ...(cash ? { isFiscal: false, metadata: withBankHints(undefined, activity.bankHints ?? {}) } : {}),
-            },
-            rowHash: await computeRowHash(activity.date, activity.amount, hashSymbol, activity.type, activity.fee),
-            status: valid ? 'valid' : 'error',
-            errors: [],
-            resolution: valid ? 'import' : 'skip',
-        });
-    }
-    return staged;
-}
-
-/**
- * Marks activities already in the journal: by provider id first, then by row-hash occurrences. An
- * operation the user deleted (TGLA-270) is remembered by its provider id and stays skipped.
- */
-export function markAlreadyStored(staged: StagedTransaction[], accountId: string): void {
-    const knownIds = getExistingExternalIds(accountId);
-    for (const tombstone of db.getCashflowTombstones()) {
-        if (tombstone.accountId === accountId && tombstone.externalId) knownIds.add(tombstone.externalId);
-    }
-    const remaining: StagedTransaction[] = [];
-    for (const row of staged) {
-        if (row.status === 'error') continue;
-        if (row.parsed.externalId && knownIds.has(row.parsed.externalId)) {
-            row.status = 'duplicate';
-            row.resolution = 'skip';
-        } else {
-            remaining.push(row);
-        }
-    }
-    flagDuplicates(remaining, getExistingRowHashCounts(accountId));
-}
-
-/** Journal quantity per asset key (ISIN, else symbol) for one account. */
-function journalQuantities(accountId: string): Map<string, number> {
-    const instruments = new Map(db.getInstruments().map(instrument => [instrument.id, instrument]));
-    const quantities = new Map<string, number>();
-    for (const entry of buildLedger(db.getUnifiedTransactionsByAccount(accountId), { allowsOverdraft: overdraftRule(db.getAccounts()) }).values()) {
-        const instrument = entry.lastTx.instrumentId ? instruments.get(entry.lastTx.instrumentId) : undefined;
-        const key = (instrument?.marketIdentifier.isin || instrument?.marketIdentifier.symbol
-            || entry.lastTx.assetIsin || entry.lastTx.assetSymbol || '').toUpperCase();
-        if (!key) continue;
-        quantities.set(key, (quantities.get(key) ?? 0) + entry.state.quantity);
-    }
-    return quantities;
-}
-
-export function computeDrift(holdings: NormalizedHolding[], accountId: string): SyncAccountReport['drift'] {
-    const journal = journalQuantities(accountId);
-    const drift: SyncAccountReport['drift'] = [];
-    for (const holding of holdings) {
-        const key = assetKeyOf(holding);
-        const provider = Number(holding.quantity);
-        const stored = journal.get(key) ?? 0;
-        const tolerance = Math.max(DRIFT_ABSOLUTE_TOLERANCE, Math.abs(provider) * DRIFT_RELATIVE_TOLERANCE);
-        if (Number.isFinite(provider) && Math.abs(provider - stored) > tolerance) {
-            drift.push({ asset: key, providerQuantity: holding.quantity, journalQuantity: String(stored) });
-        }
-    }
-    return drift;
-}
-
-/**
- * Average cost proposed for a holding the provider gives without one (a wallet): the
- * quantity-weighted average cost of the same asset in the other accounts, else 0.
- */
-function fallbackAverageCost(holding: NormalizedHolding, accountId: string): string {
-    const key = assetKeyOf(holding);
-    let quantity = 0;
-    let cost = 0;
-    for (const position of db.getPositions()) {
-        if (position.accountId === accountId) continue;
-        const positionKey = (position.isin || position.symbol || '').toUpperCase();
-        if (positionKey !== key && position.symbol?.toUpperCase() !== holding.symbol?.toUpperCase()) continue;
-        if (position.quantity > 0 && Number.isFinite(position.avgCost)) {
-            quantity += position.quantity;
-            cost += position.quantity * position.avgCost;
-        }
-    }
-    return quantity > 0 ? String(cost / quantity) : '0';
-}
-
-interface AccountRunContext {
-    adapter: SourceAdapter;
-    ctx: AdapterContext;
-    connection: SafeConnection;
-    externalAccountId: string;
-    accountId: string;
-    userId: string;
-    fileName: string;
-}
+export const HISTORY_LIVE_DAYS = 10;
 
 async function syncHistory(run: AccountRunContext): Promise<{ report: SyncAccountReport; lastDate?: string }> {
     const { adapter, ctx, connection, externalAccountId, accountId } = run;
-    const since = connection.cursor[externalAccountId]?.lastActivityDate ?? connection.historyStartDate;
+    // The first read goes as far back as the provider allows (or the connection's start date); later ones read the
+    // last days again (HISTORY_LIVE_DAYS)
+    const lastRead = connection.cursor[externalAccountId]?.lastActivityDate;
+    const since = lastRead ? shiftDay(dayOf(lastRead), -HISTORY_LIVE_DAYS) : connection.historyStartDate;
     const fetched = adapter.fetchActivities ? await adapter.fetchActivities(ctx, externalAccountId, since) : [];
     const start = connection.historyStartDate ? Date.parse(connection.historyStartDate) : Number.NEGATIVE_INFINITY;
     const activities = fetched.filter(activity => Date.parse(activity.date) >= start);
@@ -329,7 +169,9 @@ async function syncHistory(run: AccountRunContext): Promise<{ report: SyncAccoun
 
     if (adapter.capabilities.holdings) {
         try {
-            report.drift = computeDrift(await adapter.fetchHoldings(ctx, externalAccountId), accountId);
+            const holdings = await adapter.fetchHoldings(ctx, externalAccountId);
+            report.drift = computeDrift(holdings, accountId, heldByOthers(run, db.getUnifiedTransactionsByAccount(accountId), assetKeyReader()));
+            recordStatement(run, holdings, report.drift);
         } catch {
             // The drift check is advisory: a failure there must not fail a committed sync.
         }
@@ -337,33 +179,15 @@ async function syncHistory(run: AccountRunContext): Promise<{ report: SyncAccoun
     return { report, lastDate };
 }
 
-/**
- * Holdings of several provider accounts mapped to one GlassFolio account, summed by asset: two
- * snapshots of the same account would otherwise overwrite each other.
- */
-export function mergeHoldings(holdings: NormalizedHolding[]): NormalizedHolding[] {
-    const merged = new Map<string, NormalizedHolding>();
-    for (const holding of holdings) {
-        const key = assetKeyOf(holding);
-        const current = merged.get(key);
-        if (!current) {
-            merged.set(key, { ...holding });
-            continue;
-        }
-        const quantity = Number(current.quantity) + Number(holding.quantity);
-        const bothCosted = current.avgCost !== undefined && holding.avgCost !== undefined && quantity > 0;
-        merged.set(key, {
-            ...current,
-            quantity: String(quantity),
-            avgCost: bothCosted
-                ? String((Number(current.avgCost) * Number(current.quantity) + Number(holding.avgCost) * Number(holding.quantity)) / quantity)
-                : undefined,
-        });
-    }
-    return [...merged.values()];
+async function syncHoldings(run: AccountRunContext, fetched: NormalizedHolding[]): Promise<SyncAccountReport> {
+    const report = await applyHoldings(run, fetched);
+    recordStatement(run, mergeHoldings(fetched), report.drift);
+    return report;
 }
 
-async function syncHoldings(run: AccountRunContext, fetched: NormalizedHolding[]): Promise<SyncAccountReport> {
+const positionKey = (position: ExistingPosition): string => (position.assetIsin || position.assetSymbol || position.assetKey).toUpperCase().trim();
+
+async function applyHoldings(run: AccountRunContext, fetched: NormalizedHolding[]): Promise<SyncAccountReport> {
     const { connection, externalAccountId, accountId } = run;
     const report: SyncAccountReport = { externalAccountId, accountId, imported: 0, skippedDuplicates: 0, drift: [] };
     // An empty answer is never taken as "sell everything": a transient provider glitch must not close positions.
@@ -389,21 +213,36 @@ async function syncHoldings(run: AccountRunContext, fetched: NormalizedHolding[]
         await resolveInstrument(holding.avgCost ? holding : { ...holding, currency: accountCurrency ?? holding.currency }, accountId, created);
     }
 
-    const positions: SnapshotPosition[] = holdings.map(holding => ({
-        assetSymbol: holding.symbol,
-        assetIsin: holding.isin,
-        assetName: holding.name,
-        quantity: holding.quantity,
-        avgPrice: holding.avgCost ?? fallbackAverageCost({ ...holding, currency: accountCurrency ?? holding.currency }, accountId),
-        displayName: holding.name || holding.symbol || holding.isin || holding.currency,
-        assetKey: holding.isin || holding.symbol || 'UNKNOWN',
-    }));
-    // Assets of the account that this source does not manage (another wallet, a CSV import) are never closed
     const existing = await getExistingPositions(accountId);
-    const keepAssets = run.adapter.ownsAsset
-        ? existing.filter(position => !run.adapter.ownsAsset?.(position.assetSymbol, position.assetIsin))
-            .map(position => ({ assetSymbol: position.assetSymbol, assetIsin: position.assetIsin }))
-        : [];
+    // Assets of the account that this source does not manage (another wallet, a CSV import) are never closed, and what
+    // the other connections of the account hold of the same assets is added to what this one says
+    const isManaged = (position: ExistingPosition): boolean => run.adapter.ownsAsset?.(position.assetSymbol, position.assetIsin) ?? true;
+    const keepAssets = existing.filter(position => !isManaged(position))
+        .map(position => ({ assetSymbol: position.assetSymbol, assetIsin: position.assetIsin }));
+    const elsewhere = heldByOthers(run, db.getUnifiedTransactionsByAccount(accountId), assetKeyReader());
+    const recorded = new Map(existing.map(position => [positionKey(position), position]));
+    const positions: SnapshotPosition[] = holdings.map(holding => {
+        const others = elsewhere.get(assetKeyOf(holding)) ?? 0;
+        // No cost from the source: the one recorded stays. Two sources of one position would replace each other's
+        const average = recorded.get(assetKeyOf(holding))?.avgPrice;
+        const known = average !== undefined && Number(average) > 0 ? average : undefined;
+        return {
+            assetSymbol: holding.symbol,
+            assetIsin: holding.isin,
+            assetName: holding.name,
+            quantity: others > 0 ? decimalText(Number(holding.quantity) + others) : holding.quantity,
+            avgPrice: (others > 0 ? known ?? holding.avgCost : holding.avgCost ?? known)
+                ?? fallbackAverageCost({ ...holding, currency: accountCurrency ?? holding.currency }, accountId),
+            displayName: holding.name || holding.symbol || holding.isin || holding.currency,
+            assetKey: holding.isin || holding.symbol || 'UNKNOWN',
+        };
+    });
+    const listed = new Set(holdings.map(assetKeyOf));
+    for (const position of existing) {
+        const others = elsewhere.get(positionKey(position)) ?? 0;
+        if (!isManaged(position) || listed.has(positionKey(position)) || others <= 0) continue;
+        positions.push({ ...position, displayName: position.assetSymbol || position.assetIsin || position.assetKey, quantity: decimalText(others) });
+    }
     const preview = await calculateReconciliation(positions, existing, { closeMissing: true, keepAssets });
     const changed = preview.stats.newAssets > 0 || preview.diffs.some(diff => diff.syntheticType !== 'NONE');
     if (!changed) {
@@ -431,10 +270,6 @@ async function syncHoldings(run: AccountRunContext, fetched: NormalizedHolding[]
     report.batchId = result.batchId ?? undefined;
     return report;
 }
-
-/** Batches a connection committed (operations, balances, openings): the rows a sync may still change. */
-const connectionBatchIds = (connectionId: string): Set<string> =>
-    new Set(db.getImportBatches().filter(batch => batch.metadata?.connectionId === connectionId).map(batch => batch.id));
 
 /** A stored bank operation brought up to what the bank says now, keeping its id (its category and note follow). */
 async function refreshedRow(row: UnifiedTransaction, activity: NormalizedActivity, now: string): Promise<UnifiedTransaction> {
@@ -487,78 +322,25 @@ async function settleOpeningBalance(run: AccountRunContext, bankBalance: number,
 
     const created: string[] = [];
     const instrument = await resolveInstrument({ currency }, accountId, created);
-    const now = new Date().toISOString();
     const batchId = `batch-opening-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const opening = (id: string, date: string, fields: Partial<UnifiedTransaction>): UnifiedTransaction => ({
-        id: `utx-opening-${accountId}-${id}`,
-        ownerId: run.userId,
-        batchId,
-        accountId,
-        instrumentId: instrument.id,
-        rowHash: '',
-        sourceOrigin: 'API',
-        isSynthetic: true,
-        isFiscal: false,
-        sourceMode: 'snapshot',
-        transactionDate: date,
-        type: 'BALANCE_ADJUSTMENT',
-        rawType: 'Opening balance',
-        label: 'Opening balance',
-        rawLabel: 'Opening balance',
-        amountPrimary: '0',
-        assetSymbol: instrument.marketIdentifier.symbol ?? currency,
-        priceUnit: '1',
-        quantity: '0',
-        createdAt: now,
-        updatedAt: now,
-        version: 1,
-        metadata: { balanceStatement: true, openingBalance: true },
-        ...fields,
-    });
     const statementDate = `${openingDay}T00:00:00.000Z`;
     const symbol = currency.toUpperCase();
     const moved = db.getUnifiedTransactionsByAccount(accountId)
         .filter(row => row.instrumentId === instrument.id || row.assetSymbol?.toUpperCase() === symbol)
         .reduce((total, row) => total + quantityDelta(row), 0);
     const amount = (Math.round((bankBalance - moved) * 100) / 100).toFixed(2);
-    const statement = opening('statement', statementDate, {
-        amountPrimary: amount, quantity: amount, label: `${amount} ${currency}`,
+    const statement = balanceRow(run, batchId, instrument, {
+        id: `utx-opening-${accountId}-statement`,
+        transactionDate: statementDate,
+        rawType: 'Opening balance',
+        label: `${amount} ${currency}`,
+        amountPrimary: amount,
+        quantity: amount,
         rowHash: await computeRowHash(statementDate, amount, currency, 'BALANCE_ADJUSTMENT', '0'),
+        metadata: { balanceStatement: true, openingBalance: true },
     });
-    await commitCashRows(run, [statement], batchId, created, `opening|${accountId}|${openingDay}|${amount}`);
+    await commitBalanceRows(run, [statement], batchId, created, `opening|${accountId}|${openingDay}|${amount}`);
     return true;
-}
-
-/** Writes rows of a cash account in one batch of the connection (undone with it, removed with its history). */
-async function commitCashRows(run: AccountRunContext, rowsToAdd: UnifiedTransaction[], batchId: string, created: string[], seed: string): Promise<void> {
-    const { accountId, connection } = run;
-    const now = new Date().toISOString();
-    const batch: ImportBatch = {
-        id: batchId,
-        ownerId: run.userId,
-        accountId,
-        importMode: 'snapshot',
-        fileName: run.fileName,
-        fileHash: await computeFileHash(seed),
-        transactionCount: rowsToAdd.length,
-        skippedCount: 0,
-        importedAt: now,
-        importedBy: run.userId,
-        status: 'completed',
-        engineVersion: ENGINE_VERSION,
-        metadata: { sourceId: connection.sourceId, connectionId: connection.id },
-    };
-    try {
-        transactionManager.begin();
-        transactionManager.addTransactions(rowsToAdd);
-        transactionManager.addBatch(batch);
-        const result = transactionManager.commit();
-        if (!result.success) throw new ConnectorError('unknown', result.error);
-    } catch (error) {
-        if (transactionManager.isBusy()) transactionManager.rollback();
-        removeInstruments(created);
-        throw error instanceof ConnectorError ? error : new ConnectorError('unknown', 'Cash rows failed');
-    }
 }
 
 /**
@@ -585,31 +367,15 @@ async function reconcileCashBalance(run: AccountRunContext, bankBalance: number,
     const now = new Date().toISOString();
     const amount = Math.abs(diff).toFixed(2);
     const batchId = `batch-balance-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    await commitCashRows(run, [{
+    await commitBalanceRows(run, [balanceRow(run, batchId, instrument, {
         id: `utx-balance-${run.accountId}-${Date.now()}`,
-        ownerId: run.userId,
-        batchId,
-        accountId: run.accountId,
-        instrumentId: instrument.id,
         rowHash: await computeRowHash(now, diff.toFixed(2), currency, 'BALANCE_ADJUSTMENT', '0'),
-        sourceOrigin: 'API',
-        isSynthetic: true,
-        isFiscal: false,
-        sourceMode: 'snapshot',
         transactionDate: now,
-        type: 'BALANCE_ADJUSTMENT',
         rawType: 'Balance reconciliation',
-        label: 'Balance reconciliation',
-        rawLabel: 'Balance reconciliation',
         amountPrimary: amount,
-        assetSymbol: instrument.marketIdentifier.symbol ?? currency,
-        priceUnit: '1',
         quantity: amount,
-        createdAt: now,
-        updatedAt: now,
-        version: 1,
         metadata: { reconciliationType: diff > 0 ? 'increase' : 'decrease', costDelta: diff },
-    }], batchId, created, `balance|${run.accountId}|${now}|${diff}`);
+    })], batchId, created, `balance|${run.accountId}|${now}|${diff}`);
     return 1;
 }
 
@@ -703,7 +469,44 @@ async function syncCashAccount(run: AccountRunContext, window: OperationsWindow)
     const previous = connection.cursor[externalAccountId];
     const lastDate = operations.reduce<string | undefined>((latest, activity) => (!latest || activity.date > latest ? activity.date : latest), previous?.lastActivityDate);
     const from = previous?.operationsFrom && previous.operationsFrom < window.since ? previous.operationsFrom : window.since;
-    return { report, cursor: { ...previous, lastActivityDate: lastDate, operationsFrom: window.deep ? from : previous?.operationsFrom ?? from } };
+    return { report, cursor: { ...previous, lastActivityDate: lastDate, operationsFrom: window.deep ? from : previous?.operationsFrom ?? from, operationsTo: today() } };
+}
+
+/**
+ * One securities account or PEA read with its operations (TGLA-360): they are recorded first, then the bank's positions
+ * settle what they do not explain. A bank refusing the operations only costs them: the positions still sync.
+ */
+async function syncMarketAccount(run: AccountRunContext, window: OperationsWindow): Promise<{ report: SyncAccountReport; cursor?: ConnectionCursor }> {
+    const { adapter, ctx, connection, externalAccountId, accountId } = run;
+    if (!adapter.fetchMarketOperations) throw new ConnectorError('unknown', 'No operations reader');
+    const read = await adapter.fetchMarketOperations(ctx, externalAccountId);
+    const holdings = await adapter.fetchHoldings(ctx, externalAccountId);
+    const previous = connection.cursor[externalAccountId];
+    if (read.operations === null) {
+        const report = await syncHoldings(run, holdings);
+        return {
+            report: read.warnings.length > 0 ? { ...report, historyWarnings: read.warnings } : report,
+            // Refused this time: asked again next time. Never given (or an older bank module): not asked for a year at every sync
+            cursor: read.warnings.includes('history_failed') ? undefined : { ...previous, noHistory: true },
+        };
+    }
+
+    const history = await recordMarketOperations(run, read, window, holdings);
+    const report = await syncHoldings(run, withJournalCosts(accountId, holdings));
+    if (history.changed && report.imported === 0) await portfolioService.recalculatePositions();
+    const warnings = [...read.warnings, ...(history.incomplete > 0 ? ['trades_without_quantity'] : [])];
+    return {
+        report: {
+            ...report,
+            imported: report.imported + history.imported,
+            skippedDuplicates: history.skippedDuplicates,
+            updated: history.updated,
+            removed: history.removed,
+            batchId: history.batchId ?? report.batchId,
+            ...(warnings.length > 0 ? { historyWarnings: warnings } : {}),
+        },
+        cursor: { ...previous, noHistory: undefined, operationsFrom: history.operationsFrom, operationsTo: today(), lastActivityDate: history.lastActivityDate },
+    };
 }
 
 async function runSyncNow(connectionId: string, options: SyncOptions = {}): Promise<SyncReport> {
@@ -724,20 +527,24 @@ async function runSyncNow(connectionId: string, options: SyncOptions = {}): Prom
     if (!adapter) return finish('error', [], 'unknown');
     if (!(await waitForIdleImport())) return finish('error', [], 'busy');
 
-    // Checking and savings accounts read with their operations: one window each, one bank read for them all
+    // Accounts read with their operations: one window each, one bank read for them all
     const windows = new Map<string, OperationsWindow>();
-    if (connection.cashHistory === true && adapter.capabilities.cashHistory === true && adapter.fetchCashOperations) {
+    if (connection.cashHistory === true && adapter.capabilities.cashHistory === true) {
         const mappedTimes = new Map<string, number>();
         for (const accountId of Object.values(connection.accountMap)) mappedTimes.set(accountId, (mappedTimes.get(accountId) ?? 0) + 1);
         const now = Date.now();
         for (const [externalAccountId, accountId] of Object.entries(connection.accountMap)) {
             const account = db.getAccountById(accountId);
             // Two bank accounts recorded in one GlassFolio account keep the summed balances (their operations would mix)
-            if (!account || !CASH_ACCOUNT_TYPES.has(account.type) || (mappedTimes.get(accountId) ?? 0) > 1) continue;
+            if (!account || (mappedTimes.get(accountId) ?? 0) > 1) continue;
+            const kind = operationsKind(account);
+            if (!kind || !(kind === 'cash' ? adapter.fetchCashOperations : adapter.fetchMarketOperations)) continue;
+            const place = connection.cursor[externalAccountId];
             windows.set(externalAccountId, operationsWindow({
                 now,
                 historyStartDate: connection.historyStartDate,
-                operationsFrom: connection.cursor[externalAccountId]?.operationsFrom,
+                operationsFrom: place?.operationsFrom ?? (place?.noHistory ? today() : undefined),
+                readTo: place?.operationsTo ?? place?.lastActivityDate,
                 deep: options.deepHistory,
             }));
         }
@@ -747,6 +554,7 @@ async function runSyncNow(connectionId: string, options: SyncOptions = {}): Prom
         credentials: await connectionService.getCredentials(connectionId),
         publicParams: connection.publicParams,
         operationsSince: [...windows.values()].map(window => window.since).sort()[0],
+        historyFrom: connection.historyStartDate?.slice(0, 10) || undefined,
     };
     const userId = (await userRepository.getUser())?.id || 'default-user';
     const fileName = `sync:${connection.sourceId}:${startedAt.slice(0, 10)}`;
@@ -764,14 +572,22 @@ async function runSyncNow(connectionId: string, options: SyncOptions = {}): Prom
             const window = windows.get(externalAccountId);
             if (window) {
                 const run: AccountRunContext = { adapter, ctx, connection, externalAccountId, accountId, userId, fileName };
-                const result = await syncCashAccount(run, window);
+                const isCash = operationsKind(db.getAccountById(accountId) ?? {}) === 'cash';
+                const result = await (isCash ? syncCashAccount : syncMarketAccount)(run, window);
                 accounts.push(result.report);
                 if (result.cursor) cursor[externalAccountId] = result.cursor;
+            } else if (connection.mode === 'history' && adapter.fetchWallet) {
+                const from = options.deepHistory ? { ...connection, cursor: {} } : connection;
+                const result = await syncWallet({ adapter, ctx, connection: from, externalAccountId, accountId, userId, fileName });
+                accounts.push(result.report);
+                cursor[externalAccountId] = result.cursor;
             } else if (connection.mode === 'history' && adapter.capabilities.history) {
                 const run: AccountRunContext = { adapter, ctx, connection, externalAccountId, accountId, userId, fileName };
                 const { report, lastDate } = await syncHistory(run);
                 accounts.push(report);
-                if (lastDate) cursor[externalAccountId] = { lastActivityDate: lastDate };
+                // The days read again never move the cursor back
+                const previous = cursor[externalAccountId]?.lastActivityDate;
+                if (lastDate) cursor[externalAccountId] = { ...cursor[externalAccountId], lastActivityDate: previous && previous > lastDate ? previous : lastDate };
             } else {
                 const group = holdingsByAccount.get(accountId) ?? { externalIds: [], holdings: [] };
                 group.externalIds.push(externalAccountId);
@@ -813,8 +629,8 @@ export const syncEngine = {
      * the accounts it fed that are left empty and no other connection feeds, and their institute once it has no
      * account left. An account that still holds other rows (a file import, a manual entry) is kept.
      *
-     * `keepHistory` (offered for a bank, TGLA-254): only the connection goes; its accounts and everything it recorded
-     * stay, as if imported, and stay editable.
+     * `keepHistory` (offered for every source since TGLA-368, banks first with TGLA-254): only the connection goes; its
+     * accounts, everything it recorded and its dated statements stay, as if imported, and stay editable.
      */
     async removeConnection(connectionId: string, options: { keepHistory?: boolean } = {}): Promise<{ transactions: number; accounts: number }> {
         const connection = await connectionService.getConnection(connectionId);
@@ -831,6 +647,7 @@ export const syncEngine = {
         const rolledBack = await rollbackBatches(batchIds);
         if (!rolledBack.success) throw new ConnectorError('unknown', rolledBack.error ?? 'Rollback failed');
         await connectionService.deleteConnection(connectionId);
+        holdingStatements.forgetConnection(connectionId);
 
         const stillUsed = new Set(db.getUnifiedTransactions().map(transaction => transaction.accountId));
         const fedByOthers = new Set((await connectionService.listConnections()).flatMap(other => Object.values(other.accountMap)));
@@ -862,12 +679,19 @@ export const syncEngine = {
         });
     },
 
-    /** Whether a connection is due for an automatic sync. */
-    isDue(connection: Pick<SafeConnection, 'lastSyncAt' | 'syncIntervalHours' | 'lastStatus'>, now: number = Date.now()): boolean {
+    /**
+     * Whether a connection is due for an automatic sync. A long wallet history is read a part at a time, one part right
+     * after the other; a network that did not answer is asked again half an hour later.
+     */
+    isDue(connection: Pick<SafeConnection, 'lastSyncAt' | 'syncIntervalHours' | 'lastStatus' | 'lastErrorCode'> & Partial<Pick<SafeConnection, 'cursor'>>, now: number = Date.now()): boolean {
         // Only the user can fix these: retrying on a timer would hammer the provider (or a bank) for nothing
         if (connection.lastStatus === 'auth_failed' || connection.lastStatus === 'needs_mapping' || connection.lastStatus === 'reauth_required') return false;
         if (!connection.lastSyncAt) return true;
         const last = Date.parse(connection.lastSyncAt);
-        return Number.isNaN(last) || now - last >= connection.syncIntervalHours * 60 * 60 * 1000;
+        const interval = connection.syncIntervalHours * 60 * 60 * 1000;
+        const goesOn = isStillReading(connection.cursor);
+        const unfinished = (goesOn || chainsOf(connection.cursor).some(chain => chain.failed)) && connection.lastErrorCode !== 'storage_full';
+        const wait = unfinished ? Math.min(interval, goesOn && connection.lastStatus === 'ok' ? NEXT_PART_MS : FAILED_PART_MS) : interval;
+        return Number.isNaN(last) || now - last >= wait;
     },
 };

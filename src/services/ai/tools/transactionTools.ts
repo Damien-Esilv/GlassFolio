@@ -1,4 +1,5 @@
 import { AIToolDefinition } from '../types';
+import { TRANSACTION_TYPES } from '../../../types';
 import { transactionService } from '../../transactionService';
 import { db } from '../../db';
 import {
@@ -7,6 +8,7 @@ import {
   ManualEntryInput,
   ManualEntryKind,
   TRADE_ENTRY_KINDS,
+  isInUnits,
   recordManualEntry,
 } from '../../import/manualEntryService';
 import { deleteOperation, getEditableOperation, updateOperation } from '../../import/operationEditService';
@@ -72,14 +74,14 @@ export const listTransactionsTool: AIToolDefinition<
     instrument: string;
     symbol: string;
     amount: number;
-    price: number;
-    total: number;
+    price: number | null;
+    total: number | null;
     currency: string;
   }>
 > = {
   name: 'list_transactions',
   description:
-    'List recent financial transactions with optional filtering by asset ticker or operation type (Buy, Sell, Deposit, Withdrawal). Each id can be passed to update_transaction or delete_transaction.',
+    'List recent financial transactions with optional filtering by asset ticker or operation type. An exchange of coins is a Sell and a Buy. A null price means nobody knows it, not that it is zero. Each id can be passed to update_transaction or delete_transaction.',
   parameters: {
     type: 'object',
     properties: {
@@ -89,7 +91,7 @@ export const listTransactionsTool: AIToolDefinition<
       },
       type: {
         type: 'string',
-        enum: ['Buy', 'Sell', 'Deposit', 'Withdrawal'],
+        enum: [...TRANSACTION_TYPES],
         description: 'Filter by transaction type',
       },
       limit: {
@@ -119,8 +121,8 @@ export const listTransactionsTool: AIToolDefinition<
       instrument: t.instrument,
       symbol: t.symbol,
       amount: t.amount,
-      price: t.price,
-      total: t.total,
+      price: t.unpriced ? null : t.price,
+      total: t.unpriced ? null : t.total,
       currency: t.currency,
     }));
   },
@@ -144,7 +146,7 @@ export const recordTransactionTool: AIToolDefinition<
 > = {
   name: 'record_transaction',
   description:
-    'Record a new operation on an investment account: Buy, Sell, Dividend, Interest, Fee, Deposit or Withdrawal. For Buy and Sell, amount is the quantity and price the unit price; for the others, amount is the cash amount (price omitted or 1). A dividend names its asset. It is saved as its own import batch, so the user can undo it from the import history. Refuses an exact duplicate unless allow_duplicate is true. Requires explicit human confirmation before execution.',
+    'Record a new operation on an investment account: Buy, Sell, Dividend, Interest, Fee, Deposit or Withdrawal. For Buy and Sell, amount is the quantity and price the unit price; for the others, amount is the cash amount. A dividend names its asset. A Deposit, Withdrawal, Fee or Interest made of an asset (coins received or sent, a network fee) names it with symbol: amount is then the quantity and price the unit price that day, left out when unknown. It is saved as its own import batch, so the user can undo it from the import history. Refuses an exact duplicate unless allow_duplicate is true. Requires explicit human confirmation before execution.',
   requiresConfirmation: true,
   parameters: {
     type: 'object',
@@ -155,7 +157,7 @@ export const recordTransactionTool: AIToolDefinition<
       },
       symbol: {
         type: 'string',
-        description: 'Asset ticker symbol, e.g. AAPL, BTC',
+        description: 'Asset ticker symbol, e.g. AAPL, BTC. Leave it out when money moves',
       },
       type: {
         type: 'string',
@@ -164,11 +166,11 @@ export const recordTransactionTool: AIToolDefinition<
       },
       amount: {
         type: 'number',
-        description: 'Quantity bought or sold (Buy, Sell), otherwise the cash amount',
+        description: 'Quantity when the operation is a trade or names an asset it moves, otherwise the cash amount',
       },
       price: {
         type: 'number',
-        description: 'Unit price of the asset (Buy, Sell)',
+        description: 'Unit price of the asset; never 0 or 1 to say that it is unknown',
       },
       currency: {
         type: 'string',
@@ -203,16 +205,16 @@ export const recordTransactionTool: AIToolDefinition<
       return { success: false, error: `Unknown operation type "${String(params.type)}".` };
     }
     const kind = KIND_BY_TYPE[params.type];
-    const isTrade = TRADE_ENTRY_KINDS.has(kind);
-    const amount = checkNumber(params.amount, isTrade ? 'quantity' : 'amount', true);
+    const symbol = params.symbol?.trim().toUpperCase();
+    const inUnits = isInUnits({ kind, symbol });
+    const amount = checkNumber(params.amount, inUnits ? 'quantity' : 'amount', true);
     if (typeof amount === 'string') return { success: false, error: amount };
-    const price = checkNumber(params.price ?? (isTrade ? undefined : 1), 'unit price', false);
+    const price = params.price === undefined && !TRADE_ENTRY_KINDS.has(kind) ? undefined : checkNumber(params.price, 'unit price', false);
     if (typeof price === 'string') return { success: false, error: price };
     const fees = checkNumber(params.fees ?? 0, 'fees', false);
     if (typeof fees === 'string') return { success: false, error: fees };
     const tax = checkNumber(params.tax ?? 0, 'tax', false);
     if (typeof tax === 'string') return { success: false, error: tax };
-    const symbol = params.symbol?.trim().toUpperCase();
     if (ASSET_ENTRY_KINDS.has(kind) && !symbol) return { success: false, error: 'The asset symbol is required.' };
     const date = params.date || new Date().toISOString().split('T')[0];
     const dateError = checkDate(date);
@@ -234,8 +236,8 @@ export const recordTransactionTool: AIToolDefinition<
         accountId: account.id,
         kind,
         date,
-        ...(ASSET_ENTRY_KINDS.has(kind) ? { symbol, ...(params.instrument ? { name: params.instrument } : {}) } : {}),
-        ...(isTrade ? { quantity: amount, price } : { amount: Math.round(amount * (price || 1) * 100) / 100 }),
+        ...(inUnits || ASSET_ENTRY_KINDS.has(kind) ? { symbol, ...(params.instrument ? { name: params.instrument } : {}) } : {}),
+        ...(inUnits ? { quantity: amount, ...(price !== undefined ? { price } : {}) } : { amount: Math.round(amount * (price || 1) * 100) / 100 }),
         ...(fees > 0 ? { fees } : {}),
         ...(kind === 'dividend' && tax > 0 ? { tax } : {}),
         currency,
@@ -247,7 +249,7 @@ export const recordTransactionTool: AIToolDefinition<
     return {
       success: true,
       transactionId: result.transactionId,
-      message: `${params.type} ${isTrade ? `of ${amount} ${symbol}` : `of ${amount} ${currency}`} recorded on ${account.name}. It can be undone from the import history.`,
+      message: `${params.type} of ${amount} ${inUnits ? symbol : currency} recorded on ${account.name}. It can be undone from the import history.`,
     };
   },
 };
@@ -273,7 +275,7 @@ export const updateTransactionTool: AIToolDefinition<
 > = {
   name: 'update_transaction',
   description:
-    'Correct one operation of an investment account (id from list_transactions): only the fields given change. Buy and Sell use quantity and price; Dividend, Interest, Fee, Deposit and Withdrawal use cashAmount. A sale keeps its sign, fees count in the total, positions are recalculated. Transfers and adjustments cannot be edited, only deleted. Requires explicit human confirmation before execution.',
+    'Correct one operation of an investment account (id from list_transactions): only the fields given change. Buy, Sell and any operation that moves an asset (coins received or sent) use quantity and price; Dividend and operations in money use cashAmount. Coins received whose price is unknown can be given one. A sale keeps its sign, fees count in the total, positions are recalculated. Transfers and adjustments cannot be edited, only deleted. Requires explicit human confirmation before execution.',
   requiresConfirmation: true,
   parameters: {
     type: 'object',
@@ -281,11 +283,11 @@ export const updateTransactionTool: AIToolDefinition<
       transactionId: { type: 'string', description: 'Operation id from list_transactions' },
       type: { type: 'string', enum: OPERATION_TYPES, description: 'New operation type, if it was recorded with the wrong one' },
       date: { type: 'string', description: 'Date in YYYY-MM-DD format' },
-      symbol: { type: 'string', description: 'Asset ticker symbol (Buy, Sell, Dividend)' },
+      symbol: { type: 'string', description: 'Asset ticker symbol (Buy, Sell, Dividend, or the asset a Deposit, Withdrawal, Fee or Interest moves)' },
       instrument: { type: 'string', description: 'Asset name, used when the symbol names a new asset' },
-      quantity: { type: 'number', description: 'Quantity bought or sold (Buy, Sell)' },
-      price: { type: 'number', description: 'Unit price (Buy, Sell)' },
-      cashAmount: { type: 'number', description: 'Cash amount (Dividend, Interest, Fee, Deposit, Withdrawal), always positive' },
+      quantity: { type: 'number', description: 'Quantity of the asset' },
+      price: { type: 'number', description: 'Unit price of the asset' },
+      cashAmount: { type: 'number', description: 'Cash amount (Dividend, and Interest, Fee, Deposit, Withdrawal in money), or total value of the units of an asset, always positive' },
       fees: { type: 'number', description: 'Broker fees, 0 removes them' },
       tax: { type: 'number', description: 'Tax withheld on a dividend, 0 removes it' },
       currency: { type: 'string', description: 'Currency code of the price or amount' },
@@ -344,6 +346,8 @@ export const updateTransactionTool: AIToolDefinition<
       ...(params.currency ? { currency: params.currency.trim().toUpperCase() } : {}),
       ...(params.label !== undefined ? { label: params.label } : {}),
     };
+    // The total value of units is a unit price
+    if (isInUnits(input) && numbers.amount !== undefined && numbers.price === undefined && input.quantity) input.price = numbers.amount / input.quantity;
     const result = await updateOperation(params.transactionId, input, { allowDuplicate: params.allow_duplicate === true });
     if (result.success === false) return { success: false, error: entryErrorMessage(result.error) };
     return {

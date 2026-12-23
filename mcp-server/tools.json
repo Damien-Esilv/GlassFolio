@@ -2,7 +2,7 @@
   "tools": [
     {
       "name": "add_watch_only_wallet",
-      "description": "Track a wallet from its public addresses (read-only: an address can never move funds): Bitcoin (addresses or xpub/ypub/zpub), Ethereum & EVM chains (0x addresses; ETH and main tokens on Ethereum, Arbitrum, Base, Optimism, Polygon) or Solana. Creates a crypto account named after the wallet unless accountId is given, then syncs its balances. Requires explicit human confirmation.",
+      "description": "Track a wallet from its public addresses (read-only: an address can never move funds): Bitcoin (addresses or xpub/ypub/zpub), Ethereum & EVM chains (0x addresses; ETH, AVAX, POL and main tokens on Ethereum, Arbitrum, Avalanche, Base, Optimism, Polygon), Solana or THORChain (thor1 addresses). Creates a crypto account named after the wallet unless accountId is given, then reads its balances and its operations (deposits, withdrawals, exchanges, staking, network fees) for cost prices and taxes. Requires explicit human confirmation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -20,12 +20,21 @@
             "enum": [
               "bitcoin",
               "evm",
-              "solana"
+              "solana",
+              "thorchain"
             ]
           },
           "accountId": {
             "type": "string",
-            "description": "Existing crypto account to record the balance in (optional)"
+            "description": "Existing crypto account to record it in (optional)"
+          },
+          "readHistory": {
+            "type": "boolean",
+            "description": "Read its operations too (default true); false only follows its balance"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "First day to read, YYYY-MM-DD (default: its first operation). For an account that already has operations on these coins, from a file for example, the day after the last one, so nothing counts twice"
           }
         },
         "required": [
@@ -84,6 +93,25 @@
       },
       "annotations": {
         "title": "compare_projection_scenarios",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compute_tax_report",
+      "description": "The whole tax report of a year in the user's tax country: the summary of get_tax_summary, then each part (securities, crypto, income, tax wrappers, precious metals and objects, property) with its figures and number of lines, the official forms to fill, the points to check, how sure each line is, the losses left for later years and the vintage of the official rates used. Read the lines with list_tax_disposals, a form with get_tax_form_sheet. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          }
+        }
+      },
+      "annotations": {
+        "title": "compute_tax_report",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -672,7 +700,7 @@
     },
     {
       "name": "get_bank_sync_status",
-      "description": "French banks (BoursoBank, Fortuneo, Crédit Agricole… every bank Woob supports) read on the user's computer by Woob: whether this GlassFolio can reach banks (desktop app or self-hosted only, never the online app), which banks are supported, and which linked banks need the user to reconnect. Read-only; bank credentials and two-factor codes are only entered by the user in Settings → Connections.",
+      "description": "French banks (BoursoBank, Fortuneo, Crédit Agricole… every bank Woob supports) read on the user's computer by Woob: whether this GlassFolio can reach banks (desktop app or self-hosted only, never the online app), which banks are supported (positions, operations of cash, PEA and securities accounts), and which linked banks need the user to reconnect. Read-only; bank credentials and two-factor codes are only entered by the user in Settings → Connections.",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -990,14 +1018,76 @@
       }
     },
     {
-      "name": "get_tax_summary",
-      "description": "Calculate and return capital gains, tax estimates, and tax comparison (PFU flat tax vs barème progressif) for a given fiscal year in France.",
+      "name": "get_tax_form_sheet",
+      "description": "What to write in an official tax form of the user's country, box by box: number, label, value, how it was reached and how sure it is, then the repeated blocks (one per sale on the French 2086, one per account abroad on the 3916), paged. Without formId, lists the forms the year needs. The user copies the values themselves: nothing is sent to a tax authority. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "fiscalYear": {
+          "taxYear": {
             "type": "string",
-            "description": "Fiscal year (e.g. \"2024\", \"2025\"). Defaults to previous year or current year."
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "formId": {
+            "type": "string",
+            "description": "Form number, for example \"2042\", \"2074\", \"2086\", \"3916\" (France), \"SA108\" (United Kingdom)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Repeated blocks per page, 50 by default, 200 at most"
+          },
+          "offset": {
+            "type": "number",
+            "description": "First repeated block of the page, 0 by default"
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_tax_form_sheet",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_tax_registry_info",
+      "description": "The official tax rates, thresholds, allowances and brackets GlassFolio uses for a year (France or United Kingdom), each with its official source, and when they were last checked. Rates are fractions (0.128 is 12.8 %), amounts are in the currency of the country. carriedOver means the year is not published yet and the rates of ratesOfYear are used. Quote these figures instead of remembering them. Read-only; works before a tax country is chosen when jurisdiction is given.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "FR",
+              "UK"
+            ],
+            "description": "Country, the user's own by default"
+          },
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "search": {
+            "type": "string",
+            "description": "Only the rates whose path contains this text, for example \"pfu\", \"dividend\", \"capitalGains\""
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_tax_registry_info",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_tax_summary",
+      "description": "Tax of a year on the user's investments, in their tax country (France or United Kingdom): gains, losses, taxable income, estimated tax, how it is reached (losses used, allowances, flat tax against the progressive scale in France) and how many points are left to check. The tax on salaries is not counted. When pointsToCheck.blocking is above 0 the figures are incomplete: say so and call list_tax_anomalies. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
           }
         }
       },
@@ -1294,13 +1384,32 @@
     },
     {
       "name": "list_connections",
-      "description": "List the automatic sync sources (SnapTrade, French banks, watch-only wallets…) with their status, last sync time and the GlassFolio accounts they feed. Credentials are never returned.",
+      "description": "List the automatic sync sources (SnapTrade, French banks, watch-only wallets…) with their status, last sync time, the GlassFolio accounts they feed and how far back each account's history goes: operations recorded, dated statements kept, and the assets the operations do not explain (their cost price, so a taxable gain, may be wrong). A wallet in \"holdings\" mode only has its balance followed: sync_connection with fullHistory reads its operations. Credentials are never returned.",
       "inputSchema": {
         "type": "object",
         "properties": {}
       },
       "annotations": {
         "title": "list_connections",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_earned_income",
+      "description": "List the earned income of a tax year in the user's tax country: salaries, unemployment or taxable benefits, pensions and other income, one line per payer, each with its source (payslip, manual, cashflow estimate). France: amounts are net taxable (net imposable) before the flat 10 % deduction, which the report applies; United Kingdom: gross pay. Also returns the actual professional costs claimed (France), the years that have lines, and the salaries seen in the cash flow of the year as an estimate. A year without lines is unknown: the tax report then shows no tax band and no PFU/scale recommendation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France, \"2025-26\" in the United Kingdom. Defaults to the last complete year."
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_earned_income",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -1322,7 +1431,7 @@
     },
     {
       "name": "list_institutions",
-      "description": "List the institutions (banks, brokers, wallets) and their accounts: id, name, type, currency, number of operations, and the automatic sync that feeds each account (null when it is fed by imports and manual entries).",
+      "description": "List the institutions (banks, brokers, wallets) and their accounts: id, name, type, country (ISO code, absent when unknown), registered name, address and website when recorded, currency, tax wrapper, opening and closing dates, last characters of the account number, number of operations, and the automatic sync that feeds each account (null when it is fed by imports and manual entries).",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -1544,8 +1653,91 @@
       }
     },
     {
+      "name": "list_tax_anomalies",
+      "description": "List what makes the tax report of a year incomplete or estimated, the most serious first (blocking: the tax is wrong until it is settled; warning: part of it is an estimate; info: good to know), with the operations concerned, the market prices no source gives, and fixWith, the tools that complete the data. A point cannot be dismissed: it goes once the data is right. Never invent a price, a date or a cost: ask the user. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocking",
+              "warning",
+              "info"
+            ],
+            "description": "Only the points of this severity"
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_tax_anomalies",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_tax_disposals",
+      "description": "List the taxable events of a year one by one, as the tax report counts them: date, asset, sale price, allowable cost, fees, gain or loss, how it was calculated (moving average or portfolio method in France, same day / 30 days / Section 104 pool in the United Kingdom), how sure it is and what is missing. Lists disposals by default; kind gives income, withdrawals from a wrapper, exempt lines or all. Paged: call again with nextOffset for the rest. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "securities",
+              "crypto",
+              "income",
+              "wrappers",
+              "movables",
+              "chattels",
+              "realEstate"
+            ],
+            "description": "Only this part of the report"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "disposal",
+              "income",
+              "withdrawal",
+              "exempt",
+              "all"
+            ],
+            "description": "Kind of line, disposal by default"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Only this asset, by its symbol"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Lines per page, 50 by default, 200 at most"
+          },
+          "offset": {
+            "type": "number",
+            "description": "First line of the page, 0 by default"
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_tax_disposals",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "list_transactions",
-      "description": "List recent financial transactions with optional filtering by asset ticker or operation type (Buy, Sell, Deposit, Withdrawal). Each id can be passed to update_transaction or delete_transaction.",
+      "description": "List recent financial transactions with optional filtering by asset ticker or operation type. An exchange of coins is a Sell and a Buy. A null price means nobody knows it, not that it is zero. Each id can be passed to update_transaction or delete_transaction.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1559,7 +1751,11 @@
               "Buy",
               "Sell",
               "Deposit",
-              "Withdrawal"
+              "Withdrawal",
+              "Income",
+              "Fee",
+              "Transfer",
+              "Adjustment"
             ],
             "description": "Filter by transaction type"
           },
@@ -2062,7 +2258,7 @@
     },
     {
       "name": "record_transaction",
-      "description": "Record a new operation on an investment account: Buy, Sell, Dividend, Interest, Fee, Deposit or Withdrawal. For Buy and Sell, amount is the quantity and price the unit price; for the others, amount is the cash amount (price omitted or 1). A dividend names its asset. It is saved as its own import batch, so the user can undo it from the import history. Refuses an exact duplicate unless allow_duplicate is true. Requires explicit human confirmation before execution.",
+      "description": "Record a new operation on an investment account: Buy, Sell, Dividend, Interest, Fee, Deposit or Withdrawal. For Buy and Sell, amount is the quantity and price the unit price; for the others, amount is the cash amount. A dividend names its asset. A Deposit, Withdrawal, Fee or Interest made of an asset (coins received or sent, a network fee) names it with symbol: amount is then the quantity and price the unit price that day, left out when unknown. It is saved as its own import batch, so the user can undo it from the import history. Refuses an exact duplicate unless allow_duplicate is true. Requires explicit human confirmation before execution.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2072,7 +2268,7 @@
           },
           "symbol": {
             "type": "string",
-            "description": "Asset ticker symbol, e.g. AAPL, BTC"
+            "description": "Asset ticker symbol, e.g. AAPL, BTC. Leave it out when money moves"
           },
           "type": {
             "type": "string",
@@ -2089,11 +2285,11 @@
           },
           "amount": {
             "type": "number",
-            "description": "Quantity bought or sold (Buy, Sell), otherwise the cash amount"
+            "description": "Quantity when the operation is a trade or names an asset it moves, otherwise the cash amount"
           },
           "price": {
             "type": "number",
-            "description": "Unit price of the asset (Buy, Sell)"
+            "description": "Unit price of the asset; never 0 or 1 to say that it is unknown"
           },
           "currency": {
             "type": "string",
@@ -2239,6 +2435,80 @@
       }
     },
     {
+      "name": "set_account_details",
+      "description": "Record when an account was opened and closed, and the end of its number. The opening date gives the age of a PEA or a life insurance contract; both dates go on the return for accounts held abroad. A closed account keeps its operations and is no longer offered for new ones. Only the details given change; an empty text removes one. Never send the whole account number: only its last 4 characters are kept. Requires explicit human confirmation. Use list_institutions to find the id and what is already known.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account id from list_institutions"
+          },
+          "openedAt": {
+            "type": "string",
+            "description": "Opening date (YYYY-MM-DD), today at the latest"
+          },
+          "closedAt": {
+            "type": "string",
+            "description": "Closing date (YYYY-MM-DD), today at the latest; empty when the account is open again"
+          },
+          "numberEnding": {
+            "type": "string",
+            "description": "Last 4 characters of the account number"
+          }
+        },
+        "required": [
+          "accountId"
+        ]
+      },
+      "annotations": {
+        "title": "set_account_details",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_account_wrapper",
+      "description": "Set the tax wrapper of an investment account: CTO (ordinary French brokerage account), PEA, PEA_PME, ASSURANCE_VIE, PER, LIVRET, or GIA (ordinary UK account), ISA, LISA, SIPP; OTHER when none applies. The tax report reads it to decide what is taxed, exempt or deferred, so a wrong one makes the tax wrong. Requires explicit human confirmation. Never guess it: ask the user. Use list_institutions to find the id and the current wrapper.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account id from list_institutions"
+          },
+          "wrapper": {
+            "type": "string",
+            "enum": [
+              "CTO",
+              "PEA",
+              "PEA_PME",
+              "ASSURANCE_VIE",
+              "PER",
+              "LIVRET",
+              "GIA",
+              "ISA",
+              "LISA",
+              "SIPP",
+              "OTHER"
+            ],
+            "description": "Tax wrapper of the account"
+          }
+        },
+        "required": [
+          "accountId",
+          "wrapper"
+        ]
+      },
+      "annotations": {
+        "title": "set_account_wrapper",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "set_animation_preference",
       "description": "Sets the animation preference of this device: mode \"full\" (every animation), \"none\" (no animation) or \"custom\" with switches per kind (counters (figures counting up, progress bars filling), charts (lines and bars drawing in), entrances (cards and rows fading in), feedback (pulse on a successful save, icons fading into one another)). Switches not given keep their value. A display preference of this device only, applied at once; no financial data changes.",
       "inputSchema": {
@@ -2316,7 +2586,7 @@
     },
     {
       "name": "set_cash_account_kind",
-      "description": "Make a checking account a savings account (Livret…) or the other way round: a checking account takes bank operations, a savings account its operations or its balance. Only between these two types; investment accounts keep theirs. Requires explicit human confirmation. Use list_institutions to find the id.",
+      "description": "Switch a cash account between a checking account, a regulated tax-free livret (France: Livret A, LDDS, LEP, livret jeune) and a taxed savings account (compte sur livret, term deposit, PEL, any UK savings account). A checking account takes bank operations, a savings account its operations or its balance; the interest of a taxed savings account is reported in the tax report. Only between these kinds; investment accounts keep theirs. Requires explicit human confirmation. Use list_institutions to find the id.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2326,9 +2596,10 @@
           },
           "kind": {
             "type": "string",
-            "description": "The new type",
+            "description": "The new kind",
             "enum": [
               "checking",
+              "livret",
               "savings"
             ]
           }
@@ -2371,6 +2642,157 @@
       },
       "annotations": {
         "title": "set_cost_basis_method",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_earned_income",
+      "description": "Set the earned income of a tax year in the user's tax country, one line per payer (employer, benefit, pension). mode \"replace\" replaces every line of the year, mode \"add\" adds the lines to the existing ones. Use source \"payslip\" for figures read on a payslip, P60 or P45 the user shared, \"manual\" for figures the user gave, \"cashflow\" for an estimate from list_earned_income's cashflowEstimate. France: give the net taxable amount (net imposable, the yearly total of the December or last payslip), never net pay; United Kingdom: gross pay. actualExpenses (France) replaces the flat 10 % deduction by actual professional costs, 0 goes back to the flat deduction. Requires explicit human confirmation. Call list_earned_income first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France, \"2025-26\" in the United Kingdom"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "replace",
+              "add"
+            ],
+            "description": "replace: the lines become the whole year; add: added to the existing lines"
+          },
+          "lines": {
+            "type": "array",
+            "description": "Income lines of the year",
+            "items": {
+              "type": "object",
+              "description": "One payer",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "salary",
+                    "unemployment",
+                    "pension",
+                    "other"
+                  ],
+                  "description": "salary, unemployment (and other taxable benefits), pension or other"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Employer, pension fund or benefit name"
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "Yearly amount in the country's currency (France: net taxable; United Kingdom: gross pay)"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "payslip",
+                    "manual",
+                    "cashflow"
+                  ],
+                  "description": "Where the figure comes from; manual by default"
+                },
+                "taxWithheld": {
+                  "type": "number",
+                  "description": "Income tax withheld at source on it (prélèvement à la source, PAYE), optional"
+                },
+                "periodStart": {
+                  "type": "string",
+                  "description": "First day of the period paid, YYYY-MM-DD, optional"
+                },
+                "periodEnd": {
+                  "type": "string",
+                  "description": "Last day of the period paid, YYYY-MM-DD, optional"
+                }
+              },
+              "required": [
+                "kind",
+                "label",
+                "amount"
+              ]
+            }
+          },
+          "actualExpenses": {
+            "type": "number",
+            "description": "France only: actual professional costs of the year instead of the flat deduction; 0 to remove"
+          }
+        },
+        "required": [
+          "taxYear",
+          "mode",
+          "lines"
+        ]
+      },
+      "annotations": {
+        "title": "set_earned_income",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_institution_country",
+      "description": "Set the country a bank, broker or exchange is in, as a two-letter ISO code (FR, DE, US, GB…) or OTHER for another foreign country. The tax report needs it to know which accounts are held abroad (France: forms 3916 / 3916-bis) and flags every institution without one. Requires explicit human confirmation. Use list_institutions to find the id and the current country.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "institutionId": {
+            "type": "string",
+            "description": "Institution id from list_institutions"
+          },
+          "country": {
+            "type": "string",
+            "description": "Two-letter ISO 3166-1 code, or OTHER"
+          }
+        },
+        "required": [
+          "institutionId",
+          "country"
+        ]
+      },
+      "annotations": {
+        "title": "set_institution_country",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_institution_details",
+      "description": "Record the registered name, postal address and website of a bank, broker or exchange, which the return for accounts held abroad asks for (France: form 3916 / 3916-bis). Only the details given change; an empty text removes one. Take them from the user or from a document they gave, never from memory. Requires explicit human confirmation. Use list_institutions to find the id and what is already known.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "institutionId": {
+            "type": "string",
+            "description": "Institution id from list_institutions"
+          },
+          "legalName": {
+            "type": "string",
+            "description": "Registered name of the company, as written on its contract"
+          },
+          "address": {
+            "type": "string",
+            "description": "Postal address: number, street and town"
+          },
+          "website": {
+            "type": "string",
+            "description": "Address of its website"
+          }
+        },
+        "required": [
+          "institutionId"
+        ]
+      },
+      "annotations": {
+        "title": "set_institution_details",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
@@ -2455,6 +2877,81 @@
       },
       "annotations": {
         "title": "set_revaluation_reminder",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_tax_jurisdiction",
+      "description": "Choose the country the user pays tax in: it decides the rules, the tax year, the currency and the forms of every tax page. subdivisionId is the department in France (\"75\", it sets the online deadline) or the nation in the United Kingdom (england, wales, northern_ireland, scotland). The answers already given for each country are kept. Requires explicit human confirmation. Never guess it from the language or the currency: ask the user.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "FR",
+              "UK"
+            ],
+            "description": "FR for France, UK for the United Kingdom"
+          },
+          "subdivisionId": {
+            "type": "string",
+            "description": "Department code (France) or nation (United Kingdom), optional"
+          }
+        },
+        "required": [
+          "jurisdiction"
+        ]
+      },
+      "annotations": {
+        "title": "set_tax_jurisdiction",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_tax_prices",
+      "description": "Enter the market price of a cryptoasset on a day no source quotes it, for the tax report: use the symbols and days of missingPrices in list_tax_anomalies. Prices are for one unit, in the currency of the tax country, and only answer when no market price exists; 0 removes one entered before. Requires explicit human confirmation. Never invent a price: it must come from the user or from a document they gave.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prices": {
+            "type": "array",
+            "description": "Prices to enter",
+            "items": {
+              "type": "object",
+              "description": "One asset on one day",
+              "properties": {
+                "symbol": {
+                  "type": "string",
+                  "description": "Symbol of the asset, as list_tax_anomalies gives it"
+                },
+                "day": {
+                  "type": "string",
+                  "description": "Day of the price, YYYY-MM-DD"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "Price of one unit that day, in the currency of the tax country"
+                }
+              },
+              "required": [
+                "symbol",
+                "day",
+                "price"
+              ]
+            }
+          }
+        },
+        "required": [
+          "prices"
+        ]
+      },
+      "annotations": {
+        "title": "set_tax_prices",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
@@ -2625,13 +3122,13 @@
     },
     {
       "name": "simulate_tax_impact",
-      "description": "Simulate French flat-tax (PFU: income tax + social contributions, at the rates of the fiscal year) impact for a hypothetical capital gain.",
+      "description": "What one more capital gain would cost this year, on top of the user's own report: losses still to use, allowance left and tax band are theirs. France: flat tax or progressive scale as chosen in the profile (taxWithOtherOption compares when the income of the year is known), yearly threshold of crypto sales. United Kingdom: annual exempt amount, basic and higher rates. For an asset sold outside any tax wrapper (no PEA, no ISA). An estimate, not advice. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "grossGain": {
             "type": "number",
-            "description": "Gross capital gain in EUR to simulate tax on"
+            "description": "Gain before tax, in the currency of the tax country (EUR in France, GBP in the United Kingdom)"
           },
           "assetType": {
             "type": "string",
@@ -2639,11 +3136,19 @@
               "stock",
               "crypto"
             ],
-            "description": "Asset type, defaults to stock"
+            "description": "stock (shares, funds, bonds) by default"
           },
-          "fiscalYear": {
+          "taxYear": {
             "type": "string",
-            "description": "Fiscal year whose rates apply, defaults to the current year"
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the year in progress."
+          },
+          "saleAmount": {
+            "type": "number",
+            "description": "Amount of the sale, optional: the French crypto threshold depends on it"
+          },
+          "saleDate": {
+            "type": "string",
+            "description": "Day of the sale (YYYY-MM-DD), optional: UK rates changed during 2024-25"
           }
         },
         "required": [
@@ -2673,13 +3178,21 @@
     },
     {
       "name": "sync_connection",
-      "description": "Sync one source now: new activities or holdings are recorded in its accounts (a re-sync never duplicates; the batch can be rolled back from the import history). A French bank is never asked for a two-factor code here: if it wants one, the result is reauth_required and the user reconnects it in Settings → Connections. Requires explicit human confirmation. Use list_connections to find the id.",
+      "description": "Sync one source now: new activities or holdings are recorded in its accounts (a re-sync never duplicates; the batch can be rolled back from the import history). For a watch-only wallet, fullHistory reads its operations again from the first one, or from startDate, and from now on if only its balance was followed; a long history is read a part per sync (stillReading). A French bank is never asked for a two-factor code here: if it wants one, the result is reauth_required and the user reconnects it in Settings → Connections; its warnings say which operations it did not give (market_history_unavailable: import the file exported from the bank; trades_without_quantity: trades left out, to be entered by hand). Requires explicit human confirmation. Use list_connections to find the id.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "connectionId": {
             "type": "string",
             "description": "Connection id from list_connections"
+          },
+          "fullHistory": {
+            "type": "boolean",
+            "description": "Watch-only wallet: read its operations again from the start (default false)"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "With fullHistory: first day to read, YYYY-MM-DD. Without it, the day already chosen, or the one after the last operation an import gave to the account"
           }
         },
         "required": [
@@ -2817,7 +3330,7 @@
     },
     {
       "name": "update_transaction",
-      "description": "Correct one operation of an investment account (id from list_transactions): only the fields given change. Buy and Sell use quantity and price; Dividend, Interest, Fee, Deposit and Withdrawal use cashAmount. A sale keeps its sign, fees count in the total, positions are recalculated. Transfers and adjustments cannot be edited, only deleted. Requires explicit human confirmation before execution.",
+      "description": "Correct one operation of an investment account (id from list_transactions): only the fields given change. Buy, Sell and any operation that moves an asset (coins received or sent) use quantity and price; Dividend and operations in money use cashAmount. Coins received whose price is unknown can be given one. A sale keeps its sign, fees count in the total, positions are recalculated. Transfers and adjustments cannot be edited, only deleted. Requires explicit human confirmation before execution.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2844,7 +3357,7 @@
           },
           "symbol": {
             "type": "string",
-            "description": "Asset ticker symbol (Buy, Sell, Dividend)"
+            "description": "Asset ticker symbol (Buy, Sell, Dividend, or the asset a Deposit, Withdrawal, Fee or Interest moves)"
           },
           "instrument": {
             "type": "string",
@@ -2852,15 +3365,15 @@
           },
           "quantity": {
             "type": "number",
-            "description": "Quantity bought or sold (Buy, Sell)"
+            "description": "Quantity of the asset"
           },
           "price": {
             "type": "number",
-            "description": "Unit price (Buy, Sell)"
+            "description": "Unit price of the asset"
           },
           "cashAmount": {
             "type": "number",
-            "description": "Cash amount (Dividend, Interest, Fee, Deposit, Withdrawal), always positive"
+            "description": "Cash amount (Dividend, and Interest, Fee, Deposit, Withdrawal in money), or total value of the units of an asset, always positive"
           },
           "fees": {
             "type": "number",

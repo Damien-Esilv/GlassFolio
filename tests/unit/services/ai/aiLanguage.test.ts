@@ -68,3 +68,22 @@ describe('AI answers in the interface language', () => {
     expect(last.content).toContain('Declined');
   });
 });
+
+describe('the demo assistant on taxes', () => {
+  const answer = (result: unknown, language: 'en' | 'fr' = 'en') =>
+    new MockProvider(false).sendMessage([{ id: '1', role: 'tool', toolName: 'get_tax_summary', content: JSON.stringify(result), timestamp: '' }], [], '', language);
+
+  it('repeats the figures of the report and says when some are incomplete', async () => {
+    const { content } = await answer({
+      success: true, taxYear: '2025-26', currency: 'GBP', calculation: [{ label: 'Estimated tax', amount: 360 }], pointsToCheck: { blocking: 1, warning: 0, info: 2 }, disclaimer: 'Not advice.',
+    });
+    expect(content).toContain('Tax of 2025-26');
+    expect(content).toContain('- **Estimated tax:** 360 GBP');
+    expect(content).toContain('1 point must be settled');
+    expect(content).toContain('Not advice.');
+  });
+
+  it('asks for the tax country when none is chosen', async () => {
+    expect((await answer({ success: false, error: 'profile_missing' }, 'fr')).content).toContain('dans quel pays vous payez vos impôts');
+  });
+});

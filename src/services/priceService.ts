@@ -6,12 +6,14 @@
  * Features:
  * - Yahoo Finance v8 Chart API (/v8/finance/chart/{ticker}) for stocks, ETFs, and crypto
  * - Automatic ticker resolution for European ETFs (e.g. CW8 -> CW8.PA)
- * - Crypto fallback via CoinGecko API if Yahoo Finance fails for a token
+ * - Coins by their id (CoinGecko, then DefiLlama): Yahoo gives some symbols to another coin
  * - 15-minute localStorage cache (key: 'gf_price_cache')
  * - Graceful fallback on network/CORS error (preserves current prices)
  * - Zero hardcoding, 100% typed
  */
 
+import { coinIdOf, yahooQuotes } from './market/coinIds';
+import { fetchCoinSeries, fetchCurrentCoinPrices, type SeriesPeriod } from './market/coinPrices';
 import { fetchYahoo, resetYahooPause } from './market/yahooClient';
 import { Position } from '../types';
 import { appStorage } from './storage/appStorage';
@@ -148,17 +150,6 @@ const EXCHANGE_SUFFIX_MAP: Record<string, string> = {
 
 /** Wait before the single retry of a CoinGecko request refused for rate limit. */
 const COINGECKO_RETRY_MS = 1500;
-
-const COINGECKO_MAP: Record<string, string> = {
-    'BTC': 'bitcoin',
-    'ETH': 'ethereum',
-    'SOL': 'solana',
-    'ADA': 'cardano',
-    'XRP': 'ripple',
-    'DOT': 'polkadot',
-    'AVAX': 'avalanche-2',
-    'LINK': 'chainlink'
-};
 
 // ---------------------------------------------------------------------------
 // Helpers & Cache Management
@@ -414,12 +405,12 @@ async function fetchYahooTickerPrice(ticker: string): Promise<PriceQuote | null>
 
 /**
  * Crypto price from the CoinGecko public API: by the instrument's CoinGecko id when known (wallet
- * tokens, TGLA-221), else by the few symbols mapped above. An optional free Demo key from the
+ * tokens, TGLA-221), else by the coin its symbol names. An optional free Demo key from the
  * secrets vault raises the rate limit.
  */
 async function fetchCoinGeckoPrice(symbol: string, knownId?: string, demoKey?: string | null): Promise<number | null> {
     const cleanSymbol = symbol.replace('-USD', '').toUpperCase();
-    const geckoId = knownId || COINGECKO_MAP[cleanSymbol];
+    const geckoId = coinIdOf(cleanSymbol, knownId);
     if (!geckoId || !/^[a-z0-9-]{1,100}$/.test(geckoId)) return null;
 
     try {
@@ -466,13 +457,20 @@ async function fetchCoinGeckoBatch(ids: string[], demoKey?: string | null): Prom
     }
 }
 
-/** CoinGecko ids recorded on the instruments of crypto positions, by Yahoo-style ticker. */
+/** The coin a Yahoo-style ticker quoted in dollars is about: "ARB-USD" → "ARB". */
+const coinSymbol = (ticker: string): string => ticker.trim().toUpperCase().replace(/-USD$/, '');
+
+const recordedCoinId = (pos: Position): string | undefined =>
+    pos.instrumentId ? db.getInstrumentById(pos.instrumentId)?.marketIdentifier.coingeckoId : undefined;
+
+/** CoinGecko ids of the crypto positions priced by id, by Yahoo-style ticker: recorded on the instrument, or a coin Yahoo names otherwise. */
 function coingeckoIdsByTicker(tickerToPositions: Map<string, Position[]>): Map<string, string> {
     const ids = new Map<string, string>();
     for (const [ticker, positions] of tickerToPositions) {
         for (const pos of positions) {
-            if (pos.type !== 'Crypto' || !pos.instrumentId) continue;
-            const geckoId = db.getInstrumentById(pos.instrumentId)?.marketIdentifier.coingeckoId;
+            if (pos.type !== 'Crypto') continue;
+            const symbol = coinSymbol(ticker);
+            const geckoId = recordedCoinId(pos) ?? (yahooQuotes(symbol) ? undefined : coinIdOf(symbol));
             if (geckoId) {
                 ids.set(ticker, geckoId);
                 break;
@@ -535,7 +533,9 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
             : null;
 
         // Known CoinGecko ids first, all in one request; what it does not price goes through the per-ticker path
-        const batch = await fetchCoinGeckoBatch(missingTickers.map(ticker => geckoIds.get(ticker)).filter((id): id is string => Boolean(id)), demoKey);
+        const coinIds = missingTickers.map(ticker => geckoIds.get(ticker)).filter((id): id is string => Boolean(id));
+        const batch = await fetchCoinGeckoBatch(coinIds, demoKey);
+        Object.assign(batch, await fetchCurrentCoinPrices(coinIds.filter(id => batch[id] === undefined)));
         for (const ticker of missingTickers) {
             const usd = geckoIds.has(ticker) ? batch[geckoIds.get(ticker) as string] : undefined;
             if (usd !== undefined) {
@@ -547,8 +547,9 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
         // Fetch the remaining tickers in parallel
         const results = await Promise.allSettled(
             missingTickers.filter(ticker => !(ticker in fetchedPrices)).map(async (ticker) => {
-                // Tickers with a CoinGecko id were already asked in the batch: Yahoo is their fallback
+                // Tickers with a CoinGecko id were already asked in the batch: Yahoo is their fallback, when it names the same coin
                 const geckoId = geckoIds.get(ticker);
+                if (geckoId && !yahooQuotes(coinSymbol(ticker), geckoId)) return { ticker, quote: null };
                 let quote = await fetchYahooTickerPrice(ticker);
 
                 // If Yahoo fails and it's a crypto, attempt CoinGecko fallback by symbol (quoted in USD)
@@ -754,11 +755,24 @@ interface HistoricalPriceCache {
     fetchedAt: string;
 }
 
+/** Two decimals, or six digits for a coin worth less than one unit of the currency. */
+const roundQuote = (price: number): number => (Math.abs(price) >= 1 ? Math.round(price * 100) / 100 : Number(price.toPrecision(6)));
+
+/** How a curve is read from the prices of a coin by its id, for each time range (a year by default) */
+const COIN_CURVES: Readonly<Record<string, { points: number; period: SeriesPeriod; periodMs: number }>> = {
+    '1D': { points: 25, period: '1h', periodMs: DAY_MS / 24 },
+    '1W': { points: 43, period: '4h', periodMs: DAY_MS / 6 },
+    '1M': { points: 31, period: '1d', periodMs: DAY_MS },
+    '3M': { points: 92, period: '1d', periodMs: DAY_MS },
+    '1Y': { points: 366, period: '1d', periodMs: DAY_MS },
+    'ALL': { points: 262, period: '1w', periodMs: 7 * DAY_MS },
+};
+
 async function inPositionCurrency(points: HistoricalPricePoint[], quoteCurrency: string | undefined, pos: Position): Promise<HistoricalPricePoint[]> {
     // Today's rate for the whole series: an approximation, but the scale (USD vs EUR) is right.
     const rate = await quoteToPositionRate(quoteCurrency, pos);
     if (rate === 1) return points;
-    return points.map(point => ({ timestamp: point.timestamp, price: Math.round(point.price * rate * 100) / 100 }));
+    return points.map(point => ({ timestamp: point.timestamp, price: roundQuote(point.price * rate) }));
 }
 
 /**
@@ -795,7 +809,7 @@ export function getCachedRealPriceHistory(
                 }
                 return points.map(pt => ({
                     timestamp: pt.timestamp,
-                    price: Math.round(currencyService.convertAmount(pt.price, quoteCurrency, posCurrency) * 100) / 100,
+                    price: roundQuote(currencyService.convertAmount(pt.price, quoteCurrency, posCurrency)),
                 }));
             }
         }
@@ -870,9 +884,18 @@ export async function fetchRealPriceHistory(
     // Currency of `points`; undefined once they are estimated from the position's own price.
     let quoteCurrency: string | undefined;
 
-    // 2. Fetch from Yahoo Finance
+    // 2. Fetch from Yahoo Finance; a coin Yahoo names otherwise is read by its id
+    const recordedId = pos.type === 'Crypto' ? recordedCoinId(pos) : undefined;
+    const coinId = pos.type === 'Crypto' || ticker.endsWith('-USD') ? coinIdOf(coinSymbol(ticker), recordedId) : undefined;
+    const byId = coinId !== undefined && !yahooQuotes(coinSymbol(ticker), recordedId);
+    if (byId) {
+        const curve = COIN_CURVES[timeRange] ?? COIN_CURVES['1Y'];
+        const series = await fetchCoinSeries(coinId, Date.now() - (curve.points - 1) * curve.periodMs, curve.points, curve.period);
+        points = (series ?? []).map(point => ({ timestamp: point.timestamp, price: roundQuote(point.price) }));
+        quoteCurrency = 'USD';
+    }
     try {
-        const res = await fetchYahoo(`/v8/finance/chart/${encodeURIComponent(ticker)}`, `range=${rangeParam}&interval=${intervalParam}`, 6000);
+        const res = byId ? null : await fetchYahoo(`/v8/finance/chart/${encodeURIComponent(ticker)}`, `range=${rangeParam}&interval=${intervalParam}`, 6000);
 
         if (res?.ok) {
             const json = await res.json();
@@ -888,7 +911,7 @@ export async function fetchRealPriceHistory(
                         quoteCurrency = quote.currency;
                         points.push({
                             timestamp: timestamps[i] * 1000,
-                            price: Math.round(quote.price * 100) / 100
+                            price: roundQuote(quote.price)
                         });
                     }
                 }
@@ -899,23 +922,19 @@ export async function fetchRealPriceHistory(
     }
 
     // 3. Fallback for crypto via CoinGecko if Yahoo failed or returned empty
-    if (points.length === 0 && (pos.type === 'Crypto' || ticker.endsWith('-USD'))) {
+    if (points.length === 0 && coinId) {
         try {
-            const cleanSymbol = pos.symbol.replace('-USD', '').toUpperCase();
-            const geckoId = COINGECKO_MAP[cleanSymbol];
-            if (geckoId) {
-                const days = timeRange === '1D' ? '1' : timeRange === '1W' ? '7' : timeRange === '1M' ? '30' : timeRange === '3M' ? '90' : timeRange === '1Y' ? '365' : 'max';
-                const cgUrl = `https://api.coingecko.com/api/v3/coins/${geckoId}/market_chart?vs_currency=usd&days=${days}`;
-                const cgRes = await fetch(cgUrl, { signal: AbortSignal.timeout(5000) });
-                if (cgRes.ok) {
-                    const cgData = await cgRes.json();
-                    if (Array.isArray(cgData.prices)) {
-                        points = cgData.prices.map(([ts, p]: [number, number]) => ({
-                            timestamp: ts,
-                            price: Math.round(p * 100) / 100
-                        }));
-                        quoteCurrency = 'USD';
-                    }
+            const days = timeRange === '1D' ? '1' : timeRange === '1W' ? '7' : timeRange === '1M' ? '30' : timeRange === '3M' ? '90' : timeRange === '1Y' ? '365' : 'max';
+            const cgUrl = `https://api.coingecko.com/api/v3/coins/${encodeURIComponent(coinId)}/market_chart?vs_currency=usd&days=${days}`;
+            const cgRes = await fetch(cgUrl, { signal: AbortSignal.timeout(5000) });
+            if (cgRes.ok) {
+                const cgData = await cgRes.json();
+                if (Array.isArray(cgData.prices)) {
+                    points = cgData.prices.map(([ts, p]: [number, number]) => ({
+                        timestamp: ts,
+                        price: roundQuote(p)
+                    }));
+                    quoteCurrency = 'USD';
                 }
             }
         } catch {
@@ -971,8 +990,9 @@ export function generateHighPrecisionHistory(
     pointsCount: number = 252,
     volatility: number = 0.12
 ): HistoricalPricePoint[] {
-    const validStart = Math.max(startPrice > 0 ? startPrice : endPrice * 0.9, 0.01);
-    const validEnd = Math.max(endPrice > 0 ? endPrice : validStart, 0.01);
+    // A cent only stands in when no price is known: some coins are worth far less
+    const validStart = startPrice > 0 ? startPrice : endPrice > 0 ? endPrice * 0.9 : 0.01;
+    const validEnd = endPrice > 0 ? endPrice : validStart;
     const validCount = Math.max(pointsCount, 12);
 
     // Seeded pseudo-random generator based on symbol
@@ -1010,7 +1030,7 @@ export function generateHighPrecisionHistory(
         const price = Math.exp(drift + volatility * bridge);
         return {
             timestamp: startTime + i * dayMs,
-            price: Math.round(price * 100) / 100
+            price: roundQuote(price)
         };
     });
 }
