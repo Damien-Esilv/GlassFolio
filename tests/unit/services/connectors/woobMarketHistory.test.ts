@@ -21,6 +21,7 @@ import { accountCoverage } from '../../../../src/services/connectors/historyCove
 import { deleteOperation } from '../../../../src/services/import/operationEditService';
 import { instrumentService } from '../../../../src/services/instrumentService';
 import { buildLedger, buildRealizedEvents } from '../../../../src/services/portfolio/positionLedger';
+import type { UnifiedTransaction } from '../../../../src/types/types.backend';
 import type { WoobMovedSecurity, WoobOperation } from '../../../../src/services/connectors/woobClient';
 
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -213,6 +214,34 @@ describe('operations of a PEA read from the bank', () => {
         expect(heldOn(TODAY)).toEqual({ EUR: 600, [MONDE.isin]: 15, [AIR.isin]: 3 });
         expect(heldOn(day(-90))[MONDE.isin]).toBe(15);
         expect(unexplained().some(row => row.assetIsin === MONDE.isin && Number(row.quantity) > 0)).toBe(false);
+    });
+
+    it('keeps the balance of the bank on an account a file filled first, money paid in included (TGLA-375)', async () => {
+        const monde = await instrumentService.findOrCreateInstrument({ symbol: MONDE.isin, isin: MONDE.isin, name: MONDE.name, type: 'etf', denominationCurrency: 'EUR' });
+        const euros = await instrumentService.findOrCreateInstrument({ symbol: 'EUR', currencyCode: 'EUR', type: 'cash', denominationCurrency: 'EUR' });
+        const fromFile = (id: string, offset: number, fields: Partial<UnifiedTransaction>): UnifiedTransaction => ({
+            id, ownerId: 'u', accountId: 'acc-pea', instrumentId: monde.id, batchId: 'batch-file', rowHash: id, sourceOrigin: 'FILE', isSynthetic: false, isFiscal: true, sourceMode: 'history',
+            transactionDate: `${day(offset)}T09:00:00.000Z`, type: 'BUY', rawType: 'x', label: 'x', rawLabel: 'x', amountPrimary: '0', createdAt: `${day(offset)}T09:00:00.000Z`, updatedAt: `${day(offset)}T09:00:00.000Z`, version: 1, ...fields,
+        } as UnifiedTransaction);
+        db.saveUnifiedTransactions([
+            fromFile('utx-paid', -160, { type: 'DEPOSIT', instrumentId: euros.id, assetSymbol: 'EUR', amountPrimary: '1300', quantity: '1300', priceUnit: '1' }),
+            fromFile('utx-bought', -150, { assetIsin: MONDE.isin, assetSymbol: MONDE.isin, amountPrimary: '-220', quantity: '5', priceUnit: '44' }),
+        ]);
+        const connection = await connect();
+        await sync(connection.id, true);
+        expect(operations().map(row => row.externalId ?? row.id)).toEqual(['utx-paid', 'utx-bought', 'm-buy', 'm-coupon']);
+        expect(position('EUR')?.quantity).toBeCloseTo(600, 6);
+        const written = JSON.stringify(rows());
+        await sync(connection.id);
+        expect(JSON.stringify(rows())).toBe(written);
+
+        state = { ...state, holdings: [line(MONDE, '17', '44.2'), line(AIR, '3', '150'), cash('508')] };
+        await sync(connection.id);
+        expect(position('EUR')?.quantity).toBeCloseTo(508, 6);
+        state = { ...state, transactions: [op('m-late', -1, '-92', 'ACHAT COMPTANT', { ...MONDE, quantity: '2', unitValue: '45' })] };
+        await sync(connection.id);
+        expect(position('EUR')?.quantity).toBeCloseTo(508, 6);
+        expect(position(MONDE.isin)?.quantity).toBe(17);
     });
 
     it('after a long absence, reads from the last read on', async () => {

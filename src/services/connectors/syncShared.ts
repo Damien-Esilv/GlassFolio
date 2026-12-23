@@ -11,6 +11,7 @@ import { getAccountContext } from '../import/accountContext';
 import { instrumentService, type AssetHint } from '../instrumentService';
 import { isinResolver } from '../market/isinResolver';
 import { buildLedger, overdraftRule, quantityDelta } from '../portfolio/positionLedger';
+import { readSettledJournal } from '../portfolio/settledJournal';
 import { decimalText } from '../../utils/decimal';
 import { connectionService } from './connectionService';
 import { holdingStatements, type StatementLine } from './holdingStatements';
@@ -116,7 +117,7 @@ export function assetKeyReader(): (row: Pick<UnifiedTransaction, 'instrumentId' 
 export function journalQuantities(accountId: string): Map<string, number> {
     const keyOf = assetKeyReader();
     const quantities = new Map<string, number>();
-    for (const entry of buildLedger(db.getUnifiedTransactionsByAccount(accountId), { allowsOverdraft: overdraftRule(db.getAccounts()) }).values()) {
+    for (const entry of buildLedger(readSettledJournal(accountId), { allowsOverdraft: overdraftRule(db.getAccounts()) }).values()) {
         const key = keyOf(entry.lastTx);
         if (!key) continue;
         quantities.set(key, (quantities.get(key) ?? 0) + entry.state.quantity);

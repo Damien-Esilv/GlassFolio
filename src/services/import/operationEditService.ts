@@ -166,7 +166,7 @@ export async function updateOperation(id: string, input: ManualEntryInput, optio
     // Another kind, or money instead of units of an asset: what the source said of the operation no longer holds
     const kindChanged = originalKind !== input.kind || isStoredInUnits(original, originalKind) !== isInUnits(input);
     const manual = original.sourceOrigin === 'MANUAL';
-    const { assumedUnitCost, inKind, positionRate: _positionRate, ...kept } = original.metadata ?? {};
+    const { assumedUnitCost, inKind, positionRate: _positionRate, cashRate: _cashRate, ...kept } = original.metadata ?? {};
     const metadata = {
         ...kept,
         ...(assumedUnitCost !== undefined && sameDayAndAsset(original, input) ? { assumedUnitCost } : {}),

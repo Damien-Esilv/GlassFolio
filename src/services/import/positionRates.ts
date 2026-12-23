@@ -15,7 +15,8 @@ const MAX_WAIT_MS = 8_000;
 const isCurrency = (code: string): boolean => (VALID_FIAT_CURRENCIES as readonly string[]).includes(code);
 const carriesMoney = (tx: UnifiedTransaction): boolean => [tx.amountPrimary, tx.priceUnit, tx.feeAmount].some(value => Boolean(parseFloat(value ?? '')));
 
-async function ratesTo(target: string, currencies: string[]): Promise<HistoricalRateLookup | undefined> {
+/** Daily rates of some currencies in another one, or undefined when they cannot be had in time. */
+export async function ratesTo(target: string, currencies: string[]): Promise<HistoricalRateLookup | undefined> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tooLong = new Promise<undefined>(resolve => { timer = setTimeout(() => resolve(undefined), MAX_WAIT_MS); });
     try {
