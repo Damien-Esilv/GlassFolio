@@ -12,6 +12,8 @@ export const VAULT_MAX_RECORDS = 64;
 export const VAULT_MAX_TOTAL_BYTES = 10 * 1024 * 1024; // 10 485 760 bytes (10 MB)
 export const VAULT_MAX_RECORD_BYTES = 5 * 1024 * 1024; // 5 242 880 bytes (5 MB)
 export const VAULT_MAX_HEADER_BYTES = 64 * 1024; // 65 536 bytes (64 KB)
+/** Online, the browser keeps a copy of the vault in its local storage, which holds 5 MiB per site: it fills up first */
+export const BROWSER_COPY_MAX_BYTES = 5 * 1024 * 1024;
 export const VAULT_QUOTA_WARNING_RATIO = 0.8;
 
 export type VaultQuotaReason = 'storage_limit' | 'record_limit' | 'record_size' | 'header_size';

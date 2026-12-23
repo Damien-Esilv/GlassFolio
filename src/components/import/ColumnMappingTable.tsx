@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, MinusCircle } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Button from '../Button';
+import Pager from '../ui/Pager';
 import { MAPPABLE_FIELDS } from '../../hooks/importHooks';
 import type { MappableField, MappingColumn, MappingSummary } from '../../hooks/importHooks';
 import type { FieldMappings } from '../../services/import/importManager';
@@ -245,19 +246,14 @@ const ColumnMappingTable: React.FC<ColumnMappingTableProps> = ({
                 </div>
             )}
 
-            {pageCount > 1 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-secondary">
-                    <span>{t('importWizard.mapping.match.pagination.range', { from: start + 1, to: start + shown.length, total: visible.length })}</span>
-                    <div className="flex gap-2">
-                        <Button size="sm" variant="secondary" disabled={current === 0} onClick={() => setPage(current - 1)}>
-                            {t('importWizard.mapping.match.pagination.previous')}
-                        </Button>
-                        <Button size="sm" variant="secondary" disabled={current >= pageCount - 1} onClick={() => setPage(current + 1)}>
-                            {t('importWizard.mapping.match.pagination.next')}
-                        </Button>
-                    </div>
-                </div>
-            )}
+            <Pager
+                page={current}
+                pageCount={pageCount}
+                range={t('importWizard.mapping.match.pagination.range', { from: start + 1, to: start + shown.length, total: visible.length })}
+                previousLabel={t('importWizard.mapping.match.pagination.previous')}
+                nextLabel={t('importWizard.mapping.match.pagination.next')}
+                onChange={setPage}
+            />
 
             <p className="text-xs text-secondary">{t('importWizard.mapping.match.requiredLegend')}</p>
         </section>

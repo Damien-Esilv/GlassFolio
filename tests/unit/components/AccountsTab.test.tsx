@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '../../../src/i18n';
 
@@ -15,6 +15,8 @@ const service = vi.hoisted(() => ({
   renameAccount: vi.fn(async () => ({ success: true })),
   deleteAccount: vi.fn(async () => ({ success: true, operations: 2 })),
   deleteInstitution: vi.fn(async () => ({ success: true, operations: 2 })),
+  setInstitutionDetails: vi.fn(async (_id: string, _details: unknown): Promise<{ success: boolean; error?: string }> => ({ success: true })),
+  setAccountDetails: vi.fn(async (_id: string, _details: unknown): Promise<{ success: boolean; error?: string }> => ({ success: true })),
 }));
 vi.mock('../../../src/services/accountManagementService', () => ({ accountManagementService: service }));
 
@@ -25,8 +27,8 @@ service.listInstitutions.mockResolvedValue([
     { id: 'acc-pea', name: 'PEA CATAU', type: 'investment', wrapperType: 'PEA', currency: 'EUR', operations: 7, syncedBy: { connectionId: 'c1', label: 'BoursoBank', sourceId: 'woob' } },
   ] },
   { id: 'inst-old', name: 'Old broker', type: 'broker', accounts: [
-    { id: 'acc-cto', name: 'CTO', type: 'investment', wrapperType: 'CTO', currency: 'EUR', operations: 2, syncedBy: null },
-  ] },
+    { id: 'acc-cto', name: 'CTO', type: 'investment', wrapperType: 'CTO', currency: 'EUR', operations: 2, syncedBy: null, openedAt: '2019-05-02T09:00:00.000Z', closedAt: '2025-03-31', numberEnding: '1234' },
+  ], legalName: 'Old Broker Ltd' },
 ]);
 
 describe('<AccountsTab />', () => {
@@ -46,5 +48,43 @@ describe('<AccountsTab />', () => {
     expect(screen.getByRole('alert').textContent).toContain('its 2 operations');
     fireEvent.click(screen.getByRole('button', { name: 'Confirm deletion' }));
     await waitFor(() => expect(service.deleteAccount).toHaveBeenCalledWith('acc-cto'));
+  });
+
+  it('completes what a declaration asks about an institution, and shows why it is refused', async () => {
+    render(<MemoryRouter><AccountsTab /></MemoryRouter>);
+    const toggle = await screen.findByRole('button', { name: 'Details of Old broker' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const form = within(screen.getByRole('form', { name: 'Details of Old broker' }));
+    expect((form.getByLabelText('Registered name') as HTMLInputElement).value).toBe('Old Broker Ltd');
+    fireEvent.change(form.getByLabelText('Postal address'), { target: { value: '1 Main Street, Dublin' } });
+    fireEvent.change(form.getByLabelText('Website'), { target: { value: 'nowhere' } });
+    service.setInstitutionDetails.mockResolvedValueOnce({ success: false, error: 'invalid_website' });
+    fireEvent.click(form.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(form.getByRole('alert').textContent).toContain('website'));
+    expect(service.setInstitutionDetails).toHaveBeenCalledWith('inst-old', { legalName: 'Old Broker Ltd', address: '1 Main Street, Dublin', website: 'nowhere' });
+    fireEvent.click(form.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Details of Old broker' })).toBeNull());
+  });
+
+  it('completes the dates and the end of the number of an account, and says when it is closed', async () => {
+    render(<MemoryRouter><AccountsTab /></MemoryRouter>);
+    expect(await screen.findByText(/Closed on Mar 31, 2025/)).toBeTruthy();
+    expect(screen.getByText(/…1234/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Details of CTO' }));
+    const form = within(screen.getByRole('form', { name: 'Details of CTO' }));
+    // The date field takes a day, whatever is stored
+    expect((form.getByLabelText('Opening date') as HTMLInputElement).value).toBe('2019-05-02');
+    fireEvent.change(form.getByLabelText('Closing date'), { target: { value: '' } });
+    fireEvent.click(form.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(service.setAccountDetails).toHaveBeenCalledWith('acc-cto', { openedAt: '2019-05-02', closedAt: '', numberEnding: '1234' }));
+  });
+
+  it('asks nothing about a wallet, held with no institution', async () => {
+    service.listInstitutions.mockResolvedValueOnce([{ id: 'inst-cold', name: 'Ledger', type: 'wallet', accounts: [{ id: 'acc-cold', name: 'Cold', type: 'crypto_spot', currency: 'EUR', operations: 0, syncedBy: null }] }]);
+    render(<MemoryRouter><AccountsTab /></MemoryRouter>);
+    expect(await screen.findByText('Cold')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Details of/ })).toBeNull();
   });
 });

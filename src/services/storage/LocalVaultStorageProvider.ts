@@ -281,6 +281,32 @@ export class LocalVaultStorageProvider implements IStorageProvider {
         if (await this.flush()) browserKeys.forEach(key => this.browser.removeItem(key));
     }
 
+    /**
+     * The other vault left in this browser, as it is stored (still encrypted), so the user can keep a copy before
+     * discarding it. Null when there is none.
+     */
+    exportBrowserCopy(): string | null {
+        const keys = this.browser.keys().filter(isServerPersistedKey);
+        if (keys.length === 0) return null;
+        const entries: Record<string, string> = {};
+        for (const key of keys) {
+            const value = this.browser.getItem(key);
+            if (value !== null) entries[key] = value;
+        }
+        return JSON.stringify({ format: 'glassfolio-browser-vault-copy', version: 1, exportedAt: new Date().toISOString(), entries }, null, 2);
+    }
+
+    /**
+     * Deletes the other vault left in this browser. Only its vault keys go; the server vault and the device
+     * preferences (theme, language, consent) are untouched. Returns how many keys were removed.
+     */
+    discardBrowserCopy(): number {
+        const keys = this.browser.keys().filter(isServerPersistedKey);
+        keys.forEach(key => this.browser.removeItem(key));
+        this.patchStatus({ legacyBrowserVaultIgnored: false });
+        return keys.length;
+    }
+
     // ── IStorageProvider ─────────────────────────────────────────────────────────
 
     private routesToServer(key: string): boolean {

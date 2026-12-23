@@ -151,11 +151,14 @@
         "id": "external",
         "title": "6. Flux Réseau Externes & Données de Marché",
         "paragraphs": [
-          "Afin de fournir des valorisations de portefeuille en direct et des capacités d'IA, votre navigateur peut établir des connexions réseau directes vers les points de terminaison suivants :"
+          "Pour valoriser votre portefeuille, le synchroniser et faire fonctionner l'assistant IA, votre navigateur peut se connecter directement aux services suivants. Ceux qui refusent les appels d'un navigateur (Yahoo Finance, OpenFIGI, SnapTrade, Solana) passent par un relais de GlassFolio, qui ne garde ni ne journalise rien :"
         ],
         "items": [
-          "Yahoo Finance & CoinGecko : Requêtes HTTP depuis votre navigateur (ou via le proxy local) pour les cours de marché en temps réel et les taux de change (mis en cache locale avec un TTL de 15 minutes). Ces services reçoivent votre adresse IP et les symboles boursiers (tickers) consultés, sans aucune information sur vos montants, soldes ou transactions.",
-          "Fournisseurs d'IA configurés par l'utilisateur : Si vous configurez une clé d'API personnelle (OpenAI, Anthropic, Groq, OpenRouter), les requêtes sont envoyées directement depuis votre navigateur au fournisseur sélectionné, selon ses propres conditions. Alternativement, vous pouvez utiliser Ollama en local pour une assistance IA 100 % hors-ligne, sans aucune fuite de données.",
+          "Yahoo Finance, CoinGecko et DefiLlama : cours de marché du moment (gardés 15 minutes en cache local), cours anciens dont le calcul de l'impôt a besoin, et taux de change. La Banque centrale européenne (BCE) donne aussi des taux de change et d'emprunt, et OpenFIGI retrouve le symbole d'un titre à partir de son code ISIN. Ces services reçoivent votre adresse IP, les symboles ou codes consultés et les dates demandées, sans aucune information sur vos montants, soldes ou transactions.",
+          "Wallets crypto en lecture seule (facultatif) : les adresses publiques que vous saisissez sont envoyées à des services qui lisent la blockchain, pour connaître leur solde et leurs opérations. Il s'agit de Blockstream (Bitcoin), de PublicNode, de Blockscout et de l'explorateur d'Optimism (Ethereum et réseaux compatibles), de Routescan (Avalanche), de Liquify (THORChain), des serveurs publics de Solana, et d'Etherscan seulement si vous avez enregistré votre propre clé. Ces services peuvent rapprocher ces adresses entre elles et de votre adresse IP. Une clé publique étendue (xpub) ne quitte jamais votre appareil : seules les adresses qu'elle produit sont envoyées.",
+          "Courtiers reliés par SnapTrade (facultatif) : GlassFolio demande à SnapTrade vos positions et vos opérations, avec votre propre clé. Cette clé reste chiffrée dans votre coffre : seule une signature est envoyée avec chaque demande.",
+          "Estimation d'un bien immobilier (facultatif) : geo.api.gouv.fr, data.gouv.fr et l'Insee reçoivent la commune ou la zone du bien, jamais son adresse complète ni sa valeur. Cote d'une montre (facultatif) : WatchCharts reçoit la marque et la référence, avec votre propre clé.",
+          "Fournisseurs d'IA configurés par l'utilisateur : Si vous configurez une clé d'API personnelle (OpenAI, Anthropic, Google Gemini, Groq, OpenRouter), les requêtes sont envoyées directement depuis votre navigateur au fournisseur sélectionné, selon ses propres conditions. Alternativement, vous pouvez utiliser Ollama en local pour une assistance IA 100 % hors-ligne, sans aucune fuite de données.",
           "Ressources statiques : Tailwind CSS et l'ensemble des dépendances sont compilés au build et servis directement par GlassFolio ('self'). Aucun CDN tiers n'est appelé pour le CSS. La police Inter est hébergée localement et n'appelle aucun service Google."
         ]
       },
@@ -245,9 +248,24 @@
         "location": "États-Unis"
       },
       "marketData": {
-        "name": "Yahoo Finance, CoinGecko",
+        "name": "Yahoo Finance, CoinGecko, DefiLlama, BCE, OpenFIGI",
         "purpose": "Cours de marché et taux de change (appels depuis votre navigateur)",
         "location": "États-Unis / mondial"
+      },
+      "walletData": {
+        "name": "Blockstream, PublicNode, Blockscout, Routescan, Liquify, Solana, Etherscan",
+        "purpose": "Soldes et opérations des wallets crypto que vous suivez, à partir de leurs adresses publiques",
+        "location": "Selon le réseau, y compris hors UE"
+      },
+      "snaptrade": {
+        "name": "SnapTrade (Passiv Inc.)",
+        "purpose": "Positions et opérations de vos courtiers, uniquement avec votre propre clé",
+        "location": "Canada"
+      },
+      "publicData": {
+        "name": "geo.api.gouv.fr, data.gouv.fr, Insee",
+        "purpose": "Estimation d'un bien immobilier, à partir de sa commune",
+        "location": "UE (France)"
       },
       "aiProviders": {
         "name": "Fournisseurs d'IA (BYOK)",
@@ -296,7 +314,7 @@
         "id": "disclaimer",
         "title": "5. Avertissement Légal : Absence de Conseil Financier et Fiscal (AMF / DGFiP)",
         "paragraphs": [
-          "Les simulations fiscales (PFU vs Barème Progressif Case 2OP, cases Cerfa 2042 / 2074 / 3916) et les projections d'érosion des frais ETF sont calculées à partir des données saisies par l'utilisateur et des barèmes légaux connus. L'utilisateur demeure seul responsable de la vérification de ses déclarations officielles auprès de la DGFiP ou d'un professionnel qualifié (expert-comptable, avocat fiscaliste)."
+          "Les simulations fiscales (PFU vs Barème Progressif Case 2OP, formulaires français 2042 / 2042-C / 2086 / 3916, britanniques SA100 / SA108) et les projections d'érosion des frais ETF sont calculées à partir des données saisies par l'utilisateur et des barèmes légaux connus. L'utilisateur demeure seul responsable de la vérification de ses déclarations officielles auprès de l'administration fiscale (DGFiP en France, HMRC au Royaume-Uni) ou d'un professionnel qualifié (expert-comptable, avocat fiscaliste)."
         ],
         "callout": {
           "tone": "warning",

@@ -2,8 +2,8 @@
  * Tax Engine — Pure Fiscal Calculation Functions
  * 
  * This module contains PURE functions with NO side effects and NO DB access.
- * All data is passed in as parameters. The orchestration layer (taxService.ts)
- * is responsible for loading data from the DB and calling these functions.
+ * All data is passed in as parameters: the French tax module (services/tax/jurisdictions/fr)
+ * calls these functions on the data that services/tax/taxReportService.ts loads.
  * 
  * Each function returns results with a `confidence` field indicating data quality.
  * 
@@ -18,7 +18,6 @@ import {
     Instrument,
     TaxableEvent,
     TaxSummaryResult,
-    ForeignAccountObligation,
     FormCaseMapping,
     FiscalConfidence,
     FiscalProfile,
@@ -49,6 +48,12 @@ import {
     sortChronologically,
     QTY_EPSILON,
 } from '../portfolio/positionLedger';
+import { readOwnMoves } from '../portfolio/ownTransfers';
+import { explicitQuantity, type CryptoPriceLookup } from '../tax/engine/cryptoRows';
+import { convertToCurrency, isLendingHolding, taxClassOf, type RateLookup } from '../tax/engine/transactions';
+import { withholdingByIncome } from '../tax/engine/withholding';
+import { frCryptoGains } from '../tax/jurisdictions/fr/cryptoGains';
+import { eventCurrency, fxFlags } from './eventCurrency';
 
 // ============================================================================
 // HELPER TYPES
@@ -60,18 +65,17 @@ export interface EnrichedTransaction extends UnifiedTransaction {
     instrument?: Instrument;
     resolvedWrapperType?: WrapperType;
     /**
-     * Set by `convertToEur`: the amounts are in EUR ('converted' at a known rate, 'estimated' at an
+     * Set by `convertToCurrency`: the amounts are in the currency of the tax ('converted' at a known rate, 'estimated' at an
      * approximate one) or still in their own currency because no rate was found ('missing').
      */
     fxStatus?: 'eur' | 'converted' | 'estimated' | 'missing';
 }
 
-/** EUR value of one unit of `currency` on `date` (YYYY-MM-DD); `estimated` when it is not that day's rate */
-export type EurRateLookup = (currency: string, date: string) => { rate: number; estimated: boolean } | undefined;
-
 export interface TaxSummaryOptions {
     /** Historical exchange rates: French tax converts every amount at the rate of its operation's date */
-    rateToEur?: EurRateLookup;
+    rateToEur?: RateLookup;
+    /** Market prices in euros on the days the crypto calculation needs them (TGLA-358) */
+    cryptoPriceAt?: CryptoPriceLookup;
 }
 
 interface CostBasisEntry {
@@ -138,94 +142,6 @@ function enrichTransactions(
     });
 }
 
-/**
- * Determine if a transaction is a crypto instrument.
- */
-function isCryptoTransaction(tx: EnrichedTransaction): boolean {
-    return tx.instrument?.type === 'crypto';
-}
-
-/**
- * Determine if a transaction represents a taxable cession to fiat.
- * Crypto-to-crypto exchanges are tax-neutral under current French rules.
- */
-function isCryptoToFiatCession(tx: EnrichedTransaction): boolean {
-    if (!isCryptoTransaction(tx)) return false;
-    if (tx.type !== 'SELL') return false;
-    // A SELL of crypto is treated as a cession to fiat (taxable)
-    // unless the counterpart is another crypto (which would be recorded differently)
-    return true;
-}
-
-// ============================================================================
-// SHARED HELPERS FOR CAPITAL GAINS
-// ============================================================================
-
-/** Currency of a taxable event: the currency of the row's amounts */
-function eventCurrency(tx: EnrichedTransaction): string {
-    if (tx.fxStatus && tx.fxStatus !== 'missing') return 'EUR';
-    return tx.originalCurrency || tx.instrument?.denominationCurrency || 'EUR';
-}
-
-/** Amounts in a foreign currency with no recorded exchange rate cannot be declared in EUR as is */
-function lacksFxRate(currency: string, tx: EnrichedTransaction): boolean {
-    if (tx.fxStatus) return tx.fxStatus === 'missing';
-    return currency !== 'EUR' && !tx.fxRate;
-}
-
-/** missingData flags of a row's currency conversion */
-function fxFlags(tx: EnrichedTransaction): string[] {
-    if (lacksFxRate(eventCurrency(tx), tx)) return ['fx_rate_missing'];
-    return tx.fxStatus === 'estimated' ? ['fx_rate_estimated'] : [];
-}
-
-const scaleDecimal = (value: string | undefined, rate: number): string | undefined => {
-    if (value === undefined || value === '') return value;
-    const n = parseFloat(value);
-    return Number.isFinite(n) ? String(n * rate) : value;
-};
-
-/**
- * Converts every amount to EUR at the rate of the operation's date (art. 150-0 D: acquisition and
- * cession prices are each converted on their own date). Quantities are left as they are.
- *
- * A row's amounts are in its `originalCurrency`, else in its account's currency. The row's own
- * `fxRate` (original currency → account currency) is used when the account is in EUR.
- */
-export function convertToEur(txs: EnrichedTransaction[], rateToEur?: EurRateLookup): EnrichedTransaction[] {
-    return txs.map(tx => {
-        const currency = (tx.originalCurrency || tx.account?.defaultCurrency || tx.instrument?.denominationCurrency || 'EUR').toUpperCase();
-        if (currency === 'EUR') return { ...tx, fxStatus: 'eur' };
-
-        const ownRate = parseFloat(tx.fxRate || '');
-        const accountInEur = (tx.account?.defaultCurrency || 'EUR').toUpperCase() === 'EUR';
-        let rate: number | undefined;
-        let estimated = false;
-        if (tx.originalCurrency && accountInEur && Number.isFinite(ownRate) && ownRate > 0) {
-            rate = ownRate;
-        } else {
-            const found = rateToEur?.(currency, tx.transactionDate.slice(0, 10));
-            if (found && found.rate > 0) {
-                rate = found.rate;
-                estimated = found.estimated;
-            }
-        }
-        if (rate === undefined) return { ...tx, fxStatus: 'missing' };
-
-        // A fee paid in another asset (e.g. BNB) is not an amount of this currency
-        const feeInCurrency = !tx.feeAsset || tx.feeAsset.toUpperCase() === currency;
-        return {
-            ...tx,
-            amountPrimary: scaleDecimal(tx.amountPrimary, rate) ?? tx.amountPrimary,
-            priceUnit: scaleDecimal(tx.priceUnit, rate),
-            feeAmount: feeInCurrency ? scaleDecimal(tx.feeAmount, rate) : tx.feeAmount,
-            feeAsset: feeInCurrency && tx.feeAsset ? 'EUR' : tx.feeAsset,
-            taxAmount: scaleDecimal(tx.taxAmount, rate),
-            fxStatus: estimated ? 'estimated' : 'converted',
-        };
-    });
-}
-
 const symbolOf = (tx: EnrichedTransaction): string =>
     tx.assetSymbol || tx.instrument?.marketIdentifier.symbol || '';
 
@@ -253,16 +169,19 @@ export function calculateCTOCapitalGains(
     const events: TaxableEvent[] = [];
     const yearEnd = new Date(`${parseInt(fiscalYear) + 1}-01-01T00:00:00Z`).getTime();
 
-    // Group transactions by (accountId, instrumentId) for CTO accounts only
+    // One weighted average per security across every taxable account of the household (art. 150-0 D, 3):
+    // the same share bought in two brokerage accounts has a single PMP. Precious metals, collectibles, vehicles
+    // and property follow their own regimes and never enter this calculation.
+    const candidates = allTransactions.filter(tx => isTaxableWrapper(tx.resolvedWrapperType)
+        && taxClassOf(tx.instrument) === 'securities'
+        && Boolean(tx.instrumentId)
+        && new Date(tx.transactionDate).getTime() < yearEnd);
+    // Moving shares between two of the user's own accounts is neither a sale nor a purchase
+    const { neutral } = readOwnMoves(candidates, tx => tx.instrumentId, resolveQuantity);
     const groups = new Map<string, EnrichedTransaction[]>();
-
-    for (const tx of allTransactions) {
-        if (!isTaxableWrapper(tx.resolvedWrapperType)) continue;
-        if (isCryptoTransaction(tx)) continue; // Crypto handled separately
-        if (!tx.instrumentId || tx.instrument?.type === 'cash') continue;
-        if (new Date(tx.transactionDate).getTime() >= yearEnd) continue;
-
-        const key = `${tx.accountId}:${tx.instrumentId}`;
+    for (const tx of candidates) {
+        if (neutral.has(tx.id)) continue;
+        const key = tx.instrumentId;
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key)!.push(tx);
     }
@@ -318,197 +237,13 @@ export function calculateCTOCapitalGains(
 }
 
 // ============================================================================
-// CRYPTO GAINS — Art. 150 VH bis CGI
-// ============================================================================
-
-/** A transfer between own wallets: the deposit arrives within a week, minus at most 2% network fees */
-const TRANSFER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-const TRANSFER_FEE_TOLERANCE = 0.02;
-
-/**
- * Pair each crypto DEPOSIT with the WITHDRAW it comes from (same asset, same amount minus
- * network fees, within a week). Both legs are tax-neutral: moving coins between your own wallets
- * is neither a cession nor an acquisition.
- */
-function findOwnTransfers(cryptoTxs: EnrichedTransaction[]): Set<string> {
-    const neutral = new Set<string>();
-    const withdrawals = cryptoTxs.filter(tx => tx.type === 'WITHDRAW');
-    const time = (tx: EnrichedTransaction): number => new Date(tx.transactionDate).getTime();
-
-    for (const deposit of cryptoTxs.filter(tx => tx.type === 'DEPOSIT')) {
-        const received = resolveQuantity(deposit);
-        let source: EnrichedTransaction | undefined;
-        let closest = Infinity;
-
-        for (const withdrawal of withdrawals) {
-            if (neutral.has(withdrawal.id) || symbolOf(withdrawal) !== symbolOf(deposit)) continue;
-            const sent = resolveQuantity(withdrawal);
-            if (sent <= 0 || received > sent * (1 + 1e-9) || (sent - received) / sent > TRANSFER_FEE_TOLERANCE) continue;
-            const gap = Math.abs(time(withdrawal) - time(deposit));
-            if (gap <= TRANSFER_WINDOW_MS && gap < closest) {
-                source = withdrawal;
-                closest = gap;
-            }
-        }
-
-        if (source) {
-            neutral.add(source.id);
-            neutral.add(deposit.id);
-        }
-    }
-
-    return neutral;
-}
-
-/**
- * Calculate crypto capital gains using the French formula (Art. 150 VH bis).
- * 
- * Formula per cession:
- *   Plus-value = Prix de cession − (Prix total d'acquisition × Prix de cession / Valeur globale du portefeuille)
- * 
- * Key rules:
- *   - After every cession (this year or an earlier one) the total acquisition price is reduced
- *     by the fraction of it contained in the cession price
- *   - The portfolio value is that of ALL crypto assets held just before the cession; assets with
- *     no known price are left out and flagged `portfolio_valuation_incomplete`
- *   - Moves between own wallets (withdrawal + matching deposit) are neutral
- *   - Crypto-to-crypto exchanges are tax-neutral
- *   - Only cessions to fiat (or payment for goods/services) trigger taxation
- *   - Below 305€ total annual cessions: exempt (but still declarable)
- *   - Losses can offset gains within the same year but NOT carried forward
- */
-export function calculateCryptoGains(
-    allTransactions: EnrichedTransaction[],
-    fiscalYear: string,
-    rules: FiscalYearRules
-): TaxableEvent[] {
-    const events: TaxableEvent[] = [];
-    const yearEnd = new Date(`${parseInt(fiscalYear) + 1}-01-01T00:00:00Z`).getTime();
-
-    // Global crypto portfolio, replayed chronologically up to the end of the fiscal year
-    const cryptoTxs = sortChronologically(allTransactions.filter(tx => isCryptoTransaction(tx) && tx.isFiscal));
-    const ownTransfers = findOwnTransfers(cryptoTxs);
-
-    // Total acquisition price of the whole portfolio (reduced after every cession)
-    let totalAcquisitionCost = 0;
-    const holdings = new Map<string, number>();
-    const lastPrice = new Map<string, number>();
-    const addHolding = (symbol: string, delta: number): void => {
-        holdings.set(symbol, Math.max(0, (holdings.get(symbol) ?? 0) + delta));
-    };
-    // Coins that left the portfolio without a matching deposit (sent elsewhere, spent, given)
-    let unmatchedExit = false;
-
-    /** Value of every held asset at its last known price */
-    const valuePortfolio = (): { value: number; priceMissing: boolean } => {
-        let value = 0;
-        let priceMissing = false;
-        for (const [asset, held] of holdings) {
-            if (held <= QTY_EPSILON) continue;
-            const price = lastPrice.get(asset);
-            if (price === undefined) priceMissing = true;
-            else value += held * price;
-        }
-        return { value, priceMissing };
-    };
-
-    for (const tx of cryptoTxs) {
-        if (new Date(tx.transactionDate).getTime() >= yearEnd) break;
-        if (ownTransfers.has(tx.id)) continue;
-
-        const symbol = symbolOf(tx);
-        const quantity = resolveQuantity(tx);
-        const gross = resolveGrossValue(tx, quantity);
-        const fees = resolveFee(tx);
-        const explicitPrice = parseFloat(tx.priceUnit || '0');
-        const unitPrice = explicitPrice > 0 ? explicitPrice : (quantity > 0 && gross > 0 ? gross / quantity : undefined);
-        if (unitPrice !== undefined) lastPrice.set(symbol, unitPrice);
-
-        if (tx.type === 'BUY' || tx.type === 'DEPOSIT') {
-            totalAcquisitionCost += gross + fees;
-            addHolding(symbol, quantity);
-        } else if (tx.type === 'INCOME') {
-            // Staking, airdrop, mining: the coins join the portfolio at a zero acquisition price
-            // (their value is not a price paid), so they raise its value but not its cost.
-            addHolding(symbol, quantity);
-        } else if (tx.type === 'SWAP') {
-            // Crypto-to-crypto exchange: neutral (no cession, no acquisition price), only the
-            // composition changes. Each leg is a row; its sign says whether the coin leaves or arrives.
-            const signed = parseFloat(tx.quantity || tx.amountPrimary || '0');
-            addHolding(symbol, signed < 0 ? -quantity : quantity);
-        } else if (tx.type === 'EXPENSE') {
-            // Network or platform fee paid in the coin itself
-            addHolding(symbol, -quantity);
-        } else if (tx.type === 'WITHDRAW') {
-            // Sent out of the tracked wallets with no matching deposit: the coins leave the portfolio,
-            // with the share of the acquisition price they carried.
-            const { value } = valuePortfolio();
-            const leaving = unitPrice !== undefined ? quantity * unitPrice : 0;
-            if (value > 0 && leaving > 0) {
-                totalAcquisitionCost = Math.max(0, totalAcquisitionCost * (1 - Math.min(1, leaving / value)));
-            }
-            addHolding(symbol, -quantity);
-            unmatchedExit = true;
-        } else if (isCryptoToFiatCession(tx)) {
-            // Value of every held asset just before the cession, at its last known price
-            const { value: portfolioValue, priceMissing } = valuePortfolio();
-
-            const cessionPrice = gross;
-            const fractionOfPortfolio = portfolioValue > 0 ? Math.min(1, cessionPrice / portfolioValue) : 0;
-            const costBasisForCession = totalAcquisitionCost * fractionOfPortfolio;
-            const taxableAmount = cessionPrice - costBasisForCession - fees;
-
-            if (getFiscalYearFromDate(tx.transactionDate) === fiscalYear) {
-                const currency = eventCurrency(tx);
-                const missingData: string[] = [];
-                const confidence: FiscalConfidence = portfolioValue > 0 ? 'estimated' : 'insufficient_data';
-                if (confidence === 'estimated') {
-                    missingData.push('portfolio_valuation_approximated');
-                    if (priceMissing) missingData.push('portfolio_valuation_incomplete');
-                }
-                if (unmatchedExit) missingData.push('crypto_withdrawal_unmatched');
-                missingData.push(...fxFlags(tx));
-
-                events.push({
-                    transactionIds: [tx.id],
-                    fiscalYear,
-                    eventType: taxableAmount >= 0 ? 'crypto_gain' : 'crypto_loss',
-                    symbol,
-                    instrumentName: tx.instrument?.name || symbol,
-                    accountId: tx.accountId,
-                    wrapperType: tx.resolvedWrapperType,
-                    grossAmount: cessionPrice,
-                    acquisitionCost: costBasisForCession,
-                    taxableAmount,
-                    fees,
-                    currency,
-                    eventDate: tx.transactionDate,
-                    confidence,
-                    explanation: `Art. 150 VH bis: Cession ${cessionPrice.toFixed(2)} − (${totalAcquisitionCost.toFixed(2)} × ${cessionPrice.toFixed(2)} / ${portfolioValue.toFixed(2)}) = ${taxableAmount.toFixed(2)}`,
-                    explanationKey: 'crypto',
-                    explanationParams: { cession: cessionPrice, totalCost: totalAcquisitionCost, portfolioValue, fees, net: taxableAmount },
-                    legalReference: CGI_ARTICLES.ART_150_VH_BIS,
-                    missingData: missingData.length > 0 ? missingData : undefined,
-                });
-            }
-
-            // The acquisition price carried forward shrinks by the share contained in this cession,
-            // whether or not it falls in the declared year
-            totalAcquisitionCost = Math.max(0, totalAcquisitionCost - costBasisForCession);
-            holdings.set(symbol, Math.max(0, (holdings.get(symbol) ?? 0) - quantity));
-        }
-    }
-
-    return events;
-}
-
-// ============================================================================
 // DIVIDEND / INCOME TAX
 // ============================================================================
 
 /**
  * Calculate tax on dividends and interest income for a fiscal year.
  */
+
 export function calculateDividendTax(
     allTransactions: EnrichedTransaction[],
     fiscalYear: string,
@@ -523,13 +258,17 @@ export function calculateDividendTax(
         return tx.type === 'INCOME' || tx.subType === 'DIVIDEND' || tx.subType === 'INTEREST';
     });
 
+    const withheld = withholdingByIncome(allTransactions);
+
     for (const tx of incomeTxs) {
         // Income kept inside a tax wrapper (PEA, assurance-vie, PER, livret) is not taxed when received:
         // the wrapper's own rules apply on withdrawal, if ever.
         if (!isTaxableWrapper(tx.resolvedWrapperType)) continue;
+        // Coins received in kind are no income yet: they are taxed when sold, at no cost (see frCryptoRewards)
+        if (tx.instrument?.type === 'crypto' && explicitQuantity(tx) > 0) continue;
         // Signed: a reversed (negative) dividend lowers the year's income instead of adding to it
         const amount = parseFloat(tx.amountPrimary || '0');
-        const withholdingTax = parseFloat(tx.taxAmount || '0');
+        const withholdingTax = parseFloat(tx.taxAmount || '0') + (withheld.get(tx.id) ?? 0);
         const fees = parseFloat(tx.feeAmount || '0');
 
         let eventType: TaxableEvent['eventType'] = 'other_income';
@@ -539,6 +278,8 @@ export function calculateDividendTax(
         else if (tx.rawType?.toLowerCase().includes('dividend')) eventType = 'dividend';
         else if (tx.rawType?.toLowerCase().includes('interest')) eventType = 'interest';
         else if (tx.rawType?.toLowerCase().includes('coupon')) eventType = 'coupon';
+        // A crowdfunding loan (or property crowdfunding, sold as bonds) pays interest, whatever the entry called it
+        if (isLendingHolding(tx.instrument) && (eventType === 'dividend' || eventType === 'other_income')) eventType = 'interest';
 
         const isDividend = eventType === 'dividend';
 
@@ -721,7 +462,7 @@ export function calculatePEAWithdrawals(
  * interest and coupons together; crypto gains have their own option and stay out.
  */
 export function comparePFUvsBareme(
-    events: TaxableEvent[],
+    events: ReadonlyArray<Pick<TaxableEvent, 'eventType' | 'taxableAmount'>>,
     profile: FiscalProfile,
     rules: FiscalYearRules,
     /** Earlier losses still usable this year (see buildTaxSummary) */
@@ -768,69 +509,6 @@ export function comparePFUvsBareme(
     }
 
     return { pfuTotal, baremeTotal, recommendation, confidence };
-}
-
-// ============================================================================
-// FOREIGN ACCOUNT DETECTION
-// ============================================================================
-
-/**
- * Detect foreign account declaration obligations.
- * A French tax resident must declare all accounts held outside France.
- */
-export function detectForeignAccounts(
-    institutes: Institute[],
-    accounts: Account[],
-    options: {
-        /** Only accounts held during this year: one opened later is not declared for it */
-        fiscalYear?: string;
-        /** Accounts with an operation in that year: a closed one still has to be declared for it */
-        accountsUsedInYear?: Set<string>;
-    } = {}
-): ForeignAccountObligation[] {
-    const obligations: ForeignAccountObligation[] = [];
-
-    // Group accounts by institute
-    const accountsByInstitute = new Map<string, Account[]>();
-    for (const acc of accounts) {
-        // Form 3916 covers accounts opened, held, used or closed during the year
-        if (!acc.isActive && !options.accountsUsedInYear?.has(acc.id)) continue;
-        if (options.fiscalYear && acc.openedAt && acc.openedAt.slice(0, 4) > options.fiscalYear) continue;
-        if (!accountsByInstitute.has(acc.instituteId)) {
-            accountsByInstitute.set(acc.instituteId, []);
-        }
-        accountsByInstitute.get(acc.instituteId)!.push(acc);
-    }
-
-    for (const inst of institutes) {
-        const country = inst.country;
-        // If no country set, we can't determine — skip with warning
-        if (!country) continue;
-        if (country === 'FR') continue; // French accounts don't need declaration
-
-        const instAccounts = accountsByInstitute.get(inst.id) || [];
-        if (instAccounts.length === 0) continue;
-
-        // Determine which form applies
-        const isCrypto = inst.type === 'exchange' || inst.type === 'wallet';
-        const form = isCrypto ? '3916-bis' as const : '3916' as const;
-
-        obligations.push({
-            instituteId: inst.id,
-            instituteName: inst.name,
-            country,
-            accountIds: instAccounts.map(a => a.id),
-            accountNames: instAccounts.map(a => a.name),
-            form,
-            reasonKey: isCrypto ? 'cryptoAccount' : 'bankAccount',
-            reason: isCrypto
-                ? `Compte d'actifs numériques détenu à l'étranger (${country}) — déclaration obligatoire formulaire 3916-bis`
-                : `Compte bancaire / financier détenu à l'étranger (${country}) — déclaration obligatoire formulaire 3916`,
-            certainty: country ? 'certain' : 'to_verify',
-        });
-    }
-
-    return obligations;
 }
 
 // ============================================================================
@@ -956,11 +634,35 @@ export function generateFormMappings(
         }
     }
 
+    // --- Interest, coupons and other fixed-income products (2TR): crowdfunding loans, bonds, taxed savings ---
+    const totalInterest = events
+        .filter(e => e.eventType === 'interest' || e.eventType === 'coupon')
+        .reduce((sum, e) => sum + e.grossAmount, 0);
+
+    if (totalInterest > 0) {
+        const caseDef = formCaseMap.get('2TR');
+        if (caseDef) {
+            mappings.push({
+                form: caseDef.form,
+                caseId: '2TR',
+                caseDescription: caseDef.descriptionFr,
+                value: Math.round(totalInterest),
+                confidence: 'determined',
+                fiscalYear: rules.year,
+            });
+        }
+    }
+
     // --- Crypto: one net result (form 2086): net gain (3AN) or net loss (3BN), none when exempt ---
     const cryptoNet = options.cryptoExempt ? 0 : events
         .filter(e => e.eventType === 'crypto_gain' || e.eventType === 'crypto_loss')
         .reduce((sum, e) => sum + e.taxableAmount, 0);
     const cryptoGains = cryptoNet > 0 ? cryptoNet : 0;
+    // The net result is as sure as its least sure cession: determined only when every portfolio was valued at market
+    const cryptoEvents = events.filter(e => e.eventType === 'crypto_gain' || e.eventType === 'crypto_loss');
+    const cryptoConfidence: FiscalConfidence = cryptoEvents.some(e => e.confidence === 'insufficient_data')
+        ? 'insufficient_data'
+        : cryptoEvents.every(e => e.confidence === 'determined') ? 'determined' : 'estimated';
 
     if (cryptoGains > 0) {
         const caseDef = formCaseMap.get('3AN');
@@ -970,7 +672,7 @@ export function generateFormMappings(
                 caseId: '3AN',
                 caseDescription: caseDef.descriptionFr,
                 value: Math.round(cryptoGains),
-                confidence: 'estimated', // Crypto valuations are always estimated
+                confidence: cryptoConfidence,
                 fiscalYear: rules.year,
                 legalReference: caseDef.legalReference,
             });
@@ -988,7 +690,7 @@ export function generateFormMappings(
                 caseId: '3BN',
                 caseDescription: caseDef.descriptionFr,
                 value: Math.round(cryptoLosses),
-                confidence: 'estimated',
+                confidence: cryptoConfidence,
                 fiscalYear: rules.year,
                 legalReference: caseDef.legalReference,
             });
@@ -996,6 +698,25 @@ export function generateFormMappings(
     }
 
     return mappings;
+}
+
+/**
+ * Net result of the taxable securities sales of each year asked (Epic E55): what feeds the chain of carried losses
+ * for the years the journal covers. Same cost rules as the year's own report.
+ */
+export function securitiesNetByYear(
+    allTransactions: UnifiedTransaction[],
+    accounts: Account[],
+    institutes: Institute[],
+    instruments: Instrument[],
+    years: readonly string[],
+    rateToEur?: RateLookup,
+): Record<string, number> {
+    const enriched = convertToCurrency(enrichTransactions(allTransactions, accounts, institutes, instruments), 'EUR', rateToEur);
+    return Object.fromEntries(years.map(year => [
+        year,
+        calculateCTOCapitalGains(enriched, year, getFiscalRulesOrThrow(year, 'FR')).reduce((sum, event) => sum + event.taxableAmount, 0),
+    ]));
 }
 
 // ============================================================================
@@ -1019,17 +740,14 @@ export function buildTaxSummary(
     const rules = getFiscalRulesOrThrow(fiscalYear, country);
 
     // Enrich all transactions with account/instrument metadata, amounts in EUR
-    const enriched = convertToEur(enrichTransactions(allTransactions, accounts, institutes, instruments), options.rateToEur);
+    const enriched = convertToCurrency(enrichTransactions(allTransactions, accounts, institutes, instruments), 'EUR', options.rateToEur);
 
     // --- Compute each category ---
     const ctoEvents = calculateCTOCapitalGains(enriched, fiscalYear, rules);
-    const cryptoEvents = calculateCryptoGains(enriched, fiscalYear, rules);
+    const crypto = frCryptoGains(enriched, fiscalYear, options.cryptoPriceAt);
+    const cryptoEvents = crypto.events;
     const incomeEvents = calculateDividendTax(enriched, fiscalYear, rules);
     const peaEvents = calculatePEAWithdrawals(enriched, fiscalYear, rules);
-    const accountsUsedInYear = new Set(
-        enriched.filter(tx => getFiscalYearFromDate(tx.transactionDate) === fiscalYear).map(tx => tx.accountId)
-    );
-    const foreignAccounts = detectForeignAccounts(institutes, accounts, { fiscalYear, accountsUsedInYear });
 
     // All events combined
     const allEvents = [...ctoEvents, ...cryptoEvents, ...incomeEvents, ...peaEvents];
@@ -1097,6 +815,8 @@ export function buildTaxSummary(
             exceedsThreshold: cryptoExceedsThreshold,
             thresholdAmount: rules.crypto.exemptionThreshold,
             events: cryptoEvents,
+            causes: Object.fromEntries([...crypto.causes].map(([key, ids]) => [key, [...ids]])),
+            missingPrices: crypto.missingPrices,
         },
         pea: {
             withdrawals: peaEvents,
@@ -1104,7 +824,6 @@ export function buildTaxSummary(
             incomeTax: peaEvents.reduce((s, e) => s + (e.incomeTax ?? 0), 0),
             socialContributions: peaEvents.reduce((s, e) => s + (e.socialContributions ?? 0), 0),
         },
-        foreignAccounts,
         formMappings,
         dataQuality,
     };

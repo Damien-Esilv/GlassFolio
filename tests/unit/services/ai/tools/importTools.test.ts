@@ -165,6 +165,21 @@ describe('import AI tools', () => {
     expect(db.getUnifiedTransactions()).toHaveLength(0);
   });
 
+  it('tells what each operation of an exchange statement also moves', async () => {
+    db.saveAccounts([{ id: 'acc-spot', ownerId: 'u', instituteId: 'i', name: 'Spot', type: 'crypto_spot', defaultCurrency: 'EUR', isActive: true, createdAt: '', updatedAt: '' } as Account]);
+    const csvText = [
+      'User_ID,UTC_Time,Account,Operation,Coin,Change,Remark',
+      '1,2025-02-01 10:00:00,Spot,Transaction Buy,BTC,0.01,', '1,2025-02-01 10:00:00,Spot,Transaction Spend,EUR,-900,', '1,2025-02-01 10:00:00,Spot,Fee,BNB,-0.002,',
+    ].join('\n');
+    const preview = await previewTransactionImportTool.execute({ accountId: 'acc-spot', csvText });
+    const also = [{ asset: 'EUR', quantity: '-900' }, { asset: 'BNB', quantity: '-0.002', isFee: true }];
+
+    expect(preview.stats.total).toBe(1);
+    expect(preview.sampleRows).toMatchObject([{ type: 'BUY', asset: 'BTC', quantity: '0.01', amount: '900', also }]);
+    const card = await buildTransactionImportPreview({ accountId: 'acc-spot', csvText });
+    expect(card.sampleRows).toMatchObject([{ also }]);
+  });
+
   it('revalidates AI-extracted rows[] and rejects invalid future dates', async () => {
     const preview = await previewTransactionImportTool.execute({
       accountId: 'acc-ai',

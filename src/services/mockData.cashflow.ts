@@ -4,6 +4,7 @@
  * rise, transfers to the PEA and to the Livret A, donations, home help), dated relative to now.
  * Amounts come from a seeded generator, so the demo looks the same on every load.
  */
+import { ENGINE_VERSION } from '../types/types.backend';
 import type { Account, ImportBatch, UnifiedTransaction } from '../types/types.backend';
 import type { BankHints, CashflowBudget, CategorizationRule } from '../types/cashflow';
 import { hoursAgoISO, monthsAgoISO } from '../utils/demoDates';
@@ -60,7 +61,7 @@ export function buildDemoCashflowBatch(now: Date = new Date()): ImportBatch {
         importedAt: hoursAgoISO(1, now),
         importedBy: 'default-user',
         status: 'completed',
-        engineVersion: '3.0.0',
+        engineVersion: ENGINE_VERSION,
     };
 }
 

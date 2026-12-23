@@ -16,10 +16,10 @@ import type { FieldMappings } from '../../../../src/services/import/importManage
 import { matchHistoryColumns } from '../../../../src/services/import/columnMatcher';
 
 const CSV = [
-  'Time,Symbol,Side,Qty,Price,Fee,Fee_Ccy,Total_USDT',
-  '2024-07-05 08:15:32,BTC,Buy,0.012,58500.00,0.702,USDT,702.70',
-  '2024-07-06 09:00:00,NEAR,Buy,100,5.11,0.5,USDT,511.50',
-  '2024-07-07 09:00:00,EUR,Buy,500,1,0,EUR,500',
+  'Time,Symbol,Side,Qty,Price,Fee,Fee_Ccy,Total',
+  '2024-07-05 08:15:32,BTC,Buy,0.012,58500.00,0.702,EUR,702.70',
+  '2024-07-06 09:00:00,NEAR,Buy,100,5.11,0.5,EUR,511.50',
+  '2024-07-07 09:00:00,EUR,Deposit,500,1,0,EUR,500',
 ].join('\n');
 
 const seed = async (accountType: string): Promise<void> => {
@@ -30,10 +30,10 @@ const seed = async (accountType: string): Promise<void> => {
   db.saveAccounts([{ id: 'acc-1', ownerId: 'u', instituteId: 'inst-1', name: 'Account B', type: accountType, defaultCurrency: 'EUR', isActive: true } as never]);
 };
 
-const run = async (): Promise<void> => {
-  const { headers } = parseCSVText(CSV);
+const run = async (csv = CSV): Promise<void> => {
+  const { headers } = parseCSVText(csv);
   const mappings = (detectPreset(headers)?.mappings ?? matchHistoryColumns(headers)) as FieldMappings;
-  const parsed = await parseFile(CSV, { accountId: 'acc-1', mode: 'history', customMappings: mappings });
+  const parsed = await parseFile(csv, { accountId: 'acc-1', mode: 'history', customMappings: mappings });
   const res = await commitBatch(parsed.candidates, 'acc-1', 'history', 'bitget.csv', parsed.fileHash, 'u');
   expect(res.success).toBe(true);
 };
@@ -58,6 +58,15 @@ describe('asset class at import', () => {
 
     expect(typeOf('NEAR')).toBe('stock');
     expect(typeOf('BTC')).toBe('crypto'); // short offline list
+    expect(typeOf('EUR')).toBe('cash');
+  });
+
+  it('what is paid for in a stablecoin is a crypto, whatever the account', async () => {
+    await seed('investment');
+    await run(CSV.replace('Total', 'Total_USDT').replaceAll(',0.5,EUR', ',0.5,USDT'));
+
+    expect(typeOf('NEAR')).toBe('crypto');
+    expect(typeOf('USDT')).toBe('crypto');
     expect(typeOf('EUR')).toBe('cash');
   });
 

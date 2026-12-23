@@ -10,7 +10,6 @@ import ImportBatchList from '../components/ImportBatchList';
 import { useData } from '../context/DataContext';
 import { canExportAccountData, exportBackupJSON, exportRGPDZip, exportTransactionsCSV } from '../services/exportService';
 import { BackupMergeWizard } from '../components/BackupMergeWizard';
-import { FRENCH_DEPARTMENTS, getTaxZoneForDepartment } from '../services/fiscal/taxCalendarService';
 import { SUPPORTED_CURRENCIES } from '../utils/currency';
 import { AISettingsTab } from '../components/ai/AISettingsTab';
 import { SecuritySettingsTab } from '../components/security/SecuritySettingsTab';
@@ -31,6 +30,7 @@ import { AssetLookupToggle } from '../components/settings/AssetLookupToggle';
 import { MotionPreferenceSetting } from '../components/settings/MotionPreferenceSetting';
 import { useSuccessFeedback } from '../hooks/useSuccessFeedback';
 import { PerformerClassesSetting } from '../components/settings/PerformerClassesSetting';
+import { FiscalProfileSettings } from '../components/settings/FiscalProfileSettings';
 import { DesktopAboutCard } from '../components/settings/DesktopAboutCard';
 import { getAuthCapabilities } from '../services/security/authCapabilities';
 import { isShowcaseAvailable } from '../config/deployment';
@@ -164,25 +164,6 @@ const Settings: React.FC = () => {
         if (savedTheme) setPrefData(prev => ({ ...prev, theme: savedTheme }));
     }, [savedTheme]);
 
-    // Fiscal Profile State
-    const [fiscalData, setFiscalData] = useState<{
-        familyStatus: FiscalProfile['familyStatus'] | '';
-        fiscalShares: number;
-        otherTaxableIncome: number;
-        hasOpted2OP: boolean;
-        taxResidenceCountries: string[];
-        department: string;
-        taxZone: FiscalProfile['taxZone'] | '';
-    }>({
-        familyStatus: user?.preferences?.fiscalProfile?.familyStatus || '',
-        fiscalShares: user?.preferences?.fiscalProfile?.fiscalShares || 1,
-        otherTaxableIncome: user?.preferences?.fiscalProfile?.otherTaxableIncome || 0,
-        hasOpted2OP: user?.preferences?.fiscalProfile?.hasOpted2OP || false,
-        taxResidenceCountries: user?.preferences?.fiscalProfile?.taxResidenceCountries || [],
-        department: user?.preferences?.fiscalProfile?.department || '',
-        taxZone: user?.preferences?.fiscalProfile?.taxZone || '',
-    });
-
     const [isSaving, setIsSaving] = useState(false);
     const [successMsg, setSuccessMsg] = useState('');
     const [avatarError, setAvatarError] = useState('');
@@ -315,16 +296,10 @@ const Settings: React.FC = () => {
         await savePreferences({ notificationPreferences: updatedNotif });
     };
 
-    const handleFiscalChange = async (updates: Partial<typeof fiscalData>) => {
-        const newFiscal = { ...fiscalData, ...updates };
-        setFiscalData(newFiscal);
-        try {
-            await updateProfile({ preferences: { fiscalProfile: { ...newFiscal, familyStatus: newFiscal.familyStatus || undefined, taxZone: newFiscal.taxZone || undefined } } });
-            setSuccessMsg(t('tax:settings.autoSaved'));
-            setTimeout(() => setSuccessMsg(''), 2500);
-        } catch (err) {
-            console.error('Failed to auto-save fiscal profile', err);
-        }
+    const handleFiscalSave = async (fiscalProfile: FiscalProfile): Promise<void> => {
+        await updateProfile({ preferences: { fiscalProfile } });
+        setSuccessMsg(t('tax:settings.autoSaved'));
+        setTimeout(() => setSuccessMsg(''), 2500);
     };
 
     if (!user) return null;
@@ -1205,159 +1180,11 @@ const Settings: React.FC = () => {
 
                     {/* ================= FISCAL TAB ================= */}
                     {activeTab === 'fiscal' && (
-                        <div>
-                            <div className={cardStyle}>
-                                <div className="flex items-center justify-between mb-2">
-                                    <div className="flex items-center gap-2">
-                                        <Scale size={20} className="text-brand" />
-                                        <h2 className="text-xl font-semibold text-primary">{t('tax:settings.title')}</h2>
-                                    </div>
-                                    {successMsg && (
-                                        <span className="text-success text-xs font-medium flex items-center gap-1">
-                                            <Check size={14} />
-                                            {successMsg}
-                                        </span>
-                                    )}
-                                </div>
-                                <p className="text-xs text-tertiary mb-6">{t('tax:settings.subtitle')}</p>
-
-                                <div className="space-y-5">
-                                    <div className="text-xs font-semibold text-brand">{t('tax:settings.requiredFields')}</div>
-
-                                    {/* 1. Tax Residence Country */}
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                        <div>
-                                            <p className="text-sm font-medium text-primary mb-0.5">{t('tax:settings.taxResidence')}</p>
-                                            <p className="text-xs text-tertiary">{t('tax:settings.taxResidenceInfo')}</p>
-                                        </div>
-                                        <select
-                                            value={fiscalData.taxResidenceCountries[0] || ''}
-                                            onChange={e => {
-                                                const val = e.target.value;
-                                                const newCountries = val ? [val] : [];
-                                                handleFiscalChange({
-                                                    taxResidenceCountries: newCountries,
-                                                    department: val === 'FR' ? fiscalData.department : '',
-                                                    taxZone: val === 'FR' ? fiscalData.taxZone : '',
-                                                });
-                                            }}
-                                            className="bg-subtle border border-subtle text-primary text-sm rounded-lg p-2 min-w-[200px] focus:ring-primary focus:border-primary"
-                                        >
-                                            <option value="">{t('tax:settings.noneOrUnspecified')}</option>
-                                            <option value="FR">{t('tax:settings.france')}</option>
-                                        </select>
-                                    </div>
-
-                                    {/* 2. French Department & Zone Selector (Conditional on FR) */}
-                                    {fiscalData.taxResidenceCountries.includes('FR') && (
-                                        <div className="border-t border-border pt-5">
-                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                                <div>
-                                                    <p className="text-sm font-medium text-primary mb-0.5">{t('tax:settings.department')}</p>
-                                                    <p className="text-xs text-tertiary">{t('tax:settings.departmentInfo')}</p>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <select
-                                                        value={fiscalData.department}
-                                                        onChange={e => {
-                                                            const dept = e.target.value;
-                                                            const zone = dept ? getTaxZoneForDepartment(dept) : '';
-                                                            handleFiscalChange({ department: dept, taxZone: zone });
-                                                        }}
-                                                        className="bg-subtle border border-border text-primary text-sm rounded-lg p-2 min-w-[200px]"
-                                                    >
-                                                        <option value="">{t('tax:settings.selectDepartment')}</option>
-                                                        {FRENCH_DEPARTMENTS.map(d => (
-                                                            <option key={d.code} value={d.code}>
-                                                                {d.code} - {d.name}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                    {fiscalData.taxZone && (
-                                                        <span className="px-2.5 py-1 rounded-lg bg-brand/10 text-brand text-xs font-bold shrink-0">
-                                                            {fiscalData.taxZone.replace('_', ' ')}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* 3. Family Status */}
-                                    <div className="flex items-center justify-between border-t border-border pt-5">
-                                        <div>
-                                            <p className="text-sm font-medium text-primary">{t('tax:settings.familyStatus')}</p>
-                                            <p className="text-xs text-tertiary">{t('tax:settings.familyStatusInfo')}</p>
-                                        </div>
-                                        <select
-                                            value={fiscalData.familyStatus}
-                                            onChange={e => handleFiscalChange({ familyStatus: e.target.value as any })}
-                                            className="bg-subtle border border-subtle text-primary text-sm rounded-lg p-2 min-w-[180px] focus:ring-primary focus:border-primary"
-                                        >
-                                            <option value="">—</option>
-                                            {(['single', 'married', 'pacs', 'divorced', 'widowed'] as const).map(s => (
-                                                <option key={s} value={s}>{t(`tax:settings.familyStatusOptions.${s}`)}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    {/* 4. Fiscal Shares */}
-                                    <div className="flex items-center justify-between border-t border-border pt-5">
-                                        <div>
-                                            <p className="text-sm font-medium text-primary">{t('tax:settings.fiscalShares')}</p>
-                                            <p className="text-xs text-tertiary">{t('tax:settings.fiscalSharesInfo')}</p>
-                                        </div>
-                                        <select
-                                            value={fiscalData.fiscalShares}
-                                            onChange={e => handleFiscalChange({ fiscalShares: parseFloat(e.target.value) })}
-                                            className="bg-subtle border border-subtle text-primary text-sm rounded-lg p-2 min-w-[80px] focus:ring-primary focus:border-primary"
-                                        >
-                                            {[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(n => (
-                                                <option key={n} value={n}>{n}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    {/* Optional fields separator */}
-                                    <div className="border-t border-border pt-5">
-                                        <div className="text-xs font-semibold text-secondary mb-4">{t('tax:settings.optionalFields')}</div>
-                                    </div>
-
-                                    {/* 5. Other Taxable Income */}
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <p className="text-sm font-medium text-primary">{t('tax:settings.otherIncome')}</p>
-                                            <p className="text-xs text-tertiary">{t('tax:settings.otherIncomeInfo')}</p>
-                                        </div>
-                                        <div className="relative">
-                                            <input
-                                                type="number"
-                                                min={0}
-                                                step={1000}
-                                                value={fiscalData.otherTaxableIncome}
-                                                onChange={e => handleFiscalChange({ otherTaxableIncome: parseFloat(e.target.value) || 0 })}
-                                                className="bg-subtle border border-subtle text-primary text-sm rounded-lg p-2 pr-8 w-36 focus:ring-primary focus:border-primary text-right"
-                                            />
-                                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary text-sm">€</span>
-                                        </div>
-                                    </div>
-
-                                    {/* 6. 2OP Option */}
-                                    <div className="flex items-center justify-between border-t border-border pt-5">
-                                        <div>
-                                            <p className="text-sm font-medium text-primary">{t('tax:settings.hasOpted2OP')}</p>
-                                            <p className="text-xs text-tertiary">{t('tax:settings.hasOpted2OPInfo')}</p>
-                                        </div>
-                                        <button
-                                            onClick={() => handleFiscalChange({ hasOpted2OP: !fiscalData.hasOpted2OP })}
-                                            className={`w-12 h-6 rounded-full transition-colors relative ${fiscalData.hasOpted2OP ? 'bg-brand' : 'bg-black/20 dark:bg-white/20'}`}
-                                        >
-                                            <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${fiscalData.hasOpted2OP ? 'left-7' : 'left-1'}`} />
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <FiscalProfileSettings
+                            fiscalProfile={user.preferences?.fiscalProfile}
+                            onSave={handleFiscalSave}
+                            savedMessage={successMsg}
+                        />
                     )}
 
                     {/* ================= AI & MCP TAB ================= */}

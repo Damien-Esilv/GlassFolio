@@ -16,7 +16,14 @@ interface ImportSampleRowPreview {
   quantity?: string;
   amount: string;
   currency?: string;
+  /** What the same operation also moves: the other coin of an exchange, the money that paid, the fee */
+  also?: { asset: string; quantity: string; isFee?: boolean }[];
 }
+
+const MAX_LISTED_ITEMS = 10;
+const MAX_TEXT_LENGTH = 160;
+
+const isEmpty = (value: unknown): boolean => value === undefined || value === null || value === '';
 
 export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
   proposal,
@@ -43,31 +50,17 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
   const isExecuted = proposal.status === 'executed';
   const isRejected = proposal.status === 'rejected';
 
-  const typeLabelMap: Record<string, string> = {
-    record_transaction: t('ai:actionCard.types.record_transaction'),
-    update_transaction: t('ai:actionCard.types.update_transaction'),
-    delete_transaction: t('ai:actionCard.types.delete_transaction'),
-    create_liability: t('ai:actionCard.types.create_liability'),
-    record_liability_event: t('ai:actionCard.types.record_liability_event'),
-    create_goal: t('ai:actionCard.types.create_goal'),
-    import_transactions: t('ai:actionCard.types.import_transactions'),
-    import_snapshot: t('ai:actionCard.types.import_snapshot'),
-    set_transaction_category: t('ai:actionCard.types.set_transaction_category'),
-    create_cashflow_category: t('ai:actionCard.types.create_cashflow_category'),
-    create_categorization_rule: t('ai:actionCard.types.create_categorization_rule'),
-    record_cash_operation: t('ai:actionCard.types.record_cash_operation'),
-    set_recurring_status: t('ai:actionCard.types.set_recurring_status'),
-    set_cash_account_kind: t('ai:actionCard.types.set_cash_account_kind'),
-    set_budget: t('ai:actionCard.types.set_budget'),
-    update_cashflow_operation: t('ai:actionCard.types.update_cashflow_operation'),
-    record_valuation: t('ai:actionCard.types.record_valuation'),
-    delete_valuation: t('ai:actionCard.types.delete_valuation'),
-    create_manual_asset: t('ai:actionCard.types.create_manual_asset'),
-    set_revaluation_reminder: t('ai:actionCard.types.set_revaluation_reminder'),
-    confirm_asset_value: t('ai:actionCard.types.confirm_asset_value'),
-    get_watch_market_price: t('ai:actionCard.types.get_watch_market_price'),
+  const typeLabel = t(`ai:actionCard.types.${proposal.type}`, { defaultValue: proposal.type });
+  const fieldLabel = (key: string): string => t(`ai:actionCard.fields.${key}`, { defaultValue: key });
+  /** One value in words: the fields of an object one after another, a long text cut short */
+  const describe = (value: unknown): string => {
+    if (Array.isArray(value)) return value.map(describe).join(', ');
+    if (typeof value === 'object' && value !== null) {
+      return Object.entries(value).filter(([, part]) => !isEmpty(part)).map(([key, part]) => `${fieldLabel(key)}: ${describe(part)}`).join(' · ');
+    }
+    const text = String(value);
+    return text.length > MAX_TEXT_LENGTH ? `${text.slice(0, MAX_TEXT_LENGTH)}…` : text;
   };
-  const typeLabel = typeLabelMap[proposal.type] ?? proposal.type;
 
   const isImportTransactions = proposal.toolName === 'import_transactions' || proposal.type === 'import_transactions';
   const preview = proposal.previewData || {};
@@ -146,7 +139,17 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
                       <tr key={`${row.date}-${row.asset}-${idx}`} className="border-t border-subtle/50">
                         <td className="px-2 py-1 whitespace-nowrap text-secondary">{row.date}</td>
                         <td className="px-2 py-1 font-medium text-primary">{row.type}</td>
-                        <td className="px-2 py-1 text-primary">{row.asset}</td>
+                        <td className="px-2 py-1 text-primary">
+                          {row.asset}
+                          {row.also?.map((move, index) => {
+                            const change = `${move.quantity} ${move.asset}`;
+                            return (
+                              <span key={index} className="block text-tertiary whitespace-nowrap">
+                                {move.isFee ? t('ai:actionCard.importPreview.fee', { change }) : change}
+                              </span>
+                            );
+                          })}
+                        </td>
                         <td className="px-2 py-1 text-right font-medium text-primary whitespace-nowrap">
                           {row.amount}{row.currency ? ` ${row.currency}` : ''}
                         </td>
@@ -159,20 +162,17 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
           </div>
         ) : (
           Object.entries(proposal.params).map(([key, val]) => {
-            if (val === undefined || val === null || val === '') return null;
-            const formatted =
-              typeof val === 'string' && val.length > 160
-                ? `${val.slice(0, 160)}…`
-                : Array.isArray(val)
-                ? `${val.length} item(s)`
-                : typeof val === 'object'
-                ? JSON.stringify(val)
-                : String(val);
-            const displayKey = t(`ai:actionCard.fields.${key}`, { defaultValue: key });
+            if (isEmpty(val)) return null;
+            // The user approves what they read: every element of a list, not only how many there are
+            const listed = Array.isArray(val) ? val.slice(0, MAX_LISTED_ITEMS) : [val];
+            const hidden = Array.isArray(val) ? val.length - listed.length : 0;
             return (
               <div key={key} className="flex justify-between py-0.5 border-b border-subtle/30 last:border-0 gap-2">
-                <span className="text-tertiary shrink-0">{displayKey} :</span>
-                <span className="font-medium text-primary text-right break-all">{formatted}</span>
+                <span className="text-tertiary shrink-0">{fieldLabel(key)} :</span>
+                <div className="font-medium text-primary text-right break-words min-w-0">
+                  {listed.map((item, index) => <div key={index}>{describe(item)}</div>)}
+                  {hidden > 0 && <div className="text-tertiary">{t('ai:actionCard.more', { count: hidden })}</div>}
+                </div>
               </div>
             );
           })

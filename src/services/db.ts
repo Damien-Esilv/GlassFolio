@@ -28,6 +28,7 @@ import {
     MappingTemplate,
     AssetPosition,
     Instrument,
+    InstrumentType,
     CustomCashflowCategory,
     CategorizationRule,
     CashflowAnnotation,
@@ -54,6 +55,7 @@ import {
     buildDemoCashflowBudgets
 } from './mockData.backend';
 import { appStorage } from './storage/appStorage';
+import { packChainRows, unpackChainRows } from './storage/chainRecords';
 import {
     buildDemoManualAccounts,
     buildDemoManualInstitutes,
@@ -114,7 +116,25 @@ export const BANK_OPERATIONS_KEY_PREFIX = 'glassfolio_bank_operations_';
 const BANK_OPERATIONS_KEY_PATTERN = /^glassfolio_bank_operations_\d{4}$/;
 const CASH_ACCOUNT_TYPES = new Set(['checking', 'savings']);
 
-/** Drops what the reader restores by default, so a year of bank rows stays small. */
+/**
+ * Rows read on a blockchain (`metadata.chain`, TGLA-359) have records of their own too: a wallet can bring thousands of
+ * them, over many years. They are cut by number and not by year, so they take few of the 64 records a vault has online,
+ * and in date order, so new rows only rewrite the last record.
+ */
+export const CHAIN_OPERATIONS_KEY_PREFIX = 'glassfolio_chain_operations_';
+const CHAIN_OPERATIONS_KEY_PATTERN = /^glassfolio_chain_operations_\d+$/;
+export const CHAIN_OPERATIONS_PER_RECORD = 2000;
+const isChainRow = (tx: UnifiedTransaction): boolean => typeof tx.metadata?.chain === 'string';
+
+/** Two families of assets that can share a symbol without being the same asset. */
+export type InstrumentKind = 'coin' | 'security';
+const SECURITY_TYPES: ReadonlySet<InstrumentType> = new Set<InstrumentType>(['stock', 'etf', 'fund', 'bond']);
+export const instrumentKind = (type: InstrumentType | undefined): InstrumentKind | undefined => {
+    if (type === 'crypto') return 'coin';
+    return type && SECURITY_TYPES.has(type) ? 'security' : undefined;
+};
+
+/** Drops what the reader restores by default, so the rows stay small. */
 const compactJournalRow = (tx: UnifiedTransaction): Record<string, unknown> => {
     const out: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(tx)) {
@@ -334,7 +354,7 @@ class MockDB {
                 const initial = map.get(i.id);
                 map.set(i.id, {
                     ...i,
-                    country: i.country || initial?.country || 'FR',
+                    country: i.country || initial?.country,
                 });
             });
             return Array.from(map.values());
@@ -420,15 +440,32 @@ class MockDB {
         return appStorage.keys().filter(key => BANK_OPERATIONS_KEY_PATTERN.test(key)).sort();
     }
 
+    /** Records holding the rows read on a blockchain, oldest first. */
+    getChainOperationKeys(): string[] {
+        const rank = (key: string): number => Number(key.slice(CHAIN_OPERATIONS_KEY_PREFIX.length));
+        return appStorage.keys().filter(key => CHAIN_OPERATIONS_KEY_PATTERN.test(key)).sort((a, b) => rank(a) - rank(b));
+    }
+
+    /** Records of the journal kept apart from the main one. */
+    private getSplitJournalKeys(): string[] {
+        return [...this.getBankOperationKeys(), ...this.getChainOperationKeys()];
+    }
+
+    private readSplitJournal(): UnifiedTransaction[] {
+        return [
+            ...this.getBankOperationKeys().flatMap(key => parseRows(appStorage.getItem(key))),
+            ...this.getChainOperationKeys().flatMap(key => unpackChainRows(appStorage.getItem(key))),
+        ];
+    }
+
     getUnifiedTransactions(): UnifiedTransaction[] {
         const stored = appStorage.getItem(STORAGE_KEYS.UNIFIED_TRANSACTIONS);
-        const bankKeys = this.getBankOperationKeys();
-        if (!stored && bankKeys.length === 0) return isRealUserVaultActive() ? [] : [...buildDemoUnifiedTransactions(), ...buildDemoManualTransactions()];
+        if (!stored && this.getSplitJournalKeys().length === 0) return isRealUserVaultActive() ? [] : [...buildDemoUnifiedTransactions(), ...buildDemoManualTransactions()];
 
         // Migrate old transactions to new schema if needed
         const transactions = [
             ...parseRows(stored),
-            ...bankKeys.flatMap(key => parseRows(appStorage.getItem(key))),
+            ...this.readSplitJournal(),
         ];
         return transactions.map(tx => ({
             ...tx,
@@ -445,12 +482,14 @@ class MockDB {
     }
 
     /**
-     * Saves the journal: rows of checking and savings accounts go to their yearly record (compact),
-     * every other row to the main record. Only the records whose content changed are rewritten.
+     * Saves the journal: rows of checking and savings accounts go to their yearly record, rows read on a blockchain to
+     * records of their own (both compact), every other row to the main record. Only the records whose content changed
+     * are rewritten.
      */
     saveUnifiedTransactions(data: UnifiedTransaction[]) {
         const cashAccounts = new Set(this.getAccounts().filter(a => CASH_ACCOUNT_TYPES.has(a.type)).map(a => a.id));
         const main: UnifiedTransaction[] = [];
+        const chain: UnifiedTransaction[] = [];
         const years = new Map<string, Record<string, unknown>[]>();
         for (const tx of data) {
             const year = typeof tx.transactionDate === 'string' ? tx.transactionDate.slice(0, 4) : '';
@@ -458,6 +497,8 @@ class MockDB {
                 const rows = years.get(year) ?? [];
                 rows.push(compactJournalRow(tx));
                 years.set(year, rows);
+            } else if (isChainRow(tx)) {
+                chain.push(tx);
             } else {
                 main.push(tx);
             }
@@ -467,6 +508,14 @@ class MockDB {
         for (const key of this.getBankOperationKeys()) {
             if (!years.has(key.slice(BANK_OPERATIONS_KEY_PREFIX.length))) appStorage.removeItem(key);
         }
+        // The sort is stable: the rows of one exchange keep the order they were written in
+        chain.sort((a, b) => (a.transactionDate < b.transactionDate ? -1 : a.transactionDate > b.transactionDate ? 1 : 0));
+        const records = Math.ceil(chain.length / CHAIN_OPERATIONS_PER_RECORD);
+        for (let index = 0; index < records; index += 1) {
+            const rows = chain.slice(index * CHAIN_OPERATIONS_PER_RECORD, (index + 1) * CHAIN_OPERATIONS_PER_RECORD);
+            writeIfChanged(`${CHAIN_OPERATIONS_KEY_PREFIX}${index + 1}`, packChainRows(rows));
+        }
+        for (const key of this.getChainOperationKeys().slice(records)) appStorage.removeItem(key);
     }
 
     getUnifiedTransactionsByBatch(batchId: string): UnifiedTransaction[] {
@@ -539,9 +588,10 @@ class MockDB {
 
     /**
      * Find an instrument by its market identifier (ISIN, symbol, or currencyCode).
-     * Used during import to avoid creating duplicates.
+     * Used during import to avoid creating duplicates. A coin and a listed security can share a symbol:
+     * `kind` tells which one is looked for, when it is known.
      */
-    findInstrumentByMarketId(opts: { isin?: string; symbol?: string; currencyCode?: string }): Instrument | undefined {
+    findInstrumentByMarketId(opts: { isin?: string; symbol?: string; currencyCode?: string; kind?: InstrumentKind }): Instrument | undefined {
         const instruments = this.getInstruments();
         // ISIN match is highest priority (most specific)
         if (opts.isin) {
@@ -557,9 +607,10 @@ class MockDB {
         }
         // Symbol match (less specific — only if no ISIN)
         if (opts.symbol) {
-            return instruments.find(i =>
-                i.marketIdentifier.symbol.toUpperCase() === opts.symbol!.toUpperCase()
-            );
+            const symbol = opts.symbol.toUpperCase();
+            const named = instruments.filter(i => i.marketIdentifier.symbol.toUpperCase() === symbol);
+            if (!opts.kind) return named[0];
+            return named.find(i => instrumentKind(i.type) === opts.kind) ?? named.find(i => instrumentKind(i.type) === undefined);
         }
         return undefined;
     }
@@ -723,7 +774,7 @@ class MockDB {
         Object.values(STORAGE_KEYS).forEach(key => {
             appStorage.removeItem(key);
         });
-        this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));
+        this.getSplitJournalKeys().forEach(key => appStorage.removeItem(key));
     }
 
     /**
@@ -821,7 +872,7 @@ class MockDB {
             accounts: pick(() => this.getAccounts(), STORAGE_KEYS.ACCOUNTS),
             importBatches: pick(() => this.getImportBatches(), STORAGE_KEYS.IMPORT_BATCHES),
             unifiedTransactions: persistedOnly
-                ? [STORAGE_KEYS.UNIFIED_TRANSACTIONS, ...this.getBankOperationKeys()].flatMap(key => this.readPersistedList(key))
+                ? [...this.readPersistedList(STORAGE_KEYS.UNIFIED_TRANSACTIONS), ...this.readSplitJournal()]
                 : this.getUnifiedTransactions(),
             mappingTemplates: pick(() => this.getMappingTemplates(), STORAGE_KEYS.MAPPING_TEMPLATES),
             assetPositions: pick(() => this.getAssetPositions(), STORAGE_KEYS.ASSET_POSITIONS),
@@ -857,7 +908,7 @@ class MockDB {
      */
     resetToInitialData(): void {
         Object.values(STORAGE_KEYS).forEach(key => appStorage.removeItem(key));
-        this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));
+        this.getSplitJournalKeys().forEach(key => appStorage.removeItem(key));
         appStorage.removeItem('glassfolio_price_cache');
         appStorage.removeItem(MANUAL_PRICE_HISTORY_KEY);
         appStorage.getBacking().removeItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
@@ -895,7 +946,7 @@ class MockDB {
             STORAGE_KEYS.LIABILITY_SETTINGS,
         ];
         zeroKeys.forEach(key => appStorage.setItem(key, '[]'));
-        this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));
+        this.getSplitJournalKeys().forEach(key => appStorage.removeItem(key));
         appStorage.removeItem(STORAGE_KEYS.CASHFLOW_SETTINGS);
         appStorage.removeItem(STORAGE_KEYS.PROJECTION_SETTINGS);
         // Sync connections point to the accounts just wiped

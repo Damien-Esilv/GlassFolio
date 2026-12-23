@@ -163,7 +163,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const evalResult = await alertService.evaluateSmartAlerts({
         positions: positionsInBase,
         totalPortfolioValue,
-        taxZone: currentUser?.preferences?.fiscalProfile?.taxZone,
         preferences: currentUser?.preferences,
         goals: gls,
         quests: activeQuests,

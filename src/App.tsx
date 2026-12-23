@@ -25,6 +25,7 @@ import { DataProvider } from './context/DataContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import './i18n'; // Initialize i18n
+import './services/tax/taxI18n';
 
 import { VaultGate } from './components/security/VaultGate';
 import { CloudMisconfiguredScreen } from './components/security/CloudMisconfiguredScreen';

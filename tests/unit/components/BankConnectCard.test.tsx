@@ -127,6 +127,32 @@ describe('<BankConnectCard />', () => {
         expect(db.getInstitutes().find(institute => institute.id === created[0].instituteId)?.name).toBe('BoursoBank');
     });
 
+    it('offers to read the operations of a PEA or a securities account too, not those of a life insurance contract (TGLA-360)', async () => {
+        const [pea] = ACCOUNTS;
+        const lifeInsurance: WoobAccount = { ...pea, id: 'av-1', label: 'Assurance vie', wrapper: 'ASSURANCE_VIE' };
+        const login = vi.spyOn(woobClient, 'login').mockResolvedValue({ state: 'connected', accounts: [lifeInsurance] });
+        const open = async () => {
+            fireEvent.click(await screen.findByRole('button', { name: 'Add a bank' }));
+            chooseBank('fortuneo');
+            fill('Identifier', '12345678');
+            fill('Password', 'secret-Passw0rd');
+            fireEvent.click(screen.getByRole('checkbox'));
+            fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+            await screen.findByText(/account found/);
+        };
+        const card = render(<BankConnectCard {...props()} />);
+        await open();
+        expect(screen.queryByRole('checkbox', { name: /Read the operations of my accounts/ })).toBeNull();
+        card.unmount();
+
+        login.mockResolvedValue({ state: 'connected', accounts: [pea] });
+        render(<BankConnectCard {...props()} />);
+        await open();
+        const choice = screen.getByRole('checkbox', { name: /Read the operations of my accounts/ });
+        expect((choice as HTMLInputElement).checked).toBe(true);
+        expect(choice.closest('label')?.textContent).toMatch(/purchases, sales and dividends/);
+    });
+
     it('Caisse d\'Épargne: a password with a letter is refused on this computer, and the bank\'s own words are shown', async () => {
         const ce: WoobBankInfo = {
             module: 'caissedepargne', name: "Caisse d'Épargne", positions: true,

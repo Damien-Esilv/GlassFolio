@@ -6,7 +6,8 @@
  * always appears active, recent, and chronologically consistent.
  */
 
-import {
+import { ENGINE_VERSION } from '../types/types.backend';
+import type {
     Institute,
     Account,
     ImportBatch,
@@ -475,7 +476,7 @@ export function buildDemoImportBatches(now: Date = new Date()): ImportBatch[] {
             importedAt: yearsAgoISO(4, 11, 5, 10, 0, now),
             importedBy: 'default-user',
             status: 'completed',
-            engineVersion: '3.0.0'
+            engineVersion: ENGINE_VERSION
         },
         {
             id: 'batch-actions',
@@ -489,7 +490,7 @@ export function buildDemoImportBatches(now: Date = new Date()): ImportBatch[] {
             importedAt: monthsAgoISO(14, 28, 18, 0, now),
             importedBy: 'default-user',
             status: 'completed',
-            engineVersion: '3.0.0'
+            engineVersion: ENGINE_VERSION
         },
         {
             id: 'batch-etfs',
@@ -503,7 +504,7 @@ export function buildDemoImportBatches(now: Date = new Date()): ImportBatch[] {
             importedAt: monthsAgoISO(13, 20, 15, 0, now),
             importedBy: 'default-user',
             status: 'completed',
-            engineVersion: '3.0.0'
+            engineVersion: ENGINE_VERSION
         },
         {
             id: 'batch-crypto',
@@ -517,7 +518,7 @@ export function buildDemoImportBatches(now: Date = new Date()): ImportBatch[] {
             importedAt: yearsAgoISO(1, 6, 5, 13, 0, now),
             importedBy: 'default-user',
             status: 'completed',
-            engineVersion: '3.0.0'
+            engineVersion: ENGINE_VERSION
         },
         {
             id: 'batch-crypto-dca',
@@ -531,7 +532,7 @@ export function buildDemoImportBatches(now: Date = new Date()): ImportBatch[] {
             importedAt: monthsAgoISO(5, 20, 9, 0, now),
             importedBy: 'default-user',
             status: 'completed',
-            engineVersion: '3.0.0'
+            engineVersion: ENGINE_VERSION
         },
         {
             id: 'batch-fiscal-demo',
@@ -545,7 +546,7 @@ export function buildDemoImportBatches(now: Date = new Date()): ImportBatch[] {
             importedAt: daysAgoISO(10, 17, 0, now),
             importedBy: 'default-user',
             status: 'completed',
-            engineVersion: '3.0.0'
+            engineVersion: ENGINE_VERSION
         },
         {
             id: 'batch-seed-untracked',
@@ -559,7 +560,7 @@ export function buildDemoImportBatches(now: Date = new Date()): ImportBatch[] {
             importedAt: daysAgoISO(7, 11, 0, now),
             importedBy: 'default-user',
             status: 'completed',
-            engineVersion: '3.0.0'
+            engineVersion: ENGINE_VERSION
         },
         {
             id: 'batch-recent',
@@ -573,7 +574,7 @@ export function buildDemoImportBatches(now: Date = new Date()): ImportBatch[] {
             importedAt: hoursAgoISO(1, now),
             importedBy: 'default-user',
             status: 'completed',
-            engineVersion: '3.0.0'
+            engineVersion: ENGINE_VERSION
         },
         buildDemoCashflowBatch(now),
     ];

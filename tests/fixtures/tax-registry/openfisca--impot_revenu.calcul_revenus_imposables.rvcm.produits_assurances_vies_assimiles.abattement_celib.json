@@ -1,0 +1,9 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.rvcm.produits_assurances_vies_assimiles.abattement_celib",
+  "values": {
+    "1978-01-01": null,
+    "1997-01-01": 30000,
+    "2001-01-01": 4600
+  },
+  "lastValueStillValidOn": "2025-02-25"
+}

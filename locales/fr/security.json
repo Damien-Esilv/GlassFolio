@@ -258,7 +258,11 @@
             },
             "legacyIgnored": {
                 "title": "Un autre coffre a été trouvé dans ce navigateur",
-                "description": "Ce navigateur contient encore un autre coffre que celui du serveur local. Le coffre du serveur est utilisé et la copie du navigateur n'a pas été touchée. Exportez-la depuis l'ancienne installation si besoin."
+                "description": "Ce navigateur contient encore un autre coffre que celui du serveur local. Le coffre du serveur est utilisé ; la copie du navigateur n'a pas été touchée. Téléchargez-la si vous voulez la garder, puis supprimez-la pour faire disparaître ce message.",
+                "download": "Télécharger cette copie",
+                "discard": "Supprimer la copie du navigateur",
+                "discardWarning": "Le coffre resté dans ce navigateur sera effacé définitivement. Le coffre du serveur local et vos préférences (thème, langue) ne changent pas.",
+                "discardConfirm": "Supprimer définitivement"
             }
         },
         "settings": {

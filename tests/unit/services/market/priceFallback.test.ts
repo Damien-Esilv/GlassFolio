@@ -14,7 +14,8 @@ import {
     refreshPositionPrices,
 } from '../../../../src/services/priceService';
 import { fetchYahoo, resetYahooPause, yahooPausedUntil } from '../../../../src/services/market/yahooClient';
-import { isEtfName, recordBankQuotes, toNormalizedHolding } from '../../../../src/services/connectors/sources/woob';
+import { isEtfName } from '../../../../src/services/connectors/sources/bankMarketOperations';
+import { recordBankQuotes, toNormalizedHolding } from '../../../../src/services/connectors/sources/woob';
 
 const etf = (overrides: Partial<Position> = {}): Position => ({
     id: 'pos-wpea', instrument: 'ISHARES MSCI WORLD SWAP PEA UCITS ETF', symbol: 'WPEA.PA', isin: 'IE0002XZSHO1',

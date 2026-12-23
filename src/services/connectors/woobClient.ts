@@ -34,7 +34,7 @@ export interface WoobBankInfo {
     name: string;
     /** Whether Woob reads its positions (PEA, securities, life insurance) or only balances. */
     positions: boolean;
-    /** Whether its module reads the operations of checking and savings accounts (TGLA-254). Absent: an older worker. */
+    /** Whether its module reads the operations of the accounts (TGLA-254). Absent: an older worker. */
     history?: boolean;
     /** Whether its module reads the coming operations (card payments not booked yet, scheduled transfers). */
     upcoming?: boolean;
@@ -84,7 +84,20 @@ export type WoobHolding =
     | { kind: 'cash'; name: string; currency: string; quantity: string; marketValue: string }
     | { kind: 'euro_fund'; code: string | null; name: string; currency: string; quantity: string; marketValue: string };
 
-/** One bank operation of a checking or savings account, as the worker reads it (TGLA-254). */
+/** A security an operation of a securities account is about (TGLA-360): each bank gives only some of it. */
+export interface WoobMovedSecurity {
+    isin: string | null;
+    code: string | null;
+    /** Some modules put the name of the operation here. */
+    name: string | null;
+    /** Signed or not, depending on the bank. */
+    quantity: string | null;
+    /** Price of one unit, in the currency of the account or of the security. */
+    unitValue: string | null;
+    marketValue: string | null;
+}
+
+/** One bank operation, as the worker reads it: of a checking or savings account (TGLA-254), or of a securities account (TGLA-360). */
 export interface WoobOperation {
     /** The bank's id, else a fingerprint of the day, the amount and the raw label: stable from one read to the next. */
     id: string;
@@ -92,14 +105,19 @@ export interface WoobOperation {
     date: string;
     bookingDate: string | null;
     valueDate: string | null;
-    /** Signed decimal: negative for money out. */
-    amount: string;
+    /** Signed decimal: negative for money out. Null only on a securities account (another currency, shares given). */
+    amount: string | null;
     label: string;
     raw: string;
     /** Woob's operation type in lower case: card, transfer, order, check, withdrawal, deferred_card, bank, loan_payment… */
     type: string;
     /** The bank's own category, when it gives one (BoursoBank does). */
     category: string | null;
+    /** Securities accounts only: brokerage fee, amount in the currency of the security, what moved. */
+    commission?: string;
+    originalAmount?: string;
+    originalCurrency?: string | null;
+    securities?: WoobMovedSecurity[];
 }
 
 /** A loan or credit account read from the bank (TGLA-288). Decimals are strings; absent figures are null. */
@@ -124,7 +142,7 @@ export interface WoobLoan {
 export interface WoobAccountHoldings extends WoobAccount {
     holdings: WoobHolding[];
     warnings: string[];
-    /** Checking and savings accounts read with a history: the operations since the day asked for, or null (refused). */
+    /** Accounts read with a history (cash, CTO, PEA): the operations since the day asked for, or null (refused). */
     transactions?: WoobOperation[] | null;
     /** Payments of the account's deferred-debit cards (the account itself only shows their monthly total) */
     cardTransactions?: WoobOperation[];
@@ -245,8 +263,9 @@ export const woobClient = {
     },
 
     /**
-     * Balances and positions of every account; with `history`, also the operations of the checking and savings
-     * accounts since `history.since` (YYYY-MM-DD) and their coming ones, in the same bank session (TGLA-254).
+     * Balances and positions of every account; with `history`, also the operations since `history.since` (YYYY-MM-DD)
+     * of the checking and savings accounts, with their coming ones (TGLA-254), and of the CTO and PEA (TGLA-360), in the
+     * same bank session.
      */
     async holdings(request: WoobSessionRequest, history?: { since: string }): Promise<WoobAccountHoldings[]> {
         return (await this.holdingsAndLoans(request, history)).accounts;

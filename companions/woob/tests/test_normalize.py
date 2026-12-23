@@ -65,6 +65,11 @@ def test_account_types_and_wrappers():
     assert normalize_account(account("3", Account.TYPE_MARKET, "CTO"))["wrapper"] == "CTO"
     assert normalize_account(account("4", Account.TYPE_LIFE_INSURANCE, "AV"))["wrapper"] == "ASSURANCE_VIE"
     assert normalize_account(account("5", Account.TYPE_LIVRET_A, "Livret A"))["type"] == "savings"
+    assert normalize_account(account("5b", Account.TYPE_LIVRET_A, "Livret A"))["wrapper"] == "LIVRET"
+    # A compte sur livret or a term deposit is taxed: its interest is income of the year, not a wrapper
+    assert normalize_account(account("5c", Account.TYPE_CSL, "Compte sur livret"))["wrapper"] == "OTHER"
+    assert normalize_account(account("5d", Account.TYPE_CAT, "Compte à terme"))["type"] == "savings"
+    assert normalize_account(account("5e", Account.TYPE_CAT, "Compte à terme"))["wrapper"] == "OTHER"
     assert normalize_account(account("6", Account.TYPE_CHECKING, "CC"))["kind"] == "cash"
     assert normalize_account(account("7", Account.TYPE_LOAN, "Prêt")) is None
     assert normalize_account(account("8", Account.TYPE_CARD, "Carte")) is None

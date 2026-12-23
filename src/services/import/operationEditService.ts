@@ -12,6 +12,7 @@ import type { FieldError, UnifiedTransaction } from '../../types/types.backend';
 import { db, delay } from '../db';
 import { transactionManager } from '../core/transactionManager';
 import { portfolioService } from '../portfolioService';
+import { withPositionRates } from './positionRates';
 import { resolveQuantity } from '../portfolio/positionLedger';
 import { clearStagedInstruments, commitStagedInstruments, removeInstruments, resolveInstrumentId } from './instrumentDrafts';
 import {
@@ -24,6 +25,8 @@ import {
     TRADE_ENTRY_KINDS,
     buildEntry,
     checkOf,
+    isInUnits,
+    isStoredInUnits,
 } from './manualEntryService';
 
 export type OperationEditError = ManualEntryError;
@@ -86,13 +89,16 @@ function inputOf(row: UnifiedTransaction, kind: ManualEntryKind): ManualEntryInp
     const instrument = row.instrumentId ? db.getInstrumentById(row.instrumentId) : undefined;
     const account = db.getAccountById(row.accountId);
     const currency = (row.originalCurrency || account?.defaultCurrency || instrument?.denominationCurrency || 'EUR').toUpperCase();
-    const isTrade = TRADE_ENTRY_KINDS.has(kind);
+    const inUnits = isStoredInUnits(row, kind);
     const quantity = Math.abs(resolveQuantity(row));
     const gross = Math.abs(parseFloat(row.amountPrimary || '0'));
     const unitPrice = row.priceUnit !== undefined && row.priceUnit !== '' ? Math.abs(parseFloat(row.priceUnit)) : undefined;
     const price = unitPrice !== undefined && Number.isFinite(unitPrice) ? unitPrice : quantity > 0 ? gross / quantity : 0;
-    const symbol = ASSET_ENTRY_KINDS.has(kind) ? (instrument?.marketIdentifier.symbol || row.assetSymbol || '').toUpperCase() : undefined;
-    const name = ASSET_ENTRY_KINDS.has(kind) ? instrument?.name : undefined;
+    // A trade has a price; units received or sent may have none anybody knows
+    const unpriced = unitPrice === undefined && gross === 0 && !TRADE_ENTRY_KINDS.has(kind);
+    const concernsAsset = inUnits || ASSET_ENTRY_KINDS.has(kind);
+    const symbol = concernsAsset ? (instrument?.marketIdentifier.symbol || row.assetSymbol || '').toUpperCase() : undefined;
+    const name = concernsAsset ? instrument?.name : undefined;
     const label = row.label && row.label !== symbol && row.label !== name ? row.label : undefined;
     // A deposit or withdrawal moves its quantity of currency units when the amount was not kept
     const amount = gross > 0 ? gross : quantity * (unitPrice ?? 1);
@@ -102,7 +108,7 @@ function inputOf(row: UnifiedTransaction, kind: ManualEntryKind): ManualEntryInp
         date: row.transactionDate.slice(0, 10),
         ...(symbol ? { symbol } : {}),
         ...(name ? { name } : {}),
-        ...(isTrade ? { quantity, price } : { amount }),
+        ...(inUnits ? { quantity, ...(unpriced ? {} : { price }) } : { amount }),
         ...(positiveOf(row.feeAmount) ? { fees: positiveOf(row.feeAmount) } : {}),
         ...(kind === 'dividend' && positiveOf(row.taxAmount) ? { tax: positiveOf(row.taxAmount) } : {}),
         currency,
@@ -124,6 +130,10 @@ export function getEditableOperation(id: string): EditableOperation | null {
     };
 }
 
+/** Whether an edit keeps the asset and the day of the operation: only then does the value found for that day hold. */
+const sameDayAndAsset = (row: UnifiedTransaction, input: ManualEntryInput): boolean =>
+    row.transactionDate.slice(0, 10) === input.date.slice(0, 10) && inputOf(row, input.kind).symbol === input.symbol?.trim().toUpperCase();
+
 /** Checks an edit without saving it: errors, duplicate (other than itself), oversell warning, total. */
 export async function previewOperationUpdate(id: string, input: ManualEntryInput): Promise<ManualEntryPreview> {
     await delay(50);
@@ -131,7 +141,10 @@ export async function previewOperationUpdate(id: string, input: ManualEntryInput
     if (!row) return { success: false, error: 'not_found' };
     const built = await buildEntry(input, { replacing: row });
     if (built.ok === false) return { success: false, error: built.error, ...(built.errors ? { errors: built.errors } : {}) };
-    return { success: true, ...checkOf(built.entry) };
+    const check = checkOf(built.entry);
+    const dayPrice = row.metadata?.assumedUnitCost;
+    const shown = typeof dayPrice === 'number' && check.total === null && sameDayAndAsset(row, input);
+    return { success: true, ...check, ...(shown ? { dayPrice } : {}) };
 }
 
 const sameNumber = (a: string | undefined, b: string | undefined): boolean => (parseFloat(a ?? '0') || 0) === (parseFloat(b ?? '0') || 0);
@@ -141,7 +154,8 @@ export async function updateOperation(id: string, input: ManualEntryInput, optio
     await delay(100);
     const original = findRow(id);
     if (!original) return { success: false, error: 'not_found' };
-    if (!kindOfOperation(original)) return { success: false, error: 'not_editable' };
+    const originalKind = kindOfOperation(original);
+    if (!originalKind) return { success: false, error: 'not_editable' };
 
     const built = await buildEntry(input, { replacing: original });
     if (built.ok === false) return { success: false, error: built.error, ...(built.errors ? { errors: built.errors } : {}) };
@@ -149,16 +163,24 @@ export async function updateOperation(id: string, input: ManualEntryInput, optio
     if (check.duplicate && !options.allowDuplicate) return { success: false, error: 'duplicate' };
 
     const { parsed, rowHash } = built.entry.staged;
-    const kindChanged = parsed.type !== original.type || parsed.subType !== original.subType;
+    // Another kind, or money instead of units of an asset: what the source said of the operation no longer holds
+    const kindChanged = originalKind !== input.kind || isStoredInUnits(original, originalKind) !== isInUnits(input);
     const manual = original.sourceOrigin === 'MANUAL';
-    const replacement: UnifiedTransaction = {
+    const { assumedUnitCost, inKind, positionRate: _positionRate, ...kept } = original.metadata ?? {};
+    const metadata = {
+        ...kept,
+        ...(assumedUnitCost !== undefined && sameDayAndAsset(original, input) ? { assumedUnitCost } : {}),
+        ...(inKind !== undefined && !kindChanged ? { inKind } : {}),
+        ...parsed.metadata,
+    };
+    const edited: UnifiedTransaction = {
         ...original,
         accountId: input.accountId,
         instrumentId: original.instrumentId,
         rowHash,
         transactionDate: parsed.transactionDate ?? original.transactionDate,
         type: parsed.type ?? original.type,
-        subType: parsed.subType,
+        subType: kindChanged ? parsed.subType : original.subType ?? parsed.subType,
         // An imported row keeps the bank's words for audit unless its kind changed
         rawType: manual || kindChanged ? parsed.rawType ?? original.rawType : original.rawType,
         label: parsed.label,
@@ -166,7 +188,8 @@ export async function updateOperation(id: string, input: ManualEntryInput, optio
         amountPrimary: parsed.amountPrimary ?? original.amountPrimary,
         assetSymbol: parsed.assetSymbol ?? original.assetSymbol,
         assetIsin: parsed.assetIsin ?? (parsed.instrumentId === original.instrumentId ? original.assetIsin : undefined),
-        quantity: parsed.quantity,
+        // A blockchain counts more decimals than the form
+        quantity: input.quantity !== undefined && input.quantity === Math.abs(parseFloat(original.quantity ?? '')) ? original.quantity : parsed.quantity,
         priceUnit: parsed.priceUnit,
         feeAmount: parsed.feeAmount,
         // A fee paid in another asset, an exchange rate or a bank balance no longer hold once the figures change
@@ -175,6 +198,7 @@ export async function updateOperation(id: string, input: ManualEntryInput, optio
         originalCurrency: parsed.originalCurrency,
         fxRate: parsed.originalCurrency === original.originalCurrency ? original.fxRate : undefined,
         balanceAfter: parsed.amountPrimary === original.amountPrimary ? original.balanceAfter : undefined,
+        metadata: Object.keys(metadata).length > 0 ? metadata : undefined,
         updatedAt: new Date().toISOString(),
         version: (original.version || 1) + 1,
     };
@@ -183,7 +207,8 @@ export async function updateOperation(id: string, input: ManualEntryInput, optio
     try {
         // A new asset named by the edit stays a draft until now
         addedInstrumentIds = parsed.instrumentId ? commitStagedInstruments([parsed.instrumentId]) : [];
-        replacement.instrumentId = parsed.instrumentId ? resolveInstrumentId(parsed.instrumentId) : original.instrumentId;
+        edited.instrumentId = parsed.instrumentId ? resolveInstrumentId(parsed.instrumentId) : original.instrumentId;
+        const [replacement] = await withPositionRates([edited]);
         transactionManager.begin();
         transactionManager.replaceTransaction(replacement);
         // The batch of a manual entry holds this row alone: it follows the row to its new account

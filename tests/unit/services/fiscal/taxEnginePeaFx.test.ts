@@ -4,12 +4,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildTaxSummary,
-  calculateCryptoGains,
   calculatePEAWithdrawals,
-  convertToEur,
   EnrichedTransaction,
 } from '../../../../src/services/fiscal/taxEngine';
 import { getFiscalRulesOrThrow, planAgeYears } from '../../../../src/services/fiscal/taxRules';
+import { convertToCurrency } from '../../../../src/services/tax/engine/transactions';
+import { frCryptoGains } from '../../../../src/services/tax/jurisdictions/fr/cryptoGains';
 import type { Account, Instrument, UnifiedTransaction } from '../../../../src/types/types.backend';
 
 let seq = 0;
@@ -161,10 +161,10 @@ describe('EUR conversion', () => {
 
   it('uses the row rate when the account is in EUR, and flags an approximated rate', () => {
     const acc = account({ wrapperType: 'CTO' });
-    const [own, looked] = convertToEur([
+    const [own, looked] = convertToCurrency([
       { ...row({ amountPrimary: '100', originalCurrency: 'USD', fxRate: '0.9' }), account: acc },
       { ...row({ amountPrimary: '100', originalCurrency: 'USD' }), account: acc },
-    ], () => ({ rate: 0.8, estimated: true }));
+    ], 'EUR', () => ({ rate: 0.8, estimated: true }));
 
     expect(own.amountPrimary).toBe('90');
     expect(own.fxStatus).toBe('converted');
@@ -174,14 +174,13 @@ describe('EUR conversion', () => {
 
   it('leaves the amounts in their currency when no rate is known', () => {
     const acc = account({ wrapperType: 'CTO', defaultCurrency: 'USD' });
-    const [tx] = convertToEur([{ ...row({ amountPrimary: '100' }), account: acc }], () => undefined);
+    const [tx] = convertToCurrency([{ ...row({ amountPrimary: '100' }), account: acc }], 'EUR', () => undefined);
     expect(tx.amountPrimary).toBe('100');
     expect(tx.fxStatus).toBe('missing');
   });
 });
 
 describe('crypto portfolio value', () => {
-  const rules2024 = getFiscalRulesOrThrow('2024', 'FR');
   const btc = instrument('BTC', 'crypto');
   const eth = instrument('ETH', 'crypto');
   const coin = (overrides: Partial<UnifiedTransaction>, inst: Instrument = btc): EnrichedTransaction => ({
@@ -191,11 +190,11 @@ describe('crypto portfolio value', () => {
   });
 
   it('counts staking rewards in the portfolio value at a zero acquisition price', () => {
-    const [withReward] = calculateCryptoGains([
+    const [withReward] = frCryptoGains([
       coin({ type: 'BUY', transactionDate: '2024-01-01', quantity: '1', priceUnit: '1000', amountPrimary: '1000' }),
       coin({ type: 'INCOME', subType: 'STAKING_REWARD', transactionDate: '2024-02-01', quantity: '1', priceUnit: '1000', amountPrimary: '1000' }),
       coin({ type: 'SELL', transactionDate: '2024-03-01', quantity: '1', priceUnit: '1000', amountPrimary: '1000' }),
-    ], '2024', rules2024);
+    ], '2024').events;
 
     // Portfolio 2000, cost 1000: half of the cost goes with the cession
     expect(withReward.acquisitionCost).toBeCloseTo(500);
@@ -203,12 +202,12 @@ describe('crypto portfolio value', () => {
   });
 
   it('follows a crypto-to-crypto swap without taxing it', () => {
-    const events = calculateCryptoGains([
+    const events = frCryptoGains([
       coin({ type: 'BUY', transactionDate: '2024-01-01', quantity: '1', priceUnit: '1000', amountPrimary: '1000' }),
       coin({ type: 'SWAP', transactionDate: '2024-02-01', quantity: '-1', priceUnit: '2000', amountPrimary: '-2000' }),
       coin({ type: 'SWAP', transactionDate: '2024-02-01', quantity: '10', priceUnit: '200', amountPrimary: '2000' }, eth),
       coin({ type: 'SELL', transactionDate: '2024-03-01', quantity: '5', priceUnit: '200', amountPrimary: '1000' }, eth),
-    ], '2024', rules2024);
+    ], '2024').events;
 
     expect(events).toHaveLength(1);
     // Portfolio = 10 ETH × 200 = 2000 (no BTC left): half of the 1000 cost goes
@@ -216,11 +215,11 @@ describe('crypto portfolio value', () => {
   });
 
   it('removes coins sent elsewhere and flags the later cessions', () => {
-    const [event] = calculateCryptoGains([
+    const [event] = frCryptoGains([
       coin({ type: 'BUY', transactionDate: '2024-01-01', quantity: '2', priceUnit: '1000', amountPrimary: '2000' }),
       coin({ type: 'WITHDRAW', transactionDate: '2024-02-01', quantity: '1', priceUnit: '1000', amountPrimary: '1000' }),
       coin({ type: 'SELL', transactionDate: '2024-03-01', quantity: '1', priceUnit: '1000', amountPrimary: '1000' }),
-    ], '2024', rules2024);
+    ], '2024').events;
 
     // 1 BTC left worth 1000, carrying 1000 of cost: no gain
     expect(event.acquisitionCost).toBeCloseTo(1000);

@@ -1,0 +1,256 @@
+/**
+ * Legal levers (Epic E55 — TGLA-364): which ones fit the user's figures, what they would save, and that every text
+ * has the values it shows.
+ */
+import { describe, expect, it } from 'vitest';
+import frTax from '../../../../locales/fr/tax.json';
+import enTax from '../../../../locales/en/tax.json';
+import { addYears, groupLevers, sortLevers, type LeverAccount, type LeverContext, type LeverHoldings, type LeverPosition, type TaxLever } from '../../../../src/services/tax/engine/levers';
+import type { CalcStep, TaxReport } from '../../../../src/services/tax/engine/report';
+import { buildFrLevers, frFlatTaxRate } from '../../../../src/services/tax/jurisdictions/fr/levers';
+import { buildUkLevers } from '../../../../src/services/tax/jurisdictions/uk/levers';
+import { resolveRegistryEntry } from '../../../../src/services/tax/registry/loadRegistry';
+
+type Figures = Record<string, number>;
+
+/** A report holding only what the levers read: summary and section figures, carried losses */
+function report(jurisdiction: 'FR' | 'UK', taxYear: string, summary: Figures, sections: Record<string, Figures> = {}, steps: CalcStep[] = []): TaxReport {
+    const figures = (values: Figures) => Object.entries(values).map(([key, amount]) => ({ key, amount }));
+    return {
+        jurisdiction,
+        taxYear,
+        currency: jurisdiction === 'FR' ? 'EUR' : 'GBP',
+        sections: Object.entries(sections).map(([id, values]) => ({ id, figures: figures(values), lines: [], notes: [] })),
+        forms: [],
+        summary: { figures: figures(summary), steps },
+        anomalies: [],
+        carryforwards: [],
+    } as unknown as TaxReport;
+}
+
+function context(base: TaxReport, overrides: Partial<LeverContext> = {}): LeverContext {
+    const uk = base.jurisdiction === 'UK';
+    return {
+        report: base,
+        profile: {},
+        today: '2026-12-21',
+        yearOpen: true,
+        yearEnd: uk ? '2027-04-05' : '2026-12-31',
+        positions: [],
+        accounts: [],
+        ...overrides,
+    };
+}
+
+const position = (wrapper: string, value: number, unrealized: number, taxClass: LeverPosition['taxClass'] = 'securities'): LeverPosition =>
+    ({ symbol: 'TEST', accountId: `acc-${wrapper}`, wrapper, taxClass, value, unrealized });
+const account = (wrapper: string, overrides: Partial<LeverAccount> = {}): LeverAccount =>
+    ({ id: `acc-${wrapper}`, wrapper, paidInThisYear: 0, paidInTotal: 0, ...overrides });
+const byId = (levers: readonly TaxLever[], id: string): TaxLever | undefined => levers.find(lever => lever.id === id);
+
+describe('sortLevers', () => {
+    it('puts levers to act on first, then the largest saving, then keeps the catalogue order', () => {
+        const sorted = sortLevers([
+            { id: 'a', category: 'losses', status: 'info' },
+            { id: 'b', category: 'losses', status: 'check' },
+            { id: 'c', category: 'losses', status: 'act', saving: 10 },
+            { id: 'd', category: 'losses', status: 'act', saving: 50 },
+            { id: 'e', category: 'losses', status: 'info' },
+        ]);
+        expect(sorted.map(lever => lever.id)).toEqual(['d', 'c', 'b', 'a', 'e']);
+    });
+
+    it('moves a date by whole years, 29 February falling back to 28', () => {
+        expect(addYears('2027-04-05', 4)).toBe('2031-04-05');
+        expect(addYears('2024-02-29', 1)).toBe('2025-02-28');
+    });
+});
+
+describe('buildFrLevers', () => {
+    it('advises box 2OP when the progressive scale costs less than the flat tax', () => {
+        const levers = buildFrLevers(context(report('FR', '2026', { frPfuTotal: 500, frBaremeTotal: 300 }, {}, [{ key: 'frRecommendation', params: { recommendation: 'BAREME' } }])));
+        const lever = byId(levers, 'frScaleCheaper');
+        expect(lever?.status).toBe('act');
+        expect(lever?.saving).toBe(200);
+        expect(byId(levers, 'frRegimeChoice')).toBeUndefined();
+    });
+
+    it('warns when box 2OP is ticked but the flat tax costs less', () => {
+        const levers = buildFrLevers(context(report('FR', '2026', { frPfuTotal: 300, frBaremeTotal: 500 }, {}, [{ key: 'frRecommendation', params: { recommendation: 'PFU' } }]), { profile: { hasOpted2OP: true } }));
+        expect(byId(levers, 'frFlatCheaper')?.saving).toBe(200);
+    });
+
+    it('follows the report when it calls the gap negligible or the other income unknown', () => {
+        const neutral = [{ key: 'frRecommendation', params: { recommendation: 'NEUTRAL' } }];
+        const levers = buildFrLevers(context(report('FR', '2026', { frPfuTotal: 111.21, frBaremeTotal: 102.19 }, {}, neutral)));
+        expect(byId(levers, 'frScaleCheaper')).toBeUndefined();
+        expect(byId(levers, 'frRegimeChoice')?.status).toBe('info');
+    });
+
+    it('proposes selling losing securities while the year is open, up to the taxable gain', () => {
+        const entry = resolveRegistryEntry('FR', '2026');
+        if (!entry || entry.entry.countryCode !== 'FR') throw new Error('No French rules for 2026');
+        const flatRate = frFlatTaxRate(entry.entry.params);
+        const base = report('FR', '2026', {}, { securities: { net: 1000 } });
+        const positions = [position('CTO', 2000, -400), position('PEA', 3000, -900)];
+
+        const open = byId(buildFrLevers(context(base, { positions })), 'frHarvestLosses');
+        expect(open?.status).toBe('act');
+        // The PEA loss does not count: only taxable accounts reduce the gain
+        expect(open?.params?.harvestable).toBe(400);
+        expect(open?.saving).toBeCloseTo(400 * flatRate, 2);
+
+        const closed = byId(buildFrLevers(context(base, { positions, yearOpen: false })), 'frHarvestLosses');
+        expect(closed?.status).toBe('info');
+        expect(closed?.saving).toBeUndefined();
+    });
+
+    it('lists the rental, furniture and estate levers for everyone', () => {
+        const levers = buildFrLevers(context(report('FR', '2026', {})));
+        for (const id of ['frRentalRegime', 'frPropertyDeficit', 'frLmnpFurniture', 'frLmnpResale', 'frGiftPurge', 'frLifeInsuranceEstate']) {
+            expect(byId(levers, id), id).toBeDefined();
+        }
+        expect(byId(levers, 'frLmnpFurniture')?.simulator).toBe('rental');
+    });
+});
+
+describe('buildUkLevers', () => {
+    it('shows the ISA allowance left when taxable holdings could move into it', () => {
+        const levers = buildUkLevers(context(report('UK', '2026-27', {}), {
+            positions: [position('GIA', 5000, 300)],
+            accounts: [account('ISA', { paidInThisYear: 5000 })],
+        }));
+        const lever = byId(levers, 'ukIsaAllowance');
+        expect(lever?.status).toBe('act');
+        expect(lever?.params?.room).toBe(15000);
+        expect(byId(levers, 'ukBedAndIsa')?.params?.room).toBe(5000);
+    });
+
+    it('uses the rest of the annual exempt amount with latent gains, at the CGT rate of the band', () => {
+        const levers = buildUkLevers(context(report('UK', '2026-27', { ukAnnualExemptUsed: 1000 }), {
+            profile: { otherTaxableIncome: 40000 },
+            positions: [position('GIA', 4000, 500), position('ISA', 4000, 2000)],
+        }));
+        const lever = byId(levers, 'ukUseAnnualExempt');
+        expect(lever?.status).toBe('act');
+        expect(lever?.params?.realisable).toBe(500);
+        expect(lever?.saving).toBeCloseTo(500 * Number(lever?.params?.rate), 2);
+    });
+
+    it('puts no figure on a saving that depends on the tax band while the income of the year is unknown', () => {
+        const base = { ...report('UK', '2026-27', { ukTaxableGains: 1000, ukDividendTax: 50 }), anomalies: [{ key: 'earnedIncomeMissing', severity: 'warning', transactionIds: [] }] } as TaxReport;
+        const levers = buildUkLevers(context(base, { positions: [position('GIA', 4000, 500), position('GIA', 4000, -2000)] }));
+        for (const id of ['ukUseAnnualExempt', 'ukHarvestLosses']) expect(byId(levers, id)).toMatchObject({ status: 'act', saving: undefined });
+        expect(byId(levers, 'ukIncomeAllowances')).toMatchObject({ status: 'check', saving: undefined });
+    });
+
+    it('points to pension contributions when income is in the personal allowance taper', () => {
+        const levers = buildUkLevers(context(report('UK', '2026-27', {}), { profile: { otherTaxableIncome: 110000 } }));
+        const lever = byId(levers, 'ukPensionTaper');
+        expect(lever?.status).toBe('act');
+        expect(Number(lever?.saving)).toBeGreaterThan(0);
+        expect(byId(levers, 'ukPensionRelief')).toBeUndefined();
+    });
+
+    it('gives the deadline to report a loss of the year', () => {
+        const levers = buildUkLevers(context(report('UK', '2026-27', { ukNetGains: -800 })));
+        const lever = byId(levers, 'ukReportLosses');
+        expect(lever?.status).toBe('check');
+        expect(lever?.params?.date).toBe('2031-04-05');
+    });
+});
+
+describe('lever texts', () => {
+    // Several situations, so that every lever and every variant of it is produced at least once
+    const fr = [
+        context(report('FR', '2026', { frPfuTotal: 500, frBaremeTotal: 300 }, { securities: { net: 1000 }, crypto: { net: 200, cessionsTotal: 100 }, income: { withholdingTax: 30 } }, [{ key: 'frRecommendation', params: { recommendation: 'BAREME' } }]), {
+            profile: { familyStatus: 'married', fiscalShares: 2, otherTaxableIncome: 90000 },
+            positions: [position('CTO', 2000, -400), position('', 500, -50, 'crypto')],
+            accounts: [account('PEA', { openedAt: '2024-03-01', paidInTotal: 10000 }), account('ASSURANCE_VIE', { openedAt: '2022-01-10' })],
+        }),
+        context(report('FR', '2026', { frPfuTotal: 300, frBaremeTotal: 500 }, {}, [{ key: 'frRecommendation', params: { recommendation: 'PFU' } }]), {
+            profile: { hasOpted2OP: true },
+            accounts: [account('PEA', { openedAt: '2015-03-01' }), account('ASSURANCE_VIE', { openedAt: '2010-01-10' }), account('PER', { openedAt: '2020-01-10' })],
+        }),
+        context(report('FR', '2026', {}), { positions: [position('CTO', 1000, 10)] }),
+    ];
+    const uk = [
+        context(report('UK', '2026-27', { ukAnnualExemptUsed: 1000, ukTaxableGains: 500, ukNetGains: 500 }), {
+            profile: { otherTaxableIncome: 110000 },
+            positions: [position('GIA', 5000, 500), position('GIA', 2000, -300)],
+        }),
+        context(report('UK', '2026-27', { ukNetGains: -800 }), { profile: { otherTaxableIncome: 30000 } }),
+    ];
+    const levers = [...fr.flatMap(buildFrLevers), ...uk.flatMap(buildUkLevers)];
+    const locales = { fr: frTax.levers as Record<string, Record<string, string>>, en: enTax.levers as Record<string, Record<string, string>> };
+
+    it('produces every lever that has texts, so each text is checked below', () => {
+        expect([...new Set(levers.map(lever => lever.id))].sort()).toEqual(Object.keys(locales.fr).sort());
+    });
+
+    it('has a title, a text and steps in both languages for every lever', () => {
+        for (const id of new Set(levers.map(lever => lever.id))) {
+            for (const [language, texts] of Object.entries(locales)) {
+                expect(texts[id]?.title, `${language} ${id}.title`).toBeTruthy();
+                expect(texts[id]?.text, `${language} ${id}.text`).toBeTruthy();
+                expect(texts[id]?.how, `${language} ${id}.how`).toBeTruthy();
+            }
+        }
+    });
+
+    it('fills every value a text shows from the lever', () => {
+        for (const lever of levers) {
+            for (const [language, texts] of Object.entries(locales)) {
+                for (const [field, text] of Object.entries(texts[lever.id] ?? {})) {
+                    for (const [, name] of text.matchAll(/{{(\w+)}}/g)) {
+                        expect(lever.params ?? {}, `${language} ${lever.id}.${field} shows {{${name}}}`).toHaveProperty(name);
+                    }
+                }
+            }
+        }
+    });
+});
+
+describe('lever groups (TGLA-364)', () => {
+    const none: LeverHoldings = { taxClasses: [], propertyTypes: [], wrappers: [], earnedIncome: false };
+
+    it('sorts the catalogue into this year, what is held, what is in place and what is left to discover', () => {
+        const levers = buildFrLevers(context(report('FR', '2026', {}), {
+            profile: { fiscalShares: 1, otherTaxableIncome: 60000 },
+            positions: [position('CTO', 5000, 300)],
+            accounts: [account('PEA', { openedAt: '2016-01-04' })],
+        }));
+        const groups = groupLevers(levers, { ...none, taxClasses: ['securities'], wrappers: ['PEA', 'CTO'], earnedIncome: true });
+        const ids = (group: keyof typeof groups): string[] => groups[group].map(lever => lever.id);
+        expect(ids('inPlace')).toContain('frPeaMature');
+        expect(ids('holdings')).toEqual(expect.arrayContaining(['frRegimeChoice', 'frHarvestLosses', 'frGiftPurge']));
+        expect(ids('discover')).toEqual(expect.arrayContaining(['frRentalRegime', 'frMetalsRegime', 'frCryptoThreshold', 'frWealthTaxThreshold']));
+        // A lever to act on or check stays at the top, whatever it concerns
+        expect(ids('personal')).toEqual(levers.filter(lever => lever.status !== 'info').map(lever => lever.id));
+        // Every lever is in exactly one group
+        expect(Object.values(groups).flat()).toHaveLength(levers.length);
+    });
+
+    it('moves the property levers up once a let property is held', () => {
+        const levers = buildFrLevers(context(report('FR', '2026', {})));
+        const groups = groupLevers(levers, { ...none, propertyTypes: ['rental'] });
+        expect(groups.holdings.map(lever => lever.id)).toEqual(['frRentalRegime', 'frPropertyDeficit', 'frLmnpFurniture', 'frLmnpResale']);
+    });
+
+    it('asks to open a PER when there is none, and keeps an existing one with what is in place', () => {
+        const high = { profile: { fiscalShares: 1, otherTaxableIncome: 90000 } };
+        const without = buildFrLevers(context(report('FR', '2026', {}), high));
+        expect(byId(without, 'frOpenPer')).toMatchObject({ status: 'check', inPlace: false });
+        expect(byId(without, 'frPerDeduction')).toBeUndefined();
+        const withPer = buildFrLevers(context(report('FR', '2026', {}), { ...high, accounts: [account('PER', { openedAt: '2021-05-01' })] }));
+        expect(byId(withPer, 'frPerDeduction')).toMatchObject({ status: 'check', inPlace: true });
+        const low = buildFrLevers(context(report('FR', '2026', {}), { profile: { fiscalShares: 1, otherTaxableIncome: 0 }, accounts: [account('PER')] }));
+        expect(groupLevers(low, none).inPlace.map(lever => lever.id)).toContain('frPerDeduction');
+    });
+
+    it('marks the British wrappers already used', () => {
+        const levers = buildUkLevers(context(report('UK', '2026-27', {}), { profile: { otherTaxableIncome: 40000 }, accounts: [account('SIPP'), account('LISA')] }));
+        expect(byId(levers, 'ukPensionRelief')).toMatchObject({ inPlace: true });
+        expect(byId(levers, 'ukLifetimeIsa')).toMatchObject({ inPlace: true });
+    });
+});

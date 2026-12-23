@@ -26,6 +26,8 @@ export const PRESET_PATTERNS: Record<string, string[]> = {
     'Bitpanda': ['Transaction ID', 'Timestamp', 'Transaction Type', 'In/Out', 'Amount Fiat', 'Amount Asset',
         'Asset market price', 'Asset class', 'Fee asset', 'Spread Currency'],
     'Coinbase': ['Timestamp', 'Transaction Type', 'Asset', 'Quantity Transacted'],
+    // Every move of the account, one line per asset (ledgers.csv); trades.csv only has the trades
+    'Kraken-Ledgers': ['txid', 'refid', 'time', 'type', 'subtype', 'aclass', 'asset', 'amount', 'fee', 'balance'],
     'Kraken': ['txid', 'time', 'type', 'pair', 'price', 'vol', 'fee'],
     // Revolut stocks & ETF account statement
     'Revolut': ['Date', 'Ticker', 'Type', 'Quantity', 'Price per share', 'Total Amount', 'Currency', 'FX Rate'],
@@ -45,6 +47,7 @@ export const PRESET_PATTERNS: Record<string, string[]> = {
 const PRESET_REQUIRED_HEADERS: Record<string, string[]> = {
     'OFX': ['ofx type'],
     'Bitget-Spot': ['trading pair', 'direction'],
+    'Kraken-Ledgers': ['refid', 'asset', 'amount', 'balance'],
     'Bitpanda': ['in/out', 'amount fiat', 'amount asset'],
     'Revolut': ['ticker', 'price per share', 'total amount'],
     'Revolut-Crypto': ['symbol', 'value', 'fees']
@@ -169,6 +172,18 @@ const PRESET_OVERRIDES: Record<string, Partial<Record<keyof FieldMappings, strin
         currency: ['Price Currency', 'Spot Price Currency'],
         rawLabel: ['Notes']
     },
+    // "amount" is signed, in units of the asset; the fee comes on top
+    'Kraken-Ledgers': {
+        externalId: ['txid'],
+        operationId: ['refid'],
+        transactionDate: ['time'],
+        type: ['type'],
+        assetSymbol: ['asset'],
+        quantity: ['amount'],
+        amountPrimary: ['amount'],
+        feeAmount: ['fee'],
+        feeAsset: ['asset']
+    },
     'Kraken': {
         externalId: ['txid'],
         transactionDate: ['time'],
@@ -202,6 +217,8 @@ const PRESET_OVERRIDES: Record<string, Partial<Record<keyof FieldMappings, strin
         externalId: ['id'],
         transactionDate: ['date'],
         type: ['operation', 'type'],
+        subType: ['subtype'],
+        operationId: ['exchange'],
         assetSymbol: ['symbol'],
         assetName: ['instrument'],
         rawLabel: ['instrument'],

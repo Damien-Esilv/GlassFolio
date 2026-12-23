@@ -549,6 +549,25 @@ describe('useImportWizard -- Pilier 5 (Tests Integration React Hooks)', () => {
             expect(first.amountPrimary).toBe('100');
         });
 
+        it('previews the lines of one operation together, with what they also move', async () => {
+            const result = await upload([
+                'UTC_Time,Account,Operation,Coin,Change,Remark',
+                '2025-02-01 10:00:00,Spot,Transaction Buy,BTC,0.01,',
+                '2025-02-01 10:00:00,Spot,Transaction Spend,EUR,-900,',
+                '2025-02-01 10:00:00,Spot,Fee,BNB,-0.002,',
+                '2025-02-02 10:00:00,Spot,Deposit,EUR,50,',
+            ].join('\n'));
+            // The real Binance preset: "Change" is the quantity and the amount alike
+            for (const [field, header] of [['transactionDate', 'UTC_Time'], ['type', 'Operation'], ['assetSymbol', 'Coin'], ['quantity', 'Change'], ['amountPrimary', 'Change']] as const) {
+                act(() => { result.current.setMapping(field, header); });
+            }
+
+            const [purchase, deposit] = result.current.mappedPreview.map(row => Object.fromEntries(row.map(e => [e.field, e.value])));
+            expect(purchase).toMatchObject({ type: 'BUY', assetSymbol: 'BTC', quantity: '0.01', amountPrimary: '900', also: '-900 EUR · -0.002 BNB' });
+            expect(deposit).toMatchObject({ type: 'DEPOSIT', assetSymbol: 'EUR', amountPrimary: '50' });
+            expect(deposit.also).toBeUndefined();
+        });
+
         it('keeps a saved profile working: its mappings apply as they are', async () => {
             const result = await upload(GENERIC_CSV);
 

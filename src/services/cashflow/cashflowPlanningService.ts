@@ -14,6 +14,9 @@ import { computeTaxItems, type TaxItem } from './taxItems';
 import { calculateTMI, getHouseholdCreditRules } from '../fiscal/taxRules';
 import type { FiscalProfile } from '../../types/types.backend';
 import { VALID_FIAT_CURRENCIES } from '../../types/types.backend';
+import { earnedIncomeService } from '../tax/income/earnedIncomeService';
+import { resolveRegistryEntry } from '../tax/registry/loadRegistry';
+import { frEarnedIncome } from '../tax/jurisdictions/fr/earnedIncome';
 
 /** Months whose day-to-day spending sets the daily average of the forecast. */
 const VARIABLE_MONTHS = 3;
@@ -159,7 +162,10 @@ export const cashflowPlanningService = {
                 && tx.transactionDate.slice(0, 4) === year && fiat.has((tx.assetSymbol ?? '').toUpperCase()))
             .map(tx => ({ id: tx.id, amount: Math.abs(Number(tx.amountPrimary) || 0) }))
             .filter(item => item.amount > 0);
-        const income = profile.otherTaxableIncome;
+        // The year's earned income when the user keeps it (TGLA-374), else the profile's former single figure
+        const earned = earnedIncomeService.yearSummary('FR', year);
+        const entry = resolveRegistryEntry('FR', year)?.entry;
+        const income = earned.known && entry ? frEarnedIncome(earned, entry.params.earnedIncome).taxable : profile.otherTaxableIncome;
         let marginalRate: number | undefined;
         if (typeof profile.estimatedTMI === 'number' && profile.estimatedTMI > 0) {
             marginalRate = profile.estimatedTMI > 1 ? profile.estimatedTMI / 100 : profile.estimatedTMI;

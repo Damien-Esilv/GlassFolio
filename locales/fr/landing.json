@@ -130,7 +130,7 @@
           "performance": "Performance et frais",
           "cashflow": "Trésorerie et budgets",
           "flows": "Où va votre argent",
-          "tax": "Fiscalité française",
+          "tax": "Fiscalité française et britannique",
           "import": "Import CSV et relevés",
           "progress": "Objectifs et progression"
         },
@@ -235,12 +235,12 @@
         "alt": "Diagramme des flux, des revenus vers les impôts, l'épargne et les catégories de dépenses"
       },
       "tax": {
-        "title": "Un moteur fiscal modulaire",
-        "body": "Les règles fiscales françaises sont intégrées nativement, et le moteur est conçu pour accueillir facilement de nouvelles juridictions.",
+        "title": "Un moteur fiscal par pays",
+        "body": "Les règles françaises et britanniques sont intégrées, avec la source officielle de chaque taux. Chaque chiffre est expliqué pas à pas, et d'autres pays peuvent s'ajouter.",
         "points": {
           "p1": "PFU et barème progressif comparés pour vous",
-          "p2": "Cases des Cerfa 2042, 2074 et 3916 préparées",
-          "p3": "Règles isolées par juridiction, prêtes à être étendues"
+          "p2": "Cases à recopier : 2042, 2042-C, 2086 et 3916, ou SA100 et SA108",
+          "p3": "Pistes pour payer moins, triées selon ce que vous détenez"
         },
         "alt": "Assistant fiscal avec plus-values imposables, moins-values, comptes à l'étranger et accès à l'assistant de déclaration"
       },
@@ -565,7 +565,7 @@
       },
       "q2": {
         "question": "Le moteur fiscal remplace-t-il une déclaration officielle ?",
-        "answer": "Non. GlassFolio prépare des estimations et les cases à remplir, compare le PFU au barème progressif et explique les Cerfa 2042, 2074 et 3916. Les règles françaises sont intégrées aujourd'hui, et le moteur est modulaire pour accueillir d'autres juridictions. C'est un outil d'information qui ne constitue pas un conseil fiscal ou en investissement."
+        "answer": "Non. GlassFolio prépare des estimations et les cases à remplir : 2042, 2042-C, 2086 et 3916 en France, SA100 et SA108 au Royaume-Uni. En France, il compare aussi le PFU au barème progressif. Le moteur est modulaire pour accueillir d'autres pays. C'est un outil d'information qui ne constitue pas un conseil fiscal ou en investissement."
       },
       "q3": {
         "question": "Quels courtiers, enveloppes et formats CSV sont pris en charge ?",
@@ -656,13 +656,13 @@
       "wallets": {
         "title": "Wallets crypto, en lecture seule",
         "where": "En ligne et en local",
-        "description": "Bitcoin (adresses ou xpub), Ethereum et réseaux EVM, Solana : à partir d’adresses publiques uniquement. GlassFolio lit les soldes et ne peut jamais déplacer vos fonds.",
+        "description": "Bitcoin (adresses ou xpub), Ethereum et réseaux EVM, Solana, THORChain : à partir d’adresses publiques uniquement. GlassFolio lit les soldes et les opérations, et ne peut jamais déplacer vos fonds.",
         "listLabel": "Réseaux lus par les wallets"
       },
       "banks": {
         "title": "Banques françaises, sur votre ordinateur",
         "where": "Local uniquement",
-        "description": "BoursoBank, Fortuneo, Crédit Agricole et plus de 80 banques via Woob : positions de vos PEA, comptes-titres, assurances vie et PER, et soldes de vos comptes courants et livrets.",
+        "description": "BoursoBank, Fortuneo, Crédit Agricole et plus de 80 banques via Woob : positions de vos PEA, comptes-titres, assurances vie et PER, soldes de vos comptes courants et livrets, et opérations quand la banque les donne.",
         "siteLink": "Site officiel de Woob",
         "siteNote": "Logiciel libre sous licence LGPL, indépendant de GlassFolio."
       }

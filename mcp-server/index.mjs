@@ -137,6 +137,9 @@ async function runServe() {
   console.log('  In GlassFolio: Settings > AI & MCP > turn on "AI clients", enter this address and this token, and keep the tab open and unlocked.');
 }
 
+/** How long the answers under way may take to leave once the client has closed its side. */
+const LAST_ANSWERS_MS = 3000;
+
 async function runStdio() {
   let dispatch;
   let closeBridge = () => {};
@@ -160,21 +163,31 @@ async function runStdio() {
     }
   }
 
-  const lines = readline.createInterface({ input: process.stdin, terminal: false });
-  lines.on('line', async (line) => {
-    if (!line.trim()) return;
+  /** Resolves once the pipe took the whole line: a long answer (the tool list is over 64 KB) leaves in several parts. */
+  const reply = (message) => new Promise((resolve) => process.stdout.write(`${JSON.stringify(message)}\n`, () => resolve()));
+  const answer = async (line) => {
     let message;
     try {
       message = JSON.parse(line);
     } catch {
-      process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })}\n`);
-      return;
+      return reply({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
     }
     const response = await dispatch(message);
-    if (response) process.stdout.write(`${JSON.stringify(response)}\n`);
+    return response ? reply(response) : undefined;
+  };
+
+  const answering = new Set();
+  const lines = readline.createInterface({ input: process.stdin, terminal: false });
+  lines.on('line', (line) => {
+    if (!line.trim()) return;
+    const task = answer(line).finally(() => answering.delete(task));
+    answering.add(task);
   });
-  lines.on('close', () => {
+  lines.on('close', async () => {
+    // Tool calls that wait for the tab get their error now; the answers under way leave before the exit
     closeBridge();
+    const giveUp = new Promise((resolve) => setTimeout(resolve, LAST_ANSWERS_MS));
+    await Promise.race([Promise.allSettled([...answering]), giveUp]);
     process.exit(0);
   });
 }

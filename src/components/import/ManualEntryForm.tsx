@@ -14,6 +14,7 @@ import { formatCurrency } from '../../utils/currency';
 import {
     ASSET_ENTRY_KINDS,
     MANUAL_ENTRY_KINDS,
+    MOVE_ENTRY_KINDS,
     ManualEntryError,
     ManualEntryInput,
     ManualEntryKind,
@@ -82,6 +83,8 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
     const currentCurrency = (chosenAccount?.currency ?? accountCurrency).toUpperCase();
     const [currency, setCurrency] = useState((initial?.currency ?? currentCurrency).toUpperCase());
     const [label, setLabel] = useState(initial?.label ?? '');
+    /** A deposit, a withdrawal, a fee or an interest made of an asset (coins received, network fee), not of money */
+    const [ofAsset, setOfAsset] = useState(initial !== undefined && MOVE_ENTRY_KINDS.has(initial.kind) && initial.symbol !== undefined);
     const [preview, setPreview] = useState<ManualEntryPreview | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<ManualEntryError | null>(null);
@@ -89,7 +92,9 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
     const [saved, setSaved] = useState<string | null>(null);
 
     const isTrade = TRADE_ENTRY_KINDS.has(kind);
-    const needsAsset = ASSET_ENTRY_KINDS.has(kind);
+    const canMoveAsset = MOVE_ENTRY_KINDS.has(kind);
+    const inUnits = isTrade || (canMoveAsset && ofAsset);
+    const needsAsset = inUnits || ASSET_ENTRY_KINDS.has(kind);
     const currencies = useMemo(
         () => Array.from(new Set([currentCurrency, currency, ...CURRENCIES])),
         [currentCurrency, currency]
@@ -110,17 +115,17 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
         kind,
         date,
         ...(needsAsset ? { symbol: symbol.trim(), name: name.trim() || undefined } : {}),
-        ...(isTrade
+        ...(inUnits
             ? { quantity: readNumber(quantity), price: readNumber(price) }
             : { amount: readNumber(amount) }),
         ...(isTrade || kind === 'dividend' ? { fees: readNumber(fees) } : {}),
         ...(kind === 'dividend' ? { tax: readNumber(tax) } : {}),
         currency,
         label: label.trim() || undefined,
-    }), [account, kind, date, needsAsset, symbol, name, isTrade, quantity, price, amount, fees, tax, currency, label]);
+    }), [account, kind, date, needsAsset, symbol, name, isTrade, inUnits, quantity, price, amount, fees, tax, currency, label]);
 
     const complete = (!needsAsset || symbol.trim() !== '')
-        && (isTrade ? quantity.trim() !== '' && price.trim() !== '' : amount.trim() !== '');
+        && (inUnits ? quantity.trim() !== '' && (!isTrade || price.trim() !== '') : amount.trim() !== '');
 
     // Live check: total, duplicate and oversell warnings, without saving
     useEffect(() => {
@@ -223,6 +228,24 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
                 ))}
             </div>
 
+            {canMoveAsset && (
+                <div role="group" aria-label={t('importWizard.manualEntry.moved.label')} className="inline-flex p-1 bg-subtle rounded-lg border border-subtle gap-1">
+                    {([['money', false], ['asset', true]] as const).map(([option, value]) => (
+                        <button
+                            key={option}
+                            type="button"
+                            aria-pressed={ofAsset === value}
+                            onClick={() => setOfAsset(value)}
+                            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary ${ofAsset === value
+                                ? 'bg-card text-primary'
+                                : 'text-secondary hover:text-primary'}`}
+                        >
+                            {t(`importWizard.manualEntry.moved.${option}`)}
+                        </button>
+                    ))}
+                </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className={LABEL}>
                     <span>{t('importWizard.manualEntry.date')}</span>
@@ -253,20 +276,29 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
                 </div>
             )}
 
-            {isTrade ? (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {inUnits ? (
+                <div className={`grid grid-cols-1 gap-4 ${isTrade ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                     <label className={LABEL}>
                         <span>{t('importWizard.manualEntry.quantity')}</span>
                         <input type="text" inputMode="decimal" value={quantity} onChange={e => setQuantity(e.target.value)} className={`${FIELD} tabular-nums`} required />
                     </label>
                     <label className={LABEL}>
-                        <span>{t('importWizard.manualEntry.price')}</span>
-                        <input type="text" inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} className={`${FIELD} tabular-nums`} required />
+                        <span>{t(isTrade ? 'importWizard.manualEntry.price' : 'importWizard.manualEntry.priceIfKnown')}</span>
+                        <input type="text" inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} className={`${FIELD} tabular-nums`} required={isTrade} />
                     </label>
-                    <label className={LABEL}>
-                        <span>{t('importWizard.manualEntry.fees')}</span>
-                        <input type="text" inputMode="decimal" value={fees} placeholder="0" onChange={e => setFees(e.target.value)} className={`${FIELD} tabular-nums`} />
-                    </label>
+                    {isTrade && (
+                        <label className={LABEL}>
+                            <span>{t('importWizard.manualEntry.fees')}</span>
+                            <input type="text" inputMode="decimal" value={fees} placeholder="0" onChange={e => setFees(e.target.value)} className={`${FIELD} tabular-nums`} />
+                        </label>
+                    )}
+                    {kind === 'deposit' && (
+                        <p className="text-xs text-tertiary sm:col-span-2">
+                            {previewOk?.dayPrice === undefined
+                                ? t('importWizard.manualEntry.depositPriceHint')
+                                : t('importWizard.manualEntry.dayPriceHint', { price: formatCurrency(previewOk.dayPrice, previewOk.currency, locale) })}
+                        </p>
+                    )}
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -298,8 +330,10 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
             {previewOk && (
                 <div className="rounded-xl border border-subtle bg-subtle p-4 space-y-2 text-sm" aria-live="polite">
                     <p className="flex justify-between gap-4">
-                        <span className="text-secondary">{t(`importWizard.manualEntry.totalLabel.${kind}`)}</span>
-                        <span className="font-bold text-primary tabular-nums">{formatCurrency(previewOk.total, previewOk.currency, locale)}</span>
+                        <span className="text-secondary">{t(`importWizard.manualEntry.totalLabel.${inUnits && !isTrade ? 'value' : kind}`)}</span>
+                        <span className="font-bold text-primary tabular-nums">
+                            {previewOk.total === null ? t('importWizard.manualEntry.unknownValue') : formatCurrency(previewOk.total, previewOk.currency, locale)}
+                        </span>
                     </p>
                     {previewOk.newAsset && <p className="text-xs text-tertiary">{t('importWizard.manualEntry.newAsset')}</p>}
                     {previewOk.warnings.map((warning, index) => (

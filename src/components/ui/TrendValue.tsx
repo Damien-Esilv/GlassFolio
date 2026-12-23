@@ -23,6 +23,8 @@ export interface TrendValueProps {
   duration?: number;
   /** 'down' colours a rise in red (spending); the sign and icon keep following the value. */
   goodDirection?: TrendDirection;
+  /** 'narrowSymbol' writes £ instead of £GB in French, for a page in one currency */
+  currencyDisplay?: Intl.NumberFormatOptions['currencyDisplay'];
 }
 
 export const TrendValue: React.FC<TrendValueProps> = ({
@@ -38,6 +40,7 @@ export const TrendValue: React.FC<TrendValueProps> = ({
   animated = false,
   duration = ANIMATION_DURATION_MS,
   goodDirection,
+  currencyDisplay,
 }) => {
   const tokens = getTrendTokens(value, goodDirection === 'down' ? 'down' : 'up');
   const animatedValue = useCountUp(value, animated ? duration : 0);
@@ -48,6 +51,7 @@ export const TrendValue: React.FC<TrendValueProps> = ({
       const absFormatted = formatCurrency(Math.abs(val), currency, locale, {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
+        ...(currencyDisplay ? { currencyDisplay } : {}),
       });
       if (value > 0) {
         return showPlusSign ? `+${absFormatted}` : absFormatted;

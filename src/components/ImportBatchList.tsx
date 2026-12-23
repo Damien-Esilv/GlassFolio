@@ -17,6 +17,7 @@ import { instituteService, accountService } from '../services/instituteService';
 import { useTranslation } from 'react-i18next';
 import { useData } from '../context/DataContext';
 import { groupImportHistory, type ManualEntryGroup } from '../services/import/importHistoryGroups';
+import { getBatchesReadInPart } from '../services/import/readInPart';
 import ManualEntryGroupDialog from './import/ManualEntryGroupDialog';
 import { formatLocalizedDate } from '../utils/date';
 
@@ -57,6 +58,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
     const [batches, setBatches] = useState<ImportBatch[]>([]);
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [institutes, setInstitutes] = useState<Institute[]>([]);
+    const [readInPart, setReadInPart] = useState<ReadonlySet<string>>(new Set());
     const [isLoading, setIsLoading] = useState(true);
     const [rollbackId, setRollbackId] = useState<string | null>(null);
     const [confirmRollback, setConfirmRollback] = useState<string | null>(null);
@@ -67,14 +69,16 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
     const loadData = async () => {
         setIsLoading(true);
         try {
-            const [batchData, accountData, instituteData] = await Promise.all([
+            const [batchData, accountData, instituteData, partial] = await Promise.all([
                 importService.getImportHistory(),
                 accountService.getAccounts(),
-                instituteService.getInstitutes()
+                instituteService.getInstitutes(),
+                getBatchesReadInPart()
             ]);
             setBatches(batchData);
             setAccounts(accountData);
             setInstitutes(instituteData);
+            setReadInPart(partial);
         } catch (err) {
             console.error('Failed to load import history', err);
         } finally {
@@ -293,13 +297,18 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                                 <span className="text-secondary text-xs">{instituteName}</span>
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3 max-w-[200px] truncate">
-                                            {batch.metadata?.sourceId && (
-                                                <span className="text-xs font-medium px-2 py-0.5 rounded-sm bg-brand/20 text-brand mr-2">
-                                                    {t('importHistory.syncBadge')}
-                                                </span>
+                                        <td className="px-4 py-3 max-w-[220px]">
+                                            <span className="block truncate">
+                                                {batch.metadata?.sourceId && (
+                                                    <span className="text-xs font-medium px-2 py-0.5 rounded-sm bg-brand/20 text-brand mr-2">
+                                                        {t('importHistory.syncBadge')}
+                                                    </span>
+                                                )}
+                                                <span className="text-secondary font-mono text-xs">{batch.fileName}</span>
+                                            </span>
+                                            {readInPart.has(batch.id) && (
+                                                <span className="block text-warning text-xs mt-1">{t('importHistory.readInPart')}</span>
                                             )}
-                                            <span className="text-secondary font-mono text-xs">{batch.fileName}</span>
                                         </td>
                                         {!compact && (
                                             <td className="px-4 py-3 text-center whitespace-nowrap">

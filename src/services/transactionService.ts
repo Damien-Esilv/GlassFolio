@@ -7,16 +7,19 @@ import { transactionRepository } from './repositories';
 import { ManualEntryInput, ManualEntryKind, recordManualEntry } from './import/manualEntryService';
 import { OperationDeleteResult, OperationUpdateResult, UpdateOperationOptions, deleteOperation, updateOperation } from './import/operationEditService';
 
-const KIND_BY_LEGACY_TYPE: Record<Transaction['type'], ManualEntryKind> = {
+/** The types an entry can be recorded with: the others only describe rows of the journal. */
+const KIND_BY_LEGACY_TYPE: Partial<Record<Transaction['type'], ManualEntryKind>> = {
     Buy: 'buy',
     Sell: 'sell',
     Deposit: 'deposit',
     Withdrawal: 'withdrawal',
+    Fee: 'fee',
 };
 
 /** A legacy transaction as a manual entry: trades keep quantity and price, cash moves their total. */
 const legacyToManualEntry = (tx: Transaction, accountId: string): ManualEntryInput => {
-    const kind = KIND_BY_LEGACY_TYPE[tx.type] ?? 'buy';
+    const kind = KIND_BY_LEGACY_TYPE[tx.type];
+    if (!kind) throw new Error('invalid_kind');
     const isTrade = kind === 'buy' || kind === 'sell';
     return {
         accountId,

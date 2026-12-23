@@ -43,6 +43,8 @@ export interface CommitResult {
     transactionCount: number;
     batchId: string | null;
     error?: string;
+    /** What was thrown, when the commit failed (a full storage is told apart from the rest) */
+    cause?: unknown;
 }
 
 // ============================================================================
@@ -194,13 +196,20 @@ class TransactionManager {
      * Replace one stored transaction (same id) with its edited version
      */
     replaceTransaction(transaction: UnifiedTransaction): void {
+        this.replaceTransactions([transaction]);
+    }
+
+    /**
+     * Replace stored transactions (same ids) with their edited versions, where they are in the journal
+     */
+    replaceTransactions(transactions: UnifiedTransaction[]): void {
         if (!this.activeContext) {
             throw new Error('No active transaction. Call begin() first.');
         }
         this.activeContext.operations.push({
             type: 'transactions',
             action: 'update',
-            data: transaction
+            data: transactions
         });
     }
 
@@ -240,6 +249,20 @@ class TransactionManager {
     }
 
     /**
+     * Remove batch records that have no transaction left
+     */
+    deleteBatches(ids: string[]): void {
+        if (!this.activeContext) {
+            throw new Error('No active transaction. Call begin() first.');
+        }
+        this.activeContext.operations.push({
+            type: 'batches',
+            action: 'delete',
+            data: { ids }
+        });
+    }
+
+    /**
      * Commit all pending operations atomically
      * If any operation fails, all changes are rolled back
      */
@@ -267,12 +290,12 @@ class TransactionManager {
                             currentTxs = [...newTxs, ...currentTxs];
                             transactionCount += newTxs.length;
                         } else if (op.action === 'update') {
-                            const replacement = op.data as UnifiedTransaction;
-                            if (!currentTxs.some(tx => tx.id === replacement.id)) {
-                                throw new Error(`Transaction ${replacement.id} not found`);
-                            }
-                            currentTxs = currentTxs.map(tx => (tx.id === replacement.id ? replacement : tx));
-                            transactionCount += 1;
+                            const replacements = new Map((op.data as UnifiedTransaction[]).map(tx => [tx.id, tx]));
+                            const stored = new Set(currentTxs.map(tx => tx.id));
+                            const missing = [...replacements.keys()].find(id => !stored.has(id));
+                            if (missing !== undefined) throw new Error(`Transaction ${missing} not found`);
+                            currentTxs = currentTxs.map(tx => replacements.get(tx.id) ?? tx);
+                            transactionCount += replacements.size;
                         } else if (op.action === 'delete') {
                             const target = op.data as { batchId: string } | { ids: string[] };
                             const before = currentTxs.length;
@@ -282,7 +305,7 @@ class TransactionManager {
                             } else {
                                 currentTxs = currentTxs.filter(tx => tx.batchId !== target.batchId);
                             }
-                            transactionCount = before - currentTxs.length;
+                            transactionCount += before - currentTxs.length;
                         }
                         break;
 
@@ -296,6 +319,9 @@ class TransactionManager {
                             currentBatches = currentBatches.map(b =>
                                 b.id === targetId ? { ...b, ...patch } : b
                             );
+                        } else if (op.action === 'delete') {
+                            const ids = new Set((op.data as { ids: string[] }).ids);
+                            currentBatches = currentBatches.filter(b => !ids.has(b.id));
                         }
                         break;
                 }
@@ -323,7 +349,8 @@ class TransactionManager {
                 success: false,
                 transactionCount: 0,
                 batchId: null,
-                error: error instanceof Error ? error.message : 'Unknown error during commit'
+                error: error instanceof Error ? error.message : 'Unknown error during commit',
+                cause: error
             };
         }
     }

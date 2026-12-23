@@ -16,6 +16,12 @@ vi.mock('../../../../src/hooks/useLocalPersistenceStatus', () => ({
     useLocalPersistenceStatus: () => mockStatus,
 }));
 
+const legacyCopy = vi.hoisted(() => ({ download: vi.fn(() => true), discard: vi.fn(() => 2) }));
+vi.mock('../../../../src/services/storage/legacyBrowserCopy', () => ({
+    downloadLegacyBrowserCopy: legacyCopy.download,
+    discardLegacyBrowserCopy: legacyCopy.discard,
+}));
+
 import { LocalPersistenceNotice } from '../../../../src/components/security/LocalPersistenceNotice';
 import { LocalStorageStatusCard } from '../../../../src/components/security/LocalStorageStatusCard';
 import { LocalVaultUnavailableScreen } from '../../../../src/components/security/LocalVaultUnavailableScreen';
@@ -66,6 +72,21 @@ describe('Local persistence UI (E33 — TGLA-140)', () => {
             mockStatus = status({ legacyBrowserVaultIgnored: true });
             render(<LocalPersistenceNotice />);
             expect(screen.getByText('localPersistence.notice.legacyIgnored.title')).toBeTruthy();
+        });
+
+        it('lets the user download the other vault, then delete it after an in-place confirmation', () => {
+            legacyCopy.download.mockClear();
+            legacyCopy.discard.mockClear();
+            mockStatus = status({ legacyBrowserVaultIgnored: true });
+            render(<LocalPersistenceNotice />);
+            fireEvent.click(screen.getByText('localPersistence.notice.legacyIgnored.download'));
+            expect(legacyCopy.download).toHaveBeenCalledTimes(1);
+
+            fireEvent.click(screen.getByText('localPersistence.notice.legacyIgnored.discard'));
+            expect(legacyCopy.discard).not.toHaveBeenCalled();
+            expect(screen.getByText('localPersistence.notice.legacyIgnored.discardWarning')).toBeTruthy();
+            fireEvent.click(screen.getByText('localPersistence.notice.legacyIgnored.discardConfirm'));
+            expect(legacyCopy.discard).toHaveBeenCalledTimes(1);
         });
 
         it('prefers the save error over the legacy-vault notice', () => {

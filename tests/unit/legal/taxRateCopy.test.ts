@@ -10,13 +10,17 @@ describe('PFU and licence wording', () => {
     for (const file of ['tax.json', 'ai.json', 'legal.json']) {
       expect(read(lang, file), file).not.toMatch(/PFU[^"]{0,12}\b30\s?%|\b30\s?%\s*(flat|PFU)/i);
     }
-    expect(read(lang, 'tax.json')).toContain('{{peaSocial}}');
+    // Social rates come from the registry: the guide shows them through placeholders
+    const guide = JSON.parse(read(lang, 'tax.json')).guideTopics;
+    expect(guide.frPea.rules).toContain('{{socialRate}}');
   });
 
-  it.each(LANGS)('lists the 17.2 % exceptions in %s', (lang) => {
-    const copy = read(lang, 'tax.json');
-    expect(copy).toContain('"rateExceptions"');
-    expect(copy).toMatch(/17[.,]2\s?%/);
+  it.each(LANGS)('lists the reduced social rate exceptions in %s', (lang) => {
+    // The rate itself (17.2 % in 2026) comes from the registry: tests/unit/services/tax/guide.test.ts
+    const guide = JSON.parse(read(lang, 'tax.json')).guideTopics;
+    for (const topic of ['frSecurities', 'frDividends']) {
+      expect(guide[topic].notes.socialExceptions).toContain('{{reducedSocialRate}}');
+    }
   });
 
   it.each(LANGS)('does not call the source-available code open source in %s landing copy', (lang) => {

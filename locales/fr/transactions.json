@@ -17,6 +17,10 @@
         "sell": "Vente",
         "deposit": "Dépôt",
         "withdrawal": "Retrait",
+        "income": "Revenu",
+        "fee": "Frais",
+        "transfer": "Transfert",
+        "adjustment": "Ajustement",
         "source": "Source",
         "currency": "Devise",
         "allSources": "Toutes les sources",
@@ -51,6 +55,11 @@
         "showing": "Affichage de",
         "of": "sur",
         "transactions": "transactions"
+    },
+    "pagination": {
+        "range": "Opérations {{from}}–{{to}} sur {{total}}",
+        "previous": "Précédent",
+        "next": "Suivant"
     },
     "noResults": "Aucune transaction trouvée",
     "loading": "Chargement des transactions...",
@@ -98,9 +107,16 @@
             "accountKinds": {
                 "CTO": "Compte-titres (CTO)",
                 "PEA": "Plan d’épargne en actions (PEA)",
+                "AV": "Assurance vie",
+                "PER": "Plan d’épargne retraite (PER)",
+                "GIA": "Compte-titres britannique (GIA)",
+                "ISA": "ISA en actions",
+                "LISA": "Lifetime ISA (LISA)",
+                "SIPP": "Retraite individuelle (SIPP)",
                 "CRYPTO": "Crypto",
                 "CASH": "Compte courant",
-                "SAVINGS": "Livret d’épargne",
+                "LIVRET": "Livret réglementé (Livret A, LDDS, LEP)",
+                "SAVINGS": "Épargne imposable (compte sur livret, compte à terme, PEL)",
                 "OTHER": "Autre (prix saisi à la main)"
             },
             "countries": {
@@ -117,7 +133,10 @@
                 "SC": "Seychelles (SC)",
                 "SG": "Singapour (SG)",
                 "OTHER": "Autre pays étranger"
-            }
+            },
+            "institutionName": "Nom de l'établissement",
+            "institutionType": "Type d'établissement",
+            "accountName": "Nom du compte"
         },
         "mode": {
             "title": "3. Mode d'import",
@@ -221,7 +240,10 @@
             "category": "Catégorie de la banque",
             "categoryParent": "Catégorie parente de la banque",
             "counterparty": "Marchand / tiers",
-            "bankTxType": "Type d'opération bancaire"
+            "bankTxType": "Type d'opération bancaire",
+            "operationId": "Référence de l'opération (commune à ses lignes)",
+            "also": "Bouge aussi",
+            "subType": "Nature exacte (export GlassFolio)"
         },
         "staging": {
             "stats": {
@@ -260,7 +282,9 @@
                 "range": "Lignes {{from}}–{{to}} sur {{total}}",
                 "previous": "Précédent",
                 "next": "Suivant"
-            }
+            },
+            "readTogether": "Les lignes d'une même opération sont lues ensemble : la crypto échangée, ce qui l'a payée et les frais.",
+            "fee": "Frais : {{change}}"
         },
         "common": {
             "emptyValue": "—"
@@ -372,6 +396,11 @@
                 "deposit": "Dépôt",
                 "withdrawal": "Retrait"
             },
+            "moved": {
+                "label": "Ce que l'opération déplace",
+                "money": "De l'argent",
+                "asset": "Un actif (cryptos, titres)"
+            },
             "date": "Date",
             "currency": "Devise",
             "account": "Compte",
@@ -382,6 +411,9 @@
             "namePlaceholder": "Airbus",
             "quantity": "Quantité",
             "price": "Prix unitaire",
+            "priceIfKnown": "Prix unitaire ce jour-là (facultatif)",
+            "depositPriceHint": "Sans prix, ces unités entrent dans le portefeuille avec un coût de zéro.",
+            "dayPriceHint": "Sans prix, GlassFolio retient la valeur de ce jour-là ({{price}} l'unité). Pour les impôts, c'est une estimation : indiquez le prix payé si vous le connaissez.",
             "fees": "Frais",
             "amount": "Montant",
             "grossAmount": "Montant brut",
@@ -395,8 +427,10 @@
                 "interest": "Montant reçu",
                 "fee": "Montant payé",
                 "deposit": "Montant déposé",
-                "withdrawal": "Montant retiré"
+                "withdrawal": "Montant retiré",
+                "value": "Valeur de l'opération"
             },
+            "unknownValue": "Inconnue",
             "newAsset": "Nouvel actif : il sera ajouté au portefeuille.",
             "duplicateHint": "La même opération existe déjà sur ce compte (même date, montant, actif et frais).",
             "duplicateConfirm": "Cette opération est déjà enregistrée. Si elle a vraiment eu lieu deux fois, enregistrez-la quand même.",
@@ -525,7 +559,8 @@
             "undoneEntry": "Saisie annulée",
             "undoAll": "Annuler les {{count}} saisies",
             "undoAllConfirm": "Supprimer ces {{count}} opérations ?"
-        }
+        },
+        "readInPart": "Une version précédente n'a lu qu'une partie de ce fichier : il peut manquer des échanges, des frais ou des intérêts en crypto. Annulez cet import, puis importez de nouveau le fichier."
     },
     "snapshotWizard": {
         "title": "Import snapshot",

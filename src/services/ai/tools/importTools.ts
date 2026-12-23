@@ -13,6 +13,7 @@ import {
 } from '../../import/columnMatcher';
 import {
   parseFile,
+  movesBeside,
   revalidateStagedRow,
   commitBatch,
   type FieldMappings,
@@ -343,6 +344,8 @@ export interface TransactionSampleRow {
   quantity?: string;
   amount: string;
   currency?: string;
+  /** What the same operation also moves, signed: the other coin of an exchange, the money that paid, the fee */
+  also?: { asset: string; quantity: string; isFee?: true }[];
   status: string;
 }
 
@@ -555,6 +558,7 @@ function summarizeStagedImport(
     ...(c.parsed.quantity ? { quantity: c.parsed.quantity } : {}),
     amount: c.parsed.amountPrimary ?? '0',
     ...(c.parsed.originalCurrency ? { currency: c.parsed.originalCurrency } : {}),
+    ...(c.also?.length ? { also: movesBeside(c).map((move) => ({ asset: move.symbol, quantity: move.change, ...(move.isFee ? { isFee: true as const } : {}) })) } : {}),
     status: c.status,
   }));
 

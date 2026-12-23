@@ -1,19 +1,35 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { SkeletonTableRows } from '../components/ui/skeleton/Skeleton';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
+import Pager from '../components/ui/Pager';
 import { Download, Search, Edit2, Copy, AlertTriangle } from 'lucide-react';
 import { transactionService } from '../services/transactionService';
-import { Transaction } from '../types';
+import { Transaction, TRANSACTION_TYPES } from '../types';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/currency';
 import { ASSET_CLASSES_CONFIG } from '../constants/assetClasses';
-import { STAGGER_DELAY_MS } from '../constants/animations';
+import { staggerDelayMs } from '../constants/animations';
 import ManualEntryDialog from '../components/import/ManualEntryDialog';
 import type { ManualEntryInput } from '../services/import/manualEntryService';
 import { getEditableOperation } from '../services/import/operationEditService';
+
+/** Operations per page: a wallet or a broker followed for years holds thousands of them */
+const PAGE_SIZE = 50;
+
+/** Label of each type of operation, in the badge and in the filter */
+const TYPE_LABELS: Record<Transaction['type'], string> = {
+   Buy: 'buy',
+   Sell: 'sell',
+   Deposit: 'deposit',
+   Withdrawal: 'withdrawal',
+   Income: 'income',
+   Fee: 'fee',
+   Transfer: 'transfer',
+   Adjustment: 'adjustment',
+};
 
 const Transactions: React.FC = () => {
     const { t } = useTranslation();
@@ -30,6 +46,14 @@ const Transactions: React.FC = () => {
    const [showBankOperations, setShowBankOperations] = useState(false);
 
    const [filteredTransactions, setFilteredTransactions] = useState<Transaction[]>([]);
+   // The page belongs to one set of filters: another set starts again from its first page
+   const filterKey = JSON.stringify([searchQuery, dateRange, assetClass, side, source, currency, showBankOperations]);
+   const [chosenPage, setChosenPage] = useState({ filterKey, page: 0 });
+   const pageCount = Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
+   const page = chosenPage.filterKey === filterKey ? Math.min(chosenPage.page, pageCount - 1) : 0;
+   const pageStart = page * PAGE_SIZE;
+   const pageTransactions = filteredTransactions.slice(pageStart, pageStart + PAGE_SIZE);
+   const tableRef = useRef<HTMLDivElement>(null);
    const [isLoading, setIsLoading] = useState(true);
    // Local trigger to force re-fetch after edits (independent of global state timing)
    const [refetchTrigger, setRefetchTrigger] = useState(0);
@@ -46,12 +70,14 @@ const Transactions: React.FC = () => {
       else setEditingId(id);
    };
 
-   const typeLabels = useMemo(() => ({
-      Buy: t('transactions:filters.buy'),
-      Sell: t('transactions:filters.sell'),
-      Deposit: t('transactions:filters.deposit'),
-      Withdrawal: t('transactions:filters.withdrawal')
-   }), [t]);
+   const typeLabel = (type: Transaction['type']): string => t(`transactions:filters.${TYPE_LABELS[type]}`);
+   /** An amount in the operation's currency, or a dash when the journal does not know it */
+   const money = (tx: Transaction, value: number): string => (tx.unpriced ? '—' : formatCurrency(value, tx.currency, locale));
+
+   const showPage = (next: number): void => {
+      setChosenPage({ filterKey, page: next });
+      tableRef.current?.scrollIntoView({ block: 'start' });
+   };
 
    // Derive unique values for dropdowns (still from global list is fine, or hardcode)
    const sources = useMemo(() => ['All', ...Array.from(new Set(globalTransactions.map(t => t.source).filter(Boolean)))], [globalTransactions]);
@@ -145,10 +171,7 @@ const Transactions: React.FC = () => {
                      className="w-full bg-subtle border border-subtle text-primary text-xs rounded-lg focus:ring-primary focus:border-primary p-2"
                   >
                      <option value="All">{t('transactions:filters.all')}</option>
-                     <option value="Buy">{t('transactions:filters.buy')}</option>
-                     <option value="Sell">{t('transactions:filters.sell')}</option>
-                     <option value="Deposit">{t('transactions:filters.deposit')}</option>
-                     <option value="Withdrawal">{t('transactions:filters.withdrawal')}</option>
+                     {TRANSACTION_TYPES.map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}
                   </select>
                </div>
 
@@ -226,7 +249,7 @@ const Transactions: React.FC = () => {
          </div>
 
          {/* Data Table */}
-         <div className={`${cardStyle} overflow-hidden`}>
+         <div ref={tableRef} className={`${cardStyle} overflow-hidden scroll-mt-4`}>
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('transactions:title')}>
                <table className="w-full text-sm text-left text-secondary">
                   <thead className="text-xs text-tertiary bg-subtle border-b border-subtle">
@@ -247,7 +270,7 @@ const Transactions: React.FC = () => {
                   <tbody className="divide-y divide-subtle">
                      {isLoading ? (
                         <SkeletonTableRows columns={11} label={t('transactions:loading')} />
-                     ) : filteredTransactions.map((tx, idx) => {
+                     ) : pageTransactions.map((tx, idx) => {
                          const isStandardTicker = /^[A-Za-z0-9.-]+$/.test(tx.symbol.trim());
                          const isUntracked = tx.assetClass !== 'Cash' && (!isStandardTicker || tx.symbol.startsWith('UNTRACKED') || tx.symbol.includes('MANUAL'));
 
@@ -255,7 +278,7 @@ const Transactions: React.FC = () => {
                             <tr
                                key={tx.id}
                                className="hover:bg-subtle transition-colors animate-row-in"
-                               style={{ animationDelay: `${idx * STAGGER_DELAY_MS}ms`, animationFillMode: 'both' }}
+                               style={{ animationDelay: `${staggerDelayMs(idx)}ms`, animationFillMode: 'both' }}
                             >
                                <td className="px-4 py-3 whitespace-nowrap">{tx.date}</td>
                                <td className="px-4 py-3">{tx.source}</td>
@@ -264,7 +287,7 @@ const Transactions: React.FC = () => {
                                      tx.type === 'Sell' ? 'bg-negative-subtle text-negative border border-negative/20' :
                                         'bg-subtle text-primary border border-subtle'
                                      }`}>
-                                     {typeLabels[tx.type] ?? tx.type}
+                                     {typeLabel(tx.type)}
                                   </span>
                                </td>
                                <td className="px-4 py-3 text-primary font-medium">
@@ -282,9 +305,9 @@ const Transactions: React.FC = () => {
                                   </div>
                                </td>
                                <td className="px-4 py-3 font-mono text-xs">{tx.symbol}</td>
-                               <td className="px-4 py-3 text-right font-mono">{tx.amount.toLocaleString()}</td>
-                               <td className="px-4 py-3 text-right font-mono">{formatCurrency(tx.price, tx.currency, locale)}</td>
-                               <td className="px-4 py-3 text-right font-mono text-primary">{formatCurrency(tx.total, tx.currency, locale)}</td>
+                               <td className="px-4 py-3 text-right font-mono">{tx.amount.toLocaleString(locale, { maximumFractionDigits: 8 })}</td>
+                               <td className="px-4 py-3 text-right font-mono">{money(tx, tx.price)}</td>
+                               <td className="px-4 py-3 text-right font-mono text-primary">{money(tx, tx.total)}</td>
                                <td className="px-4 py-3 text-right font-mono text-tertiary">{formatCurrency(tx.fees, tx.currency, locale)}</td>
                                <td className="px-4 py-3 font-mono">{tx.currency}</td>
                                <td className="px-4 py-3 text-right">
@@ -320,10 +343,21 @@ const Transactions: React.FC = () => {
                   {t('transactions:noResults')}
                </div>
             )}
-            {!isLoading && filteredTransactions.length > 0 && (
+            {!isLoading && filteredTransactions.length > 0 && pageCount === 1 && (
                <div className="px-6 py-4 border-t border-subtle text-xs text-tertiary">
                   {t('transactions:summary.showing')} {filteredTransactions.length} {t('transactions:summary.transactions')}
                </div>
+            )}
+            {!isLoading && (
+               <Pager
+                  page={page}
+                  pageCount={pageCount}
+                  range={t('transactions:pagination.range', { from: pageStart + 1, to: pageStart + pageTransactions.length, total: filteredTransactions.length })}
+                  previousLabel={t('transactions:pagination.previous')}
+                  nextLabel={t('transactions:pagination.next')}
+                  onChange={showPage}
+                  className="border-t border-subtle px-6 py-4"
+               />
             )}
          </div>
 

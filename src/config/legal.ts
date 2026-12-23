@@ -6,8 +6,8 @@
  * whenever the Terms or the Privacy Policy change materially.
  */
 
-export const LEGAL_DOCUMENTS_VERSION = '2026-10-25';
-export const LEGAL_DOCUMENTS_DATE = '2026-10-25';
+export const LEGAL_DOCUMENTS_VERSION = '2026-12-22';
+export const LEGAL_DOCUMENTS_DATE = '2026-12-22';
 export const LEGAL_CONTACT_EMAIL = 'privacy@glassfolio.dev';
 export const LEGAL_SOURCE_LICENSE = 'PolyForm-Noncommercial-1.0.0';
 
@@ -22,6 +22,9 @@ export const SUBPROCESSOR_IDS = [
   'github',
   'google',
   'marketData',
+  'walletData',
+  'snaptrade',
+  'publicData',
   'aiProviders',
 ] as const;
 

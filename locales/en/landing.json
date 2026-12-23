@@ -130,7 +130,7 @@
           "performance": "Performance and fees",
           "cashflow": "Cash flow and budgets",
           "flows": "Where your money goes",
-          "tax": "French tax",
+          "tax": "French and UK tax",
           "import": "CSV and statement import",
           "progress": "Goals and progress"
         },
@@ -235,12 +235,12 @@
         "alt": "Flow diagram from income to taxes, savings and spending categories"
       },
       "tax": {
-        "title": "A modular tax engine",
-        "body": "French tax rules are built in natively, and the engine is designed to welcome new jurisdictions as they come.",
+        "title": "A tax engine per country",
+        "body": "French and British rules are built in, with the official source of every rate. Each figure is explained step by step, and other countries can be added.",
         "points": {
           "p1": "Flat tax (PFU) versus progressive scale, compared for you",
-          "p2": "Cerfa 2042, 2074 and 3916 boxes prepared",
-          "p3": "Rules isolated by jurisdiction, ready to extend"
+          "p2": "Boxes to copy: 2042, 2042-C, 2086 and 3916, or SA100 and SA108",
+          "p3": "Levers to pay less, sorted by what you hold"
         },
         "alt": "Tax assistant with taxable gains, losses, foreign accounts and access to the declaration assistant"
       },
@@ -565,7 +565,7 @@
       },
       "q2": {
         "question": "Does the tax engine replace an official tax return?",
-        "answer": "No. GlassFolio prepares estimates and the boxes to fill in, compares the flat tax (PFU) with the progressive scale and explains Cerfa forms 2042, 2074 and 3916. French rules are built in today, and the engine is modular so other jurisdictions can be added. It is an information tool and does not constitute tax or investment advice."
+        "answer": "No. GlassFolio prepares estimates and the boxes to fill in: forms 2042, 2042-C, 2086 and 3916 in France, SA100 and SA108 in the United Kingdom. In France it also compares the flat tax (PFU) with the progressive scale. The engine is modular, so other countries can be added. It is an information tool and does not constitute tax or investment advice."
       },
       "q3": {
         "question": "Which brokers, envelopes and CSV formats are supported?",
@@ -656,13 +656,13 @@
       "wallets": {
         "title": "Crypto wallets, read-only",
         "where": "Online and local",
-        "description": "Bitcoin (addresses or xpub), Ethereum and EVM networks, Solana: from public addresses only. GlassFolio reads the balances and can never move your funds.",
+        "description": "Bitcoin (addresses or xpub), Ethereum and EVM networks, Solana, THORChain: from public addresses only. GlassFolio reads the balances and the operations, and can never move your funds.",
         "listLabel": "Networks the wallets read"
       },
       "banks": {
         "title": "French banks, on your computer",
         "where": "Local only",
-        "description": "BoursoBank, Fortuneo, Crédit Agricole and 80+ banks through Woob: positions of your PEA, securities account, life insurance and PER, plus the balance of your current and savings accounts.",
+        "description": "BoursoBank, Fortuneo, Crédit Agricole and 80+ banks through Woob: positions of your PEA, securities account, life insurance and PER, the balance of your current and savings accounts, and the operations when the bank gives them.",
         "siteLink": "Woob official site",
         "siteNote": "Free software under the LGPL licence, independent from GlassFolio."
       }

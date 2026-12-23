@@ -8,9 +8,12 @@
  * leaves it, only the one-time signature travels through the relay (SnapTrade refuses browser calls).
  * Personal keys omit `userId` / `userSecret` (docs.snaptrade.com/docs/personal-api-key).
  */
+import { wrapperNamed } from '../../../constants/accountKinds';
 import { z } from 'zod';
 import type { InstrumentType, TransactionSubType, TransactionType } from '../../../types/types.backend';
 import type { ExternalAccount, NormalizedActivity, NormalizedHolding } from '../../../types/connections';
+import { numberEndingOf } from '../../../utils/accountNumber';
+import { decimalText } from '../../../utils/decimal';
 import { canonicalJson, hmacSha256Base64 } from '../../security/requestSigning';
 import { relayJson } from '../relayClient';
 import { ConnectorError, type AdapterContext, type SourceAdapter } from '../types';
@@ -18,7 +21,7 @@ import { EVM_CHAINS, SOL, SOLANA_TOKENS } from './walletAssets';
 
 const ACTIVITY_PAGE_SIZE = 1000;
 /** SnapTrade account kinds with no investments to sync. */
-const CASH_ACCOUNT_KINDS = new Set(['deposit', 'checking', 'savings', 'credit', 'credit_card', 'loan']);
+const CASH_ACCOUNT_KINDS = new Set(['deposit', 'checking', 'savings', 'credit', 'credit_card', 'loan', 'line_of_credit', 'mortgage']);
 const MAX_ACTIVITY_PAGES = 20;
 
 /** Market Identifier Code → Yahoo Finance suffix, to price a listing (CW8 on XPAR → CW8.PA). */
@@ -66,11 +69,26 @@ const AccountsSchema = z.object({
     results: z.array(z.object({
         kind: z.string().optional(),
         id: z.string().min(1),
+        /** The link to the broker the account comes from: `/authorizations` names it */
+        connection_id: z.string().nullable().optional(),
         display_name: z.string().nullable().optional(),
         masked_account_number: z.string().nullable().optional(),
+        opening_date: z.string().nullable().optional(),
+        /** The type of account in the broker's own words: "Margin", "ISA"… */
+        raw_type: z.string().nullable().optional(),
         net_value: z.object({ currency: z.string().nullable().optional() }).passthrough().nullable().optional(),
     }).passthrough()),
 });
+
+const AuthorizationsSchema = z.array(z.object({
+    id: z.string().min(1),
+    brokerage: z.object({
+        name: z.string().nullable().optional(),
+        display_name: z.string().nullable().optional(),
+        /** "Traditional Brokerage", or a crypto exchange */
+        brokerage_type: z.object({ name: z.string().nullable().optional() }).passthrough().nullable().optional(),
+    }).passthrough().nullable().optional(),
+}).passthrough());
 
 const PositionsSchema = z.object({
     results: z.array(z.object({
@@ -151,7 +169,8 @@ const parse = <T>(schema: z.ZodType<T>, raw: unknown): T => {
 
 interface MappedType { type: TransactionType; subType?: TransactionSubType }
 
-function mapActivityType(raw: string, units: number): MappedType | null {
+/** `direction` is positive when shares or money came in. */
+function mapActivityType(raw: string, direction: number): MappedType | null {
     switch (raw) {
         case 'BUY':
         case 'REI':
@@ -174,10 +193,16 @@ function mapActivityType(raw: string, units: number): MappedType | null {
             return { type: 'EXPENSE' };
         case 'STOCK_DIVIDEND':
             return { type: 'DEPOSIT', subType: 'TRANSFER_IN' };
+        case 'EXTERNAL_ASSET_TRANSFER_IN':
+            return { type: 'DEPOSIT', subType: 'TRANSFER_IN' };
+        case 'EXTERNAL_ASSET_TRANSFER_OUT':
+            return { type: 'WITHDRAW', subType: 'TRANSFER_OUT' };
         case 'TRANSFER':
-            return units < 0 ? { type: 'WITHDRAW', subType: 'TRANSFER_OUT' } : { type: 'DEPOSIT', subType: 'TRANSFER_IN' };
+            return direction < 0 ? { type: 'WITHDRAW', subType: 'TRANSFER_OUT' } : { type: 'DEPOSIT', subType: 'TRANSFER_IN' };
+        case 'SPLIT':
+            return { type: 'BALANCE_ADJUSTMENT', subType: 'SPLIT' };
         default:
-            // Splits, option events and broker-specific types are not replayed: the holdings check reports their effect
+            // Option events and broker-specific types are not replayed: the holdings check reports their effect
             return null;
     }
 }
@@ -185,14 +210,16 @@ function mapActivityType(raw: string, units: number): MappedType | null {
 export function mapActivity(row: ActivityRow, externalAccountId: string): NormalizedActivity | null {
     const rawType = (row.type ?? '').toUpperCase();
     const unitsNumber = Number(row.units ?? 0);
-    const mapped = mapActivityType(rawType, unitsNumber);
+    const mapped = mapActivityType(rawType, unitsNumber || Number(row.amount ?? 0));
     const date = row.trade_date ?? row.settlement_date;
     if (!mapped || !date) return null;
 
     const currency = (row.currency?.code ?? '').toUpperCase() || 'USD';
     const price = row.price && Number(row.price) !== 0 ? String(Math.abs(Number(row.price))) : undefined;
     const quantity = unitsNumber !== 0 ? String(Math.abs(unitsNumber)) : undefined;
-    let amount = row.amount === undefined || row.amount === null ? undefined : String(row.amount);
+    const isSplit = mapped.subType === 'SPLIT';
+    // A split gives or takes shares, never money
+    let amount = isSplit ? '0' : row.amount === undefined || row.amount === null ? undefined : String(row.amount);
     if (amount === undefined && quantity && price) {
         const gross = Number(quantity) * Number(price);
         amount = String(mapped.type === 'BUY' ? -gross : gross);
@@ -220,12 +247,74 @@ export function mapActivity(row: ActivityRow, externalAccountId: string): Normal
         instrumentType: isCashOnly ? undefined : instrumentType,
         coingeckoId: !isCashOnly && instrumentType === 'crypto' && symbol ? COINGECKO_BY_SYMBOL[symbol.toUpperCase()] : undefined,
         quantity: isCashOnly ? undefined : quantity,
-        price: isCashOnly ? undefined : price,
+        price: isCashOnly || isSplit ? undefined : price,
         amount: amount ?? '0',
+        ...(isSplit ? { adjusts: unitsNumber < 0 ? 'decrease' as const : 'increase' as const } : {}),
         fee,
         currency,
         fxRate: row.fx_rate === undefined || row.fx_rate === null ? undefined : String(row.fx_rate),
     };
+}
+
+/**
+ * One row for each split: some brokers take the old shares out on one line and put the new ones in on another. The row
+ * keeps the first identifier, so it is recognised at the next sync.
+ */
+function joinSplits(rows: readonly ActivityRow[]): ActivityRow[] {
+    const others: ActivityRow[] = [];
+    const splits = new Map<string, ActivityRow>();
+    for (const row of rows) {
+        if ((row.type ?? '').toUpperCase() !== 'SPLIT') {
+            others.push(row);
+            continue;
+        }
+        const key = `${row.symbol?.raw_symbol || row.symbol?.symbol}|${(row.trade_date ?? row.settlement_date ?? '').slice(0, 10)}`;
+        const sameSplit = splits.get(key);
+        splits.set(key, sameSplit ? {
+            ...(row.id < sameSplit.id ? row : sameSplit),
+            units: decimalText(Number(sameSplit.units ?? 0) + Number(row.units ?? 0)),
+        } : row);
+    }
+    return [...others, ...[...splits.values()].filter(row => row.symbol && Number(row.units ?? 0) !== 0)];
+}
+
+/** What a broker writes on the tax it withheld for the country the income comes from. */
+const WITHHOLDING_WORDS = /withh|dividend|\bnra\b|retenue|quellensteuer/i;
+const INCOME_NEAR_MS = 3 * 24 * 60 * 60 * 1000;
+
+/**
+ * SnapTrade gives one type for every tax. One is withheld on an income when its text says so, or when the same asset paid
+ * one within three days and was not traded that day (a tax on the trade then).
+ */
+function nameWithholding(activities: readonly NormalizedActivity[]): NormalizedActivity[] {
+    const dayOf = (activity: NormalizedActivity): string => activity.date.slice(0, 10);
+    const isWithheld = (tax: NormalizedActivity): boolean => {
+        if (WITHHOLDING_WORDS.test(tax.label ?? '')) return true;
+        if (!tax.symbol) return false;
+        const same = activities.filter(other => other.symbol === tax.symbol);
+        return same.some(other => other.type === 'INCOME' && Math.abs(Date.parse(dayOf(other)) - Date.parse(dayOf(tax))) <= INCOME_NEAR_MS)
+            && !same.some(other => (other.type === 'BUY' || other.type === 'SELL') && dayOf(other) === dayOf(tax));
+    };
+    return activities.map(activity => (activity.rawType === 'TAX' && isWithheld(activity) ? { ...activity, subType: 'WITHHOLDING_TAX' } : activity));
+}
+
+type Broker = Pick<ExternalAccount, 'institutionName' | 'institutionType' | 'accountType'>;
+
+/** The broker behind each link; when they cannot be read the accounts are still offered, under their own names. */
+async function readBrokers(ctx: AdapterContext): Promise<Map<string, Broker>> {
+    try {
+        const links = parse(AuthorizationsSchema, await snaptradeGet(ctx, '/authorizations'));
+        return new Map(links.map(({ id, brokerage }): [string, Broker] => {
+            const isExchange = /crypto/i.test(brokerage?.brokerage_type?.name ?? '');
+            return [id, {
+                institutionName: (brokerage?.display_name || brokerage?.name)?.trim() || undefined,
+                institutionType: isExchange ? 'exchange' : 'broker',
+                accountType: isExchange ? 'crypto_spot' : 'investment',
+            }];
+        }));
+    } catch {
+        return new Map();
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -240,6 +329,7 @@ export const snaptradeSource: SourceAdapter = {
 
     async listExternalAccounts(ctx: AdapterContext): Promise<ExternalAccount[]> {
         const accounts = parse(AccountsSchema, await snaptradeGet(ctx, '/accounts/all'));
+        const brokers = await readBrokers(ctx);
         return accounts.results
             // Bank-side accounts (checking, credit card…) carry no positions; every other kind is kept,
             // crypto exchanges included, whatever name SnapTrade gives them
@@ -247,6 +337,10 @@ export const snaptradeSource: SourceAdapter = {
             .map(account => ({
                 externalId: account.id,
                 name: [account.display_name, account.masked_account_number].filter(Boolean).join(' ') || account.id,
+                ...(account.connection_id ? brokers.get(account.connection_id) : undefined),
+                numberEnding: numberEndingOf(account.masked_account_number),
+                openedAt: account.opening_date?.slice(0, 10),
+                wrapperType: wrapperNamed(account.raw_type) ?? wrapperNamed(account.display_name),
                 currency: account.net_value?.currency?.toUpperCase() || undefined,
             }));
     },
@@ -280,9 +374,9 @@ export const snaptradeSource: SourceAdapter = {
             const total = batch.pagination?.total;
             if (batch.data.length < ACTIVITY_PAGE_SIZE || (total !== undefined && rows.length >= total)) break;
         }
-        return rows
+        return nameWithholding(joinSplits(rows)
             .map(row => mapActivity(row, externalAccountId))
             .filter((activity): activity is NormalizedActivity => activity !== null)
-            .sort((a, b) => a.date.localeCompare(b.date));
+            .sort((a, b) => a.date.localeCompare(b.date)));
     },
 };

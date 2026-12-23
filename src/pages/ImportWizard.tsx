@@ -13,8 +13,10 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AddManualAssetDialog } from '../components/positions/AddManualAssetDialog';
 import Button from '../components/Button';
+import Pager from '../components/ui/Pager';
 import { ImportAssetsTable } from '../components/import/ImportAssetsTable';
-import { ACCOUNT_KINDS, AccountKind, accountKindToFields, fieldsToAccountKind } from '../constants/accountKinds';
+import { AccountKind, accountKindToFields, accountKindsFor, fieldsToAccountKind } from '../constants/accountKinds';
+import { getJurisdiction, normalizeFiscalProfile } from '../services/tax/jurisdictions';
 import SnapshotWizard from '../components/SnapshotWizard';
 import CashImportWizard from '../components/CashImportWizard';
 import ManualEntryForm from '../components/import/ManualEntryForm';
@@ -46,6 +48,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import { useImportWizard, WizardStep } from '../hooks/importHooks';
+import { movesBeside } from '../services/import/importManager';
 import { useAuth } from '../context/AuthContext';
 import { AppThinkingOrb } from '../components/ui/AppThinkingOrb';
 import DetectedFormatPanel from '../components/import/DetectedFormatPanel';
@@ -56,6 +59,7 @@ import MappingProfilesPanel from '../components/import/MappingProfilesPanel';
 import { formatFieldError } from '../components/import/formatFieldError';
 import { InstituteType } from '../types';
 import { useTranslation } from 'react-i18next';
+import { homeCountryFor, INSTITUTION_COUNTRIES } from '../constants/institutionCountries';
 
 // ============================================================================
 // MAIN COMPONENT
@@ -296,13 +300,6 @@ const StepIndicator: React.FC<{ currentStep: WizardStep }> = ({ currentStep }) =
 // STEP 1: CONTEXT SELECTION
 // ============================================================================
 
-/** Countries offered for an institution, by ISO code; the label is translated (no flag emoji, TGLA-344). */
-const COUNTRY_OPTIONS = [
-  { code: 'FR' }, { code: 'DE' }, { code: 'NL' }, { code: 'IE' },
-  { code: 'US' }, { code: 'GB' }, { code: 'LU' }, { code: 'CH' },
-  { code: 'MT' }, { code: 'CY' }, { code: 'SC' }, { code: 'SG' },
-  { code: 'OTHER' },
-] as const;
 
 /** Accounts that hold bank operations (Epic E52). */
 const isCashAccount = (type: string | undefined): boolean => type === 'checking' || type === 'savings';
@@ -324,15 +321,22 @@ const Step1ContextSelection: React.FC<{
   onCashChoice: (choice: CashChoice) => void;
 }> = ({ wizard, cashChoice, onCashChoice }) => {
   const { t } = useTranslation('transactions');
+  const { user } = useAuth();
+  // The wrappers offered follow the tax jurisdiction: CTO, PEA, AV, PER in France; GIA, ISA, LISA, SIPP in the UK
+  const jurisdiction = normalizeFiscalProfile(user?.preferences?.fiscalProfile).jurisdiction;
+  const taxModule = getJurisdiction(jurisdiction ?? 'FR');
+  const accountKinds = accountKindsFor(jurisdiction);
+  // Accounts abroad are listed on a form of their own in France only
+  const declaresForeignAccounts = taxModule.forms.some(form => form.id === '3916');
   const [showNewInstitute, setShowNewInstitute] = useState(false);
   const [showNewAccount, setShowNewAccount] = useState(false);
   const [newInstituteName, setNewInstituteName] = useState('');
   const [newInstituteType, setNewInstituteType] = useState<InstituteType>('broker');
-  const [newInstituteCountry, setNewInstituteCountry] = useState('FR');
+  const [newInstituteCountry, setNewInstituteCountry] = useState<string>(homeCountryFor(jurisdiction));
   const [newAccountName, setNewAccountName] = useState('');
-  const [newAccountKind, setNewAccountKind] = useState<AccountKind>('CTO');
+  const [newAccountKind, setNewAccountKind] = useState<AccountKind>(accountKinds[0]);
   const takes = accountTakes(wizard.selectedAccount?.type);
-  const [newAccountCurrency, setNewAccountCurrency] = useState('EUR');
+  const [newAccountCurrency, setNewAccountCurrency] = useState<string>(taxModule.currency);
   // An investment account takes a file (history or snapshot) or one operation typed by hand (Epic E35)
   const [manualEntry, setManualEntry] = useState(false);
 
@@ -341,7 +345,7 @@ const Step1ContextSelection: React.FC<{
     await wizard.createInstitute(newInstituteName.trim(), newInstituteType, newInstituteCountry);
     setShowNewInstitute(false);
     setNewInstituteName('');
-    setNewInstituteCountry('FR');
+    setNewInstituteCountry(homeCountryFor(jurisdiction));
   };
 
   const handleCreateAccount = async () => {
@@ -412,11 +416,13 @@ const Step1ContextSelection: React.FC<{
               value={newInstituteName}
               onChange={e => setNewInstituteName(e.target.value)}
               placeholder={t('importWizard.context.institutionNamePlaceholder')}
+              aria-label={t('importWizard.context.institutionName')}
               className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:border-primary focus:ring-1 focus:ring-primary"
               autoFocus
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
+                aria-label={t('importWizard.context.institutionType')}
                 value={newInstituteType}
                 onChange={e => setNewInstituteType(e.target.value as InstituteType)}
                 className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:ring-primary focus:border-primary"
@@ -429,18 +435,19 @@ const Step1ContextSelection: React.FC<{
               </select>
 
               <select
+                aria-label={t('importWizard.context.institutionCountry')}
                 value={newInstituteCountry}
                 onChange={e => setNewInstituteCountry(e.target.value)}
                 className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:ring-primary focus:border-primary"
               >
-                {COUNTRY_OPTIONS.map(({ code }) => (
+                {INSTITUTION_COUNTRIES.map(code => (
                   <option key={code} value={code}>{t(`importWizard.context.countries.${code}`)}</option>
                 ))}
               </select>
             </div>
 
             {/* Foreign vs Domestic account indicator */}
-            {newInstituteCountry === 'FR' ? (
+            {declaresForeignAccounts && (newInstituteCountry === 'FR' ? (
               <div className="flex items-center gap-2.5 p-3 rounded-lg bg-success/10 border border-success/20 text-success text-xs font-medium">
                 <CheckCircle2 size={16} className="shrink-0" />
                 <span>{t('importWizard.context.domesticAccountBadge')}</span>
@@ -450,7 +457,7 @@ const Step1ContextSelection: React.FC<{
                 <Globe size={16} className="shrink-0" />
                 <span>{t('importWizard.context.foreignAccountBadge')}</span>
               </div>
-            )}
+            ))}
 
             <div className="flex gap-2">
               <Button onClick={handleCreateInstitute} disabled={!newInstituteName.trim()}>
@@ -517,6 +524,7 @@ const Step1ContextSelection: React.FC<{
                 value={newAccountName}
                 onChange={e => setNewAccountName(e.target.value)}
                 placeholder={t('importWizard.context.accountNamePlaceholder')}
+                aria-label={t('importWizard.context.accountName')}
                 className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:border-primary focus:ring-primary"
                 autoFocus
               />
@@ -531,7 +539,7 @@ const Step1ContextSelection: React.FC<{
                     onChange={e => setNewAccountKind(e.target.value as AccountKind)}
                     className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:ring-primary focus:border-primary"
                   >
-                    {ACCOUNT_KINDS.map(kind => (
+                    {accountKinds.map(kind => (
                       <option key={kind} value={kind}>{t(`importWizard.context.accountKinds.${kind}`)}</option>
                     ))}
                   </select>
@@ -916,6 +924,10 @@ const Step4StagingArea: React.FC<{ wizard: ReturnType<typeof useImportWizard> }>
         preview={wizard.previewImportInstrumentIssues}
       />
 
+      {stagedTransactions.some(tx => tx.also?.length) && (
+        <p className="text-sm text-secondary">{t('importWizard.staging.readTogether')}</p>
+      )}
+
       {/* Staging Table */}
       <div className="bg-card border border-subtle rounded-xl overflow-hidden">
         <div className="max-h-[500px] overflow-y-auto">
@@ -939,19 +951,15 @@ const Step4StagingArea: React.FC<{ wizard: ReturnType<typeof useImportWizard> }>
             </tbody>
           </table>
         </div>
-        {pageCount > 1 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-subtle px-4 py-3 text-sm text-secondary">
-            <span>{t('importWizard.staging.pagination.range', { from: pageStart + 1, to: pageStart + pageRows.length, total: stagedTransactions.length })}</span>
-            <div className="flex gap-2">
-              <Button size="sm" variant="secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>
-                {t('importWizard.staging.pagination.previous')}
-              </Button>
-              <Button size="sm" variant="secondary" disabled={currentPage >= pageCount - 1} onClick={() => setPage(currentPage + 1)}>
-                {t('importWizard.staging.pagination.next')}
-              </Button>
-            </div>
-          </div>
-        )}
+        <Pager
+          page={currentPage}
+          pageCount={pageCount}
+          range={t('importWizard.staging.pagination.range', { from: pageStart + 1, to: pageStart + pageRows.length, total: stagedTransactions.length })}
+          previousLabel={t('importWizard.staging.pagination.previous')}
+          nextLabel={t('importWizard.staging.pagination.next')}
+          onChange={setPage}
+          className="border-t border-subtle px-4 py-3"
+        />
       </div>
     </div>
   );
@@ -1046,6 +1054,14 @@ const StagingRow: React.FC<{
       </td>
       <td className="px-4 py-3 text-right font-mono text-secondary">
         {tx.parsed.quantity || t('importWizard.common.emptyValue')}
+        {movesBeside(tx).map((move, index) => {
+          const change = `${move.change} ${move.symbol}`;
+          return (
+            <span key={index} className="block text-xs text-tertiary whitespace-nowrap">
+              {move.isFee ? t('importWizard.staging.fee', { change }) : change}
+            </span>
+          );
+        })}
       </td>
       <td className="px-4 py-3">
         {tx.errors.length > 0 && (

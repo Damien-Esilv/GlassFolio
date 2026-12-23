@@ -10,6 +10,7 @@ vi.mock('../../../../src/services/db', async importOriginal => {
   return { ...actual, delay: () => Promise.resolve() };
 });
 
+import { currencyService } from '../../../../src/services/currencyService';
 import { db } from '../../../../src/services/db';
 import { vaultService } from '../../../../src/services/security/vaultService';
 import { LocalAuthProvider } from '../../../../src/services/security/authService';
@@ -22,7 +23,7 @@ import {
   updateOperation,
 } from '../../../../src/services/import/operationEditService';
 import { transactionManager } from '../../../../src/services/core/transactionManager';
-import { markAlreadyStored } from '../../../../src/services/connectors/syncEngine';
+import { markAlreadyStored } from '../../../../src/services/connectors/syncRows';
 import { transactionService } from '../../../../src/services/transactionService';
 import { updateTransactionTool, deleteTransactionTool, recordTransactionTool } from '../../../../src/services/ai/tools/transactionTools';
 import type { UnifiedTransaction } from '../../../../src/types/types.backend';
@@ -184,6 +185,154 @@ describe('operation edit service', () => {
   });
 });
 
+describe('editing an operation that moves an asset (TGLA-359)', () => {
+  beforeEach(seed);
+
+  /** Turns a manual deposit into one a wallet sync read: no price, its own time of day, its transaction */
+  const readOnChain = async (over: Partial<UnifiedTransaction> = {}): Promise<string> => {
+    const { id } = await record({ accountId: ACCOUNT, kind: 'deposit', date: '2026-03-02', symbol: 'ETH', name: 'Ethereum', quantity: 2 });
+    db.saveUnifiedTransactions(db.getUnifiedTransactions().map(tx => (tx.id === id
+      ? { ...tx, sourceOrigin: 'API', externalId: 'eth:0xabc:in', rowHash: '', subType: 'TRANSFER_IN', transactionDate: '2026-03-02T08:41:17.000Z', metadata: { chain: 'ethereum', txHash: '0xabc' }, ...over }
+      : tx)));
+    return id;
+  };
+
+  it('shows the coins and their quantity, not an amount of money', async () => {
+    const id = await readOnChain();
+
+    const input = getEditableOperation(id)?.input;
+
+    expect(input).toMatchObject({ kind: 'deposit', symbol: 'ETH', quantity: 2 });
+    expect(input?.price).toBeUndefined();
+    expect(input?.amount).toBeUndefined();
+  });
+
+  it('takes the price the user gives, and keeps the time, the transaction and the nature of the row', async () => {
+    const id = await readOnChain();
+    const input = getEditableOperation(id)?.input as ManualEntryInput;
+
+    const result = await updateOperation(id, { ...input, price: 1800 });
+
+    expect(result).toMatchObject({ success: true, total: 3600 });
+    expect(row(id)).toMatchObject({
+      type: 'DEPOSIT', subType: 'TRANSFER_IN', assetSymbol: 'ETH', quantity: '2', priceUnit: '1800', amountPrimary: '3600',
+      transactionDate: '2026-03-02T08:41:17.000Z', externalId: 'eth:0xabc:in', metadata: { chain: 'ethereum', txHash: '0xabc' }, version: 2,
+    });
+    expect(position('ETH')).toMatchObject({ quantity: 2, avgCost: 1800 });
+  });
+
+  it('keeps a network fee one: its coins still leave the position', async () => {
+    await record({ ...buy, symbol: 'ETH', name: 'Ethereum', quantity: 3, price: 1500, fees: undefined });
+    const { id } = await record({ accountId: ACCOUNT, kind: 'fee', date: '2026-03-03', symbol: 'ETH', quantity: 0.5 });
+
+    await updateOperation(id, { ...(getEditableOperation(id)?.input as ManualEntryInput), quantity: 1 });
+
+    expect(row(id)).toMatchObject({ type: 'EXPENSE', subType: 'NETWORK_FEE', quantity: '1' });
+    expect(position('ETH')?.quantity).toBe(2);
+  });
+
+  it('moves the operation to noon of the new day when the day changes', async () => {
+    const id = await readOnChain();
+
+    await updateOperation(id, { ...(getEditableOperation(id)?.input as ManualEntryInput), date: '2026-03-04' });
+
+    expect(row(id).transactionDate).toBe('2026-03-04T12:00:00.000Z');
+  });
+
+  it('says what the coins were worth that day while nobody gives their price, and forgets it with the day', async () => {
+    const id = await readOnChain({ metadata: { chain: 'ethereum', txHash: '0xabc', assumedUnitCost: 1750 } });
+    const input = getEditableOperation(id)?.input as ManualEntryInput;
+
+    expect(await previewOperationUpdate(id, input)).toMatchObject({ success: true, total: null, dayPrice: 1750 });
+    expect(await previewOperationUpdate(id, { ...input, price: 1800 })).not.toHaveProperty('dayPrice');
+    expect(await previewOperationUpdate(id, { ...input, date: '2026-03-04' })).not.toHaveProperty('dayPrice');
+
+    await updateOperation(id, { ...input, label: 'From my old wallet' });
+    expect(row(id).metadata).toEqual({ chain: 'ethereum', txHash: '0xabc', assumedUnitCost: 1750 });
+    // The value of another day is not this one's: the next sync looks it up
+    await updateOperation(id, { ...input, date: '2026-03-04' });
+    expect(row(id).metadata).toEqual({ chain: 'ethereum', txHash: '0xabc' });
+  });
+
+  it('turns a deposit into the purchase it was', async () => {
+    const id = await readOnChain();
+
+    const result = await updateOperation(id, { ...(getEditableOperation(id)?.input as ManualEntryInput), kind: 'buy', price: 1700 });
+
+    expect(result.success).toBe(true);
+    expect(row(id)).toMatchObject({ type: 'BUY', quantity: '2', priceUnit: '1700' });
+    expect(row(id).subType).toBeUndefined();
+  });
+
+  it('leaves a cash fee charged on a security attached to it', async () => {
+    const { id } = await record(buy);
+    db.saveUnifiedTransactions(db.getUnifiedTransactions().map(tx => (tx.id === id ? { ...tx, type: 'EXPENSE', quantity: undefined, priceUnit: undefined, feeAmount: undefined, amountPrimary: '-4' } : tx)));
+    const before = row(id);
+    const input = getEditableOperation(id)?.input as ManualEntryInput;
+    expect(input).toMatchObject({ kind: 'fee', amount: 4 });
+
+    await updateOperation(id, { ...input, amount: 5 });
+
+    expect(row(id)).toMatchObject({ amountPrimary: '-5', assetSymbol: 'AIR.PA', instrumentId: before.instrumentId });
+  });
+});
+
+describe('gains paid in the asset itself, and amounts in another currency (TGLA-360)', () => {
+  const dollars = vi.fn((_target: string, _currencies: string[]) => Promise.resolve((_currency: string, day: string) => ({ rate: day < '2026-03-10' ? 0.9 : 0.8, estimated: false })));
+  beforeEach(async () => {
+    await seed();
+    vi.spyOn(currencyService, 'getHistoricalRatesTo').mockImplementation(dollars as never);
+  });
+
+  /** Turns a stored row into one of an exchange statement */
+  const asPaidByTheExchange = (id: string, over: Partial<UnifiedTransaction>): void => {
+    db.saveUnifiedTransactions(db.getUnifiedTransactions().map(tx => (tx.id === id ? { ...tx, sourceOrigin: 'FILE', metadata: { inKind: true }, ...over } : tx)));
+  };
+
+  it('adds the coins of an interest typed by hand to the position', async () => {
+    await record({ ...buy, symbol: 'ETH', name: 'Ethereum', quantity: 1, price: 1500, fees: undefined });
+    const { id } = await record({ accountId: ACCOUNT, kind: 'interest', date: '2026-03-03', symbol: 'ETH', quantity: 0.1 });
+    expect(position('ETH')?.quantity).toBeCloseTo(1.1, 10);
+
+    await updateOperation(id, { ...(getEditableOperation(id)?.input as ManualEntryInput), quantity: 0.2 });
+    expect(position('ETH')?.quantity).toBeCloseTo(1.2, 10);
+  });
+
+  it('keeps the balance of a currency right when an interest paid on it is corrected', async () => {
+    await record({ accountId: ACCOUNT, kind: 'deposit', date: '2026-03-02', amount: 100 });
+    const { id } = await record({ accountId: ACCOUNT, kind: 'interest', date: '2026-03-03', amount: 2 });
+    asPaidByTheExchange(id, { quantity: '2', priceUnit: '1' });
+
+    await updateOperation(id, { ...(getEditableOperation(id)?.input as ManualEntryInput), amount: 3 });
+
+    expect(row(id)).toMatchObject({ type: 'INCOME', subType: 'INTEREST', quantity: '3', amountPrimary: '3', metadata: { inKind: true } });
+    expect(position('EUR')?.quantity).toBe(103);
+  });
+
+  it('forgets that an operation was paid in the asset when it becomes another one', async () => {
+    const { id } = await record({ accountId: ACCOUNT, kind: 'interest', date: '2026-03-03', symbol: 'ETH', name: 'Ethereum', quantity: 0.1 });
+    await updateOperation(id, { ...(getEditableOperation(id)?.input as ManualEntryInput), kind: 'buy', price: 1500 });
+    expect(row(id)).toMatchObject({ type: 'BUY', quantity: '0.1' });
+    expect(row(id).metadata?.inKind).toBeUndefined();
+  });
+
+  it('looks up the rate of the new day when a purchase in another currency moves to it', async () => {
+    const { id } = await record({ ...buy, quantity: 1, price: 100, fees: undefined });
+    // Quoted in euros, paid in dollars
+    const paidInDollars = { ...(getEditableOperation(id)?.input as ManualEntryInput), currency: 'USD' };
+    await updateOperation(id, paidInDollars);
+    expect(row(id).metadata?.positionRate).toBe(0.9);
+    expect(position('AIR.PA')?.avgCost).toBeCloseTo(90);
+
+    await updateOperation(id, { ...paidInDollars, date: '2026-03-12' });
+    expect(row(id).metadata?.positionRate).toBe(0.8);
+
+    await updateOperation(id, { ...paidInDollars, date: '2026-03-12', currency: 'EUR' });
+    expect(row(id).metadata?.positionRate).toBeUndefined();
+    expect(position('AIR.PA')?.avgCost).toBeCloseTo(100);
+  });
+});
+
 describe('transaction manager: update and delete', () => {
   beforeEach(seed);
 
@@ -247,6 +396,27 @@ describe('AI tools on investment operations (TGLA-272)', () => {
     expect(result.success).toBe(true);
     expect(db.getUnifiedTransactions()).toHaveLength(0);
     expect((await deleteTransactionTool.execute({ transactionId: id }, {})).success).toBe(false);
+  });
+
+  it('record_transaction records coins received as coins, not as money', async () => {
+    const result = await recordTransactionTool.execute({ type: 'Deposit', symbol: 'BTC', instrument: 'Bitcoin', amount: 0.5, price: 60000, date: '2026-03-06', account: 'CTO' });
+
+    expect(result).toMatchObject({ success: true, message: expect.stringContaining('0.5 BTC') });
+    expect(db.getUnifiedTransactions()[0]).toMatchObject({ type: 'DEPOSIT', assetSymbol: 'BTC', quantity: '0.5', priceUnit: '60000' });
+  });
+
+  it('record_transaction takes a deposit of money named by its currency for what it is', async () => {
+    await recordTransactionTool.execute({ type: 'Deposit', symbol: 'EUR', amount: 500, date: '2026-03-06', account: 'CTO' });
+
+    expect(db.getUnifiedTransactions()[0]).toMatchObject({ type: 'DEPOSIT', assetSymbol: 'EUR', amountPrimary: '500' });
+  });
+
+  it('update_transaction gives a deposit of coins the value the user states', async () => {
+    const { id } = await record({ accountId: ACCOUNT, kind: 'deposit', date: '2026-03-02', symbol: 'ETH', name: 'Ethereum', quantity: 2 });
+
+    expect(await updateTransactionTool.execute({ transactionId: id, cashAmount: 3000 })).toMatchObject({ success: true });
+
+    expect(row(id)).toMatchObject({ assetSymbol: 'ETH', quantity: '2', priceUnit: '1500' });
   });
 
   it('record_transaction records a dividend with its tax', async () => {

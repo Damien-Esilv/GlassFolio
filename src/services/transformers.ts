@@ -1,5 +1,5 @@
 import { Transaction } from '../types';
-import { UnifiedTransaction, Account, Institute, Instrument, InstrumentType } from '../types';
+import { UnifiedTransaction, Account, Institute, Instrument, TransactionType } from '../types';
 import { db } from './db';
 import { resolveQuantity } from './portfolio/positionLedger';
 import { instrumentPositionType } from './portfolio/assetTypeMapping';
@@ -15,6 +15,23 @@ function lookupEntity<T extends { id: string }>(
     if (container instanceof Map) return container.get(id);
     return container.find(x => x.id === id);
 }
+
+const SHOWN_TYPE: Record<Exclude<TransactionType, 'SWAP'>, Transaction['type']> = {
+    BUY: 'Buy',
+    SELL: 'Sell',
+    DEPOSIT: 'Deposit',
+    WITHDRAW: 'Withdrawal',
+    INCOME: 'Income',
+    EXPENSE: 'Fee',
+    TRANSFER: 'Transfer',
+    ADJUSTMENT: 'Adjustment',
+    BALANCE_ADJUSTMENT: 'Adjustment',
+    SNAPSHOT_ADJUSTMENT: 'Adjustment',
+};
+
+/** An exchange is two rows: the asset given reads as a sale, the one received as a purchase. */
+const shownType = (row: UnifiedTransaction): Transaction['type'] =>
+    row.type === 'SWAP' ? (parseFloat(row.quantity || '0') < 0 ? 'Sell' : 'Buy') : SHOWN_TYPE[row.type] ?? 'Adjustment';
 
 /**
  * Convert UnifiedTransaction to legacy Transaction format.
@@ -42,21 +59,6 @@ export function convertToLegacyTransaction(
             : db.getInstrumentById(unified.instrumentId);
     }
 
-    // Map UnifiedTransaction type to legacy type
-    const typeMap: Record<string, string> = {
-        'BUY': 'Buy',
-        'SELL': 'Sell',
-        'DEPOSIT': 'Deposit',
-        'WITHDRAW': 'Withdrawal',
-        'INCOME': 'Deposit',
-        'EXPENSE': 'Fee',
-        'TRANSFER': 'Transfer',
-        'SWAP': 'Buy',
-        'ADJUSTMENT': 'Other',
-        'BALANCE_ADJUSTMENT': 'Other',
-        'SNAPSHOT_ADJUSTMENT': 'Other'
-    };
-
     // Asset class from instrument type; a metal-backed ETC is counted with precious metals
     const assetClass = instrumentPositionType(instrument);
 
@@ -64,19 +66,21 @@ export function convertToLegacyTransaction(
 
     const qty = resolveQuantity(unified);
     const price = parseFloat(unified.priceUnit || '0');
-    const amount = parseFloat(unified.amountPrimary || '0');
+    const amount = Math.abs(parseFloat(unified.amountPrimary || '0'));
     const fee = parseFloat(unified.feeAmount || '0');
+    const unpriced = !unified.priceUnit && amount === 0 && qty > 0;
 
     return {
         id: unified.id,
         date: unified.transactionDate.split('T')[0],
         source: institute?.name || 'Import',
-        type: (typeMap[unified.type] || 'Buy') as 'Buy' | 'Sell' | 'Deposit' | 'Withdrawal',
+        type: shownType(unified),
         instrument: instrument?.name || unified.label || symbol || 'Unknown',
         symbol,
-        amount: Math.abs(qty),
-        price: price || (qty !== 0 ? Math.abs(amount / qty) : 0),
-        total: Math.abs(amount),
+        amount: qty,
+        price: price || (qty > 0 ? amount / qty : 0),
+        total: amount || qty * price,
+        ...(unpriced ? { unpriced } : {}),
         fees: Math.abs(fee),
         // A row's amounts are in its own currency, else in its account's (as the tax engine reads them)
         currency: (unified.originalCurrency || account?.defaultCurrency || instrument?.denominationCurrency || unified.feeAsset || 'USD').toUpperCase(),

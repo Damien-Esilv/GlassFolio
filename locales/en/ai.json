@@ -59,7 +59,7 @@
     "assetAllocation": "Asset allocation",
     "assetAllocationPrompt": "What is my current asset allocation across stocks, cryptos, and cash?",
     "taxOptimization": "Tax optimisation",
-    "taxOptimizationPrompt": "Analyze my capital gains and give me tax optimization recommendations for France.",
+    "taxOptimizationPrompt": "Analyze my capital gains and give me tax optimization recommendations.",
     "goalsProgress": "Progress on goals",
     "goalsProgressPrompt": "What is the progress on my financial goals?",
     "recordBuy": "Record a purchase",
@@ -102,7 +102,7 @@
       "create_categorization_rule": "Create a categorisation rule",
       "record_cash_operation": "Add a bank operation",
       "set_recurring_status": "Confirm or set aside a recurring payment",
-      "set_cash_account_kind": "Change an account between checking and savings",
+      "set_cash_account_kind": "Change the kind of a cash account (current, tax-free livret, taxed savings)",
       "set_budget": "Set a monthly budget",
       "update_cashflow_operation": "Change a bank operation's note or label",
       "record_valuation": "Record the value of an asset",
@@ -112,7 +112,27 @@
       "confirm_asset_value": "Keep the current value of an asset",
       "get_watch_market_price": "Get a watch's price from WatchCharts (spends your credits)",
       "create_liability": "Add a loan",
-      "record_liability_event": "Change a loan from a date"
+      "record_liability_event": "Change a loan from a date",
+      "set_institution_country": "Set the country of an institution",
+      "set_earned_income": "Set the earned income of a year",
+      "set_institution_details": "Complete the contact details of an institution",
+      "set_account_details": "Complete the dates and number of an account",
+      "update_instrument": "Edit an asset",
+      "lock_vault": "Lock the vault",
+      "sign_out_other_sessions": "Sign out the other devices",
+      "forget_known_device": "Forget a known device",
+      "rotate_encryption_key": "Renew the encryption key",
+      "resend_verification_email": "Send the verification email again",
+      "sync_connection": "Sync a connection",
+      "add_watch_only_wallet": "Follow a wallet by its public address",
+      "set_cost_basis_method": "Change how the purchase price is calculated",
+      "manage_notifications": "Change notifications",
+      "create_alert_rule": "Create an alert",
+      "rename_account": "Rename an institution or an account",
+      "export_gdpr_archive": "Export all your data",
+      "set_account_wrapper": "Set the tax wrapper of an account",
+      "set_tax_jurisdiction": "Choose the country you pay tax in",
+      "set_tax_prices": "Enter prices no source gives"
     },
     "importPreview": {
       "account": "Target account",
@@ -124,7 +144,8 @@
       "date": "Date",
       "type": "Type",
       "asset": "Asset",
-      "amount": "Amount"
+      "amount": "Amount",
+      "fee": "Fee: {{change}}"
     },
     "fields": {
       "instrument": "Asset",
@@ -172,8 +193,30 @@
       "insurer": "Insurer",
       "insurancePaidSeparately": "Premium debited apart",
       "insuranceAccountId": "Premium account",
-      "penalty": "Penalty charged"
-    }
+      "penalty": "Penalty charged",
+      "day": "Day",
+      "prices": "Prices",
+      "jurisdiction": "Tax country",
+      "subdivisionId": "Region",
+      "wrapper": "Tax wrapper",
+      "taxYear": "Tax year",
+      "lines": "Lines",
+      "source": "Source",
+      "taxWithheld": "Tax withheld",
+      "periodStart": "From",
+      "periodEnd": "To",
+      "actualExpenses": "Actual expenses",
+      "openedAt": "Opened on",
+      "closedAt": "Closed on",
+      "numberEnding": "End of the number",
+      "institutionId": "Institution",
+      "country": "Country",
+      "legalName": "Registered name",
+      "address": "Address",
+      "website": "Website"
+    },
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more"
   },
   "settings": {
     "tab": "AI & MCP",
@@ -404,14 +447,10 @@
       "count": "{{count}} position(s) held in total."
     },
     "tax": {
-      "title": "Tax summary ({{year}})",
-      "grossGains": "Gross capital gains",
-      "carriedLosses": "Carried-forward losses",
-      "netTaxable": "Net taxable gain",
-      "estimatedTax": "Estimated tax (flat tax)",
-      "regime": "Recommended regime",
-      "defaultRegime": "PFU (flat tax)",
-      "savings": "Potential savings: {{amount}} €"
+      "title": "Tax of {{year}}",
+      "chooseCountry": "Tell me first which country you pay tax in: choose it in **Settings → Tax**, then ask again.",
+      "toCheck_one": "{{count}} point must be settled before you rely on these figures: see the tax report.",
+      "toCheck_other": "{{count}} points must be settled before you rely on these figures: see the tax report."
     },
     "goals": {
       "title": "Progress on your goals",

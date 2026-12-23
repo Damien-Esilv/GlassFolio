@@ -14,7 +14,8 @@
  */
 
 import { TAX_FORMS, CGI_ARTICLES, BOFIP_REFS } from '../../constants/fiscalConstants';
-import { getEffectiveCalendar, computeFrenchTaxCalendar } from './taxCalendarService';
+import { listRegistryTaxYears, resolveRegistryEntry } from '../tax/registry/loadRegistry';
+import type { FrRegistryEntry } from '../tax/registry/schema';
 
 // ============================================================================
 // TYPES
@@ -191,475 +192,210 @@ export interface FiscalYearRules {
 
     // --- Key form/case definitions ---
     formCases: FormCaseDefinition[];
-
-    // --- Declaration calendar ---
-    calendar: {
-        /** IFU reception period */
-        ifuReceptionStart: string;
-        ifuReceptionEnd: string;
-        /** Online declaration opening */
-        declarationOpening: string;
-        /** Paper declaration deadline */
-        paperDeclarationDeadline?: string;
-        /** Declaration deadline (latest zone) */
-        declarationDeadline: string;
-        /** Deadlines by French zone */
-        zoneDeadlines?: {
-            zone1: string; // 01 to 19 & non-residents
-            zone2: string; // 20 to 54
-            zone3: string; // 55 to 976
-        };
-        /** Tax notice reception */
-        taxNoticeDate: string;
-        /** Year-end tax planning deadline */
-        yearEndDeadline: string;
-        /** Data source */
-        source?: 'online' | 'computed';
-        lastUpdated?: string;
-    };
 }
 
 // ============================================================================
-// FISCAL YEAR 2024 (Revenus 2024 → Déclaration 2025)
+// RULES FROM THE TAX REGISTRY (Epic E55 — TGLA-351)
 // ============================================================================
+// Every rate and threshold below is read from the registry (src/services/tax/registry/data), where each value names
+// its official source. This module only reshapes an entry into the FiscalYearRules the current engine reads; it goes
+// away with src/services/fiscal/ once the new engine replaces it (TGLA-367).
 
-const RULES_2024: FiscalYearRules = {
-    country: 'FR',
-    year: '2024',
-    declarationYear: '2025',
-
-    pfu: {
-        totalRate: 0.30,
-        irRate: 0.128,
-        socialRate: 0.172,
+/** Form boxes the current engine maps (descriptive; the registry versions the box numbers for the new engine). */
+const FORM_CASES: FormCaseDefinition[] = [
+    // 2042 — Capital gains
+    {
+        form: TAX_FORMS.FORM_2042,
+        caseId: '3VG',
+        description: 'Net capital gains on securities (CTO)',
+        descriptionFr: 'Plus-values nettes sur cessions de valeurs mobilières (CTO)',
+        applicableTo: ['capital_gain'],
+        legalReference: CGI_ARTICLES.ART_150_0_A,
     },
-
-    socialContributions: {
-        totalRate: 0.172,
-        csgRate: 0.092,
-        crdsRate: 0.005,
-        solidarityRate: 0.075,
-        deductibleCSGRate: 0.068,
+    {
+        form: TAX_FORMS.FORM_2042,
+        caseId: '3VH',
+        description: 'Capital losses on securities (CTO)',
+        descriptionFr: 'Moins-values nettes sur cessions de valeurs mobilières (CTO)',
+        applicableTo: ['capital_loss'],
+        legalReference: CGI_ARTICLES.ART_150_0_D,
     },
-
-    preciousGoods: {
-        metalsRate: 0.11,
-        objectsRate: 0.06,
-        crdsRate: 0.005,
-        exemptionThreshold: 5000,
-        gainsIncomeTaxRate: 0.19,
-        gainsSocialRate: 0.172,
-        abatementPerYear: 0.05,
-        abatementAfterYears: 2,
-        legalReference: `${CGI_ARTICLES.ART_150_VI}, ${CGI_ARTICLES.ART_150_UA} — ${BOFIP_REFS.TAXE_METAUX_OBJETS}, ${BOFIP_REFS.OPTION_PLUS_VALUES_METAUX_OBJETS}`,
+    // 2042 — Dividends / Income
+    {
+        form: TAX_FORMS.FORM_2042,
+        caseId: '2DC',
+        description: 'Dividends eligible for 40% allowance',
+        descriptionFr: 'Revenus des actions et parts — Dividendes éligibles à l\'abattement de 40 %',
+        applicableTo: ['dividend'],
     },
-
-    irBrackets: [
-        // Income 2024, declared in 2025 (loi de finances pour 2025, art. 2: +1.8 %)
-        { min: 0, max: 11497, rate: 0 },
-        { min: 11497, max: 29315, rate: 0.11 },
-        { min: 29315, max: 83823, rate: 0.30 },
-        { min: 83823, max: 180294, rate: 0.41 },
-        { min: 180294, max: Infinity, rate: 0.45 },
-    ],
-
-    dividends: {
-        abatementRate: 0.40,
-        hasAbatement: true,
-        legalReference: `${CGI_ARTICLES.ART_200_A} — Abattement de 40 % sur les dividendes (option barème)`,
+    {
+        form: TAX_FORMS.FORM_2042,
+        caseId: '2TR',
+        description: 'Interest and other fixed-income investment income',
+        descriptionFr: 'Produits de placement à revenu fixe — Intérêts et autres revenus',
+        applicableTo: ['interest', 'coupon'],
     },
-
-    crypto: {
-        exemptionThreshold: 305,
-        pfuRate: 0.30,
-        cryptoCryptoNeutral: true,
+    {
+        form: TAX_FORMS.FORM_2042,
+        caseId: '2CK',
+        description: 'Flat tax already withheld (prélèvement forfaitaire non libératoire)',
+        descriptionFr: 'Prélèvement forfaitaire non libératoire déjà versé — Crédit d\'impôt',
+        applicableTo: ['dividend', 'interest'],
+    },
+    {
+        form: TAX_FORMS.FORM_2042,
+        caseId: '2BH',
+        description: 'Gross taxable dividends (barème option)',
+        descriptionFr: 'Revenus distribués imposables — Montant brut des dividendes (option barème)',
+        applicableTo: ['dividend'],
+    },
+    {
+        form: TAX_FORMS.FORM_2042,
+        caseId: '2CG',
+        description: 'Foreign tax credit on dividends',
+        descriptionFr: 'Crédit d\'impôt étranger — Retenue à la source étrangère sur dividendes',
+        applicableTo: ['dividend'],
+    },
+    // 2042 — Barème option
+    {
+        form: TAX_FORMS.FORM_2042,
+        caseId: '2OP',
+        description: 'Option for progressive tax scale (barème) instead of PFU',
+        descriptionFr: 'Option pour l\'imposition au barème progressif (case à cocher)',
+        applicableTo: ['dividend', 'interest', 'capital_gain'],
+    },
+    // 2042-C — Crypto
+    {
+        form: TAX_FORMS.FORM_2042_C,
+        caseId: '3AN',
+        description: 'Net crypto capital gains (Art. 150 VH bis)',
+        descriptionFr: 'Plus-values sur actifs numériques (Art. 150 VH bis du CGI)',
+        applicableTo: ['crypto_gain'],
         legalReference: CGI_ARTICLES.ART_150_VH_BIS,
-        stablecoinAsCrypto: true,
     },
-
-    pea: {
-        taxByAge: [
-            {
-                // Since 2019 (loi PACTE) the 22.5 % / 19 % rates no longer exist: before 5 years the gain
-                // is taxed like other investment income, at the 12.8 % flat rate (or the barème).
-                minAgeYears: 0,
-                maxAgeYears: 5,
-                incomeTaxRate: 0.128,
-                socialRate: 0.172,
-                closesOnWithdrawal: true,
-                description: 'Retrait avant 5 ans : clôture du plan (sauf exceptions), gain taxé à 12,8 % + 17,2 % PS',
-                legalReference: CGI_ARTICLES.ART_163_QUINQUIES_D,
-            },
-            {
-                minAgeYears: 5,
-                maxAgeYears: Infinity,
-                incomeTaxRate: 0,
-                socialRate: 0.172,
-                closesOnWithdrawal: false,
-                description: 'Retrait après 5 ans : exonération IR, soumis aux PS (17,2 %). Le retrait partiel ne clôture pas le plan.',
-                legalReference: `${CGI_ARTICLES.ART_163_QUINQUIES_D} — BOI-RPPM-RCM-40-50`,
-            },
-        ],
-        maxDeposit: 150000,
-        maxDepositPME: 225000,
-        combinedCeiling: 225000,
-        legalReference: CGI_ARTICLES.ART_163_QUINQUIES_D,
-    },
-
-    lossCarryforward: {
-        maxYears: 10,
-        legalReference: `${CGI_ARTICLES.ART_150_0_D} — Imputation des moins-values sur 10 ans`,
-    },
-
-    foreignAccounts: {
-        bankAccountsRequired: true,
-        cryptoAccountsRequired: true,
-        bankForm: TAX_FORMS.FORM_3916,
-        cryptoForm: TAX_FORMS.FORM_3916_BIS,
-        finePerAccount: 1500,
-        maxFinePercent: 5,
-        legalReference: `${CGI_ARTICLES.ART_1649_A}, ${CGI_ARTICLES.ART_1649_BIS_C}, ${CGI_ARTICLES.ART_1736}`,
-    },
-
-    formCases: [
-        // 2042 — Capital gains
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '3VG',
-            description: 'Net capital gains on securities (CTO)',
-            descriptionFr: 'Plus-values nettes sur cessions de valeurs mobilières (CTO)',
-            applicableTo: ['capital_gain'],
-            legalReference: CGI_ARTICLES.ART_150_0_A,
-        },
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '3VH',
-            description: 'Capital losses on securities (CTO)',
-            descriptionFr: 'Moins-values nettes sur cessions de valeurs mobilières (CTO)',
-            applicableTo: ['capital_loss'],
-            legalReference: CGI_ARTICLES.ART_150_0_D,
-        },
-        // 2042 — Dividends / Income
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '2DC',
-            description: 'Dividends eligible for 40% allowance',
-            descriptionFr: 'Revenus des actions et parts — Dividendes éligibles à l\'abattement de 40 %',
-            applicableTo: ['dividend'],
-        },
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '2CK',
-            description: 'Flat tax already withheld (prélèvement forfaitaire non libératoire)',
-            descriptionFr: 'Prélèvement forfaitaire non libératoire déjà versé — Crédit d\'impôt',
-            applicableTo: ['dividend', 'interest'],
-        },
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '2BH',
-            description: 'Gross taxable dividends (barème option)',
-            descriptionFr: 'Revenus distribués imposables — Montant brut des dividendes (option barème)',
-            applicableTo: ['dividend'],
-        },
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '2CG',
-            description: 'Foreign tax credit on dividends',
-            descriptionFr: 'Crédit d\'impôt étranger — Retenue à la source étrangère sur dividendes',
-            applicableTo: ['dividend'],
-        },
-        // 2042 — Barème option
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '2OP',
-            description: 'Option for progressive tax scale (barème) instead of PFU',
-            descriptionFr: 'Option pour l\'imposition au barème progressif (case à cocher)',
-            applicableTo: ['dividend', 'interest', 'capital_gain'],
-        },
-        // 2042-C — Crypto
-        {
-            form: TAX_FORMS.FORM_2042_C,
-            caseId: '3AN',
-            description: 'Net crypto capital gains (Art. 150 VH bis)',
-            descriptionFr: 'Plus-values sur actifs numériques (Art. 150 VH bis du CGI)',
-            applicableTo: ['crypto_gain'],
-            legalReference: CGI_ARTICLES.ART_150_VH_BIS,
-        },
-        {
-            form: TAX_FORMS.FORM_2042_C,
-            caseId: '3BN',
-            description: 'Net crypto capital losses (Art. 150 VH bis)',
-            descriptionFr: 'Moins-values sur actifs numériques (Art. 150 VH bis du CGI)',
-            applicableTo: ['crypto_loss'],
-            legalReference: CGI_ARTICLES.ART_150_VH_BIS,
-        },
-    ],
-
-    calendar: {
-        ifuReceptionStart: '2025-02-15',
-        ifuReceptionEnd: '2025-03-31',
-        declarationOpening: '2025-04-10',
-        declarationDeadline: '2025-06-05',
-        taxNoticeDate: '2025-07-25',
-        yearEndDeadline: '2024-12-31',
-    },
-};
-
-// ============================================================================
-// FISCAL YEAR 2025 (Revenus 2025 → Déclaration 2026)
-// ============================================================================
-
-const RULES_2025: FiscalYearRules = {
-    country: 'FR',
-    year: '2025',
-    declarationYear: '2026',
-
-    // LFSS 2026 (loi n° 2025-1403): CSG on capital income +1.4 point, from income 2025 for capital
-    // gains (revenus du patrimoine), from 2026-01-01 for dividends and interest. Assurance-vie keeps 17.2 %.
-    pfu: {
-        totalRate: 0.314,
-        irRate: 0.128,
-        socialRate: 0.186,
-    },
-
-    socialContributions: {
-        totalRate: 0.186,
-        csgRate: 0.106,
-        crdsRate: 0.005,
-        solidarityRate: 0.075,
-        deductibleCSGRate: 0.068,
-        placementIncomeRate: 0.172,
-    },
-
-    // Income 2025, declared in 2026 (loi de finances pour 2026: +0.9 %)
-    preciousGoods: {
-        metalsRate: 0.11,
-        objectsRate: 0.06,
-        crdsRate: 0.005,
-        exemptionThreshold: 5000,
-        gainsIncomeTaxRate: 0.19,
-        gainsSocialRate: 0.186,
-        abatementPerYear: 0.05,
-        abatementAfterYears: 2,
-        legalReference: `${CGI_ARTICLES.ART_150_VI}, ${CGI_ARTICLES.ART_150_UA} — ${BOFIP_REFS.TAXE_METAUX_OBJETS}, ${BOFIP_REFS.OPTION_PLUS_VALUES_METAUX_OBJETS}`,
-    },
-
-    irBrackets: [
-        { min: 0, max: 11600, rate: 0 },
-        { min: 11600, max: 29579, rate: 0.11 },
-        { min: 29579, max: 84577, rate: 0.30 },
-        { min: 84577, max: 181917, rate: 0.41 },
-        { min: 181917, max: Infinity, rate: 0.45 },
-    ],
-
-    dividends: {
-        abatementRate: 0.40,
-        hasAbatement: true,
-        legalReference: `${CGI_ARTICLES.ART_200_A} — Abattement de 40 % sur les dividendes (option barème)`,
-    },
-
-    crypto: {
-        exemptionThreshold: 305,
-        // 12.8 % income tax + 18.6 % social contributions (LFSS 2026, from income 2025)
-        pfuRate: 0.314,
-        cryptoCryptoNeutral: true,
+    {
+        form: TAX_FORMS.FORM_2042_C,
+        caseId: '3BN',
+        description: 'Net crypto capital losses (Art. 150 VH bis)',
+        descriptionFr: 'Moins-values sur actifs numériques (Art. 150 VH bis du CGI)',
+        applicableTo: ['crypto_loss'],
         legalReference: CGI_ARTICLES.ART_150_VH_BIS,
-        stablecoinAsCrypto: true,
-    },
+    },];
 
-    pea: {
-        taxByAge: [
-            {
-                // Since 2019 (loi PACTE) the 22.5 % / 19 % rates no longer exist: before 5 years the gain
-                // is taxed like other investment income, at the 12.8 % flat rate (or the barème).
-                minAgeYears: 0,
-                maxAgeYears: 5,
-                incomeTaxRate: 0.128,
-                socialRate: 0.172,
-                closesOnWithdrawal: true,
-                description: 'Retrait avant 5 ans : clôture du plan (sauf exceptions), gain taxé à 12,8 % + 17,2 % PS',
-                legalReference: CGI_ARTICLES.ART_163_QUINQUIES_D,
-            },
-            {
-                minAgeYears: 5,
-                maxAgeYears: Infinity,
-                incomeTaxRate: 0,
-                socialRate: 0.172,
-                closesOnWithdrawal: false,
-                description: 'Retrait après 5 ans : exonération IR, soumis aux PS (17,2 %). Le retrait partiel ne clôture pas le plan.',
-                legalReference: `${CGI_ARTICLES.ART_163_QUINQUIES_D} — BOI-RPPM-RCM-40-50`,
-            },
-        ],
-        maxDeposit: 150000,
-        maxDepositPME: 225000,
-        combinedCeiling: 225000,
-        legalReference: CGI_ARTICLES.ART_163_QUINQUIES_D,
-    },
+/** Sums of rates without binary noise (0.106 + 0.005 + 0.075 is 0.186, not 0.18600000000000003). */
+const sumRates = (...rates: number[]): number => Math.round(rates.reduce((total, rate) => total + rate, 0) * 1e6) / 1e6;
 
-    lossCarryforward: {
-        maxYears: 10,
-        legalReference: `${CGI_ARTICLES.ART_150_0_D} — Imputation des moins-values sur 10 ans`,
-    },
+const percentFr = (rate: number): string => `${(rate * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} %`;
 
-    foreignAccounts: {
-        bankAccountsRequired: true,
-        cryptoAccountsRequired: true,
-        bankForm: TAX_FORMS.FORM_3916,
-        cryptoForm: TAX_FORMS.FORM_3916_BIS,
-        finePerAccount: 1500,
-        maxFinePercent: 5,
-        legalReference: `${CGI_ARTICLES.ART_1649_A}, ${CGI_ARTICLES.ART_1649_BIS_C}, ${CGI_ARTICLES.ART_1736}`,
-    },
+function frenchRulesFromRegistry(entry: FrRegistryEntry, year: string): FiscalYearRules {
+    const { params } = entry;
+    const social = params.socialContributions;
+    const socialRate = (csg: number): number => sumRates(csg, social.crds.value, social.solidarityLevy.value);
+    const gainsSocialRate = socialRate(social.csgCapitalGains.value);
+    const investmentIncomeSocialRate = socialRate(social.csgInvestmentIncome.value);
+    const incomeTaxRate = params.pfu.incomeTax.value;
+    const flatTaxRate = sumRates(incomeTaxRate, gainsSocialRate);
+    const peaTaxFreeAfter = params.pea.taxFreeAfter.value;
 
-    formCases: [
-        // Same structure as 2024 — cases are verified against millésime 2026 forms
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '3VG',
-            description: 'Net capital gains on securities (CTO)',
-            descriptionFr: 'Plus-values nettes sur cessions de valeurs mobilières (CTO)',
-            applicableTo: ['capital_gain'],
-            legalReference: CGI_ARTICLES.ART_150_0_A,
+    return {
+        country: 'FR',
+        year,
+        declarationYear: String(Number(year) + 1),
+        pfu: { totalRate: flatTaxRate, irRate: incomeTaxRate, socialRate: gainsSocialRate },
+        socialContributions: {
+            totalRate: gainsSocialRate,
+            csgRate: social.csgCapitalGains.value,
+            crdsRate: social.crds.value,
+            solidarityRate: social.solidarityLevy.value,
+            deductibleCSGRate: social.deductibleCsg.value,
+            placementIncomeRate: investmentIncomeSocialRate !== gainsSocialRate ? investmentIncomeSocialRate : undefined,
         },
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '3VH',
-            description: 'Capital losses on securities (CTO)',
-            descriptionFr: 'Moins-values nettes sur cessions de valeurs mobilières (CTO)',
-            applicableTo: ['capital_loss'],
-            legalReference: CGI_ARTICLES.ART_150_0_D,
+        preciousGoods: {
+            metalsRate: params.movables.metalsFlatTax.value,
+            objectsRate: params.movables.objectsFlatTax.value,
+            crdsRate: params.movables.flatTaxCrds.value,
+            exemptionThreshold: params.movables.objectsExemptionThreshold.value,
+            gainsIncomeTaxRate: params.movables.gainsIncomeTax.value,
+            gainsSocialRate,
+            abatementPerYear: params.movables.abatementPerYear.value,
+            abatementAfterYears: params.movables.abatementStartsAfter.value,
+            legalReference: `${CGI_ARTICLES.ART_150_VI}, ${CGI_ARTICLES.ART_150_UA} — ${BOFIP_REFS.TAXE_METAUX_OBJETS}, ${BOFIP_REFS.OPTION_PLUS_VALUES_METAUX_OBJETS}`,
         },
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '2DC',
-            description: 'Dividends eligible for 40% allowance',
-            descriptionFr: 'Revenus des actions et parts — Dividendes éligibles à l\'abattement de 40 %',
-            applicableTo: ['dividend'],
+        irBrackets: params.incomeTax.brackets.value.map(bracket => ({ min: bracket.from, max: bracket.to ?? Infinity, rate: bracket.rate })),
+        dividends: {
+            abatementRate: params.incomeTax.dividendAllowanceRate.value,
+            hasAbatement: true,
+            legalReference: `${CGI_ARTICLES.ART_200_A} — Abattement de ${percentFr(params.incomeTax.dividendAllowanceRate.value)} sur les dividendes (option barème)`,
         },
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '2CK',
-            description: 'Flat tax already withheld',
-            descriptionFr: 'Prélèvement forfaitaire non libératoire déjà versé — Crédit d\'impôt',
-            applicableTo: ['dividend', 'interest'],
-        },
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '2BH',
-            description: 'Gross taxable dividends (barème option)',
-            descriptionFr: 'Revenus distribués imposables — Montant brut des dividendes (option barème)',
-            applicableTo: ['dividend'],
-        },
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '2CG',
-            description: 'Foreign tax credit on dividends',
-            descriptionFr: 'Crédit d\'impôt étranger — Retenue à la source étrangère sur dividendes',
-            applicableTo: ['dividend'],
-        },
-        {
-            form: TAX_FORMS.FORM_2042,
-            caseId: '2OP',
-            description: 'Option for progressive tax scale instead of PFU',
-            descriptionFr: 'Option pour l\'imposition au barème progressif (case à cocher)',
-            applicableTo: ['dividend', 'interest', 'capital_gain'],
-        },
-        {
-            form: TAX_FORMS.FORM_2042_C,
-            caseId: '3AN',
-            description: 'Net crypto capital gains (Art. 150 VH bis)',
-            descriptionFr: 'Plus-values sur actifs numériques (Art. 150 VH bis du CGI)',
-            applicableTo: ['crypto_gain'],
+        crypto: {
+            exemptionThreshold: params.crypto.exemptionThreshold.value,
+            pfuRate: flatTaxRate,
+            cryptoCryptoNeutral: true,
             legalReference: CGI_ARTICLES.ART_150_VH_BIS,
+            stablecoinAsCrypto: true,
         },
-        {
-            form: TAX_FORMS.FORM_2042_C,
-            caseId: '3BN',
-            description: 'Net crypto capital losses (Art. 150 VH bis)',
-            descriptionFr: 'Moins-values sur actifs numériques (Art. 150 VH bis du CGI)',
-            applicableTo: ['crypto_loss'],
-            legalReference: CGI_ARTICLES.ART_150_VH_BIS,
+        pea: {
+            taxByAge: [
+                {
+                    // Since 2019 (loi PACTE) the 22.5 % / 19 % rates no longer exist: before 5 years the gain is taxed like
+                    // other investment income, at the flat rate (or the barème).
+                    minAgeYears: 0,
+                    maxAgeYears: peaTaxFreeAfter,
+                    incomeTaxRate,
+                    socialRate: investmentIncomeSocialRate,
+                    closesOnWithdrawal: true,
+                    description: `Retrait avant ${peaTaxFreeAfter} ans : clôture du plan (sauf exceptions), gain taxé à ${percentFr(incomeTaxRate)} + ${percentFr(investmentIncomeSocialRate)} PS`,
+                    legalReference: CGI_ARTICLES.ART_163_QUINQUIES_D,
+                },
+                {
+                    minAgeYears: peaTaxFreeAfter,
+                    maxAgeYears: Infinity,
+                    incomeTaxRate: 0,
+                    socialRate: investmentIncomeSocialRate,
+                    closesOnWithdrawal: false,
+                    description: `Retrait après ${peaTaxFreeAfter} ans : exonération IR, soumis aux PS (${percentFr(investmentIncomeSocialRate)}). Le retrait partiel ne clôture pas le plan.`,
+                    legalReference: `${CGI_ARTICLES.ART_163_QUINQUIES_D} — BOI-RPPM-RCM-40-50`,
+                },
+            ],
+            maxDeposit: params.pea.depositCap.value,
+            maxDepositPME: params.pea.combinedCapWithPme.value,
+            combinedCeiling: params.pea.combinedCapWithPme.value,
+            legalReference: CGI_ARTICLES.ART_163_QUINQUIES_D,
         },
-    ],
-
-    calendar: {
-        ifuReceptionStart: '2026-02-15',
-        ifuReceptionEnd: '2026-03-31',
-        declarationOpening: '2026-04-09',
-        declarationDeadline: '2026-06-04',
-        taxNoticeDate: '2026-07-25',
-        yearEndDeadline: '2025-12-31',
-    },
-};
-
-// ============================================================================
-// RULES REGISTRY
-// ============================================================================
-
-/**
- * Rules registry — keyed by country (ISO 3166-1 alpha-2) → year.
- * 
- * To add support for a new country (e.g., Belgium 'BE'), create a new
- * RULES_BE_2024 object implementing FiscalYearRules with country: 'BE'
- * and add it here under FISCAL_RULES_BY_COUNTRY['BE'].
- * 
- * Currently only France ('FR') is implemented.
- */
-const FISCAL_RULES_BY_COUNTRY: Record<string, Record<string, FiscalYearRules>> = {
-    FR: {
-        '2024': RULES_2024,
-        '2025': RULES_2025,
-    },
-    // Future: BE: { '2024': RULES_BE_2024 }, DE: { ... }, etc.
-};
+        lossCarryforward: {
+            maxYears: params.securities.lossCarryForward.value,
+            legalReference: `${CGI_ARTICLES.ART_150_0_D} — Imputation des moins-values sur ${params.securities.lossCarryForward.value} ans`,
+        },
+        foreignAccounts: {
+            bankAccountsRequired: true,
+            cryptoAccountsRequired: true,
+            bankForm: TAX_FORMS.FORM_3916,
+            cryptoForm: TAX_FORMS.FORM_3916_BIS,
+            finePerAccount: params.foreignAccounts.bankAccountPenalty.value,
+            legalReference: `${CGI_ARTICLES.ART_1649_A}, ${CGI_ARTICLES.ART_1649_BIS_C}, ${CGI_ARTICLES.ART_1736}`,
+        },
+        formCases: FORM_CASES,
+    };
+}
 
 /** Default tax residence country */
 export const DEFAULT_TAX_COUNTRY = 'FR';
 
-/** Get all supported countries */
+/** Countries the current engine computes (the United Kingdom joins with the new engine, TGLA-356). */
 export function getSupportedCountries(): string[] {
-    return Object.keys(FISCAL_RULES_BY_COUNTRY).sort();
+    return [DEFAULT_TAX_COUNTRY];
 }
 
 /**
- * Get fiscal rules for a specific country and year.
- * Incorporates dynamic internet/computed calendar.
+ * Fiscal rules for a country and year, from the registry. A year without its own entry uses the latest earlier one
+ * (the next barème is not voted yet), or the earliest one for an older year.
  * @param year Fiscal year (e.g., '2024', '2025', '2026', ...)
  * @param country ISO 3166-1 alpha-2 country code (default: 'FR')
  */
 export function getFiscalRules(year: string, country: string = DEFAULT_TAX_COUNTRY): FiscalYearRules | undefined {
-    let rules = FISCAL_RULES_BY_COUNTRY[country]?.[year];
-
-    // For future or unlisted years in France, extrapolate based on latest known rules (2025)
-    if (!rules && country === 'FR') {
-        const yearNum = parseInt(year, 10);
-        if (!isNaN(yearNum)) {
-            // Latest known rules (brackets not yet indexed); from 2026 dividends and interest are at
-            // the same 18.6 % as capital gains.
-            const template = RULES_2025;
-            rules = {
-                ...template,
-                year,
-                declarationYear: String(yearNum + 1),
-                socialContributions: { ...template.socialContributions, placementIncomeRate: undefined },
-                // PEA gains are investment income: 18.6 % on withdrawals from 2026-01-01
-                pea: {
-                    ...template.pea,
-                    taxByAge: template.pea.taxByAge.map(rule => ({ ...rule, socialRate: template.socialContributions.totalRate })),
-                },
-                calendar: computeFrenchTaxCalendar(year),
-            };
-        }
-    }
-
-    if (rules && country === 'FR') {
-        return {
-            ...rules,
-            calendar: getEffectiveCalendar(year),
-        };
-    }
-
-    return rules;
+    if (country !== 'FR' || !/^\d{4}$/.test(year)) return undefined;
+    const resolved = resolveRegistryEntry('FR', year);
+    return resolved ? frenchRulesFromRegistry(resolved.entry, year) : undefined;
 }
 
 /**
@@ -674,14 +410,12 @@ export function getFiscalRulesOrThrow(year: string, country: string = DEFAULT_TA
 }
 
 /**
- * Get all supported fiscal years for a given country.
+ * Get all supported fiscal years for a given country: the registry's, plus the last two calendar years.
  */
 export function getSupportedYears(country: string = DEFAULT_TAX_COUNTRY): string[] {
-    const countryRules = FISCAL_RULES_BY_COUNTRY[country];
-    const registeredYears = countryRules ? Object.keys(countryRules) : [];
     const currentYear = new Date().getFullYear();
-    // Ensure current year and previous 2 years are in the list
-    const candidateYears = new Set([...registeredYears, String(currentYear - 1), String(currentYear)]);
+    const registered = country === 'FR' ? listRegistryTaxYears('FR') : [];
+    const candidateYears = new Set([...registered, String(currentYear - 1), String(currentYear)]);
     return Array.from(candidateYears).sort();
 }
 

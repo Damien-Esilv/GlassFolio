@@ -1,7 +1,7 @@
 import { languageFromPath } from '../config/publicRoutes';
 import { getSyncedPublicLanguage } from '../services/storage/publicPreferencesSync';
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
-import { User, UserPreferences } from '../types';
+import type { FiscalProfile, User, UserPreferences } from '../types';
 import { userRepository } from '../services/repositories';
 import { vaultService } from '../services/security/vaultService';
 import { authService } from '../services/security/authService';
@@ -20,6 +20,7 @@ import { consumeUrlBootstrapParams } from '../config/urlBootstrap';
 import { demoAvailability } from '../services/demoAvailability';
 import { getLocalVaultProvider } from '../services/storage/storageFactory';
 import { isDemoAccount } from '../services/security/demoAccount';
+import { FISCAL_PROFILE_CHANGED_EVENT } from '../services/tax/fiscalProfileEvent';
 
 interface AuthContextType {
   user: User | null;
@@ -96,6 +97,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     userRef.current = user;
   }, [user]);
+
+  // An AI tool the user approved changed the tax profile: the pages must not keep the former one (TGLA-366)
+  useEffect(() => {
+    const onFiscalProfileChanged = (event: Event): void => {
+      const { detail: fiscalProfile } = event as CustomEvent<FiscalProfile>;
+      setUser(current => (current ? { ...current, preferences: { ...current.preferences, fiscalProfile } as User['preferences'] } : current));
+    };
+    window.addEventListener(FISCAL_PROFILE_CHANGED_EVENT, onFiscalProfileChanged);
+    return () => window.removeEventListener(FISCAL_PROFILE_CHANGED_EVENT, onFiscalProfileChanged);
+  }, []);
 
   /** Signs the user in only once nothing is pending (second factor, signup completion). */
   const applyAuthResult = (res: AuthResult): AuthResult => {

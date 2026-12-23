@@ -133,7 +133,7 @@ describe('ethereum & EVM wallets', () => {
     const fetchMock = evmRpc({ native: 10n ** 18n, usdc: 0n });
     vi.stubGlobal('fetch', fetchMock);
     const holdings = await evmWalletSource.fetchHoldings(ctx([VITALIK_ETH, EIP55_EXAMPLE]), WALLET_ACCOUNT_ID);
-    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
     expect(holdings.find(h => h.network === 'ethereum' && h.symbol === 'ETH')?.quantity).toBe('2');
   });
 
@@ -155,12 +155,14 @@ describe('solana wallets', () => {
   });
 
   it('reads SOL and known SPL tokens, ignoring unknown ones', async () => {
-    const fetchMock = vi.fn(async (url: string) => {
+    const account = (pubkey: string, mint: string, amount: string): object => ({ pubkey, account: { data: { parsed: { info: { mint, tokenAmount: { amount } } } } } });
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       if (url === '/api/connector-relay') {
-        return json({ jsonrpc: '2.0', id: 1, result: { value: [
-          { account: { data: { parsed: { info: { mint: USDC_SOLANA, tokenAmount: { amount: '1234567' } } } } } },
-          { account: { data: { parsed: { info: { mint: 'SpamMint1111111111111111111111111111111111', tokenAmount: { amount: '999999999' } } } } } },
-        ] } });
+        // One token program at a time: the node refuses batches of this call
+        const isFirstProgram = String(init?.body).includes('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
+        return json({ jsonrpc: '2.0', id: 1, result: { value: isFirstProgram
+          ? [account('a', USDC_SOLANA, '1234567'), account('b', 'SpamMint1111111111111111111111111111111111', '999999999')]
+          : [account('c', 'So11111111111111111111111111111111111111112', '1000000')] } });
       }
       return json([{ jsonrpc: '2.0', id: 0, result: { context: { slot: 1 }, value: 39_869_364 } }]);
     });
@@ -169,7 +171,8 @@ describe('solana wallets', () => {
 
     const holdings = await solanaWalletSource.fetchHoldings(ctx([SOLANA_DOCS_WALLET]), WALLET_ACCOUNT_ID);
     expect(holdings).toEqual([
-      expect.objectContaining({ symbol: 'SOL', quantity: '0.039869364', coingeckoId: 'solana' }),
+      // Wrapped SOL is SOL
+      expect.objectContaining({ symbol: 'SOL', quantity: '0.040869364', coingeckoId: 'solana' }),
       expect.objectContaining({ symbol: 'USDC', quantity: '1.234567', contractAddress: USDC_SOLANA }),
     ]);
     const relayed = JSON.parse((fetchMock.mock.calls.find(([url]) => url === '/api/connector-relay') as unknown as [string, RequestInit])[1].body as string);
@@ -189,12 +192,12 @@ describe('several wallets on one account', () => {
     vi.unstubAllGlobals();
   });
 
-  it('a Bitcoin and an Ethereum wallet share a Ledger account without closing each other', async () => {
+  it.each(['history', 'holdings'] as const)('a Bitcoin and an Ethereum wallet share a Ledger account without closing each other (%s)', async mode => {
     const btc = await connectionService.createConnection({
-      sourceId: 'wallet_btc', label: 'Ledger BTC', publicParams: { addresses: [ELECTRUM_DOCS_ADDRESS] }, accountMap: { [WALLET_ACCOUNT_ID]: 'acc-l' },
+      sourceId: 'wallet_btc', label: 'Ledger BTC', publicParams: { addresses: [ELECTRUM_DOCS_ADDRESS] }, accountMap: { [WALLET_ACCOUNT_ID]: 'acc-l' }, mode,
     });
     const eth = await connectionService.createConnection({
-      sourceId: 'wallet_evm', label: 'Ledger ETH', publicParams: { addresses: [VITALIK_ETH] }, accountMap: { [WALLET_ACCOUNT_ID]: 'acc-l' },
+      sourceId: 'wallet_evm', label: 'Ledger ETH', publicParams: { addresses: [VITALIK_ETH] }, accountMap: { [WALLET_ACCOUNT_ID]: 'acc-l' }, mode,
     });
 
     vi.stubGlobal('fetch', esplora({ [ELECTRUM_DOCS_ADDRESS]: 18_233_271 }));

@@ -185,10 +185,20 @@
     "lastSync": "Dernière synchro : {{date}}",
     "syncNow": "Synchroniser",
     "delete": "Retirer cette source",
-    "confirmDelete": "Confirmer le retrait",
+    "removeChoice": "Supprimer cette source arrête sa synchro. Garder ce qu'elle a enregistré (comptes, opérations, soldes et relevés datés, comme s'ils étaient importés) ou tout supprimer ? Tout supprimer est irréversible.",
+    "keepHistory": "Supprimer, garder l'historique",
+    "deleteAll": "Tout supprimer",
+    "coverage": {
+      "operations_one": "{{count}} opération, du {{from}} au {{to}}",
+      "operations_other": "{{count}} opérations, du {{from}} au {{to}}",
+      "noOperations": "Aucune opération enregistrée : positions seules",
+      "none": "Aucun historique enregistré pour l'instant",
+      "statements": "relevés depuis le {{from}}",
+      "gaps_one": "1 position que les opérations n'expliquent pas ({{assets}}) : son prix de revient, et la plus-value d'une vente, peuvent être faux.",
+      "gaps_other": "{{count}} positions que les opérations n'expliquent pas ({{assets}}) : leurs prix de revient, et les plus-values d'une vente, peuvent être faux."
+    },
     "syncedAccounts": "Comptes synchronisés",
     "recordedInAccount": "Enregistré dans {{account}}",
-    "deleteWarning": "Supprime cette source, les opérations qu’elle a importées et ses comptes restés vides. Action irréversible.",
     "result_one": "{{count}} changement enregistré.",
     "result_other": "{{count}} changements enregistrés.",
     "drift": "Le fournisseur indique d'autres quantités que votre journal pour : {{assets}}. Vérifiez vos imports.",
@@ -197,7 +207,8 @@
       "wallet_btc": "Wallet Bitcoin (lecture seule)",
       "wallet_evm": "Wallet Ethereum (lecture seule)",
       "wallet_sol": "Wallet Solana (lecture seule)",
-      "woob": "Banques françaises (Woob)"
+      "woob": "Banques françaises (Woob)",
+      "wallet_thor": "Wallet THORChain (lecture seule)"
     },
     "status": {
       "never_synced": "Jamais synchronisé",
@@ -219,23 +230,26 @@
       "unknown": "erreur inattendue",
       "reauth_required": "la banque demande une nouvelle validation : utilisez « Se reconnecter »",
       "action_needed": "le site de la banque vous demande une action",
-      "companion_unavailable": "le module bancaire de cet ordinateur ne répond pas"
+      "companion_unavailable": "le module bancaire de cet ordinateur ne répond pas",
+      "storage_full": "l'historique ne tient pas dans le coffre : relisez-le depuis une date plus récente"
     },
     "form": {
       "title": "Ajouter un wallet en lecture seule",
-      "description": "Collez les adresses publiques d'un wallet (Ledger, Trezor, MetaMask, Phantom…). Une adresse publique ou une clé publique étendue permet seulement de lire les soldes : elle ne peut jamais déplacer de fonds. Aucun compte ni aucune clé ne sont nécessaires.",
+      "description": "Collez les adresses publiques d'un wallet (Ledger, Trezor, MetaMask, Phantom, Vultisig…). Une adresse publique ou une clé publique étendue permet seulement de lire le solde et les opérations : elle ne peut jamais déplacer de fonds. Aucun compte ni aucune clé ne sont nécessaires.",
       "label": "Nom",
       "labelPlaceholder": "Ledger cold wallet",
       "addresses": "Adresses publiques",
       "addressesPlaceholder": {
         "bitcoin": "bc1q… ou zpub… (une par ligne)",
         "evm": "0x… (une par ligne)",
-        "solana": "Adresse Solana (une par ligne)"
+        "solana": "Adresse Solana (une par ligne)",
+        "thorchain": "thor1… (une par ligne)"
       },
       "addressesHelp": {
         "bitcoin": "Adresses commençant par 1, 3 ou bc1, ou une clé publique étendue (xpub, ypub, zpub) : toutes les adresses utilisées du wallet sont retrouvées.",
-        "evm": "L'ETH et les principaux jetons (USDC, USDT, DAI, WBTC, LINK, UNI, stETH, ARB, OP, POL) sont lus sur Ethereum, Arbitrum, Base, Optimism et Polygon. Les autres jetons sont ignorés, airdrops non sollicités compris.",
-        "solana": "Le SOL et les principaux jetons (USDC, USDT, JUP, mSOL, JitoSOL, BONK) sont lus. Les autres jetons sont ignorés, airdrops non sollicités compris."
+        "evm": "L'ETH, l'AVAX, le POL et les principaux jetons (USDC, USDT, DAI, WBTC, LINK, UNI, stETH, ARB, OP…) sont suivis sur Ethereum, Arbitrum, Avalanche, Base, Optimism et Polygon, ainsi que les jetons cotés que vous avez échangés vous-même. Ceux qu'on vous envoie sans demande sont ignorés.",
+        "solana": "Le SOL et les principaux jetons (USDC, USDT, JUP, mSOL, JitoSOL, BONK) sont suivis, ainsi que les jetons cotés que vous avez échangés vous-même. Ceux qu'on vous envoie sans demande sont ignorés.",
+        "thorchain": "Le RUNE et le TCY sont suivis, avec vos échanges, vos dépôts dans les pools et vos nœuds. Les autres cryptos reçues par THORChain se suivent avec le wallet de leur réseau."
       },
       "account": "Enregistrer dans",
       "newAccount": "Un nouveau compte portant ce nom",
@@ -245,18 +259,32 @@
         "addresses": {
           "bitcoin": "Saisissez au moins une adresse Bitcoin ou une clé publique étendue valide.",
           "evm": "Saisissez au moins une adresse valide (0x suivi de 40 caractères hexadécimaux).",
-          "solana": "Saisissez au moins une adresse Solana valide."
+          "solana": "Saisissez au moins une adresse Solana valide.",
+          "thorchain": "Saisissez au moins une adresse THORChain valide (thor1…)."
         },
-        "generic": "Le wallet n'a pas pu être ajouté. Réessayez."
+        "generic": "Le wallet n'a pas pu être ajouté. Réessayez.",
+        "too_many": "Un wallet suit {{max}} adresses au plus : répartissez-les entre plusieurs.",
+        "already_followed": "Votre wallet « {{wallet}} » suit déjà une de ces adresses.",
+        "account_missing": "Ce compte n'existe plus : choisissez-en un autre.",
+        "start_date": "Choisissez un jour passé."
       },
       "chain": "Réseau",
       "chains": {
         "bitcoin": "Bitcoin",
-        "evm": "Ethereum & EVM (Arbitrum, Base, Optimism, Polygon)",
-        "solana": "Solana"
+        "evm": "Ethereum & EVM (Arbitrum, Avalanche, Base, Optimism, Polygon)",
+        "solana": "Solana",
+        "thorchain": "THORChain"
       },
       "newAccountNamed": "Un nouveau compte « {{name}} »",
-      "accountHelp": "Choisissez un compte existant pour ajouter le wallet à ce que vous y suivez déjà (un compte Bitget, par exemple), ou gardez un nouveau compte rien qu’à lui."
+      "accountHelp": "Choisissez un compte existant pour ajouter le wallet à ce que vous y suivez déjà (un compte Bitget, par exemple), ou gardez un nouveau compte rien qu’à lui.",
+      "indexers": "Des services publics gratuits lisent ces réseaux. Une clé Etherscan enregistrée dans votre coffre est utilisée en premier : utile pour un wallet très actif.",
+      "openVault": "Ouvrir le coffre",
+      "history": {
+        "label": "Lire aussi ses opérations",
+        "help": "Échanges, dépôts, retraits, staking et frais de réseau : ils donnent les prix de revient et servent aux impôts. Sinon, seul le solde est suivi."
+      },
+      "startDate": "À partir du (facultatif)",
+      "startHelp": "Vide : depuis la première opération. Si ce compte contient déjà des opérations de ce wallet, importées ou saisies, partez du lendemain de la dernière pour ne rien compter deux fois. Le solde de ce jour-là devient le point de départ."
     },
     "notifications": {
       "action": "Ouvrir les connexions",
@@ -300,6 +328,7 @@
       "skip": "Ne pas synchroniser ce compte",
       "startDate": "Importer les opérations à partir du",
       "startHelp": "Date vide : tout l'historique fourni par le courtier. Pour un compte qui contient déjà des lignes importées, le lendemain de la dernière est proposé, pour ne rien importer deux fois.",
+      "countryHelp": "Le pays est indiqué sur vos relevés ou votre contrat. Il sert à savoir si le compte est à l'étranger et doit être déclaré ; vous pourrez aussi le préciser plus tard dans Établissements et comptes.",
       "save": "Connecter et synchroniser",
       "errors": {
         "keys": "Saisissez votre Client ID et votre Consumer key.",
@@ -316,13 +345,21 @@
     "recordedIn": "enregistré dans {{account}}",
     "wallets": {
       "title": "Vos wallets",
-      "empty": "Aucun wallet ajouté pour l’instant."
+      "empty": "Aucun wallet ajouté pour l’instant.",
+      "readOperations": "Lire ses opérations",
+      "readAgain": "Relire ses opérations",
+      "read": "Lire",
+      "stillReading": "Historique long, lu par parties : la suite vient toute seule tant que GlassFolio est ouvert, ou avec « Synchroniser ».",
+      "warnings": {
+        "history_failed": "Un réseau n'a pas répondu : ses opérations seront lues à la prochaine synchro.",
+        "history_truncated": "Cet historique est trop long pour être lu en entier : les opérations les plus anciennes manquent."
+      }
     },
     "banks": {
       "title": "Banques françaises",
-      "description": "BoursoBank, Fortuneo et d’autres banques françaises, lues sur cet ordinateur par Woob (open source) : positions de vos PEA, comptes-titres, assurances vie et PER, et soldes de vos comptes courants et livrets. Rien ne passe par un serveur GlassFolio.",
+      "description": "BoursoBank, Fortuneo et d’autres banques françaises, lues sur cet ordinateur par Woob (open source) : positions de vos PEA, comptes-titres, assurances vie et PER, soldes de vos comptes courants et livrets, et opérations quand la banque les donne. Rien ne passe par un serveur GlassFolio.",
       "unavailable": {
-        "cloud": "Les banques françaises sont lues sur votre propre ordinateur, jamais par un serveur : reliez-les depuis l’appli de bureau GlassFolio ou la version auto-hébergée.",
+        "cloud": "Les banques françaises sont lues sur votre propre ordinateur, jamais par un serveur : reliez-les depuis l’appli de bureau GlassFolio ou la version auto-hébergée. Ici, importez les historiques (compte, PEA, compte-titres) exportés depuis le site de votre banque.",
         "cloudLink": "Télécharger l’appli de bureau",
         "local": "Le module bancaire ne tourne pas ici. Avec Docker, il démarre avec l’application : téléchargez le dernier compose.yaml (ou récupérez le dernier code) et relancez « docker compose up -d » ; en développement, lancez « npm run woob:setup ».",
         "localLink": "Guide d’auto-hébergement"
@@ -366,7 +403,11 @@
         "ASSURANCE_VIE": "Assurance vie",
         "PER": "Plan d’épargne retraite (PER)",
         "LIVRET": "Livret",
-        "OTHER": "Autre"
+        "OTHER": "Autre",
+        "GIA": "Compte-titres britannique (GIA)",
+        "ISA": "ISA en actions",
+        "LISA": "Lifetime ISA",
+        "SIPP": "Retraite individuelle (SIPP)"
       },
       "errors": {
         "auth_failed": "La banque a refusé l’identifiant ou le mot de passe.",
@@ -403,8 +444,8 @@
         "balancesOnly": "Woob lit les soldes de cette banque, pas le détail de ses placements.",
         "strongAuth": "Woob ne sait pas réaliser l’authentification forte de cette banque : la connexion sera probablement refusée.",
         "validationEachLogin": "Cette banque demandera une validation (code) à chaque connexion, synchros automatiques comprises.",
-        "history": "Lit les opérations de vos comptes courants et livrets, pour le cash flow.",
-        "noHistory": "Ne lit pas les opérations : pour le cash flow, importez un relevé de votre compte courant."
+        "history": "Lit aussi les opérations : entrées et sorties de vos comptes courants et livrets, achats, ventes et dividendes de vos PEA et comptes-titres quand la banque les donne.",
+        "noHistory": "Ne lit pas les opérations : pour le cash flow et vos impôts, importez l’historique exporté depuis le site de votre banque."
       },
       "modules": {
         "title": "Modules bancaires : leur provenance et leurs mises à jour",
@@ -429,19 +470,18 @@
         "failed": "Les modules bancaires n’ont pas pu être changés ({{detail}}). Les modules utilisés n’ont pas changé."
       },
       "cashHistory": {
-        "label": "Lire les opérations de mes comptes courants et livrets (cash flow)",
-        "help": "La première synchro lit jusqu'à 12 mois, aussi loin que le site de la banque le permet. Les suivantes relisent les 45 derniers jours, que la banque peut encore modifier. Ce qui a été lu reste dans GlassFolio, modifiable, même quand la banque ne l'affiche plus."
-      },
-      "deleteWarning": "Supprimer cette banque arrête sa synchro. Garder ce qu'elle a enregistré (ses comptes, opérations et soldes, comme s'ils étaient importés) ou tout supprimer ?",
-      "keepHistory": "Supprimer, garder l'historique",
-      "deleteAll": "Tout supprimer"
+        "label": "Lire les opérations de mes comptes",
+        "help": "Comptes courants et livrets : entrées et sorties, pour le cash flow. PEA et comptes-titres : achats, ventes et dividendes, pour vos plus-values et vos impôts. La première synchro lit jusqu’à 12 mois, aussi loin que le site de la banque le permet. Les suivantes relisent les 45 derniers jours, que la banque peut encore modifier. Ce qui a été lu reste dans GlassFolio, modifiable, même quand la banque ne l’affiche plus."
+      }
     },
     "operationsResult": "Opérations bancaires : {{updated}} mises à jour, {{removed}} annulées par la banque, {{upcoming}} à venir.",
     "historyWarnings": {
       "history_unavailable": "Le module de la banque ne lit pas les opérations : le solde est synchronisé, importez un relevé pour le cash flow.",
-      "history_failed": "La banque n'a pas donné les opérations cette fois-ci ; le solde est synchronisé. Si cela dure, utilisez Se reconnecter.",
+      "history_failed": "La banque n'a pas donné les opérations cette fois-ci ; les soldes et les positions sont synchronisés. Si cela dure, utilisez Se reconnecter.",
       "history_truncated": "Seules les opérations les plus récentes ont été lues (5 000 par compte).",
-      "coming_failed": "Les opérations à venir n'ont pas pu être lues cette fois-ci."
+      "coming_failed": "Les opérations à venir n'ont pas pu être lues cette fois-ci.",
+      "market_history_unavailable": "La banque ne donne pas les opérations de ce compte-titres ou PEA : seules ses positions sont synchronisées. Pour vos impôts, importez l’historique exporté depuis son site.",
+      "trades_without_quantity": "Des achats ou des ventes n’ont pas été enregistrés : la banque ne dit pas combien de titres ils concernent. Vos positions restent justes ; pour vos impôts, saisissez ces opérations depuis vos avis d’opéré."
     }
   },
   "accounts": {
@@ -471,12 +511,36 @@
       "not_found": "Cet élément n’existe plus.",
       "synced": "Une synchro alimente ce compte : supprimez-la dans Connexions.",
       "empty_name": "Saisissez un nom.",
-      "not_cash_account": "Seul un compte courant ou un livret change de type."
+      "not_cash_account": "Seul un compte courant ou un livret change de type.",
+      "invalid_country": "Code pays invalide.",
+      "not_investment_account": "Seul un compte d'investissement change d'enveloppe.",
+      "invalid_website": "Adresse de site internet invalide.",
+      "invalid_date": "Cette date n'existe pas, ou est à venir.",
+      "closed_before_opened": "La clôture ne peut pas précéder l'ouverture."
     },
     "importLink": "Gérer les établissements et comptes",
     "deleteSyncedAccount": "Arrêter la synchro et supprimer {{name}}",
     "deleteSyncedAccountWarning_one": "Arrête la synchro de ce compte depuis {{source}} (ses autres comptes restent synchronisés), puis le supprime avec {{count}} opération. Action irréversible.",
     "deleteSyncedAccountWarning_other": "Arrête la synchro de ce compte depuis {{source}} (ses autres comptes restent synchronisés), puis le supprime avec ses {{count}} opérations. Action irréversible.",
-    "cashKind": "Type de {{name}}"
+    "cashKind": "Type de {{name}}",
+    "wrapperKind": "Enveloppe fiscale de {{name}}",
+    "country": "Pays de {{name}}",
+    "countryMissing": "Pays à préciser",
+    "details": "Détails",
+    "detailsLabel": "Détails de {{name}}",
+    "detailsHelp": "Repris dans vos fiches de déclaration, par exemple pour un compte à l'étranger.",
+    "closedOn": "Clôturé le {{date}}",
+    "fields": {
+      "legalName": "Raison sociale",
+      "address": "Adresse postale",
+      "website": "Site internet",
+      "openedAt": "Date d'ouverture",
+      "closedAt": "Date de clôture",
+      "numberEnding": "Fin du numéro de compte"
+    },
+    "fieldHelp": {
+      "closedAt": "Laissez vide tant que le compte est ouvert.",
+      "numberEnding": "Seuls les 4 derniers caractères sont gardés."
+    }
   }
 }

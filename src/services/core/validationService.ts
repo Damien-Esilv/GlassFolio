@@ -123,7 +123,7 @@ export function validateQuantity(
                 severity: 'error',
                 code: 'QTY_INVALID'
             });
-        } else if (qty < 0) {
+        } else if (qty < 0 && type !== 'SWAP') { // The coin given in an exchange has a negative quantity
             errors.push({
                 field: fieldName,
                 message: 'Quantity cannot be negative',

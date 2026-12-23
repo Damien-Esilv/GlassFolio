@@ -1,11 +1,11 @@
 {
   "home": {
     "title": "GlassFolio: Encrypted Wealth Tracker, Self-Hosted or Cloud",
-    "description": "Track PEA, CTO, crypto and life insurance in an encrypted vault, with French tax rules built in. Desktop app, Docker or cloud: your choice."
+    "description": "Track PEA, CTO, crypto and life insurance in an encrypted vault, with French and UK tax rules built in. Desktop app, Docker or cloud: your choice."
   },
   "features": {
     "title": "GlassFolio Features: Portfolio, Cash Flow, Tax and Import",
-    "description": "Tour the GlassFolio app screen by screen: dashboard, positions, performance and fees, cash flow and budgets, French tax, CSV import and progress."
+    "description": "Tour the GlassFolio app screen by screen: dashboard, positions, performance and fees, cash flow and budgets, French and UK tax, CSV import and progress."
   },
   "sync": {
     "title": "Automatic Sync: Brokers, Crypto Wallets and French Banks | GlassFolio",

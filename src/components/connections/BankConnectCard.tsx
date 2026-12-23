@@ -11,6 +11,7 @@ import { accountService, instituteService } from '../../services/instituteServic
 import {
     connectionService,
     newConnectionId,
+    operationsKind,
     reconnectBank,
     syncEngine,
     toExternalAccount,
@@ -303,7 +304,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
 
     const [step, setStep] = useState<Step>({ name: 'credentials' });
     const [mappings, setMappings] = useState<Record<string, AccountMapping>>({});
-    // Read the operations of the checking and savings accounts (TGLA-254): on for a new bank
+    // Read the operations of the accounts (TGLA-254, TGLA-360): on for a new bank
     const [cashHistory, setCashHistory] = useState(true);
     const [working, setWorking] = useState(false);
     const [error, setError] = useState('');
@@ -427,7 +428,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
         const institute = async (): Promise<string> => {
             if (instituteId) return instituteId;
             const known = (await instituteService.getInstitutes()).find(item => item.type === 'bank' && item.name === bankName);
-            instituteId = (known ?? await instituteService.createInstitute({ name: bankName, type: 'bank' })).id;
+            instituteId = (known ?? await instituteService.createInstitute({ name: bankName, type: 'bank', country: 'FR' })).id;
             return instituteId;
         };
         const accountMap: Record<string, string> = {};
@@ -479,7 +480,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                     <AccountMappingEditor idPrefix="bank" accounts={accounts} mappings={mappings} accountChoices={accountChoices} showStartDate={false}
                         onChange={(externalId, patch) => setMappings(previous => ({ ...previous, [externalId]: { ...previous[externalId], ...patch } }))} />
                     <p className="text-xs text-tertiary">{t('settings:connections.banks.mappingHelp')}</p>
-                    {step.accounts.some(account => account.accountType === 'checking' || account.accountType === 'savings') && (
+                    {step.accounts.some(account => operationsKind({ type: account.accountType, wrapperType: account.wrapperType })) && (
                         <label className="flex items-start gap-2 text-xs text-secondary">
                             <input type="checkbox" checked={cashHistory} onChange={event => setCashHistory(event.target.checked)}
                                 className="mt-0.5 rounded-sm border-subtle text-primary focus:ring-primary" />
@@ -550,7 +551,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                                     <StatusBadge status={connection.lastStatus} />
                                 </div>
                                 {Object.keys(connection.accountMap).length > 0 && (
-                                    <LinkedAccounts accountMap={connection.accountMap} names={names} describeAccount={describeAccount} />
+                                    <LinkedAccounts accountMap={connection.accountMap} names={names} describeAccount={describeAccount} syncedAt={connection.lastSyncAt} />
                                 )}
                                 {connection.lastStatus === 'reauth_required' && !active && (
                                     <div className="flex flex-wrap items-center gap-3 text-sm text-primary bg-warning-subtle rounded-lg p-3">
@@ -586,7 +587,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                                 ) : (
                                     <>
                                         <SyncControls connection={connection} syncing={syncing === connection.id} disabled={syncing !== null || working}
-                                            keepHistoryChoice onSync={() => void onSync(connection)} onDelete={options => onDelete(connection.id, options)}>
+                                            onSync={() => void onSync(connection)} onDelete={options => onDelete(connection.id, options)}>
                                             {/* A fictitious demo bank has no session to reconnect nor accounts to list */}
                                             {!connection.publicParams.demo && (
                                                 <>

@@ -5,9 +5,11 @@ import Button from '../Button';
 import { useAuth } from '../../context/AuthContext';
 import { accountService, instituteService } from '../../services/instituteService';
 import { connectionService, ConnectorError, sourceRegistry, syncEngine } from '../../services/connectors';
-import { LinkedAccounts, StatusBadge, SyncControls, SyncResult } from './ConnectionRow';
+import { LinkedAccounts, StatusBadge, SyncControls, SyncResult, type RemoveOptions } from './ConnectionRow';
 import { AccountMappingEditor, NEW_ACCOUNT, SKIP, type AccountMapping } from './AccountMappingEditor';
 import type { AccountChoice } from './accountChoices';
+import { INSTITUTION_COUNTRIES } from '../../constants/institutionCountries';
+import type { Institute } from '../../types';
 import type { ConnectionCursor, ExternalAccount, SafeConnection, SyncReport } from '../../types/connections';
 
 const SNAPTRADE_PERSONAL_URL = 'https://snaptrade.com/personal-investing';
@@ -24,13 +26,19 @@ interface Props {
     syncing: boolean;
     busy: boolean;
     onSync: (connection: SafeConnection) => Promise<void>;
-    onDelete: (connectionId: string) => Promise<void>;
+    onDelete: (connectionId: string, options: RemoveOptions) => Promise<void>;
     /** A connection was created or its accounts changed: reload, then sync it. */
     onChanged: (connectionId: string) => Promise<void>;
 }
 
 const errorKey = (caught: unknown): string =>
     `settings:connections.errors.${caught instanceof ConnectorError ? caught.code : 'unknown'}`;
+
+/** The institution a new account goes under: its broker, or the account's own name when SnapTrade does not say. */
+const institutionNameOf = (account: ExternalAccount): string => account.institutionName?.trim() || account.name;
+const nameKey = (name: string): string => name.trim().toLowerCase();
+const findInstitution = (institutes: readonly Institute[], name: string): Institute | undefined =>
+    institutes.find(institute => institute.type !== 'wallet' && nameKey(institute.name) === nameKey(name));
 
 /** Settings → Connections: link SnapTrade Personal once, then see and manage the synced broker accounts (TGLA-221, TGLA-235). */
 export const SnapTradeConnectCard: React.FC<Props> = ({
@@ -42,13 +50,18 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
     const [consumerKey, setConsumerKey] = useState('');
     const [external, setExternal] = useState<ExternalAccount[] | null>(null);
     const [mappings, setMappings] = useState<Record<string, Mapping>>({});
+    const [institutes, setInstitutes] = useState<Institute[]>([]);
+    /** Country chosen for each institution that has none, by name */
+    const [countries, setCountries] = useState<Record<string, string>>({});
     const [working, setWorking] = useState(false);
     const [error, setError] = useState('');
 
     const credentials = (): Record<string, string> => ({ clientId: clientId.trim(), consumerKey: consumerKey.trim() });
 
     /** Shows the mapping step for the accounts the provider lists, keeping the current choices of a linked connection. */
-    const openMapping = (list: ExternalAccount[]): void => {
+    const openMapping = async (list: ExternalAccount[]): Promise<void> => {
+        setInstitutes(await instituteService.getInstitutes());
+        setCountries({});
         setExternal(list);
         setMappings(Object.fromEntries(list.map(account => {
             const current = connection?.accountMap[account.externalId];
@@ -65,7 +78,7 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
         if (!adapter) return setError(t('settings:connections.form.errors.generic'));
         setWorking(true);
         try {
-            openMapping(await adapter.listExternalAccounts({ connectionId: 'test', credentials: credentials(), publicParams: {} }));
+            await openMapping(await adapter.listExternalAccounts({ connectionId: 'test', credentials: credentials(), publicParams: {} }));
         } catch (caught) {
             setError(t(errorKey(caught)));
         } finally {
@@ -78,7 +91,7 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
         setError('');
         setWorking(true);
         try {
-            openMapping(await syncEngine.listExternalAccounts(connection.id));
+            await openMapping(await syncEngine.listExternalAccounts(connection.id));
         } catch (caught) {
             setError(t(errorKey(caught)));
         } finally {
@@ -97,6 +110,26 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
         });
     };
 
+    const placeUnderInstitution = async (account: ExternalAccount): Promise<string> => {
+        const name = institutionNameOf(account);
+        const country = countries[nameKey(name)] || undefined;
+        const known = findInstitution(await instituteService.getInstitutes(), name);
+        if (!known) return (await instituteService.createInstitute({ name, type: account.institutionType ?? 'broker', country })).id;
+        if (!known.country && country) await instituteService.updateInstitute(known.id, { country });
+        return known.id;
+    };
+
+    /** An account that was already there keeps what it says; the broker only fills the blanks. */
+    const completeAccount = async (id: string, { openedAt, numberEnding, wrapperType }: ExternalAccount): Promise<void> => {
+        const current = await accountService.getAccountById(id);
+        const missing = {
+            ...(openedAt && !current?.openedAt ? { openedAt } : {}),
+            ...(numberEnding && !current?.numberEnding ? { numberEnding } : {}),
+            ...(wrapperType && !current?.wrapperType ? { wrapperType } : {}),
+        };
+        if (current && Object.keys(missing).length > 0) await accountService.updateAccount(id, missing);
+    };
+
     const save = async (): Promise<void> => {
         if (!external) return;
         setError('');
@@ -110,14 +143,16 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
                 const mapping = mappings[account.externalId];
                 let target = mapping.target;
                 if (target === NEW_ACCOUNT) {
-                    const institute = await instituteService.createInstitute({ name: account.name, type: 'broker' });
                     target = (await accountService.createAccount({
-                        instituteId: institute.id,
+                        instituteId: await placeUnderInstitution(account),
                         name: account.name,
-                        type: 'investment',
+                        type: account.accountType ?? 'investment',
                         defaultCurrency: account.currency || user?.preferences?.currency || 'EUR',
+                        wrapperType: account.wrapperType,
+                        openedAt: account.openedAt,
+                        numberEnding: account.numberEnding,
                     })).id;
-                }
+                } else await completeAccount(target, account);
                 accountMap[account.externalId] = target;
                 // A newly linked account starts at its chosen date; one already synced keeps its own cursor
                 const isNew = connection?.accountMap[account.externalId] !== target;
@@ -146,12 +181,42 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
         }
     };
 
+    const withoutCountry = [...new Map((external ?? [])
+        .filter(account => mappings[account.externalId]?.target === NEW_ACCOUNT)
+        .map(account => [nameKey(institutionNameOf(account)), institutionNameOf(account)]))]
+        .filter(([, name]) => !findInstitution(institutes, name)?.country);
+
     const mappingStep = external !== null && (
         <div className="space-y-4 mt-4">
             <p className="text-sm text-primary">{t('settings:connections.snaptrade.found', { count: external.length })}</p>
-            <AccountMappingEditor idPrefix="snaptrade" accounts={external.map(account => ({ externalId: account.externalId, name: account.name }))}
+            <AccountMappingEditor idPrefix="snaptrade" accounts={external.map(account => ({
+                externalId: account.externalId,
+                name: account.name,
+                detail: account.wrapperType && t(`settings:connections.banks.wrappers.${account.wrapperType}`),
+            }))}
                 mappings={mappings} accountChoices={accountChoices} showStartDate onChange={setMapping} />
             <p className="text-xs text-tertiary">{t('settings:connections.snaptrade.startHelp')}</p>
+            {withoutCountry.length > 0 && (
+                <div className="space-y-2">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {withoutCountry.map(([key, name], index) => (
+                            <div key={key}>
+                                <label htmlFor={`snaptrade-country-${index}`} className="block text-xs font-medium text-secondary mb-1">
+                                    {t('settings:accounts.country', { name })}
+                                </label>
+                                <select id={`snaptrade-country-${index}`} value={countries[key] ?? ''} className={inputClass}
+                                    onChange={event => setCountries(previous => ({ ...previous, [key]: event.target.value }))}>
+                                    <option value="">{t('settings:accounts.countryMissing')}</option>
+                                    {INSTITUTION_COUNTRIES.map(code => (
+                                        <option key={code} value={code}>{t(`transactions:importWizard.context.countries.${code}`)}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        ))}
+                    </div>
+                    <p className="text-xs text-tertiary">{t('settings:connections.snaptrade.countryHelp')}</p>
+                </div>
+            )}
             {error && <p role="alert" className="text-xs text-negative">{error}</p>}
             <div className="flex flex-wrap gap-2">
                 <Button isLoading={working} disabled={working || external.length === 0} onClick={() => void save()}>
@@ -193,12 +258,12 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
                         {linked.length === 0 ? (
                             <p className="text-sm text-tertiary">{t('settings:connections.snaptrade.noLinkedAccounts')}</p>
                         ) : (
-                            <LinkedAccounts accountMap={connection.accountMap} names={names} describeAccount={describeAccount} />
+                            <LinkedAccounts accountMap={connection.accountMap} names={names} describeAccount={describeAccount} syncedAt={connection.lastSyncAt} />
                         )}
                         {error && <p role="alert" className="text-xs text-negative mt-3">{error}</p>}
                         <div className="mt-4">
                             <SyncControls connection={connection} syncing={syncing} disabled={busy || working}
-                                onSync={() => void onSync(connection)} onDelete={() => void onDelete(connection.id)}>
+                                onSync={() => void onSync(connection)} onDelete={options => onDelete(connection.id, options)}>
                                 {!connection.publicParams.demo && (
                                     <Button size="sm" variant="ghost" isLoading={working} disabled={busy || working} onClick={() => void manage()}>
                                         <Settings2 size={14} className="mr-1.5" aria-hidden="true" />

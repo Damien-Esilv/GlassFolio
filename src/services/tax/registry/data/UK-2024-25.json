@@ -1,0 +1,553 @@
+{
+    "schemaVersion": 1,
+    "countryCode": "UK",
+    "taxYear": "2024-25",
+    "revision": 4,
+    "status": "final",
+    "currency": "GBP",
+    "period": {
+        "start": "2024-04-06",
+        "end": "2025-04-05"
+    },
+    "sources": [
+        {
+            "id": "govuk-income-tax-rates",
+            "sourceName": "GOV.UK — Income Tax rates and allowances for current and previous tax years",
+            "sourceUrl": "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
+            "officialReference": "Income Tax Act 2007, ss. 6–13A and 35",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-cgt-rates",
+            "sourceName": "GOV.UK — Capital Gains Tax rates",
+            "sourceUrl": "https://www.gov.uk/capital-gains-tax/rates",
+            "officialReference": "Taxation of Chargeable Gains Act 1992, s. 1H; Finance Act 2025, s. 7 (rates from 30 October 2024)",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-cgt-allowances",
+            "sourceName": "GOV.UK — Capital Gains Tax allowances",
+            "sourceUrl": "https://www.gov.uk/capital-gains-tax/allowances",
+            "officialReference": "Taxation of Chargeable Gains Act 1992, s. 1K",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "hmrc-share-identification",
+            "sourceName": "HMRC Capital Gains Manual — Share identification rules (CG51560)",
+            "sourceUrl": "https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg51560",
+            "officialReference": "Taxation of Chargeable Gains Act 1992, ss. 105 and 106A",
+            "effectiveFrom": "2008-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-dividends",
+            "sourceName": "GOV.UK — Tax on dividends",
+            "sourceUrl": "https://www.gov.uk/tax-on-dividends",
+            "officialReference": "Income Tax Act 2007, ss. 8 and 13A",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-savings",
+            "sourceName": "GOV.UK — Tax on savings interest",
+            "sourceUrl": "https://www.gov.uk/apply-tax-free-interest-on-savings",
+            "officialReference": "Income Tax Act 2007, ss. 12A and 12B",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-isa",
+            "sourceName": "GOV.UK — Individual Savings Accounts (ISAs)",
+            "sourceUrl": "https://www.gov.uk/individual-savings-accounts",
+            "officialReference": "Individual Savings Account Regulations 1998 (SI 1998/1870)",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-lisa",
+            "sourceName": "GOV.UK — Lifetime ISA",
+            "sourceUrl": "https://www.gov.uk/lifetime-isa",
+            "officialReference": "Individual Savings Account Regulations 1998, Part 2A",
+            "effectiveFrom": "2017-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-chattels",
+            "sourceName": "GOV.UK — Capital Gains Tax on personal possessions",
+            "sourceUrl": "https://www.gov.uk/capital-gains-tax-personal-possessions",
+            "officialReference": "Taxation of Chargeable Gains Act 1992, s. 262",
+            "effectiveFrom": "2014-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "hmrc-sa108",
+            "sourceName": "HMRC — Capital Gains Tax summary (SA108)",
+            "sourceUrl": "https://assets.publishing.service.gov.uk/media/67e160d5d8e313b503358cc8/sa108-2025.pdf",
+            "officialReference": "SA108 2025 — Capital Gains Tax summary, tax year 2024–25 (HMRC 12/24)",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-sa100",
+            "sourceName": "HMRC — Tax Return (SA100)",
+            "sourceUrl": "https://assets.publishing.service.gov.uk/media/69c14eb7bb0dfe55b83e4bac/SA100-2025.pdf",
+            "officialReference": "SA100 2025 — Tax Return, page TR 3 (tax year 2024–25)",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-property-allowance",
+            "sourceName": "GOV.UK — Tax-free allowances on property and trading income",
+            "sourceUrl": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+            "officialReference": "Income Tax (Trading and Other Income) Act 2005, Part 7A",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-rent-a-room",
+            "sourceName": "GOV.UK — Rent a room in your home",
+            "sourceUrl": "https://www.gov.uk/rent-room-in-your-home/the-rent-a-room-scheme",
+            "officialReference": "Income Tax (Trading and Other Income) Act 2005, Part 7, Chapter 1",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-pension-annual-allowance",
+            "sourceName": "GOV.UK — Tax on your private pension: annual allowance",
+            "sourceUrl": "https://www.gov.uk/tax-on-your-private-pension/annual-allowance",
+            "officialReference": "Finance Act 2004, s. 228",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "hmrc-sa108-notes",
+            "sourceName": "HMRC — Capital Gains summary notes (SA108 Notes 2025)",
+            "sourceUrl": "https://assets.publishing.service.gov.uk/media/67e1612564220b68ed6a7009/SA108-Notes-2025.pdf",
+            "officialReference": "SA108 Notes 2025, box 51: adjustment for the rates of 30 October 2024",
+            "effectiveFrom": "2024-10-30",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-cgt-losses",
+            "sourceName": "GOV.UK — Capital Gains Tax: if you make a loss",
+            "sourceUrl": "https://www.gov.uk/capital-gains-tax/losses",
+            "officialReference": "TCGA 1992, s. 16; Taxes Management Act 1970, s. 43",
+            "effectiveFrom": "1996-04-06",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        },
+        {
+            "id": "govuk-cgt-property-report",
+            "sourceName": "GOV.UK — Report and pay your Capital Gains Tax: if you sold a property in the UK",
+            "sourceUrl": "https://www.gov.uk/report-and-pay-your-capital-gains-tax/if-you-sold-a-property-in-the-uk-on-or-after-6-april-2020",
+            "officialReference": "Finance Act 2019, Sch. 2; Finance Act 2022, s. 7",
+            "effectiveFrom": "2021-10-27",
+            "lastVerifiedAt": "2026-12-21",
+            "retrievedVia": "govuk-content"
+        }
+    ],
+    "params": {
+        "incomeTax": {
+            "personalAllowance": {
+                "kind": "amount",
+                "value": 12570,
+                "sourceId": "govuk-income-tax-rates"
+            },
+            "allowanceTaperThreshold": {
+                "kind": "amount",
+                "value": 100000,
+                "sourceId": "govuk-income-tax-rates"
+            },
+            "allowanceTaperRatio": {
+                "kind": "ratio",
+                "numerator": 1,
+                "denominator": 2,
+                "sourceId": "govuk-income-tax-rates"
+            },
+            "basicRateBand": {
+                "kind": "amount",
+                "value": 37700,
+                "sourceId": "govuk-income-tax-rates"
+            },
+            "additionalRateThreshold": {
+                "kind": "amount",
+                "value": 125140,
+                "sourceId": "govuk-income-tax-rates"
+            },
+            "basicRate": {
+                "kind": "rate",
+                "value": 0.2,
+                "sourceId": "govuk-income-tax-rates"
+            },
+            "higherRate": {
+                "kind": "rate",
+                "value": 0.4,
+                "sourceId": "govuk-income-tax-rates"
+            },
+            "additionalRate": {
+                "kind": "rate",
+                "value": 0.45,
+                "sourceId": "govuk-income-tax-rates"
+            },
+            "tradingAllowance": {
+                "kind": "amount",
+                "value": 1000,
+                "sourceId": "govuk-property-allowance"
+            }
+        },
+        "capitalGains": {
+            "annualExemptAmount": {
+                "kind": "amount",
+                "value": 3000,
+                "sourceId": "govuk-cgt-allowances"
+            },
+            "basicRate": {
+                "kind": "schedule",
+                "value": [
+                    {
+                        "from": "2024-04-06",
+                        "rate": 0.1
+                    },
+                    {
+                        "from": "2024-10-30",
+                        "rate": 0.18
+                    }
+                ],
+                "sourceId": "govuk-cgt-rates"
+            },
+            "higherRate": {
+                "kind": "schedule",
+                "value": [
+                    {
+                        "from": "2024-04-06",
+                        "rate": 0.2
+                    },
+                    {
+                        "from": "2024-10-30",
+                        "rate": 0.24
+                    }
+                ],
+                "sourceId": "govuk-cgt-rates"
+            },
+            "bedAndBreakfastWindow": {
+                "kind": "count",
+                "value": 30,
+                "unit": "days",
+                "sourceId": "hmrc-share-identification"
+            },
+            "lossClaimYears": {
+                "kind": "count",
+                "value": 4,
+                "unit": "years",
+                "sourceId": "govuk-cgt-losses"
+            }
+        },
+        "dividends": {
+            "allowance": {
+                "kind": "amount",
+                "value": 500,
+                "sourceId": "govuk-dividends"
+            },
+            "ordinaryRate": {
+                "kind": "rate",
+                "value": 0.0875,
+                "sourceId": "govuk-income-tax-rates"
+            },
+            "upperRate": {
+                "kind": "rate",
+                "value": 0.3375,
+                "sourceId": "govuk-income-tax-rates"
+            },
+            "additionalRate": {
+                "kind": "rate",
+                "value": 0.3935,
+                "sourceId": "govuk-income-tax-rates"
+            }
+        },
+        "savings": {
+            "personalSavingsAllowanceBasic": {
+                "kind": "amount",
+                "value": 1000,
+                "sourceId": "govuk-savings"
+            },
+            "personalSavingsAllowanceHigher": {
+                "kind": "amount",
+                "value": 500,
+                "sourceId": "govuk-savings"
+            },
+            "startingRateBand": {
+                "kind": "amount",
+                "value": 5000,
+                "sourceId": "govuk-savings"
+            }
+        },
+        "isa": {
+            "annualAllowance": {
+                "kind": "amount",
+                "value": 20000,
+                "sourceId": "govuk-isa"
+            },
+            "lifetimeIsaAllowance": {
+                "kind": "amount",
+                "value": 4000,
+                "sourceId": "govuk-lisa"
+            },
+            "lifetimeIsaBonus": {
+                "kind": "rate",
+                "value": 0.25,
+                "sourceId": "govuk-lisa"
+            }
+        },
+        "chattels": {
+            "exemption": {
+                "kind": "amount",
+                "value": 6000,
+                "sourceId": "govuk-chattels"
+            },
+            "marginalReliefFactor": {
+                "kind": "ratio",
+                "numerator": 5,
+                "denominator": 3,
+                "sourceId": "govuk-chattels"
+            }
+        },
+        "property": {
+            "propertyAllowance": {
+                "kind": "amount",
+                "value": 1000,
+                "sourceId": "govuk-property-allowance"
+            },
+            "rentARoomRelief": {
+                "kind": "amount",
+                "value": 7500,
+                "sourceId": "govuk-rent-a-room"
+            },
+            "residentialReportingDays": {
+                "kind": "count",
+                "value": 60,
+                "unit": "days",
+                "sourceId": "govuk-cgt-property-report"
+            }
+        },
+        "pension": {
+            "annualAllowance": {
+                "kind": "amount",
+                "value": 60000,
+                "sourceId": "govuk-pension-annual-allowance"
+            },
+            "carryForwardYears": {
+                "kind": "count",
+                "value": 3,
+                "unit": "years",
+                "sourceId": "govuk-pension-annual-allowance"
+            }
+        },
+        "selfAssessment": {
+            "foreignIncomeOnMainReturn": {
+                "kind": "amount",
+                "value": 2000,
+                "sourceId": "hmrc-sa100"
+            }
+        }
+    },
+    "forms": [
+        {
+            "formId": "SA108",
+            "boxId": "13.1",
+            "concept": "crypto_disposals",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "13.2",
+            "concept": "crypto_proceeds",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "13.3",
+            "concept": "crypto_costs",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "13.4",
+            "concept": "crypto_gains",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "13.5",
+            "concept": "crypto_losses",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "14",
+            "concept": "other_disposals",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "15",
+            "concept": "other_proceeds",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "16",
+            "concept": "other_costs",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "17",
+            "concept": "other_gains",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "19",
+            "concept": "other_losses",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "23",
+            "concept": "listed_disposals",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "24",
+            "concept": "listed_proceeds",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "25",
+            "concept": "listed_costs",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "26",
+            "concept": "listed_gains",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "27",
+            "concept": "listed_losses",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "31",
+            "concept": "unlisted_disposals",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "32",
+            "concept": "unlisted_proceeds",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "33",
+            "concept": "unlisted_costs",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "34",
+            "concept": "unlisted_gains",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "35",
+            "concept": "unlisted_losses",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "45",
+            "concept": "losses_brought_forward_used",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "47",
+            "concept": "losses_carried_forward",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "53",
+            "concept": "estimates_or_valuations",
+            "sourceId": "hmrc-sa108"
+        },
+        {
+            "formId": "SA108",
+            "boxId": "51",
+            "concept": "cgt_rate_change_adjustment",
+            "sourceId": "hmrc-sa108-notes"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "2",
+            "concept": "uk_interest_untaxed",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "3",
+            "concept": "foreign_interest_small",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "4",
+            "concept": "uk_dividends",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "5",
+            "concept": "other_dividends",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "6",
+            "concept": "foreign_dividends_small",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "17",
+            "concept": "other_taxable_income",
+            "sourceId": "hmrc-sa100"
+        }
+    ]
+}

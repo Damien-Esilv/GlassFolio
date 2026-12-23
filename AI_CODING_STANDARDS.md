@@ -242,7 +242,7 @@ tests/
     ├── services/
     │   ├── core/                     # validationService, transactionManager
     │   ├── import/                   # csvParser
-    │   ├── fiscal/                   # taxCalendarService
+    │   ├── fiscal/                   # taxEngine, taxRules
     │   ├── goalService.test.ts
     │   ├── currencyService.test.ts
     │   └── priceService.test.ts

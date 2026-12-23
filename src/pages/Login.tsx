@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { createPath, Link, useNavigate, useLocation, type Path } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
 import { Mail, Lock, AlertCircle, ShieldAlert, ArrowLeft, KeyRound, Fingerprint, Key, HardDrive, ChevronDown, Play } from 'lucide-react';
@@ -27,7 +27,9 @@ const Login: React.FC = () => {
    const { login, logout, unlockLocalVault, selectLocalVaultProfile, signInWithPasskey, user, pendingSecondFactor, cancelSecondFactor, pendingSignupCompletion } = useAuth();
    const navigate = useNavigate();
    const location = useLocation();
-   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
+   // The page asked for before signing in, with its tab or its year (`?tab=`, `?year=`)
+   const askedPage = (location.state as { from?: Partial<Path> } | null)?.from;
+   const from = askedPage?.pathname ? createPath(askedPage) : '/';
 
    const [email, setEmail] = useState('');
    const [password, setPassword] = useState('');

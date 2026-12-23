@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TRANSACTION_TYPES } from './domain';
 
 /**
  * GlassFolio Runtime Validation Schemas (Zod)
@@ -8,7 +9,7 @@ import { z } from 'zod';
 export const TransactionSchema = z.object({
   id: z.string().min(1),
   date: z.string().min(4),
-  type: z.enum(['Buy', 'Sell', 'Deposit', 'Withdrawal']),
+  type: z.enum(TRANSACTION_TYPES),
   instrument: z.string().default(''),
   symbol: z.string().default(''),
   amount: z.number().finite(),
@@ -166,10 +167,7 @@ export function repairTransaction(raw: unknown): ValidatedTransaction | null {
   const id = typeof item.id === 'string' && item.id.length > 0 ? item.id : `tx-repaired-${Date.now()}`;
   const date = typeof item.date === 'string' && item.date.length > 0 ? item.date : new Date().toISOString();
   
-  let type: 'Buy' | 'Sell' | 'Deposit' | 'Withdrawal' = 'Buy';
-  if (item.type === 'Sell' || item.type === 'Deposit' || item.type === 'Withdrawal') {
-    type = item.type;
-  }
+  const type = TRANSACTION_TYPES.find(known => known === item.type) ?? 'Buy';
 
   const amount = typeof item.amount === 'number' && Number.isFinite(item.amount) ? item.amount : 0;
   const price = typeof item.price === 'number' && Number.isFinite(item.price) ? item.price : 0;

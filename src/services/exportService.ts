@@ -20,6 +20,8 @@ import { vaultService } from './security/vaultService';
 import { VaultLockedError } from './security/vaultTypes';
 import { connectionService } from './connectors/connectionService';
 import { auditLogService } from './security/auditLogService';
+import { CSV_BOM, csvRow } from './files/csv';
+import { saveBlob } from './files/saveBlob';
 
 /** Thrown when an export is requested for a demo / not-yet-created account (no personal data to export). */
 export class ExportNotAllowedError extends Error {
@@ -68,28 +70,7 @@ export function objectsToCSV(items: Record<string, unknown>[]): string {
     });
     const headers = Array.from(headersSet);
 
-    const escapeCSV = (val: unknown): string => {
-        if (val === null || val === undefined) return '';
-        if (typeof val === 'object') return `"${JSON.stringify(val).replace(/"/g, '""')}"`;
-        let str = String(val);
-        // Security: Mitigate CSV Formula Injection (OWASP) by escaping formula trigger characters,
-        // including leading whitespace, while preserving pure numeric strings (e.g. "-50.25").
-        const isPureNumeric = /^[+-]?\d+(\.\d+)?$/.test(str.trim());
-        if (typeof val === 'string' && !isPureNumeric && /^\s*[=+\-@%\t\r|]/.test(str)) {
-            str = `'${str}`;
-        }
-        if (str.includes(',') || str.includes('\n') || str.includes('"') || str.includes(';')) {
-            return `"${str.replace(/"/g, '""')}"`;
-        }
-        return str;
-    };
-
-    const rowHeader = headers.map(h => escapeCSV(h)).join(',');
-    const rows = items.map(item => {
-        return headers.map(h => escapeCSV(item[h])).join(',');
-    });
-
-    return [rowHeader, ...rows].join('\n');
+    return [headers, ...items.map(item => headers.map(header => item[header]))].map(csvRow).join('\n');
 }
 
 /**
@@ -183,14 +164,7 @@ export function createSimpleZip(files: Record<string, string>): Blob {
  * Helper to trigger browser download of a Blob file
  */
 function downloadFile(blob: Blob, filename: string) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    saveBlob(blob, filename);
 }
 
 /**
@@ -206,9 +180,6 @@ export function generateBackupData(options?: { persistedOnly?: boolean }): Backu
         data
     };
 }
-
-/** UTF-8 byte order mark: lets Excel display accented characters correctly. */
-export const CSV_BOM = '\uFEFF';
 
 /** One line of the transactions CSV: the legacy columns plus the exact operation type. */
 export interface TransactionExportRow {
@@ -228,6 +199,10 @@ export interface TransactionExportRow {
     status: string;
     accountName: string;
     bankName: string;
+    /** Exact nature of the operation (DIVIDEND, STAKING_REWARD, NETWORK_FEE…), empty when it has none */
+    subtype: string;
+    /** Same value on the two sides of an exchange; `amount` is then negative on the side given */
+    exchange: string;
 }
 
 const LEGACY_OPERATION: Record<string, string> = {
@@ -259,7 +234,7 @@ export function buildTransactionExportRows(
                 operation: tx.type,
                 instrument: legacy.instrument,
                 symbol: legacy.symbol,
-                amount: legacy.amount,
+                amount: tx.type === 'SWAP' && parseFloat(tx.quantity ?? '') < 0 ? -legacy.amount : legacy.amount,
                 price: legacy.price,
                 total: legacy.total,
                 currency: legacy.currency,
@@ -268,6 +243,8 @@ export function buildTransactionExportRows(
                 status: legacy.status,
                 accountName: legacy.accountName ?? '',
                 bankName: legacy.bankName ?? '',
+                subtype: tx.subType ?? '',
+                exchange: typeof tx.metadata?.swapId === 'string' ? tx.metadata.swapId : '',
             };
         });
     }
@@ -287,6 +264,8 @@ export function buildTransactionExportRows(
         status: tx.status,
         accountName: tx.accountName ?? '',
         bankName: tx.bankName ?? '',
+        subtype: '',
+        exchange: '',
     }));
 }
 
