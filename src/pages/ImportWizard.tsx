@@ -50,6 +50,7 @@ import {
 import { useImportWizard, WizardStep } from '../hooks/importHooks';
 import { movesBeside } from '../services/import/importManager';
 import { useAuth } from '../context/AuthContext';
+import { useData } from '../context/DataContext';
 import { AppThinkingOrb } from '../components/ui/AppThinkingOrb';
 import DetectedFormatPanel from '../components/import/DetectedFormatPanel';
 import DuplicateFileBanner from '../components/import/DuplicateFileBanner';
@@ -119,8 +120,13 @@ const AddAssetTab: React.FC<{ onDone: () => void }> = ({ onDone }) => {
 
 const ImportFlow: React.FC = () => {
   const { user } = useAuth();
+  const { refreshData } = useData();
   const wizard = useImportWizard(user?.id || 'default-user');
   const { t } = useTranslation('transactions');
+  // Reloaded as soon as the import is written: the user may leave by the menu, which reloads nothing (TGLA-376)
+  const importTransactions = async (): Promise<void> => {
+    if (await wizard.finalizeImport()) await refreshData();
+  };
   // What the chosen account takes (Epic E52): a checking account its bank operations; a savings account its
   // operations or its current balance; any other account trades and holdings
   const [cashChoice, setCashChoice] = useState<CashChoice>('operations');
@@ -202,7 +208,6 @@ const ImportFlow: React.FC = () => {
             accountName={wizard.selectedAccount?.name ?? ''}
             defaultCurrency={wizard.selectedAccount?.defaultCurrency ?? 'EUR'}
             onBack={wizard.goBack}
-            onComplete={wizard.reset}
             onChooseOperations={() => setCashChoice('operations')}
           />
         ) : showSnapshotWizard ? (
@@ -249,7 +254,7 @@ const ImportFlow: React.FC = () => {
           {wizard.step === 4 && (
             <Button
               size="lg"
-              onClick={wizard.finalizeImport}
+              onClick={importTransactions}
               disabled={wizard.importableTxCount === 0}
             >
               {t('importWizard.buttons.importTransactions', { count: wizard.importableTxCount })}

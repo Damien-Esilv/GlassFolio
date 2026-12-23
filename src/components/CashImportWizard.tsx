@@ -19,6 +19,7 @@ import {
   Clock
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { parseCSVText, readCsvFile } from '../services/import/csvParser';
@@ -30,7 +31,6 @@ interface CashImportWizardProps {
   accountName: string;
   defaultCurrency: string;
   onBack: () => void;
-  onComplete: () => void;
   /** Import the account's operations (a bank statement) instead of balances — Epic E52 */
   onChooseOperations?: () => void;
 }
@@ -40,7 +40,6 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
   accountName,
   defaultCurrency,
   onBack,
-  onComplete,
   onChooseOperations
 }) => {
   const { t } = useTranslation('transactions');
@@ -65,6 +64,13 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
   const [amountMapping, setAmountMapping] = useState('');
   const [completedTxCount, setCompletedTxCount] = useState(0);
 
+  const showSuccess = (transactionCount: number): void => {
+    setCompletedTxCount(transactionCount);
+    setStep('success');
+    // Reloaded as soon as the balance is written: the user may leave by the menu, which reloads nothing (TGLA-376)
+    void refreshData();
+  };
+
   // 1. Direct manual save
   const handleSaveManual = async () => {
     const amountVal = parseDecimal(manualAmount);
@@ -88,8 +94,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
         setError(t('importWizard.errors.importFailed'));
         return;
       }
-      setCompletedTxCount(result.transactionCount);
-      setStep('success');
+      showSuccess(result.transactionCount);
     } catch {
       setError(t('importWizard.errors.importFailed'));
     } finally {
@@ -135,8 +140,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
         setError(t('importWizard.errors.importFailed'));
         return;
       }
-      setCompletedTxCount(result.transactionCount);
-      setStep('success');
+      showSuccess(result.transactionCount);
     } catch {
       setError(t('importWizard.errors.importFailed'));
     } finally {
@@ -388,10 +392,9 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
           </div>
 
           <div className="flex justify-center gap-3 pt-4">
-            <Button onClick={async () => {
-              await refreshData();
-              onComplete();
-            }}>{t('snapshotWizard.complete.goToDashboard')}</Button>
+            <Link to="/">
+              <Button>{t('snapshotWizard.complete.goToDashboard')}</Button>
+            </Link>
             <Button variant="secondary" onClick={() => {
               setManualAmount('');
               setDateMapping('');
