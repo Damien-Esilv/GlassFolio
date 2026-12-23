@@ -77,6 +77,8 @@ export interface Position {
   /** Account holding the position (absent on positions cached before it existed). */
   accountId?: string;
   accountName?: string;
+  /** Version of the rules it was worked out with from the journal (absent before TGLA-375) */
+  ledgerVersion?: number;
 }
 
 /** What an operation is, as the Transactions page and its filter name it. */

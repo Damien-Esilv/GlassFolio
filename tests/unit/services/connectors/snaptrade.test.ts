@@ -243,6 +243,8 @@ describe('SnapTrade sync', () => {
     expect(first.accounts[0].drift.filter(item => item.asset === 'CW8.PA')).toEqual([]);
     expect(rows.find(row => row.subType === 'SPLIT')).toMatchObject({ type: 'BALANCE_ADJUSTMENT', isFiscal: false, quantity: '1', metadata: { reconciliationType: 'increase', costDelta: 0 } });
     expect(db.getPositions().find(position => position.accountId === 'acc-pea' && position.symbol === 'CW8.PA')).toMatchObject({ quantity: 2, avgCost: 225.375 });
+    // 1000 paid in, less 901.50, plus 3.20 and 468.50: the money the shares cost is not counted again (TGLA-375)
+    expect(db.getPositions().find(position => position.accountId === 'acc-pea' && position.symbol === 'EUR')?.quantity).toBeCloseTo(570.2, 6);
 
     const second = await syncEngine.runSync(connection.id);
     expect(second.accounts[0].imported).toBe(0);

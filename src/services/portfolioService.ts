@@ -10,7 +10,14 @@ import { portfolioRepository, transactionRepository } from './repositories';
 import { instrumentPositionType } from './portfolio/assetTypeMapping';
 import { isMarketValued, positionValuationMode, valuationModeOf } from './portfolio/valuationMode';
 import { groupValuationPoints, valuationAnchors, valueOnCurve, ValuationAnchor } from './portfolio/valuationHistory';
+import { hasCashSettlements, rateCashMoves, readSettledJournal, readUnratedMoves } from './portfolio/settledJournal';
 import { buildLedger, buildRealizedEvents, LedgerReplay, overdraftRule, positionRateOf, rowSymbol, sortChronologically } from './portfolio/positionLedger';
+
+/**
+ * Version of the rules that turn the journal into positions, kept on each of them. 2: the money of a brokerage account
+ * follows its operations (TGLA-375).
+ */
+const LEDGER_VERSION = 2;
 
 /** Asset class shown for a position, from its instrument (no instrument: equity) */
 const positionTypeOf = (instrument: Instrument | undefined): Position['type'] => instrumentPositionType(instrument);
@@ -34,8 +41,21 @@ export function filterPositions(positions: Position[], filter: PositionFilter & 
 }
 
 export const portfolioService = {
+    /**
+     * Works out again the positions an earlier version of the app stored, when its rules gave other ones. Positions no
+     * journal explains (the demo, an old backup) are left as they are.
+     */
+    refreshOutdatedPositions: async (): Promise<void> => {
+        if (!db.hasStoredJournal()) return;
+        const stored = db.getPositions();
+        if (stored.every(position => position.ledgerVersion === LEDGER_VERSION)) return;
+        if (hasCashSettlements()) await portfolioService.recalculatePositions();
+        else db.savePositions(stored.map(position => ({ ...position, ledgerVersion: LEDGER_VERSION })));
+    },
+
     getPositions: async (filter?: PositionFilter): Promise<Position[]> => {
         await delay(100);
+        await portfolioService.refreshOutdatedPositions();
         let allPositions: Position[] = [];
         for (let attempt = 0; attempt < 3; attempt++) {
             const stored = await portfolioRepository.getPositions();
@@ -104,7 +124,10 @@ export const portfolioService = {
     },
 
     recalculatePositions: async (): Promise<void> => {
-        const unifiedTxs = db.getUnifiedTransactions();
+        const unrated = readUnratedMoves();
+        if (unrated.length > 0) await rateCashMoves(unrated);
+
+        const unifiedTxs = readSettledJournal();
         const accounts = db.getAccounts();
         const institutes = db.getInstitutes();
         const instruments = db.getInstruments();
@@ -153,7 +176,8 @@ export const portfolioService = {
                 source: institute?.name || 'Unknown',
                 bankName: institute?.name,
                 accountId: account?.id,
-                accountName: account?.name
+                accountName: account?.name,
+                ledgerVersion: LEDGER_VERSION
             });
         }
 
@@ -260,7 +284,7 @@ export const portfolioService = {
         const plPercent = totalInvested > 0 ? roundCurrency((totalPL / totalInvested) * 100) : 0;
 
         // Imports live in the unified journal; the legacy store only backs old demo data
-        const unifiedTxs = sortChronologically(db.getUnifiedTransactions());
+        const unifiedTxs = sortChronologically(readSettledJournal());
         const useUnifiedJournal = unifiedTxs.length > 0;
         const transactions = useUnifiedJournal ? [] : await transactionRepository.getAll();
         const sortedTxs = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());

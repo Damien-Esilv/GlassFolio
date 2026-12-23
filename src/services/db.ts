@@ -458,6 +458,11 @@ class MockDB {
         ];
     }
 
+    /** Whether the account has a journal of its own, rather than the one of the demo. */
+    hasStoredJournal(): boolean {
+        return appStorage.getItem(STORAGE_KEYS.UNIFIED_TRANSACTIONS) !== null || this.getSplitJournalKeys().length > 0;
+    }
+
     getUnifiedTransactions(): UnifiedTransaction[] {
         const stored = appStorage.getItem(STORAGE_KEYS.UNIFIED_TRANSACTIONS);
         if (!stored && this.getSplitJournalKeys().length === 0) return isRealUserVaultActive() ? [] : [...buildDemoUnifiedTransactions(), ...buildDemoManualTransactions()];

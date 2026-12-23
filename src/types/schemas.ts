@@ -71,6 +71,7 @@ export const PositionSchema = z.object({
   bankName: z.string().optional(),
   accountId: z.string().optional(),
   accountName: z.string().optional(),
+  ledgerVersion: z.number().int().optional(),
 });
 
 export type ValidatedPosition = z.infer<typeof PositionSchema>;
@@ -234,6 +235,7 @@ export function repairPosition(raw: unknown): ValidatedPosition | null {
     bankName: typeof item.bankName === 'string' ? item.bankName : undefined,
     accountId: typeof item.accountId === 'string' ? item.accountId : undefined,
     accountName: typeof item.accountName === 'string' ? item.accountName : undefined,
+    ledgerVersion: Number.isInteger(item.ledgerVersion) ? item.ledgerVersion as number : undefined,
   };
 
   const finalCheck = safeParsePosition(repaired);

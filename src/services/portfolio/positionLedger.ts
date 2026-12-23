@@ -466,8 +466,10 @@ export function applyTransaction(
  * Order of the rows that share a timestamp: a split (what is traded that day is in new shares), coins in, then exchanges
  * (their legs in the order they were written), then coins out.
  */
-const sameTimeRank = (tx: { type?: string; subType?: string }): number => {
+const sameTimeRank = (tx: { type?: string; subType?: string; metadata?: UnifiedTransaction['metadata'] }): number => {
     if (tx.subType === 'SPLIT') return -1;
+    // Money spent by an operation goes after the money paid in at the same moment
+    if (tx.metadata?.cashSettlement === true) return tx.metadata.reconciliationType === 'decrease' ? 2 : 0;
     if (tx.type === 'SELL' || tx.type === 'WITHDRAW' || tx.type === 'EXPENSE') return 2;
     return tx.type === 'SWAP' ? 1 : 0;
 };
@@ -477,7 +479,7 @@ const sameTimeRank = (tx: { type?: string; subType?: string }): number => {
  * a timestamp (date-only broker files, entries typed by hand in any order), so a same-day buy and
  * sell never read as an oversell; then creation time.
  */
-export function sortChronologically<T extends Pick<UnifiedTransaction, 'transactionDate' | 'createdAt'> & { type?: string; subType?: string }>(txs: T[]): T[] {
+export function sortChronologically<T extends Pick<UnifiedTransaction, 'transactionDate' | 'createdAt'> & { type?: string; subType?: string; metadata?: UnifiedTransaction['metadata'] }>(txs: T[]): T[] {
     if (txs.length <= 1) return [...txs];
     const decorated = txs.map(tx => ({
         tx,

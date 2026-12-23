@@ -130,6 +130,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch (releaseError) {
         console.warn('Release announcement check failed', releaseError);
       }
+      // Goals and achievements read the stored positions on their own: they must be up to date first (TGLA-375)
+      try {
+        await portfolioService.refreshOutdatedPositions();
+      } catch (positionsError) {
+        console.warn('Positions refresh failed', positionsError);
+      }
       const [txs, pos, alrts, rules, gls, achData, grps, activeQuests, pinned, events] = await Promise.all([
         transactionService.getTransactions(),
         portfolioService.getPositions(),
