@@ -3,6 +3,7 @@
  * property and tax year, whose figures come from a statement, the bank, the loan or the user.
  */
 import { delay } from '../../db';
+import { buildDemoRentals } from '../../mockData.rentals';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
 import { cleanAmounts, yearStore } from '../yearStore';
 import { RENTAL_FIELDS, RENTAL_KINDS, type RentalAmounts, type RentalYear } from './rentalYear';
@@ -14,7 +15,7 @@ export type RentalYearError = 'invalid_name' | 'invalid_kind' | 'invalid_year' |
 export type RentalYearResult = { success: true; rental: RentalYear } | { success: false; error: RentalYearError };
 
 const MAX_NAME = 80;
-const store = yearStore<RentalYear>(RENTAL_YEARS_STORAGE_KEY, item => RENTAL_KINDS.includes(item.kind) && typeof item.amounts === 'object' && item.amounts !== null);
+const store = yearStore<RentalYear>(RENTAL_YEARS_STORAGE_KEY, item => RENTAL_KINDS.includes(item.kind) && typeof item.amounts === 'object' && item.amounts !== null, buildDemoRentals);
 
 export const rentalYearService = {
     ofYear: (jurisdiction: JurisdictionId, taxYear: string): RentalYear[] => store.ofYear(jurisdiction, taxYear),

@@ -6,8 +6,8 @@
  * whenever the Terms or the Privacy Policy change materially.
  */
 
-export const LEGAL_DOCUMENTS_VERSION = '2026-12-23';
-export const LEGAL_DOCUMENTS_DATE = '2026-12-23';
+export const LEGAL_DOCUMENTS_VERSION = '2026-12-24';
+export const LEGAL_DOCUMENTS_DATE = '2026-12-24';
 export const LEGAL_CONTACT_EMAIL = 'privacy@glassfolio.dev';
 export const LEGAL_SOURCE_LICENSE = 'PolyForm-Noncommercial-1.0.0';
 

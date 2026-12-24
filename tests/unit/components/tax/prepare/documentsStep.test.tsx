@@ -6,10 +6,13 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }) }));
 const reader = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock('../../../../../src/services/tax/documents/taxDocument', async original => ({ ...(await original<object>()), readTaxDocumentFile: reader.read }));
-vi.mock('../../../../../src/components/tax/EarnedIncomePanel', () => ({ EarnedIncomePanel: ({ file }: { file?: File }) => <p>payslip:{file?.name}</p> }));
+vi.mock('../../../../../src/components/tax/EarnedIncomePanel', () => ({ EarnedIncomePanel: ({ file, covers }: { file?: File; covers?: readonly string[] }) => <p>payslip:{file?.name} for {covers?.join()}</p> }));
 
 import { DocumentsStep } from '../../../../../src/components/tax/prepare/DocumentsStep';
 import { TAX_DOCUMENTS_STORAGE_KEY, taxDocumentService } from '../../../../../src/services/tax/documents/taxDocumentService';
+import { PARTNER_ID } from '../../../../../src/services/tax/household/household';
+import { HOUSEHOLD_STORAGE_KEY } from '../../../../../src/services/tax/household/householdService';
+import { RENTAL_YEARS_STORAGE_KEY } from '../../../../../src/services/tax/rental/rentalYearService';
 import { appStorage } from '../../../../../src/services/storage/appStorage';
 import { line, preparedDeclaration, type ContextInput } from '../../../helpers/declarationContext';
 
@@ -80,9 +83,24 @@ describe('DocumentsStep', () => {
         reader.read.mockResolvedValueOnce({ status: 'read', reading: { kind: 'fr_payslip', issuer: 'ACME', amounts: {}, payslip: {} } });
         show();
         drop('paie.pdf');
-        expect(await screen.findByText('payslip:paie.pdf')).toBeInTheDocument();
+        expect(await screen.findByText('payslip:paie.pdf for self')).toBeInTheDocument();
         reader.read.mockResolvedValueOnce({ status: 'read', reading: { kind: 'fr_rental_statement', issuer: 'Agence', taxYear: '2025', amounts: { gross_rents: 7200 } } });
         drop('gerance.pdf');
         expect(await screen.findByLabelText('tax:rental.fields.rents')).toHaveValue('7200');
+    });
+
+    it("gives the documents of the partner's return to the partner", async () => {
+        // Nothing let yet; without the key, the demo shows its studio
+        appStorage.setItem(RENTAL_YEARS_STORAGE_KEY, JSON.stringify({ version: 1, items: [] }));
+        appStorage.setItem(HOUSEHOLD_STORAGE_KEY, JSON.stringify({ version: 1, members: [{ id: PARTNER_ID, relation: 'partner', name: 'Alex' }], years: {} }));
+        render(<DocumentsStep prepared={{ ...preparedDeclaration(), returnId: 'partner', scope: { main: PARTNER_ID, members: [PARTNER_ID], household: null } }} years={['2025']} onChange={vi.fn()} goTo={vi.fn()} />);
+        reader.read.mockResolvedValueOnce({ status: 'read', reading: { kind: 'fr_payslip', issuer: 'ACME', amounts: {}, payslip: {} } });
+        drop('paie.pdf');
+        expect(await screen.findByText('payslip:paie.pdf for partner')).toBeInTheDocument();
+        reader.read.mockResolvedValueOnce({ status: 'read', reading: { kind: 'fr_rental_statement', issuer: 'Agence', taxYear: '2025', amounts: { gross_rents: 7200 } } });
+        drop('gerance.pdf');
+        expect(await screen.findByLabelText('tax:rental.holder')).toHaveValue(PARTNER_ID);
+        appStorage.removeItem(HOUSEHOLD_STORAGE_KEY);
+        appStorage.removeItem(RENTAL_YEARS_STORAGE_KEY);
     });
 });

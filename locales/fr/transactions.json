@@ -132,7 +132,15 @@
                 "CY": "Chypre (CY)",
                 "SC": "Seychelles (SC)",
                 "SG": "Singapour (SG)",
-                "OTHER": "Autre pays étranger"
+                "OTHER": "Autre pays étranger",
+                "AT": "Autriche (AT)",
+                "BE": "Belgique (BE)",
+                "EE": "Estonie (EE)",
+                "ES": "Espagne (ES)",
+                "IT": "Italie (IT)",
+                "LT": "Lituanie (LT)",
+                "PL": "Pologne (PL)",
+                "PT": "Portugal (PT)"
             },
             "institutionName": "Nom de l'établissement",
             "institutionType": "Type d'établissement",

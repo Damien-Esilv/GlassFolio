@@ -73,6 +73,20 @@ describe('<AccountsTab />', () => {
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Details of Old broker' })).toBeNull());
   });
 
+  it('fills in what the app knows of an institution, until the user writes something else (TGLA-392)', async () => {
+    const known = { legalName: 'flatexDEGIRO Bank Dutch Branch', address: 'Amstelplein 1, 1096 HA Amsterdam', country: 'NL', website: 'https://www.degiro.fr', sourceUrl: 'https://www.degiro.fr/' };
+    service.listInstitutions.mockResolvedValueOnce([{ id: 'inst-degiro', name: 'Degiro', type: 'broker', known, website: 'https://mine.example', accounts: [] }]);
+    render(<MemoryRouter><AccountsTab /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Details of Degiro' }));
+    expect(screen.getByRole('option', { name: 'Netherlands (NL), proposed' })).toBeTruthy();
+    const form = within(screen.getByRole('form', { name: 'Details of Degiro' }));
+    expect(form.getByLabelText('Postal address')).toHaveProperty('value', known.address);
+    expect(form.getByLabelText('Website')).toHaveProperty('value', 'https://mine.example');
+    expect(form.getByRole('link', { name: 'Source' }).getAttribute('href')).toBe(known.sourceUrl);
+    fireEvent.click(form.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(service.setInstitutionDetails).toHaveBeenCalledWith('inst-degiro', { legalName: known.legalName, address: known.address, website: 'https://mine.example' }));
+  });
+
   it('completes the dates and the end of the number of an account, and says when it is closed', async () => {
     render(<MemoryRouter><AccountsTab /></MemoryRouter>);
     expect(await screen.findByText(/Closed on Mar 31, 2025/)).toBeTruthy();
@@ -84,6 +98,15 @@ describe('<AccountsTab />', () => {
     fireEvent.change(form.getByLabelText('Closing date'), { target: { value: '' } });
     fireEvent.click(form.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(service.setAccountDetails).toHaveBeenCalledWith('acc-cto', { openedAt: '2019-05-02', closedAt: '', numberEnding: '1234' }));
+  });
+
+  it('names who shares a joint account when there were several partners (TGLA-388)', async () => {
+    const partner = (id: string, name: string) => ({ id, relation: 'partner', name });
+    appStorage.setItem(HOUSEHOLD_STORAGE_KEY, JSON.stringify({ version: 1, members: [partner('partner-2', 'Camille'), partner('partner', 'Alex')], years: {} }));
+    render(<MemoryRouter><AccountsTab /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Details of CTO' }));
+    const options = within(screen.getByRole('form', { name: 'Details of CTO' })).getAllByRole('option').map(option => option.textContent);
+    expect(options).toEqual(expect.arrayContaining(['Camille', 'Alex', 'Joint account with Camille', 'Joint account with Alex']));
   });
 
   it('asks nothing about a wallet, held with no institution', async () => {

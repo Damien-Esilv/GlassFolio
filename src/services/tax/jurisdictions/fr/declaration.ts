@@ -9,16 +9,18 @@ import type { FrTaxProfile } from '../../../../types/types.backend';
 import {
     cheapest, mergeAmounts,
     type AppAmount, type DeclarationCheck, type DeclarationChoice, type DeclarationContext, type DeclarationField, type DeclarationSpec,
-    type DeclarationTax, type DeclaredAmount, type ExpectedDocument, type MergedAmount, type ReturnData, type SignedPair,
+    type DeclarationTax, type DeclaredAmount, type ExpectedDocument, type MergedAmount, type SignedPair,
+    windfallChecks, windfallIncome,
 } from '../../declaration/declaration';
+import { earnedIncomeOf } from '../../engine/earnedIncome';
 import type { FormBox, FormSheet } from '../../engine/report';
-import { ageOn, PARTNER_ID, SELF_ID, type HouseholdYear } from '../../household/household';
+import { ageOn, claimOf, daysOf, isPartnerId, isUnion, livesAlone, livesTogether, partnerDied, partnerIdOf, SELF_ID, type HouseholdYear, type ReturnClaim } from '../../household/household';
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { FrParams } from '../../registry/schema';
 import { frEarnedIncome, type FrEarnedIncome } from './earnedIncome';
-import { frFilingDuty } from './filingDuty';
+import { filingFactsOf, frFilingDuty } from './filingDuty';
 import { FR_FORM_URLS } from './formLinks';
-import { frHouseholdIssues, frSharesOf, type FrShares } from './household';
+import { frHouseholdIssues, frReturns, frSharesOf, type FrShares } from './household';
 import { computeFrIncomeTax, type FrReturn, type FrTaxResult } from './incomeTax';
 import { frRentalAmounts, type FrRentalAmounts, type RentalRegime } from './rentalReturn';
 
@@ -72,7 +74,7 @@ interface Amount extends MergedAmount {
 }
 
 interface Prepared {
-    data: ReturnData;
+    data: DeclarationContext;
     /** The person of the first column */
     main: string;
     shares: FrShares;
@@ -93,15 +95,15 @@ const costsChoice = (memberId: string, main: string): string => (memberId === ma
 /** The column of the return a person's income goes in; a third dependant shares the last one, as the form asks. */
 function columnOf(memberId: string, main: string, people: readonly string[]): string {
     if (memberId === main) return '';
-    if (memberId === PARTNER_ID) return '_spouse';
-    return people.filter(id => id !== main && id !== PARTNER_ID).indexOf(memberId) <= 0 ? '_dependant_1' : '_dependant_2';
+    if (isPartnerId(memberId)) return '_spouse';
+    return people.filter(id => id !== main && !isPartnerId(id)).indexOf(memberId) <= 0 ? '_dependant_1' : '_dependant_2';
 }
 
 /** Shares typed in the settings, while the household is not described. */
 function profileShares(profile: Partial<FrTaxProfile>): FrShares {
     const base = profile.familyStatus === 'married' || profile.familyStatus === 'pacs' ? 2 : 1;
     const shares = Math.max(base, profile.fiscalShares ?? base);
-    return { shares, base, ordinaryHalves: (shares - base) * 2, loneParentHalves: 0, disabilityHalves: 0, formerLoneParent: false, widowed: false };
+    return { shares, base, ordinaryHalves: (shares - base) * 2, loneParentHalves: 0, disabilityHalves: 0, formerLoneParent: false, widowed: false, survivor: false };
 }
 
 const ONE_SHARE: FrShares = profileShares({ familyStatus: 'single', fiscalShares: 1 });
@@ -110,7 +112,7 @@ const isFrench = (context: DeclarationContext, instituteId: string | undefined):
     context.institutions.some(({ id, country }) => id === instituteId && country?.toUpperCase() === 'FR');
 
 /** What the report of the year puts in each box, by institution, and what French banks have most likely taken already. */
-function investmentAmounts(context: DeclarationContext, data: ReturnData, params: FrParams): AppAmount[] {
+function investmentAmounts(context: DeclarationContext, params: FrParams): AppAmount[] {
     const instituteOf = new Map(context.accounts.map(account => [account.id, account.instituteId]));
     const parts = new Map<string, AppAmount>();
     const add = (concept: string, amount: number, instituteId: string | undefined, estimated?: boolean): void => {
@@ -119,7 +121,7 @@ function investmentAmounts(context: DeclarationContext, data: ReturnData, params
         part.amount += amount;
         parts.set(key, part);
     };
-    for (const line of data.report.sections.flatMap(section => section.lines)) {
+    for (const line of context.report.sections.flatMap(section => section.lines)) {
         if (!line.box || line.kind === 'exempt') continue;
         const institute = line.accountId ? instituteOf.get(line.accountId) : undefined;
         add(line.box, line.result, institute);
@@ -129,7 +131,7 @@ function investmentAmounts(context: DeclarationContext, data: ReturnData, params
             add('advance_flat_tax_paid', line.result * params.pfu.incomeTax.value, institute, true);
         } else if (line.tax) add('foreign_tax_credit', line.tax, institute, true);
     }
-    for (const box of data.report.forms.filter(form => form.formId === '2042-C').flatMap(form => form.boxes)) {
+    for (const box of context.report.forms.filter(form => form.formId === '2042-C').flatMap(form => form.boxes)) {
         if (box.boxId === '3AN') add('crypto_net_gain', box.amount, undefined);
         if (box.boxId === '3BN') add('crypto_net_loss', box.amount, undefined);
     }
@@ -150,27 +152,39 @@ function earnedAmounts(earned: FrEarnedIncome, main: string, estimated: boolean)
     });
 }
 
-/** Schooling of the children, support paid to adults, from the household. */
-function familyAmounts(context: DeclarationContext, household: HouseholdYear | null, params: FrParams): AppAmount[] {
+/** Part of the year's days a return covers: all of them, except the year of a death. */
+const partOfYear = ({ period, taxYear }: DeclarationContext): number => (period ? daysOf(period) / daysOf({ start: `${taxYear}-01-01`, end: `${taxYear}-12-31` }) : 1);
+
+/** Adult children the user pays support to, in the order of boxes 6EL and 6EM: whether each has a family only they help. */
+const familiesHelped = ({ household, householdMembers }: DeclarationContext): boolean[] =>
+    (household?.dependants ?? []).filter(({ memberId, care, supportPaid, livesWithUs }) => care === 'supported' && ((supportPaid ?? 0) > 0 || Boolean(livesWithUs))
+        && householdMembers.find(member => member.id === memberId)?.relation === 'child').map(({ supportsFamily }) => Boolean(supportsFamily));
+
+/** Schooling of the children, support paid to adults or to a child's other parent, from the household. */
+function familyAmounts(context: DeclarationContext, params: FrParams): AppAmount[] {
+    const { household } = context;
     if (!household || household.filing === 'attached') return [];
+    const part = partOfYear(context);
     const totals = new Map<string, number>();
     const add = (concept: string, amount: number): void => { if (amount > 0) totals.set(concept, (totals.get(concept) ?? 0) + amount); };
     const levels = { lower_secondary: 'lower_secondary', upper_secondary: 'upper_secondary', higher: 'higher_education' } as const;
     let adults = 0;
     for (const dependant of household.dependants) {
-        if (dependant.care === 'supported') {
-            const amount = (dependant.supportPaid ?? 0) + (dependant.livesWithUs ? params.familySupport.hostedChildFlat.value : 0);
+        if (dependant.care === 'other_parent') add('support_other', (dependant.supportPaid ?? 0) * part);
+        else if (dependant.care === 'supported') {
+            const amount = ((dependant.supportPaid ?? 0) + (dependant.livesWithUs ? params.familySupport.hostedChildFlat.value : 0)) * part;
             const child = context.householdMembers.find(member => member.id === dependant.memberId)?.relation === 'child';
             if (child && amount > 0) adults += 1;
             if (!child) add('support_other', amount);
-            else if (adults <= 2) add(`support_adult_child_${adults}`, Math.min(amount, params.familySupport.adultChildCap.value));
+            else if (adults <= 2) add(`support_adult_child_${adults}`, Math.min(amount, params.familySupport.adultChildCap.value * (dependant.supportsFamily ? 2 : 1)));
         } else if (dependant.schooling && dependant.care !== 'attached_family') add(`${levels[dependant.schooling]}_${dependant.care === 'shared' ? 'shared_' : ''}children`, 1);
     }
-    return [...totals].map(([concept, amount]) => ({ concept, amount }));
+    return [...totals].map(([concept, amount]) => ({ concept, amount, ...(part < 1 && concept.startsWith('support_') ? { estimated: true } : {}) }));
 }
 
 /** How many people of each kind the household counts: boxes F to R. */
-function dependantCounts(context: DeclarationContext, household: HouseholdYear | null): Record<string, number> {
+function dependantCounts(context: DeclarationContext): Record<string, number> {
+    const { household } = context;
     if (!household || household.filing === 'attached') return {};
     const isOther = (memberId: string): boolean => context.householdMembers.find(member => member.id === memberId)?.relation === 'other';
     const count = (test: (dependant: HouseholdYear['dependants'][number]) => boolean): number => household.dependants.filter(test).length;
@@ -187,17 +201,22 @@ function dependantCounts(context: DeclarationContext, household: HouseholdYear |
     return Object.fromEntries(Object.entries(counts).filter(([, value]) => value > 0));
 }
 
-function seniorsOf(context: DeclarationContext, household: HouseholdYear | null, couple: boolean): number {
+function seniorsOf(context: DeclarationContext, main: string, couple: boolean): number {
+    const { household } = context;
     const senior = (id: string, disabled: boolean | undefined): boolean =>
         Boolean(disabled) || (context.birthDates[id] !== undefined && ageOn(context.birthDates[id], `${context.taxYear}-12-31`) >= SENIOR_AGE);
-    return Number(senior(SELF_ID, household?.disabled)) + Number(couple && senior(PARTNER_ID, household?.partnerDisabled));
+    return Number(senior(main, household?.disabled)) + Number(couple && senior(partnerIdOf(household ?? {}), household?.partnerDisabled));
 }
 
-function prepare(context: DeclarationContext, data: ReturnData, household: HouseholdYear | null, main: string, params: FrParams): Prepared {
-    const { taxYear, answers, previousNotice } = context;
-    const own = main === SELF_ID;
-    const shares = own ? (household ? frSharesOf(context.householdMembers, household) : profileShares(context.profile)) ?? ONE_SHARE : ONE_SHARE;
-    const couple = shares.base === 2;
+function prepare(context: DeclarationContext, params: FrParams): Prepared {
+    const { taxYear, answers, household, main = SELF_ID } = context;
+    const data = context;
+    const shares = (household ? frSharesOf(context.householdMembers, household) : profileShares(context.profile)) ?? ONE_SHARE;
+    // The survivor has the shares of a couple, and every allowance of a person alone
+    const couple = shares.base === 2 && !shares.survivor;
+    // A statement covers the whole year, and last year's notice was used by the couple: neither fits what follows a death
+    const documents = context.period ? [] : context.documents;
+    const previousNotice = context.period && context.period.start > `${taxYear}-01-01` ? undefined : context.previousNotice;
     const earned = frEarnedIncome(data.earnedIncome, params.earnedIncome, { youth: params.youth, taxYear, birthDates: context.birthDates });
     const people = data.earnedIncome.people.map(person => person.memberId);
 
@@ -206,18 +225,20 @@ function prepare(context: DeclarationContext, data: ReturnData, household: House
     const signed = (concept: string): string => (concept === SECURITIES.gain || concept === SECURITIES.loss ? SECURITIES.concept : concept);
 
     const app: AppAmount[] = [
-        ...earnedAmounts(earned, main, data.earnedIncome.estimated),
-        ...investmentAmounts(context, data, params),
-        ...(own ? [...familyAmounts(context, household, params), ...context.spotted] : []),
+        ...earnedAmounts(earned, main, data.earnedIncome.estimated || Boolean(data.earnedIncome.prorated)),
+        ...investmentAmounts(context, params),
+        ...familyAmounts(context, params),
+        ...context.spotted,
+        ...windfallIncome(context),
     ];
-    const typed = own ? answers.amounts : {};
+    const typed = answers.amounts;
     const manual = Object.fromEntries(Object.entries(typed).filter(([concept]) => !derived.has(concept) && !concept.startsWith('actual_expenses') && signed(concept) === concept));
-    const merged = mergeAmounts({ app, documents: own ? context.documents : [], manual, keepApp: answers.keepApp.map(signed), signed: SECURITIES })
+    const merged = mergeAmounts({ app, documents, manual, keepApp: answers.keepApp.map(signed), signed: SECURITIES })
         .filter(({ concept }) => !derived.has(concept) && !concept.startsWith('actual_expenses'));
 
     // Securities: the losses of earlier years come off the gain, and what is left goes in one of the two boxes
     const reported = data.report.sections.flatMap(section => section.figures).find(({ key }) => key === 'lossesBroughtForward')?.amount ?? 0;
-    const noticed = own ? Object.entries(previousNotice?.facts?.securitiesLosses ?? {}).filter(([year]) => Number(year) >= Number(taxYear) - LOSS_YEARS).reduce((sum, [, amount]) => sum + amount, 0) : 0;
+    const noticed = Object.entries(previousNotice?.facts?.securitiesLosses ?? {}).filter(([year]) => Number(year) >= Number(taxYear) - LOSS_YEARS).reduce((sum, [, amount]) => sum + amount, 0);
     const carried = reported > 0 ? reported : noticed;
     const boxed = (net: number): number => (net > 0 ? Math.max(0, net - carried) : net);
     const fixed: Amount[] = merged.flatMap(({ concept, ...rest }): Amount[] => {
@@ -241,7 +262,7 @@ function prepare(context: DeclarationContext, data: ReturnData, household: House
     const valueOf = (concept: string): number => fixed.find(item => item.concept === concept)?.amount ?? 0;
     // Limits printed on last year's notice, only useful to someone who paid into a plan
     ['', '_spouse'].forEach((who, index) => {
-        const limit = own ? previousNotice?.facts?.retirementCaps?.[index] : undefined;
+        const limit = previousNotice?.facts?.retirementCaps?.[index];
         if (limit !== undefined && valueOf('retirement_savings') + valueOf('retirement_savings_spouse') > 0 && !fixed.some(({ concept }) => concept === `retirement_savings_cap${who}`)) {
             fixed.push({ concept: `retirement_savings_cap${who}`, amount: limit, source: 'document', documents: [previousNotice?.issuer ?? ''] });
         }
@@ -255,13 +276,13 @@ function prepare(context: DeclarationContext, data: ReturnData, household: House
         if (amount > 0) costs.set(column, { amount, memberId: person.memberId, manual: true });
     }
 
-    const earlierDeficits = own ? previousNotice?.facts?.propertyDeficits ?? 0 : 0;
+    const earlierDeficits = previousNotice?.facts?.propertyDeficits ?? 0;
     const cache = new Map<string, FrRentalAmounts>();
     const rentalsOf: Prepared['rentalsOf'] = regimes => {
         const key = `${regimes.unfurnished}|${regimes.furnished}`;
         const known = cache.get(key);
         if (known) return known;
-        const result = frRentalAmounts(data.rentals, taxYear, regimes);
+        const result = frRentalAmounts(data.rentals, taxYear, regimes, couple);
         if (present.unfurnished && earlierDeficits > 0 && result.amounts.earlier_property_deficits === undefined) result.amounts.earlier_property_deficits = earlierDeficits;
         cache.set(key, result);
         return result;
@@ -277,7 +298,7 @@ function prepare(context: DeclarationContext, data: ReturnData, household: House
         ...(present.furnished && microAvailable.furnished ? { furnished: ['micro', 'real'] } : {}),
     };
 
-    const base = { ...(own ? dependantCounts(context, household) : {}), ...Object.fromEntries(fixed.map(({ concept, amount }) => [concept, euro(amount)])) };
+    const base = { ...dependantCounts(context), ...Object.fromEntries(fixed.map(({ concept, amount }) => [concept, euro(amount)])) };
     const other = earned.people.reduce((sum, person) => sum + person.other, 0);
     if (other > 0) base.other_income = euro(other);
     const amountsOf: Prepared['amountsOf'] = choice => ({
@@ -285,10 +306,10 @@ function prepare(context: DeclarationContext, data: ReturnData, household: House
         ...Object.fromEntries([...costs].filter(([, { memberId }]) => choice[costsChoice(memberId, main)] === 'actual').map(([column, { amount }]) => [`actual_expenses${column}`, euro(amount)])),
         ...Object.fromEntries(Object.entries(rentalsOf(regimesOf(choice)).amounts).map(([concept, amount]) => [concept, euro(amount)])),
     });
-    const seniors = own ? seniorsOf(context, household, couple) : 0;
+    const seniors = seniorsOf(context, main, couple);
     const taxOf: Prepared['taxOf'] = choice => computeFrIncomeTax({
         shares, couple, amounts: amountsOf(choice), progressiveScale: choice.investments === 'scale', cryptoProgressiveScale: choice.crypto === 'scale',
-        overseas: OVERSEAS[context.subdivisionId ?? ''] ?? null, seniors,
+        overseas: OVERSEAS[context.subdivisionId ?? ''] ?? null, seniors, familiesHelped: familiesHelped(context),
     }, params);
     return { data, main, shares, couple, earned, fixed, costs, rentalsOf, options, amountsOf, taxOf };
 }
@@ -299,7 +320,7 @@ const regimesOf = (choice: Readonly<Record<string, string>>): { unfurnished: Ren
 
 const LEGAL: Readonly<Record<string, string>> = {
     investments: 'CGI, art. 200 A', crypto: 'CGI, art. 200 C', expenses: 'CGI, art. 83, 3°', unfurnished: 'CGI, art. 32', furnished: 'CGI, art. 50-0',
-    filing: 'CGI, art. 6, 3', union: 'CGI, art. 6, 5',
+    filing: 'CGI, art. 6, 3', union: 'CGI, art. 6, 5', children: 'CGI, art. 194 et 196',
 };
 
 // ---- Choices made with someone else ----
@@ -308,12 +329,27 @@ const spread = (totals: readonly number[]): number => Math.max(...totals) - Math
 const bestOf = (options: ReadonlyArray<{ value: string; total?: number }>): string | undefined =>
     options.every(({ total }) => total !== undefined) ? options.reduce((best, one) => (Math.round(((best.total ?? 0) - (one.total ?? 0)) * 100) > 0 ? one : best)).value : undefined;
 
+/** People an attached return brings to the parents' one; a child in shared custody counts for half. */
+const peopleAttached = ({ status, dependants }: HouseholdYear): number =>
+    1 + Number(isUnion(status)) + dependants.reduce((sum, { care }) => sum + (care === 'full' || care === 'attached' ? 1 : care === 'shared' ? 1 / 2 : 0), 0);
+
+/** The figures of an attached person or couple, moved to the columns of their parents' dependants. */
+function attachedConcept(concept: string): string {
+    if (PERSONAL_CONCEPTS.has(concept)) return `${concept}_dependant_1`;
+    const own = concept.replace(/_spouse$/, '');
+    return own !== concept && PERSONAL_CONCEPTS.has(own) ? `${own}_dependant_2` : concept;
+}
+
 /** Alone, alone with support from the parents, or on the parents' return: their tax and the user's together. */
 function filingChoice(context: DeclarationContext, prepared: Prepared, choice: Readonly<Record<string, string>>, attachable: boolean, params: FrParams): DeclarationChoice | null {
     const { household } = context;
-    if (!household || !attachable || household.status === 'married' || household.status === 'civil_partnership') return null;
-    const amounts = prepared.amountsOf(choice);
-    const support = params.familySupport.adultChildCap.value;
+    if (!household || !attachable || prepared.main !== SELF_ID || context.period) return null;
+    // The user's own return, the one they would file if they were not attached
+    const mine = household.filing === 'attached' ? prepare({ ...context, household: { ...household, filing: 'own' } }, params) : prepared;
+    const amounts = mine.amountsOf(choice);
+    const people = peopleAttached(household);
+    const family = people > 1;
+    const support = params.familySupport.adultChildCap.value * (family ? 2 : 1);
     const chosen = household.filing === 'attached' ? 'attached' : (amounts.support_received ?? 0) > 0 ? 'support' : 'own';
     const common = { id: 'filing', chosen, advisory: true, settledIn: 'household' as const, params: { support }, legalRef: LEGAL.filing, officialUrl: 'https://www.service-public.gouv.fr/particuliers/vosdroits/F3085' };
     const { parents } = household;
@@ -327,13 +363,16 @@ function filingChoice(context: DeclarationContext, prepared: Prepared, choice: R
     const parentsTax = (income: number, extra: number, more: Record<string, number> = {}): number =>
         computeFrIncomeTax({ shares: parentShares(extra), couple: parents.couple, amounts: { ...more, other_income: Math.max(0, income) }, progressiveScale: false, cryptoProgressiveScale: false }, params).total;
     const alone = (received: number): number => {
-        const ret: FrReturn = { shares: ONE_SHARE, couple: false, amounts: { ...amounts, support_received: received }, progressiveScale: choice.investments === 'scale', cryptoProgressiveScale: choice.crypto === 'scale' };
+        const ret: FrReturn = { shares: mine.shares, couple: mine.couple, amounts: { ...amounts, support_received: received }, progressiveScale: choice.investments === 'scale', cryptoProgressiveScale: choice.crypto === 'scale' };
         return computeFrIncomeTax(ret, params).total;
     };
-    // Someone in charge counts for a half share, a whole one from the third
-    const extra = parents.shares - base >= 1 ? 1 : 1 / 2;
-    const moved = { ...Object.fromEntries(Object.entries(amounts).filter(([concept]) => concept !== 'other_income' && concept !== 'support_received').map(([concept, amount]) => [PERSONAL_CONCEPTS.has(concept) ? `${concept}_dependant_1` : concept, amount])),
-        attached_adult_children: 1, ...(household.studying ? { higher_education_children: 1 } : {}) };
+    // Someone on their own counts for a half share, a whole one from the third; a family for an allowance, never a share
+    const extra = family ? 0 : parents.shares - base >= 1 ? 1 : 1 / 2;
+    const counted = new Set([...Object.keys(dependantCounts({ ...context, household: { ...household, filing: 'own' } })), 'other_income', 'support_received', 'support_received_spouse']);
+    const moved = {
+        ...Object.fromEntries(Object.entries(amounts).filter(([concept]) => !counted.has(concept)).map(([concept, amount]) => [attachedConcept(concept), amount])),
+        ...(family ? { attached_family_members: people } : { attached_adult_children: 1, ...(household.studying ? { higher_education_children: 1 } : {}) }),
+    };
     const options = [
         { value: 'own', total: parentsTax(parents.taxableIncome, 0) + alone(0) },
         { value: 'support', total: parentsTax(parents.taxableIncome - support, 0) + alone(support) },
@@ -342,19 +381,90 @@ function filingChoice(context: DeclarationContext, prepared: Prepared, choice: R
     return { ...common, options, best: bestOf(options), saving: spread(options.map(({ total }) => total)) };
 }
 
-function unionChoice(context: DeclarationContext, params: FrParams): DeclarationChoice | null {
-    const { union, household } = context;
-    if (!union || !household) return null;
-    const totalOf = (data: ReturnData, year: HouseholdYear, main: string): number => {
-        const prepared = prepare(context, data, year, main, params);
-        return cheapest(prepared.options, choice => prepared.taxOf(choice).total).total;
+/** What a return costs once every option it is free to take is the cheapest one. */
+function lowestTotal(context: DeclarationContext, params: FrParams): number {
+    const prepared = prepare(context, params);
+    return cheapest(prepared.options, choice => prepared.taxOf(choice).total).total;
+}
+
+type Couple = NonNullable<DeclarationContext['couple']>;
+type Claims = Readonly<Record<string, ReturnClaim>>;
+
+/** Children both parents could count: only they may move from one return to the other. */
+const movableChildren = (year: HouseholdYear): HouseholdYear['dependants'] =>
+    year.dependants.filter(({ childOf, care }) => childOf === 'both' && (care === 'full' || care === 'attached' || care === 'attached_family'));
+
+/** The two returns of a couple added up, once the children are shared out in a given way; their income follows them. */
+function apartTotal(context: DeclarationContext, couple: Couple, claims: Claims, params: FrParams): number {
+    const { year, own, partner } = couple;
+    const dependants = year.dependants.map(dependant => (claims[dependant.memberId] ? { ...dependant, claimedBy: claims[dependant.memberId] } : dependant));
+    const plans = frReturns(context.householdMembers, { ...year, separateReturns: true, dependants }, context.taxYear);
+    const income = [own.earnedIncome, partner.earnedIncome];
+    return plans.reduce((sum, plan) => {
+        const side = plan.id === 'partner' ? partner : own;
+        return sum + lowestTotal({ ...side, household: plan.household, members: plan.members, earnedIncome: earnedIncomeOf(income, plan.members) }, params);
+    }, 0);
+}
+
+/** Every way to split some children between their parents, one at least on each side. */
+function splits(ids: readonly string[]): Claims[] {
+    const all = ids.reduce<Array<Record<string, ReturnClaim>>>((list, id) => list.flatMap(one => [{ ...one, [id]: 'self' as const }, { ...one, [id]: 'partner' as const }]), [{}]);
+    return all.filter(claims => new Set(Object.values(claims)).size > 1);
+}
+/** Beyond that, trying every split would take too long for what it brings */
+const MOST_SPLIT_CHILDREN = 5;
+
+type ChildrenOption = { value: string; total: number; claims?: DeclarationChoice['options'][number]['claims'] };
+/** Both returns ask the same question: it is worked out once for the couple */
+const childrenOptionsOf = new WeakMap<Couple, ChildrenOption[]>();
+
+/** Who counts the children of both parents, when they file apart: one, the other, some each, or a half each. */
+function childrenOptions(context: DeclarationContext, couple: Couple, params: FrParams): ChildrenOption[] {
+    const known = childrenOptionsOf.get(couple) ?? compareClaims(context, couple, params);
+    childrenOptionsOf.set(couple, known);
+    return known;
+}
+
+function compareClaims(context: DeclarationContext, couple: Couple, params: FrParams): ChildrenOption[] {
+    const children = movableChildren(couple.year);
+    if (children.length === 0) return [];
+    const ids = children.map(({ memberId }) => memberId);
+    const allTo = (claim: ReturnClaim): Claims => Object.fromEntries(ids.map(id => [id, claim]));
+    const totalOf = (claims: Claims): number => apartTotal(context, couple, claims, params);
+    const best = ids.length <= MOST_SPLIT_CHILDREN
+        ? splits(ids).map(claims => ({ claims, total: totalOf(claims) })).reduce<{ claims: Claims; total: number } | null>((lowest, one) => (!lowest || one.total < lowest.total ? one : lowest), null)
+        : null;
+    return [
+        { value: 'self', total: totalOf(allTo('self')) },
+        { value: 'partner', total: totalOf(allTo('partner')) },
+        ...(best ? [{ value: 'split', total: best.total, claims: ids.map(memberId => ({ memberId, claim: best.claims[memberId] })) }] : []),
+        // An adult is attached to one of the two returns only
+        ...(children.every(({ care }) => care === 'full') ? [{ value: 'shared', total: totalOf(allTo('shared')) }] : []),
+    ];
+}
+
+function childrenChoice(context: DeclarationContext, params: FrParams): DeclarationChoice | null {
+    const { couple } = context;
+    if (!couple || (isUnion(couple.year.status) && !couple.year.separateReturns)) return null;
+    const options = childrenOptions(context, couple, params);
+    if (options.length === 0) return null;
+    const current = new Set(movableChildren(couple.year).map(claimOf));
+    return {
+        id: 'children', options, best: bestOf(options), chosen: current.size === 1 ? [...current][0] : 'split', saving: spread(options.map(({ total }) => total)),
+        advisory: true, settledIn: 'household', legalRef: LEGAL.children, officialUrl: 'https://www.impots.gouv.fr/particulier/questions/nous-sommes-concubins-qui-declare-les-enfants',
     };
+}
+
+function unionChoice(context: DeclarationContext, params: FrParams): DeclarationChoice | null {
+    const { couple } = context;
+    if (!couple?.joint) return null;
+    const children = childrenOptions(context, couple, params).map(({ total }) => total);
     const options = [
-        { value: 'joint', total: totalOf(union.joint, { ...household, separateReturns: false }, SELF_ID) },
-        { value: 'separate', total: totalOf(union.own, { ...household, separateReturns: true }, SELF_ID) + totalOf(union.partner, household, PARTNER_ID) },
+        { value: 'joint', total: lowestTotal(couple.joint, params) },
+        { value: 'separate', total: children.length > 0 ? Math.min(...children) : apartTotal(context, couple, {}, params) },
     ];
     return {
-        id: 'union', options, best: bestOf(options), chosen: household.separateReturns ? 'separate' : 'joint', saving: spread(options.map(({ total }) => total)),
+        id: 'union', options, best: bestOf(options), chosen: couple.year.separateReturns ? 'separate' : 'joint', saving: spread(options.map(({ total }) => total)),
         advisory: true, settledIn: 'household', legalRef: LEGAL.union,
     };
 }
@@ -395,9 +505,10 @@ function situationBoxes(context: DeclarationContext, boxOf: ReadonlyMap<string, 
     const { household } = context;
     if (!household || household.filing === 'attached') return [];
     const status = { single: 'never_married', married: 'married', civil_partnership: 'civil_partnership', divorced: 'divorced', widowed: 'widowed' }[household.status];
-    const counts = dependantCounts(context, household);
+    const counts = dependantCounts(context);
     const inCharge = Object.keys(counts).length > 0;
-    const alone = household.status !== 'married' && household.status !== 'civil_partnership' && Boolean(household.livesAlone);
+    // The survivor already has the shares of the couple
+    const alone = livesAlone(household) && !partnerDied(household);
     const ticks = [
         status,
         ...(household.unionDate && household.separateReturns ? ['separate_returns_option'] : []),
@@ -405,11 +516,18 @@ function situationBoxes(context: DeclarationContext, boxOf: ReadonlyMap<string, 
         ...(alone && !inCharge && household.raisedChildAlone ? ['former_single_parent'] : []),
         ...(household.disabled ? ['disability'] : []),
     ];
+    const dates = isUnion(household.status)
+        ? [['union_date', household.unionDate], ['death_date', household.deathDate]] as const
+        : [['separation_date', household.separationDate]] as const;
     const make = (concept: string, rest: Partial<FormBox>): FormBox[] => {
         const box = boxOf.get(concept);
         return box ? [{ boxId: box.boxId, labelKey: boxLabel(box), amount: 0, confidence: 'determined', steps: [], ...rest }] : [];
     };
-    return [...ticks.flatMap(concept => make(concept, { kind: 'text', textKey: TICK_KEY })), ...Object.entries(counts).flatMap(([concept, amount]) => make(concept, { kind: 'count', amount }))];
+    return [
+        ...ticks.flatMap(concept => make(concept, { kind: 'text', textKey: TICK_KEY })),
+        ...dates.flatMap(([concept, day]) => (day ? make(concept, { kind: 'text', text: day.split('-').reverse().join('/') }) : [])),
+        ...Object.entries(counts).flatMap(([concept, amount]) => make(concept, { kind: 'count', amount })),
+    ];
 }
 
 const FORM_ORDER = ['2042', '2042-C', '2042-RICI', '2042-C-PRO', '2044'];
@@ -485,9 +603,21 @@ function checksOf(context: DeclarationContext, prepared: Prepared, amounts: read
     if (provisional) add('provisionalRules', 'info');
     if (!household) add('householdMissing', 'warning', 'household');
     else {
-        if (!household.birthDate) add('birthDateMissing', 'warning', 'household', undefined, SELF_ID);
+        if (!household.birthDate) add('birthDateMissing', 'warning', 'household', undefined, prepared.main);
         for (const issue of frHouseholdIssues(context.householdMembers, household, taxYear, params.youth)) add(issue.key, 'warning', 'household', undefined, issue.memberId);
-        if (household.partnerDisabled && prepared.couple) add('partnerDisabilityBox', 'info', 'household');
+        if (household.partnerDisabled && (prepared.couple || partnerDied(household))) add('partnerDisabilityBox', 'info', 'household');
+        const people = peopleAttached(household);
+        if (household.filing === 'attached' && people > 1) add('attachedFamily', 'info', 'household', { count: Math.floor(people), allowance: people * params.specialAllowances.attachedFamily.value });
+        if (livesTogether(household)) add('cohabitingTwoReturns', 'info', 'household');
+        if (household.separationDate) add('separationYear', 'info', 'household');
+        if (context.period) {
+            add('deathTwoReturns', 'info');
+            const splitByDays = context.earnedIncome.prorated || context.rentals.length > 0 || household.dependants.some(({ supportPaid, livesWithUs }) => Boolean(supportPaid || livesWithUs));
+            if (splitByDays) add('splitByDays', 'warning', 'income');
+            if (context.documents.length > 0) add('documentsWholeYear', 'info', 'documents');
+            if (partnerDied(household)) add('deathHeirs', 'info');
+            if (household.dependants.some(({ care }) => care === 'attached' || care === 'attached_family')) add('adultOnOneReturn', 'info', 'household');
+        }
         const adults = household.dependants.filter(({ care, memberId }) => care === 'supported' && context.householdMembers.some(member => member.id === memberId && member.relation === 'child'));
         if (adults.length > 2) add('moreThanTwoSupported', 'warning', 'charges');
     }
@@ -514,6 +644,7 @@ function checksOf(context: DeclarationContext, prepared: Prepared, amounts: read
     const floor = params.credits.retirementSavings.floor.value;
     if (Math.max(valueOf('retirement_savings'), valueOf('retirement_savings_spouse')) > floor && valueOf('retirement_savings_cap') === 0) add('retirementCapUnknown', 'warning', 'documents', { floor });
 
+    checks.push(...windfallChecks(context));
     const accounts = report.forms.find(form => form.formId === '3916')?.rows?.length ?? 0;
     if (accounts > 0) add('foreignAccounts', 'info', undefined, { count: accounts });
     const anomalies = report.anomalies.filter(({ severity }) => severity !== 'info').length;
@@ -542,10 +673,9 @@ export const frDeclaration: DeclarationSpec = {
         if (!resolved || resolved.entry.countryCode !== 'FR') throw new Error(`No French rules for ${context.taxYear}`);
         const { params, forms: boxes, status } = resolved.entry;
         const { household, answers } = context;
-        const prepared = prepare(context, context, household, SELF_ID, params);
-        const duty = household
-            ? frFilingDuty({ birthDate: household.birthDate, studying: Boolean(household.studying), disabled: Boolean(household.disabled), filing: household.filing }, context.taxYear, params.youth)
-            : { status: 'unknown', attachable: false };
+        const prepared = prepare(context, params);
+        const duty = !household ? { status: 'unknown', attachable: false }
+            : context.period ? { status: 'required', attachable: false } : frFilingDuty(filingFactsOf(context.householdMembers, household), context.taxYear, params.youth);
 
         // The cheapest of everything, then the cheapest once the user's own answers are kept
         const { options } = prepared;
@@ -559,16 +689,16 @@ export const frDeclaration: DeclarationSpec = {
             return { id, ...(memberId ? { memberId } : {}), options: totals, best: free.choice[id], chosen: choice[id], saving: spread(totals.map(({ total }) => total)), legalRef: LEGAL[kind] };
         });
         const standard = Object.fromEntries(Object.entries(options).map(([id, values]) => [id, values[0]]));
-        const shared = [unionChoice(context, params), filingChoice(context, prepared, choice, duty.attachable && duty.status !== 'minor', params)].filter(item => item !== null);
+        const shared = [unionChoice(context, params), childrenChoice(context, params), filingChoice(context, prepared, choice, duty.attachable && duty.status !== 'minor', params)].filter(item => item !== null);
 
         // An attached student has no return: their figures go in a dependant's column of their parents' one
         const attached = household?.filing === 'attached';
-        const conceptOf = (concept: string): string => (attached && PERSONAL_CONCEPTS.has(concept) ? `${concept}_dependant_1` : concept);
+        const conceptOf = (concept: string): string => (attached ? attachedConcept(concept) : concept);
         const boxOf = new Map(boxes.filter(box => box.formId !== '2044').map(box => [box.concept, box]));
         const rentals = prepared.rentalsOf(regimesOf(choice));
         const values: Amount[] = [
             ...prepared.fixed,
-            ...[...prepared.costs].filter(([, { memberId }]) => choice[costsChoice(memberId, SELF_ID)] === 'actual').map(([column, { amount }]): Amount => ({ concept: `actual_expenses${column}`, amount, source: 'manual' })),
+            ...[...prepared.costs].filter(([, { memberId }]) => choice[costsChoice(memberId, prepared.main)] === 'actual').map(([column, { amount }]): Amount => ({ concept: `actual_expenses${column}`, amount, source: 'manual' })),
             ...Object.entries(rentals.amounts).map(([concept, amount]): Amount => ({ concept, amount, source: 'app', derived: true })),
         ];
         const shown = new Set(values.map(({ concept }) => concept));

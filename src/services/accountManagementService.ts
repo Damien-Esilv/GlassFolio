@@ -14,8 +14,9 @@ import { rollbackBatches } from './import/importManager';
 import { portfolioService } from './portfolioService';
 import { localDay } from './portfolio/valuationHistory';
 import type { SourceId } from '../types/connections';
-import type { WrapperType } from '../types/types.backend';
+import type { Account, Institute, WrapperType } from '../types/types.backend';
 import { isInstitutionCountry } from '../constants/institutionCountries';
+import { heldKindOf, knownCompanyOf, type KnownCompany } from '../config/institutionDirectory';
 import { SELF_ID } from './tax/household/household';
 import { numberEndingOf } from '../utils/accountNumber';
 
@@ -54,6 +55,8 @@ export interface ManagedInstitution extends InstitutionDetails {
     type: string;
     /** ISO code of the country it is in (or OTHER); absent when unknown, which the tax report flags. */
     country?: string;
+    /** What the app knows of the company holding its accounts, when it is the same for all (TGLA-392): proposals */
+    known?: KnownCompany;
     accounts: ManagedAccount[];
 }
 
@@ -119,6 +122,13 @@ async function dropAccountRows(accountId: string): Promise<number> {
     return before - kept.length;
 }
 
+/** The company the directory gives for every account of an institution; nothing when they are not all with the same one. */
+function knownTo(institute: Institute, accounts: readonly Account[]): { known?: KnownCompany } {
+    const companies = new Set((accounts.length > 0 ? accounts.map(account => heldKindOf(account, institute)) : ['cash' as const]).map(kind => knownCompanyOf(institute, kind)));
+    const [known] = companies;
+    return companies.size === 1 && known ? { known } : {};
+}
+
 export const accountManagementService = {
     /** Every institution with its accounts, the number of operations of each and the sync that feeds it. */
     async listInstitutions(): Promise<ManagedInstitution[]> {
@@ -132,6 +142,7 @@ export const accountManagementService = {
                 name: institute.name,
                 type: institute.type,
                 ...withDetails({}, { country: institute.country, legalName: institute.legalName, address: institute.address, website: institute.website }),
+                ...knownTo(institute, accounts.filter(account => account.instituteId === institute.id)),
                 accounts: accounts
                     .filter(account => account.instituteId === institute.id)
                     .map(account => ({

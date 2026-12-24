@@ -9,10 +9,11 @@ import Button from '../../Button';
 import { getJurisdiction, type JurisdictionId } from '../../../services/tax/jurisdictions';
 import type { HouseholdQuestion } from '../../../services/tax/jurisdictions/types';
 import {
-    emptyHouseholdYear, HOUSEHOLD_STATUSES, PARTNER_ID, SCHOOLING_LEVELS, SELF_ID,
-    type DependantCare, type DependantYear, type HouseholdMember, type HouseholdStatus, type HouseholdYearView, type SchoolingLevel,
+    CHILD_PARENTS, claimOf, consistentYear, emptyHouseholdYear, hasPartner, HOUSEHOLD_STATUSES, isPaidFor, isPartnerId, isUnion, livesTogether, partnerDied, partnerIdOf, RETURN_CLAIMS, SCHOOLING_LEVELS, withPartner,
+    type ChildParents, type DependantCare, type DependantYear, type HouseholdMember, type HouseholdStatus, type HouseholdYearView, type ReturnClaim, type SchoolingLevel, type UnionStatus,
 } from '../../../services/tax/household/household';
 import { householdService } from '../../../services/tax/household/householdService';
+import { usePersonName } from '../../../hooks/usePersonName';
 import { Card, CheckField, readAmount, SelectField, TextField } from './shared';
 
 interface Draft {
@@ -25,7 +26,13 @@ interface Draft {
 }
 
 const asText = (value: number | undefined): string => (value === undefined ? '' : String(value));
-const isCouple = (status: HouseholdStatus): boolean => status === 'married' || status === 'civil_partnership';
+/** Living together without a union is an answer of its own on the page; the law still counts two single people. */
+const TOGETHER = 'cohabiting';
+const SITUATIONS = ['single', 'married', 'civil_partnership', TOGETHER, 'divorced', 'widowed'] as const;
+type Situation = typeof SITUATIONS[number];
+type LegalStatus = Exclude<HouseholdStatus, UnionStatus>;
+const LEGAL_STATUSES = HOUSEHOLD_STATUSES.filter((status): status is LegalStatus => !isUnion(status));
+/** Money paid for someone, whoever receives it */
 
 function draftOf(members: HouseholdMember[], year: HouseholdYearView | null): Draft {
     const current = year ?? emptyHouseholdYear();
@@ -44,6 +51,7 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
     const { t, i18n } = useTranslation();
     const spec = getJurisdiction(jurisdiction).household;
     const asks = (question: HouseholdQuestion): boolean => spec.questions.includes(question);
+    const personName = usePersonName();
     const [draft, setDraft] = useState<Draft | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
@@ -59,21 +67,37 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
     if (!draft) return <div className="h-40 rounded-2xl bg-card border border-subtle animate-skeleton motion-reduce:animate-none" aria-busy="true" />;
 
     const { members, year, texts } = draft;
-    const couple = isCouple(year.status);
-    const partner = members.find(({ id }) => id === PARTNER_ID);
-    const setYear = (patch: Partial<HouseholdYearView>): void => setDraft({ ...draft, year: { ...year, ...patch } });
+    const union = isUnion(year.status);
+    const together = livesTogether(year);
+    const partnerId = partnerIdOf(year);
+    const partner = hasPartner(year) ? members.find(({ id }) => id === partnerId) : undefined;
+    const partners = members.filter(({ id }) => isPartnerId(id));
+    /** Someone to share the year with is added as soon as the situation has one */
+    const setYear = (patch: Partial<HouseholdYearView>): void => {
+        const next = { ...year, ...patch };
+        const wanted = partnerIdOf(next);
+        const missing = hasPartner(next) && !members.some(({ id }) => id === wanted);
+        setDraft({ ...draft, members: missing ? [{ id: wanted, relation: 'partner', name: '' }, ...members] : members, year: next });
+    };
     const setText = (key: string, value: string): void => setDraft({ ...draft, texts: { ...texts, [key]: value } });
     const setMember = (id: string, patch: Partial<HouseholdMember>): void => setDraft({ ...draft, members: members.map(member => (member.id === id ? { ...member, ...patch } : member)) });
 
-    const setStatus = (status: HouseholdStatus): void => {
-        const next = isCouple(status) && !partner ? [{ id: PARTNER_ID, relation: 'partner' as const, name: '' }, ...members] : members;
-        setDraft({ ...draft, members: next, year: { ...year, status, ...(isCouple(status) ? { filing: 'own' as const } : { unionDate: undefined, separateReturns: undefined }) } });
+    const setSituation = (situation: Situation): void => {
+        if (situation === TOGETHER) setYear({ status: union ? 'single' : year.status, cohabiting: true, deathDate: undefined });
+        else setYear({ status: situation, cohabiting: undefined, ...(isUnion(situation) ? { filing: 'own' as const } : { unionDate: undefined, separateReturns: undefined }) });
+    };
+    const setPartner = (id: string): void => {
+        const known = members.some(member => member.id === id);
+        setDraft({
+            ...draft,
+            members: known ? members : [{ id, relation: 'partner', name: '' }, ...members.filter(member => member.id !== partnerId || draft.known.includes(partnerId))],
+            year: withPartner(year, id),
+        });
     };
 
     const caresOf = (member: HouseholdMember, facts: { studying?: boolean; disabled?: boolean }): DependantCare[] =>
         spec.cares(member, { studying: Boolean(facts.studying), disabled: Boolean(facts.disabled) }, taxYear);
-    // The user, seen as somebody's child: the same rule says whether they can be attached to their parents' return
-    const attachable = asks('filing') && !couple && Boolean(year.birthDate) && caresOf({ id: SELF_ID, relation: 'child', name: '', birthDate: year.birthDate }, year).includes('attached');
+    const attachable = asks('filing') && spec.attachable(members, year, taxYear);
 
     const setDependant = (id: string, patch: Partial<DependantYear>, member?: Partial<HouseholdMember>): void => {
         const people = members.map(item => (item.id === id ? { ...item, ...member } : item));
@@ -92,10 +116,12 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
             },
         });
     };
+    // Whose child it is matters once the couple files two returns, or can
+    const asksWhose = asks('separateReturns') && (together || (union && Boolean(year.unionDate)));
     const include = (member: HouseholdMember): void => setDraft({
         ...draft,
         members: members.some(({ id }) => id === member.id) ? members : [...members, member],
-        year: { ...year, dependants: [...year.dependants, { memberId: member.id, care: caresOf(member, {})[0] ?? 'full' }] },
+        year: { ...year, dependants: [...year.dependants, { memberId: member.id, care: caresOf(member, {})[0] ?? 'full', ...(asksWhose && member.relation === 'child' ? { childOf: 'both' as const } : {}) }] },
     });
     const removePerson = (id: string): void => setDraft({
         ...draft,
@@ -103,17 +129,20 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
         year: { ...year, dependants: year.dependants.filter(dependant => dependant.memberId !== id) },
     });
 
-    const people = members.filter(({ id }) => id !== PARTNER_ID);
+    const partnerName = partner?.name || personName(partnerId);
+    const people = members.filter(({ id }) => !isPartnerId(id));
     const counted = new Set(year.dependants.map(({ memberId }) => memberId));
     const attached = attachable && year.filing === 'attached';
-    const effective: HouseholdYearView = { ...year, filing: attached ? 'attached' : 'own' };
+    // What contradicts the situation is left out, as it will be once saved
+    const effective: HouseholdYearView = { ...consistentYear(year), filing: attached ? 'attached' : 'own' };
+    const filesTwo = spec.returns(members, effective, taxYear).some(({ id }) => id === 'partner');
     const shares = spec.shares(members, effective);
     const issues = spec.issues(members, effective, taxYear);
 
     const submit = async (event: React.FormEvent): Promise<void> => {
         event.preventDefault();
         const read = Object.fromEntries(Object.entries(texts).map(([key, value]) => [key, readAmount(value)]));
-        const used = year.dependants.flatMap(({ memberId, care }) => (care === 'supported' ? [`support:${memberId}`] : care === 'attached_family' ? [`family:${memberId}`] : []));
+        const used = year.dependants.flatMap(({ memberId, care }) => (isPaidFor(care) ? [`support:${memberId}`] : care === 'attached_family' ? [`family:${memberId}`] : []));
         if ([...used, ...(attachable ? ['parentsIncome', 'parentsShares'] : [])].some(key => read[key] === null)) {
             setError('invalid_amount');
             return;
@@ -126,14 +155,17 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
             dependants: dependants.map(({ supportPaid: _support, familySize: _family, ...dependant }) => compact<DependantYear>({
                 ...dependant,
                 livesWithUs: dependant.care === 'supported' ? dependant.livesWithUs : undefined,
-                supportPaid: dependant.care === 'supported' ? read[`support:${dependant.memberId}`] ?? undefined : undefined,
+                supportsFamily: dependant.care === 'supported' ? dependant.supportsFamily : undefined,
+                supportPaid: isPaidFor(dependant.care) ? read[`support:${dependant.memberId}`] ?? undefined : undefined,
                 familySize: dependant.care === 'attached_family' ? read[`family:${dependant.memberId}`] ?? undefined : undefined,
             })),
             ...(attachable && typeof income === 'number' && typeof parentShares === 'number' ? { parents: { taxableIncome: income, shares: parentShares, couple: Boolean(parents?.couple) } } : {}),
         };
+        // A partner added by a situation the user changed their mind about was never anybody
+        const kept = members.filter(({ id }) => !isPartnerId(id) || draft.known.includes(id) || (hasPartner(effective) && id === partnerId));
         setSaving(true);
         setError(null);
-        const result = await householdService.save(jurisdiction, taxYear, { members: members.map(member => ({ ...compact(member), name: member.name })), year: saved });
+        const result = await householdService.save(jurisdiction, taxYear, { members: kept.map(member => ({ ...compact(member), name: member.name })), year: saved });
         if (!result.success) {
             setSaving(false);
             setError(result.error);
@@ -149,23 +181,33 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
 
             <Card id="household-you" title={t('tax:household.youTitle')}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                    <SelectField label={t('tax:household.status')} value={year.status} onChange={value => setStatus(value as HouseholdStatus)}
-                        options={HOUSEHOLD_STATUSES.map(value => ({ value, label: t(`tax:household.statuses.${jurisdiction}.${value}`) }))} />
+                    <SelectField label={t('tax:household.status')} value={together ? TOGETHER : year.status} onChange={value => setSituation(value as Situation)}
+                        options={SITUATIONS.map(value => ({ value, label: t(`tax:household.statuses.${jurisdiction}.${value}`) }))} />
                     <TextField label={t('tax:household.birthDate')} type="date" value={year.birthDate ?? ''} onChange={value => setYear({ birthDate: value || undefined })} />
+                    {together && (
+                        <SelectField label={t('tax:household.together.own')} value={year.status} hint={t('tax:household.together.hint')} onChange={value => setYear({ status: value as LegalStatus })}
+                            options={LEGAL_STATUSES.map(value => ({ value, label: t(`tax:household.statuses.${jurisdiction}.${value}`) }))} />
+                    )}
+                    {asks('separation') && year.status === 'divorced' && <TextField label={t('tax:household.separationDate')} type="date" value={year.separationDate ?? ''} hint={t('tax:household.separationDateHint')} onChange={value => setYear({ separationDate: value || undefined })} />}
+                    {asks('death') && year.status === 'widowed' && !together && <TextField label={t('tax:household.deathDate')} type="date" value={year.deathDate ?? ''} hint={t(`tax:household.deathDateHint.${jurisdiction}`)} onChange={value => setYear({ deathDate: value || undefined })} />}
+                    {asks('separateReturns') && partnerDied(year) && (
+                        <SelectField label={t('tax:household.lastUnion')} value={year.lastUnion ?? 'married'} onChange={value => setYear({ lastUnion: value as UnionStatus })}
+                            options={(['married', 'civil_partnership'] as const).map(value => ({ value, label: t(`tax:household.lastUnions.${value}`) }))} />
+                    )}
                 </div>
                 <div className="space-y-2">
                     {asks('studying') && <CheckField label={t('tax:household.studying')} hint={t('tax:household.studyingHint')} checked={Boolean(year.studying)} onChange={studying => setYear({ studying })} />}
                     {asks('disabled') && <CheckField label={t('tax:household.disabled')} hint={t('tax:household.disabledHint')} checked={Boolean(year.disabled)} onChange={disabled => setYear({ disabled })} />}
-                    {asks('livesAlone') && !couple && <CheckField label={t('tax:household.livesAlone')} hint={t('tax:household.livesAloneHint')} checked={Boolean(year.livesAlone)} onChange={livesAlone => setYear({ livesAlone })} />}
-                    {asks('raisedChildAlone') && !couple && year.livesAlone && year.dependants.length === 0 && (
+                    {asks('livesAlone') && !union && !together && <CheckField label={t('tax:household.livesAlone')} hint={t('tax:household.livesAloneHint')} checked={Boolean(year.livesAlone)} onChange={livesAlone => setYear({ livesAlone })} />}
+                    {asks('raisedChildAlone') && !union && !together && year.livesAlone && year.dependants.length === 0 && (
                         <CheckField label={t('tax:household.raisedChildAlone')} hint={t('tax:household.raisedChildAloneHint')} checked={Boolean(year.raisedChildAlone)} onChange={raisedChildAlone => setYear({ raisedChildAlone })} />
                     )}
                 </div>
             </Card>
 
             {attachable && (
-                <Card id="household-parents" title={t('tax:household.parents.title')} intro={t('tax:household.parents.intro')}>
-                    <CheckField label={t('tax:household.attached')} hint={t('tax:household.attachedHint')} checked={attached} onChange={value => setYear({ filing: value ? 'attached' : 'own' })} />
+                <Card id="household-parents" title={t(union ? 'tax:household.parents.coupleTitle' : 'tax:household.parents.title')} intro={t(union ? 'tax:household.parents.coupleIntro' : 'tax:household.parents.intro')}>
+                    <CheckField label={t(union ? 'tax:household.attachedCouple' : 'tax:household.attached')} hint={t(union ? 'tax:household.attachedCoupleHint' : 'tax:household.attachedHint')} checked={attached} onChange={value => setYear({ filing: value ? 'attached' : 'own' })} />
                     <div className="grid gap-3 sm:grid-cols-2">
                         <TextField label={t('tax:household.parents.taxableIncome')} type="amount" value={texts.parentsIncome ?? ''} onChange={value => setText('parentsIncome', value)} hint={t('tax:household.parents.taxableIncomeHint')} />
                         <TextField label={t('tax:household.parents.shares')} type="amount" value={texts.parentsShares ?? ''} onChange={value => setText('parentsShares', value)} hint={t('tax:household.parents.sharesHint')} />
@@ -175,21 +217,30 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
                 </Card>
             )}
 
-            {couple && partner && (
-                <Card id="household-partner" title={t('tax:household.partnerTitle')}>
+            {partner && (
+                <Card id="household-partner" title={t('tax:household.partnerTitle')} intro={together ? t(`tax:household.together.intro.${jurisdiction}`) : undefined}>
                     <div className="grid gap-3 sm:grid-cols-2">
-                        <TextField label={t('tax:household.partnerName')} value={partner.name} onChange={name => setMember(PARTNER_ID, { name })} />
-                        <TextField label={t('tax:household.partnerBirthDate')} type="date" value={partner.birthDate ?? ''} onChange={value => setMember(PARTNER_ID, { birthDate: value || undefined })} />
-                        {asks('separateReturns') && <TextField label={t('tax:household.unionDate')} type="date" value={year.unionDate ?? ''} hint={t('tax:household.unionDateHint')} onChange={value => setYear({ unionDate: value || undefined, ...(value ? {} : { separateReturns: undefined }) })} />}
+                        {partners.length > 1 && (
+                            <SelectField label={t('tax:household.withWhom')} value={partnerId} onChange={setPartner} options={partners.map(({ id, name }) => ({ value: id, label: name || t('tax:household.newPartner') }))} />
+                        )}
+                        <TextField label={t('tax:household.partnerName')} value={partner.name} onChange={name => setMember(partnerId, { name })} />
+                        <TextField label={t('tax:household.partnerBirthDate')} type="date" value={partner.birthDate ?? ''} onChange={value => setMember(partnerId, { birthDate: value || undefined })} />
+                        {together && (
+                            <SelectField label={t('tax:household.together.partner')} value={year.partnerStatus ?? 'single'} onChange={value => setYear({ partnerStatus: value === 'single' ? undefined : value as LegalStatus })}
+                                options={LEGAL_STATUSES.map(value => ({ value, label: t(`tax:household.statuses.${jurisdiction}.${value}`) }))} />
+                        )}
+                        {asks('separateReturns') && union && <TextField label={t('tax:household.unionDate')} type="date" value={year.unionDate ?? ''} hint={t('tax:household.unionDateHint')} onChange={value => setYear({ unionDate: value || undefined, ...(value ? {} : { separateReturns: undefined }) })} />}
                     </div>
                     <div className="space-y-2">
-                        {asks('separateReturns') && year.unionDate && <CheckField label={t('tax:household.separateReturns')} hint={t('tax:household.separateReturnsHint')} checked={Boolean(year.separateReturns)} onChange={separateReturns => setYear({ separateReturns })} />}
+                        {asks('separateReturns') && union && year.unionDate && !attached && <CheckField label={t('tax:household.separateReturns')} hint={t('tax:household.separateReturnsHint')} checked={Boolean(year.separateReturns)} onChange={separateReturns => setYear({ separateReturns })} />}
                         {asks('disabled') && <CheckField label={t('tax:household.partnerDisabled')} checked={Boolean(year.partnerDisabled)} onChange={partnerDisabled => setYear({ partnerDisabled })} />}
+                        {asks('studying') && <CheckField label={t('tax:household.partnerStudying')} checked={Boolean(year.partnerStudying)} onChange={partnerStudying => setYear({ partnerStudying })} />}
                     </div>
+                    {draft.known.includes(partnerId) && <Button type="button" size="sm" variant="ghost" onClick={() => setPartner(householdService.newPartnerId())}><UserPlus size={14} aria-hidden="true" />{t('tax:household.otherPartner')}</Button>}
                 </Card>
             )}
 
-            {!attached && (
+            {(!attached || union || year.dependants.length > 0) && (
                 <Card id="household-people" title={t(`tax:household.people.title.${jurisdiction}`)} intro={t(`tax:household.people.intro.${jurisdiction}`)}>
                     {year.dependants.map(dependant => {
                         const member = members.find(({ id }) => id === dependant.memberId);
@@ -202,17 +253,27 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
                                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                     <TextField label={t('tax:household.firstName')} value={member.name} onChange={value => setMember(member.id, { name: value })} />
                                     <TextField label={t('tax:household.personBirthDate')} type="date" value={member.birthDate ?? ''} onChange={value => setDependant(member.id, {}, { birthDate: value || undefined })} />
-                                    {cares.length > 1 && <SelectField label={t('tax:household.care')} value={dependant.care} onChange={value => setDependant(member.id, { care: value as DependantCare })} options={cares.map(value => ({ value, label: t(`tax:household.cares.${value}`) }))} />}
-                                    {asks('schooling') && member.relation === 'child' && dependant.care !== 'supported' && dependant.care !== 'attached_family' && (
+                                    {cares.length > 1 && <SelectField label={t('tax:household.care')} value={dependant.care} onChange={value => setDependant(member.id, { care: value as DependantCare })} options={cares.map(value => ({ value, label: t(`tax:household.cares.${value}`) }))}
+                                        hint={year.status === 'divorced' && year.separationDate && member.relation === 'child' ? t('tax:household.careHint') : undefined} />}
+                                    {asksWhose && member.relation === 'child' && (
+                                        <SelectField label={t('tax:household.childOf')} value={dependant.childOf ?? 'self'} onChange={value => setDependant(member.id, { childOf: value as ChildParents, claimedBy: undefined })}
+                                            options={CHILD_PARENTS.map(value => ({ value, label: t(`tax:household.parentsOf.${value}`, { name: partnerName }) }))} />
+                                    )}
+                                    {filesTwo && !isPaidFor(dependant.care) && (
+                                        <SelectField label={t('tax:household.claimedBy')} value={claimOf(dependant)} onChange={value => setDependant(member.id, { claimedBy: value as ReturnClaim })}
+                                            options={RETURN_CLAIMS.filter(value => value !== 'shared' || dependant.care === 'full').map(value => ({ value, label: t(`tax:household.claims.${value}`, { name: partnerName }) }))} />
+                                    )}
+                                    {asks('schooling') && member.relation === 'child' && !isPaidFor(dependant.care) && dependant.care !== 'attached_family' && (
                                         <SelectField label={t('tax:household.schooling')} value={dependant.schooling ?? ''} onChange={value => setDependant(member.id, { schooling: (value || undefined) as SchoolingLevel | undefined })}
                                             options={[{ value: '', label: t('tax:household.schoolingLevels.none') }, ...SCHOOLING_LEVELS.map(value => ({ value, label: t(`tax:household.schoolingLevels.${value}`) }))]} />
                                     )}
-                                    {dependant.care === 'supported' && <TextField label={t('tax:household.supportPaid')} type="amount" value={texts[`support:${member.id}`] ?? ''} onChange={value => setText(`support:${member.id}`, value)} hint={t('tax:household.supportPaidHint')} />}
+                                    {isPaidFor(dependant.care) && <TextField label={t('tax:household.supportPaid')} type="amount" value={texts[`support:${member.id}`] ?? ''} onChange={value => setText(`support:${member.id}`, value)} hint={t('tax:household.supportPaidHint')} />}
                                     {dependant.care === 'attached_family' && <TextField label={t('tax:household.familySize')} type="amount" value={texts[`family:${member.id}`] ?? ''} onChange={value => setText(`family:${member.id}`, value)} />}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                                     {asks('support') && member.relation === 'child' && <CheckField label={t('tax:household.personStudying')} checked={Boolean(dependant.studying)} onChange={studying => setDependant(member.id, { studying })} />}
                                     {asks('disabled') && <CheckField label={t('tax:household.personDisabled')} checked={Boolean(dependant.disabled)} onChange={disabled => setDependant(member.id, { disabled })} />}
+                                    {dependant.care === 'supported' && member.relation === 'child' && <CheckField label={t('tax:household.supportsFamily')} hint={t('tax:household.supportsFamilyHint')} checked={Boolean(dependant.supportsFamily)} onChange={supportsFamily => setDependant(member.id, { supportsFamily })} />}
                                     {dependant.care === 'supported' && <CheckField label={t('tax:household.livesWithUs')} checked={Boolean(dependant.livesWithUs)} onChange={livesWithUs => setDependant(member.id, { livesWithUs })} />}
                                     <Button type="button" size="sm" variant="ghost" className="ml-auto" onClick={() => removePerson(member.id)}>{t('tax:household.removePerson', { name })}</Button>
                                 </div>

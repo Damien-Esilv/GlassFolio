@@ -405,7 +405,8 @@
             "invalid_amount": "Les frais de notaire et les travaux doivent être positifs.",
             "invalid_postal_code": "Le code postal compte 5 chiffres.",
             "invalid_insee_code": "Le code Insee de la commune n'est pas valide.",
-            "invalid_dwelling": "Choisissez appartement ou maison."
+            "invalid_dwelling": "Choisissez appartement ou maison.",
+            "invalid_letting": "Ce type de location n'existe pas."
         },
         "estimate": {
             "title": "Estimation automatique",
@@ -439,6 +440,13 @@
                 "network": "Les données publiques sont injoignables.",
                 "record": "La valeur n'a pas pu être enregistrée."
             }
+        },
+        "letting": "Comment est-il loué ?",
+        "lettingAny": "Je ne sais pas encore",
+        "lettings": {
+            "unfurnished": "Loué vide",
+            "furnished": "Loué meublé",
+            "tourist": "Location de courte durée (tourisme)"
         }
     },
     "objects": {

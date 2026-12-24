@@ -53,6 +53,6 @@ export function reportText(t: ReportTranslate, language: string, currency: strin
             title: t(`tax:report.anomalies.${key}.title`),
             text: t(`tax:report.anomalies.${key}.text`, { ...params(raw), count: typeof raw?.count === 'number' ? raw.count : transactionIds.length }),
         }),
-        box: box => (box.text && ISO_DAY.test(box.text) ? formatLocalizedDay(box.text, language) : boxText(box, t)),
+        box: box => boxText(box, t, day => formatLocalizedDay(day, language)),
     };
 }

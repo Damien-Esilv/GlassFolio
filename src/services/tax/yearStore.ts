@@ -2,6 +2,7 @@
  * Lists of a tax year's records kept encrypted under one key (Epic E58): documents read, let properties. A record that
  * no longer has the expected shape is left out rather than breaking the page.
  */
+import { isRealUserVaultActive } from '../db';
 import { appStorage } from '../storage/appStorage';
 
 export interface YearRecord {
@@ -10,10 +11,11 @@ export interface YearRecord {
     taxYear: string;
 }
 
-export function yearStore<T extends YearRecord>(key: string, isValid: (value: T) => boolean) {
+/** `demo`: what the demo vault shows until something is written; never in a user's own vault. */
+export function yearStore<T extends YearRecord>(key: string, isValid: (value: T) => boolean, demo?: () => T[]) {
     const read = (): T[] => {
         const raw = appStorage.getItem(key);
-        if (!raw) return [];
+        if (!raw) return demo && !isRealUserVaultActive() ? demo() : [];
         try {
             const parsed = JSON.parse(raw) as { items?: T[] };
             return Array.isArray(parsed.items)

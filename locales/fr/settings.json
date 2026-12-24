@@ -548,7 +548,11 @@
       "self": "Vous",
       "partner": "Votre conjoint",
       "member": "Autre personne du foyer",
-      "joint": "Compte commun"
-    }
+      "joint": "Compte commun",
+      "jointWith": "Compte commun avec {{name}}"
+    },
+    "countryProposed": "{{country}}, proposé",
+    "detailsProposed": "Les cases vides sont remplies d'après une source officielle, vérifiée le {{date}}. Enregistrez pour les garder.",
+    "detailsSource": "Source"
   }
 }

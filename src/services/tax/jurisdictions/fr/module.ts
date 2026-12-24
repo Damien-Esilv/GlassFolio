@@ -16,6 +16,7 @@ import { frHousehold } from './household';
 import { buildFrLevers } from './levers';
 import { simulateFrGain } from './simulateGain';
 import { FRENCH_DEPARTMENTS, getTaxZoneForDepartment } from './subdivisions';
+import { frWindfalls } from './windfalls';
 
 const FAMILY_STATUSES = ['single', 'married', 'pacs', 'divorced', 'widowed'] as const;
 const FISCAL_SHARES = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5] as const;
@@ -96,7 +97,10 @@ export const frenchJurisdiction: TaxJurisdictionModule<FrTaxProfile> = {
     },
     household: frHousehold,
     declaration: frDeclaration,
+    windfalls: frWindfalls,
     rentalKinds: ['unfurnished', 'longTerm', 'touristClassified', 'touristUnclassified'],
+    // A holiday home is classified only once the town's tourist office says so
+    rentalKindOf: letting => (letting === 'furnished' ? 'longTerm' : letting === 'tourist' ? 'touristUnclassified' : 'unfurnished'),
     // The price of a furnished property sets its yearly depreciation; losses of earlier years only follow a bare one
     rentalFields: kind => ['rents', 'management', 'insurance', 'repairs', 'energyWorks', 'propertyTax', 'condominium', 'otherCosts', 'loanInterest', 'loanInsurance', kind === 'unfurnished' ? 'earlierLosses' : 'propertyPrice'],
     wrappers: [
@@ -121,7 +125,7 @@ export const frenchJurisdiction: TaxJurisdictionModule<FrTaxProfile> = {
         { id: '3916', titleKey: 'tax:jurisdictions.forms.fr3916', officialUrl: FR_FORM_URLS['3916'] },
     ],
     calendar: frenchDeadlines,
-    compute: (input, { taxYear, profile, subdivisionId, earnedIncome, birthDates }) => computeFrReport(input, { taxYear, profile, subdivisionId, earnedIncome, birthDates }),
+    compute: computeFrReport,
     simulateGain: simulateFrGain,
     levers: buildFrLevers,
     guide: buildFrGuide,

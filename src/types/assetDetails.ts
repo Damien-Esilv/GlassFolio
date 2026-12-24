@@ -61,6 +61,9 @@ export interface PreciousMetalDetails {
 /** Kinds of property (TGLA-278); SCPI parts are bought by the unit, the others by a share of the whole. */
 export type PropertyType = 'main_residence' | 'rental' | 'secondary' | 'land' | 'parking' | 'scpi';
 
+/** How a rented property is let: it decides how the rents are taxed (TGLA-391). */
+export type PropertyLetting = 'unfurnished' | 'furnished' | 'tourist';
+
 /** Kind of dwelling, for the local price per m² and the price index (TGLA-279). */
 export type DwellingType = 'apartment' | 'house';
 
@@ -73,6 +76,8 @@ export interface RealEstateDetails {
     propertyType: PropertyType;
     /** Flat or house, for a dwelling (main residence, rental, secondary home) */
     dwelling?: DwellingType;
+    /** Rented property: bare, furnished for a long stay, or by the night */
+    letting?: PropertyLetting;
     /** Commune name, as typed or as found by its Insee code */
     commune?: string;
     postalCode?: string;

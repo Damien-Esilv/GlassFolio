@@ -1,11 +1,13 @@
 /**
- * The demo vault's loan (Epic E09, TGLA-300): a 20-year amortizing mortgage taken three years ago, paid
- * from the demo checking account, and a 5-year car loan of 20 000 € taken 14 months ago (TGLA-337).
+ * The demo vault's loans (Epic E09, TGLA-300): a 20-year amortizing mortgage taken three years ago, paid
+ * from the demo checking account, the loan of the studio that is let (TGLA-391), and a 5-year car loan of 20 000 €
+ * taken 14 months ago (TGLA-337).
  * The mortgage is paid from the demo checking account. It points at the demo apartment of the asset classes (Epic E34) by id;
  * without that apartment the loan simply stands alone. Dated relative to now. Demo vault only.
  */
 import type { Liability } from '../types/liabilities';
 import { yearsAgoISO } from '../utils/demoDates';
+import { DEMO_STUDIO_ID, demoStudioBoughtAt } from './mockData.assets';
 import { DEMO_CHECKING_ACCOUNT_ID } from './mockData.cashflow';
 
 /** Id of the demo apartment (src/services/mockData.assets.ts on the asset classes branch). */
@@ -34,6 +36,26 @@ export function buildDemoLiabilities(now: Date = new Date()): Liability[] {
             events: [],
             createdAt: startedAt,
             updatedAt: startedAt,
+        },
+        {
+            id: 'liab-demo-studio',
+            ownerId: 'default-user',
+            name: 'Prêt studio Villeurbanne',
+            kind: 'amortizing',
+            currency: 'EUR',
+            principal: 70000,
+            annualRate: 3.6,
+            startDate: demoStudioBoughtAt(now).slice(0, 10),
+            durationMonths: 240,
+            fees: 700,
+            share: 1,
+            insurance: { mode: 'initial', annualRate: 0.3 },
+            linkedInstrumentId: DEMO_STUDIO_ID,
+            paymentAccountId: DEMO_CHECKING_ACCOUNT_ID,
+            lender: 'Crédit Agricole',
+            events: [],
+            createdAt: demoStudioBoughtAt(now),
+            updatedAt: demoStudioBoughtAt(now),
         },
         {
             id: 'liab-demo-car',

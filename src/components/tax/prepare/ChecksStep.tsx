@@ -2,8 +2,9 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle, Info } from 'lucide-react';
+import { usePersonName } from '../../../hooks/usePersonName';
 import { AnomalyPanel, useReportFormat } from '../TaxReportView';
-import { Card, usePersonName, type StepProps } from './shared';
+import { Card, type StepProps } from './shared';
 
 export const ChecksStep: React.FC<StepProps> = ({ prepared, onChange, goTo }) => {
     const { t } = useTranslation();

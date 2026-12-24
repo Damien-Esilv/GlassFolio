@@ -14,6 +14,7 @@ import { ukDeclaration } from './declaration';
 import { ukHousehold } from './household';
 import { buildUkLevers } from './levers';
 import { buildUkGuide } from './guide';
+import { ukWindfalls } from './windfalls';
 
 export const UK_NATIONS = ['england', 'wales', 'northern_ireland', 'scotland'] as const;
 export type UkNation = typeof UK_NATIONS[number];
@@ -77,7 +78,9 @@ export const ukJurisdiction: TaxJurisdictionModule<UkTaxProfile> = {
     },
     household: ukHousehold,
     declaration: ukDeclaration,
+    windfalls: ukWindfalls,
     rentalKinds: ['let', 'lodger'],
+    rentalKindOf: () => 'let',
     rentalFields: kind => (kind === 'lodger' ? ['rents'] : ['rents', 'management', 'insurance', 'repairs', 'condominium', 'otherCosts', 'loanInterest', 'earlierLosses']),
     wrappers: [
         { id: 'GIA', labelKey: 'tax:jurisdictions.wrappers.GIA', treatment: 'taxable' },

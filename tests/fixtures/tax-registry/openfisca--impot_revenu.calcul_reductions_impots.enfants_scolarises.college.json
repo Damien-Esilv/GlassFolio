@@ -1,0 +1,9 @@
+{
+  "id": "impot_revenu.calcul_reductions_impots.enfants_scolarises.college",
+  "values": {
+    "1991-01-01": null,
+    "1992-01-01": 400,
+    "2001-01-01": 61
+  },
+  "lastValueStillValidOn": "2025-02-25"
+}

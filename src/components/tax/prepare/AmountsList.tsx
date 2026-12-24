@@ -7,9 +7,10 @@ import { useTranslation } from 'react-i18next';
 import { Pencil, Plus } from 'lucide-react';
 import Button from '../../Button';
 import { useReportFormat } from '../TaxReportView';
+import { usePersonName } from '../../../hooks/usePersonName';
 import { declarationService } from '../../../services/tax/declaration/declarationService';
 import type { AmountSource, DeclarationField, DeclaredAmount } from '../../../services/tax/declaration/declaration';
-import { readAmount, SelectField, TextField, usePersonName, type StepProps } from './shared';
+import { readAmount, SelectField, TextField, type StepProps } from './shared';
 
 const SOURCE_TONE: Record<AmountSource, string> = {
     manual: 'bg-brand/10 text-brand',
@@ -58,7 +59,7 @@ const AmountRow: React.FC<{ item: Item; money: (value: number) => string; save: 
                         {typed !== undefined && <button type="button" className="font-medium text-brand hover:underline" onClick={() => { void save(concept, null); }}>{t('tax:prepare.amounts.reset')}</button>}
                     </div>
                 </div>
-                <span className="text-sm font-semibold tabular-nums text-primary">{show(value?.amount ?? typed ?? 0)}</span>
+                <span className="ml-auto text-sm font-semibold tabular-nums text-primary">{show(value?.amount ?? typed ?? 0)}</span>
                 {!value?.derived && (
                     <Button size="sm" variant="ghost" aria-label={t('tax:prepare.amounts.edit', { name: label })} aria-expanded={text !== null}
                         onClick={() => { setInvalid(false); setText(text === null ? String(value?.amount ?? typed ?? '') : null); }}>
@@ -81,7 +82,7 @@ const AmountRow: React.FC<{ item: Item; money: (value: number) => string; save: 
 export const AmountsList: React.FC<StepProps & { step: 'income' | 'charges' }> = ({ prepared, step, onChange }) => {
     const { t } = useTranslation();
     const personName = usePersonName();
-    const { declaration, answers } = prepared;
+    const { declaration, answers, returnId } = prepared;
     const { jurisdiction, taxYear, amounts, fields } = declaration;
     const { money } = useReportFormat(declaration.currency, { wholeAmounts: true });
     const [concept, setConcept] = useState('');
@@ -89,11 +90,11 @@ export const AmountsList: React.FC<StepProps & { step: 'income' | 'charges' }> =
     const [invalid, setInvalid] = useState(false);
 
     const save = async (target: string, amount: number | null): Promise<void> => {
-        await declarationService.setAmount(jurisdiction, taxYear, target, amount);
+        await declarationService.setAmount(jurisdiction, taxYear, target, amount, returnId);
         onChange();
     };
     const keepApp = async (target: string, keep: boolean): Promise<void> => {
-        await declarationService.keepAppAmount(jurisdiction, taxYear, target, keep);
+        await declarationService.keepAppAmount(jurisdiction, taxYear, target, keep, returnId);
         onChange();
     };
 

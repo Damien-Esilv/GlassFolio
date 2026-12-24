@@ -4,6 +4,7 @@ import { CONFIRMED_STEPS, type PreparedDeclaration } from '../../../src/services
 import { summarizeEarnedIncome, type EarnedIncomeEntry } from '../../../src/services/tax/engine/earnedIncome';
 import type { TaxLine, TaxReport } from '../../../src/services/tax/engine/report';
 import type { HouseholdMember, HouseholdYear } from '../../../src/services/tax/household/household';
+import type { ReturnPlan } from '../../../src/services/tax/jurisdictions/types';
 import type { TaxDocument } from '../../../src/services/tax/documents/taxDocumentService';
 import type { RentalYear } from '../../../src/services/tax/rental/rentalYear';
 import { getJurisdiction, type JurisdictionId } from '../../../src/services/tax/jurisdictions';
@@ -54,6 +55,7 @@ export function declarationContext({ jurisdiction = 'FR', income = [], costs, li
         birthDates: Object.fromEntries([...(year?.birthDate ? [['self', year.birthDate]] : []), ...householdMembers.flatMap(member => (member.birthDate ? [[member.id, member.birthDate]] : []))]),
         documents: [],
         spotted: [],
+        windfalls: [],
         accounts: [{ id: 'broker-account', instituteId: 'broker', wrapper: 'CTO' }, { id: 'abroad-account', instituteId: 'abroad', wrapper: 'CTO' }],
         institutions: [{ id: 'broker', name: 'Courtier Paris', type: 'broker', country: 'FR' }, { id: 'abroad', name: 'Broker Dublin', type: 'broker', country: 'IE' }],
         properties: [],
@@ -65,12 +67,34 @@ export function declarationContext({ jurisdiction = 'FR', income = [], costs, li
 /** What the page receives, built by the country's own module from a context. */
 export function preparedDeclaration(input: ContextInput = {}): PreparedDeclaration {
     const context = declarationContext(input);
+    const declaration = getJurisdiction(input.jurisdiction ?? 'FR').declaration.build(context);
     return {
-        declaration: getJurisdiction(input.jurisdiction ?? 'FR').declaration.build(context),
+        declaration,
+        returnId: 'own',
+        scope: { members: context.members, household: context.household },
+        returns: [{ id: 'own', name: '', state: 'none', total: declaration.tax.total }],
         answers: context.answers,
         progress: { state: 'none', steps: CONFIRMED_STEPS.map(id => ({ id, status: 'todo' })), confirmed: 0, toCheck: 0 },
         report: context.report,
         properties: context.properties,
         institutions: context.institutions,
     };
+}
+
+/** The returns of a year in turn, each with the income of the people it covers, as the service gathers them (TGLA-388). */
+export function returnsOf({ household, householdMembers = [], income = [], ...over }: ContextInput & { household: Partial<HouseholdYear> }): Array<{ plan: ReturnPlan; context: DeclarationContext }> {
+    const whole = declarationContext({ household, householdMembers, ...over });
+    const year = whole.household!;
+    const spec = getJurisdiction('FR').household;
+    const contextOf = (plan: ReturnPlan): DeclarationContext => ({
+        ...whole, main: plan.main, household: plan.household, members: plan.members, ...(plan.period ? { period: plan.period } : {}),
+        birthDates: { ...whole.birthDates, ...(plan.main !== 'self' && plan.household.birthDate ? { [plan.main]: plan.household.birthDate } : {}) },
+        earnedIncome: summarizeEarnedIncome(income.filter(({ memberId }) => plan.members.includes(memberId ?? 'self'))),
+    });
+    const apart = spec.returns(householdMembers, { ...year, separateReturns: true }, whole.taxYear);
+    const own = apart.find(({ id }) => id === 'own');
+    const partner = apart.find(({ id }) => id === 'partner');
+    const joint = year.unionDate ? contextOf(spec.returns(householdMembers, { ...year, separateReturns: false }, whole.taxYear)[0]) : undefined;
+    const couple = own && partner ? { couple: { year, own: contextOf(own), partner: contextOf(partner), ...(joint ? { joint } : {}) } } : {};
+    return spec.returns(householdMembers, year, whole.taxYear).map(plan => ({ plan, context: { ...contextOf(plan), ...couple } }));
 }

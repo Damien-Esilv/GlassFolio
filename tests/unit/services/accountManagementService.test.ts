@@ -47,6 +47,19 @@ describe('accountManagementService', () => {
     expect(list[1].accounts[0]).toMatchObject({ name: 'CTO', operations: 2, syncedBy: null });
   });
 
+  it('proposes what it knows of an institution, only when one company holds all its accounts (TGLA-392)', async () => {
+    const known = async (name: string): Promise<string | undefined> => {
+      await accountManagementService.renameInstitution('inst-old', name);
+      return (await accountManagementService.listInstitutions()).find(({ id }) => id === 'inst-old')?.known?.legalName;
+    };
+    expect(await known('Old broker')).toBeUndefined();
+    expect(await known('Degiro')).toBe('flatexDEGIRO Bank Dutch Branch');
+    db.saveAccounts([...db.getAccounts(), { id: 'acc-cash', ownerId: 'u', instituteId: 'inst-old', name: 'Courant', type: 'checking', defaultCurrency: 'EUR', isActive: true } as never]);
+    expect(await known('Degiro')).toBe('flatexDEGIRO Bank Dutch Branch');
+    // Its shares and its current accounts are not with the same company
+    expect(await known('Revolut')).toBeUndefined();
+  });
+
   it('renames an institution and an account, never to an empty name', async () => {
     expect(await accountManagementService.renameInstitution('inst-old', '  Degiro ')).toEqual({ success: true });
     expect(await accountManagementService.renameAccount('acc-cto', 'CTO Degiro')).toEqual({ success: true });

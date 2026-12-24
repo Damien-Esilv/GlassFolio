@@ -64,6 +64,39 @@ describe('the British return', () => {
         expect(typed.tax.lines).toContainEqual(expect.objectContaining({ key: 'ukChildBenefitCharge', amount: 677 }));
     });
 
+    describe('every kind of couple (TGLA-388)', () => {
+        const householdMembers = [{ id: 'partner', relation: 'partner' as const, name: 'Alex' }, { id: 'kid', relation: 'child' as const, name: 'Lou' }];
+        const partnerIncome = summarizeEarnedIncome([salary(11_500)]);
+
+        it('gives no Marriage Allowance to two people living together, and says so', () => {
+            const declaration = build({ household: { status: 'single', cohabiting: true }, householdMembers, income: [salary(20_000)], partnerIncome });
+            expect(declaration.choices).toEqual([]);
+            expect(declaration.checks.map(check => check.key)).toContain('ukCohabiting');
+        });
+
+        it('still offers it the year a partner dies', () => {
+            const household = { status: 'widowed' as const, deathDate: '2025-09-10' };
+            expect(build({ household, householdMembers, income: [salary(20_000)], partnerIncome }).choices[0]).toMatchObject({ id: 'marriageAllowance', best: 'receive', saving: 214 });
+            expect(build({ household: { status: 'widowed' }, householdMembers, income: [salary(20_000)], partnerIncome }).choices).toEqual([]);
+        });
+
+        it('leaves the allowance of a survivor who had given part of it as it was', () => {
+            const household = { status: 'widowed' as const, deathDate: '2025-09-10' };
+            const input: ContextInput = { household, householdMembers, income: [salary(12_500)], partnerIncome: summarizeEarnedIncome([salary(20_000)]) };
+            const given = build({ ...input, answers: { amounts: {}, keepApp: [], choices: { marriageAllowance: 'give' } } });
+            expect(given.choices[0]).toMatchObject({ best: 'give', chosen: 'give', saving: 252 });
+            expect(given.tax.total).toBe(0);
+        });
+
+        it('leaves the child benefit charge to the partner who earns more, married or not', () => {
+            const household = { status: 'single' as const, cohabiting: true, dependants: [{ memberId: 'kid', care: 'full' as const }] };
+            const keys = (theirs: number): string[] => build({ household, householdMembers, income: [salary(70_000)], partnerIncome: summarizeEarnedIncome([salary(theirs)]) }).checks.map(check => check.key);
+            expect(keys(80_000)).toContain('ukChildBenefitPartner');
+            expect(keys(80_000)).not.toContain('ukChildBenefit');
+            expect(keys(40_000)).toContain('ukChildBenefit');
+        });
+    });
+
     it('lists the documents to get', () => {
         expect(build({ income: [salary(30_000)], rentals: [ukRental({ name: 'Flat' })] }).documents).toEqual([
             { kind: 'uk_p60', received: true }, { kind: 'uk_rental_statement', name: 'Flat', received: false }, { kind: 'uk_mortgage_interest', name: 'Flat', received: false },

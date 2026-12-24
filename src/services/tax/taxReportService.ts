@@ -16,9 +16,23 @@ import { TAX_ENGINE_VERSION, type TaxReport } from './engine/report';
 import type { TaxComputationInput } from './engine/transactions';
 import { loadCryptoPrices, setManualPrices, type CryptoPriceRequest, type ManualPrice } from './collect/historicalPrices';
 import { loadTaxRates } from './collect/historicalRates';
-import { allocateToReturn } from './household/household';
+import { allocateToReturn, type HouseholdYear, type ReturnPeriod } from './household/household';
 import { householdService } from './household/householdService';
 import { earnedIncomeService } from './income/earnedIncomeService';
+import { appliedChanges, ratesPrint, supposing, type RateChange } from './registry/rateCorrections';
+
+/** One return of a year, when its household files several (TGLA-388). */
+export interface ReturnScope {
+    /** The person of its first column */
+    main?: string;
+    /** Who it covers; null while the household is unknown */
+    members: readonly string[] | null;
+    /** The household as that return states it */
+    household: HouseholdYear | null;
+    period?: ReturnPeriod;
+    /** Rates to compute it with instead of the ones in force: what a change does (TGLA-393) */
+    rates?: readonly RateChange[];
+}
 
 export class TaxProfileMissingError extends Error {
     constructor() {
@@ -109,10 +123,10 @@ export const taxReportService = {
      * The profile a tax year is computed with: the household of that year replaces what was typed by hand (shares,
      * family status). Null when no country is chosen.
      */
-    profileOf(profile: FiscalProfile | undefined, taxYear: string): object | null {
+    profileOf(profile: FiscalProfile | undefined, taxYear: string, scope?: ReturnScope): object | null {
         const resolved = taxReportService.resolveProfile(profile);
         if (!resolved) return null;
-        const year = householdService.yearOf(resolved.jurisdiction, taxYear);
+        const year = scope ? scope.household : householdService.yearOf(resolved.jurisdiction, taxYear);
         if (!year) return resolved.profile;
         const { applyTo } = getJurisdiction(resolved.jurisdiction).household as HouseholdSpec<object>;
         return applyTo(resolved.profile, householdService.members(), year);
@@ -141,8 +155,8 @@ export const taxReportService = {
         return resolved ? getJurisdiction(resolved.jurisdiction).taxYear.supported(todayIso.slice(0, 10)) : [];
     },
 
-    /** The report of a tax year, computed by the profile's jurisdiction. `only`: the return of these members instead of the household's (the year of a union). */
-    async getTaxReport(taxYear: string, profile: FiscalProfile | undefined, only?: readonly string[]): Promise<TaxReport> {
+    /** The report of a tax year, computed by the profile's jurisdiction. `scope`: one of its returns instead of the household as a whole. */
+    async getTaxReport(taxYear: string, profile: FiscalProfile | undefined, scope?: ReturnScope): Promise<TaxReport> {
         const resolved = taxReportService.resolveProfile(profile);
         if (!resolved) throw new TaxProfileMissingError();
         const module = getJurisdiction(resolved.jurisdiction);
@@ -151,12 +165,13 @@ export const taxReportService = {
         // The former single income figure of the profile becomes a line of the year in course, once (TGLA-374)
         const legacyIncome = (resolved.profile as { otherTaxableIncome?: number }).otherTaxableIncome;
         earnedIncomeService.migrateLegacy(resolved.jurisdiction, module.taxYear.containing(new Date().toISOString()), legacyIncome);
-        const yearProfile = taxReportService.profileOf(profile, taxYear) ?? resolved.profile;
-        const members = only ?? taxReportService.returnMembers(resolved.jurisdiction, taxYear);
-        const earnedIncome = earnedIncomeService.yearSummary(resolved.jurisdiction, taxYear, members);
+        const yearProfile = taxReportService.profileOf(profile, taxYear, scope) ?? resolved.profile;
+        const members = scope ? scope.members : taxReportService.returnMembers(resolved.jurisdiction, taxYear);
+        const { main, period, rates: supposed } = scope ?? {};
+        const earnedIncome = earnedIncomeService.yearSummary(resolved.jurisdiction, taxYear, members, period);
         const birthDates = householdService.birthDates(resolved.jurisdiction, taxYear);
         const dataVersion = db.getDataVersion();
-        const key = JSON.stringify([resolved.jurisdiction, resolved.subdivisionId, yearProfile, members, taxYear, TAX_ENGINE_VERSION, earnedIncome, birthDates]);
+        const key = JSON.stringify([resolved.jurisdiction, resolved.subdivisionId, yearProfile, members, taxYear, TAX_ENGINE_VERSION, earnedIncome, birthDates, main, period, supposed ? supposed.map(({ id, value }) => [id, value]) : ratesPrint()]);
         const cached = cache.get(key);
         if (cached && cached.dataVersion === dataVersion && Date.now() < (cached.expiresAt ?? Infinity)) return cached.report;
         const flightKey = `${key}:${dataVersion}`;
@@ -172,12 +187,12 @@ export const taxReportService = {
                 const instruments = db.getInstruments();
                 const currency = module.currency;
                 const rates = await loadTaxRates(currency, foreignCurrencies(transactions, accounts, instruments, window.end, currency));
-                const compute = module.compute as (input: TaxComputationInput, options: { taxYear: string; profile: object; subdivisionId?: string | null; earnedIncome: EarnedIncomeYear; birthDates: Record<string, string> }) => TaxReport;
+                const compute = module.compute as (input: TaxComputationInput, options: { taxYear: string; profile: object; subdivisionId?: string | null; earnedIncome: EarnedIncomeYear; birthDates: Record<string, string>; main?: string; period?: ReturnPeriod }) => TaxReport;
                 const run = (): Promise<{ result: TaxReport; complete: boolean }> => computeWithPrices(
-                    cryptoPriceAt => compute(
+                    cryptoPriceAt => supposing(supposed ?? appliedChanges(), () => compute(
                         { transactions, accounts, institutes, instruments, rateLookup: rates.lookup, cryptoPriceAt },
-                        { taxYear, profile: yearProfile, subdivisionId: resolved.subdivisionId, earnedIncome, birthDates },
-                    ),
+                        { taxYear, profile: yearProfile, subdivisionId: resolved.subdivisionId, earnedIncome, birthDates, ...(main ? { main } : {}), ...(period ? { period } : {}) },
+                    )),
                     coinIds(transactions, instruments),
                     currency,
                 );

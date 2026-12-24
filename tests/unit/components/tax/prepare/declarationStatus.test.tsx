@@ -33,4 +33,14 @@ describe('DeclarationStatus', () => {
         show({ state: 'ready', completedAt: '2026-04-20', toCheck: 0 });
         expect(await screen.findByText('tax:prepare.summary.ready')).toBeInTheDocument();
     });
+    it('is ready only once both returns of the year are (TGLA-388)', async () => {
+        const prepared = preparedDeclaration();
+        vi.spyOn(declarationService, 'load').mockResolvedValue({
+            ...prepared, progress: { ...prepared.progress, state: 'ready', completedAt: '2026-04-20' },
+            returns: [{ id: 'before', name: '', state: 'ready', total: 0, completedAt: '2026-04-20' }, { id: 'after', name: '', state: 'started', total: 0 }],
+        });
+        render(<MemoryRouter><DeclarationStatus taxYear="2025" profile={{}} /></MemoryRouter>);
+        expect(await screen.findByText('tax:prepare.state.returnsReady:1')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'tax:prepare.state.resume' })).toBeInTheDocument();
+    });
 });

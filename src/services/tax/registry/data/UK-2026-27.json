@@ -2,7 +2,7 @@
     "schemaVersion": 1,
     "countryCode": "UK",
     "taxYear": "2026-27",
-    "revision": 5,
+    "revision": 6,
     "status": "final",
     "currency": "GBP",
     "period": {
@@ -206,6 +206,51 @@
             "officialReference": "Taxes Management Act 1970, s. 8",
             "effectiveFrom": "2026-04-06",
             "lastVerifiedAt": "2026-12-23",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-inheritance-tax",
+            "sourceName": "GOV.UK — Inheritance Tax",
+            "sourceUrl": "https://www.gov.uk/inheritance-tax",
+            "officialReference": "Inheritance Tax Act 1984, s. 7 and Sch. 1",
+            "effectiveFrom": "2009-04-06",
+            "lastVerifiedAt": "2026-12-24",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-gifts",
+            "sourceName": "GOV.UK — Inheritance Tax on gifts",
+            "sourceUrl": "https://www.gov.uk/inheritance-tax/gifts",
+            "officialReference": "Inheritance Tax Act 1984, s. 3A, 7 and 19",
+            "effectiveFrom": "2009-04-06",
+            "lastVerifiedAt": "2026-12-24",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-child-savings",
+            "sourceName": "GOV.UK — Savings accounts for children",
+            "sourceUrl": "https://www.gov.uk/savings-for-children",
+            "officialReference": "Income Tax (Trading and Other Income) Act 2005, s. 629",
+            "effectiveFrom": "2005-04-06",
+            "lastVerifiedAt": "2026-12-24",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-gambling",
+            "sourceName": "HMRC — Business Income Manual, betting and gambling",
+            "sourceUrl": "https://www.gov.uk/hmrc-internal-manuals/business-income-manual/bim22017",
+            "officialReference": "HMRC Business Income Manual, BIM22017",
+            "effectiveFrom": "2009-04-06",
+            "lastVerifiedAt": "2026-12-24",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-inheriting",
+            "sourceName": "GOV.UK — Tax on property, money and shares you inherit",
+            "sourceUrl": "https://www.gov.uk/tax-property-money-shares-you-inherit",
+            "officialReference": "Inheritance Tax Act 1984, s. 200",
+            "effectiveFrom": "2009-04-06",
+            "lastVerifiedAt": "2026-12-24",
             "retrievedVia": "manual"
         }
     ],
@@ -412,6 +457,29 @@
                 "kind": "rate",
                 "value": 0.8,
                 "sourceId": "govuk-payments-on-account"
+            }
+        },
+        "gifts": {
+            "estateThreshold": {
+                "kind": "amount",
+                "value": 325000,
+                "sourceId": "govuk-inheritance-tax"
+            },
+            "estateRate": {
+                "kind": "rate",
+                "value": 0.4,
+                "sourceId": "govuk-inheritance-tax"
+            },
+            "forgottenAfter": {
+                "kind": "count",
+                "value": 7,
+                "unit": "years",
+                "sourceId": "govuk-gifts"
+            },
+            "childInterestLimit": {
+                "kind": "amount",
+                "value": 100,
+                "sourceId": "govuk-child-savings"
             }
         },
         "marriageAllowance": {

@@ -5,6 +5,7 @@ import type { FiscalProfile } from '../types/types.backend';
 import type { TaxReport } from '../services/tax/engine/report';
 import { getJurisdiction, type JurisdictionId } from '../services/tax/jurisdictions';
 import { taxReportService } from '../services/tax/taxReportService';
+import { useRatesPrint } from './useTaxRates';
 
 const EMPTY_PROFILE: FiscalProfile = Object.freeze({});
 
@@ -52,10 +53,11 @@ export function useTaxYear(options: TaxReportOptions = {}): TaxYearState {
     return { profile, jurisdiction, subdivisionId: resolved?.subdivisionId ?? undefined, years, taxYear, setTaxYear };
 }
 
-/** The tax report of that year (Epic E55). Recomputed when the profile, the year or the data change. */
+/** The tax report of that year (Epic E55). Recomputed when the profile, the year, the rates or the data change. */
 export function useTaxReport(options: TaxReportOptions = {}): TaxReportState {
     const { profile, jurisdiction, years, taxYear, setTaxYear } = useTaxYear(options);
     const profileKey = JSON.stringify(profile);
+    const rates = useRatesPrint();
 
     const [report, setReport] = useState<TaxReport | null>(null);
     const [isLoading, setIsLoading] = useState(Boolean(jurisdiction));
@@ -79,7 +81,7 @@ export function useTaxReport(options: TaxReportOptions = {}): TaxReportState {
         return () => {
             cancelled = true;
         };
-    }, [jurisdiction, taxYear, profileKey, version]); // eslint-disable-line react-hooks/exhaustive-deps -- profile is read through profileKey
+    }, [jurisdiction, taxYear, profileKey, rates, version]); // eslint-disable-line react-hooks/exhaustive-deps -- profile is read through profileKey
 
     const refresh = (): void => setVersion(value => value + 1);
 
