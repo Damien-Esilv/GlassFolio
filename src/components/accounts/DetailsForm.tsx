@@ -12,6 +12,8 @@ export interface DetailField<K extends string> {
     /** Last day accepted by a date */
     max?: string;
     hasHelp?: boolean;
+    /** Choices of a list; a text or a date without them */
+    options?: ReadonlyArray<{ value: string; label: string }>;
 }
 
 const inputClass = 'w-full px-3 py-1.5 rounded-lg text-sm bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
@@ -57,8 +59,15 @@ export function DetailsForm<K extends string>({ name, fields, onSave, onClose }:
                 {fields.map(field => (
                     <div key={field.key}>
                         <label htmlFor={`${id}-${field.key}`} className="block text-xs font-medium text-secondary mb-1">{t(`settings:accounts.fields.${field.key as string}`)}</label>
-                        <input id={`${id}-${field.key}`} type={field.type ?? 'text'} max={field.max} value={values[field.key]} autoComplete="off" className={inputClass}
-                            aria-describedby={field.hasHelp ? `${id}-${field.key}-help` : undefined} onChange={event => setValues(current => ({ ...current, [field.key]: event.target.value }))} />
+                        {field.options ? (
+                            <select id={`${id}-${field.key}`} value={values[field.key]} className={inputClass} aria-describedby={field.hasHelp ? `${id}-${field.key}-help` : undefined}
+                                onChange={event => setValues(current => ({ ...current, [field.key]: event.target.value }))}>
+                                {field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                            </select>
+                        ) : (
+                            <input id={`${id}-${field.key}`} type={field.type ?? 'text'} max={field.max} value={values[field.key]} autoComplete="off" className={inputClass}
+                                aria-describedby={field.hasHelp ? `${id}-${field.key}-help` : undefined} onChange={event => setValues(current => ({ ...current, [field.key]: event.target.value }))} />
+                        )}
                         {field.hasHelp && <p id={`${id}-${field.key}-help`} className="text-xs text-tertiary mt-1">{t(`settings:accounts.fieldHelp.${field.key as string}`)}</p>}
                     </div>
                 ))}

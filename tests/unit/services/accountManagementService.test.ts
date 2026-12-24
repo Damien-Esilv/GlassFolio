@@ -133,6 +133,13 @@ describe('what a declaration asks about an institution and an account (TGLA-360)
     expect((await account('acc-cto')).numberEnding).toBe('3456');
   });
 
+  it('records who holds an account, the user again when emptied', async () => {
+    expect(await accountManagementService.setAccountDetails('acc-cto', { holderId: 'joint' })).toEqual({ success: true });
+    expect(await account('acc-cto')).toMatchObject({ holderId: 'joint' });
+    await accountManagementService.setAccountDetails('acc-cto', { holderId: 'self' });
+    expect(await account('acc-cto')).not.toHaveProperty('holderId');
+  });
+
   it('a closed account is no longer offered for new entries, until its closing date is removed', async () => {
     await accountManagementService.setAccountDetails('acc-cto', { closedAt: '2025-03-31' });
     expect(db.getAccountById('acc-cto')).toMatchObject({ closedAt: '2025-03-31', isActive: false });

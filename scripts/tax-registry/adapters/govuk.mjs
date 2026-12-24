@@ -33,6 +33,11 @@ export const UK_FIGURE_CHECKS = Object.freeze([
   { path: 'savings.startingRateBand', page: 'apply-tax-free-interest-on-savings', text: (p) => pounds(p.savings.startingRateBand.value) },
   { path: 'isa.annualAllowance', page: 'individual-savings-accounts', text: (p) => pounds(p.isa.annualAllowance.value) },
   { path: 'isa.lifetimeIsaAllowance', page: 'lifetime-isa', text: (p) => pounds(p.isa.lifetimeIsaAllowance.value) },
+  { path: 'marriageAllowance.transfer', page: 'marriage-allowance', text: (p) => pounds(p.marriageAllowance.transfer.value) },
+  { path: 'childBenefitCharge.threshold', page: 'child-benefit-tax-charge', text: (p) => pounds(p.childBenefitCharge.threshold.value) },
+  { path: 'childBenefitCharge.fullChargeFrom', page: 'child-benefit-tax-charge', text: (p) => pounds(p.childBenefitCharge.fullChargeFrom.value) },
+  { path: 'childBenefitCharge.eldestWeekly', page: 'child-benefit', text: (p) => `£${p.childBenefitCharge.eldestWeekly.value.toFixed(2)}` },
+  { path: 'childBenefitCharge.otherWeekly', page: 'child-benefit', text: (p) => `£${p.childBenefitCharge.otherWeekly.value.toFixed(2)}` },
 ]);
 
 export const UK_PAGES = Object.freeze([...new Set(UK_FIGURE_CHECKS.map((check) => check.page))].sort());

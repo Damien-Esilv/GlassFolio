@@ -18,15 +18,15 @@ import { getRegistryInfo, resolveRegistryEntry } from '../../tax/registry/loadRe
 import { listParams } from '../../tax/registry/schema';
 import { taxReportService } from '../../tax/taxReportService';
 
-interface ToolFailure {
+export interface ToolFailure {
   success: false;
   error: string;
   supportedYears?: string[];
   supported?: string[];
 }
 
-const PROFILE_MISSING: ToolFailure = Object.freeze({ success: false, error: 'profile_missing' }) as ToolFailure;
-const TAX_YEAR_HELP = 'Tax year: "2025" in France (calendar year), "2025-26" in the United Kingdom (6 April to 5 April)';
+export const PROFILE_MISSING: ToolFailure = Object.freeze({ success: false, error: 'profile_missing' }) as ToolFailure;
+export const TAX_YEAR_HELP = 'Tax year: "2025" in France (calendar year), "2025-26" in the United Kingdom (6 April to 5 April)';
 const LAST_YEAR_DEFAULT = `${TAX_YEAR_HELP}. Defaults to the last complete year, the one to declare.`;
 const NO_PROFILE_HELP = 'Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.';
 const PAGE_SIZE = 50;
@@ -36,9 +36,9 @@ const MAX_ANOMALY_OPERATIONS = 25;
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
-const userFiscalProfile = async (): Promise<FiscalProfile | undefined> => (await userRepository.getUser().catch(() => null))?.preferences?.fiscalProfile;
+export const userFiscalProfile = async (): Promise<FiscalProfile | undefined> => (await userRepository.getUser().catch(() => null))?.preferences?.fiscalProfile;
 
-function translator(context?: AIExecutionContext): { t: ReportTranslate; language: string } {
+export function translator(context?: AIExecutionContext): { t: ReportTranslate; language: string } {
   const language = context?.language ?? (i18n.language?.startsWith('fr') ? 'fr' : 'en');
   const fixed = i18n.getFixedT(language);
   return { t: (key, params) => String(fixed(key, params ?? {})), language };
@@ -332,6 +332,9 @@ export const ANOMALY_TOOLS: Readonly<Record<string, readonly string[]>> = {
   fxRateMissing: [],
   institutionCountryMissing: ['set_institution_country'],
   movableDetailsMissing: ['update_instrument'],
+  studentAgeUnknown: ['set_household'],
+  studentTooOld: ['set_earned_income'],
+  trainingLimitShared: [],
   peaOpenDateMissing: ['set_account_details'],
   peaValuationApproximated: [],
   ratesCarriedOver: [],
@@ -491,7 +494,7 @@ export const simulateTaxImpactTool: AIToolDefinition<
     if (date && (date < report.period.start || date > report.period.end)) return { success: false, error: 'sale_date_outside_year' };
     const resolved = taxReportService.resolveProfile(profile)!;
     const simulate = getJurisdiction(resolved.jurisdiction).simulateGain as (report: TaxReport, profile: object, request: object) => ReturnType<ReturnType<typeof getJurisdiction>['simulateGain']>;
-    const { tax, taxableGain, detail } = simulate(report, resolved.profile, {
+    const { tax, taxableGain, detail } = simulate(report, taxReportService.profileOf(profile, report.taxYear) ?? resolved.profile, {
       gain: grossGain,
       asset: params.assetType === 'crypto' ? 'crypto' : 'securities',
       ...(Number(params.saleAmount) > 0 ? { proceeds: Number(params.saleAmount) } : {}),

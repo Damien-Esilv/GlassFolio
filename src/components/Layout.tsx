@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, PieChart, ArrowRightLeft, Settings, Bell, LogOut, User as UserIcon, ChevronDown, ChevronRight, Trophy, Briefcase, Menu, X, RefreshCw, BarChart3,
   TrendingUp, Telescope, Receipt, Coins, Scale, FileText, BookOpen, Lightbulb, MessageSquareText, Lock,
-  PanelLeftClose, PanelLeftOpen, Wallet, Landmark
+  PanelLeftClose, PanelLeftOpen, Wallet, Landmark, ClipboardCheck
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -564,6 +564,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
           {isFiscaliteExpanded && (
             <div className="mt-0.5 space-y-0.5">
+              <NavItem
+                path="/tax/prepare"
+                icon={ClipboardCheck}
+                name={t('navigation:menu.taxPrepare')}
+                indent
+                onClick={() => setIsMobileMenuOpen(false)}
+              />
               <NavItem
                 path="/tax/declaration"
                 icon={FileText}

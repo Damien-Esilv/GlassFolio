@@ -6,6 +6,7 @@
  * punctuation print as they are; any other character is replaced, never dropped silently.
  */
 import type { PDFFont, PDFPage } from 'pdf-lib';
+import type { Declaration } from '../declaration/declaration';
 import { boxText, type TaxFigure, type TaxReport } from '../engine/report';
 
 export type PdfBlock =
@@ -37,14 +38,52 @@ export interface PdfTexts {
     language: string;
     /** Today, already formatted */
     today: string;
+    /** Name of someone of the household, by id */
+    person?: (id: string) => string;
 }
 
 const SEVERITY_ORDER = ['blocking', 'warning', 'info'] as const;
 /** Figures that count disposals rather than sum money, as on the page */
 const COUNT_FIGURES = new Set(['disposals', 'exemptDisposals']);
 
-/** The report as blocks of translated text, in the order of the declaration page. */
-export function taxReportDocument(report: TaxReport, texts: PdfTexts): TaxPdfDocument {
+/** The return the user prepared: the tax of the year, the options taken, the points left to settle. */
+function declarationBlocks(declaration: Declaration, { t, money, params, person }: PdfTexts): PdfBlock[] {
+    const nameOf = (id: string | undefined): string => (id ? person?.(id) : undefined) ?? t(id ? 'tax:earnedIncome.memberUnnamed' : 'tax:earnedIncome.you');
+    const { tax, choices, checks } = declaration;
+    const outcome = tax.balance > 0 ? 'toPay' : tax.balance < 0 ? 'toReceive' : 'nothingLeft';
+    const label = (key: string): string => t(`tax:prepare.tax.${key}`);
+    const points = checks.filter(({ key }) => key !== 'reportAnomalies');
+    return [
+        { kind: 'heading', text: t('tax:prepare.summary.taxTitle') },
+        ...(declaration.complete ? [{
+            kind: 'figures' as const,
+            rows: [
+                ...tax.lines.map(({ key, amount }) => ({ label: label(key), value: money(amount) })),
+                { label: t('tax:prepare.summary.total'), value: money(tax.total), strong: true },
+                ...tax.alreadyPaid.map(({ key, amount }) => ({ label: label(key), value: money(-amount) })),
+                { label: t(`tax:prepare.summary.${outcome}`), value: money(Math.abs(tax.balance)), strong: true },
+            ],
+        }] : [{ kind: 'paragraph' as const, text: t(declaration.duty.status === 'attached' ? 'tax:prepare.summary.attached' : 'tax:prepare.summary.incomplete'), tone: 'warning' as const }]),
+        ...(choices.length > 0 ? [
+            { kind: 'subheading' as const, text: t('tax:prepare.steps.best') },
+            {
+                kind: 'list' as const,
+                items: choices.map(({ id, chosen, params: raw, memberId }) => {
+                    const base = `tax:prepare.choices.${id.split(':')[0]}`;
+                    const values = { ...params(raw), name: nameOf(memberId) };
+                    return { title: t(`${base}.title`, values), text: t(`${base}.options.${chosen}`, values) };
+                }),
+            },
+        ] : []),
+        ...(points.length > 0 ? [
+            { kind: 'subheading' as const, text: t('tax:prepare.checks.title') },
+            { kind: 'list' as const, items: points.map(({ key, params: raw, memberId }) => ({ text: t(`tax:prepare.checks.${key}`, { ...params(raw), ...(typeof raw?.count === 'number' ? { count: raw.count } : {}), name: nameOf(memberId) }) })) },
+        ] : []),
+    ];
+}
+
+/** The report as blocks of translated text, in the order of the declaration page; with the prepared return first. */
+export function taxReportDocument(report: TaxReport, texts: PdfTexts, declaration?: Declaration): TaxPdfDocument {
     const { t, money, params, date } = texts;
     const blocks: PdfBlock[] = [];
     const year = report.taxYear;
@@ -59,6 +98,10 @@ export function taxReportDocument(report: TaxReport, texts: PdfTexts): TaxPdfDoc
     });
 
     blocks.push({ kind: 'paragraph', text: t(`tax:report.disclaimer.${report.jurisdiction}`), tone: 'warning' });
+
+    if (declaration) blocks.push(...declarationBlocks(declaration, texts));
+    // The return has every box, those of the report included
+    const forms = declaration?.forms ?? report.forms;
 
     // ---- Summary ----
     blocks.push({ kind: 'heading', text: t('tax:pdf.summary') });
@@ -85,7 +128,7 @@ export function taxReportDocument(report: TaxReport, texts: PdfTexts): TaxPdfDoc
 
     // ---- Forms, box by box ----
     blocks.push({ kind: 'heading', text: t('tax:report.tabs.forms') });
-    if (report.forms.length === 0) blocks.push({ kind: 'paragraph', text: t('tax:report.noForms'), tone: 'muted' });
+    if (forms.length === 0) blocks.push({ kind: 'paragraph', text: t('tax:report.noForms'), tone: 'muted' });
     else blocks.push({ kind: 'paragraph', text: t('tax:report.formsIntro'), tone: 'muted' });
     const boxValue = (box: TaxReport['forms'][number]['boxes'][number]): string => {
         if (box.kind === 'text') return box.text && /^\d{4}-\d{2}-\d{2}$/.test(box.text) ? date(box.text) : boxText(box, t);
@@ -105,7 +148,7 @@ export function taxReportDocument(report: TaxReport, texts: PdfTexts): TaxPdfDoc
             boxValue(box),
         ]),
     });
-    for (const form of report.forms) {
+    for (const form of forms) {
         blocks.push({ kind: 'subheading', text: t(`tax:report.forms.${form.formId}`) });
         for (const note of form.notes ?? []) blocks.push({ kind: 'paragraph', text: t(`tax:report.notes.${note.key}`, params(note.params)), tone: 'muted' });
         if (form.boxes.length > 0) blocks.push(boxTable(form.boxes));
@@ -416,6 +459,6 @@ export async function renderTaxPdf(document: TaxPdfDocument): Promise<Uint8Array
 }
 
 /** The report's PDF, ready to save. */
-export async function buildTaxReportPdf(report: TaxReport, texts: PdfTexts): Promise<Uint8Array> {
-    return renderTaxPdf(taxReportDocument(report, texts));
+export async function buildTaxReportPdf(report: TaxReport, texts: PdfTexts, declaration?: Declaration): Promise<Uint8Array> {
+    return renderTaxPdf(taxReportDocument(report, texts, declaration));
 }

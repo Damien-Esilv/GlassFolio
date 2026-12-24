@@ -53,4 +53,12 @@ describe('approval of any other change', () => {
     expect(screen.queryByText('op-12')).toBeNull();
     expect(screen.getByText('and 2 more')).toBeTruthy();
   });
+
+  it('shows the words of the tool when it has some, instead of ids', () => {
+    const summary = [{ label: 'Box', values: ['7UF · Donations'] }, { label: 'People', values: ['Lou', 'Sam'] }];
+    render(<AIActionApprovalCard proposal={{ id: 'p3', type: 'set_declaration_amount', toolName: 'set_declaration_amount', params: { concept: 'donations' }, status: 'pending', previewData: {}, summary } as unknown as PendingActionProposal} onApprove={vi.fn()} onReject={vi.fn()} />);
+    expect(screen.getByText('7UF · Donations')).toBeTruthy();
+    expect(screen.getByText('Sam')).toBeTruthy();
+    expect(screen.queryByText('donations')).toBeNull();
+  });
 });

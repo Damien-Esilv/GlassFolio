@@ -21,7 +21,8 @@
         "declaration": "Aide Déclarative",
         "optimization": "Optimisation Fiscale",
         "taxGuide": "Guide Fiscal",
-        "settings": "Paramètres"
+        "settings": "Paramètres",
+        "taxPrepare": "Ma déclaration"
     },
     "header": {
         "proPlan": "Plan Pro",

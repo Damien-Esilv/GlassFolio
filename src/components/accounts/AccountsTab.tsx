@@ -14,6 +14,8 @@ import type { AccountType, WrapperType } from '../../types/types.backend';
 import { WrapperBadge } from '../icons/assets/WrapperBadge';
 import { INSTITUTION_COUNTRIES } from '../../constants/institutionCountries';
 import { localDay } from '../../services/portfolio/valuationHistory';
+import { JOINT_ID, PARTNER_ID, SELF_ID } from '../../services/tax/household/household';
+import { householdService } from '../../services/tax/household/householdService';
 import { formatLocalizedDay } from '../../utils/date';
 
 /** The value the cash-kind select sends for each account kind it offers. */
@@ -85,6 +87,9 @@ export const AccountsTab: React.FC = () => {
     const [error, setError] = useState('');
     /** The institution or account whose details are open, one at a time */
     const [detailsOf, setDetailsOf] = useState<string | null>(null);
+    const holders = householdService.holders().map(({ id, name }) => ({
+        value: id, label: id === SELF_ID || id === JOINT_ID ? t(`settings:accounts.holders.${id}`) : name || t(`settings:accounts.holders.${id === PARTNER_ID ? id : 'member'}`),
+    }));
     const toggleDetails = (id: string): void => setDetailsOf(current => (current === id ? null : id));
 
     const load = useCallback(async (): Promise<void> => setInstitutions(await accountManagementService.listInstitutions()), []);
@@ -266,6 +271,8 @@ export const AccountsTab: React.FC = () => {
                                                     { key: 'openedAt', type: 'date', value: account.openedAt?.slice(0, 10) ?? '', max: localDay() },
                                                     { key: 'closedAt', type: 'date', value: account.closedAt?.slice(0, 10) ?? '', max: localDay(), hasHelp: true },
                                                     { key: 'numberEnding', value: account.numberEnding ?? '', hasHelp: true },
+                                                    // Asked only once someone else is in the household (E58)
+                                                    ...(holders.length > 0 ? [{ key: 'holderId' as const, value: account.holderId ?? SELF_ID, hasHelp: true, options: holders }] : []),
                                                 ]}
                                                 onSave={values => saveDetails(accountManagementService.setAccountDetails(account.id, values))} />
                                         )}

@@ -536,11 +536,19 @@
       "website": "Site internet",
       "openedAt": "Date d'ouverture",
       "closedAt": "Date de clôture",
-      "numberEnding": "Fin du numéro de compte"
+      "numberEnding": "Fin du numéro de compte",
+      "holderId": "Titulaire"
     },
     "fieldHelp": {
       "closedAt": "Laissez vide tant que le compte est ouvert.",
-      "numberEnding": "Seuls les 4 derniers caractères sont gardés."
+      "numberEnding": "Seuls les 4 derniers caractères sont gardés.",
+      "holderId": "Chacun déclare ce que ses comptes ont rapporté. Un compte commun est partagé en deux si vous déclarez séparément."
+    },
+    "holders": {
+      "self": "Vous",
+      "partner": "Votre conjoint",
+      "member": "Autre personne du foyer",
+      "joint": "Compte commun"
     }
   }
 }

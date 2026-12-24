@@ -10,6 +10,8 @@ import { taxYearContaining, taxYearWindow, taxYearsUntil } from '../../core/taxY
 import type { Deadline, TaxJurisdictionModule } from '../types';
 import { simulateUkGain } from './capitalGainsTax';
 import { computeUkReport } from './compute';
+import { ukDeclaration } from './declaration';
+import { ukHousehold } from './household';
 import { buildUkLevers } from './levers';
 import { buildUkGuide } from './guide';
 
@@ -68,10 +70,15 @@ export const ukJurisdiction: TaxJurisdictionModule<UkTaxProfile> = {
     },
     earnedIncome: {
         kinds: ['salary', 'pension', 'unemployment', 'other'],
+        natures: {},
         actualExpenses: false,
         documents: ['uk_p60', 'uk_p45'],
         amountHintKey: 'tax:earnedIncome.amountHint.grossPay',
     },
+    household: ukHousehold,
+    declaration: ukDeclaration,
+    rentalKinds: ['let', 'lodger'],
+    rentalFields: kind => (kind === 'lodger' ? ['rents'] : ['rents', 'management', 'insurance', 'repairs', 'condominium', 'otherCosts', 'loanInterest', 'earlierLosses']),
     wrappers: [
         { id: 'GIA', labelKey: 'tax:jurisdictions.wrappers.GIA', treatment: 'taxable' },
         { id: 'ISA', labelKey: 'tax:jurisdictions.wrappers.ISA', treatment: 'exempt' },
@@ -80,6 +87,7 @@ export const ukJurisdiction: TaxJurisdictionModule<UkTaxProfile> = {
     ],
     forms: [
         { id: 'SA100', titleKey: 'tax:jurisdictions.forms.sa100', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-tax-return-sa100' },
+        { id: 'SA102', titleKey: 'tax:jurisdictions.forms.sa102', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-employment-sa102' },
         { id: 'SA108', titleKey: 'tax:jurisdictions.forms.sa108', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-capital-gains-summary-sa108' },
         { id: 'SA105', titleKey: 'tax:jurisdictions.forms.sa105', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-uk-property-sa105' },
         { id: 'SA106', titleKey: 'tax:jurisdictions.forms.sa106', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-foreign-sa106' },

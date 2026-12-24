@@ -375,7 +375,10 @@ jobs:
             #               when the PDF of the report is asked for; the engine, the FR and UK box sheets, the guide and
             #               its EN/FR texts (280 KB, was 61), the on-chain history of the wallets; the Mac measures
             #               6756 KB, develop 5752 KB (2026-12-23)
-            limit_kb: 6848
+            # 6848 -> 7168: "Prepare my return" (E58, TGLA-377..386): the household, the tax documents read on the
+            #               device, the year's rents, the whole tax of the household and its best choices, with the
+            #               EN/FR texts; the Mac measures 7052 KB (2026-12-23)
+            limit_kb: 7168
             landing: absent
             smoke: false
           - label: cloud-app
@@ -433,7 +436,10 @@ jobs:
             #               when the PDF of the report is asked for; the engine, the FR and UK box sheets, the guide and
             #               its EN/FR texts (280 KB, was 61), the on-chain history of the wallets; the Mac measures
             #               6756 KB, develop 5752 KB (2026-12-23)
-            limit_kb: 6848
+            # 6848 -> 7168: "Prepare my return" (E58, TGLA-377..386): the household, the tax documents read on the
+            #               device, the year's rents, the whole tax of the household and its best choices, with the
+            #               EN/FR texts; the Mac measures 7052 KB (2026-12-23)
+            limit_kb: 7168
             landing: absent
             smoke: false
           - label: showcase
@@ -503,7 +509,9 @@ jobs:
             # 2208 -> 2272: the MCP docs list list_security_events and sign_out_other_sessions (E27):
             #               the parity build measured 2220 KB;
             #               the three projection tools (E43, TGLA-322) add ~4 KB, still under
-            limit_kb: 2272
+            # 2272 -> 2304: the MCP docs list the seven tools of "Prepare my return" and the legal texts cover the
+            #               household and the tax documents (E58, TGLA-385, TGLA-386): CI measured 2280 KB
+            limit_kb: 2304
             landing: present
             smoke: true
     steps:

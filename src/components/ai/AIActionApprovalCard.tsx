@@ -160,6 +160,15 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
               </div>
             )}
           </div>
+        ) : proposal.summary ? (
+          proposal.summary.map(({ label, values }) => (
+            <div key={label} className="flex justify-between py-0.5 border-b border-subtle/30 last:border-0 gap-2">
+              <span className="text-tertiary shrink-0 max-w-[50%]">{label} :</span>
+              <div className="font-medium text-primary text-right break-words min-w-0">
+                {values.map((value, index) => <div key={index}>{value}</div>)}
+              </div>
+            </div>
+          ))
         ) : (
           Object.entries(proposal.params).map(([key, val]) => {
             if (isEmpty(val)) return null;

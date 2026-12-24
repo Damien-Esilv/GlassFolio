@@ -6,6 +6,7 @@
 import type { FrTaxProfile } from '../../../../types';
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { FrParams, RegistryEntry } from '../../registry/schema';
+import { ageOn } from '../../household/household';
 import { addYears, reportFigure, type LeverContext, type TaxLever } from '../../engine/levers';
 import { round2 } from '../../engine/report';
 
@@ -39,6 +40,76 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
     const levers: TaxLever[] = [];
     const flatRate = frFlatTaxRate(params);
     const marginal = frMarginalRate(params, profile.otherTaxableIncome ?? 0, profile.fiscalShares ?? 1);
+
+    // No tax on the income of the year: known, not merely missing
+    const noTax = marginal === 0 && !report.anomalies.some(anomaly => anomaly.key === 'earnedIncomeMissing');
+    const studying = context.household?.studying === true;
+    const attached = context.household?.filing === 'attached';
+
+    // ---- Students (Epic E58 — TGLA-383) ----
+    const youth = params.youth;
+    levers.push({
+        id: 'frStudentExemption',
+        category: 'income',
+        status: studying ? 'check' : 'info',
+        params: { job: youth.studentJobExemption.value, age: youth.studentMaximumAge.value, training: youth.apprenticeExemption.value },
+        legalRef: 'CGI, art. 81, 36° ; art. 81 bis',
+        officialUrl: sourceUrl(entry, 'jeunes'),
+    });
+    levers.push({ id: 'frFileWithoutIncome', category: 'compliance', status: studying && !attached ? 'check' : 'info', legalRef: 'CGI, art. 170', officialUrl: sourceUrl(entry, 'rattachement') });
+    const firstTaxed = params.incomeTax.brackets.value.find(item => item.rate > 0)?.from ?? 0;
+    const taxableHoldings = context.positions.some(position => position.taxClass !== 'cash' && position.value > 0 && TAXABLE_WRAPPERS.has(position.wrapper));
+    levers.push({
+        id: 'frZeroBand',
+        category: 'regime',
+        status: noTax && taxableHoldings ? 'check' : 'info',
+        params: { rate: params.pfu.incomeTax.value, ceiling: firstTaxed },
+        concerns: { taxClasses: ['securities', 'crypto'] },
+        legalRef: 'CGI, art. 197 ; 200 A, 2 ; 200 C',
+        officialUrl: sourceUrl(entry, 'brochure-ir'),
+    });
+    const waiver = params.advanceWaiver;
+    levers.push({
+        id: 'frAdvanceWaiver',
+        category: 'income',
+        status: noTax && context.positions.some(position => position.value > 0 && TAXABLE_WRAPPERS.has(position.wrapper) && (position.taxClass === 'cash' || position.taxClass === 'securities')) ? 'check' : 'info',
+        params: {
+            rate: params.pfu.incomeTax.value,
+            interestSingle: waiver.interestSingle.value,
+            interestCouple: waiver.interestCouple.value,
+            dividendsSingle: waiver.dividendsSingle.value,
+            dividendsCouple: waiver.dividendsCouple.value,
+        },
+        concerns: { taxClasses: ['cash', 'securities'] },
+        legalRef: 'CGI, art. 125 A ; 117 quater ; 242 quater',
+        officialUrl: sourceUrl(entry, 'dispense-acompte'),
+    });
+
+    // ---- Savings plans with a condition of income or age ----
+    // The LEP looks at today's limit, whatever the year of the report
+    const current = resolveRegistryEntry('FR', context.today.slice(0, 4))?.entry;
+    const lep = current?.params.popularSavings.lep;
+    if (current && lep) {
+        levers.push({
+            id: 'frLep',
+            category: 'wrappers',
+            status: noTax && !attached ? 'check' : 'info',
+            params: { limit: lep.oneShare.value, half: lep.perHalfShare.value },
+            concerns: { taxClasses: ['cash'] },
+            legalRef: 'CMF, art. L221-13 à L221-17-2',
+            officialUrl: sourceUrl(current, 'lep'),
+        });
+    }
+    const peac = params.popularSavings.peac;
+    const age = context.household?.birthDate ? ageOn(context.household.birthDate, context.today) : undefined;
+    levers.push({
+        id: 'frPeac',
+        category: 'wrappers',
+        status: age !== undefined && age < peac.openBeforeAge.value ? 'check' : 'info',
+        params: { cap: peac.depositCap.value, age: peac.openBeforeAge.value },
+        legalRef: 'CMF, art. L221-34-2 à L221-34-4',
+        officialUrl: sourceUrl(entry, 'peac'),
+    });
 
     // ---- Flat tax or progressive scale (option 2OP) ----
     const pfu = reportFigure(report, 'frPfuTotal');
@@ -133,7 +204,7 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
     levers.push({
         id: peas.length === 0 ? 'frOpenPea' : peaMatures > context.today ? 'frPeaClock' : 'frPeaMature',
         category: 'wrappers',
-        status: peas.length === 0 && taxableSecurities ? 'check' : 'info',
+        status: peas.length === 0 && (taxableSecurities || studying) ? 'check' : 'info',
         params: {
             years: peaYears,
             date: peaMatures,
@@ -185,6 +256,10 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
         legalRef: 'CGI, art. 163 quatervicies',
         officialUrl: sourceUrl(entry, 'brochure-ir'),
     });
+
+    if (noTax) {
+        levers.push({ id: 'frPerNoTax', category: 'retirement', status: 'info', concerns: { earnedIncome: true }, legalRef: 'CGI, art. 163 quatervicies', officialUrl: sourceUrl(entry, 'brochure-ir') });
+    }
 
     // ---- Property ----
     const rental = params.rentalIncome;

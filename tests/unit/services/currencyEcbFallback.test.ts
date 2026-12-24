@@ -50,10 +50,10 @@ describe('historical rates: ECB fallback', () => {
         expect(history()).toEqual([]);
 
         fetchMock.mockImplementation(async () => ({ ok: false, status: 404, json: async () => ({}) }));
-        await currencyService.getHistoricalRatesTo('EUR', ['ZZZ'], 'reference');
-        expect(history()).toEqual(['/v8/finance/chart/ZZZEUR%3DX']);
+        await currencyService.getHistoricalRatesTo('EUR', ['ARS'], 'reference');
+        expect(history()).toEqual(['/v8/finance/chart/ARSEUR%3DX']);
         // No such series: asking again would change nothing
-        expect(ecbCalls('ZZZ')).toBe(1);
+        expect(ecbCalls('ARS')).toBe(1);
     });
 
     const ecbCalls = (currency: string): number => fetchMock.mock.calls.filter(([url]) => String(url).includes(`/EXR/D.${currency}.`)).length;
@@ -106,5 +106,10 @@ describe('historical rates: ECB fallback', () => {
         const lookup = await currencyService.getHistoricalRatesTo('EUR', ['VND'], 'reference');
         expect(lookup('VND', '2025-10-28')).toEqual({ rate: 0.00003, estimated: false });
         vi.mocked(fetchYahoo).mockImplementation(async () => null);
+    });
+
+    it('never asks the ECB for something that is not a currency, such as bitcoin', async () => {
+        await currencyService.getHistoricalRatesTo('EUR', ['BTC'], 'reference');
+        expect(ecbCalls('BTC')).toBe(0);
     });
 });

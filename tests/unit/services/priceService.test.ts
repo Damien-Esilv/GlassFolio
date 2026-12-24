@@ -5,7 +5,7 @@
  *         clearPriceCache, getLastPriceFetchTime
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Position } from '../../../src/types';
 
 // ── Mock fetch before importing the service ───────────────────────────────────
@@ -322,6 +322,7 @@ describe('priceService and the valuation history (TGLA-276)', () => {
     localStorage.removeItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
     db.saveValuationPoints([]);
   });
+  afterEach(() => { vi.useRealTimers(); });
 
   it('clearPriceCache never deletes values typed by hand', () => {
     const id = addInstrument('KEEPME');
@@ -339,6 +340,8 @@ describe('priceService and the valuation history (TGLA-276)', () => {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
+    // The last points follow the clock: read twice, a cent can change from one millisecond to the next
+    vi.useFakeTimers({ toFake: ['Date'], now });
     recordValuation({ instrumentId: id, date: day(200), value: 100000 });
     recordValuation({ instrumentId: id, date: day(100), value: 120000 });
     const pos = makePosition({ type: 'RealEstate', valuationMode: 'manual', instrumentId: id, symbol: 'FLAT', currency: 'EUR', quantity: 1, lastPrice: 120000 });

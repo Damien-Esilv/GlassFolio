@@ -4,6 +4,7 @@
  * would save when that can be computed. Texts live under `tax:levers.<id>` (title, text, how); every amount and rate
  * in `params` comes from the registry or from the user's data.
  */
+import type { HouseholdYear } from '../household/household';
 import type { TaxReport } from './report';
 import type { TaxAssetClass } from './transactions';
 
@@ -92,6 +93,8 @@ export interface LeverContext {
     yearEnd: string;
     positions: readonly LeverPosition[];
     accounts: readonly LeverAccount[];
+    /** The user's household that year, when it is filled in */
+    household?: HouseholdYear | null;
 }
 
 /** Levers to act on first, then the largest saving, then the rest in their catalogue order. */

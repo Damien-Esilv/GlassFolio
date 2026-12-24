@@ -19,10 +19,10 @@ describe('earnedIncomeService', () => {
         operations.list.mockReset();
     });
 
-    it('shows the demo lines until something is saved: payslips for past years, an estimate for the year in course', () => {
+    it("shows the demo lines until something is saved: payslips and the partner's salary for past years, an estimate for the year in course", () => {
         appStorage.removeItem(EARNED_INCOME_STORAGE_KEY);
         const year = new Date().getUTCFullYear();
-        expect(earnedIncomeService.linesOf('FR', String(year - 1)).map(line => line.source)).toEqual(['payslip', 'payslip']);
+        expect(earnedIncomeService.linesOf('FR', String(year - 1)).map(line => line.source)).toEqual(['payslip', 'manual', 'payslip']);
         expect(earnedIncomeService.yearSummary('FR', String(year)).estimated).toBe(true);
         // The former single figure of the demo profile is not added on top
         earnedIncomeService.migrateLegacy('FR', String(year), 68000);
@@ -53,7 +53,7 @@ describe('earnedIncomeService', () => {
         await earnedIncomeService.addLine({ ...salary, label: 'Bonus job', amount: 4500.555, source: 'payslip', taxWithheld: 300, fileName: 'bulletin.pdf' });
         await earnedIncomeService.addLine({ ...salary, kind: 'pension', label: 'Caisse', amount: 2000 });
         const summary = earnedIncomeService.yearSummary('FR', '2025');
-        expect(summary).toEqual({ byKind: { salary: 34500.56, unemployment: 0, pension: 2000, other: 0 }, taxWithheld: 300, estimated: false, known: true });
+        expect(summary).toMatchObject({ byKind: { salary: 34500.56, unemployment: 0, pension: 2000, other: 0 }, taxWithheld: 300, estimated: false, known: true });
         expect((await earnedIncomeService.list('FR', '2025')).map(line => line.label)).toEqual(['ACME', 'Bonus job', 'Caisse']);
         // Nothing of another year or country leaks in
         expect(earnedIncomeService.yearSummary('FR', '2024').known).toBe(false);

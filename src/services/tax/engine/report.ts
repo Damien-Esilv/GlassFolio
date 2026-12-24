@@ -12,7 +12,7 @@ import type { JurisdictionId } from '../jurisdictions/types';
 import type { RegistryInfo } from '../registry/loadRegistry';
 
 /** Bumped whenever a rule changes a figure: a cached report of an older engine is computed again. */
-export const TAX_ENGINE_VERSION = 3;
+export const TAX_ENGINE_VERSION = 4;
 
 /** The kinds of asset or income a report groups its lines by, in the order the pages show them. */
 export const TAX_SECTION_IDS = [
@@ -73,6 +73,8 @@ export interface TaxLine {
     legalRef?: string;
     /** `tax:report.lineNotes.<key>`: e.g. why a line is exempt */
     noteKey?: string;
+    /** Box its result goes in, by registry concept: a bank's statement is compared with it (E58) */
+    box?: string;
 }
 
 /** A labelled figure of a section: `tax:report.figures.<key>`. */

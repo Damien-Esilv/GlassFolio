@@ -7,7 +7,7 @@ const profile = (jurisdiction: 'FR' | 'UK', subdivisionId?: string): FiscalProfi
 
 describe('upcomingFilingDeadline', () => {
     it('is the online deadline of the department, for the income of the year before', () => {
-        expect(upcomingFilingDeadline(profile('FR', '75'), '2026-05-10')).toEqual({ jurisdiction: 'FR', taxYear: '2025', date: '2026-06-04', daysLeft: 25 });
+        expect(upcomingFilingDeadline(profile('FR', '75'), '2026-05-10')).toEqual({ jurisdiction: 'FR', taxYear: '2025', date: '2026-06-04', daysLeft: 25, opening: '2026-04-09' });
         expect(upcomingFilingDeadline(profile('FR', '01'), '2026-05-10')).toMatchObject({ date: '2026-05-21', daysLeft: 11 });
         expect(upcomingFilingDeadline(profile('FR', '01'), '2026-05-21')).toMatchObject({ daysLeft: 0 });
     });

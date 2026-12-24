@@ -317,6 +317,9 @@ export interface Account {
     /** Last characters of its number, to recognise it on a form; the whole number is never kept */
     numberEnding?: string;
 
+    /** Household member it belongs to, or `joint` (Epic E58); the user when absent */
+    holderId?: string;
+
     /**
      * Cost basis method used to value positions and realized P&L.
      * WAC = weighted average cost (French PRU, default) · FIFO = first in, first out lots.

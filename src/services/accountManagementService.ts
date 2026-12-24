@@ -16,6 +16,7 @@ import { localDay } from './portfolio/valuationHistory';
 import type { SourceId } from '../types/connections';
 import type { WrapperType } from '../types/types.backend';
 import { isInstitutionCountry } from '../constants/institutionCountries';
+import { SELF_ID } from './tax/household/household';
 import { numberEndingOf } from '../utils/accountNumber';
 
 /** What a declaration asks about an account (form 3916, age of a PEA or of a life insurance contract). */
@@ -24,6 +25,8 @@ export interface AccountDetails {
     closedAt?: string;
     /** The last characters of its number: the whole number is never kept */
     numberEnding?: string;
+    /** Household member it belongs to, or `joint` (Epic E58); the user when absent */
+    holderId?: string;
 }
 
 /** What a declaration asks about the institution that holds an account. */
@@ -139,7 +142,7 @@ export const accountManagementService = {
                         currency: account.defaultCurrency,
                         operations: operations.get(account.id) ?? 0,
                         syncedBy: fed.get(account.id) ?? null,
-                        ...withDetails({}, { openedAt: account.openedAt, closedAt: account.closedAt, numberEnding: account.numberEnding }),
+                        ...withDetails({}, { openedAt: account.openedAt, closedAt: account.closedAt, numberEnding: account.numberEnding, holderId: account.holderId }),
                     }))
                     .sort((a, b) => a.name.localeCompare(b.name)),
             }))
@@ -190,6 +193,8 @@ export const accountManagementService = {
             ...(details.openedAt !== undefined ? { openedAt: details.openedAt } : {}),
             ...(details.closedAt !== undefined ? { closedAt: details.closedAt, isActive: details.closedAt === '' } : {}),
             ...(details.numberEnding !== undefined ? { numberEnding: numberEndingOf(details.numberEnding) } : {}),
+            // The user's own account carries no holder: that is the default
+            ...(details.holderId !== undefined ? { holderId: details.holderId === SELF_ID ? '' : details.holderId } : {}),
             updatedAt: new Date().toISOString(),
         });
         if (updated.openedAt && updated.closedAt && updated.closedAt < updated.openedAt.slice(0, 10)) return { success: false, error: 'closed_before_opened' };

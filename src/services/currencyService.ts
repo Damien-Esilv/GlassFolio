@@ -143,6 +143,8 @@ const ECB_PAUSE_MS = 5 * 60 * 1000;
 /** The ECB's server can take half a minute when it has not prepared the series; the next answer is immediate */
 const ECB_TIMEOUTS_MS = [10_000, 20_000];
 
+const ISO_CURRENCIES: ReadonlySet<string> = new Set(Intl.supportedValuesOf('currency'));
+
 /** A rate older than this before the requested day is reported as estimated */
 const HISTORY_MAX_GAP_DAYS = 7;
 
@@ -171,7 +173,8 @@ async function fetchYahooFxHistory(ticker: string): Promise<DailyRates> {
  * 1 / rate euros. Empty for a currency it does not quote, null when it could not be read.
  */
 async function fetchEcbFxHistory(currency: string): Promise<DailyRates | null> {
-  if (!/^[A-Z]{3}$/.test(currency)) return [];
+  // Bitcoin and the like are not currencies: the ECB takes twenty seconds to say it does not know them
+  if (!ISO_CURRENCIES.has(currency)) return [];
   const url = `https://data-api.ecb.europa.eu/service/data/EXR/D.${currency}.EUR.SP00.A?format=csvdata&detail=dataonly&startPeriod=2000-01-01`;
   for (const timeout of ECB_TIMEOUTS_MS) {
     try {

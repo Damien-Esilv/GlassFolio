@@ -12,6 +12,8 @@ export interface FilingDeadline {
     /** YYYY-MM-DD */
     date: string;
     daysLeft: number;
+    /** YYYY-MM-DD: when the online return opens, where the country has such a day */
+    opening?: string;
 }
 
 /** Null without a tax country, and between a deadline and the end of the next tax year. */
@@ -22,7 +24,9 @@ export function upcomingFilingDeadline(profile: FiscalProfile | undefined, today
     const running = years.window(years.containing(today));
     if (!running) return null;
     const taxYear = years.containing(new Date(dayMs(running.start) - DAY_MS).toISOString().slice(0, 10));
-    const date = calendar(taxYear, subdivisionId ?? undefined).find(({ id }) => id === 'online')?.date;
+    const days = calendar(taxYear, subdivisionId ?? undefined);
+    const date = days.find(({ id }) => id === 'online')?.date;
+    const opening = days.find(({ id }) => id === 'opening')?.date;
     if (!date || date < today) return null;
-    return { jurisdiction, taxYear, date, daysLeft: Math.round((dayMs(date) - dayMs(today)) / DAY_MS) };
+    return { jurisdiction, taxYear, date, daysLeft: Math.round((dayMs(date) - dayMs(today)) / DAY_MS), ...(opening ? { opening } : {}) };
 }

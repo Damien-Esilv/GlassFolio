@@ -1,0 +1,8 @@
+{
+  "id": "impot_revenu.calcul_impot_revenu.plaf_qf.abat_dom.guadeloupe_martinique_reunion.plaf",
+  "values": {
+    "2001-01-01": 5100,
+    "2018-01-01": 2450
+  },
+  "lastValueStillValidOn": "2025-02-04"
+}

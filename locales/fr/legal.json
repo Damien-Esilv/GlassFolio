@@ -113,6 +113,7 @@
           "Identité de compte : adresse email, nom affiché, identifiant technique, méthode de connexion (email ou Google).",
           "Données de sécurité : facteurs d'authentification à deux facteurs (TOTP, passkeys) et journaux d'authentification tenus par Supabase (dates de connexion, adresse IP, navigateur).",
           "Coffre chiffré : en-tête de coffre (sel, paramètres de dérivation) et enveloppes chiffrées contenant vos données financières, illisibles côté serveur.",
+          "Préparation de votre déclaration (facultatif) : votre foyer, c'est-à-dire vous, votre conjoint, vos enfants et les personnes à votre charge (prénoms, dates de naissance, études, invalidité, garde), leurs revenus, vos loyers et les montants de vos documents fiscaux. Ces informations servent uniquement à calculer l'impôt et restent dans votre coffre chiffré. Un document PDF est lu sur votre appareil et n'est jamais conservé ni envoyé : seuls restent ses montants, son type, son année et le nom du fichier. N'indiquez que ce que le calcul demande, et prévenez les personnes concernées.",
           "Préférences d'interface (thème, langue) enregistrées localement dans votre navigateur.",
           "Mode local (application de bureau ou Docker) : aucune de ces données ne quitte votre machine.",
           "Banques françaises (mode local uniquement, facultatif) : quand vous reliez une banque, votre ordinateur se connecte lui-même au site de la banque avec Woob, une bibliothèque publiée sous licence LGPL. Vos identifiants bancaires restent chiffrés dans votre coffre ; la session bancaire (cookies) est conservée dans le dossier de données de l'application, sur votre machine, et supprimée quand vous retirez la banque. Rien ne passe par l'éditeur.",
@@ -314,7 +315,7 @@
         "id": "disclaimer",
         "title": "5. Avertissement Légal : Absence de Conseil Financier et Fiscal (AMF / DGFiP)",
         "paragraphs": [
-          "Les simulations fiscales (PFU vs Barème Progressif Case 2OP, formulaires français 2042 / 2042-C / 2086 / 3916, britanniques SA100 / SA108) et les projections d'érosion des frais ETF sont calculées à partir des données saisies par l'utilisateur et des barèmes légaux connus. L'utilisateur demeure seul responsable de la vérification de ses déclarations officielles auprès de l'administration fiscale (DGFiP en France, HMRC au Royaume-Uni) ou d'un professionnel qualifié (expert-comptable, avocat fiscaliste)."
+          "Les simulations fiscales (PFU vs Barème Progressif Case 2OP, formulaires français 2042 / 2042-C / 2042-C-PRO / 2042-RICI / 2044 / 2086 / 3916, britanniques SA100 / SA102 / SA105 / SA108), le calcul de l'impôt total du foyer, les comparaisons entre façons de déclarer et les projections d'érosion des frais ETF sont calculées à partir des données saisies par l'utilisateur et des barèmes légaux connus. L'utilisateur demeure seul responsable de la vérification de ses déclarations officielles auprès de l'administration fiscale (DGFiP en France, HMRC au Royaume-Uni) ou d'un professionnel qualifié (expert-comptable, avocat fiscaliste)."
         ],
         "callout": {
           "tone": "warning",

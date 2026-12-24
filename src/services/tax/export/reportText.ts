@@ -10,7 +10,7 @@ export type ReportTranslate = (key: string, params?: Record<string, unknown>) =>
 
 /** Step parameters that are shares (0.3 = 30 %) and those that are plain counts; every other number is money. */
 const PERCENT_PARAMS = new Set(['rate', 'allowanceRate', 'socialRate', 'abatement', 'landShare', 'basicRate', 'higherRate', 'deductible', 'flatRate', 'bonus']);
-const COUNT_PARAMS = new Set(['years', 'count', 'receipts', 'quantity', 'disposals', 'factor', 'accounts', 'days', 'furnitureYears', 'buildingYears', 'after', 'exemptAfter', 'age']);
+const COUNT_PARAMS = new Set(['years', 'shares', 'count', 'receipts', 'quantity', 'disposals', 'factor', 'accounts', 'days', 'furnitureYears', 'buildingYears', 'after', 'exemptAfter', 'age']);
 export const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Step parameters that are themselves keys: translated before they go in the sentence. */

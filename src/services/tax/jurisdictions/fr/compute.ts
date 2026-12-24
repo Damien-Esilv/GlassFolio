@@ -39,6 +39,7 @@ import {
 import { convertToCurrency, dayOf, enrich, fxMissing, taxClassOf, unclassifiedDisposals, type EnrichedTransaction, type TaxComputationInput } from '../../engine/transactions';
 import { getRegistryInfo, resolveRegistryEntry } from '../../registry/loadRegistry';
 import { summarizeEarnedIncome, type EarnedIncomeYear } from '../../engine/earnedIncome';
+import { PARTNER_ID, SELF_ID } from '../../household/household';
 import { frCryptoRewards } from './cryptoGains';
 import { frEarnedIncome, type FrEarnedIncome } from './earnedIncome';
 import { foreignAccountReturns } from './foreignAccounts';
@@ -53,6 +54,8 @@ export interface FrComputeOptions {
      * (older callers and tests). Present but unknown: nothing is assumed, the report says the income is missing.
      */
     earnedIncome?: EarnedIncomeYear;
+    /** Birth dates by person, when known: a student's exemption depends on them (TGLA-379) */
+    birthDates?: Readonly<Record<string, string>>;
 }
 
 /** What the doubts of an event mean for the user. */
@@ -81,11 +84,22 @@ function eventKind(event: TaxableEvent): TaxLine['kind'] {
     return 'disposal';
 }
 
+/** Box of the return each kind of event adds up in (`securities_net` is 3VG or 3VH, by its sign). */
+const EVENT_BOXES: Readonly<Partial<Record<TaxableEvent['eventType'], string>>> = {
+    capital_gain: 'securities_net',
+    capital_loss: 'securities_net',
+    dividend: 'dividends_with_allowance',
+    interest: 'other_investment_income',
+    coupon: 'other_investment_income',
+};
+
 function eventToLine(event: TaxableEvent, prefix: string): TaxLine {
     const steps: CalcStep[] = event.explanationKey
         ? [{ key: `fr.${event.explanationKey}`, params: Object.fromEntries(Object.entries(event.explanationParams ?? {}).map(([key, value]) => [key, key === 'quantity' ? roundQuantity(value) : round2(value)])) }]
         : [];
     const tax = (event.incomeTax ?? 0) + (event.socialContributions ?? 0);
+    // A withdrawal from a PEA is declared only when it is taxed, in its first five years
+    const box = event.eventType === 'pea_withdrawal' ? ((event.incomeTax ?? 0) > 0 ? 'pea_early_gain' : undefined) : EVENT_BOXES[event.eventType];
     return {
         id: `${prefix}-${event.transactionIds.join('-')}`,
         transactionIds: event.transactionIds,
@@ -103,6 +117,7 @@ function eventToLine(event: TaxableEvent, prefix: string): TaxLine {
         steps,
         missing: event.missingData ?? [],
         ...(event.legalReference ? { legalRef: event.legalReference } : {}),
+        ...(box ? { box } : {}),
         ...(event.eventType === 'staking_reward' ? { noteKey: 'frStaking', confidence: 'complex' as const } : {}),
     };
 }
@@ -116,9 +131,10 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
     const entry = resolved.entry;
     const rules = getFiscalRulesOrThrow(taxYear, 'FR');
     // Earned income: what the barème taxes besides investments, from the year's lines (or the profile's old figure)
+    const youth = { youth: entry.params.youth, taxYear, birthDates: options.birthDates ?? {} };
     const earned = options.earnedIncome
-        ? (options.earnedIncome.known ? frEarnedIncome(options.earnedIncome, entry.params.earnedIncome) : null)
-        : { ...frEarnedIncome(summarizeEarnedIncome([{ kind: 'other', amount: profile.otherTaxableIncome, source: 'manual' }]), entry.params.earnedIncome), steps: [] };
+        ? (options.earnedIncome.known ? frEarnedIncome(options.earnedIncome, entry.params.earnedIncome, youth) : null)
+        : { ...frEarnedIncome(summarizeEarnedIncome([{ kind: 'other', amount: profile.otherTaxableIncome, source: 'manual' }]), entry.params.earnedIncome, youth), steps: [] };
     const earnedConfidence: FiscalConfidence = options.earnedIncome?.estimated ? 'estimated' : 'determined';
     const inYear = (date: string): boolean => dayOf(date) >= window.start && dayOf(date) <= window.end;
 
@@ -151,6 +167,7 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
     if (resolved.carriedOver) anomalies.add('ratesCarriedOver', 'info', { params: { year: entry.taxYear } });
     if (!earned) anomalies.add('earnedIncomeMissing', 'warning', { params: { year: taxYear } });
     else if (options.earnedIncome?.estimated) anomalies.add('earnedIncomeEstimated', 'info');
+    for (const key of new Set(earned?.issues.map(issue => issue.key))) anomalies.add(key, key === 'studentTooOld' ? 'warning' : 'info', { params: { year: taxYear, age: entry.params.youth.studentMaximumAge.value } });
     for (const event of [...summary.cto.events, ...summary.income.events, ...summary.pea.withdrawals]) {
         anomalies.addDoubts(event.missingData ?? [], DOUBT_MEANINGS, { ids: event.transactionIds, symbols: [event.symbol] });
     }
@@ -568,11 +585,30 @@ function incomeReturnSheet(forms: FormSheet[]): FormSheet {
     return created;
 }
 
-/** Boxes 1AJ, 1AP and 1AS: the earned income as declared, to compare with the pre-filled return. */
+/** End of a concept's name for each column of the return: the user, the partner, then two dependants. */
+export const PERSON_SUFFIXES = ['', '_spouse', '_dependant_1', '_dependant_2'] as const;
+
+/** The column of the return a person's income goes in; a third dependant shares the last one, as the form asks. */
+export function personSuffix(memberId: string, people: ReadonlyArray<{ memberId: string }>): typeof PERSON_SUFFIXES[number] {
+    if (memberId === SELF_ID) return '';
+    if (memberId === PARTNER_ID) return '_spouse';
+    const rank = people.filter(person => person.memberId !== SELF_ID && person.memberId !== PARTNER_ID).findIndex(person => person.memberId === memberId);
+    return rank <= 0 ? '_dependant_1' : '_dependant_2';
+}
+
+/** Boxes 1AJ to 1DZ: everyone's earned income as declared, to compare with the pre-filled return. */
 function addEarnedIncomeBoxes(forms: FormSheet[], earned: FrEarnedIncome, registryBoxes: ReadonlyArray<{ formId: string; boxId: string; concept: string }>, confidence: FiscalConfidence): void {
     const boxOf = new Map(registryBoxes.filter(box => box.formId === '2042').map(box => [box.concept, box.boxId]));
-    const values: Array<[string, number]> = [['salaries', earned.salaries], ['unemployment_benefits', earned.unemployment], ['pensions', earned.pensions]];
-    const boxes: FormBox[] = values.flatMap(([concept, amount]) => {
+    const values = new Map<string, number>();
+    for (const person of earned.people) {
+        const suffix = personSuffix(person.memberId, earned.people);
+        const amounts: Array<[string, number]> = [
+            ['salaries', person.salaries], ['unemployment_benefits', person.unemployment], ['actual_expenses', person.actualExpenses ?? 0],
+            ['pensions', person.pensions], ['disability_pensions', person.disabilityPensions], ['support_received', person.supportReceived],
+        ];
+        for (const [concept, amount] of amounts) values.set(`${concept}${suffix}`, round2((values.get(`${concept}${suffix}`) ?? 0) + amount));
+    }
+    const boxes: FormBox[] = [...values].flatMap(([concept, amount]) => {
         const boxId = boxOf.get(concept);
         return boxId && amount > 0 ? [{ boxId, labelKey: `tax:report.boxes.2042.${boxId}`, amount, confidence, steps: [] }] : [];
     });

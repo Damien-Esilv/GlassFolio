@@ -1,0 +1,171 @@
+import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { test, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
+import { box, setTaxResidence } from './taxHelpers';
+import type { Page } from '@playwright/test';
+
+/**
+ * Epic E58 (TGLA-386): « Prepare my return » from the first question to the PDF, for a student, a couple who let a
+ * flat and a British taxpayer. The documents are the fictitious ones of test-data/tax/; the outside world is cut off.
+ */
+
+const sample = (name: string): string => fileURLToPath(new URL(`../../test-data/tax/${name}`, import.meta.url));
+
+/** The step named is on screen, its figures are up to date, and it has no blocking accessibility fault. */
+async function onStep(page: Page, name: string): Promise<void> {
+  await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/NaN|undefined|\{\{/);
+  await expectAccessible(page);
+}
+
+/** Approves the current step; the next one opens. */
+async function approve(page: Page, next: string): Promise<void> {
+  await page.getByRole('button', { name: 'Looks right, continue' }).click();
+  await onStep(page, next);
+}
+
+async function importDocument(page: Page, name: string): Promise<void> {
+  await page.getByTestId('tax-document-file').setInputFiles(sample(name));
+}
+
+/** One line of the total tax, by its name. */
+const taxLine = (page: Page, name: string) => page.locator('dl > div').filter({ has: page.getByRole('term').filter({ hasText: new RegExp(`^${name}$`) }) }).getByRole('definition').first();
+
+async function downloadPdf(page: Page): Promise<void> {
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download the summary (PDF)' }).click();
+  const file = await (await download).path();
+  expect((await fs.readFile(file)).subarray(0, 5).toString('latin1')).toBe('%PDF-');
+}
+
+test.describe('Critical Journey 10 — Preparing the tax return', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route(url => url.hostname !== 'localhost' && url.hostname !== '127.0.0.1', route => route.abort());
+    await onboardQuickLocalVault(page);
+    await page.addLocatorHandler(page.getByRole('dialog', { name: /Level reached|Badge earned/ }).getByRole('button', { name: 'Continue' }), async button => {
+      await button.click();
+    });
+  });
+
+  test('France, a student: a payslip as a student job, and the pre-filled box to correct', async ({ page }) => {
+    await setTaxResidence(page, 'France', { label: 'Department of residence', value: '75' });
+    await navigateSpa(page, '/tax/prepare?year=2025');
+    await onStep(page, 'Before you start');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await onStep(page, 'Household');
+    await page.getByLabel('Date of birth').fill('2004-03-12');
+    await page.getByLabel('I am studying').check();
+    await page.getByRole('button', { name: 'Save and continue' }).click();
+
+    await onStep(page, 'Documents');
+    await importDocument(page, 'fr_prefilled_student_2025.pdf');
+    await expect(page.getByLabel(/^1AJ/)).toHaveValue('9000');
+    await page.getByRole('button', { name: 'Save the document' }).click();
+    await expect(page.getByText('Document saved.')).toBeVisible();
+    await importDocument(page, 'fr_payslip_student_2025.pdf');
+    await expect(page.getByLabel('Amount for the year')).toHaveValue('9000');
+    await page.getByLabel('Nature').selectOption({ label: 'Student job' });
+    await page.getByRole('button', { name: 'Save these figures' }).click();
+    await approve(page, 'Income');
+
+    // €9,000 less the €5,405 exempt for a student of 25 or younger; the administration knows the whole pay
+    const salary = page.getByRole('listitem').filter({ hasText: /^1AJ/ });
+    await expect(salary).toContainText('€3,595');
+    await expect(salary).toContainText('Pre-filled: €9,000');
+
+    await approve(page, 'Deductions and credits');
+    await approve(page, 'Checks');
+    await approve(page, 'Best choices');
+    await approve(page, 'Summary');
+    await expect(box(page, '2042', '1AJ')).toHaveText(/^€3,595/);
+    // The list of steps scrolls inside its own frame on a narrow screen, never the whole page
+    const desktop = page.viewportSize();
+    for (const width of [390, 900]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `sideways scroll at ${width}px` }).toBeLessThanOrEqual(0);
+    }
+    if (desktop) await page.setViewportSize(desktop);
+    // No tax at this level: what the employer took comes back, with the 6 € taken on interest
+    await expect(page.getByText('To receive')).toBeVisible();
+    await expect(page.getByText(/^Return prepared on/)).toBeVisible();
+    await downloadPdf(page);
+  });
+
+  test("France, a couple with a let flat: the agent's statement and the loan make a real cost regime cheaper", async ({ page }) => {
+    await setTaxResidence(page, 'France', { label: 'Department of residence', value: '69' });
+    await navigateSpa(page, '/tax/prepare?year=2025');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await page.getByLabel('Status').selectOption({ label: 'Married' });
+    await page.getByRole('button', { name: 'Add a child' }).click();
+    await page.getByRole('button', { name: 'Add a child' }).click();
+    await expect(page.getByText('Household shares: 3')).toBeVisible();
+    await page.getByRole('button', { name: 'Save and continue' }).click();
+
+    await onStep(page, 'Documents');
+    await importDocument(page, 'fr_assessment_2024.pdf');
+    await expect(page.getByLabel('Reference tax income')).toHaveValue('62300');
+    await page.getByRole('button', { name: 'Save the document' }).click();
+    await expect(page.getByText('Document saved for 2024.')).toBeVisible();
+    await importDocument(page, 'fr_rental_statement_2025.pdf');
+    await expect(page.getByLabel('Rent received')).toHaveValue('9600');
+    await page.getByLabel('Name of the home').fill('Example flat');
+    await page.getByRole('button', { name: 'Save the home' }).click();
+    await expect(page.getByText('Document saved.')).toBeVisible();
+    await importDocument(page, 'fr_loan_interest_2025.pdf');
+    await expect(page.getByLabel('Loan interest')).toHaveValue('2480.35');
+    await page.getByLabel('Home', { exact: true }).selectOption({ label: 'Example flat' });
+    // The rent already entered stays: the certificate only adds the loan
+    await expect(page.getByLabel('Rent received')).toHaveValue('9600');
+    await page.getByRole('button', { name: 'Save the home' }).click();
+    await expect(page.getByLabel('Loan interest')).toHaveCount(0);
+
+    await approve(page, 'Income');
+    await page.getByRole('button', { name: 'Add by hand' }).click();
+    await page.getByLabel('Amount for the year').fill('60000');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('1 line ·')).toBeVisible();
+    await approve(page, 'Deductions and credits');
+    await approve(page, 'Checks');
+    await approve(page, 'Best choices');
+    await approve(page, 'Summary');
+    await expect(box(page, '2042', '1AJ')).toHaveText(/^€60,000/);
+    // Rent of the 2044, not the flat 30 % (box 4BE)
+    await expect(box(page, '2044', '211')).toHaveText(/^€9,600/);
+    await expect(box(page, '2042', '4BE')).toHaveCount(0);
+    await expect(taxLine(page, 'Total')).toHaveText(/^€\d/);
+    await downloadPdf(page);
+
+    // Kept: the page opens again on the summary
+    await navigateSpa(page, '/tax');
+    await navigateSpa(page, '/tax/prepare?year=2025');
+    await onStep(page, 'Summary');
+  });
+
+  test('United Kingdom: a P60 and a landlord statement fill SA102 and SA105', async ({ page }) => {
+    await setTaxResidence(page, 'United Kingdom', { label: 'Nation of residence', value: 'england' });
+    await navigateSpa(page, '/tax/prepare?year=2025-26');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await onStep(page, 'Household');
+    await page.getByRole('button', { name: 'Save and continue' }).click();
+
+    await onStep(page, 'Documents');
+    await importDocument(page, 'uk_p60_2025-26.pdf');
+    await expect(page.getByLabel('Amount for the year')).toHaveValue('31200');
+    await page.getByRole('button', { name: 'Save these figures' }).click();
+    await importDocument(page, 'uk_landlord_statement_2025-26.pdf');
+    await expect(page.getByLabel('Rent received')).toHaveValue('12000');
+    await page.getByLabel('Name of the home').fill('Example Road');
+    await page.getByRole('button', { name: 'Save the home' }).click();
+    await approve(page, 'Income');
+    await approve(page, 'Deductions and credits');
+    await approve(page, 'Checks');
+    await approve(page, 'Best choices');
+    await approve(page, 'Summary');
+    await expect(box(page, 'SA102', '1')).toHaveText(/^£31,200/);
+    await expect(box(page, 'SA105', '20')).toHaveText(/^£12,000/);
+    // (31,200 + 12,000 − 1,970.50 − 12,570) × 20 % = £5,731.90, of which £3,726 is already paid
+    await expect(taxLine(page, 'Total')).toHaveText(/^£5,73/);
+    await downloadPdf(page);
+  });
+});

@@ -27,6 +27,13 @@
                     "FR": "How each investment is taxed in France and how to declare it: securities, PEA, life insurance, PER, crypto, metals, property, accounts abroad.",
                     "UK": "How each investment is taxed in the UK and how to report it: shares, crypto, ISAs, pensions, chattels, letting, foreign income."
                 }
+            },
+            "prepare": {
+                "title": "Prepare my return",
+                "desc": {
+                    "FR": "Your household, documents and rent: the app works out the total tax, picks the cheapest way to file and gives each box to copy.",
+                    "UK": "Your documents and rent: the app works out the total tax, says whether you need a return and gives each box to copy."
+                }
             }
         },
         "explore": "Open Module",
@@ -340,7 +347,8 @@
             "fr2042CPro": "2042-C-PRO — Self-employed income (furnished letting)",
             "fr2042Rici": "2042-RICI — Tax reductions and credits",
             "fr2042Ifi": "2042-IFI — Real estate wealth tax",
-            "sa105": "SA105 — UK property"
+            "sa105": "SA105 — UK property",
+            "sa102": "SA102 — Employment"
         },
         "ukProfile": {
             "lossesBroughtForward": "Capital losses brought forward",
@@ -540,7 +548,35 @@
             "marketValue": "Value at the market price of the day: {{quantity}} {{symbol}} = {{value}}.",
             "cryptoRewards": "{{quantity}} {{symbol}} received in {{receipts}} payment(s), each at the value of its day.",
             "networkFees": "Fees paid in {{symbol}} on {{count}} day(s): {{quantity}} in all, at the price of each day.",
-            "ukTradingAllowance": "Crypto income {{income}} − trading allowance {{allowance}} = {{taxable}} taxable."
+            "ukTradingAllowance": "Crypto income {{income}} − trading allowance {{allowance}} = {{taxable}} taxable.",
+            "frStudentExemption": "Student job: {{exempt}} exempt out of {{salaries}} (at most {{limit}} a year). To declare: {{declared}}.",
+            "frTrainingExemption": "Apprenticeship or internship: {{exempt}} exempt out of {{salaries}} (at most {{limit}} a year). To declare: {{declared}}.",
+            "prepare": {
+                "netIncome": "Total income, after {{deductions}} of costs and allowances.",
+                "taxableIncome": "Less {{charges}} of charges and {{allowances}} of allowances.",
+                "grossTax": "Number of shares: {{shares}}. Your highest band: {{marginalRate}}.",
+                "quotientCap": "Each extra half share can only cut the tax up to a limit.",
+                "overseas": "{{rate}} of the tax, up to {{cap}}.",
+                "discount": "Automatic cut when the tax is low.",
+                "reductions": "Donations, schooling and other reductions. They cannot make the tax negative.",
+                "flatTax": "{{rate}} of {{base}}.",
+                "foreignTaxCredit": "Set by treaties between countries, so you do not pay twice.",
+                "notCollected": "Under {{threshold}}, the tax is not collected.",
+                "credits": "Paid back even if you owe no tax.",
+                "incomeTax": "Total of the lines above.",
+                "socialContributions": "Worked out on investments and rent.",
+                "highIncomeContribution": "Worked out on a reference income of {{referenceIncome}}.",
+                "highIncomeMinimum": "Top-up to reach {{rate}} of the reference income.",
+                "ukTaxable": "After {{allowance}} of personal allowance.",
+                "ukNonSavings": "By bands, from the basic rate to the highest one.",
+                "ukSavings": "The first {{allowance}} of interest is not taxed.",
+                "ukDividends": "The first {{allowance}} of dividends is not taxed.",
+                "ukFinanceCosts": "{{rate}} of {{costs}}.",
+                "ukMarriageAllowance": "{{rate}} of {{transfer}}, received from your partner.",
+                "ukChildBenefitCharge": "Your adjusted income is {{income}}, above {{threshold}}.",
+                "ukCapitalGains": "Worked out on the year's sales.",
+                "socialNotCollected": "Under {{threshold}}, the social contributions are not collected."
+            }
         },
         "segments": {
             "all": "Gains of the year",
@@ -719,6 +755,18 @@
             "cryptoHistoryIncomplete": {
                 "title": "Crypto history incomplete",
                 "text": "{{symbols}}: {{count}} transaction(s) do not tell the whole story (an exchange whose other token is unknown, a gap with a balance): what depends on them is an estimate. Complete them or import the missing history."
+            },
+            "studentTooOld": {
+                "title": "Student job not exempt",
+                "text": "The exemption is for students aged {{age}} or under on 1 January {{year}}. The whole salary is counted."
+            },
+            "studentAgeUnknown": {
+                "title": "Birth date needed",
+                "text": "The student job exemption requires being {{age}} or under on 1 January {{year}}. Enter the birth date in “Your household” to confirm."
+            },
+            "trainingLimitShared": {
+                "title": "Apprenticeship and internship in the same year",
+                "text": "The app applies one exemption limit to both for {{year}}. No official text found says whether they add up: ask your tax office."
             }
         },
         "missingPrices": {
@@ -731,9 +779,9 @@
         },
         "boxes": {
             "2042": {
-                "1AJ": "Salaries (first filer)",
-                "1AP": "Unemployment benefits (first filer)",
-                "1AS": "Pensions (first filer)",
+                "1AJ": "Salaries (person 1)",
+                "1AP": "Unemployment benefits (person 1)",
+                "1AS": "Pensions (person 1)",
                 "2DC": "Dividends eligible for the 40 % allowance",
                 "2TR": "Interest and other investment income",
                 "2CK": "Flat tax already withheld",
@@ -744,11 +792,85 @@
                 "3VG": "Net gain on securities",
                 "3VH": "Net loss on securities",
                 "8TT": "Capitalisation or life insurance contracts taken out abroad",
-                "8UU": "Accounts opened, held, used or closed abroad"
+                "8UU": "Accounts opened, held, used or closed abroad",
+                "1BJ": "Salaries (person 2)",
+                "1CJ": "Salaries (first dependant)",
+                "1DJ": "Salaries (second dependant)",
+                "1BP": "Unemployment benefits (person 2)",
+                "1CP": "Unemployment benefits (first dependant)",
+                "1DP": "Unemployment benefits (second dependant)",
+                "1BS": "Pensions (person 2)",
+                "1CS": "Pensions (first dependant)",
+                "1DS": "Pensions (second dependant)",
+                "1AK": "Actual work costs (person 1)",
+                "1BK": "Actual work costs (person 2)",
+                "1CK": "Actual work costs (first dependant)",
+                "1DK": "Actual work costs (second dependant)",
+                "1AO": "Support received (person 1)",
+                "1BO": "Support received (person 2)",
+                "1CO": "Support received (first dependant)",
+                "1DO": "Support received (second dependant)",
+                "1AZ": "Disability pensions (person 1)",
+                "1BZ": "Disability pensions (person 2)",
+                "1CZ": "Disability pensions (first dependant)",
+                "1DZ": "Disability pensions (second dependant)",
+                "1GH": "Exempt overtime (person 1)",
+                "1HH": "Exempt overtime (person 2)",
+                "1IH": "Exempt overtime (first dependant)",
+                "1JH": "Exempt overtime (second dependant)",
+                "8HV": "Income tax already withheld (person 1)",
+                "8IV": "Income tax already withheld (person 2)",
+                "8JV": "Income tax already withheld (first dependant)",
+                "8KV": "Income tax already withheld (second dependant)",
+                "8HW": "Instalments already paid (person 1)",
+                "8IW": "Instalments already paid (person 2)",
+                "8JW": "Instalments already paid (first dependant)",
+                "8KW": "Instalments already paid (second dependant)",
+                "1AW": "Life annuities (under 50 at the start)",
+                "1BW": "Life annuities (aged 50 to 59 at the start)",
+                "1CW": "Life annuities (aged 60 to 69 at the start)",
+                "1DW": "Life annuities (aged 70 or over at the start)",
+                "4BE": "Gross rents, micro-foncier regime",
+                "4BA": "Net rental income, actual-cost regime",
+                "4BB": "Rental loss set against rental income",
+                "4BC": "Rental loss set against total income",
+                "4BD": "Rental losses of earlier years",
+                "6DE": "Deductible CSG",
+                "6EL": "Support paid to the first adult child",
+                "6EM": "Support paid to the second adult child",
+                "6GU": "Other support paid",
+                "6NS": "Payments into a PER (person 1)",
+                "6NT": "Payments into a PER (person 2)",
+                "6PS": "Retirement savings limit (person 1)",
+                "6PT": "Retirement savings limit (person 2)",
+                "6QR": "Share the couple's limits",
+                "7UD": "Donations to charities helping people in need",
+                "7UQ": "Donations to charities helping people in need, raised limit",
+                "7UF": "Donations to other charities",
+                "7DB": "Home services",
+                "8EA": "Advance on tax credits received",
+                "M": "Married",
+                "O": "Civil partnership (Pacs)",
+                "C": "Single",
+                "D": "Divorced or separated",
+                "V": "Widowed",
+                "B": "Separate returns for the year of the marriage or Pacs",
+                "T": "Lone parent",
+                "L": "Lives alone after raising a child alone",
+                "P": "Disability card (person 1)",
+                "F": "Minor children in your charge (or, in section A, disability of person 2)",
+                "G": "of whom children with a disability card",
+                "H": "Children in shared custody",
+                "I": "of whom children in shared custody with a disability card",
+                "R": "Disabled people living in your home",
+                "J": "Attached adult children, single",
+                "N": "Attached children with a family of their own"
             },
             "2042-C": {
                 "3AN": "Net gain on digital assets",
-                "3BN": "Net loss on digital assets"
+                "3BN": "Net loss on digital assets",
+                "3CN": "Progressive scale option for crypto",
+                "3VT": "Gain on a withdrawal from a PEA under 5 years old"
             },
             "2086": {
                 "cession_date": "Date of the sale",
@@ -828,12 +950,94 @@
                 "uk_dividends": "Dividends from UK companies",
                 "other_dividends": "Other dividends (UK funds)",
                 "foreign_dividends_small": "Foreign dividends up to £2,000",
-                "other_taxable_income": "Other taxable income (crypto rewards above the trading allowance; describe it in box 21)"
+                "other_taxable_income": "Other taxable income (crypto rewards above the trading allowance; describe it in box 21)",
+                "1": "Taxed UK interest",
+                "8": "State Pension",
+                "11": "Other pensions and retirement annuities",
+                "12": "Tax taken off those pensions",
+                "15": "Jobseeker’s Allowance",
+                "19": "Tax taken off other income",
+                "TR 4 · 1": "Payments to pension schemes (relief at source)",
+                "TR 4 · 5": "Gift Aid payments",
+                "TR 5 · 1": "Child Benefit received",
+                "TR 5 · 2": "Number of children (Child Benefit)"
             },
             "SA106": {
                 "foreign_dividends": "Foreign dividends",
                 "foreign_interest": "Foreign interest",
                 "foreign_tax_paid": "Foreign tax paid"
+            },
+            "2042-RICI": {
+                "7AC": "Union dues (person 1)",
+                "7AE": "Union dues (person 2)",
+                "7EA": "Children in lower secondary school",
+                "7EC": "Children in upper secondary school",
+                "7EF": "Children in higher education",
+                "7EB": "Children in lower secondary school, shared custody",
+                "7ED": "Children in upper secondary school, shared custody",
+                "7EG": "Children in higher education, shared custody",
+                "7GA": "Childcare for the first child",
+                "7GB": "Childcare for the second child",
+                "7GC": "Childcare for the third child",
+                "7GE": "Childcare for the first child (shared custody)",
+                "7GF": "Childcare for the second child (shared custody)",
+                "7GG": "Childcare for the third child (shared custody)"
+            },
+            "2042-C-PRO": {
+                "5NG": "Rated holiday lets, receipts (person 1)",
+                "5OG": "Rated holiday lets, receipts (person 2)",
+                "5NH": "Unrated holiday lets, receipts (person 1)",
+                "5OH": "Unrated holiday lets, receipts (person 2)",
+                "5NI": "Other furnished lets, receipts (person 1)",
+                "5OI": "Other furnished lets, receipts (person 2)",
+                "5NA": "Furnished letting at actual cost, profit (person 1)",
+                "5OA": "Furnished letting at actual cost, profit (person 2)",
+                "5NY": "Furnished letting at actual cost, loss (person 1)",
+                "5OY": "Furnished letting at actual cost, loss (person 2)"
+            },
+            "2044": {
+                "211": "Gross rents received",
+                "221": "Management fees",
+                "222": "Other management costs (flat amount per property)",
+                "223": "Insurance premiums",
+                "224": "Repairs, upkeep and improvements",
+                "227": "Property tax",
+                "229": "Condominium charges paid on account",
+                "230": "Adjustment of last year's condominium charges",
+                "240": "Total costs",
+                "250": "Loan interest",
+                "263": "Result of the property"
+            },
+            "SA102": {
+                "1": "Pay (from your P60 or P45)",
+                "2": "Tax taken off that pay",
+                "3": "Tips and other payments",
+                "17": "Business travel costs",
+                "18": "Fixed deductions for expenses",
+                "19": "Professional fees and subscriptions",
+                "20": "Other expenses"
+            },
+            "SA105": {
+                "1": "Number of properties rented out",
+                "3": "Property let jointly",
+                "4": "Rent a Room relief claimed",
+                "20": "Total rents and other income",
+                "20.1": "Property income allowance",
+                "21": "Tax taken off that income",
+                "24": "Rent, rates, insurance and ground rents",
+                "25": "Repairs and maintenance",
+                "27": "Legal, management and other professional fees",
+                "28": "Costs of services provided, including wages",
+                "29": "Other allowable expenses",
+                "36": "Costs of replacing domestic items",
+                "37": "Rent a Room exempt amount",
+                "38": "Adjusted profit for the year",
+                "39": "Loss brought forward used against this year’s profits",
+                "40": "Taxable profit for the year",
+                "41": "Adjusted loss for the year",
+                "43": "Loss to carry forward",
+                "44": "Residential property finance costs",
+                "45": "Unused residential property finance costs brought forward"
             }
         },
         "forms": {
@@ -845,7 +1049,12 @@
             "3916": "Form 3916 / 3916-bis — accounts abroad",
             "SA100": "SA100 — Tax return",
             "SA108": "SA108 — Capital gains summary",
-            "SA106": "SA106 — Foreign pages"
+            "SA106": "SA106 — Foreign pages",
+            "2042-C-PRO": "Form 2042-C-PRO — self-employed and furnished letting income",
+            "2042-RICI": "Form 2042-RICI — tax reductions and credits",
+            "2044": "Form 2044 — rental income at actual costs",
+            "SA102": "SA102 — Employment",
+            "SA105": "SA105 — UK property"
         },
         "noAnomalies": "No anomaly: every figure comes from your operations.",
         "anomaliesTitle": "To check before declaring",
@@ -949,7 +1158,7 @@
         "frOpenPea": {
             "title": "Open a PEA to start the clock",
             "text": "After {{years}} years, gains in a PEA are free of income tax (only social contributions remain) and a withdrawal no longer closes the plan. The opening date is what counts: a PEA opened early with a small deposit takes its date. Deposits are capped at {{cap}} ({{combinedCap}} with a PEA-PME).",
-            "how": "Open a PEA with your bank or a broker, with a first deposit.\nHold European shares or eligible ETFs in it.\nEnter its opening date in Settings → Accounts (type PEA)."
+            "how": "Open a PEA with your bank or a broker, with a first deposit.\nHold European shares or eligible ETFs in it.\nEnter its opening date in Settings → Accounts (type PEA).\nWhile you are attached to your parents, you can open a PEA from the age of 18, with a lower limit. It becomes an ordinary PEA afterwards."
         },
         "frPeaClock": {
             "title": "PEA: tax-free from {{date}}",
@@ -1147,6 +1356,52 @@
             "title": "Foreign income and foreign tax",
             "text": "Foreign dividends and interest are taxable in the UK. Tax withheld abroad is credited against UK tax on the same income, up to the treaty rate. Up to {{threshold}} of foreign savings income can go on the main return; above it, use the Foreign pages (SA106).",
             "how": "Keep the broker statement that shows the foreign tax withheld.\nClaim Foreign Tax Credit Relief on SA106.\nReclaim tax withheld above the treaty rate from the foreign tax authority."
+        },
+        "frStudentExemption": {
+            "title": "Student job, apprenticeship, internship: part of it is tax-free",
+            "text": "Pay from a student job is exempt up to {{job}} a year, if you were {{age}} or under on 1 January. For an apprenticeship or an internship with an agreement, the limit is {{training}}. You only declare what is above. The pre-filled return often shows the full pay.",
+            "how": "In “Prepare my return”, say what each pay is.\nCheck the pre-filled amount on impots.gouv.fr and replace it with the one the app gives.\nKeep your certificate of enrolment and your payslips.",
+            "detail": "“Student job” limit: all your employers of the year count together."
+        },
+        "frFileWithoutIncome": {
+            "title": "File a return even without income",
+            "text": "Filing costs nothing and gives you a tax notice. You are asked for it to rent a home, get a grant or some benefits, or open a LEP. It also gets back any tax already withheld.",
+            "how": "If you are attached to your parents, they file for you.\nOtherwise, create your account on impots.gouv.fr with the codes sent by post, or ask your tax office for them.\nDeclare €0 if you earned nothing."
+        },
+        "frZeroBand": {
+            "title": "Low income: choose the progressive scale",
+            "text": "While your taxable income per share stays under {{ceiling}}, the progressive scale gives no tax. The flat tax takes {{rate}} of your gains, on top of the social contributions, which are due either way. Selling at a gain in a low-income year can therefore cost less.",
+            "how": "For securities, dividends and interest: tick box 2OP.\nFor crypto: tick box 3CN, a separate choice.\n“Prepare my return” compares both and gives the boxes to tick."
+        },
+        "frAdvanceWaiver": {
+            "title": "Stop paying tax on interest and dividends in advance",
+            "text": "Your bank withholds {{rate}} in advance each time. You can ask for a waiver if your reference income of the year before last is under {{interestSingle}} for interest ({{interestCouple}} for a couple), and under {{dividendsSingle}} for dividends ({{dividendsCouple}} for a couple).",
+            "how": "Send a signed statement to each bank or broker before 30 November, for the next year.\nSocial contributions are still withheld.\nWithout a waiver, the advance is given back after your return."
+        },
+        "frLep": {
+            "title": "Popular savings account (LEP)",
+            "text": "The LEP is for modest incomes and its interest is not taxed. Your reference income must be under {{limit}} for one share, plus {{half}} per extra half share. A student attached to their parents cannot open one.",
+            "how": "Check the reference income on your tax notice.\nAsk your bank to open one: it checks with the tax office.\nOnly one LEP per person."
+        },
+        "frPeac": {
+            "title": "Climate savings plan (PEAC)",
+            "text": "This plan can be opened before the age of {{age}} and takes up to {{cap}} of payments. The money is locked for at least 5 years and until you turn 18. The plan closes the year you turn 30.",
+            "how": "Ask your bank or insurer whether it offers one.\nCompare it with a PEA, which is more flexible.\nOnly one plan per person."
+        },
+        "frPerNoTax": {
+            "title": "PER: little use while you pay no tax",
+            "text": "A payment into a PER cuts your tax at the rate of your bracket. At 0%, it cuts nothing, while the money stays locked and is taxed on the way out.",
+            "how": "Wait until you pay tax before paying in.\nUnused limits carry over.\nIf you do pay in, you can give up the deduction at that time."
+        },
+        "ukMarriageAllowance": {
+            "title": "Marriage Allowance",
+            "text": "A spouse or civil partner who earns less than {{allowance}} can transfer {{transfer}} of their allowance to the other, if that person pays tax at the basic rate. It saves up to {{saving}} a year.",
+            "how": "The person with the lower income applies, online on GOV.UK.\nThe claim can go back up to four tax years.\nIt renews every year until you stop it."
+        },
+        "ukRefund": {
+            "title": "Claim back tax you overpaid",
+            "text": "Students pay tax like everyone else, but nothing is due under {{allowance}} of income a year. A summer or part-time job often leaves tax to claim back.",
+            "how": "Look at the tax taken off on your P60 or P45.\nClaim the refund on GOV.UK.\nYou have four years after the end of the tax year."
         }
     },
     "guideTopics": {
@@ -1380,6 +1635,9 @@
         "deleteWarning": "This line will be removed from the year's calculation.",
         "deleteConfirm": "Delete",
         "total": "Total for the year",
+        "onReturn": "Income on your return",
+        "offReturn": "Not on your return",
+        "offReturnHint": "This income goes on a different return from yours: it is not in the total.",
         "actualExpenses": "Actual costs (instead of the flat deduction)",
         "actualExpensesPlaceholder": "Empty: flat deduction",
         "actualExpensesHint": "Professional costs of the year you can prove: commuting, meals, second home…",
@@ -1414,7 +1672,9 @@
             "labelPlaceholder": "ACME Ltd, pension provider…",
             "amount": "Amount for the year",
             "taxWithheld": "Tax withheld at source (optional)",
-            "taxYear": "Tax year"
+            "taxYear": "Tax year",
+            "nature": "Nature",
+            "member": "Person"
         },
         "errors": {
             "invalid_amount": "Enter an amount of zero or more.",
@@ -1437,7 +1697,26 @@
         "settingsLink": "Open the declaration assistant",
         "missingTitle": "Income for {{year}} not entered",
         "missingLevers": "Your tax band is unknown: the advice that depends on it is not worked out.",
-        "missingAction": "Enter my income"
+        "missingAction": "Enter my income",
+        "natures": {
+            "ordinary": "Ordinary salary",
+            "student_job": "Student job",
+            "apprenticeship": "Apprenticeship",
+            "internship": "Internship pay"
+        },
+        "pensionNatures": {
+            "ordinary": "Retirement pension",
+            "disability": "Disability pension",
+            "support": "Support received (from your parents, for example)"
+        },
+        "natureHint": {
+            "student_job": "Work during your studies or holidays. Exempt up to a yearly limit, if you were 25 or under at the start of the year.",
+            "apprenticeship": "Exempt up to a yearly limit. A “contrat de professionnalisation” is an ordinary salary.",
+            "internship": "Internship with an agreement. Exempt up to a yearly limit."
+        },
+        "you": "You",
+        "memberUnnamed": "Someone else in the household",
+        "partner": "Partner"
     },
     "pdf": {
         "title": "Tax report {{year}} · {{country}}",
@@ -1455,5 +1734,541 @@
             "asset": "Asset",
             "result": "Result"
         }
+    },
+    "household": {
+        "youTitle": "You",
+        "status": "Status",
+        "statuses": {
+            "FR": {
+                "single": "Single",
+                "married": "Married",
+                "civil_partnership": "In a civil partnership (Pacs)",
+                "divorced": "Divorced or separated",
+                "widowed": "Widowed"
+            },
+            "UK": {
+                "single": "Single",
+                "married": "Married",
+                "civil_partnership": "In a civil partnership",
+                "divorced": "Divorced or separated",
+                "widowed": "Widowed"
+            }
+        },
+        "birthDate": "Date of birth",
+        "studying": "I am studying",
+        "studyingHint": "On 1 January or 31 December of the year: school, university, college, apprenticeship.",
+        "disabled": "I hold a disability card",
+        "disabledHint": "French “invalidité” mobility card (80% or more) or an equivalent pension.",
+        "livesAlone": "I live alone",
+        "livesAloneHint": "With no spouse or partner on 1 January.",
+        "raisedChildAlone": "I raised a child on my own for at least 5 years",
+        "raisedChildAloneHint": "The child is no longer your dependant. It adds half a share (box L).",
+        "parents": {
+            "title": "Attached to your parents?",
+            "intro": "Up to 21, or 25 while you study, you choose every year: your parents declare you with them, or you file your own return.",
+            "taxableIncome": "Your parents' taxable income",
+            "taxableIncomeHint": "Optional, without you. It is on their tax notice. It is used to compare the two choices.",
+            "shares": "Your parents' shares",
+            "sharesHint": "Optional, without you. A couple has 2 shares, plus half a share for each of the first two children.",
+            "couple": "My parents are married or in a Pacs"
+        },
+        "attached": "My parents declare me with them",
+        "attachedHint": "Your income is added to theirs and you send no return.",
+        "partnerTitle": "Your partner",
+        "partnerName": "Your partner's first name",
+        "partnerBirthDate": "Their date of birth",
+        "partnerDisabled": "They hold a disability card",
+        "unionDate": "Date of marriage or Pacs",
+        "unionDateHint": "Only if it was that year.",
+        "separateReturns": "We each file our own return that year",
+        "separateReturnsHint": "Only possible in the year of the marriage or Pacs, and it cannot be undone (box B).",
+        "people": {
+            "title": {
+                "FR": "Children and dependants",
+                "UK": "Children"
+            },
+            "intro": {
+                "FR": "They change your shares, reductions or tax credits.",
+                "UK": "They are used to work out the High Income Child Benefit Charge."
+            }
+        },
+        "relations": {
+            "child": "Child",
+            "other": "Someone else",
+            "partner": "Partner"
+        },
+        "firstName": "First name",
+        "personBirthDate": "This person's date of birth",
+        "care": "How you support them",
+        "cares": {
+            "full": "Your dependant",
+            "shared": "Shared custody",
+            "attached": "Adult attached to you",
+            "attached_family": "Adult attached to you, with a partner or children",
+            "supported": "You pay them support"
+        },
+        "schooling": "Schooling",
+        "schoolingLevels": {
+            "none": "None or primary school",
+            "lower_secondary": "Lower secondary (collège)",
+            "upper_secondary": "Upper secondary (lycée)",
+            "higher": "Higher education"
+        },
+        "supportPaid": "Support paid in the year",
+        "supportPaidHint": "Money, rent or costs paid for this person, with proof.",
+        "familySize": "Number of people attached with them",
+        "personStudying": "Is studying",
+        "personDisabled": "Holds a disability card",
+        "livesWithUs": "Lives with us",
+        "removePerson": "Remove {{name}}",
+        "addBack": "Add {{name}} back",
+        "addChild": "Add a child",
+        "addOther": "Add someone else",
+        "issues": {
+            "partnerMissing": "You are a couple: add your partner.",
+            "careNotAllowed": "{{name}}: this kind of support is not possible at this age.",
+            "birthDateMissing": "{{name}}: the date of birth is missing."
+        },
+        "errors": {
+            "invalid_year": "This year cannot be saved.",
+            "invalid_member": "One of the people is not valid.",
+            "invalid_date": "One of the dates is not valid.",
+            "invalid_amount": "One of the amounts is not valid.",
+            "invalid_status": "Choose your status."
+        },
+        "shares": "Household shares: {{shares}}",
+        "save": "Save and continue",
+        "carried": "Carried over from {{year}}. Check that nothing has changed.",
+        "joint": "Joint"
+    },
+    "rental": {
+        "title": "Rent of the year",
+        "share": {
+            "none": "Not on your return",
+            "half": "Half goes on your return"
+        },
+        "intro": {
+            "FR": "One record per home you let. Count the rent received in the year, without the charges the tenant pays.",
+            "UK": "One record per home you let. Count the rent of the tax year."
+        },
+        "add": "Add a home",
+        "complete": "Fill in {{name}}",
+        "edit": "Edit {{name}}",
+        "delete": "Delete {{name}}",
+        "deleteWarning": "This home's figures for the year will be erased.",
+        "newProperty": "Another home",
+        "property": "Home",
+        "name": "Name of the home",
+        "kind": "Type of letting",
+        "kinds": {
+            "unfurnished": "Unfurnished",
+            "longTerm": "Furnished, long term",
+            "touristClassified": "Classified holiday let",
+            "touristUnclassified": "Unclassified holiday let",
+            "let": "Property let",
+            "lodger": "Room let in your home"
+        },
+        "holder": "Whose is it?",
+        "fields": {
+            "rents": "Rent received",
+            "management": "Management fees",
+            "insurance": "Property insurance",
+            "repairs": "Repairs and upkeep",
+            "energyWorks": "Energy renovation work",
+            "propertyTax": "Property tax, without waste collection",
+            "condominium": "Building service charges",
+            "loanInterest": "Loan interest",
+            "loanInsurance": "Loan insurance",
+            "otherCosts": "Other costs",
+            "propertyPrice": "Price of the home, without the land",
+            "earlierLosses": "Losses from earlier years"
+        },
+        "fromBank": "Look in my bank operations",
+        "fromLoan": "Interest of {{name}}",
+        "searching": "Looking for rent and costs…",
+        "noOperations": "No rent or cost found in your operations of the year.",
+        "operationsIntro": "Keep only what is for this home.",
+        "useOperations": "Use these amounts",
+        "shareHint": "If you own the home with others, enter only your share.",
+        "save": "Save the home",
+        "errors": {
+            "invalid_name": "Give this home a name.",
+            "invalid_kind": "Choose a type of letting.",
+            "invalid_year": "This year cannot be saved.",
+            "invalid_amount": "One of the amounts is not valid."
+        }
+    },
+    "documents": {
+        "title": "Documents that concern you",
+        "intro": "The PDF is read on your device and not kept. Only the amounts you approve are saved. Without a PDF, copy the figures.",
+        "import": "Import a PDF",
+        "reading": "Reading the document…",
+        "saved": "Document saved.",
+        "savedOtherYear": "Document saved for {{year}}.",
+        "scanned": "This PDF is a picture: the app cannot read it. Choose its type and copy the figures.",
+        "unreadable": "This file could not be opened. Choose its type and copy the figures.",
+        "unknown": "The app did not recognise this document. Choose its type and copy the figures.",
+        "kind": "Type of document",
+        "chooseKind": "Choose",
+        "kinds": {
+            "fr_payslip": "December payslip",
+            "fr_prefilled": "Pre-filled return",
+            "fr_assessment": "Last year's tax notice",
+            "fr_ifu": "Tax statement of a bank or broker (IFU)",
+            "fr_rental_statement": "Letting agent's statement",
+            "fr_loan_interest": "Loan interest certificate",
+            "uk_p60": "P60",
+            "uk_p45": "P45",
+            "uk_rental_statement": "Letting agent's annual statement",
+            "uk_mortgage_interest": "Mortgage interest statement"
+        },
+        "where": {
+            "fr_payslip": "Last payslip of the year, with the taxable total.",
+            "fr_prefilled": "On impots.gouv.fr, from April.",
+            "fr_assessment": "On impots.gouv.fr, under “Documents”.",
+            "fr_ifu": "In your account at each bank or broker, in February or March.",
+            "fr_rental_statement": "Ask your letting agent for the annual summary.",
+            "fr_loan_interest": "In your account at the bank that lent you the money.",
+            "uk_p60": "Given by your employer by 31 May.",
+            "uk_p45": "Given by the employer you left.",
+            "uk_rental_statement": "Ask your letting agent for it.",
+            "uk_mortgage_interest": "In your account at your lender."
+        },
+        "copy": "Copy figures",
+        "copyHint": "Copy the amounts from the document. Leave empty what is not there.",
+        "check": "Figures read in {{file}}. Check them before you save.",
+        "institution": "Bank or broker",
+        "institutionHint": "Its amounts replace the ones the app worked out for this institution.",
+        "otherInstitution": "Another institution",
+        "issuer": "Name of the institution",
+        "facts": {
+            "referenceIncome": "Reference tax income",
+            "shares": "Number of shares",
+            "propertyDeficits": "Property losses carried forward",
+            "retirementCap": "Your retirement savings limit",
+            "retirementCapPartner": "Your partner's retirement savings limit",
+            "losses": "Losses on securities carried forward, by year"
+        },
+        "received": "Received",
+        "missing": "Not received yet",
+        "delete": "Delete: {{name}}",
+        "deleteWarning": "This document's amounts will no longer be used.",
+        "save": "Save the document",
+        "errors": {
+            "invalid_kind": "Choose a type of document.",
+            "invalid_year": "This year cannot be saved.",
+            "invalid_amount": "One of the amounts is not valid."
+        }
+    },
+    "prepare": {
+        "title": "Prepare my return",
+        "disclaimer": "This is an estimate, not tax advice. The app sends nothing: you copy the amounts to the official website and check them.",
+        "loading": "Working out your return…",
+        "stepsLabel": "Steps of the return",
+        "begin": "Start",
+        "confirm": "Looks right, continue",
+        "changed": "Your figures have changed since you approved this step. Check it again.",
+        "status": {
+            "confirmed": "(approved)",
+            "changed": "(to check again)"
+        },
+        "steps": {
+            "start": "Before you start",
+            "household": "Household",
+            "documents": "Documents",
+            "income": "Income",
+            "charges": "Deductions and credits",
+            "checks": "Checks",
+            "best": "Best choices",
+            "summary": "Summary"
+        },
+        "intro": {
+            "start": "Whether you must file, by when and how.",
+            "household": "Your situation that year. It is used to work out the tax.",
+            "documents": "Their figures replace the app's estimates.",
+            "income": "Check each amount and correct it if needed.",
+            "charges": "What lowers the tax: donations, childcare, home help, retirement savings.",
+            "checks": "The points to settle before you send the return.",
+            "best": "The choices the law leaves you, and what each one costs.",
+            "summary": "The estimated tax and the amount for each box."
+        },
+        "sources": {
+            "manual": "Typed",
+            "document": "Document",
+            "app": "Worked out by the app",
+            "estimate": "Estimated"
+        },
+        "amounts": {
+            "title": {
+                "income": "Amounts to declare",
+                "charges": "Amounts to declare"
+            },
+            "intro": "A typed amount replaces the document, and a document replaces the app's figure.",
+            "empty": {
+                "income": "No income to declare yet.",
+                "charges": "No deduction or credit yet."
+            },
+            "derived": "Comes from the rent: correct it in the home's record.",
+            "unused": "Not used: the other option is better.",
+            "appSays": "App: {{amount}}",
+            "documentSays": "Document: {{amount}}",
+            "prefilledSays": "Pre-filled: {{amount}}",
+            "useApp": "Keep the app's figure",
+            "useDocument": "Use the document",
+            "reset": "Undo my entry",
+            "edit": "Edit: {{name}}",
+            "value": "Amount",
+            "invalid": "Choose a box and enter a valid amount.",
+            "box": "Add a box",
+            "chooseBox": "Choose a box",
+            "add": "Add"
+        },
+        "checks": {
+            "title": "To check",
+            "intro": "Once these points are settled, the amounts are more reliable.",
+            "none": "Nothing to report.",
+            "settle": "Settle",
+            "provisionalRules": "Not all the rules of this year are published yet. The amounts may change.",
+            "householdMissing": "Your household is not filled in. The app counts one single person, or the shares typed in the settings.",
+            "birthDateMissing": "{{name}}: the date of birth is missing.",
+            "partnerMissing": "You are a couple, but your partner is not added.",
+            "careNotAllowed": "{{name}}: this kind of support is not possible at this age.",
+            "partnerDisabilityBox": "Your partner's disability card is ticked in box F of the return.",
+            "moreThanTwoSupported": "You support more than two adult children. The return has two boxes: add the others in the section provided online.",
+            "incomeMissing": "No pay or income is given. Without it, the total tax cannot be worked out.",
+            "incomeEstimated": "Your pay is estimated from your bank operations. Replace it with the one on your end-of-year payslip.",
+            "studentTooOld": "{{name}}: the student job exemption stops after 25. The full pay is declared.",
+            "studentAgeUnknown": "{{name}}: give the date of birth to know whether the student job exemption applies.",
+            "trainingLimitShared": "{{name}}: apprenticeship and internship in the same year. To be safe, the app counts one limit for both. Ask your tax office to confirm.",
+            "studentExemption": "{{name}}: {{gross}} earned, of which {{exempt}} is exempt. Declare {{declared}}. The pre-filled return often shows the full pay: correct it.",
+            "otherIncomeBox": "{{amount}} of other income is in no box: the app does not know what kind it is. Add it by hand in the right box.",
+            "documentDiffers": "Box {{box}}: your document gives {{document}}, the app works out {{app}}. The return uses {{amount}}.",
+            "prefilledDiffers": "Box {{box}}: the pre-filled return shows {{prefilled}}, your figures give {{amount}}. Check before you correct it.",
+            "retirementCapUnknown": "Your retirement savings limit is not known: the app uses the minimum, {{floor}}. Yours is on your tax notice.",
+            "foreignAccounts_one": "You have one account abroad. Declare it with form 3916, even if it is empty.",
+            "foreignAccounts_other": "You have {{count}} accounts abroad. Declare each one with form 3916, even if empty.",
+            "ukScotland": "Scotland has its own bands for pay and rent. The app uses those of the rest of the UK.",
+            "ukStudent": "Students pay tax like everyone else. A student loan or a scholarship for full-time studies is not declared.",
+            "ukChildBenefit": "Your adjusted income is above {{threshold}} and you have children. Enter the Child Benefit you received to work out what you must pay back.",
+            "ukForeignTax": "{{amount}} of tax was withheld abroad. You may claim part of it back on page SA106."
+        },
+        "choices": {
+            "saving": "{{amount}} less",
+            "best": "Cheapest",
+            "settle": "Change in “Household”",
+            "total": "The cheapest options save you {{amount}}, compared with a return where you choose nothing. The app uses them, unless you prefer another option.",
+            "noSaving": "With your figures, the basic return is already the cheapest.",
+            "none": "With your figures, the law leaves no choice to compare.",
+            "union": {
+                "title": "One return or two",
+                "text": "In the year of your marriage or Pacs, you can file together or each on your own.",
+                "options": {
+                    "joint": "One joint return",
+                    "separate": "Two separate returns (box B)"
+                },
+                "warning": "This choice cannot be changed once the return is sent."
+            },
+            "filing": {
+                "title": "On your own or with your parents",
+                "text": "The totals count your tax and your parents'. Support they deduct, up to {{support}}, becomes income for you. Decide with them.",
+                "options": {
+                    "own": "Your own return",
+                    "support": "Your own return, and your parents deduct support",
+                    "attached": "Attached to your parents"
+                }
+            },
+            "investments": {
+                "title": "Securities, dividends and interest",
+                "text": "With the flat tax, the rate is fixed. On the progressive scale, this income is added to the rest and follows your bands: often better with a low income.",
+                "options": {
+                    "flat": "Flat tax (nothing to tick)",
+                    "scale": "Progressive scale (tick 2OP)"
+                },
+                "warning": "Box 2OP covers all your investments of the year. It is already ticked if you chose it last year."
+            },
+            "crypto": {
+                "title": "Crypto-assets",
+                "text": "This choice is separate from the one for securities.",
+                "options": {
+                    "flat": "Flat tax (nothing to tick)",
+                    "scale": "Progressive scale (tick 3CN)"
+                },
+                "warning": "Box 3CN cannot be changed once the return is sent."
+            },
+            "expenses": {
+                "title": "Work expenses: {{name}}",
+                "text": "The tax office takes off 10% automatically. If travel, meals or equipment cost more, declare the actual expenses and keep proof.",
+                "options": {
+                    "standard": "Automatic 10% deduction",
+                    "actual": "Actual expenses"
+                }
+            },
+            "unfurnished": {
+                "title": "Unfurnished lettings",
+                "text": "With micro-foncier, a fixed part of the rent is taken off. With the actual regime, you deduct your real costs.",
+                "options": {
+                    "micro": "Micro-foncier",
+                    "real": "Actual regime (form 2044)"
+                },
+                "warning": "If you choose the actual regime when micro is possible, it applies for 3 years."
+            },
+            "furnished": {
+                "title": "Furnished lettings",
+                "text": "With micro-BIC, a fixed part of the rent is taken off. With the actual regime, you deduct your costs and the wear of the home.",
+                "options": {
+                    "micro": "Micro-BIC",
+                    "real": "Actual regime"
+                },
+                "warning": "The actual regime needs accounts. The amount shown is an estimate."
+            },
+            "marriageAllowance": {
+                "title": "Marriage Allowance",
+                "text": "The partner who earns less can give {{transfer}} of their allowance to the other. Decide together.",
+                "options": {
+                    "none": "No transfer",
+                    "give": "You give part of your allowance",
+                    "receive": "Your partner gives you part of theirs"
+                }
+            },
+            "letting": {
+                "title": "Rent",
+                "text": "You deduct your real costs, or a fixed allowance instead.",
+                "options": {
+                    "actual": "Actual costs",
+                    "allowance": "Property allowance"
+                }
+            },
+            "noSavingButHousehold": "Your boxes are already filled in the best way. But one choice below, which depends on your household, would cost less."
+        },
+        "duty": {
+            "minor": {
+                "title": "Your parents declare you",
+                "text": "Under 18, you are on your parents' return. Give them the amounts the app works out."
+            },
+            "choiceAtMajority": {
+                "title": "The year you turn 18: your choice",
+                "text": "Stay on your parents' return for the whole year, or declare yourself the income received since you turned 18."
+            },
+            "choice": {
+                "title": "You can choose",
+                "text": "You were under 21 on 1 January: your parents can still declare you with them. Otherwise, you file your own return."
+            },
+            "choiceStudent": {
+                "title": "Student: you can choose",
+                "text": "You were under 25 on 1 January and you study: your parents can declare you with them. Keep your certificate of enrolment. Otherwise, you file your own return."
+            },
+            "required": {
+                "title": "You must file a return",
+                "text": "You file your own return, even if you earned nothing. It gives you a tax notice, needed for a home or a benefit."
+            },
+            "attached": {
+                "title": "You do not send a return",
+                "text": "Your parents declare you with them. Give them the amounts of the summary: they add them to theirs."
+            },
+            "attachmentNotAllowed": {
+                "title": "You can no longer be attached",
+                "text": "At your age, your parents can no longer declare you with them. File your own return and correct the “Household” step."
+            },
+            "unknown": {
+                "title": "Start with your household",
+                "text": "With your date of birth and your status, the app will tell you whether you must file."
+            },
+            "ukRequired": {
+                "title": "You must send a return",
+                "text": "Your figures are above one of the Self Assessment limits. Register if you never have."
+            },
+            "ukRefund": {
+                "title": "No return, but a possible refund",
+                "text": "From your figures, too much tax was taken off. You can claim it on GOV.UK, without Self Assessment."
+            },
+            "ukNotRequired": {
+                "title": "You probably have nothing to send",
+                "text": "The tax on your pay is already taken by your employer. If HMRC asks you for a return, you must still send it."
+            }
+        },
+        "tax": {
+            "netIncome": "Net income",
+            "taxableIncome": "Taxable income",
+            "grossTax": "Tax on the progressive scale",
+            "quotientCap": "Cap on the benefit of shares",
+            "overseas": "Overseas reduction",
+            "discount": "Low-tax discount (décote)",
+            "reductions": "Tax reductions",
+            "flatTax": "Flat tax on investments",
+            "foreignTaxCredit": "Tax already paid abroad",
+            "notCollected": "Small amount not collected",
+            "credits": "Tax credits",
+            "incomeTax": "Income tax",
+            "socialContributions": "Social contributions",
+            "highIncomeContribution": "High income contribution",
+            "highIncomeMinimum": "Minimum tax on high incomes",
+            "withheld": "Tax already withheld",
+            "instalments": "Instalments already paid",
+            "advanceFlatTax": "Advance withheld on interest and dividends",
+            "creditsAdvance": "Tax credit advance received in January",
+            "ukTaxable": "Taxable income",
+            "ukNonSavings": "Tax on pay, rent and other income",
+            "ukSavings": "Tax on interest",
+            "ukDividends": "Tax on dividends",
+            "ukFinanceCosts": "Relief for finance costs",
+            "ukMarriageAllowance": "Marriage Allowance",
+            "ukChildBenefitCharge": "High Income Child Benefit Charge",
+            "ukCapitalGains": "Capital Gains Tax",
+            "socialNotCollected": "Small contributions not collected"
+        },
+        "levers": {
+            "title": "Legal ways to pay less",
+            "intro": "What applies to your figures, for this return or later.",
+            "all": "See all the options"
+        },
+        "summary": {
+            "ready": "Return prepared on {{date}}.",
+            "attached": "You are attached to your parents: the tax is worked out on their return. Give them the amounts below.",
+            "incomplete": "Your income is missing: the total tax cannot be worked out. Add it in the “Income” step.",
+            "taxTitle": "Your tax, line by line",
+            "taxIntro": "An estimate from the amounts you checked.",
+            "total": "Total",
+            "toPay": "Left to pay",
+            "toReceive": "To receive",
+            "nothingLeft": "Nothing to pay",
+            "referenceIncome": "Estimated reference tax income: {{amount}}.",
+            "paymentsOnAccount": "HMRC may ask for two payments on account of {{amount}}, on 31 January and 31 July.",
+            "downloadPdf": "Download the summary (PDF)",
+            "fileTitle": "Send the return",
+            "fileIntro": "To do yourself on the official website.",
+            "openOfficial": "Open the official website",
+            "file": {
+                "FR": "Sign in to your personal account on impots.gouv.fr.\nCheck your household and your address.\nCompare each box with those above and correct them.\nAdd the forms needed for sales, crypto-assets and accounts abroad.\nSign, then keep the receipt and your proof.",
+                "UK": "Sign in on GOV.UK.\nChoose the pages that apply to you.\nCopy the amounts above.\nCompare HMRC's calculation with the app's.\nSubmit, then pay by 31 January."
+            }
+        },
+        "start": {
+            "dates": "Dates to remember",
+            "firstTitle": "If this is your first return",
+            "exemptTitle": "What you do not declare",
+            "exemptIntro": "No need to look for these amounts.",
+            "scopeTitle": "What the app does not work out",
+            "first": {
+                "FR": "From the age of 20, if your parents declared you last year, you get a letter in April with your codes.\nWithout a letter, ask your tax office for them, or call 0 809 401 401.\nCreate your account on impots.gouv.fr.\nHave your bank details ready: they are used to pay you back or to take the tax.\nWithout online access, you can file on paper.",
+                "UK": "Register for Self Assessment by 5 October after the end of the tax year.\nHMRC sends you your tax reference (UTR).\nSend the return online by 31 January."
+            },
+            "exempt": {
+                "FR": "Need-based grants.\nHousing benefit (APL, ALS, ALF), RSA and family allowances.\nCivic service allowance.\nInterest from the Livret A, LDDS and LEP.\nThe exempt part of a student job, an apprenticeship or an internship.",
+                "UK": "Interest, dividends and gains in an ISA.\nPremium Bond prizes and lottery wins.\nStudent loans and scholarships for full-time studies.\nHousing Benefit and Universal Credit."
+            },
+            "scope": {
+                "FR": "The accounts of the self-employed: type the result.\nFarming income.\nOverseas investments (2042-IOM).\nThe veterans' half share and the year of a bereavement.",
+                "UK": "Pages SA103F, SA104, SA107 and SA109.\nStudent loan repayments.\nThe Blind Person's Allowance.\nThe Scottish bands."
+            }
+        },
+        "settingsHint": "Your household (partner, children, shares) is filled in here:",
+        "state": {
+            "estimate": "These amounts are an estimate. Check them step by step.",
+            "toCheck_one": "Estimate: one point to check.",
+            "toCheck_other": "Estimate: {{count}} points to check.",
+            "resume": "Continue my return",
+            "reopen": "Review my return"
+        },
+        "updating": "Updating the figures…"
     }
 }

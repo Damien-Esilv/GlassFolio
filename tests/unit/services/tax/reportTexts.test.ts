@@ -7,6 +7,8 @@ import type { Account, Institute, Instrument, UnifiedTransaction } from '../../.
 import type { TaxReport } from '../../../../src/services/tax/engine/report';
 import { computeFrReport } from '../../../../src/services/tax/jurisdictions/fr/compute';
 import { computeUkReport } from '../../../../src/services/tax/jurisdictions/uk/compute';
+import { summarizeEarnedIncome } from '../../../../src/services/tax/engine/earnedIncome';
+import { getRegistryEntry, listRegistryTaxYears } from '../../../../src/services/tax/registry/loadRegistry';
 import enTax from '../../../../locales/en/tax.json';
 import frTax from '../../../../locales/fr/tax.json';
 import enTransactions from '../../../../locales/en/transactions.json';
@@ -128,5 +130,33 @@ describe('texts of a report', () => {
             'acquisitionCostUnknown', 'cryptoCostAssumed', 'cryptoCostUnknown', 'cryptoHistoryIncomplete', 'cryptoPriceMissing', 'cryptoSalePriceAssumed', 'disposalExceedsHoldings', 'fxRateMissing',
             'ukNetworkFeesUnpriced', 'ukPlacementNeutral', 'ukWithdrawalUnmatched',
         ]);
+    });
+});
+
+describe('texts of the forms', () => {
+    it('names every box of the registry, in both languages', () => {
+        const gaps = (['FR', 'UK'] as const).flatMap(country => listRegistryTaxYears(country).flatMap(year => getRegistryEntry(country, year)!.forms.flatMap(({ formId, boxId, concept }) =>
+            [enTax, frTax].flatMap(texts => {
+                const labels = (texts.report.boxes as Record<string, Record<string, string>>)[formId] ?? {};
+                return labels[boxId] ?? labels[concept] ? [] : [`${formId} ${boxId} ${concept}`];
+            }))));
+        expect([...new Set(gaps)]).toEqual([]);
+    });
+
+    it('explains a household of students, box by box', () => {
+        const lines = [
+            { kind: 'salary' as const, nature: 'student_job' as const, amount: 9000, source: 'manual' as const },
+            { kind: 'salary' as const, nature: 'apprenticeship' as const, amount: 20000, source: 'manual' as const },
+            { kind: 'salary' as const, nature: 'internship' as const, amount: 4000, source: 'manual' as const },
+            { kind: 'salary' as const, amount: 20000, source: 'manual' as const, memberId: 'partner' },
+            { kind: 'pension' as const, nature: 'support' as const, amount: 3000, source: 'manual' as const, memberId: 'child' },
+        ];
+        const report = computeFrReport({ transactions: [], accounts: [], institutes: [], instruments: [] }, {
+            taxYear: '2025', profile: { fiscalShares: 2, otherTaxableIncome: 0, hasOpted2OP: false }, earnedIncome: summarizeEarnedIncome(lines, { partner: 4000 }),
+        });
+        expect(textGaps(report)).toEqual([]);
+        expect(report.anomalies.map(({ key }) => key)).toEqual(expect.arrayContaining(['studentAgeUnknown', 'trainingLimitShared']));
+        const boxes = report.forms.find(form => form.formId === '2042')!.boxes;
+        expect(boxes.map(box => [box.boxId, box.amount])).toEqual([['1AJ', 5973], ['1BJ', 20000], ['1BK', 4000], ['1CO', 3000]]);
     });
 });

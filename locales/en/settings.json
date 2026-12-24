@@ -536,11 +536,19 @@
       "website": "Website",
       "openedAt": "Opening date",
       "closedAt": "Closing date",
-      "numberEnding": "End of the account number"
+      "numberEnding": "End of the account number",
+      "holderId": "Account holder"
     },
     "fieldHelp": {
       "closedAt": "Leave empty while the account is open.",
-      "numberEnding": "Only the last 4 characters are kept."
+      "numberEnding": "Only the last 4 characters are kept.",
+      "holderId": "Everyone declares what their own accounts earned. A joint account is split in two when you file separately."
+    },
+    "holders": {
+      "self": "You",
+      "partner": "Your partner",
+      "member": "Someone else in the household",
+      "joint": "Joint account"
     }
   }
 }

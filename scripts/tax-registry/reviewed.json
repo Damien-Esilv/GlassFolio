@@ -3,9 +3,12 @@
     "apply-tax-free-interest-on-savings": "e6368b7c1955b6645fa33f4c808b3d49101337fa01de1f4f2f19c1bbeddd8330",
     "capital-gains-tax": "648d36383f8f0e89b1ac60529f5ea2e1a3e785e76cfad3102c720b7e43a93dc5",
     "capital-gains-tax-personal-possessions": "034c9034694d217b89d47a598c739eb0c483826305a394aa5a450de12910f70a",
+    "child-benefit": "7608991e4b283b2572b6e73d57cabb3bf213a9bb0ab76d4d13f4720f3d9c72d1",
+    "child-benefit-tax-charge": "fe6a52844c76a3a2e69c69838333316fa2e229fd127e61e230a08e144982c943",
     "income-tax-rates": "97530f8226d4da9cb051ae7bb8f344d32025efa87d5265752963d310268e5a2c",
     "individual-savings-accounts": "7a59de8a3229498d00be12c4bbbf7dff45b7567c9e6b35b5290ab297ffa5513b",
     "lifetime-isa": "d432804ba3c960267ef3a70e06a51d3397dd46b16d0727d94d4da2a2e1f995d7",
+    "marriage-allowance": "00f9a06ada99fe8c18cca0df8c5aefda38d91c72d6cf75ad8ed325af537fc94a",
     "tax-on-dividends": "a20db509c136d123dfb1f1ccdac2ca6943a2b047d5042d19368230761be1c909"
   },
   "differences": [

@@ -26,11 +26,13 @@ export interface TaxReportOptions {
     defaultYear?: 'complete' | 'current';
 }
 
-/**
- * The tax report of the year in the URL (`?year=`), or by default the last complete year of the profile's
- * jurisdiction (Epic E55). Recomputed when the profile, the year or the data change.
- */
-export function useTaxReport(options: TaxReportOptions = {}): TaxReportState {
+export interface TaxYearState extends Pick<TaxReportState, 'profile' | 'jurisdiction' | 'years' | 'taxYear' | 'setTaxYear'> {
+    /** Department, nation… of the profile */
+    subdivisionId: string | undefined;
+}
+
+/** The tax country of the profile and the year in the URL (`?year=`), by default the last complete one. */
+export function useTaxYear(options: TaxReportOptions = {}): TaxYearState {
     const { user } = useAuth();
     const [searchParams, setSearchParams] = useSearchParams();
     const profile = user?.preferences?.fiscalProfile ?? EMPTY_PROFILE;
@@ -42,6 +44,18 @@ export function useTaxReport(options: TaxReportOptions = {}): TaxReportState {
     const running = jurisdiction ? getJurisdiction(jurisdiction).taxYear.containing(new Date().toISOString().slice(0, 10)) : null;
     const fallback = options.defaultYear === 'current' && running && years.includes(running) ? running : taxReportService.defaultTaxYear(profile);
     const taxYear = asked && jurisdiction && getJurisdiction(jurisdiction).taxYear.window(asked) ? asked : fallback;
+    const setTaxYear = (year: string): void => {
+        const next = new URLSearchParams(searchParams);
+        next.set('year', year);
+        setSearchParams(next, { replace: true });
+    };
+    return { profile, jurisdiction, subdivisionId: resolved?.subdivisionId ?? undefined, years, taxYear, setTaxYear };
+}
+
+/** The tax report of that year (Epic E55). Recomputed when the profile, the year or the data change. */
+export function useTaxReport(options: TaxReportOptions = {}): TaxReportState {
+    const { profile, jurisdiction, years, taxYear, setTaxYear } = useTaxYear(options);
+    const profileKey = JSON.stringify(profile);
 
     const [report, setReport] = useState<TaxReport | null>(null);
     const [isLoading, setIsLoading] = useState(Boolean(jurisdiction));
@@ -66,12 +80,6 @@ export function useTaxReport(options: TaxReportOptions = {}): TaxReportState {
             cancelled = true;
         };
     }, [jurisdiction, taxYear, profileKey, version]); // eslint-disable-line react-hooks/exhaustive-deps -- profile is read through profileKey
-
-    const setTaxYear = (year: string): void => {
-        const next = new URLSearchParams(searchParams);
-        next.set('year', year);
-        setSearchParams(next, { replace: true });
-    };
 
     const refresh = (): void => setVersion(value => value + 1);
 

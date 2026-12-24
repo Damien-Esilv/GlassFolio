@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "countryCode": "FR",
   "taxYear": "2024",
-  "revision": 5,
+  "revision": 6,
   "status": "final",
   "currency": "EUR",
   "period": {
@@ -144,6 +144,78 @@
       "effectiveFrom": "2012-08-17",
       "lastVerifiedAt": "2026-12-21",
       "retrievedVia": "manual"
+    },
+    {
+      "id": "calcul-impot",
+      "sourceName": "DGFiP — Brochure pratique 2025, calcul de l'impôt",
+      "sourceUrl": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2025/pdf_som/21-calcul_impot_359a372.pdf",
+      "officialReference": "CGI, art. 157 bis, 193 à 197 et 1657",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-23",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "jeunes",
+      "sourceName": "DGFiP — Simulateur 2025, traitements et salaires des jeunes, apprentis et stagiaires",
+      "sourceUrl": "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2025/aides/salaires.htm",
+      "officialReference": "CGI, art. 81, 36° et 81 bis ; BOI-RSA-CHAMP-20-50-50 ; code de l’éducation, art. L. 124-6",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-23",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "rattachement",
+      "sourceName": "Service-Public — Impôt sur le revenu : enfant majeur à charge ou rattaché",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F3085",
+      "officialReference": "CGI, art. 6, 3 et 196 B",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-23",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "charges",
+      "sourceName": "DGFiP — Simulateur 2025, charges déductibles",
+      "sourceUrl": "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2025/aides/charges.htm",
+      "officialReference": "CGI, art. 156, II-2° et 163 quatervicies",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-23",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "reductions",
+      "sourceName": "DGFiP — Simulateur 2025, réductions et crédits d'impôt",
+      "sourceUrl": "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2025/aides/reductions.htm",
+      "officialReference": "CGI, art. 199 quater B, 199 quater C, 199 quater F, 199 sexdecies, 200 et 200 quater B",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-23",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "hauts-revenus",
+      "sourceName": "DGFiP — Brochure pratique 2026, contributions sur les hauts revenus",
+      "sourceUrl": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/accueil.htm",
+      "officialReference": "CGI, art. 223 sexies et 224 ; loi n° 2026-103 du 19 février 2026, art. 2",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-23",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "dispense-acompte",
+      "sourceName": "DGFiP — Brochure pratique 2026, revenus soumis à un prélèvement forfaitaire",
+      "sourceUrl": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/accueil.htm",
+      "officialReference": "CGI, art. 117 quater, 125 A et 242 quater",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-23",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "peac",
+      "sourceName": "Service-Public — Plan d'épargne avenir climat",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38201",
+      "officialReference": "Code monétaire et financier, art. L. 221-34-2 à L. 221-34-4 ; CGI, art. 157, 23°",
+      "effectiveFrom": "2024-01-01",
+      "lastVerifiedAt": "2026-12-23",
+      "retrievedVia": "manual"
     }
   ],
   "params": {
@@ -254,6 +326,359 @@
         "kind": "amount",
         "value": 4399,
         "sourceId": "brochure-ir"
+      }
+    },
+    "lifeAnnuity": {
+      "under50": {
+        "kind": "rate",
+        "value": 0.7,
+        "sourceId": "calcul-impot"
+      },
+      "from50": {
+        "kind": "rate",
+        "value": 0.5,
+        "sourceId": "calcul-impot"
+      },
+      "from60": {
+        "kind": "rate",
+        "value": 0.4,
+        "sourceId": "calcul-impot"
+      },
+      "from70": {
+        "kind": "rate",
+        "value": 0.3,
+        "sourceId": "calcul-impot"
+      }
+    },
+    "youth": {
+      "studentJobExemption": {
+        "kind": "amount",
+        "value": 5318,
+        "sourceId": "jeunes"
+      },
+      "studentMaximumAge": {
+        "kind": "count",
+        "value": 25,
+        "unit": "years",
+        "sourceId": "jeunes"
+      },
+      "apprenticeExemption": {
+        "kind": "amount",
+        "value": 21273,
+        "sourceId": "jeunes"
+      },
+      "attachmentBeforeAge": {
+        "kind": "count",
+        "value": 21,
+        "unit": "years",
+        "sourceId": "rattachement"
+      },
+      "studentAttachmentBeforeAge": {
+        "kind": "count",
+        "value": 25,
+        "unit": "years",
+        "sourceId": "rattachement"
+      }
+    },
+    "familyQuotient": {
+      "halfShareCap": {
+        "kind": "amount",
+        "value": 1791,
+        "sourceId": "calcul-impot"
+      },
+      "singleParentCap": {
+        "kind": "amount",
+        "value": 4224,
+        "sourceId": "calcul-impot"
+      },
+      "formerSingleParentCap": {
+        "kind": "amount",
+        "value": 1069,
+        "sourceId": "calcul-impot"
+      },
+      "disabilityComplement": {
+        "kind": "amount",
+        "value": 1785,
+        "sourceId": "calcul-impot"
+      },
+      "widowedComplement": {
+        "kind": "amount",
+        "value": 1993,
+        "sourceId": "calcul-impot"
+      }
+    },
+    "taxDiscount": {
+      "single": {
+        "kind": "amount",
+        "value": 889,
+        "sourceId": "calcul-impot"
+      },
+      "couple": {
+        "kind": "amount",
+        "value": 1470,
+        "sourceId": "calcul-impot"
+      },
+      "rate": {
+        "kind": "rate",
+        "value": 0.4525,
+        "sourceId": "calcul-impot"
+      },
+      "collectionThreshold": {
+        "kind": "amount",
+        "value": 61,
+        "sourceId": "calcul-impot"
+      }
+    },
+    "overseasReduction": {
+      "rate": {
+        "kind": "rate",
+        "value": 0.3,
+        "sourceId": "calcul-impot"
+      },
+      "cap": {
+        "kind": "amount",
+        "value": 2450,
+        "sourceId": "calcul-impot"
+      },
+      "remoteRate": {
+        "kind": "rate",
+        "value": 0.4,
+        "sourceId": "calcul-impot"
+      },
+      "remoteCap": {
+        "kind": "amount",
+        "value": 4050,
+        "sourceId": "calcul-impot"
+      }
+    },
+    "specialAllowances": {
+      "senior": {
+        "kind": "amount",
+        "value": 2796,
+        "sourceId": "calcul-impot"
+      },
+      "seniorIncomeLimit": {
+        "kind": "amount",
+        "value": 17510,
+        "sourceId": "calcul-impot"
+      },
+      "seniorReduced": {
+        "kind": "amount",
+        "value": 1398,
+        "sourceId": "calcul-impot"
+      },
+      "seniorReducedIncomeLimit": {
+        "kind": "amount",
+        "value": 28170,
+        "sourceId": "calcul-impot"
+      },
+      "attachedFamily": {
+        "kind": "amount",
+        "value": 6794,
+        "sourceId": "calcul-impot"
+      }
+    },
+    "familySupport": {
+      "adultChildCap": {
+        "kind": "amount",
+        "value": 6794,
+        "sourceId": "charges"
+      },
+      "hostedChildFlat": {
+        "kind": "amount",
+        "value": 4039,
+        "sourceId": "charges"
+      }
+    },
+    "credits": {
+      "donations": {
+        "rate": {
+          "kind": "rate",
+          "value": 0.66,
+          "sourceId": "reductions"
+        },
+        "incomeShareCap": {
+          "kind": "rate",
+          "value": 0.2,
+          "sourceId": "reductions"
+        },
+        "aidRate": {
+          "kind": "rate",
+          "value": 0.75,
+          "sourceId": "reductions"
+        },
+        "aidCap": {
+          "kind": "amountSchedule",
+          "value": [
+            {
+              "from": "2024-01-01",
+              "amount": 1000
+            }
+          ],
+          "sourceId": "reductions"
+        }
+      },
+      "homeServices": {
+        "rate": {
+          "kind": "rate",
+          "value": 0.5,
+          "sourceId": "reductions"
+        },
+        "cap": {
+          "kind": "amount",
+          "value": 12000,
+          "sourceId": "reductions"
+        },
+        "perDependant": {
+          "kind": "amount",
+          "value": 1500,
+          "sourceId": "reductions"
+        },
+        "maximumCap": {
+          "kind": "amount",
+          "value": 15000,
+          "sourceId": "reductions"
+        }
+      },
+      "childcare": {
+        "rate": {
+          "kind": "rate",
+          "value": 0.5,
+          "sourceId": "reductions"
+        },
+        "capPerChild": {
+          "kind": "amount",
+          "value": 3500,
+          "sourceId": "reductions"
+        },
+        "beforeAge": {
+          "kind": "count",
+          "value": 6,
+          "unit": "years",
+          "sourceId": "reductions"
+        }
+      },
+      "unionDues": {
+        "rate": {
+          "kind": "rate",
+          "value": 0.66,
+          "sourceId": "reductions"
+        },
+        "salaryShareCap": {
+          "kind": "rate",
+          "value": 0.01,
+          "sourceId": "reductions"
+        }
+      },
+      "schooling": {
+        "lowerSecondary": {
+          "kind": "amount",
+          "value": 61,
+          "sourceId": "reductions"
+        },
+        "upperSecondary": {
+          "kind": "amount",
+          "value": 153,
+          "sourceId": "reductions"
+        },
+        "higherEducation": {
+          "kind": "amount",
+          "value": 183,
+          "sourceId": "reductions"
+        }
+      },
+      "retirementSavings": {
+        "floor": {
+          "kind": "amount",
+          "value": 4399,
+          "sourceId": "charges"
+        },
+        "ceiling": {
+          "kind": "amount",
+          "value": 35194,
+          "sourceId": "charges"
+        }
+      }
+    },
+    "highIncome": {
+      "single": {
+        "kind": "brackets",
+        "value": [
+          {
+            "from": 0,
+            "to": 250000,
+            "rate": 0
+          },
+          {
+            "from": 250000,
+            "to": 500000,
+            "rate": 0.03
+          },
+          {
+            "from": 500000,
+            "to": null,
+            "rate": 0.04
+          }
+        ],
+        "sourceId": "hauts-revenus"
+      },
+      "couple": {
+        "kind": "brackets",
+        "value": [
+          {
+            "from": 0,
+            "to": 500000,
+            "rate": 0
+          },
+          {
+            "from": 500000,
+            "to": 1000000,
+            "rate": 0.03
+          },
+          {
+            "from": 1000000,
+            "to": null,
+            "rate": 0.04
+          }
+        ],
+        "sourceId": "hauts-revenus"
+      }
+    },
+    "advanceWaiver": {
+      "interestSingle": {
+        "kind": "amount",
+        "value": 25000,
+        "sourceId": "dispense-acompte"
+      },
+      "interestCouple": {
+        "kind": "amount",
+        "value": 50000,
+        "sourceId": "dispense-acompte"
+      },
+      "dividendsSingle": {
+        "kind": "amount",
+        "value": 50000,
+        "sourceId": "dispense-acompte"
+      },
+      "dividendsCouple": {
+        "kind": "amount",
+        "value": 75000,
+        "sourceId": "dispense-acompte"
+      }
+    },
+    "popularSavings": {
+      "peac": {
+        "depositCap": {
+          "kind": "amount",
+          "value": 22950,
+          "sourceId": "peac"
+        },
+        "openBeforeAge": {
+          "kind": "count",
+          "value": 21,
+          "unit": "years",
+          "sourceId": "peac"
+        }
       }
     },
     "securities": {
@@ -402,6 +827,11 @@
         "kind": "rate",
         "value": 0.3,
         "sourceId": "revenus-fonciers"
+      },
+      "managementFlat": {
+        "kind": "amount",
+        "value": 20,
+        "sourceId": "brochure-ir"
       },
       "deficitCap": {
         "kind": "amount",
@@ -660,6 +1090,528 @@
       "boxId": "224",
       "concept": "cession_result",
       "sourceId": "form-2086"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1BJ",
+      "concept": "salaries_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1CJ",
+      "concept": "salaries_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1DJ",
+      "concept": "salaries_dependant_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1BP",
+      "concept": "unemployment_benefits_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1CP",
+      "concept": "unemployment_benefits_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1DP",
+      "concept": "unemployment_benefits_dependant_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1BS",
+      "concept": "pensions_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1CS",
+      "concept": "pensions_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1DS",
+      "concept": "pensions_dependant_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1AK",
+      "concept": "actual_expenses",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1BK",
+      "concept": "actual_expenses_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1CK",
+      "concept": "actual_expenses_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1DK",
+      "concept": "actual_expenses_dependant_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1AO",
+      "concept": "support_received",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1BO",
+      "concept": "support_received_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1CO",
+      "concept": "support_received_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1DO",
+      "concept": "support_received_dependant_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1AZ",
+      "concept": "disability_pensions",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1BZ",
+      "concept": "disability_pensions_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1CZ",
+      "concept": "disability_pensions_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1DZ",
+      "concept": "disability_pensions_dependant_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1GH",
+      "concept": "exempt_overtime",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1HH",
+      "concept": "exempt_overtime_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1IH",
+      "concept": "exempt_overtime_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1JH",
+      "concept": "exempt_overtime_dependant_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1AW",
+      "concept": "life_annuity_under_50",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1BW",
+      "concept": "life_annuity_from_50",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1CW",
+      "concept": "life_annuity_from_60",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "1DW",
+      "concept": "life_annuity_from_70",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "4BE",
+      "concept": "micro_property_income",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "4BA",
+      "concept": "property_income",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "4BB",
+      "concept": "property_deficit_on_property_income",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "4BC",
+      "concept": "property_deficit_on_total_income",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "4BD",
+      "concept": "earlier_property_deficits",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "6DE",
+      "concept": "deductible_csg",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "6EL",
+      "concept": "support_adult_child_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "6EM",
+      "concept": "support_adult_child_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "6GU",
+      "concept": "support_other",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "6NS",
+      "concept": "retirement_savings",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "6NT",
+      "concept": "retirement_savings_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "6PS",
+      "concept": "retirement_savings_cap",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "6PT",
+      "concept": "retirement_savings_cap_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "6QR",
+      "concept": "retirement_savings_shared_cap",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "7UD",
+      "concept": "aid_donations",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "7UF",
+      "concept": "donations",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "7DB",
+      "concept": "home_services",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8HV",
+      "concept": "withholding_tax",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8IV",
+      "concept": "withholding_tax_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8JV",
+      "concept": "withholding_tax_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8KV",
+      "concept": "withholding_tax_dependant_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8HW",
+      "concept": "tax_instalments",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8IW",
+      "concept": "tax_instalments_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8JW",
+      "concept": "tax_instalments_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8KW",
+      "concept": "tax_instalments_dependant_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8EA",
+      "concept": "credits_advance",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "M",
+      "concept": "married",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "O",
+      "concept": "civil_partnership",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "C",
+      "concept": "never_married",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "D",
+      "concept": "divorced",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "V",
+      "concept": "widowed",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "B",
+      "concept": "separate_returns_option",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "T",
+      "concept": "single_parent",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "L",
+      "concept": "former_single_parent",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "P",
+      "concept": "disability",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "F",
+      "concept": "dependent_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "G",
+      "concept": "disabled_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "H",
+      "concept": "shared_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "I",
+      "concept": "disabled_shared_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "R",
+      "concept": "disabled_dependants",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "J",
+      "concept": "attached_adult_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "N",
+      "concept": "attached_family_members",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-C",
+      "boxId": "3VT",
+      "concept": "pea_early_gain",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-C",
+      "boxId": "3CN",
+      "concept": "crypto_progressive_scale_option",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7AC",
+      "concept": "union_dues",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7AE",
+      "concept": "union_dues_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7EA",
+      "concept": "lower_secondary_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7EC",
+      "concept": "upper_secondary_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7EF",
+      "concept": "higher_education_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7EB",
+      "concept": "lower_secondary_shared_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7ED",
+      "concept": "upper_secondary_shared_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7EG",
+      "concept": "higher_education_shared_children",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7GA",
+      "concept": "childcare_child_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7GB",
+      "concept": "childcare_child_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7GC",
+      "concept": "childcare_child_3",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7GE",
+      "concept": "childcare_shared_child_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7GF",
+      "concept": "childcare_shared_child_2",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7GG",
+      "concept": "childcare_shared_child_3",
+      "sourceId": "brochure-ir"
     }
   ]
 }

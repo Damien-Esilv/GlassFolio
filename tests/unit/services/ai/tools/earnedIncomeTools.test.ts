@@ -12,6 +12,8 @@ vi.mock('../../../../../src/services/cashflow/cashflowService', () => ({ cashflo
 
 import { listEarnedIncomeTool, setEarnedIncomeTool } from '../../../../../src/services/ai/tools/earnedIncomeTools';
 import { EARNED_INCOME_STORAGE_KEY } from '../../../../../src/services/tax/income/earnedIncomeService';
+import { HOUSEHOLD_STORAGE_KEY } from '../../../../../src/services/tax/household/householdService';
+import { emptyHouseholdYear, PARTNER_ID } from '../../../../../src/services/tax/household/household';
 import { appStorage } from '../../../../../src/services/storage/appStorage';
 
 describe('earned income AI tools', () => {
@@ -43,5 +45,14 @@ describe('earned income AI tools', () => {
     it('refuses a negative amount without saving anything', async () => {
         expect(await setEarnedIncomeTool.execute({ taxYear: '2025', mode: 'replace', lines: [{ kind: 'salary', label: 'X', amount: -5 }] })).toEqual({ success: false, error: 'invalid_amount' });
         expect((await listEarnedIncomeTool.execute({ taxYear: '2025' })).known).toBe(false);
+    });
+
+    it('totals the people of the return only, and says who is not on it (TGLA-387)', async () => {
+        appStorage.setItem(HOUSEHOLD_STORAGE_KEY, JSON.stringify({ version: 1, members: [{ id: PARTNER_ID, relation: 'partner', name: 'Camille' }], years: { 'FR:2025': { ...emptyHouseholdYear(), status: 'divorced' } } }));
+        await setEarnedIncomeTool.execute({ taxYear: '2025', mode: 'replace', lines: [{ kind: 'salary', label: 'ACME SAS', amount: 30000 }, { kind: 'salary', label: 'Mairie', amount: 25100, memberId: PARTNER_ID }] });
+        const result = await listEarnedIncomeTool.execute({ taxYear: '2025' });
+        expect(result.total).toBe(30000);
+        expect(result.lines?.map(line => [line.label, line.notOnReturn ?? false])).toEqual([['ACME SAS', false], ['Mairie', true]]);
+        appStorage.removeItem(HOUSEHOLD_STORAGE_KEY);
     });
 });

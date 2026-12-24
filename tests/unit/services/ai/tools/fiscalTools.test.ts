@@ -10,7 +10,7 @@ vi.mock('../../../../../src/services/repositories', async importOriginal => {
     const actual = await importOriginal<typeof import('../../../../../src/services/repositories')>();
     return { ...actual, userRepository: { ...actual.userRepository, getUser: async () => stored.user, saveUser: async (user: typeof stored.user) => { stored.user = user; } } };
 });
-vi.mock('../../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), keep: () => undefined }) }));
+vi.mock('../../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), fetchMissing: async () => false, keep: () => undefined }) }));
 const market = vi.hoisted(() => ({ prices: {} as Record<string, number> }));
 vi.mock('../../../../../src/services/tax/collect/historicalPrices', () => ({
     loadCryptoPrices: async () => ({ priceAt: (symbol: string, day: string) => market.prices[`${symbol} ${day}`] }),

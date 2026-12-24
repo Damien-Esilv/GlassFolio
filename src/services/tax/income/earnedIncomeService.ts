@@ -11,12 +11,14 @@ import { delay, isRealUserVaultActive } from '../../db';
 import { buildDemoEarnedIncome } from '../../mockData.earnedIncome';
 import { cashflowService } from '../../cashflow/cashflowService';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
+import { SELF_ID } from '../household/household';
 import {
     EARNED_INCOME_KINDS,
     EARNED_INCOME_SOURCES,
     summarizeEarnedIncome,
     UNKNOWN_EARNED_INCOME,
     type EarnedIncomeKind,
+    type EarnedIncomeNature,
     type EarnedIncomeSource,
     type EarnedIncomeYear,
 } from '../engine/earnedIncome';
@@ -31,6 +33,8 @@ export interface EarnedIncomeLine {
     jurisdiction: JurisdictionId;
     taxYear: string;
     kind: EarnedIncomeKind;
+    /** A student job, an apprenticeship, support received… (E58); ordinary when absent */
+    nature?: EarnedIncomeNature;
     /** Employer, pension fund, benefit… (empty: the figure carried over from the former single field) */
     label: string;
     /** France: net taxable (net imposable); United Kingdom: gross pay. In the jurisdiction's currency. */
@@ -50,7 +54,7 @@ export interface EarnedIncomeLine {
 }
 
 export type EarnedIncomeInput = Pick<EarnedIncomeLine, 'jurisdiction' | 'taxYear' | 'kind' | 'label' | 'amount' | 'source'>
-    & Partial<Pick<EarnedIncomeLine, 'taxWithheld' | 'periodStart' | 'periodEnd' | 'fileName' | 'memberId'>>;
+    & Partial<Pick<EarnedIncomeLine, 'nature' | 'taxWithheld' | 'periodStart' | 'periodEnd' | 'fileName' | 'memberId'>>;
 
 export type EarnedIncomeError = 'invalid_year' | 'invalid_amount' | 'invalid_kind' | 'invalid_source' | 'invalid_period' | 'not_found';
 
@@ -66,7 +70,7 @@ export interface CashflowIncomeEstimate {
 interface Store {
     version: 1;
     lines: EarnedIncomeLine[];
-    /** Actual professional costs claimed instead of the flat deduction (France), by `jurisdiction:taxYear` */
+    /** Actual professional costs claimed instead of the flat deduction (France), by `jurisdiction:taxYear`, then `:memberId` for anyone but the user */
     actualExpenses: Record<string, number>;
     /** The former single figure of the fiscal profile has been carried over */
     legacyMigrated: boolean;
@@ -103,6 +107,7 @@ function isLine(value: unknown): value is EarnedIncomeLine {
 }
 
 const yearKey = (jurisdiction: JurisdictionId, taxYear: string): string => `${jurisdiction}:${taxYear}`;
+const costsKey = (jurisdiction: JurisdictionId, taxYear: string, memberId: string = SELF_ID): string => `${yearKey(jurisdiction, taxYear)}${memberId === SELF_ID ? '' : `:${memberId}`}`;
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
@@ -121,6 +126,7 @@ function validate(input: EarnedIncomeInput): EarnedIncomeResult<EarnedIncomeInpu
     if (!isSupportedYear(input.jurisdiction, input.taxYear)) return { success: false, error: 'invalid_year' };
     if (!(EARNED_INCOME_KINDS as readonly string[]).includes(input.kind)) return { success: false, error: 'invalid_kind' };
     if (!(EARNED_INCOME_SOURCES as readonly string[]).includes(input.source)) return { success: false, error: 'invalid_source' };
+    if (input.nature !== undefined && !(getJurisdiction(input.jurisdiction).earnedIncome.natures[input.kind] ?? []).includes(input.nature)) return { success: false, error: 'invalid_kind' };
     if (!Number.isFinite(input.amount) || input.amount < 0) return { success: false, error: 'invalid_amount' };
     if (input.taxWithheld !== undefined && (!Number.isFinite(input.taxWithheld) || input.taxWithheld < 0)) return { success: false, error: 'invalid_amount' };
     for (const day of [input.periodStart, input.periodEnd]) {
@@ -158,16 +164,18 @@ export const earnedIncomeService = {
         return [...new Set(read().lines.filter(line => line.jurisdiction === jurisdiction).map(line => line.taxYear))].sort().reverse();
     },
 
-    /** What the tax computation receives for the year: unknown when there is no line. */
-    yearSummary(jurisdiction: JurisdictionId, taxYear: string): EarnedIncomeYear {
+    /** What the tax computation receives for the year: unknown when there is no line. `members`: those of one return. */
+    yearSummary(jurisdiction: JurisdictionId, taxYear: string, members?: readonly string[] | null): EarnedIncomeYear {
         const store = read();
-        const lines = store.lines.filter(line => line.jurisdiction === jurisdiction && line.taxYear === taxYear);
+        const lines = store.lines.filter(line => line.jurisdiction === jurisdiction && line.taxYear === taxYear && (!members || members.includes(line.memberId ?? SELF_ID)));
         if (lines.length === 0) return UNKNOWN_EARNED_INCOME;
-        return summarizeEarnedIncome(lines, store.actualExpenses[yearKey(jurisdiction, taxYear)]);
+        const costs = Object.fromEntries([...new Set(lines.map(line => line.memberId ?? SELF_ID))]
+            .map(memberId => [memberId, store.actualExpenses[costsKey(jurisdiction, taxYear, memberId)] ?? 0]));
+        return summarizeEarnedIncome(lines, costs);
     },
 
-    actualExpenses(jurisdiction: JurisdictionId, taxYear: string): number | undefined {
-        return read().actualExpenses[yearKey(jurisdiction, taxYear)];
+    actualExpenses(jurisdiction: JurisdictionId, taxYear: string, memberId?: string): number | undefined {
+        return read().actualExpenses[costsKey(jurisdiction, taxYear, memberId)];
     },
 
     async addLine(input: EarnedIncomeInput): Promise<EarnedIncomeResult<EarnedIncomeLine>> {
@@ -229,7 +237,7 @@ export const earnedIncomeService = {
         const line: EarnedIncomeLine = { ...checked.value, id: newId(), createdAt: now, updatedAt: now };
         const store = read();
         const replaced = (other: EarnedIncomeLine): boolean => cumulative && other.source === 'payslip' && other.jurisdiction === line.jurisdiction
-            && other.taxYear === line.taxYear && other.kind === line.kind && payerKey(other.label) === payerKey(line.label);
+            && other.taxYear === line.taxYear && other.kind === line.kind && (other.memberId ?? SELF_ID) === (line.memberId ?? SELF_ID) && payerKey(other.label) === payerKey(line.label);
         write({ ...store, lines: [...store.lines.filter(other => !replaced(other)), line] });
         return { success: true, value: line };
     },
@@ -258,14 +266,15 @@ export const earnedIncomeService = {
     },
 
     /** Actual professional costs for the year (France), or null to go back to the flat deduction. */
-    async setActualExpenses(jurisdiction: JurisdictionId, taxYear: string, amount: number | null): Promise<EarnedIncomeResult<null>> {
+    async setActualExpenses(jurisdiction: JurisdictionId, taxYear: string, amount: number | null, memberId?: string): Promise<EarnedIncomeResult<null>> {
         await delay(50);
         if (!isSupportedYear(jurisdiction, taxYear)) return { success: false, error: 'invalid_year' };
         if (amount !== null && (!Number.isFinite(amount) || amount < 0)) return { success: false, error: 'invalid_amount' };
         const store = read();
         const actualExpenses = { ...store.actualExpenses };
-        if (amount === null || amount === 0) delete actualExpenses[yearKey(jurisdiction, taxYear)];
-        else actualExpenses[yearKey(jurisdiction, taxYear)] = round2(amount);
+        const key = costsKey(jurisdiction, taxYear, memberId);
+        if (amount === null || amount === 0) delete actualExpenses[key];
+        else actualExpenses[key] = round2(amount);
         write({ ...store, actualExpenses });
         return { success: true, value: null };
     },

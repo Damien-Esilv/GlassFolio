@@ -50,6 +50,11 @@ export function getRegistryEntry<C extends RegistryCountry>(country: C, taxYear:
     return found?.entry as EntryOf<C> | undefined;
 }
 
+/** Boxes of the forms of a tax year, with the figure each one takes. */
+export function listRegistryBoxes(country: RegistryCountry, taxYear: string): RegistryEntry['forms'] {
+    return resolveRegistryEntry(country, taxYear)?.entry.forms ?? [];
+}
+
 /**
  * The entry that applies to a tax year: its own, else the latest one before it (rules carried over, flagged
  * `carriedOver`), else the earliest known one. Undefined only when the country has no entry at all.

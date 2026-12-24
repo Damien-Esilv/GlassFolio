@@ -21,7 +21,8 @@
         "declaration": "Declaration Assistant",
         "optimization": "Tax Optimization",
         "taxGuide": "Tax Guide",
-        "settings": "Settings"
+        "settings": "Settings",
+        "taxPrepare": "My return"
     },
     "header": {
         "proPlan": "Pro Plan",

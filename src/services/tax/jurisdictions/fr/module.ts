@@ -11,6 +11,8 @@ import { computeFrenchTaxCalendar } from './calendar';
 import { buildFrGuide } from './guide';
 import { computeFrReport } from './compute';
 import { FR_FORM_URLS } from './formLinks';
+import { frDeclaration } from './declaration';
+import { frHousehold } from './household';
 import { buildFrLevers } from './levers';
 import { simulateFrGain } from './simulateGain';
 import { FRENCH_DEPARTMENTS, getTaxZoneForDepartment } from './subdivisions';
@@ -87,10 +89,16 @@ export const frenchJurisdiction: TaxJurisdictionModule<FrTaxProfile> = {
     },
     earnedIncome: {
         kinds: ['salary', 'unemployment', 'pension', 'other'],
+        natures: { salary: ['ordinary', 'student_job', 'apprenticeship', 'internship'], pension: ['ordinary', 'disability', 'support'] },
         actualExpenses: true,
         documents: ['fr_payslip'],
         amountHintKey: 'tax:earnedIncome.amountHint.netTaxable',
     },
+    household: frHousehold,
+    declaration: frDeclaration,
+    rentalKinds: ['unfurnished', 'longTerm', 'touristClassified', 'touristUnclassified'],
+    // The price of a furnished property sets its yearly depreciation; losses of earlier years only follow a bare one
+    rentalFields: kind => ['rents', 'management', 'insurance', 'repairs', 'energyWorks', 'propertyTax', 'condominium', 'otherCosts', 'loanInterest', 'loanInsurance', kind === 'unfurnished' ? 'earlierLosses' : 'propertyPrice'],
     wrappers: [
         { id: 'CTO', labelKey: 'tax:jurisdictions.wrappers.CTO', treatment: 'taxable' },
         { id: 'PEA', labelKey: 'tax:jurisdictions.wrappers.PEA', treatment: 'favoured' },
@@ -113,7 +121,7 @@ export const frenchJurisdiction: TaxJurisdictionModule<FrTaxProfile> = {
         { id: '3916', titleKey: 'tax:jurisdictions.forms.fr3916', officialUrl: FR_FORM_URLS['3916'] },
     ],
     calendar: frenchDeadlines,
-    compute: (input, { taxYear, profile, subdivisionId, earnedIncome }) => computeFrReport(input, { taxYear, profile, subdivisionId, earnedIncome }),
+    compute: (input, { taxYear, profile, subdivisionId, earnedIncome, birthDates }) => computeFrReport(input, { taxYear, profile, subdivisionId, earnedIncome, birthDates }),
     simulateGain: simulateFrGain,
     levers: buildFrLevers,
     guide: buildFrGuide,

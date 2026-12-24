@@ -207,7 +207,7 @@ export async function loadCryptoPrices(
     });
     const asked = byId();
     if (asked.length > 0) {
-        const rates = await loadTaxRates(code, ['USD']);
+        const rates = await loadTaxRates(code, ['USD'], { everyDay: true });
         await Promise.all(asked.map(async ([symbol, id, days]) => add(symbol, await fetchClosesById(id, days, rates.lookup))));
         await Promise.all(byId().map(async ([symbol, id, days]) => add(symbol, await fetchGeckoCloses(id, code, ...span(days)))));
     }
