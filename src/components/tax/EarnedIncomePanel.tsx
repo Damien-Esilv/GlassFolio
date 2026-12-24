@@ -11,10 +11,11 @@ import Button from '../Button';
 import { DeleteInPlace } from '../ui/DeleteInPlace';
 import { FIELD_CLASS } from './rental/fields';
 import { useReportFormat } from './TaxReportView';
+import { usePersonName } from '../../hooks/usePersonName';
 import { getJurisdiction, type JurisdictionId } from '../../services/tax/jurisdictions';
 import type { EarnedIncomeKind, EarnedIncomeNature, EarnedIncomeSource } from '../../services/tax/engine/earnedIncome';
 import { earnedIncomeService, type CashflowIncomeEstimate, type EarnedIncomeLine } from '../../services/tax/income/earnedIncomeService';
-import { holderShare, PARTNER_ID, SELF_ID } from '../../services/tax/household/household';
+import { hasPartner, holderShare, jointPartnerOf, mainPersonOf, partnerIdOf, SELF_ID } from '../../services/tax/household/household';
 import { householdService } from '../../services/tax/household/householdService';
 import { readPayslipFile, type PayslipReading } from '../../services/tax/documents/payslip';
 import { formatLocalizedDay } from '../../utils/date';
@@ -57,7 +58,9 @@ export const EarnedIncomePanel: React.FC<{
     onChange: () => void;
     /** A payslip already picked elsewhere on the page: read as soon as the panel opens */
     file?: File;
-}> = ({ jurisdiction, taxYear, years, onChange, file: picked }) => {
+    /** Whose income the return shown covers, when the year has several; the user's return otherwise */
+    covers?: readonly string[] | null;
+}> = ({ jurisdiction, taxYear, years, onChange, file: picked, covers }) => {
     const { t, i18n } = useTranslation();
     const module = getJurisdiction(jurisdiction);
     const spec = module.earnedIncome;
@@ -65,7 +68,8 @@ export const EarnedIncomePanel: React.FC<{
     const fileInput = useRef<HTMLInputElement>(null);
     const baseId = useId();
     const [lines, setLines] = useState<EarnedIncomeLine[] | null>(null);
-    const [actual, setActual] = useState<string>('');
+    /** Actual costs as typed, by person */
+    const [actual, setActual] = useState<Record<string, string>>({});
     const [open, setOpen] = useState(false);
     const [mode, setMode] = useState<Mode>({ kind: 'idle' });
     const [notice, setNotice] = useState<string | null>(null);
@@ -74,16 +78,14 @@ export const EarnedIncomePanel: React.FC<{
 
     // Whose income goes on the return: everyone's while the household is unknown
     const year = householdService.yearOf(jurisdiction, taxYear);
-    const members = year ? module.household.returnMembers(year) : null;
+    const members = covers ?? (year ? module.household.returnMembers(year) : null);
     const isOnReturn = (line: EarnedIncomeLine): boolean => !members || holderShare(line.memberId, members) > 0;
 
-    const load = async (): Promise<EarnedIncomeLine[]> => {
-        const next = await earnedIncomeService.list(jurisdiction, taxYear);
+    const showLines = (next: EarnedIncomeLine[]): void => {
         setLines(next);
-        const costs = earnedIncomeService.actualExpenses(jurisdiction, taxYear);
-        setActual(costs ? String(costs) : '');
-        return next;
+        setActual(Object.fromEntries(next.map(({ memberId = SELF_ID }) => [memberId, String(earnedIncomeService.actualExpenses(jurisdiction, taxYear, memberId) ?? '')])));
     };
+    const load = async (): Promise<void> => showLines(await earnedIncomeService.list(jurisdiction, taxYear));
 
     useEffect(() => {
         let cancelled = false;
@@ -92,9 +94,7 @@ export const EarnedIncomePanel: React.FC<{
         setError(null);
         void earnedIncomeService.list(jurisdiction, taxYear).then(next => {
             if (cancelled) return;
-            setLines(next);
-            const costs = earnedIncomeService.actualExpenses(jurisdiction, taxYear);
-            setActual(costs ? String(costs) : '');
+            showLines(next);
             // An unknown year opens the panel: the report needs these figures
             setOpen(!next.some(isOnReturn));
         });
@@ -114,15 +114,16 @@ export const EarnedIncomePanel: React.FC<{
 
     const onReturn = (lines ?? []).filter(isOnReturn);
     const offReturn = (lines ?? []).filter(line => !isOnReturn(line));
+    // Whose costs can be claimed instead of the flat deduction
+    const employed = [...new Set(onReturn.filter(({ kind }) => kind === 'salary' || kind === 'unemployment').map(({ memberId = SELF_ID }) => memberId))];
     const total = onReturn.reduce((sum, line) => sum + line.amount, 0);
     const kindLabel = (kind: EarnedIncomeKind): string => t(`tax:earnedIncome.kinds.${kind}`);
     const natureLabel = (kind: EarnedIncomeKind, nature: EarnedIncomeNature): string => t(`tax:earnedIncome.${kind === 'pension' ? 'pensionNatures' : 'natures'}.${nature}`);
-    // Who a line can belong to: the people on the return, a partner who files apart, and the owner of the line being edited.
+    // Who a line can belong to: the user, the people on the return, a partner who files apart, and the owner of the line being edited.
     // The question appears once there is more than the user
-    const couple = year?.status === 'married' || year?.status === 'civil_partnership';
     const owner = mode.kind === 'manual' || mode.kind === 'payslip' ? mode.draft.memberId : SELF_ID;
-    const people = [...new Set([...(members ?? [SELF_ID]), ...(couple ? [PARTNER_ID] : []), owner])];
-    const personName = (id: string): string => (id === SELF_ID ? t('tax:earnedIncome.you') : householdService.members().find(member => member.id === id)?.name || t(id === PARTNER_ID ? 'tax:earnedIncome.partner' : 'tax:earnedIncome.memberUnnamed'));
+    const people = [...new Set([SELF_ID, ...(members ?? []), ...(year && hasPartner(year) ? [partnerIdOf(year)] : []), owner])].filter(id => jointPartnerOf(id) === null);
+    const personName = usePersonName();
     const lineTitle = (line: EarnedIncomeLine): string => line.label || (line.kind === 'other' && line.source === 'manual' ? t('tax:earnedIncome.formerFigure') : kindLabel(line.kind));
     const day = (iso: string): string => formatLocalizedDay(iso, i18n.language);
     const yearOf = (iso: string | undefined): string => {
@@ -131,7 +132,7 @@ export const EarnedIncomePanel: React.FC<{
         return years.includes(year) ? year : taxYear;
     };
 
-    const emptyDraft = (): Draft => ({ taxYear, kind: spec.kinds[0] ?? 'salary', nature: 'ordinary', memberId: SELF_ID, label: '', amount: '', taxWithheld: '' });
+    const emptyDraft = (): Draft => ({ taxYear, kind: spec.kinds[0] ?? 'salary', nature: 'ordinary', memberId: mainPersonOf(members), label: '', amount: '', taxWithheld: '' });
 
     const startEdit = (line: EarnedIncomeLine): void => {
         setNotice(null);
@@ -165,7 +166,7 @@ export const EarnedIncomePanel: React.FC<{
                 taxYear: reading.taxYear && years.includes(reading.taxYear) ? reading.taxYear : yearOf(reading.periodEnd),
                 kind: 'salary',
                 nature: 'ordinary',
-                memberId: SELF_ID,
+                memberId: mainPersonOf(members),
                 label: reading.employer,
                 amount: amount !== undefined ? String(amount) : '',
                 taxWithheld: withheld !== undefined ? String(withheld) : '',
@@ -224,14 +225,15 @@ export const EarnedIncomePanel: React.FC<{
         await changed();
     };
 
-    const saveActual = async (): Promise<void> => {
-        const value = actual.trim() ? toNumber(actual) : null;
+    const saveActual = async (memberId: string): Promise<void> => {
+        const text = (actual[memberId] ?? '').trim();
+        const value = text ? toNumber(text) : null;
         if (value !== null && (!Number.isFinite(value) || value < 0)) {
             setError(t('tax:earnedIncome.errors.invalid_amount'));
             return;
         }
-        if ((value ?? undefined) === earnedIncomeService.actualExpenses(jurisdiction, taxYear)) return;
-        const result = await earnedIncomeService.setActualExpenses(jurisdiction, taxYear, value);
+        if ((value ?? undefined) === earnedIncomeService.actualExpenses(jurisdiction, taxYear, memberId)) return;
+        const result = await earnedIncomeService.setActualExpenses(jurisdiction, taxYear, value, memberId);
         if (!result.success) {
             setError(t(`tax:earnedIncome.errors.${result.error}`));
             return;
@@ -332,23 +334,23 @@ export const EarnedIncomePanel: React.FC<{
                         </div>
                     )}
 
-                    {spec.actualExpenses && onReturn.some(line => line.kind === 'salary' || line.kind === 'unemployment') && (
-                        <label className="flex flex-col gap-1 text-xs text-secondary max-w-sm">
-                            {t('tax:earnedIncome.actualExpenses')}
+                    {spec.actualExpenses && employed.map(memberId => (
+                        <label key={memberId} className="flex flex-col gap-1 text-xs text-secondary max-w-sm">
+                            {employed.length > 1 ? t('tax:earnedIncome.actualExpensesOf', { name: personName(memberId) }) : t('tax:earnedIncome.actualExpenses')}
                             <input
                                 type="number"
                                 inputMode="decimal"
                                 min={0}
                                 step={100}
-                                value={actual}
+                                value={actual[memberId] ?? ''}
                                 placeholder={t('tax:earnedIncome.actualExpensesPlaceholder')}
-                                onChange={event => setActual(event.target.value)}
-                                onBlur={() => { void saveActual(); }}
+                                onChange={event => setActual({ ...actual, [memberId]: event.target.value })}
+                                onBlur={() => { void saveActual(memberId); }}
                                 className={`${FIELD_CLASS} tabular-nums`}
                             />
                             <span className="text-tertiary">{t('tax:earnedIncome.actualExpensesHint')}</span>
                         </label>
-                    )}
+                    ))}
 
                     {notice && <p className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-secondary" role="status">{notice}</p>}
 

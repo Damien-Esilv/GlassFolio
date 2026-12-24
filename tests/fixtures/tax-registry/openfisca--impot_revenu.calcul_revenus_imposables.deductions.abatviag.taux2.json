@@ -1,0 +1,7 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.deductions.abatviag.taux2",
+  "values": {
+    "1979-07-01": 0.5
+  },
+  "lastValueStillValidOn": "2025-02-25"
+}

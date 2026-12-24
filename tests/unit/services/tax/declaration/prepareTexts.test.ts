@@ -8,6 +8,7 @@ import { DECLARATION_STEPS } from '../../../../../src/services/tax/declaration/d
 import { DEPENDANT_CARES, HOUSEHOLD_STATUSES, SCHOOLING_LEVELS } from '../../../../../src/services/tax/household/household';
 import { getJurisdiction } from '../../../../../src/services/tax/jurisdictions';
 import { RENTAL_FIELDS, RENTAL_KINDS } from '../../../../../src/services/tax/rental/rentalYear';
+import { GIVER_TIES, SOLD_GOODS, WINDFALL_KINDS } from '../../../../../src/services/tax/windfall/windfall';
 
 const source = (path: string): string => readFileSync(join(process.cwd(), path), 'utf8');
 const matches = (text: string, pattern: RegExp): string[] => [...text.matchAll(pattern)].map(match => match[1]);
@@ -20,7 +21,20 @@ const checks = [
 const lines = [...matches(module('fr/incomeTax'), /\badd\('([a-zA-Z]+)'/g), ...matches(module('uk/incomeTax'), /\badd\('([a-zA-Z]+)'/g)];
 const paid = [...matches(module('fr/incomeTax'), /\{ key: '([a-zA-Z]+)', amount/g), 'withheld'];
 
+const windfalls = module('fr/windfalls') + module('uk/windfalls');
+const windfallKeys = [
+    ...matches(windfalls, /key: '([a-zA-Z]+)', tone/g).map(key => `verdicts.${key}`),
+    ...matches(windfalls, /notes: \[([^\n]*)/g).flatMap(list => matches(list, /key: '([a-zA-Z]+)'/g)).map(key => `notes.${key}`),
+    ...['earlierGifts', 'nameGiver', 'disabledAllowance', 'deferrable', 'propertyByNotary', 'siblingExemption', 'estateByNotary', 'ukGiverEstate', 'ukParentInterest'].map(key => `notes.${key}`),
+    ...['familyGift', 'gift', 'estate', 'lateLifeInsurance', 'otherSale', 'preciousSale', 'loanContract', 'gamblingActivity', 'ukSale'].map(key => `declare.${key}`),
+    ...['familyCash', 'allowance', 'taxable', 'left'].map(key => `figures.${key}`),
+    ...['from', 'tie', 'occasion', 'giverAged', 'giverHasChildren', 'lateContributions', 'professional', 'goods', 'interest', 'deathDate', 'declared'].map(key => `questions.${key}`),
+    ...WINDFALL_KINDS.map(kind => `kinds.${kind}`), ...GIVER_TIES.map(tie => `ties.${tie}`), ...SOLD_GOODS.map(goods => `goods.${goods}`),
+    ...['invalid_kind', 'invalid_date', 'invalid_amount', 'missing_tie'].map(error => `errors.${error}`),
+].map(key => `windfall.${key}`);
+
 const keys: string[] = [
+    ...windfallKeys, 'prepare.checks.windfallsToDeclare',
     ...DECLARATION_STEPS.flatMap(step => [`prepare.steps.${step}`, `prepare.intro.${step}`]),
     ...checks.filter(key => key !== 'reportAnomalies').map(key => `prepare.checks.${key}`),
     ...[...lines, ...paid].map(key => `prepare.tax.${key}`),

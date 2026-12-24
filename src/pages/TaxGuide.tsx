@@ -11,6 +11,7 @@ import {
     HandCoins, Landmark, Lightbulb, Scale, Search, Shield, TrendingDown, Wallet,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useRatesPrint } from '../hooks/useTaxRates';
 import { TaxRegistryBadge } from '../components/tax/TaxRegistryBadge';
 import { TaxYearPicker } from '../components/tax/TaxYearPicker';
 import { useReportFormat } from '../components/tax/TaxReportView';
@@ -58,7 +59,8 @@ const TaxGuide: React.FC = () => {
     const defaultYear = [...years].reverse().find(year => year !== running) ?? years[years.length - 1];
     const taxYear = askedYear && years.includes(askedYear) ? askedYear : defaultYear;
 
-    const topics = useMemo(() => (taxYear ? module.guide(taxYear) : []), [module, taxYear]);
+    const rates = useRatesPrint();
+    const topics = useMemo(() => (taxYear ? module.guide(taxYear) : []), [module, taxYear, rates]); // eslint-disable-line react-hooks/exhaustive-deps -- the topics quote the rates in force
     const { params: formatParams } = useReportFormat(module.currency, { wholeAmounts: true });
     const topicId = searchParams.get('topic');
     const active = topics.find(topic => topic.id === topicId) ?? null;

@@ -71,7 +71,7 @@ describe('<FormSheetsView />', () => {
         expect(screen.queryByText('Line 1')).toBeNull();
         const cells = within(screen.getByRole('table')).getAllByRole('row').slice(1).map(row => within(row).getAllByRole('cell').map(cell => cell.textContent));
         expect(cells).toEqual([
-            ['2', 'Kind of account', 'Bank or securities account'], ['3.1', 'Account number', 'Ends with 1234: copy it in full from a statement'],
+            ['2', 'Kind of account', 'Bank or securities account'], ['3.1', 'Account number', 'Ends with 1234: copy it in full from a statement or your online profile'],
             ['3.1', 'Opening date', 'May 2, 2019'], ['3.1', 'Address of the institution', 'To complete'],
         ]);
         expect(screen.getByText(/frames 3.2 and 4.3/)).toBeTruthy();

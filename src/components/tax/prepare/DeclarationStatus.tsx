@@ -11,9 +11,12 @@ export const DeclarationStatus: React.FC<{ taxYear: string; profile: FiscalProfi
     const { t, i18n } = useTranslation();
     const { prepared } = useDeclaration(taxYear, profile, true);
     if (!prepared || prepared.declaration.taxYear !== taxYear) return null;
-    const { state, toCheck, completedAt } = prepared.progress;
-    const ready = state === 'ready' && completedAt;
-    const text = ready ? t('tax:prepare.summary.ready', { date: formatLocalizedDay(completedAt, i18n.language) })
+    const { progress: { state, toCheck, completedAt }, returns } = prepared;
+    const done = returns.filter(item => item.state === 'ready').length;
+    // A year with two returns is ready once both are
+    const ready = state === 'ready' && completedAt && (returns.length === 1 || done === returns.length);
+    const text = !ready && done > 0 ? t('tax:prepare.state.returnsReady', { count: done, total: returns.length })
+        : ready ? t('tax:prepare.summary.ready', { date: formatLocalizedDay(completedAt, i18n.language) })
         : toCheck > 0 ? t('tax:prepare.state.toCheck', { count: toCheck }) : t('tax:prepare.state.estimate');
     return (
         <div className="flex flex-col gap-3 rounded-2xl border border-subtle bg-card p-4 sm:flex-row sm:items-center sm:justify-between">

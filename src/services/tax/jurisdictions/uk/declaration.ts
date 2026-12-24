@@ -8,14 +8,15 @@ import {
     cheapest, mergeAmounts,
     type AppAmount, type DeclarationCheck, type DeclarationChoice, type DeclarationContext, type DeclarationField, type DeclarationSpec,
     type DeclaredAmount, type ExpectedDocument,
+    windfallChecks, windfallIncome,
 } from '../../declaration/declaration';
 import { earnedIncomeTotal } from '../../engine/earnedIncome';
 import { round2, type FormBox, type FormSheet, type TaxLine } from '../../engine/report';
-import { SELF_ID } from '../../household/household';
+import { livesTogether, partnerDied, SELF_ID } from '../../household/household';
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { UkParams } from '../../registry/schema';
 import { capitalGainsTax } from './capitalGainsTax';
-import { ukHousehold } from './household';
+import { sharesAllowance, ukHousehold } from './household';
 import { computeUkBill, type MarriageAllowanceClaim, type UkBill, type UkYear } from './incomeTax';
 import { ukRentalReturn, type UkRentalMethod } from './rentalReturn';
 
@@ -65,7 +66,7 @@ function appAmounts(context: DeclarationContext, params: UkParams): AppAmount[] 
     // Miscellaneous income is tax-free up to the trading allowance: the box takes what is above it
     const misc = totals.get('other_taxable_income');
     if (misc !== undefined) totals.set('other_taxable_income', Math.max(0, misc - params.incomeTax.tradingAllowance.value));
-    return [...earned, ...[...totals].map(([concept, amount]) => ({ concept, amount }))].filter(({ amount }) => amount > 0);
+    return [...earned, ...[...totals].map(([concept, amount]) => ({ concept, amount })), ...windfallIncome(context)].filter(({ amount }) => amount > 0);
 }
 
 /** Capital Gains Tax of the report's disposals, once the income of the return has used its part of the basic rate band. */
@@ -117,8 +118,10 @@ export const ukDeclaration: DeclarationSpec = {
                 taxPaid: sum(TAX_PAID) + valueOf('uk_interest_taxed') / (1 - params.incomeTax.basicRate.value) - valueOf('uk_interest_taxed'),
             };
         };
+        // After a death, the part a survivor had given comes back to them for the year
+        const givesNothing = household ? partnerDied(household) : false;
         const billOf = (method: UkRentalMethod, claim: MarriageAllowanceClaim): UkBill => {
-            const year = yearOf(method, claim);
+            const year = yearOf(method, givesNothing && claim === 'give' ? 'none' : claim);
             const { income } = computeUkBill(year, params);
             return computeUkBill({ ...year, capitalGainsTax: gainsTax(context, income.remainingBasicBand, params) }, params);
         };
@@ -132,9 +135,8 @@ export const ukDeclaration: DeclarationSpec = {
         const method = methods.find(value => value === answers.choices.letting) ?? free;
         const choices: DeclarationChoice[] = [];
 
-        const couple = household?.status === 'married' || household?.status === 'civil_partnership';
         const bill = billOf(method, claim);
-        if (couple && earnedIncome.known && billOf(method, 'none').marriageEligible) {
+        if (sharesAllowance(household) && earnedIncome.known && billOf(method, 'none').marriageEligible) {
             const common = { id: 'marriageAllowance', chosen: claim, params: { transfer: params.marriageAllowance.transfer.value }, legalRef: 'ITA 2007, ss. 55A–55E', officialUrl: 'https://www.gov.uk/marriage-allowance' };
             const partner = context.partnerIncome?.known ? earnedIncomeTotal(context.partnerIncome) : undefined;
             if (partner === undefined) choices.push({ ...common, options: [{ value: 'none' }, { value: 'give' }, { value: 'receive' }], saving: 0, advisory: true });
@@ -191,12 +193,17 @@ export const ukDeclaration: DeclarationSpec = {
         if (household?.studying) checks.push({ key: 'ukStudent', tone: 'info', step: 'income' });
         if (!earnedIncome.known) checks.push({ key: 'incomeMissing', tone: 'warning', step: 'income' });
         else if (earnedIncome.estimated) checks.push({ key: 'incomeEstimated', tone: 'warning', step: 'income' });
+        if (household && livesTogether(household)) checks.push({ key: 'ukCohabiting', tone: 'info', step: 'household' });
         const threshold = params.childBenefitCharge.threshold.value;
         if (bill.income.adjustedNetIncome > threshold && context.householdMembers.some(({ relation }) => relation === 'child') && answers.amounts.child_benefit_received === undefined) {
-            checks.push({ key: 'ukChildBenefit', tone: 'warning', step: 'charges', params: { threshold } });
+            // The higher income of the two pays it back, married or not
+            const theirs = context.partnerIncome?.known ? earnedIncomeTotal(context.partnerIncome) : 0;
+            if (theirs > bill.income.adjustedNetIncome) checks.push({ key: 'ukChildBenefitPartner', tone: 'info' });
+            else checks.push({ key: 'ukChildBenefit', tone: 'warning', step: 'charges', params: { threshold } });
         }
         const withheld = report.sections.flatMap(section => section.lines).filter(line => line.box && line.kind === 'income').reduce((total, line) => total + (line.tax ?? 0), 0);
         if (withheld > 0) checks.push({ key: 'ukForeignTax', tone: 'info', step: 'income', params: { amount: round2(withheld) } });
+        checks.push(...windfallChecks(context));
         const anomalies = report.anomalies.filter(({ severity }) => severity !== 'info').length;
         if (anomalies > 0) checks.push({ key: 'reportAnomalies', tone: 'warning', params: { count: anomalies } });
 

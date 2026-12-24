@@ -311,7 +311,7 @@ export const SummaryView: React.FC<{ report: TaxReport }> = ({ report }) => {
                     </ul>
                 </section>
             )}
-            <p className="text-xs text-tertiary">{t('tax:report.engineInfo', { engine: report.engineVersion, revision: report.registry.revision, date: formatLocalizedDay(report.registry.lastVerifiedAt, i18n.language) })}</p>
+            <p className="text-xs text-tertiary">{t('tax:report.engineInfo', { engine: report.engineVersion, revision: report.registry.revision, date: formatLocalizedDay(report.registry.lastVerifiedAt, i18n.language) })}{report.registry.corrections ? ` ${t('tax:rates.check.applied', { count: report.registry.corrections })}` : ''}</p>
         </div>
     );
 };

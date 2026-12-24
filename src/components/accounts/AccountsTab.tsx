@@ -14,12 +14,15 @@ import type { AccountType, WrapperType } from '../../types/types.backend';
 import { WrapperBadge } from '../icons/assets/WrapperBadge';
 import { INSTITUTION_COUNTRIES } from '../../constants/institutionCountries';
 import { localDay } from '../../services/portfolio/valuationHistory';
-import { JOINT_ID, PARTNER_ID, SELF_ID } from '../../services/tax/household/household';
+import { isPartnerId, jointPartnerOf, SELF_ID } from '../../services/tax/household/household';
 import { householdService } from '../../services/tax/household/householdService';
 import { formatLocalizedDay } from '../../utils/date';
 
 /** The value the cash-kind select sends for each account kind it offers. */
 const CASH_KIND_VALUE: Partial<Record<AccountKind, CashAccountKind>> = { CASH: 'checking', LIVRET: 'livret', SAVINGS: 'savings' };
+
+/** What a declaration asks about an institution; the app fills in what it knows of it */
+const DETAIL_KEYS = ['legalName', 'address', 'website'] as const;
 
 const cardStyle = 'bg-card rounded-2xl p-6 border border-border';
 const inputClass = 'w-full px-3 py-1.5 rounded-lg text-sm bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary';
@@ -87,9 +90,11 @@ export const AccountsTab: React.FC = () => {
     const [error, setError] = useState('');
     /** The institution or account whose details are open, one at a time */
     const [detailsOf, setDetailsOf] = useState<string | null>(null);
-    const holders = householdService.holders().map(({ id, name }) => ({
-        value: id, label: id === SELF_ID || id === JOINT_ID ? t(`settings:accounts.holders.${id}`) : name || t(`settings:accounts.holders.${id === PARTNER_ID ? id : 'member'}`),
-    }));
+    const holders = householdService.holders().map(({ id, name }) => {
+        const joint = jointPartnerOf(id) !== null;
+        if (id === SELF_ID || (joint && !name)) return { value: id, label: t(`settings:accounts.holders.${joint ? 'joint' : 'self'}`) };
+        return { value: id, label: joint ? t('settings:accounts.holders.jointWith', { name }) : name || t(`settings:accounts.holders.${isPartnerId(id) ? 'partner' : 'member'}`) };
+    });
     const toggleDetails = (id: string): void => setDetailsOf(current => (current === id ? null : id));
 
     const load = useCallback(async (): Promise<void> => setInstitutions(await accountManagementService.listInstitutions()), []);
@@ -156,9 +161,13 @@ export const AccountsTab: React.FC = () => {
                                             value={institution.country ?? ''}
                                             aria-label={t('settings:accounts.country', { name: institution.name })}
                                             onChange={event => event.target.value && void apply(() => accountManagementService.setInstitutionCountry(institution.id, event.target.value), true)}
-                                            className={`h-7 min-w-0 max-w-full truncate pl-2 pr-7 rounded-lg bg-subtle border border-subtle focus:ring-primary focus:border-primary text-xs ${institution.country ? 'text-primary' : 'text-warning'}`}
+                                            className={`h-7 min-w-0 max-w-full truncate pl-2 pr-7 rounded-lg bg-subtle border border-subtle focus:ring-primary focus:border-primary text-xs ${institution.country || institution.known ? 'text-primary' : 'text-warning'}`}
                                         >
-                                            {!institution.country && <option value="">{t('settings:accounts.countryMissing')}</option>}
+                                            {!institution.country && (
+                                                <option value="">{institution.known
+                                                    ? t('settings:accounts.countryProposed', { country: t(`transactions:importWizard.context.countries.${institution.known.country}`) })
+                                                    : t('settings:accounts.countryMissing')}</option>
+                                            )}
                                             {institution.country && !(INSTITUTION_COUNTRIES as readonly string[]).includes(institution.country) && (
                                                 <option value={institution.country}>{institution.country}</option>
                                             )}
@@ -179,11 +188,8 @@ export const AccountsTab: React.FC = () => {
                             )}
                             {detailsOf === institution.id && (
                                 <DetailsForm name={institution.name} onClose={() => setDetailsOf(null)}
-                                    fields={[
-                                        { key: 'legalName', value: institution.legalName ?? '' },
-                                        { key: 'address', value: institution.address ?? '' },
-                                        { key: 'website', value: institution.website ?? '' },
-                                    ]}
+                                    sourceUrl={DETAIL_KEYS.some(key => !institution[key]) ? institution.known?.sourceUrl : undefined}
+                                    fields={DETAIL_KEYS.map(key => ({ key, value: institution[key] || institution.known?.[key] || '' }))}
                                     onSave={values => saveDetails(accountManagementService.setInstitutionDetails(institution.id, values))} />
                             )}
                         </div>

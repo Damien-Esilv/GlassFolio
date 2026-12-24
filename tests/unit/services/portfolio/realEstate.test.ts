@@ -59,6 +59,14 @@ describe('property details', () => {
     expect(scpi).toEqual({ ok: true, details: { kind: 'real_estate', propertyType: 'scpi' } });
   });
 
+  it('says how a rented property is let, and nothing about the others (TGLA-391)', () => {
+    const furnished = buildRealEstateDetails({ propertyType: 'rental', letting: 'furnished' });
+    expect(furnished).toMatchObject({ ok: true, details: { propertyType: 'rental', letting: 'furnished' } });
+    const home = buildRealEstateDetails({ propertyType: 'main_residence', letting: 'furnished' });
+    expect(home.ok && 'letting' in home.details).toBe(false);
+    expect(buildRealEstateDetails({ propertyType: 'rental', letting: 'castle' as 'furnished' })).toEqual({ ok: false, error: 'invalid_letting' });
+  });
+
   it('refuses a wrong postal code, Insee code, area or amount', () => {
     expect(buildRealEstateDetails({ propertyType: 'rental', postalCode: '6900' })).toEqual({ ok: false, error: 'invalid_postal_code' });
     expect(buildRealEstateDetails({ propertyType: 'rental', inseeCode: '2C001' })).toEqual({ ok: false, error: 'invalid_insee_code' });

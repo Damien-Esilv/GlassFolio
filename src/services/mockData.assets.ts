@@ -1,6 +1,6 @@
 /**
  * Demo examples of the new asset classes (Epic E34, TGLA-298): a gold coin, an apartment with a dated
- * value history, a vehicle and a watch valued by hand. Symbols follow manualAssetSymbol, so they read
+ * value history, a furnished studio that is let (TGLA-391), a vehicle and a watch valued by hand. Symbols follow manualAssetSymbol, so they read
  * like the ones the app gives a real asset; cards show the asset's name for anything not quoted.
  * Dated relative to now, so the demo looks current on every load. Demo vault only.
  */
@@ -13,6 +13,9 @@ const OWNER_ID = 'default-user';
 export const DEMO_MANUAL_INSTITUTE_ID = 'inst-demo-manual';
 export const DEMO_MANUAL_ACCOUNT_ID = 'acc-demo-manual';
 export const DEMO_APARTMENT_ID = 'instr-demo-apartment';
+export const DEMO_STUDIO_ID = 'instr-demo-studio';
+/** The studio was bought in April, two calendar years ago: its first year of rents is not a full one. */
+export const demoStudioBoughtAt = (now: Date = new Date()): string => new Date(Date.UTC(now.getUTCFullYear() - 2, 3, 10, 10)).toISOString();
 const MANUAL_SOURCE = 'Patrimoine manuel';
 const MANUAL_ACCOUNT_NAME = 'Biens et objets';
 
@@ -98,6 +101,29 @@ export function buildDemoManualInstruments(now: Date = new Date()): Instrument[]
             updatedAt: created,
         },
         {
+            id: DEMO_STUDIO_ID,
+            ownerId: OWNER_ID,
+            name: 'Studio Villeurbanne (loué meublé)',
+            type: 'real_estate',
+            valuationMode: 'estimate',
+            details: {
+                kind: 'real_estate',
+                propertyType: 'rental',
+                dwelling: 'apartment',
+                letting: 'furnished',
+                commune: 'Villeurbanne',
+                postalCode: '69100',
+                surfaceM2: 21,
+                notaryFees: 6500,
+                worksCost: 0,
+            },
+            marketIdentifier: { symbol: 'PROPERTY-VILLEURBANNE' },
+            isMarketReady: false,
+            denominationCurrency: 'EUR',
+            createdAt: demoStudioBoughtAt(now),
+            updatedAt: demoStudioBoughtAt(now),
+        },
+        {
             id: 'instr-demo-vehicle',
             ownerId: OWNER_ID,
             name: 'Peugeot 208 (2019)',
@@ -144,6 +170,7 @@ export function buildDemoManualInstruments(now: Date = new Date()): Instrument[]
 const DEMO_SYMBOLS: Record<string, string> = {
     'instr-demo-napoleon': 'XAU-NAPOLEON-20F',
     [DEMO_APARTMENT_ID]: 'PROPERTY-LYON6',
+    [DEMO_STUDIO_ID]: 'PROPERTY-VILLEURBANNE',
     'instr-demo-vehicle': 'VEHICLE-PEUGEOT-208',
     'instr-demo-watch': 'COLLECTIBLE-SEIKO-SARB033',
 };
@@ -185,6 +212,7 @@ export function buildDemoManualTransactions(now: Date = new Date()): UnifiedTran
     return [
         purchase('utx-demo-napoleon', 'instr-demo-napoleon', 'Napoléon 20 F', yearsAgoISO(3, 2, 12, 10, 0, now), 2, 610),
         purchase('utx-demo-apartment', DEMO_APARTMENT_ID, 'Appartement Lyon 6e', yearsAgoISO(3, 0, 15, 10, 0, now), 1, 185000),
+        purchase('utx-demo-studio', DEMO_STUDIO_ID, 'Studio Villeurbanne', demoStudioBoughtAt(now), 1, 82000),
         purchase('utx-demo-vehicle', 'instr-demo-vehicle', 'Peugeot 208', yearsAgoISO(4, 5, 3, 10, 0, now), 1, 14500),
         purchase('utx-demo-watch', 'instr-demo-watch', 'Seiko SARB033', yearsAgoISO(2, 6, 20, 10, 0, now), 1, 1200),
     ];
@@ -230,6 +258,7 @@ export function buildDemoManualPositions(now: Date = new Date()): Position[] {
     return [
         position('pos-demo-napoleon', 'instr-demo-napoleon', 'Napoléon 20 F (pièce d\'or)', 'PreciousMetal', 2, 610, 690, 'reference'),
         position('pos-demo-apartment', DEMO_APARTMENT_ID, 'Appartement Lyon 6e (résidence principale)', 'RealEstate', 1, 185000, 198000, 'estimate', today),
+        position('pos-demo-studio', DEMO_STUDIO_ID, 'Studio Villeurbanne (loué meublé)', 'RealEstate', 1, 82000, 86500, 'estimate', today),
         position('pos-demo-vehicle', 'instr-demo-vehicle', 'Peugeot 208 (2019)', 'Vehicle', 1, 14500, 10900, 'estimate', today),
         position('pos-demo-watch', 'instr-demo-watch', 'Montre automatique Seiko SARB033', 'Collectible', 1, 1200, 1450, 'manual', today),
     ];
@@ -261,6 +290,9 @@ export function buildDemoValuationPoints(now: Date = new Date()): ValuationPoint
         point('vp-demo-apt-2', DEMO_APARTMENT_ID, day(2, 0, 15), 189000, 'estimate'),
         point('vp-demo-apt-3', DEMO_APARTMENT_ID, day(1, 0, 15), 194000, 'estimate'),
         point('vp-demo-apt-4', DEMO_APARTMENT_ID, day(0, 0, 1), 198000, 'estimate'),
+        point('vp-demo-studio-1', DEMO_STUDIO_ID, demoStudioBoughtAt(now).slice(0, 10), 82000, 'entry', 'Prix d\'achat'),
+        point('vp-demo-studio-2', DEMO_STUDIO_ID, day(1, 0, 10), 84500, 'estimate'),
+        point('vp-demo-studio-3', DEMO_STUDIO_ID, day(0, 0, 1), 86500, 'estimate'),
         point('vp-demo-watch-1', 'instr-demo-watch', day(2, 6, 20), 1200, 'entry', 'Prix d\'achat'),
         point('vp-demo-watch-2', 'instr-demo-watch', day(0, 0, 1), 1450, 'entry', 'Estimation de l\'utilisateur'),
     ];

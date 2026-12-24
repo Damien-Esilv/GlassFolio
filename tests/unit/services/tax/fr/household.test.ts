@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { frDependantCares, frHouseholdIssues, frReturnMembers, frShares, frSharesOf } from '../../../../../src/services/tax/jurisdictions/fr/household';
+import { frDependantCares, frHouseholdIssues, frReturnMembers, frReturns, frShares, frSharesOf } from '../../../../../src/services/tax/jurisdictions/fr/household';
 import { emptyHouseholdYear, type HouseholdMember, type HouseholdYear } from '../../../../../src/services/tax/household/household';
 import { getRegistryEntry } from '../../../../../src/services/tax/registry/loadRegistry';
 
 const youth = getRegistryEntry('FR', '2025')!.params.youth;
-const none = { couple: false, widowedWithDependants: false, exclusive: 0, shared: 0, disabledExclusive: 0, disabledShared: 0, disabledOthers: 0, livesAlone: false, formerSingleParent: false, disabled: false, partnerDisabled: false };
+const none = { couple: false, survivor: false, widowedWithDependants: false, exclusive: 0, shared: 0, disabledExclusive: 0, disabledShared: 0, disabledOthers: 0, livesAlone: false, formerSingleParent: false, disabled: false, partnerDisabled: false };
 const parts = (facts: Partial<typeof none>): number => frShares({ ...none, ...facts }).shares;
 
 describe('French shares (brochure pratique 2026, p. 369)', () => {
@@ -83,9 +83,9 @@ describe('French household of a year', () => {
     });
 
     it('offers what the age allows on 1 January of the income year', () => {
-        expect(frDependantCares(child('a', '2010-05-01'), { studying: false, disabled: false }, '2025', youth)).toEqual(['full', 'shared']);
+        expect(frDependantCares(child('a', '2010-05-01'), { studying: false, disabled: false }, '2025', youth)).toEqual(['full', 'shared', 'other_parent']);
         // 18 during the year: still a minor on 1 January, or a return of their own
-        expect(frDependantCares(child('a', '2007-05-01'), { studying: true, disabled: false }, '2025', youth)).toEqual(['full', 'shared', 'supported']);
+        expect(frDependantCares(child('a', '2007-05-01'), { studying: true, disabled: false }, '2025', youth)).toEqual(['full', 'shared', 'other_parent', 'supported']);
         expect(frDependantCares(child('a', '2004-05-01'), { studying: false, disabled: false }, '2025', youth)).toEqual(['attached', 'attached_family', 'supported']);
         expect(frDependantCares(child('a', '2001-05-01'), { studying: true, disabled: false }, '2025', youth)).toEqual(['attached', 'attached_family', 'supported']);
         expect(frDependantCares(child('a', '2001-05-01'), { studying: false, disabled: false }, '2025', youth)).toEqual(['supported']);
@@ -104,5 +104,78 @@ describe('French household of a year', () => {
         expect(frReturnMembers(year({ status: 'married', dependants }))).toEqual(['self', 'partner', 'a']);
         expect(frReturnMembers(year({ status: 'single' }))).toEqual(['self']);
         expect(frReturnMembers(year({ status: 'married', unionDate: '2025-03-01', separateReturns: true }))).toEqual(['self']);
+    });
+});
+
+describe('how many French returns a year takes (TGLA-388)', () => {
+    const partner: HouseholdMember = { id: 'partner', relation: 'partner', name: 'Alix', birthDate: '1990-02-03' };
+    const kid = child('kid', '2015-05-01');
+    const grown = child('grown', '2004-05-01');
+    const members = [partner, kid, grown];
+    const plansOf = (patch: Partial<HouseholdYear>) => frReturns(members, year(patch), '2025');
+
+    it('is one, for someone alone or a couple who files together', () => {
+        expect(plansOf({ status: 'single' })).toMatchObject([{ id: 'own', main: 'self', members: ['self'] }]);
+        expect(plansOf({ status: 'married', dependants: [{ memberId: 'kid', care: 'full' }] })).toMatchObject([{ id: 'own', main: 'self', members: ['self', 'partner', 'kid'] }]);
+        // Everyone files for the whole year of a separation, on their own
+        expect(plansOf({ status: 'divorced', separationDate: '2025-04-01' })).toMatchObject([{ id: 'own', main: 'self', members: ['self'] }]);
+        // The partner has no return to prepare until they are named
+        expect(frReturns([], year({ status: 'single', cohabiting: true }), '2025')).toHaveLength(1);
+    });
+
+    it('is two for a couple without a union, never as lone parents', () => {
+        const [own, theirs] = plansOf({ status: 'single', cohabiting: true, livesAlone: true, partnerStatus: 'divorced', partnerDisabled: true, birthDate: '1988-01-01', dependants: [{ memberId: 'kid', care: 'full', childOf: 'both' }] });
+        expect(own).toMatchObject({ id: 'own', main: 'self', members: ['self', 'kid'] });
+        expect(theirs).toMatchObject({ id: 'partner', main: 'partner', members: ['partner'], household: { status: 'divorced', disabled: true, birthDate: '1990-02-03', dependants: [] } });
+        expect(theirs.household.partnerDisabled).toBeUndefined();
+        expect(frSharesOf(members, own.household)!.shares).toBe(1.5);
+        expect(frSharesOf(members, theirs.household)!.shares).toBe(1.5);
+    });
+
+    it('puts each child on the return of the parent who counts them', () => {
+        const split = plansOf({ status: 'single', cohabiting: true, dependants: [{ memberId: 'kid', care: 'full', childOf: 'both', claimedBy: 'partner' }, { memberId: 'grown', care: 'attached', childOf: 'self' }] });
+        expect(split.map(plan => plan.members)).toEqual([['self', 'grown'], ['partner', 'kid']]);
+        // A child of the partner alone is theirs without having to say so
+        expect(plansOf({ status: 'single', cohabiting: true, dependants: [{ memberId: 'kid', care: 'full', childOf: 'partner' }] }).map(plan => plan.members)).toEqual([['self'], ['partner', 'kid']]);
+        // Shared between both parents: a quarter each
+        const shared = plansOf({ status: 'single', cohabiting: true, dependants: [{ memberId: 'kid', care: 'full', childOf: 'both', claimedBy: 'shared' }] });
+        expect(shared.map(plan => frSharesOf(members, plan.household)!.shares)).toEqual([1.25, 1.25]);
+    });
+
+    it('is two for the year of a union when the couple asks for it', () => {
+        const plans = plansOf({ status: 'married', unionDate: '2025-06-01', separateReturns: true, livesAlone: true, dependants: [{ memberId: 'kid', care: 'full', childOf: 'both' }] });
+        expect(plans.map(plan => [plan.id, plan.household.status, frSharesOf(members, plan.household)!.shares])).toEqual([['own', 'married', 1.5], ['partner', 'married', 1]]);
+    });
+
+    it('is two for the year of a death: the couple until that day, then the survivor with the same shares', () => {
+        const [before, after] = plansOf({
+            status: 'widowed', deathDate: '2025-04-10', lastUnion: 'civil_partnership', livesAlone: true, partnerDisabled: true,
+            dependants: [{ memberId: 'kid', care: 'full', schooling: 'lower_secondary' }, { memberId: 'grown', care: 'attached' }],
+        });
+        expect(before).toMatchObject({ id: 'before', main: 'self', members: ['self', 'partner', 'kid'], period: { start: '2025-01-01', end: '2025-04-10' }, household: { status: 'civil_partnership' } });
+        // An attached adult goes on one of the two only, schooling on the one that ends the year
+        expect(before.household.dependants).toEqual([{ memberId: 'kid', care: 'full' }]);
+        expect(after).toMatchObject({ id: 'after', main: 'self', members: ['self', 'joint', 'kid', 'grown'], period: { start: '2025-04-11', end: '2025-12-31' }, household: { status: 'widowed' } });
+        // Couple: 2, one child: 0.5, disabled partner: 0.5; then the attached adult for the survivor
+        expect(frSharesOf(members, before.household)).toMatchObject({ shares: 3, base: 2, survivor: false });
+        expect(frSharesOf(members, after.household)).toMatchObject({ shares: 3.5, base: 2, survivor: true, widowed: false });
+        // The year after, without the date: a widowed parent
+        expect(frSharesOf(members, year({ status: 'widowed', dependants: [{ memberId: 'kid', care: 'full' }] }))).toMatchObject({ shares: 2.5, base: 1, survivor: false, widowed: true });
+        expect(frSharesOf(members, year({ status: 'widowed' }))!.shares).toBe(1);
+        // Nothing is left to declare after a death on the last day of the year
+        expect(plansOf({ status: 'widowed', deathDate: '2025-12-31' }).map(plan => plan.id)).toEqual(['before']);
+    });
+
+    it('covers in the report of the year everyone it is about', () => {
+        expect(frReturnMembers(year({ status: 'widowed', deathDate: '2025-04-10', dependants: [{ memberId: 'grown', care: 'attached' }] }))).toEqual(['self', 'partner', 'grown']);
+        expect(frReturnMembers(year({ status: 'married', partnerId: 'partner-2' }))).toEqual(['self', 'partner-2']);
+        expect(frReturnMembers(year({ status: 'single', cohabiting: true, dependants: [{ memberId: 'kid', care: 'full', childOf: 'partner' }] }))).toEqual(['self']);
+        expect(frReturnMembers(year({ status: 'divorced', dependants: [{ memberId: 'kid', care: 'other_parent' }] }))).toEqual(['self']);
+    });
+
+    it('asks for the partner of a couple without a union, and of someone who died in the year', () => {
+        expect(frHouseholdIssues([], year({ status: 'single', cohabiting: true }), '2025', youth)).toEqual([{ key: 'partnerMissing' }]);
+        expect(frHouseholdIssues([], year({ status: 'widowed', deathDate: '2025-04-10' }), '2025', youth)).toEqual([{ key: 'partnerMissing' }]);
+        expect(frHouseholdIssues([partner], year({ status: 'married', partnerId: 'partner-2' }), '2025', youth)).toEqual([{ key: 'partnerMissing' }]);
     });
 });

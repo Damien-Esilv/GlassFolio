@@ -4,8 +4,8 @@
  */
 import React, { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { DwellingType, PropertyType, RealEstateDetails } from '../../types';
-import { DWELLING_TYPES, PROPERTY_TYPES, buildRealEstateDetails, isDwelling, type RealEstateInput } from '../../services/portfolio/realEstate';
+import type { DwellingType, PropertyLetting, PropertyType, RealEstateDetails } from '../../types';
+import { DWELLING_TYPES, PROPERTY_LETTINGS, PROPERTY_TYPES, buildRealEstateDetails, isDwelling, type RealEstateInput } from '../../services/portfolio/realEstate';
 
 interface RealEstateDetailsFieldsProps {
     value: RealEstateInput;
@@ -70,6 +70,20 @@ export const RealEstateDetailsFields: React.FC<RealEstateDetailsFieldsProps> = (
                     </select>
                 </div>
             )}
+            {value.propertyType === 'rental' && (
+                <div>
+                    <label htmlFor={`${id}-letting`} className={labelClass}>{t('realEstate.letting')}</label>
+                    <select
+                        id={`${id}-letting`}
+                        value={value.letting ?? ''}
+                        onChange={event => set({ letting: (event.target.value || undefined) as PropertyLetting | undefined })}
+                        className={fieldClass}
+                    >
+                        <option value="">{t('realEstate.lettingAny')}</option>
+                        {PROPERTY_LETTINGS.map(kind => <option key={kind} value={kind}>{t(`realEstate.lettings.${kind}`)}</option>)}
+                    </select>
+                </div>
+            )}
             {!scpi && (
                 <>
                     <div className="grid grid-cols-3 gap-3">
@@ -102,6 +116,7 @@ export const realEstateInputFrom = (details: RealEstateDetails | null | undefine
         ? {
             propertyType: details.propertyType,
             dwelling: details.dwelling,
+            letting: details.letting,
             commune: details.commune,
             postalCode: details.postalCode,
             inseeCode: details.inseeCode,

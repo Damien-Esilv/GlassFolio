@@ -1,0 +1,13 @@
+{
+  "id": "impot_revenu.calcul_reductions_impots.dons.plafond_dons",
+  "values": {
+    "1975-01-01": null,
+    "1976-01-01": 0.01,
+    "1987-01-01": 0.0125,
+    "1996-01-01": 0.0175,
+    "1999-01-01": 0.06,
+    "2001-01-01": 0.1,
+    "2002-01-01": 0.2
+  },
+  "lastValueStillValidOn": "2025-02-25"
+}

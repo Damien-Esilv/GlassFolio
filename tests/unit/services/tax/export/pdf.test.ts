@@ -80,8 +80,8 @@ describe('the prepared return in the PDF (TGLA-384)', () => {
         checks: [{ key: 'reportAnomalies', tone: 'warning', params: { count: 2 } }],
         forms: [{ formId: '2042', titleKey: 'tax:report.forms.2042', boxes: [{ boxId: '1AJ', labelKey: 'tax:report.boxes.2042.1AJ', amount: 30000, confidence: 'determined', steps: [] }] }],
     } as unknown as Declaration;
-    const build = async (change: Partial<Declaration> = {}): Promise<string> => {
-        const texts = { ...textsFor(await translator('fr'), 'fr-FR', 'EUR'), person: (id: string) => (id === 'member-1' ? 'Lou' : id) };
+    const build = async (change: Partial<Declaration> = {}, returnName?: string): Promise<string> => {
+        const texts = { ...textsFor(await translator('fr'), 'fr-FR', 'EUR'), returnName, person: (id: string) => (id === 'member-1' ? 'Lou' : id) };
         const report = computeFrReport({ transactions: [], accounts: [], institutes: [], instruments: [], rateLookup: () => ({ rate: 1, estimated: false }) }, { taxYear: '2025', profile: { fiscalShares: 2, otherTaxableIncome: 0, hasOpted2OP: false } } as never);
         return (await readPdf(await buildTaxReportPdf(report, texts, { ...declaration, ...change }))).pages.join(' ');
     };
@@ -95,6 +95,10 @@ describe('the prepared return in the PDF (TGLA-384)', () => {
         expect(text).toContain(frTax.prepare.choices.expenses.options.actual);
         expect(text).toContain('1AJ');
         expect(text).not.toMatch(/member-1|tax:|prepare\.|\{\{/);
+    });
+
+    it('says which return it is when the year has two (TGLA-388)', async () => {
+        expect(await build({}, 'Déclaration de Camille')).toContain('Déclaration de Camille');
     });
 
     it('announces no tax while the income is unknown', async () => {
@@ -161,11 +165,11 @@ describe('tax report PDF (TGLA-362)', () => {
         const report = computeFrReport({
             transactions: [],
             accounts: [{ ...account('cto', 'CTO'), name: 'CTO', openedAt: '2019-05-02', numberEnding: '1234' }],
-            institutes: [{ id: 'broker', ownerId: 'u', name: 'IBKR', type: 'broker', isCustom: true, country: 'IE', createdAt: STAMP, updatedAt: STAMP } as Institute],
+            institutes: [{ id: 'broker', ownerId: 'u', name: 'Courtier', type: 'broker', isCustom: true, country: 'IE', createdAt: STAMP, updatedAt: STAMP } as Institute],
             instruments: [],
         }, { taxYear: '2025', profile: { fiscalShares: 1, otherTaxableIncome: 0, hasOpted2OP: false } });
         const all = (await readPdf(await buildTaxReportPdf(report, textsFor(fr, 'fr-FR', 'EUR')))).pages.join(' ');
-        for (const text of ['IBKR · CTO', 'Se termine par 1234', '02/05/2019', 'Irlande', 'À compléter', '8UU', 'cadres 3.2 et 4.3']) expect(all).toContain(text);
+        for (const text of ['Courtier · CTO', 'Se termine par 1234', '02/05/2019', 'Irlande', 'À compléter', '8UU', 'cadres 3.2 et 4.3']) expect(all).toContain(text);
         expect(all).not.toContain('Ligne 1');
     });
 

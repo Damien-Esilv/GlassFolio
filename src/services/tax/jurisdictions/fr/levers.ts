@@ -7,6 +7,7 @@ import type { FrTaxProfile } from '../../../../types';
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { FrParams, RegistryEntry } from '../../registry/schema';
 import { ageOn } from '../../household/household';
+import { filesApart } from './household';
 import { addYears, reportFigure, type LeverContext, type TaxLever } from '../../engine/levers';
 import { round2 } from '../../engine/report';
 
@@ -43,7 +44,8 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
 
     // No tax on the income of the year: known, not merely missing
     const noTax = marginal === 0 && !report.anomalies.some(anomaly => anomaly.key === 'earnedIncomeMissing');
-    const studying = context.household?.studying === true;
+    const { household } = context;
+    const studying = household?.studying === true || (household?.partnerStudying === true && !filesApart(household));
     const attached = context.household?.filing === 'attached';
 
     // ---- Students (Epic E58 — TGLA-383) ----
@@ -56,7 +58,7 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
         legalRef: 'CGI, art. 81, 36° ; art. 81 bis',
         officialUrl: sourceUrl(entry, 'jeunes'),
     });
-    levers.push({ id: 'frFileWithoutIncome', category: 'compliance', status: studying && !attached ? 'check' : 'info', legalRef: 'CGI, art. 170', officialUrl: sourceUrl(entry, 'rattachement') });
+    levers.push({ id: 'frFileWithoutIncome', category: 'compliance', status: studying && !attached && marginal === 0 ? 'check' : 'info', legalRef: 'CGI, art. 170', officialUrl: sourceUrl(entry, 'rattachement') });
     const firstTaxed = params.incomeTax.brackets.value.find(item => item.rate > 0)?.from ?? 0;
     const taxableHoldings = context.positions.some(position => position.taxClass !== 'cash' && position.value > 0 && TAXABLE_WRAPPERS.has(position.wrapper));
     levers.push({

@@ -16,6 +16,7 @@ import { fromDocument } from '../../../services/tax/rental/rentalYear';
 import { rentalYearService } from '../../../services/tax/rental/rentalYearService';
 import { DocumentForm } from './DocumentForm';
 import { RentalForm, type RentalReading } from './RentalForm';
+import { mainPersonOf } from '../../../services/tax/household/household';
 import { Card, SelectField, type StepProps } from './shared';
 
 const INCOME_KINDS: ReadonlySet<TaxDocumentKind> = new Set<TaxDocumentKind>(['fr_payslip', 'uk_p60', 'uk_p45']);
@@ -94,9 +95,9 @@ export const DocumentsStep: React.FC<StepProps & { years: readonly string[] }> =
                 <DocumentForm key={mode.key} jurisdiction={jurisdiction} kind={mode.kind} taxYear={mode.taxYear} reading={mode.reading} fileName={mode.fileName} institutions={institutions} instituteId={mode.instituteId}
                     onSaved={done} onCancel={() => setMode({ step: 'idle' })} />
             )}
-            {mode.step === 'income' && <EarnedIncomePanel key={mode.key} jurisdiction={jurisdiction} taxYear={taxYear} years={years} onChange={onChange} file={mode.file} />}
+            {mode.step === 'income' && <EarnedIncomePanel key={mode.key} jurisdiction={jurisdiction} taxYear={taxYear} years={years} onChange={onChange} file={mode.file} covers={prepared.scope.members} />}
             {mode.step === 'rental' && (
-                <RentalForm key={mode.key} jurisdiction={jurisdiction} taxYear={taxYear} properties={properties} rentals={rentalYearService.ofYear(jurisdiction, taxYear)} read={mode.read}
+                <RentalForm key={mode.key} jurisdiction={jurisdiction} taxYear={taxYear} properties={properties} rentals={rentalYearService.ofYear(jurisdiction, taxYear)} owner={mainPersonOf(prepared.scope.members)} read={mode.read}
                     initial={mode.read ? undefined : rentalYearService.ofYear(jurisdiction, taxYear).find(({ name }) => name === mode.name) ?? { name: mode.name, instrumentId: properties.find(({ name }) => name === mode.name)?.id }}
                     onSaved={() => done(taxYear)} onCancel={() => setMode({ step: 'idle' })} />
             )}

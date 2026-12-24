@@ -337,7 +337,7 @@ export const ANOMALY_TOOLS: Readonly<Record<string, readonly string[]>> = {
   trainingLimitShared: [],
   peaOpenDateMissing: ['set_account_details'],
   peaValuationApproximated: [],
-  ratesCarriedOver: [],
+  ratesCarriedOver: ['set_tax_rate'],
   scottishTaxpayer: [],
   taxClassUnknown: ['update_instrument'],
   ukForeignWrapper: ['set_account_wrapper'],
@@ -418,7 +418,7 @@ export const getTaxRegistryInfoTool: AIToolDefinition<
 > = {
   name: 'get_tax_registry_info',
   description:
-    'The official tax rates, thresholds, allowances and brackets GlassFolio uses for a year (France or United Kingdom), each with its official source, and when they were last checked. Rates are fractions (0.128 is 12.8 %), amounts are in the currency of the country. carriedOver means the year is not published yet and the rates of ratesOfYear are used. Quote these figures instead of remembering them. Read-only; works before a tax country is chosen when jurisdiction is given.',
+    'The official tax rates, thresholds, allowances and brackets GlassFolio uses for a year (France or United Kingdom), each with its official source, and when they were last checked. Rates are fractions (0.128 is 12.8 %), amounts are in the currency of the country. carriedOver means the year is not published yet and the rates of ratesOfYear are used. Values corrected since this version of the app, by an official source or by the user, are included (get_tax_rate_status says which). Quote these figures instead of remembering them. Read-only; works before a tax country is chosen when jurisdiction is given.',
   parameters: {
     type: 'object',
     properties: {

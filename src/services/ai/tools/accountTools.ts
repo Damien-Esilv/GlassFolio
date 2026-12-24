@@ -11,7 +11,7 @@ import { accountManagementService, type AccountDetails, type CashAccountKind, ty
 export const listInstitutionsTool: AIToolDefinition<Record<string, never>, ManagedInstitution[]> = {
   name: 'list_institutions',
   description:
-    'List the institutions (banks, brokers, wallets) and their accounts: id, name, type, country (ISO code, absent when unknown), registered name, address and website when recorded, currency, tax wrapper, opening and closing dates, last characters of the account number, number of operations, and the automatic sync that feeds each account (null when it is fed by imports and manual entries).',
+    'List the institutions (banks, brokers, wallets) and their accounts: id, name, type, country (ISO code, absent when unknown), registered name, address and website when recorded, currency, tax wrapper, opening and closing dates, last characters of the account number, number of operations, known (registered name, address, country and official page of the company the app recognised, already used on the return when nothing else is recorded), and the automatic sync that feeds each account (null when it is fed by imports and manual entries).',
   parameters: { type: 'object', properties: {} },
   execute: async () => accountManagementService.listInstitutions(),
 };
@@ -72,7 +72,7 @@ export const setInstitutionCountryTool: AIToolDefinition<{ institutionId: string
 export const setInstitutionDetailsTool: AIToolDefinition<{ institutionId: string } & InstitutionDetails, ManagementResult> = {
   name: 'set_institution_details',
   description:
-    'Record the registered name, postal address and website of a bank, broker or exchange, which the return for accounts held abroad asks for (France: form 3916 / 3916-bis). Only the details given change; an empty text removes one. Take them from the user or from a document they gave, never from memory. Requires explicit human confirmation. Use list_institutions to find the id and what is already known.',
+    'Record the registered name, postal address and website of a bank, broker or exchange, which the return for accounts held abroad asks for (France: form 3916 / 3916-bis). Only the details given change; an empty text removes one. Not needed when list_institutions gives known, unless the user has a contract with another company. Take them from the user or from a document they gave, never from memory. Requires explicit human confirmation. Use list_institutions to find the id and what is already known.',
   requiresConfirmation: true,
   parameters: {
     type: 'object',

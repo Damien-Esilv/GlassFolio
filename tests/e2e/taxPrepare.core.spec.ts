@@ -142,6 +142,53 @@ test.describe('Critical Journey 10 — Preparing the tax return', () => {
     await onStep(page, 'Summary');
   });
 
+  test('France, two people living together: two returns, a gift to declare and a rate corrected by hand', async ({ page }) => {
+    await setTaxResidence(page, 'France', { label: 'Department of residence', value: '31' });
+    await navigateSpa(page, '/tax/prepare?year=2025');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await page.getByLabel('Status').selectOption({ label: 'Living together, not married or in a Pacs' });
+    await page.getByLabel("Your partner's first name").fill('Alex');
+    await page.getByLabel('Their date of birth').fill('2003-05-01');
+    await page.getByLabel('They are studying').check();
+    await page.getByRole('button', { name: 'Add a child' }).click();
+    await page.getByLabel("This person's date of birth").fill('2024-02-03');
+    await page.getByLabel('Whose child?').selectOption({ label: 'Both of you' });
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Save and continue' }).click();
+    await onStep(page, 'Documents');
+    await expect(page.getByText('Two returns this year')).toBeVisible();
+    await approve(page, 'Income');
+
+    // A gift is not income: it changes no box, but it has to be declared
+    await page.getByRole('button', { name: 'Add money received' }).click();
+    await page.getByLabel('What is it?').selectOption({ label: 'Gift of money' });
+    await page.getByLabel('Received on', { exact: true }).fill('2025-03-02');
+    await page.getByLabel('Amount or value').fill('20000');
+    await page.getByLabel('Who is this person to you?').selectOption({ label: 'One of your grandparents' });
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('No tax to pay. This gift is not income, but it has to be declared.')).toBeVisible();
+    await expectAccessible(page);
+
+    // The partner's return keeps its own progress
+    await page.getByRole('radio', { name: /Return of Alex/ }).or(page.getByRole('button', { name: /Return of Alex/ })).click();
+    await expect(page.getByText('No tax to pay. This gift is not income, but it has to be declared.')).toHaveCount(0);
+
+    await navigateSpa(page, '/tax/rates?year=2025');
+    await expect(page.getByRole('heading', { level: 1, name: 'Rates used' })).toBeVisible();
+    await page.getByLabel('Search for a rate').fill('Sales of the year exempt');
+    await page.getByRole('button', { name: /^Correct: Sales of the year exempt/ }).click();
+    await page.getByLabel(/^New value/).fill('400');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('Paste the address of the official page: it starts with https://')).toBeVisible();
+    await page.getByLabel('Address of the official page').fill('https://www.impots.gouv.fr/example');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('Corrected by you.')).toBeVisible();
+    await expect(page.locator('main')).not.toContainText(/NaN|undefined|\{\{/);
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByText('Corrected by you.')).toHaveCount(0);
+  });
+
   test('United Kingdom: a P60 and a landlord statement fill SA102 and SA105', async ({ page }) => {
     await setTaxResidence(page, 'United Kingdom', { label: 'Nation of residence', value: 'england' });
     await navigateSpa(page, '/tax/prepare?year=2025-26');

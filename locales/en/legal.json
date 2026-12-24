@@ -159,6 +159,7 @@
           "Read-only crypto wallets (optional): the public addresses you enter are sent to services that read the blockchain, to find their balance and their operations. These are Blockstream (Bitcoin), PublicNode, Blockscout and the Optimism explorer (Ethereum and compatible networks), Routescan (Avalanche), Liquify (THORChain), Solana's public servers, and Etherscan only if you saved your own key. These services can link these addresses to each other and to your IP address. An extended public key (xpub) never leaves your device: only the addresses it produces are sent.",
           "Brokers connected through SnapTrade (optional): GlassFolio asks SnapTrade for your positions and operations, with your own key. This key stays encrypted in your vault: only a signature is sent with each request.",
           "Estimate of a property (optional): geo.api.gouv.fr, data.gouv.fr and Insee receive the town or the area of the property, never its full address or its value. Price of a watch (optional): WatchCharts receives the brand and the reference, with your own key.",
+          "Tax rates: at most once a week, the app itself asks OpenFisca France (api.fr.openfisca.org) or GOV.UK, depending on your country, for the official rates. These services receive your IP address and the names of the rates asked for, never your amounts, your income or your situation. You can turn this check off in Tax Help, on the “Rates used” page: the app then keeps the last rates it knows.",
           "User-Configured AI Providers: If you configure a personal API key (OpenAI, Anthropic, Google Gemini, Groq, OpenRouter), requests are sent directly from your browser to the selected provider, under its own terms. Alternatively, you can use Ollama locally for 100% offline AI assistance with no data leakage.",
           "Static resources: Tailwind CSS and all bundle assets are compiled at build time and served strictly from GlassFolio ('self'). No third-party CDN is used for CSS. The Inter font is self-hosted by GlassFolio and calls no Google service."
         ]
@@ -264,9 +265,9 @@
         "location": "Canada"
       },
       "publicData": {
-        "name": "geo.api.gouv.fr, data.gouv.fr, Insee",
-        "purpose": "Estimate of a property, from its town",
-        "location": "EU (France)"
+        "name": "geo.api.gouv.fr, data.gouv.fr, Insee, OpenFisca France, GOV.UK",
+        "purpose": "Estimate of a property, from its town; check of tax rates",
+        "location": "EU (France) and United Kingdom"
       },
       "aiProviders": {
         "name": "AI providers (BYOK)",

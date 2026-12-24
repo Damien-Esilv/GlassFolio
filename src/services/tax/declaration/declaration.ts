@@ -9,8 +9,9 @@ import type { CalcStep, FormSheet, TaxReport } from '../engine/report';
 import type { EarnedIncomeYear } from '../engine/earnedIncome';
 import type { TaxDocument } from '../documents/taxDocumentService';
 import type { TaxDocumentKind } from '../documents/taxDocument';
-import type { HouseholdMember, HouseholdYear } from '../household/household';
-import type { RentalYear } from '../rental/rentalYear';
+import type { HouseholdMember, HouseholdYear, ReturnClaim, ReturnPeriod } from '../household/household';
+import type { RentalKind, RentalYear } from '../rental/rentalYear';
+import type { WindfallView } from '../windfall/windfall';
 import type { JurisdictionId } from '../jurisdictions/types';
 
 export type AmountSource = 'manual' | 'document' | 'app' | 'estimate';
@@ -131,6 +132,8 @@ export interface DeclarationChoiceOption {
     value: string;
     /** Total due for the year with this option, the other choices unchanged; absent when it cannot be worked out */
     total?: number;
+    /** Who counts each child, when the option splits them */
+    claims?: Array<{ memberId: string; claim: ReturnClaim }>;
 }
 
 /** A choice the law leaves: `tax:prepare.choices.<id>`. */
@@ -238,22 +241,29 @@ export interface DeclarationContext extends ReturnData {
     profile: object;
     subdivisionId?: string | null;
     householdMembers: readonly HouseholdMember[];
+    /** As this return states it: the partner's one is written from their side */
     household: HouseholdYear | null;
+    /** The person of its first column; the user when absent */
+    main?: string;
+    /** The part of the year it covers, the year of a death */
+    period?: ReturnPeriod;
     birthDates: Readonly<Record<string, string>>;
     documents: readonly TaxDocument[];
     /** The tax notice of the year before */
     previousNotice?: TaxDocument;
     /** Charges and credits spotted in the cash flow */
     spotted: readonly AppAmount[];
+    /** Money received once: hardly ever income, sometimes declared apart */
+    windfalls: readonly WindfallView[];
     accounts: ReadonlyArray<{ id: string; instituteId: string; wrapper: string }>;
     institutions: ReadonlyArray<{ id: string; name: string; type: string; country?: string }>;
     /** Let properties of the portfolio, and the loans that financed them */
-    properties: ReadonlyArray<{ id: string; name: string; hasLoan: boolean }>;
+    properties: ReadonlyArray<{ id: string; name: string; hasLoan: boolean; kind: RentalKind }>;
     answers: DeclarationAnswers;
     /** Income of the partner who files apart (United Kingdom), when known */
     partnerIncome?: EarnedIncomeYear;
-    /** Year of a marriage or civil partnership: the two ways to file it */
-    union?: { joint: ReturnData; own: ReturnData; partner: ReturnData };
+    /** A couple who files, or may file, two returns: each of them, and the joint one the year of a union */
+    couple?: { year: HouseholdYear; own: DeclarationContext; partner: DeclarationContext; joint?: DeclarationContext };
 }
 
 /** What a jurisdiction does with a year's figures. */
@@ -265,6 +275,15 @@ export interface DeclarationSpec {
     spotted: Partial<Record<TaxItemKind, string>>;
     /** Where the return is filed, and how to do it the first time */
     officialUrls: { file: string; firstTime: string };
+}
+
+/** The part of the money received once that is income: the interest of a loan. */
+export const windfallIncome = ({ windfalls }: DeclarationContext): AppAmount[] => windfalls.flatMap(({ advice }) => advice.income ?? []);
+
+/** Gifts, estates and sales have forms of their own: the ones left to declare. */
+export function windfallChecks({ windfalls }: DeclarationContext): DeclarationCheck[] {
+    const count = windfalls.filter(({ windfall, advice }) => advice.declare && !windfall.declared).length;
+    return count > 0 ? [{ key: 'windfallsToDeclare', tone: 'warning', step: 'income', params: { count } }] : [];
 }
 
 /** Every combination of the options of independent choices. */

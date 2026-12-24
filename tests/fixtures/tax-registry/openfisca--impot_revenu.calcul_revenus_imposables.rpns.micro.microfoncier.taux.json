@@ -1,0 +1,9 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.rpns.micro.microfoncier.taux",
+  "values": {
+    "1997-01-01": 0.333333333333,
+    "1999-01-01": 0.4,
+    "2006-01-01": 0.3
+  },
+  "lastValueStillValidOn": "2025-08-22"
+}

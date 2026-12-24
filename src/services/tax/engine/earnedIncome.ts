@@ -4,7 +4,7 @@
  * hand, or an estimate from the cash flow). Pure types and sums: each country applies its own deductions.
  */
 
-import { SELF_ID } from '../household/household';
+import { daysOf, SELF_ID, type ReturnPeriod } from '../household/household';
 
 export const EARNED_INCOME_KINDS = ['salary', 'unemployment', 'pension', 'other'] as const;
 export type EarnedIncomeKind = typeof EARNED_INCOME_KINDS[number];
@@ -42,6 +42,8 @@ export interface EarnedIncomeYear {
     taxWithheld: number;
     /** Some amount is an estimate from the cash flow: net pay received, not the taxable figure */
     estimated: boolean;
+    /** Some amount was split by days between the two returns of a year with a death */
+    prorated?: boolean;
     /** False when the year has no line at all: nothing is known about the income, not even that it is zero */
     known: boolean;
 }
@@ -65,6 +67,36 @@ export interface EarnedIncomeEntry {
     taxWithheld?: number;
     /** The user when absent */
     memberId?: string;
+}
+
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+/**
+ * The part of a line that goes on the return of a period: by its own dates when they tell, else by days of the year.
+ * A payslip of one month usually carries the total since January, so its month alone does not tell.
+ */
+export function lineInPeriod<T extends EarnedIncomeEntry & { periodStart?: string; periodEnd?: string }>(line: T, period: ReturnPeriod, year: { start: string; end: string }): { line: T; prorated: boolean } | null {
+    if (period.whole.includes(line.memberId ?? SELF_ID)) return { line, prorated: false };
+    const dated = line.periodStart && line.periodEnd ? { start: line.periodStart, end: line.periodEnd } : year;
+    const span = line.source === 'payslip' && daysOf(dated) <= 31 ? { start: year.start, end: dated.end } : dated;
+    const inside = daysOf({ start: span.start > period.start ? span.start : period.start, end: span.end < period.end ? span.end : period.end });
+    if (inside === 0) return null;
+    const share = inside / daysOf(span);
+    if (share === 1) return { line, prorated: false };
+    return { line: { ...line, amount: round2(line.amount * share), ...(line.taxWithheld !== undefined ? { taxWithheld: round2(line.taxWithheld * share) } : {}) }, prorated: true };
+}
+
+/** The same year for some of the people only, taken from the returns that hold them (TGLA-388). */
+export function earnedIncomeOf(years: readonly EarnedIncomeYear[], members: readonly string[]): EarnedIncomeYear {
+    const known = new Map(years.flatMap(year => year.people.map(person => [person.memberId, person] as const)));
+    const people = members.flatMap(id => known.get(id) ?? []);
+    const byKind = zeroByKind();
+    for (const person of people) for (const kind of EARNED_INCOME_KINDS) byKind[kind] += person.byKind[kind];
+    return {
+        byKind, people, known: people.length > 0, estimated: people.length > 0 && years.some(year => year.estimated),
+        ...(years.some(year => year.prorated) ? { prorated: true } : {}),
+        taxWithheld: people.reduce((sum, person) => sum + person.taxWithheld, 0),
+    };
 }
 
 /**

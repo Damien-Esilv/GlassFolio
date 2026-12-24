@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Declaration } from '../../../../../src/services/tax/declaration/declaration';
 import { frDeclaration } from '../../../../../src/services/tax/jurisdictions/fr/declaration';
-import { declarationContext, document, line, rental, report, salary, type ContextInput } from '../../../helpers/declarationContext';
+import { declarationContext, document, line, rental, returnsOf, report, salary, type ContextInput } from '../../../helpers/declarationContext';
 
 const build = (input: ContextInput = {}): Declaration => frDeclaration.build(declarationContext(input));
 const amountOf = (declaration: Declaration, concept: string) => declaration.amounts.find(amount => amount.concept === concept);
@@ -138,9 +138,8 @@ describe('a family', () => {
 
     it('compares one return with two the year of a marriage', () => {
         const income = [salary(60_000), salary(5_000, { memberId: 'partner' })];
-        const joint = declarationContext({ household: { ...household, dependants: [], unionDate: '2025-06-14' }, householdMembers: members, income });
-        const alone = (memberId: string) => declarationContext({ income: income.filter(item => (item.memberId ?? 'self') === memberId) });
-        const declaration = frDeclaration.build({ ...joint, union: { joint, own: { ...alone('self'), members: ['self'] }, partner: { ...alone('partner'), members: ['partner'] } } });
+        const [{ context }] = returnsOf({ household: { ...household, dependants: [], unionDate: '2025-06-14' }, householdMembers: members, income });
+        const declaration = frDeclaration.build(context);
         const union = declaration.choices.find(item => item.id === 'union')!;
         expect(union).toMatchObject({ best: 'joint', chosen: 'joint', advisory: true });
         expect(union.saving).toBeGreaterThan(1_000);
@@ -164,7 +163,7 @@ describe('what is missing', () => {
     it('lists the documents to get', () => {
         const declaration = build({
             income: [salary(30_000)], lines: [line('other_investment_income', 10)],
-            rentals: [rental({ name: 'Studio', instrumentId: 'p1' })], properties: [{ id: 'p1', name: 'Studio', hasLoan: true }],
+            rentals: [rental({ name: 'Studio', instrumentId: 'p1' })], properties: [{ id: 'p1', name: 'Studio', hasLoan: true, kind: 'longTerm' }],
         });
         expect(declaration.documents.map(({ kind, name, taxYear }) => [kind, name, taxYear])).toEqual([
             ['fr_prefilled', undefined, undefined], ['fr_assessment', undefined, '2024'], ['fr_payslip', undefined, undefined], ['fr_ifu', 'Courtier Paris', undefined],

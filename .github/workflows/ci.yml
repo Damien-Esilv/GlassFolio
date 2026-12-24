@@ -378,7 +378,10 @@ jobs:
             # 6848 -> 7168: "Prepare my return" (E58, TGLA-377..386): the household, the tax documents read on the
             #               device, the year's rents, the whole tax of the household and its best choices, with the
             #               EN/FR texts; the Mac measures 7052 KB (2026-12-23)
-            limit_kb: 7168
+            # 7168 -> 7328: every family situation, money received once, the directory of institutions and the tax rates
+            #               checked on the device, with a name in EN/FR for each of the 230 rates (E59, TGLA-388..394):
+            #               the Mac measures 7248 KB (2026-12-24)
+            limit_kb: 7328
             landing: absent
             smoke: false
           - label: cloud-app
@@ -439,7 +442,10 @@ jobs:
             # 6848 -> 7168: "Prepare my return" (E58, TGLA-377..386): the household, the tax documents read on the
             #               device, the year's rents, the whole tax of the household and its best choices, with the
             #               EN/FR texts; the Mac measures 7052 KB (2026-12-23)
-            limit_kb: 7168
+            # 7168 -> 7328: every family situation, money received once, the directory of institutions and the tax rates
+            #               checked on the device, with a name in EN/FR for each of the 230 rates (E59, TGLA-388..394):
+            #               the Mac measures 7248 KB (2026-12-24)
+            limit_kb: 7328
             landing: absent
             smoke: false
           - label: showcase
@@ -474,7 +480,9 @@ jobs:
             # 2208 -> 2272: the MCP docs list list_security_events and sign_out_other_sessions (E27):
             #               the parity build measured 2220 KB;
             #               the three projection tools (E43, TGLA-322) add ~4 KB, still under
-            limit_kb: 2272
+            # 2272 -> 2304: the legal texts cover the tax rates asked from OpenFisca and GOV.UK, the MCP docs three more
+            #               tools (E59, TGLA-393, TGLA-394): the Mac measures 2272 KB
+            limit_kb: 2304
             landing: present
             smoke: false
           - label: vercel-parity
@@ -511,7 +519,8 @@ jobs:
             #               the three projection tools (E43, TGLA-322) add ~4 KB, still under
             # 2272 -> 2304: the MCP docs list the seven tools of "Prepare my return" and the legal texts cover the
             #               household and the tax documents (E58, TGLA-385, TGLA-386): CI measured 2280 KB
-            limit_kb: 2304
+            # 2304 -> 2336: same reason as the showcase build (E59, TGLA-393, TGLA-394)
+            limit_kb: 2336
             landing: present
             smoke: true
     steps:

@@ -361,7 +361,7 @@
         "revision": "rev. {{revision}}",
         "verifiedOn": "checked {{date}}",
         "provisional": "provisional",
-        "bundled": "Rates shipped with this version of GlassFolio, which never downloads them: new rates arrive with an update. Each one names its official source:"
+        "bundled": "Rates shipped with GlassFolio, then checked by the app itself with the official sources, at most once a week. Each one names its source:"
     },
     "report": {
         "computing": "Computing your declaration: journal, exchange rates of each day, market prices, then the forms…",
@@ -496,7 +496,9 @@
             "frForeignPerAccount": "One return for each account or contract, every year it is opened, held, used or closed, even without any operation. The frame numbers are those of the 2026 form.",
             "frForeignToState": "To state yourself: account held in your own name or through a power of attorney (frames 3.2 and 4.3), personal or professional use (frame 5).",
             "frForeignWallets": "A wallet whose keys only you hold is not in this list: the duty covers accounts opened with an institution established abroad.",
-            "ukTradingAllowance": "The first {{allowance}} of crypto income (staking, mining) is tax-free with the trading allowance. It is shared with any self-employment income: what you already used there no longer counts here."
+            "ukTradingAllowance": "The first {{allowance}} of crypto income (staking, mining) is tax-free with the trading allowance. It is shared with any self-employment income: what you already used there no longer counts here.",
+            "frForeignProposed": "Name, address or country proposed by the app for {{names}}, from official sources checked on {{date}}. Compare with your contract; your own answers always win.",
+            "frForeignBranch": "This bank has a branch in France. If your IBAN started with FR all year, the account is in principle held in France: choose “France” as its country. If it changed during the year, declare the old account. No official page settles this case: when in doubt, declare it."
         },
         "steps": {
             "matchSameDay": "Same-day rule: {{quantity}} units at a cost of {{cost}}.",
@@ -864,7 +866,10 @@
                 "I": "of whom children in shared custody with a disability card",
                 "R": "Disabled people living in your home",
                 "J": "Attached adult children, single",
-                "N": "Attached children with a family of their own"
+                "N": "Attached children with a family of their own",
+                "X": "Date of the marriage or Pacs",
+                "Y": "Date of the divorce, separation or end of the Pacs",
+                "Z": "Date of the death of the spouse"
             },
             "2042-C": {
                 "3AN": "Net gain on digital assets",
@@ -981,7 +986,11 @@
                 "7GC": "Childcare for the third child",
                 "7GE": "Childcare for the first child (shared custody)",
                 "7GF": "Childcare for the second child (shared custody)",
-                "7GG": "Childcare for the third child (shared custody)"
+                "7GG": "Childcare for the third child (shared custody)",
+                "7WN": "Divorce settlement: amounts paid in the year",
+                "7WO": "Divorce settlement: total set by the judgment",
+                "7WM": "Divorce settlement: capital replacing an annuity",
+                "7WP": "Divorce settlement: carried over from the year before"
             },
             "2042-C-PRO": {
                 "5NG": "Rated holiday lets, receipts (person 1)",
@@ -1067,8 +1076,8 @@
         "toComplete": "To complete",
         "foreign": {
             "tick": "To tick",
-            "numberEnding": "Ends with {{ending}}: copy it in full from a statement",
-            "numberToCopy": "Copy it from a statement",
+            "numberEnding": "Ends with {{ending}}: copy it in full from a statement or your online profile",
+            "numberToCopy": "Copy it in full from a statement or your online profile",
             "kinds": {
                 "bank": "Bank or securities account",
                 "digital_assets": "Digital asset account",
@@ -1078,7 +1087,8 @@
                 "current": "Current account",
                 "savings": "Savings account",
                 "other": "Other: securities account"
-            }
+            },
+            "openedBefore": "{{date}} at the latest, from your first operation: the exact date is on your contract"
         },
         "carryforwardsTitle": "Losses carried to later years",
         "carryforwardUntil": "Loss of {{year}}, usable until {{until}}",
@@ -1635,9 +1645,9 @@
         "deleteWarning": "This line will be removed from the year's calculation.",
         "deleteConfirm": "Delete",
         "total": "Total for the year",
-        "onReturn": "Income on your return",
-        "offReturn": "Not on your return",
-        "offReturnHint": "This income goes on a different return from yours: it is not in the total.",
+        "onReturn": "Income on this return",
+        "offReturn": "Not on this return",
+        "offReturnHint": "This income goes on another return: it is not in this total.",
         "actualExpenses": "Actual costs (instead of the flat deduction)",
         "actualExpensesPlaceholder": "Empty: flat deduction",
         "actualExpensesHint": "Professional costs of the year you can prove: commuting, meals, second home…",
@@ -1716,7 +1726,8 @@
         },
         "you": "You",
         "memberUnnamed": "Someone else in the household",
-        "partner": "Partner"
+        "partner": "Partner",
+        "actualExpensesOf": "Actual costs, instead of the flat deduction ({{name}})"
     },
     "pdf": {
         "title": "Tax report {{year}} · {{country}}",
@@ -1744,14 +1755,16 @@
                 "married": "Married",
                 "civil_partnership": "In a civil partnership (Pacs)",
                 "divorced": "Divorced or separated",
-                "widowed": "Widowed"
+                "widowed": "Widowed",
+                "cohabiting": "Living together, not married or in a Pacs"
             },
             "UK": {
                 "single": "Single",
                 "married": "Married",
                 "civil_partnership": "In a civil partnership",
                 "divorced": "Divorced or separated",
-                "widowed": "Widowed"
+                "widowed": "Widowed",
+                "cohabiting": "Living together, not married or in a civil partnership"
             }
         },
         "birthDate": "Date of birth",
@@ -1770,7 +1783,9 @@
             "taxableIncomeHint": "Optional, without you. It is on their tax notice. It is used to compare the two choices.",
             "shares": "Your parents' shares",
             "sharesHint": "Optional, without you. A couple has 2 shares, plus half a share for each of the first two children.",
-            "couple": "My parents are married or in a Pacs"
+            "couple": "My parents are married or in a Pacs",
+            "coupleTitle": "Attached to parents?",
+            "coupleIntro": "One of you is enough: under 21, or under 25 while studying. The parents then deduct an amount for each person attached. Enter the figures of the parents you choose below."
         },
         "attached": "My parents declare me with them",
         "attachedHint": "Your income is added to theirs and you send no return.",
@@ -1781,7 +1796,7 @@
         "unionDate": "Date of marriage or Pacs",
         "unionDateHint": "Only if it was that year.",
         "separateReturns": "We each file our own return that year",
-        "separateReturnsHint": "Only possible in the year of the marriage or Pacs, and it cannot be undone (box B).",
+        "separateReturnsHint": "Only possible in the year of the marriage or Pacs, and it cannot be undone (box B). If you were already in a Pacs together before you married, this choice does not exist.",
         "people": {
             "title": {
                 "FR": "Children and dependants",
@@ -1805,7 +1820,8 @@
             "shared": "Shared custody",
             "attached": "Adult attached to you",
             "attached_family": "Adult attached to you, with a partner or children",
-            "supported": "You pay them support"
+            "supported": "You pay them support",
+            "other_parent": "Lives with their other parent"
         },
         "schooling": "Schooling",
         "schoolingLevels": {
@@ -1816,7 +1832,7 @@
         },
         "supportPaid": "Support paid in the year",
         "supportPaidHint": "Money, rent or costs paid for this person, with proof.",
-        "familySize": "Number of people attached with them",
+        "familySize": "People attached, your child included",
         "personStudying": "Is studying",
         "personDisabled": "Holds a disability card",
         "livesWithUs": "Lives with us",
@@ -1839,13 +1855,56 @@
         "shares": "Household shares: {{shares}}",
         "save": "Save and continue",
         "carried": "Carried over from {{year}}. Check that nothing has changed.",
-        "joint": "Joint"
+        "joint": "Joint",
+        "together": {
+            "own": "Your legal status",
+            "partner": "Their legal status",
+            "hint": "The law does not know this kind of couple: each of you keeps your own status.",
+            "intro": {
+                "FR": "Without a marriage or a Pacs, each of you files a return. The app prepares both.",
+                "UK": "Each of you files a return. Your partner only matters for the High Income Child Benefit Charge."
+            }
+        },
+        "separationDate": "Date of the separation or divorce",
+        "separationDateHint": "Only if it was that year. Each of you then declares your income of the whole year.",
+        "deathDate": "Date of your partner's death",
+        "deathDateHint": {
+            "FR": "Only if it was that year. It then takes two returns, and the app prepares both.",
+            "UK": "Only if it was that year. The Marriage Allowance can still be claimed for that year."
+        },
+        "lastUnion": "You were",
+        "lastUnions": {
+            "married": "Married",
+            "civil_partnership": "In a civil partnership (Pacs)"
+        },
+        "withWhom": "With whom?",
+        "newPartner": "Somebody new",
+        "otherPartner": "It is somebody else",
+        "partnerStudying": "They are studying",
+        "careHint": "In the year a child moves from one home to the other, each parent can count them.",
+        "childOf": "Whose child?",
+        "parentsOf": {
+            "both": "Both of you",
+            "self": "You",
+            "partner": "{{name}}"
+        },
+        "claimedBy": "On whose return?",
+        "claims": {
+            "self": "Yours",
+            "partner": "{{name}}",
+            "shared": "Both, in equal parts"
+        },
+        "jointWith": "Joint with {{name}}",
+        "attachedCouple": "Our parents include us in their return",
+        "attachedCoupleHint": "Your parents or your spouse's, not both. The income of both of you is added to theirs and you send no return.",
+        "supportsFamily": "Married, in a civil partnership or a parent, and nobody else helps them",
+        "supportsFamilyHint": "The limit you can deduct is then doubled."
     },
     "rental": {
         "title": "Rent of the year",
         "share": {
-            "none": "Not on your return",
-            "half": "Half goes on your return"
+            "none": "Not on this return",
+            "half": "Half of it goes on this return"
         },
         "intro": {
             "FR": "One record per home you let. Count the rent received in the year, without the charges the tenant pays.",
@@ -2050,7 +2109,19 @@
             "ukScotland": "Scotland has its own bands for pay and rent. The app uses those of the rest of the UK.",
             "ukStudent": "Students pay tax like everyone else. A student loan or a scholarship for full-time studies is not declared.",
             "ukChildBenefit": "Your adjusted income is above {{threshold}} and you have children. Enter the Child Benefit you received to work out what you must pay back.",
-            "ukForeignTax": "{{amount}} of tax was withheld abroad. You may claim part of it back on page SA106."
+            "ukForeignTax": "{{amount}} of tax was withheld abroad. You may claim part of it back on page SA106.",
+            "cohabitingTwoReturns": "You live as a couple without a marriage or a Pacs: each of you files a return, and the lone parent box (T) is not possible.",
+            "separationYear": "You separated that year: each of you declares your own income for the whole year, and your part of what you earned together. Your situation on 31 December decides everything.",
+            "deathTwoReturns": "Two returns for this year: a joint one from 1 January to the day of the death, then yours until 31 December. If the first one leaves unused losses, you can carry them over to the second: the app does not do it by itself.",
+            "splitByDays": "Some amounts have no date: the app splits them by the number of days of each period. Correct them if you know the exact amount.",
+            "documentsWholeYear": "Your documents cover the whole year. The app does not use them for part of a year: use them to check the amounts.",
+            "deathHeirs": "After the death, accounts in the name of the person who died go to their heirs. If they come to you, add their income to this return.",
+            "adultOnOneReturn": "An attached adult child counts on only one of the two returns. The app puts them on the one after the death.",
+            "ukCohabiting": "You live as a couple without a marriage or a civil partnership: the Marriage Allowance is not possible. For Child Benefit, you still count as a couple.",
+            "ukChildBenefitPartner": "You have children and two high incomes: whichever of you earns more pays back the Child Benefit. By your figures, it is not you.",
+            "attachedFamily": "Your parents write {{count}} in box N and deduct {{allowance}} from their income, instead of an extra share. Give them a signed request to be attached.",
+            "windfallsToDeclare_one": "One sum received still has to be declared separately, on its own form.",
+            "windfallsToDeclare_other": "{{count}} sums received still have to be declared separately, each on its own form."
         },
         "choices": {
             "saving": "{{amount}} less",
@@ -2138,7 +2209,22 @@
                     "allowance": "Property allowance"
                 }
             },
-            "noSavingButHousehold": "Your boxes are already filled in the best way. But one choice below, which depends on your household, would cost less."
+            "noSavingButHousehold": "Your boxes are already filled in the best way. But one choice below, which depends on your household, would cost less.",
+            "children": {
+                "title": "Who declares the children?",
+                "text": "Your children can go on your return, on the other one, or be shared equally. The totals count both returns. Decide together.",
+                "options": {
+                    "self": "All on your return",
+                    "partner": "All on the other return",
+                    "split": "Split between you",
+                    "shared": "Shared equally"
+                }
+            },
+            "claimed": {
+                "self": "{{name}}: you",
+                "partner": "{{name}}: the other return",
+                "shared": "{{name}}: equally"
+            }
         },
         "duty": {
             "minor": {
@@ -2184,6 +2270,10 @@
             "ukNotRequired": {
                 "title": "You probably have nothing to send",
                 "text": "The tax on your pay is already taken by your employer. If HMRC asks you for a return, you must still send it."
+            },
+            "choiceCouple": {
+                "title": "You have a choice as a couple",
+                "text": "One of you is young enough, or still studying: parents can include both of you in their return. Otherwise, you file your own joint return."
             }
         },
         "tax": {
@@ -2267,8 +2357,588 @@
             "toCheck_one": "Estimate: one point to check.",
             "toCheck_other": "Estimate: {{count}} points to check.",
             "resume": "Continue my return",
-            "reopen": "Review my return"
+            "reopen": "Review my return",
+            "returnsReady_one": "One return out of {{total}} is ready.",
+            "returnsReady_other": "{{count}} returns out of {{total}} are ready."
         },
-        "updating": "Updating the figures…"
+        "updating": "Updating the figures…",
+        "returns": {
+            "title": "Two returns this year",
+            "intro": "Pick the one you are preparing. Each keeps its own amounts and confirmed steps.",
+            "own": "Your return",
+            "partner": "Return of {{name}}",
+            "before": "Before the death: joint return",
+            "after": "After the death: you alone",
+            "states": {
+                "none": "Not started",
+                "started": "Started",
+                "ready": "Ready"
+            }
+        }
+    },
+    "windfall": {
+        "title": "Money received once",
+        "intro": "A gift, an inheritance, a lottery win, a sale… Most of the time it is not income and your tax does not change. Some of it still has to be declared, separately.",
+        "add": "Add money received",
+        "save": "Save",
+        "kind": "What is it?",
+        "amount": "Amount or value",
+        "date": "Received on",
+        "member": "Received by",
+        "receivedBy": "received by {{name}}",
+        "choose": "Choose",
+        "edit": "Edit: {{name}}",
+        "delete": "Delete: {{name}}",
+        "deleteWarning": "This will no longer be counted, including for later gifts.",
+        "earlier": "Received in earlier years",
+        "whereFrom": "Where does this money come from?",
+        "answer": "Answer",
+        "nothing": "Nothing to declare",
+        "official": "Official page",
+        "by": "To do by {{date}}.",
+        "otherYear": "This date falls in {{year}}: the money will be filed under that year.",
+        "kinds": {
+            "cash_gift": "Gift of money",
+            "goods_gift": "Gift of an object or property",
+            "inheritance": "Inheritance",
+            "life_insurance": "Life insurance after a death",
+            "gambling": "Lottery or gambling win",
+            "sale": "Sale of a belonging",
+            "loan_repaid": "Loan paid back to you",
+            "loan_received": "Money lent to you"
+        },
+        "ties": {
+            "parent": "Your father or mother",
+            "grandparent": "One of your grandparents",
+            "great_grandparent": "One of your great-grandparents",
+            "child": "Your child",
+            "spouse": "Your spouse or civil partner",
+            "sibling": "Your brother or sister",
+            "uncle_aunt": "Your uncle or aunt",
+            "relative": "Another relative (cousin, great-uncle…)",
+            "unrelated": "A friend, an unmarried partner, someone else"
+        },
+        "goods": {
+            "everyday": "Furniture, appliances, car",
+            "metal": "Gold or another precious metal",
+            "precious": "Jewellery, art, collectible",
+            "other": "Something else"
+        },
+        "questions": {
+            "from": "Their first name",
+            "tie": "Who is this person to you?",
+            "occasion": "It is a present for an occasion (birthday, wedding, exam…)",
+            "giverAged": "The person was already {{giverAge}}",
+            "giverHasChildren": "This person has children",
+            "lateContributions": "The money was paid into the policy after the person turned {{contributionsAge}}",
+            "professional": "Gambling is a regular activity of mine (poker, for example)",
+            "goods": "What did you sell?",
+            "interest": "Of which interest",
+            "deathDate": "Date of death",
+            "declared": "Done"
+        },
+        "hints": {
+            "from": "To count each person's gifts separately.",
+            "interest": "What you received on top of the sum you lent.",
+            "occasion": "Its value must stay reasonable given the person's means."
+        },
+        "errors": {
+            "invalid_kind": "Choose what it is.",
+            "invalid_date": "Enter the date you received it.",
+            "invalid_amount": "An amount is not valid.",
+            "missing_tie": "Say who this person is to you."
+        },
+        "figures": {
+            "familyCash": "Exempt: family gift of money",
+            "allowance": "Exempt: allowance",
+            "taxable": "Taxed part",
+            "left": "Still possible without duty",
+            "duty": "Duty to pay, estimated"
+        },
+        "verdicts": {
+            "present": "A customary present: no tax, nothing to declare.",
+            "giftNoDuty": "No tax to pay. This gift is not income, but it has to be declared.",
+            "giftDuty": "This gift is not income, but it goes over what is exempt: gift duty is due.",
+            "estateSpouse": "No duty to pay between spouses or civil partners.",
+            "estateNoDuty": "No inheritance duty on this share. An inheritance is not income.",
+            "estateDuty": "An inheritance is not income, but inheritance duty is due on this share.",
+            "lifeInsuranceNoDuty": "Nothing to pay: this stays under the exempt limit.",
+            "lifeInsuranceDuty": "Part of it goes over the exempt limit. The insurer withholds the levy before paying you.",
+            "lifeInsuranceLate": "The allowance is {{allowance}} for all the beneficiaries together. The rest follows the inheritance rules: the app cannot work out your share on its own.",
+            "gambling": "A win that comes from luck is not taxable. There is nothing to declare.",
+            "gamblingActivity": "When gambling is a regular activity, winnings can be taxed as profits. Ask your tax office.",
+            "saleEveryday": "Selling your furniture, appliances or car is not taxable.",
+            "saleSmall": "Nothing to pay: the sale is not over {{threshold}}.",
+            "saleGain": "If you sold for more than you paid, the gain is taxed at {{rate}}, plus social contributions. Nothing after {{years}} years.",
+            "salePrecious": "A tax of {{rate}} of the sale price is due.",
+            "loanRepaid": "Getting back money you lent is not income.",
+            "loanInterest": "Only the interest is income: {{interest}}. The app adds it to your return.",
+            "loanReceived": "A loan is not income, since you have to pay it back.",
+            "ukGift": "A gift is not income: you pay no tax on it. Tax may be due only if the person dies within {{years}} years.",
+            "ukEstate": "You pay no tax on what you inherit. The estate pays, at {{rate}}, above {{threshold}}.",
+            "ukLifeInsurance": "This is not income. It may count in the estate if the policy was not written in trust.",
+            "ukGambling": "Betting and gambling winnings are not taxable. There is nothing to declare.",
+            "ukSaleEveryday": "Selling your car or everyday belongings is not usually taxable.",
+            "ukSaleGain": "Above {{threshold}}, the gain on a belonging may be taxed (Capital Gains Tax)."
+        },
+        "declare": {
+            "familyGift": "Declare this gift online, on impots.gouv.fr: Déclarer, then “Déclarer un don ou une cession de droits sociaux”. It is up to you, not the person who gives.",
+            "gift": "Declare this gift online, on impots.gouv.fr: Déclarer, then “Déclarer un don ou une cession de droits sociaux”. The time before the allowances renew starts on that day.",
+            "estate": "An estate return has to be filed if everything the person owned is worth more than {{threshold}}. The notary often does it.",
+            "lateLifeInsurance": "Declare the sum on form 2705-A before asking the insurer for the money.",
+            "otherSale": "If there is a gain, declare the sale on form 2048-M.",
+            "preciousSale": "If a dealer bought it, they take care of the tax. Otherwise, declare the sale on form 2091.",
+            "loanContract": "Above {{threshold}} lent or borrowed in the year, the contract is declared on form 2062, with the income return for the year of the loan.",
+            "gamblingActivity": "These winnings are then declared as profits, on form 2042-C-PRO.",
+            "ukSale": "If there is a gain, it goes in the SA108 pages of your return."
+        },
+        "notes": {
+            "presentValue": "A sum too large for the person's means would be seen as a gift.",
+            "earlierGifts_one": "One gift from the same person, received less than {{years}} years ago, is counted.",
+            "earlierGifts_other": "{{count}} gifts from the same person, received less than {{years}} years ago, are counted.",
+            "nameGiver": "Add the person's first name: each one has their own limits.",
+            "disabledAllowance": "If a disability prevents you from working normally, {{allowance}} more is exempt.",
+            "deferrable": "Above {{threshold}}, you can choose to pay the duty after the person's death.",
+            "propertyByNotary": "A home or land is always given before a notary, who files the declaration.",
+            "siblingExemption": "A brother or sister who had lived with the person for 5 years may be exempt, under conditions.",
+            "estateByNotary": "The notary's figures are the ones that count: debts and funeral costs reduce the taxed sum.",
+            "insurerWithholds": "The insurer does the paperwork. Just check the amount it withholds.",
+            "trackedAsset": "If the app tracks this item, record its sale instead: the figures will be complete.",
+            "saleOption": "With proof of purchase, you can choose to be taxed on the gain rather than the price. Nothing is due after {{years}} years.",
+            "loanProof": "Keep a dated, signed document: without proof, the loan could be seen as a gift.",
+            "earnings": "What this money earns later, once invested, is taxable as usual.",
+            "giveAway": "If you share your win with someone close, it is a gift: they may have to declare it.",
+            "ukGiverEstate": "If the person dies within {{years}} years, the gift counts in their estate, taxed at {{rate}} above {{threshold}}.",
+            "ukParentInterest": "For a child: if the money comes from a parent and earns more than {{limit}} interest a year, the parent is taxed on it.",
+            "ukEstateLater": "Income from what you inherit, such as rent or dividends, is taxable afterwards."
+        },
+        "notOnReturn": "not on this return"
+    },
+    "rates": {
+        "groups": {
+            "FR": {
+                "pfu": "Flat tax",
+                "socialContributions": "Social contributions",
+                "incomeTax": "Income tax",
+                "earnedIncome": "Salaries and pensions",
+                "lifeAnnuity": "Life annuities: taxable part",
+                "youth": "Students and young people",
+                "familyQuotient": "Family quotient",
+                "taxDiscount": "Tax discount",
+                "overseasReduction": "Overseas reduction",
+                "specialAllowances": "Special allowances",
+                "familySupport": "Support paid to family",
+                "credits": "Tax reductions and credits",
+                "highIncome": "High incomes",
+                "advanceWaiver": "Exemption from the advance payment: highest income",
+                "popularSavings": "Regulated savings",
+                "securities": "Shares and funds",
+                "crypto": "Crypto-assets",
+                "movables": "Precious metals and objects",
+                "pea": "PEA",
+                "lifeInsurance": "Life insurance",
+                "gifts": "Gifts received and inheritance duties",
+                "estates": "Inheritance",
+                "privateLoans": "Loans between relatives",
+                "wealthTax": "Property wealth tax",
+                "rentalIncome": "Unfurnished letting",
+                "furnishedLetting": "Furnished letting",
+                "foreignAccounts": "Undeclared foreign accounts"
+            },
+            "UK": {
+                "incomeTax": "Income Tax",
+                "capitalGains": "Capital Gains Tax",
+                "dividends": "Dividends",
+                "savings": "Savings interest",
+                "isa": "ISA",
+                "chattels": "Personal possessions",
+                "property": "Letting and property",
+                "pension": "Pensions",
+                "selfAssessment": "Self Assessment",
+                "gifts": "Gifts and inheritance",
+                "marriageAllowance": "Marriage Allowance",
+                "childBenefitCharge": "High Income Child Benefit Charge"
+            }
+        },
+        "labels": {
+            "FR": {
+                "pfu": {
+                    "incomeTax": "Income tax part"
+                },
+                "socialContributions": {
+                    "csgInvestmentIncome": "CSG on dividends, interest and the PEA",
+                    "csgCapitalGains": "CSG on capital gains",
+                    "csgReducedCategories": "CSG on life insurance, rents and property",
+                    "crds": "CRDS",
+                    "solidarityLevy": "Solidarity levy",
+                    "deductibleCsg": "CSG deductible with the progressive scale"
+                },
+                "incomeTax": {
+                    "brackets": "Scale, for one share",
+                    "dividendAllowanceRate": "Allowance on dividends"
+                },
+                "earnedIncome": {
+                    "salaryDeductionRate": "Deduction for work expenses",
+                    "salaryDeductionMinimum": "Deduction for work expenses, at least",
+                    "salaryDeductionMaximum": "Deduction for work expenses, at most",
+                    "pensionAllowanceRate": "Allowance on pensions",
+                    "pensionAllowanceMinimum": "Allowance on pensions, at least",
+                    "pensionAllowanceMaximum": "Allowance on pensions, at most"
+                },
+                "lifeAnnuity": {
+                    "under50": "First payment before age 50",
+                    "from50": "From 50 to 59",
+                    "from60": "From 60 to 69",
+                    "from70": "From 70"
+                },
+                "youth": {
+                    "studentJobExemption": "Student jobs: exempt pay",
+                    "studentMaximumAge": "Student jobs: oldest age on 1 January",
+                    "apprenticeExemption": "Apprentices and interns: exempt pay",
+                    "attachmentBeforeAge": "Attached to the parents, before",
+                    "studentAttachmentBeforeAge": "Student attached to the parents, before"
+                },
+                "familyQuotient": {
+                    "halfShareCap": "Most a half share can save",
+                    "singleParentCap": "Single parent: most the first share can save",
+                    "formerSingleParentCap": "Person alone who raised a child: most it can save",
+                    "disabilityComplement": "Disability: extra reduction",
+                    "widowedComplement": "Widowed with a child: extra reduction"
+                },
+                "taxDiscount": {
+                    "single": "Discount, one person",
+                    "couple": "Discount, a couple",
+                    "rate": "Part of the tax taken off the discount",
+                    "collectionThreshold": "Tax not collected below"
+                },
+                "overseasReduction": {
+                    "rate": "Guadeloupe, Martinique, Réunion",
+                    "cap": "Guadeloupe, Martinique, Réunion: at most",
+                    "remoteRate": "French Guiana and Mayotte",
+                    "remoteCap": "French Guiana and Mayotte: at most"
+                },
+                "specialAllowances": {
+                    "senior": "Aged 65 or over, or disabled",
+                    "seniorIncomeLimit": "Full allowance: highest income",
+                    "seniorReduced": "Half allowance",
+                    "seniorReducedIncomeLimit": "Half allowance: highest income",
+                    "attachedFamily": "Attached child with a family, per person"
+                },
+                "familySupport": {
+                    "adultChildCap": "Adult child: highest deduction",
+                    "hostedChildFlat": "Adult child living at home: flat amount"
+                },
+                "credits": {
+                    "donations": {
+                        "rate": "Donations to charities",
+                        "incomeShareCap": "Donations: highest share of income",
+                        "aidRate": "Donations to aid organisations",
+                        "aidCap": "Donations to aid organisations: cap"
+                    },
+                    "homeServices": {
+                        "rate": "Help at home",
+                        "cap": "Help at home: highest spending",
+                        "perDependant": "Help at home: extra per child",
+                        "maximumCap": "Help at home: cap with children"
+                    },
+                    "childcare": {
+                        "rate": "Childcare",
+                        "capPerChild": "Childcare: highest spending per child",
+                        "beforeAge": "Childcare: before"
+                    },
+                    "unionDues": {
+                        "rate": "Union dues",
+                        "salaryShareCap": "Union dues: highest share of pay"
+                    },
+                    "schooling": {
+                        "lowerSecondary": "Child in lower secondary school",
+                        "upperSecondary": "Child in upper secondary school",
+                        "higherEducation": "Child in higher education"
+                    },
+                    "retirementSavings": {
+                        "floor": "PER: guaranteed deduction",
+                        "ceiling": "PER: highest deduction"
+                    },
+                    "divorceSettlement": {
+                        "rate": "Divorce settlement",
+                        "cap": "Divorce settlement: highest amount"
+                    }
+                },
+                "highIncome": {
+                    "single": "Surtax, one person",
+                    "couple": "Surtax, a couple",
+                    "minimumTax": {
+                        "rate": "Minimum tax",
+                        "singleThreshold": "Minimum tax: from, one person",
+                        "coupleThreshold": "Minimum tax: from, a couple",
+                        "dependantIncrease": "Minimum tax: relief per dependant",
+                        "coupleIncrease": "Minimum tax: relief for a couple",
+                        "smoothingRate": "Minimum tax: smoothing rate",
+                        "smoothingSingleLimit": "Minimum tax: smoothing up to, one person",
+                        "smoothingCoupleLimit": "Minimum tax: smoothing up to, a couple"
+                    }
+                },
+                "advanceWaiver": {
+                    "interestSingle": "Interest, one person",
+                    "interestCouple": "Interest, a couple",
+                    "dividendsSingle": "Dividends, one person",
+                    "dividendsCouple": "Dividends, a couple"
+                },
+                "popularSavings": {
+                    "lep": {
+                        "oneShare": "LEP: highest income, one share",
+                        "perHalfShare": "LEP: extra per half share"
+                    },
+                    "peac": {
+                        "depositCap": "PEAC: highest deposits",
+                        "openBeforeAge": "PEAC: opened before"
+                    }
+                },
+                "securities": {
+                    "lossCarryForward": "Losses carried forward"
+                },
+                "crypto": {
+                    "exemptionThreshold": "Sales of the year exempt up to"
+                },
+                "movables": {
+                    "metalsFlatTax": "Flat tax, precious metals",
+                    "objectsFlatTax": "Flat tax, jewellery and art",
+                    "flatTaxCrds": "CRDS on the flat tax",
+                    "objectsExemptionThreshold": "Objects: sale exempt up to",
+                    "gainsIncomeTax": "Tax on the gain",
+                    "abatementPerYear": "Allowance per year held",
+                    "abatementStartsAfter": "The allowance starts after",
+                    "exemptAfter": "Gain exempt after",
+                    "declaredWithin": "Sale to declare within"
+                },
+                "pea": {
+                    "depositCap": "Highest deposits",
+                    "combinedCapWithPme": "Highest deposits, PEA and PEA-PME together",
+                    "taxFreeAfter": "Withdrawals tax-free after"
+                },
+                "lifeInsurance": {
+                    "allowanceSingle": "Yearly allowance, one person",
+                    "allowanceCouple": "Yearly allowance, a couple",
+                    "reducedRateAfter": "Reduced rate after",
+                    "reducedRate": "Reduced rate",
+                    "premiumsThreshold": "Reduced rate: premiums up to",
+                    "deathAllowancePerBeneficiary": "On death: allowance per beneficiary",
+                    "premiumsBeforeAge": "On death: premiums paid before"
+                },
+                "gifts": {
+                    "childAllowance": "Allowance, child or parent",
+                    "grandchildAllowance": "Allowance, grandchild",
+                    "greatGrandchildAllowance": "Allowance, great-grandchild",
+                    "spouseAllowance": "Allowance, spouse or civil partner",
+                    "siblingAllowance": "Allowance, brother or sister",
+                    "nephewAllowance": "Allowance, nephew or niece",
+                    "disabledAllowance": "Allowance, disabled person",
+                    "renewalAfter": "Allowances are available again after",
+                    "familyCash": "Exempt family gift of money",
+                    "familyCashDonorBeforeAge": "Family gift: giver under",
+                    "familyCashDeclaredWithin": "Family gift: declare within",
+                    "deferrableAbove": "Gift that can wait for the estate, above",
+                    "lineScale": "Scale, parents and children",
+                    "spouseScale": "Scale, spouse or civil partner (gift)",
+                    "siblingScale": "Scale, brothers and sisters",
+                    "relativeRate": "Rate, relatives up to the fourth degree",
+                    "unrelatedRate": "Rate, other people"
+                },
+                "estates": {
+                    "defaultAllowance": "Default allowance",
+                    "declaredWithin": "Declaration due within",
+                    "undeclaredFamily": "No declaration up to, close family",
+                    "undeclaredOthers": "No declaration up to, other heirs",
+                    "lifeInsuranceScale": "Life insurance of a relative: scale",
+                    "lateContributionsAllowance": "Life insurance: exempt premiums paid after 70"
+                },
+                "privateLoans": {
+                    "declaredAbove": "Loan to declare above"
+                },
+                "wealthTax": {
+                    "realEstateThreshold": "Net property from"
+                },
+                "rentalIncome": {
+                    "microThreshold": "Micro-foncier: highest rents",
+                    "microAllowance": "Micro-foncier: allowance",
+                    "managementFlat": "Management costs, flat amount per home",
+                    "deficitCap": "Loss set against income",
+                    "deficitEnergyCap": "Loss set against income, energy renovation",
+                    "deficitCarryForward": "Loss carried forward"
+                },
+                "furnishedLetting": {
+                    "longTermThreshold": "Micro-BIC, long term: highest rents",
+                    "longTermAllowance": "Micro-BIC, long term: allowance",
+                    "touristClassifiedThreshold": "Classified tourist letting: highest rents",
+                    "touristClassifiedAllowance": "Classified tourist letting: allowance",
+                    "touristUnclassifiedThreshold": "Unclassified tourist letting: highest rents",
+                    "touristUnclassifiedAllowance": "Unclassified tourist letting: allowance",
+                    "smallEquipmentThreshold": "Small equipment deducted at once up to",
+                    "furnitureUsefulLife": "Furniture written off over",
+                    "buildingUsefulLife": "Building written off over",
+                    "landShare": "Share of the land, not written off",
+                    "professionalThreshold": "Professional landlord from",
+                    "deficitCarryForward": "Loss carried forward"
+                },
+                "foreignAccounts": {
+                    "bankAccountPenalty": "Penalty per account",
+                    "cryptoAccountPenalty": "Penalty per crypto account"
+                }
+            },
+            "UK": {
+                "incomeTax": {
+                    "personalAllowance": "Personal Allowance",
+                    "allowanceTaperThreshold": "The allowance goes down from",
+                    "allowanceTaperRatio": "Allowance lost for each pound above",
+                    "basicRateBand": "Basic rate band",
+                    "additionalRateThreshold": "Additional rate from",
+                    "basicRate": "Basic rate",
+                    "higherRate": "Higher rate",
+                    "additionalRate": "Additional rate",
+                    "tradingAllowance": "Trading allowance"
+                },
+                "capitalGains": {
+                    "annualExemptAmount": "Annual exempt amount",
+                    "basicRate": "Basic rate",
+                    "higherRate": "Higher rate",
+                    "bedAndBreakfastWindow": "Repurchase rule",
+                    "lossClaimYears": "Losses to claim within"
+                },
+                "dividends": {
+                    "allowance": "Allowance",
+                    "ordinaryRate": "Ordinary rate",
+                    "upperRate": "Upper rate",
+                    "additionalRate": "Additional rate"
+                },
+                "savings": {
+                    "personalSavingsAllowanceBasic": "Allowance, basic rate",
+                    "personalSavingsAllowanceHigher": "Allowance, higher rate",
+                    "startingRateBand": "Starting rate band"
+                },
+                "isa": {
+                    "annualAllowance": "Highest yearly payments",
+                    "lifetimeIsaAllowance": "Lifetime ISA: highest payments",
+                    "lifetimeIsaBonus": "Lifetime ISA: bonus"
+                },
+                "chattels": {
+                    "exemption": "Sale exempt up to",
+                    "marginalReliefFactor": "Relief above the limit"
+                },
+                "property": {
+                    "propertyAllowance": "Property allowance",
+                    "rentARoomRelief": "Rent a Room: exempt rents",
+                    "residentialReportingDays": "Sale of a home to report within"
+                },
+                "pension": {
+                    "annualAllowance": "Annual allowance",
+                    "carryForwardYears": "Carried forward from earlier years"
+                },
+                "selfAssessment": {
+                    "foreignIncomeOnMainReturn": "Foreign dividends on the main return up to",
+                    "paymentOnAccountFrom": "Payments on account from",
+                    "taxedAtSourceShare": "No payment on account if tax is already deducted at"
+                },
+                "gifts": {
+                    "estateThreshold": "Estate exempt up to",
+                    "estateRate": "Rate on the estate",
+                    "forgottenAfter": "A gift no longer counts after",
+                    "childInterestLimit": "Child's interest on money from a parent"
+                },
+                "marriageAllowance": {
+                    "transfer": "Allowance passed to the partner"
+                },
+                "childBenefitCharge": {
+                    "threshold": "Income from",
+                    "fullChargeFrom": "Full charge from",
+                    "stepAmount": "Income step",
+                    "stepRate": "Charge per step",
+                    "eldestWeekly": "Weekly benefit, eldest child",
+                    "otherWeekly": "Weekly benefit, other children"
+                }
+            }
+        },
+        "title": "Rates used",
+        "subtitle": "Every rate and threshold behind your figures, with its official source.",
+        "seeAll": "See every rate used",
+        "waiting_one": "{{count}} rate to confirm",
+        "waiting_other": "{{count}} rates to confirm",
+        "updated_one": "{{count}} rate updated",
+        "updated_other": "{{count}} rates updated",
+        "changes": "What changed",
+        "list": "All the rates",
+        "search": "Search for a rate",
+        "none": "No rate matches.",
+        "followed": "Followed automatically",
+        "correct": "Correct: {{name}}",
+        "carriedOver": "The rates of {{year}} are not all published yet: the app starts from those of {{known}} and applies the new ones as soon as an official source gives them.",
+        "check": {
+            "title": "Check of the rates",
+            "intro": {
+                "FR": "The app itself asks OpenFisca France, an open project started in the French administration that puts tax law into figures. A new rate applies by itself when it is dated in the year and close to the old one; otherwise the app asks you. Nothing about you is sent, and without internet it keeps the last rates it knows.",
+                "UK": "The app reads the GOV.UK pages itself. They are written in prose: when a figure is no longer there, the app shows you the page and asks you for the new one. Nothing about you is sent, and without internet it keeps the last rates it knows."
+            },
+            "last": "Last check: {{date}}",
+            "never": "Not checked from this device yet.",
+            "now": "Check now",
+            "running": "Checking…",
+            "automatic": "Check by itself, once a week",
+            "unreachable": "The official sources did not answer. Your rates stay as they were.",
+            "nothing": "The official sources report no change.",
+            "applied_one": "{{count}} rate updated.",
+            "applied_other": "{{count}} rates updated.",
+            "proposed_one": "{{count}} rate to confirm.",
+            "proposed_other": "{{count}} rates to confirm.",
+            "failed_one": "{{count}} source did not answer.",
+            "failed_other": "{{count}} sources did not answer."
+        },
+        "change": {
+            "year": "Year {{year}}",
+            "becomes": "becomes",
+            "proposed": "An official source gives another value. The app waits for your answer.",
+            "pageChanged": "This figure is no longer on the official page. Open it, then enter the new one.",
+            "applied": "Updated from an official source.",
+            "manual": "Corrected by you.",
+            "effect": "Your {{year}} tax goes from {{before}} to {{after}}.",
+            "noEffect": "No effect on your {{year}} tax.",
+            "effectiveFrom": "in force since {{date}}",
+            "pageUpdated": "page updated on {{date}}",
+            "accept": "Use the new rate",
+            "enter": "Enter the new figure",
+            "keep": "Keep the old one",
+            "undo": "Undo"
+        },
+        "form": {
+            "value": "New value ({{unit}})",
+            "valueFrom": "New value ({{unit}}) from {{date}}",
+            "from": "From ({{unit}}), band {{row}}",
+            "rate": "Rate (%), band {{row}}",
+            "units": {
+                "days": "days",
+                "months": "months",
+                "years": "years"
+            },
+            "source": "Address of the official page",
+            "sourceHint": {
+                "FR": "For example a page of service-public.gouv.fr, impots.gouv.fr or legifrance.gouv.fr.",
+                "UK": "For example a page of gov.uk."
+            }
+        },
+        "errors": {
+            "invalid_value": "This value is not possible: check the numbers, and the order of the bands.",
+            "invalid_source": "Paste the address of the official page: it starts with https://",
+            "unknown_rate": "This rate does not exist for this year."
+        },
+        "value": {
+            "dated": "{{value}} from {{date}}",
+            "between": "{{from}} to {{to}}: {{rate}}",
+            "above": "above {{from}}: {{rate}}",
+            "days_one": "{{count}} day",
+            "days_other": "{{count}} days",
+            "months_one": "{{count}} month",
+            "months_other": "{{count}} months",
+            "years_one": "{{count}} year",
+            "years_other": "{{count}} years"
+        },
+        "followedCount": "{{followed}} values out of {{total}} are followed automatically. The others rarely change: they arrive with an update of the app, or you can correct them here with the pencil."
     }
 }

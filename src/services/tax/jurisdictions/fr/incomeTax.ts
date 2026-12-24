@@ -21,6 +21,8 @@ export interface FrReturn {
     cryptoProgressiveScale: boolean;
     /** Home on 31 December in an overseas department: the reduction of its zone */
     overseas?: 'standard' | 'remote' | null;
+    /** Adult children (boxes 6EL and 6EM) who have a family the user is the only one to help: their limit is doubled */
+    familiesHelped?: readonly boolean[];
     /** People over 65 or holding a disability card among the user and their partner */
     seniors?: number;
 }
@@ -143,8 +145,8 @@ function netIncome(ret: FrReturn, params: FrParams) {
 /** Charges taken off the total income (CGI, art. 156, II). */
 function charges(ret: FrReturn, params: FrParams): { total: number; retirement: number } {
     const of = (concept: string): number => Math.max(0, ret.amounts[concept] ?? 0);
-    const cap = params.familySupport.adultChildCap.value;
-    const support = Math.min(of('support_adult_child_1'), cap) + Math.min(of('support_adult_child_2'), cap) + of('support_other');
+    const capOf = (child: number): number => params.familySupport.adultChildCap.value * (ret.familiesHelped?.[child] ? 2 : 1);
+    const support = Math.min(of('support_adult_child_1'), capOf(0)) + Math.min(of('support_adult_child_2'), capOf(1)) + of('support_other');
     // Without the notice's limit, the floor everyone has: never more than what is certain
     const limitOf = (who: string): number => ret.amounts[`retirement_savings_cap${who}`] ?? params.credits.retirementSavings.floor.value;
     const own = of('retirement_savings');
@@ -177,7 +179,7 @@ function quotientTax(income: number, shares: FrShares, params: FrParams): { unca
     return { uncapped, tax: Math.max(uncapped, floor - complement), capped: true };
 }
 
-/** Reductions: never more than the tax (CGI, art. 200 and 199 quater F). */
+/** Reductions: never more than the tax (CGI, art. 200, 199 quater F and 199 octodecies). */
 function reductions(ret: FrReturn, netTotal: number, params: FrParams): number {
     const of = (concept: string): number => Math.max(0, ret.amounts[concept] ?? 0);
     const { donations, schooling } = params.credits;
@@ -189,7 +191,12 @@ function reductions(ret: FrReturn, netTotal: number, params: FrParams): number {
     const general = Math.min(of('donations') + beyond, netTotal * donations.incomeShareCap.value);
     const levels = [['lower_secondary', schooling.lowerSecondary.value], ['upper_secondary', schooling.upperSecondary.value], ['higher_education', schooling.higherEducation.value]] as const;
     const school = levels.reduce((sum, [level, amount]) => sum + of(`${level}_children`) * amount + of(`${level}_shared_children`) * amount / 2, 0);
-    return euro((aid + raised) * donations.aidRate.value) + euro(general * donations.rate.value) + euro(school);
+    // Over two calendar years, the cap is shared in proportion to what each one pays; the notice gives what is left
+    const settlement = params.credits.divorceSettlement;
+    const paid = of('divorce_settlement_paid');
+    const planned = Math.max(paid, of('divorce_settlement_total'));
+    const settled = euro(planned > settlement.cap.value ? settlement.cap.value * paid / planned : paid) + Math.min(of('divorce_settlement_carried'), settlement.cap.value);
+    return euro((aid + raised) * donations.aidRate.value) + euro(general * donations.rate.value) + euro(school) + euro(settled * settlement.rate.value);
 }
 
 /** Refundable credits (CGI, art. 199 sexdecies, 200 quater B and 199 quater C). */
