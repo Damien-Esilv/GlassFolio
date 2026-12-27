@@ -97,7 +97,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ keys = FAQ_KEYS, tit
                         <span>{isLaunchingDemo ? t('landing:hero.demoCard.ctaLoading') : t('landing:hero.demoCard.cta')}</span>
                         <ArrowRight size={16} className="shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
                       </button>
-                      {demoError && <p role="alert" className="text-xs text-negative mt-2">{demoError}</p>}
+                      {demoError && <p role="alert" className="text-xs text-error mt-2">{demoError}</p>}
                     </div>
                   )}
                 </div>

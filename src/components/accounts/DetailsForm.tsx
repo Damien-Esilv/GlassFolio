@@ -83,7 +83,7 @@ export function DetailsForm<K extends string>({ name, fields, sourceUrl, onSave,
                     </div>
                 ))}
             </div>
-            {error && <p role="alert" className="text-xs text-negative">{t(`settings:accounts.errors.${error}`)}</p>}
+            {error && <p role="alert" className="text-xs text-error">{t(`settings:accounts.errors.${error}`)}</p>}
             <div className="flex justify-end gap-2">
                 <Button size="sm" variant="ghost" disabled={saving} onClick={onClose}>{t('common:buttons.cancel')}</Button>
                 <Button type="submit" size="sm" isLoading={saving} disabled={saving}>{t('common:buttons.save')}</Button>

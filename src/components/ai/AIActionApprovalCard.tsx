@@ -117,7 +117,7 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
                 </span>
               )}
               {Number(preview.errorCount ?? 0) > 0 && (
-                <span className="px-2 py-0.5 rounded-md bg-subtle text-negative font-medium">
+                <span className="px-2 py-0.5 rounded-md bg-subtle text-error font-medium">
                   {t('ai:actionCard.importPreview.errors', { count: Number(preview.errorCount ?? 0) })}
                 </span>
               )}

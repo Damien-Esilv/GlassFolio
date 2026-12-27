@@ -504,6 +504,12 @@
         "category": "Strictement Nécessaire (Préférences)",
         "purpose": "Mémorise vos réglages d’accessibilité sur cet appareil (taille du texte, contraste, couleurs, boutons, repères, espacement), pour qu’ils s’appliquent avant la connexion. N’est écrit que si vous les avez réglés. Ne contient aucune donnée financière et reste sur cet appareil.",
         "lifespan": "Jusqu’à ce que vous le changiez"
+      },
+      "immersive": {
+        "key": "gf_immersive",
+        "category": "Strictement Nécessaire (Préférences)",
+        "purpose": "Mémorise sur cet appareil que vous avez activé l’immersion totale des couleurs, pour l’appliquer avant la connexion. N’est écrit que si vous l’activez. Ne contient aucune donnée financière.",
+        "lifespan": "Jusqu’à ce que vous la désactiviez"
       }
     },
     "managerTitle": "Gestionnaire Interactif du Consentement",

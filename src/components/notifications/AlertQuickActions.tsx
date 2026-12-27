@@ -60,7 +60,7 @@ export const AlertQuickActions: React.FC<AlertQuickActionsProps> = ({ alert, siz
                     </button>
                 );
             })}
-            {failed && <span className={`${text} text-negative`} role="alert">{t('quickActions.failed')}</span>}
+            {failed && <span className={`${text} text-error`} role="alert">{t('quickActions.failed')}</span>}
         </>
     );
 };

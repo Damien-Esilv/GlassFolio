@@ -27,7 +27,7 @@ const Button: React.FC<ButtonProps> = ({
     primary: "bg-primary hover:bg-primary-hover text-on-primary focus:ring-primary",
     secondary: "bg-subtle hover:bg-card-hover text-primary border border-border focus:ring-border-strong",
     outline: "border border-border text-secondary hover:bg-subtle hover:text-primary hover:border-border-strong",
-    danger: "bg-error hover:bg-error/90 text-on-negative focus:ring-error",
+    danger: "bg-error hover:bg-error/90 text-on-error focus:ring-error",
     ghost: "text-secondary hover:text-primary hover:bg-subtle",
   };
 

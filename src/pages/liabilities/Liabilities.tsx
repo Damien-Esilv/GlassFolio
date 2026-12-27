@@ -417,7 +417,7 @@ const Liabilities: React.FC = () => {
                                     </div>
                                 )}
                             </div>
-                            {formError && <p role="alert" className={`text-sm ${THEME_INTENT.negative.text}`}>{t(`liabilities:errors.${formError}`)}</p>}
+                            {formError && <p role="alert" className={`text-sm ${'text-error'}`}>{t(`liabilities:errors.${formError}`)}</p>}
                             <div className="flex gap-2">
                                 <button type="button" className={primaryButton} onClick={() => void save()}>{t('liabilities:form.save')}</button>
                                 <button type="button" className={ghostButton} onClick={() => setForm(null)}>{t('liabilities:form.cancel')}</button>
@@ -862,7 +862,7 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, assets, mon
                         {eventKind === 'insurance' && <InsuranceFields value={eventInsurance} accounts={accounts} onChange={setEventInsurance} />}
                     </div>
                     {eventKind === 'insurance' && <p className="text-xs text-tertiary">{t('liabilities:insurance.eventHint')}</p>}
-                    {eventError && <p role="alert" className={`text-sm ${THEME_INTENT.negative.text}`}>{t(`liabilities:errors.${eventError}`)}</p>}
+                    {eventError && <p role="alert" className={`text-sm ${'text-error'}`}>{t(`liabilities:errors.${eventError}`)}</p>}
                     <button type="button" className={primaryButton} onClick={() => void addEvent()}>{t('liabilities:events.add')}</button>
                 </div>
 

@@ -129,6 +129,10 @@
       "reset": "Back to my level",
       "offTitle": "Cheat code off",
       "offInfo": "To unlock everything again, press these keys here in Settings. On a phone, tap the unlockable themes title {{taps}} times in a row."
+    },
+    "immersive": {
+      "title": "Full immersion",
+      "info": "Warnings and errors take the theme’s colours too, instead of orange and red."
     }
   },
   "dataAndBackup": {

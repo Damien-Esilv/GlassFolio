@@ -242,7 +242,7 @@ export const CashflowSettingsDialog: React.FC<{
                         <button type="submit" className={CASHFLOW_PRIMARY_BUTTON}>{t('cashflow:settings.add')}</button>
                         </div>
                     </form>
-                    {error && <p className="text-sm text-negative" role="alert">{t(`cashflow:settings.errors.${error}`)}</p>}
+                    {error && <p className="text-sm text-error" role="alert">{t(`cashflow:settings.errors.${error}`)}</p>}
                 </section>
 
                 <section className="space-y-3">
@@ -298,7 +298,7 @@ export const CashflowSettingsDialog: React.FC<{
                         <button type="submit" className={CASHFLOW_PRIMARY_BUTTON}>{t('cashflow:settings.add')}</button>
                         </div>
                     </form>
-                    {ruleError && <p className="text-sm text-negative" role="alert">{t(`cashflow:settings.errors.${ruleError}`)}</p>}
+                    {ruleError && <p className="text-sm text-error" role="alert">{t(`cashflow:settings.errors.${ruleError}`)}</p>}
                 </section>
                 </div>
             </div>

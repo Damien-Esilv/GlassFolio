@@ -38,7 +38,7 @@ const AppWindow: React.FC = () => {
       <div className="relative rounded-2xl border border-strong bg-card overflow-hidden">
         <div className="flex items-center gap-3 px-4 py-2.5 border-b border-subtle bg-subtle" aria-hidden="true">
           <div className="flex gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-negative opacity-70" />
+            <span className="w-2.5 h-2.5 rounded-full bg-error opacity-70" />
             <span className="w-2.5 h-2.5 rounded-full bg-warning opacity-70" />
             <span className="w-2.5 h-2.5 rounded-full bg-positive opacity-70" />
           </div>

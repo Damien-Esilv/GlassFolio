@@ -85,7 +85,7 @@ export const NotMeDialog: React.FC<NotMeDialogProps> = ({ isOpen, onClose, onCha
                                 {t('security:sessions.signOutOthers')}
                             </Button>
                             {status === 'done' && <p role="status" className="text-sm text-positive">{t('security:sessions.signOutOthersDone')}</p>}
-                            {error && <p role="alert" className="text-sm text-negative">{error}</p>}
+                            {error && <p role="alert" className="text-sm text-error">{error}</p>}
                         </>
                     ) : (
                         <p className="text-sm text-tertiary">{t('security:notMe.localVault')}</p>

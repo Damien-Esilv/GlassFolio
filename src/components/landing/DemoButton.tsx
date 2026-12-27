@@ -34,7 +34,7 @@ export const DemoButton: React.FC<{ className?: string }> = ({ className = '' })
         <ArrowRight size={18} className="shrink-0 text-secondary transition-transform duration-150 group-hover:translate-x-0.5" />
       </button>
       {/* e.g. this device already holds a real vault: say why nothing happened */}
-      {demoError && <p role="alert" className="text-xs text-negative">{demoError}</p>}
+      {demoError && <p role="alert" className="text-xs text-error">{demoError}</p>}
     </div>
   );
 };

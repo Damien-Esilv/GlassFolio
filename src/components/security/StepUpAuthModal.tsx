@@ -149,7 +149,7 @@ export const StepUpAuthModal: React.FC<StepUpAuthModalProps> = ({
           <div
             className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border ${
               actionVariant === 'danger'
-                ? 'bg-negative/15 border-negative/30 text-negative'
+                ? 'bg-error/15 border-error/30 text-error'
                 : 'bg-brand/15 border-brand/30 text-brand'
             }`}
           >
@@ -166,7 +166,7 @@ export const StepUpAuthModal: React.FC<StepUpAuthModalProps> = ({
         </div>
 
         {error && (
-          <div className="p-3 bg-negative/10 border border-negative/20 rounded-xl flex items-center gap-2 text-negative text-xs">
+          <div className="p-3 bg-error/10 border border-error/20 rounded-xl flex items-center gap-2 text-error text-xs">
             <AlertCircle size={16} className="shrink-0" />
             <span>{error}</span>
           </div>

@@ -19,7 +19,6 @@ import { CASHFLOW_CATEGORIES, getCashflowCategoryTokens } from '../../../src/con
 const css = fs.readFileSync(path.resolve(__dirname, '../../../src/index.css'), 'utf-8');
 
 const THEMES = ['light', 'dark', 'night', 'coral', 'azure', 'salmon', 'forest', 'vermilion-night', 'crimson', 'latte', 'vermilion', 'sakura', 'amethyst'] as const;
-const LIGHT_THEMES = ['light', 'coral', 'azure', 'salmon', 'crimson', 'latte', 'vermilion', 'amethyst'] as const;
 
 function themeBlocks(): Record<string, Record<string, string>> {
     const bodies: Record<string, string> = {};
@@ -106,20 +105,19 @@ describe('Cash flow palette (TGLA-247)', () => {
         }
     });
 
-    // The light theme takes the dark theme's colours on purpose (TGLA-334): one look for cash flow charts in
-    // every theme. Only the amount ramp keeps its own steps there, so it still reads on a white card.
-    it.each(LIGHT_THEMES)('uses the dark theme colours in the %s theme, except the amount ramp', theme => {
+    // Light, Dark and Night keep one look for cash flow charts (TGLA-334); every other theme has its own hues (TGLA-427).
+    it('uses the dark theme colours in the light theme, except the amount ramp', () => {
         for (const token of ALL_TOKENS) {
             const name = varName(token.cssVar);
             if (name.startsWith('--color-cashflow-ramp-')) {
-                expect(contrast(blocks[theme][name], blocks[theme]['--bg-card']), name).toBeGreaterThanOrEqual(3);
+                expect(contrast(blocks.light[name], blocks.light['--bg-card']), name).toBeGreaterThanOrEqual(3);
             } else {
-                expect(blocks[theme][name], name).toBe(blocks.dark[name]);
+                expect(blocks.light[name], name).toBe(blocks.dark[name]);
             }
         }
     });
 
-    it.each(THEMES.filter(theme => !LIGHT_THEMES.some(light => light === theme)))('keeps every colour at 3:1 or more on the cards of the %s theme', theme => {
+    it.each(THEMES.filter(theme => theme !== 'light'))('keeps every colour at 3:1 or more on the cards of the %s theme', theme => {
         const card = blocks[theme]['--bg-card'];
         for (const token of ALL_TOKENS) {
             const value = blocks[theme][varName(token.cssVar)];

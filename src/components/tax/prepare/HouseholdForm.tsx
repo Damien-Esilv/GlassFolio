@@ -309,7 +309,7 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
                     ))}
                 </ul>
             )}
-            {error && <p role="alert" className="text-xs text-negative">{t(`tax:household.errors.${error}`)}</p>}
+            {error && <p role="alert" className="text-xs text-error">{t(`tax:household.errors.${error}`)}</p>}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-primary" aria-live="polite">{shares !== null && t('tax:household.shares', { shares: new Intl.NumberFormat(i18n.language).format(shares) })}</p>
                 <Button type="submit" isLoading={saving} disabled={saving}>{t('tax:household.save')}</Button>

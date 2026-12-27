@@ -29,7 +29,7 @@ export const ConfidenceBadge: React.FC<{ confidence: FiscalConfidence }> = ({ co
     const config: Record<FiscalConfidence, { icon: React.ReactNode; classes: string }> = {
         determined: { icon: <CheckCircle size={14} aria-hidden="true" />, classes: 'bg-positive/10 text-positive' },
         estimated: { icon: <HelpCircle size={14} aria-hidden="true" />, classes: 'bg-warning/10 text-warning' },
-        insufficient_data: { icon: <XCircle size={14} aria-hidden="true" />, classes: 'bg-negative/10 text-negative' },
+        insufficient_data: { icon: <XCircle size={14} aria-hidden="true" />, classes: 'bg-error/10 text-error' },
         complex: { icon: <Info size={14} aria-hidden="true" />, classes: 'bg-brand/10 text-brand' },
     };
     const { icon, classes } = config[confidence] ?? config.estimated;
@@ -96,7 +96,7 @@ export const ReportHeadline: React.FC<{ report: TaxReport }> = ({ report }) => {
 };
 
 const SEVERITY_STYLE: Record<TaxAnomaly['severity'], { icon: React.ReactNode; classes: string }> = {
-    blocking: { icon: <XCircle size={16} aria-hidden="true" />, classes: 'border-negative/30 bg-negative/5 text-negative' },
+    blocking: { icon: <XCircle size={16} aria-hidden="true" />, classes: 'border-error/30 bg-error/5 text-error' },
     warning: { icon: <AlertTriangle size={16} aria-hidden="true" />, classes: 'border-warning/30 bg-warning/5 text-warning' },
     info: { icon: <Info size={16} aria-hidden="true" />, classes: 'border-subtle bg-subtle/40 text-secondary' },
 };
@@ -353,7 +353,7 @@ export const ReportExport: React.FC<{ report: TaxReport }> = ({ report }) => {
             <Button size="sm" variant="secondary" className="inline-flex items-center gap-1.5" disabled={pdf === 'building'} aria-busy={pdf === 'building'} onClick={() => { void downloadPdf(); }}>
                 <Download size={14} aria-hidden="true" />{t(pdf === 'building' ? 'tax:report.pdfPreparing' : 'tax:report.downloadPdf')}
             </Button>
-            {pdf === 'failed' && <p role="alert" className="w-full text-xs text-negative">{t('tax:report.pdfFailed')}</p>}
+            {pdf === 'failed' && <p role="alert" className="w-full text-xs text-error">{t('tax:report.pdfFailed')}</p>}
         </div>
     );
 };

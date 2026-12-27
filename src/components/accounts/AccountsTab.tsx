@@ -131,7 +131,7 @@ export const AccountsTab: React.FC = () => {
                         <p className="text-sm text-secondary mt-1">{t('settings:accounts.description')}</p>
                     </div>
                 </div>
-                {error && <p role="alert" className="text-xs text-negative mt-3">{error}</p>}
+                {error && <p role="alert" className="text-xs text-error mt-3">{error}</p>}
             </div>
 
             {institutions !== null && institutions.length === 0 && (

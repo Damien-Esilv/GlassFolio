@@ -975,7 +975,7 @@ const StatCard: React.FC<{ label: string; value: number; color: string }> = ({ l
     blue: 'text-brand',
     emerald: 'text-positive',
     amber: 'text-warning',
-    rose: 'text-negative',
+    rose: 'text-error',
     purple: 'text-accent-purple'
   };
 
@@ -997,7 +997,7 @@ const StagingRow: React.FC<{
   const statusBadge = {
     valid: { icon: CheckCircle, color: 'text-positive', label: t('importWizard.staging.status.valid') },
     warning: { icon: AlertTriangle, color: 'text-warning', label: t('importWizard.staging.status.warning') },
-    error: { icon: AlertCircle, color: 'text-negative', label: t('importWizard.staging.status.error') },
+    error: { icon: AlertCircle, color: 'text-error', label: t('importWizard.staging.status.error') },
     duplicate: { icon: AlertTriangle, color: 'text-accent-purple', label: t('importWizard.staging.status.duplicate') }
   }[tx.status];
 

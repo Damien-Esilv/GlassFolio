@@ -105,7 +105,7 @@ const MappingProfilesPanel: React.FC<MappingProfilesPanelProps> = ({
                                                 type="button"
                                                 onClick={() => void onDelete(tpl.id)}
                                                 aria-label={t('mappingProfiles.delete', { name: tpl.name })}
-                                                className="p-1 pr-2 text-secondary hover:text-negative"
+                                                className="p-1 pr-2 text-secondary hover:text-error"
                                             >
                                                 <Trash2 size={14} />
                                             </button>

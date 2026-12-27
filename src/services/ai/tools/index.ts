@@ -19,7 +19,7 @@ import {
 import { listGoalsTool, createGoalTool } from './goalTools';
 import { projectPortfolioTool, compareProjectionScenariosTool, estimateRetirementAgeTool } from './projectionTools';
 import { checkForUpdateTool, getReleaseNotesTool } from './releaseTools';
-import { getAccessibilityPreferenceTool, getAnimationPreferenceTool, getLogoColorTool, getThemeCheatTool, setAccessibilityPreferenceTool, setAnimationPreferenceTool, setLogoColorTool, setThemeCheatTool } from './preferenceTools';
+import { getAccessibilityPreferenceTool, getAnimationPreferenceTool, getImmersiveColoursTool, setImmersiveColoursTool, getLogoColorTool, getThemeCheatTool, setAccessibilityPreferenceTool, setAnimationPreferenceTool, setLogoColorTool, setThemeCheatTool } from './preferenceTools';
 import {
   listLiabilitiesTool,
   getAmortizationScheduleTool,
@@ -239,6 +239,8 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(setLogoColorTool);
   aiToolRegistry.registerTool(getAccessibilityPreferenceTool);
   aiToolRegistry.registerTool(setAccessibilityPreferenceTool);
+  aiToolRegistry.registerTool(getImmersiveColoursTool);
+  aiToolRegistry.registerTool(setImmersiveColoursTool);
   aiToolRegistry.registerTool(getThemeCheatTool);
   aiToolRegistry.registerTool(setThemeCheatTool);
 }

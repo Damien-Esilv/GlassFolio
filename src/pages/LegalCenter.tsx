@@ -57,6 +57,7 @@ const COOKIE_ROW_KEYS = [
   'logoColor',
   'themeCheat',
   'accessibility',
+  'immersive',
   'uiState',
   'passkeyRpId',
   'deviceId',

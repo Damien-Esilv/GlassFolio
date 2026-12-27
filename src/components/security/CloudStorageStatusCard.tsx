@@ -26,9 +26,9 @@ export const CloudStorageStatusCard: React.FC = () => {
     const usedMb = numberFormatter.format(status.usageBytes / BYTES_PER_MB);
     const maxMb = Math.round(status.maxBytes / BYTES_PER_MB);
 
-    const barClass = isExceeded ? 'bg-negative' : isWarning ? 'bg-warning' : 'bg-primary';
+    const barClass = isExceeded ? 'bg-error' : isWarning ? 'bg-warning' : 'bg-primary';
     const healthKey = isExceeded ? 'quotaExceeded' : status.syncError ? 'syncError' : status.pendingCount > 0 ? 'syncing' : 'healthy';
-    const healthColorClass = isExceeded || status.syncError ? 'text-negative' : isWarning ? 'text-warning' : 'text-positive';
+    const healthColorClass = isExceeded || status.syncError ? 'text-error' : isWarning ? 'text-warning' : 'text-positive';
 
     return (
         <div className="bg-card rounded-2xl p-6 border border-border" data-testid="cloud-storage-status">

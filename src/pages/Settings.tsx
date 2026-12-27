@@ -26,6 +26,7 @@ import { CloudStorageStatusCard } from '../components/security/CloudStorageStatu
 import { ThemeCheatSetting } from '../components/settings/ThemeCheatSetting';
 import { canUseTheme, createTapDetector, getThemeCheat, setThemeCheat, subscribeThemeCheat } from '../services/preferences/themeCheat';
 import { LogoColorSetting } from '../components/settings/LogoColorSetting';
+import { ImmersiveColoursSetting } from '../components/settings/ImmersiveColoursSetting';
 import { AccessibilitySetting } from '../components/settings/AccessibilitySetting';
 import { AssetLookupToggle } from '../components/settings/AssetLookupToggle';
 import { MotionPreferenceSetting } from '../components/settings/MotionPreferenceSetting';
@@ -412,7 +413,7 @@ const Settings: React.FC = () => {
                                                 {t('common:buttons.remove')}
                                             </Button>
                                         </div>
-                                        {avatarError && <p role="alert" className="text-xs text-negative mt-2">{avatarError}</p>}
+                                        {avatarError && <p role="alert" className="text-xs text-error mt-2">{avatarError}</p>}
                                     </div>
                                 </div>
 
@@ -663,6 +664,9 @@ const Settings: React.FC = () => {
 
                                         <ThemeCheatSetting level={user.level || 1} />
 
+                                        {/* Full immersive colours (TGLA-428) */}
+                                        <ImmersiveColoursSetting />
+
                                         {/* 3. Logo colour (TGLA-369) */}
                                         <LogoColorSetting />
 
@@ -787,7 +791,7 @@ const Settings: React.FC = () => {
                                                         {/* Security */}
                                                         <div className="flex items-center justify-between p-3 rounded-xl bg-subtle border border-subtle">
                                                             <div className="flex items-center gap-2.5 mr-2">
-                                                                <ShieldAlert size={16} className="text-negative shrink-0" />
+                                                                <ShieldAlert size={16} className="text-error shrink-0" />
                                                                 <div>
                                                                     <p className="text-xs font-medium text-primary">{t('notifications:settings.categorySecurity')}</p>
                                                                     <p className="text-xs text-tertiary line-clamp-1">{t('notifications:settings.categorySecurityDesc')}</p>
@@ -1008,10 +1012,10 @@ const Settings: React.FC = () => {
                             )}
 
                             {/* Reset Account Data */}
-                            <div className="p-4 rounded-xl border border-negative/30 bg-negative-subtle">
+                            <div className="p-4 rounded-xl border border-error/30 bg-error-subtle">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div className="flex items-start gap-3">
-                                        <div className="p-2 rounded-lg bg-negative-subtle text-negative shrink-0 mt-0.5">
+                                        <div className="p-2 rounded-lg bg-error-subtle text-error shrink-0 mt-0.5">
                                             <RotateCcw size={18} />
                                         </div>
                                         <div>
@@ -1094,10 +1098,10 @@ const Settings: React.FC = () => {
                             </div>
 
                             {/* Delete Account (GDPR) */}
-                            <div className="p-4 rounded-xl border border-negative/40 bg-negative-subtle">
+                            <div className="p-4 rounded-xl border border-error/40 bg-error-subtle">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div className="flex items-start gap-3">
-                                        <div className="p-2 rounded-lg bg-negative-subtle text-negative shrink-0 mt-0.5">
+                                        <div className="p-2 rounded-lg bg-error-subtle text-error shrink-0 mt-0.5">
                                             <UserX size={18} />
                                         </div>
                                         <div>
@@ -1118,14 +1122,14 @@ const Settings: React.FC = () => {
                         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
                             <div className="bg-card border border-border rounded-[20px] max-w-md w-full p-6 relative space-y-5 shadow-float">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-negative-subtle text-negative flex items-center justify-center shrink-0">
+                                    <div className="w-10 h-10 rounded-xl bg-error-subtle text-error flex items-center justify-center shrink-0">
                                         <AlertTriangle size={20} />
                                     </div>
                                     <div>
                                         <h3 className="text-base font-semibold text-primary">
                                             {t('settings:dataAndBackup.deleteModalTitle')}
                                         </h3>
-                                        <p className="text-xs text-negative font-medium mt-0.5">
+                                        <p className="text-xs text-error font-medium mt-0.5">
                                             {t('settings:dataAndBackup.deleteModalWarning')}
                                         </p>
                                     </div>
@@ -1165,7 +1169,7 @@ const Settings: React.FC = () => {
                                                 value={deleteConfirmText}
                                                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                                                 placeholder={t('settings:dataAndBackup.confirmGooglePlaceholder')}
-                                                className="w-full px-3 py-2 text-sm bg-subtle text-primary border border-subtle rounded-xl focus:ring-1 focus:ring-negative focus:border-negative"
+                                                className="w-full px-3 py-2 text-sm bg-subtle text-primary border border-subtle rounded-xl focus:ring-1 focus:ring-error focus:border-error"
                                             />
                                             <p className="text-xs text-tertiary mt-1.5 leading-relaxed">
                                                 {t('settings:dataAndBackup.deleteGoogleDriveNote')}

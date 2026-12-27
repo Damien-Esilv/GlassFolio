@@ -64,7 +64,7 @@ export const KnownDevicesPanel: React.FC = () => {
                 </div>
             </div>
 
-            {error && <p role="alert" className="text-xs text-negative">{mapAuthErrorMessage(error.cause, t, error.fallbackKey)}</p>}
+            {error && <p role="alert" className="text-xs text-error">{mapAuthErrorMessage(error.cause, t, error.fallbackKey)}</p>}
 
             {devices !== null && devices.length === 0 && !error && (
                 <p className="p-4 bg-subtle border border-subtle rounded-xl text-center text-xs text-secondary">{t('security:devices.empty')}</p>

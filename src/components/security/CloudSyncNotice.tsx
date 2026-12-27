@@ -47,7 +47,7 @@ export const CloudSyncNotice: React.FC = () => {
             data-testid="cloud-sync-notice"
             className={`mb-4 flex items-start gap-3 rounded-xl border p-4 ${
                 isError
-                    ? 'bg-negative/10 border-negative/30 text-negative'
+                    ? 'bg-error/10 border-error/30 text-error'
                     : 'bg-warning-subtle border-warning/30 text-warning'
             }`}
         >

@@ -79,11 +79,11 @@ export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, oper
     const deleteControls = mode === 'edit' && operation ? (
         confirmDelete ? (
             <div className="flex flex-wrap items-center gap-2 text-sm" role="alert">
-                <span className="text-negative">
+                <span className="text-error">
                     {t('operationDialog.deleteConfirm')}
                     {operation.synced && <> {t('operationDialog.deleteSynced')}</>}
                 </span>
-                <button type="button" onClick={() => void remove()} disabled={deleting} className="px-3 py-1.5 rounded-lg bg-error text-on-negative text-xs font-semibold hover:bg-error/80 disabled:opacity-50">
+                <button type="button" onClick={() => void remove()} disabled={deleting} className="px-3 py-1.5 rounded-lg bg-error text-on-error text-xs font-semibold hover:bg-error/80 disabled:opacity-50">
                     {deleting ? t('operationDialog.deleting') : t('operationDialog.deleteYes')}
                 </button>
                 <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting} className="px-3 py-1.5 rounded-lg bg-subtle text-secondary text-xs font-semibold hover:bg-card-hover">
@@ -91,7 +91,7 @@ export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, oper
                 </button>
             </div>
         ) : (
-            <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-negative transition-colors">
+            <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-error transition-colors">
                 <Trash2 size={16} aria-hidden="true" />
                 {t('operationDialog.delete')}
             </button>
@@ -118,7 +118,7 @@ export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, oper
 
                 <div className="overflow-y-auto p-5 space-y-4">
                     {mode === 'edit' && !operation && (
-                        <p className="text-sm text-negative" role="alert">{t('importWizard.manualEntry.errors.not_found')}</p>
+                        <p className="text-sm text-error" role="alert">{t('importWizard.manualEntry.errors.not_found')}</p>
                     )}
                     {mode === 'edit' && operation && !operation.input && (
                         <>
@@ -129,7 +129,7 @@ export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, oper
                             <div className="flex justify-start">{deleteControls}</div>
                         </>
                     )}
-                    {deleteFailed && <p className="text-sm text-negative" role="alert">{t('operationDialog.deleteFailed')}</p>}
+                    {deleteFailed && <p className="text-sm text-error" role="alert">{t('operationDialog.deleteFailed')}</p>}
                     {accounts && account && (mode !== 'edit' || operation?.input) && (
                         <ManualEntryForm
                             accountId={account.id}

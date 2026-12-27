@@ -30,7 +30,7 @@ export const LocalVaultUnavailableScreen: React.FC<LocalVaultUnavailableScreenPr
     return (
         <div className="min-h-screen flex items-center justify-center p-4 bg-canvas">
             <div role="alert" className="w-full max-w-md p-6 sm:p-8 rounded-[20px] bg-card border border-subtle space-y-4 text-center shadow-float">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-negative/10 border border-negative/20 flex items-center justify-center text-negative">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-error/10 border border-error/20 flex items-center justify-center text-error">
                     <ServerCrash size={32} />
                 </div>
                 <h1 className="text-xl font-bold text-primary">{t('localPersistence.unavailable.title')}</h1>

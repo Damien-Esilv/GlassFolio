@@ -108,7 +108,7 @@ export const TwoFactorChallengeModal: React.FC<TwoFactorChallengeModalProps> = (
             </div>
 
             {error && (
-                <div role="alert" className="flex items-center space-x-2 p-3 text-xs rounded-xl bg-negative/10 border border-negative/20 text-negative">
+                <div role="alert" className="flex items-center space-x-2 p-3 text-xs rounded-xl bg-error/10 border border-error/20 text-error">
                     <AlertCircle size={16} className="shrink-0" />
                     <span>{error}</span>
                 </div>

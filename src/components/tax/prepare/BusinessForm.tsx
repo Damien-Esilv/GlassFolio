@@ -97,7 +97,7 @@ export const BusinessForm: React.FC<RecordFormProps<BusinessYear>> = ({ jurisdic
                     ))}
                 </div>
             )}
-            {error && <p role="alert" className="text-xs text-negative">{t(`tax:business.errors.${error}`)}</p>}
+            {error && <p role="alert" className="text-xs text-error">{t(`tax:business.errors.${error}`)}</p>}
             <div className="flex gap-2">
                 <Button type="submit" size="sm" isLoading={saving} disabled={saving}>{t('tax:business.save')}</Button>
                 <Button type="button" size="sm" variant="ghost" onClick={onCancel}>{t('common:buttons.cancel')}</Button>

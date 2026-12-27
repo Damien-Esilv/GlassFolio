@@ -1061,6 +1061,20 @@
       }
     },
     {
+      "name": "get_immersive_colors",
+      "description": "Whether full immersive colours are on for this device (Settings → Appearance → Full immersion): warnings and errors then take the theme's colours instead of orange and red. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_immersive_colors",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_logo_color",
       "description": "Whether the GlassFolio logo takes the main colour of the theme on this device (Settings → Appearance → Logo), or stays blue, the default. Read-only.",
       "inputSchema": {
@@ -3835,6 +3849,28 @@
       "annotations": {
         "title": "set_household",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_immersive_colors",
+      "description": "Turns full immersive colours on or off: warnings and errors take the theme's colours, or stay orange and red (the default). Gains, losses and charts follow the theme either way. A display preference of this device only; no financial data changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "true: warnings and errors take the theme's colours."
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "annotations": {
+        "title": "set_immersive_colors",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }

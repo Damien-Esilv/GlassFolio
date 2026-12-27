@@ -351,12 +351,12 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
                 </div>
             )}
             {previewError && previewError.error !== 'invalid_row' && (
-                <p className="text-sm text-negative" role="alert">{t(`importWizard.manualEntry.errors.${previewError.error}`)}</p>
+                <p className="text-sm text-error" role="alert">{t(`importWizard.manualEntry.errors.${previewError.error}`)}</p>
             )}
             {previewError?.errors?.filter(e => e.severity !== 'warning').map((fieldError, index) => (
-                <p key={index} className="text-sm text-negative" role="alert">{formatFieldError(t, fieldError)}</p>
+                <p key={index} className="text-sm text-error" role="alert">{formatFieldError(t, fieldError)}</p>
             ))}
-            {error && <p className="text-sm text-negative" role="alert">{t(`importWizard.manualEntry.errors.${error}`)}</p>}
+            {error && <p className="text-sm text-error" role="alert">{t(`importWizard.manualEntry.errors.${error}`)}</p>}
 
             {confirmDuplicate && (
                 <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning flex items-start gap-2" role="alert">

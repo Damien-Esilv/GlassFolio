@@ -48,8 +48,8 @@ export const RemindersCard: React.FC<{ profile: FiscalProfile; currency: string 
                             <div className="min-w-0 space-y-1">
                                 <p className="text-sm font-medium text-primary">{title}{amount && <span className="tabular-nums"> · {amount}</span>}</p>
                                 <p className="text-xs leading-relaxed text-secondary">{body}</p>
-                                {due && <p className={`text-xs font-medium ${reminder.late ? 'text-negative' : 'text-warning'}`}>{due}</p>}
-                                {failed === reminder.id && <p role="alert" className="text-xs text-negative">{t('tax:reminders.failed')}</p>}
+                                {due && <p className={`text-xs font-medium ${reminder.late ? 'text-error' : 'text-warning'}`}>{due}</p>}
+                                {failed === reminder.id && <p role="alert" className="text-xs text-error">{t('tax:reminders.failed')}</p>}
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
                                     {reminder.page && <Link to={reminder.page} className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">{t('tax:reminders.open')}<ArrowRight size={14} aria-hidden="true" /></Link>}
                                     {reminder.officialUrl && <OfficialLink href={reminder.officialUrl}>{t('tax:reminders.official')}</OfficialLink>}

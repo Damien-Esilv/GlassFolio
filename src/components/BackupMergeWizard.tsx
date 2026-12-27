@@ -210,7 +210,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                     )}
 
                     {validationError && (
-                        <div className="p-4 bg-negative-subtle border border-negative/30 rounded-xl flex items-center gap-3 text-negative text-sm">
+                        <div className="p-4 bg-error-subtle border border-error/30 rounded-xl flex items-center gap-3 text-error text-sm">
                             <AlertTriangle size={18} className="shrink-0" />
                             <span>{validationError}</span>
                         </div>
@@ -243,7 +243,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                     onClick={() => setMode('reset')}
                                     className={`p-4 rounded-xl border text-left transition-colors flex items-start gap-3 ${
                                         mode === 'reset' 
-                                            ? 'bg-negative-subtle border-negative text-negative' 
+                                            ? 'bg-error-subtle border-error text-error' 
                                             : 'bg-subtle border-transparent text-secondary hover:border-border'
                                     }`}
                                 >
@@ -324,7 +324,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                                             <td className="p-2.5 text-right">
                                                                 <button 
                                                                     onClick={() => handleDeleteRow(activeEntityTab, idx)}
-                                                                    className="p-1 rounded-sm hover:bg-negative-subtle text-negative"
+                                                                    className="p-1 rounded-sm hover:bg-error-subtle text-error"
                                                                     title={t('common:buttons.delete')}
                                                                 >
                                                                     <Trash2 size={14} />
@@ -350,7 +350,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                         disabled={!backupData} 
                         isLoading={isImporting} 
                         onClick={handleExecuteImport}
-                        className={mode === 'reset' ? 'bg-negative hover:bg-negative/90 text-on-negative' : 'bg-primary text-on-primary'}
+                        className={mode === 'reset' ? 'bg-error hover:bg-error/90 text-on-error' : 'bg-primary text-on-primary'}
                     >
                         {mode === 'reset' ? t('settings:backupWizard.executeReset') : t('settings:backupWizard.executeMerge')}
                     </Button>

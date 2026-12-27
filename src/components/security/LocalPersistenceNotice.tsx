@@ -17,7 +17,7 @@ const LegacyCopyActions: React.FC = () => {
     if (confirming) {
         return (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-                <p className="flex items-start gap-1.5 text-xs text-negative basis-full" role="alert">
+                <p className="flex items-start gap-1.5 text-xs text-error basis-full" role="alert">
                     <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                     {t('localPersistence.notice.legacyIgnored.discardWarning')}
                 </p>
@@ -62,7 +62,7 @@ export const LocalPersistenceNotice: React.FC = () => {
         <div
             role={isError ? 'alert' : 'status'}
             data-testid="local-persistence-notice"
-            className={`mb-4 flex items-start gap-3 rounded-xl border p-4 ${isError ? 'bg-negative/10 border-negative/30 text-negative' : 'bg-warning-subtle border-warning/30 text-warning'}`}
+            className={`mb-4 flex items-start gap-3 rounded-xl border p-4 ${isError ? 'bg-error/10 border-error/30 text-error' : 'bg-warning-subtle border-warning/30 text-warning'}`}
         >
             <Icon size={20} className="mt-0.5 shrink-0" />
             <div className="min-w-0">

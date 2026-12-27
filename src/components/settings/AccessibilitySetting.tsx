@@ -17,7 +17,7 @@ interface SwitchProps {
     describedBy: string;
 }
 
-const Switch: React.FC<SwitchProps> = ({ checked, onToggle, labelledBy, describedBy }) => (
+export const Switch: React.FC<SwitchProps> = ({ checked, onToggle, labelledBy, describedBy }) => (
     <button
         type="button"
         role="switch"
