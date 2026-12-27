@@ -43,8 +43,8 @@ describe('rentalYearService', () => {
     it('saves a property, then its corrections', async () => {
         const saved = await rentalYearService.save(studio);
         if (!saved.success) throw new Error(saved.error);
-        expect(saved.rental.name).toBe('Studio');
-        await rentalYearService.save({ ...saved.rental, amounts: { rents: 9_800 } });
+        expect(saved.record.name).toBe('Studio');
+        await rentalYearService.save({ ...saved.record, amounts: { rents: 9_800 } });
         expect((await rentalYearService.list('FR', '2025')).map(({ amounts }) => amounts.rents)).toEqual([9_800]);
     });
 

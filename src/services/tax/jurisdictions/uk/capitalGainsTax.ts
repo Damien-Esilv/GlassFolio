@@ -23,13 +23,15 @@ export interface CgtYear {
     start: string;
     broughtForward: number;
     remainingBasicBand: number;
+    /** The exempt amount is lost: the regime of new residents is claimed */
+    withoutExemptAmount?: boolean;
 }
 
 /** Day the rates changed during the year, if they did */
 export const cgtRateChange = (params: UkParams): string | null => params.capitalGains.basicRate.value[1]?.from ?? null;
 
 /** The tax of the year, and what the change of rates adds to it (SA108, box 51 in 2024–25). */
-export function capitalGainsTax(disposals: readonly DatedResult[], { params, start, broughtForward, remainingBasicBand }: CgtYear): { cgt: CgtResult; rateChangeAdjustment: number } {
+export function capitalGainsTax(disposals: readonly DatedResult[], { params, start, broughtForward, remainingBasicBand, withoutExemptAmount }: CgtYear): { cgt: CgtResult; rateChangeAdjustment: number } {
     const rateChange = cgtRateChange(params);
     const segmentsOf = (atOldRates: boolean): GainSegment[] => {
         const segments = new Map<string, GainSegment>();
@@ -46,7 +48,7 @@ export function capitalGainsTax(disposals: readonly DatedResult[], { params, sta
     const year = {
         lossesInYear: disposals.reduce((sum, { result }) => sum + (result < 0 ? -result : 0), 0),
         broughtForward,
-        annualExemptAmount: params.capitalGains.annualExemptAmount.value,
+        annualExemptAmount: withoutExemptAmount ? 0 : params.capitalGains.annualExemptAmount.value,
         remainingBasicBand,
     };
     const cgt = computeCgt({ ...year, segments: segmentsOf(false) });

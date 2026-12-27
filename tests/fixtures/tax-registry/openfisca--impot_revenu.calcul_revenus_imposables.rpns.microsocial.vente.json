@@ -1,0 +1,8 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.rpns.microsocial.vente",
+  "values": {
+    "1979-01-01": null,
+    "2009-01-01": 0.01
+  },
+  "lastValueStillValidOn": "2025-08-22"
+}

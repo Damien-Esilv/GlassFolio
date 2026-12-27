@@ -49,7 +49,7 @@ const AmountRow: React.FC<{ item: Item; money: (value: number) => string; save: 
                     <p className="text-sm text-primary">{label}{item.memberId && <span className="text-secondary"> · {personName(item.memberId)}</span>}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-secondary">
                         <span className={`rounded-full px-2 py-0.5 font-medium ${SOURCE_TONE[value?.source ?? 'manual']}`}>{t(`tax:prepare.sources.${value?.source ?? 'manual'}`)}</span>
-                        {value?.derived && <span>{t('tax:prepare.amounts.derived')}</span>}
+                        {value?.derived && <span>{t(value.derived === 'business' ? 'tax:prepare.amounts.derivedBusiness' : 'tax:prepare.amounts.derived')}</span>}
                         {!value && <span>{t('tax:prepare.amounts.unused')}</span>}
                         {value?.app !== undefined && <span>{t('tax:prepare.amounts.appSays', { amount: show(value.app) })}</span>}
                         {value?.statement !== undefined && <span>{t('tax:prepare.amounts.documentSays', { amount: show(value.statement) })}</span>}

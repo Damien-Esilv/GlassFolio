@@ -1,0 +1,8 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_ba.taux",
+  "values": {
+    "1979-01-01": null,
+    "2016-01-01": 0.87
+  },
+  "lastValueStillValidOn": "2025-08-22"
+}

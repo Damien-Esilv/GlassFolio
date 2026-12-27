@@ -28,6 +28,7 @@ vi.mock('../../../../src/services/tax/collect/historicalRates', () => ({
 
 import { db } from '../../../../src/services/db';
 import { householdService } from '../../../../src/services/tax/household/householdService';
+import { businessYearService } from '../../../../src/services/tax/business/businessYearService';
 import { taxReportService } from '../../../../src/services/tax/taxReportService';
 
 const coin = (symbol: string, coingeckoId?: string): Instrument =>
@@ -159,5 +160,16 @@ describe('taxReportService', () => {
         expect(taxReportService.profileOf(FR, '2025')).toMatchObject({ fiscalShares: 2, familyStatus: 'married' });
         // One return per adult in the United Kingdom
         expect((await taxReportService.getTaxReport('2025-26', UK)).headline.taxableIncome).toBe(150);
+    });
+
+    it("counts a business's profit with the earned income: the tax band and the advice depend on it (TGLA-413)", async () => {
+        journal();
+        const earned = async (year: string, profile: FiscalProfile): Promise<number> => (await taxReportService.getTaxReport(year, profile)).summary.figures.find(({ key }) => key === 'earnedTaxable')?.amount ?? 0;
+        const before = { fr: await earned('2025', FR), uk: await earned('2025-26', UK) };
+        await businessYearService.save({ jurisdiction: 'FR', taxYear: '2025', name: 'Design', kind: 'micro', amounts: { liberal: 20_000 } });
+        expect(await earned('2025', FR) - before.fr).toBe(13_200);
+        // The cheaper of the real costs and the trading allowance
+        await businessYearService.save({ jurisdiction: 'UK', taxYear: '2025-26', name: 'Design', kind: 'trade', amounts: { turnover: 9_000, goods: 200 } });
+        expect(await earned('2025-26', UK) - before.uk).toBe(8_000);
     });
 });

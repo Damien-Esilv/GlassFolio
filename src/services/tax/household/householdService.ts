@@ -18,6 +18,7 @@ import {
     jointIdOf,
     jointPartnerOf,
     PARTNER_ID,
+    RESIDENCE_STATUSES,
     RETURN_CLAIMS,
     SCHOOLING_LEVELS,
     SELF_ID,
@@ -31,7 +32,7 @@ export const HOUSEHOLD_STORAGE_KEY = 'glassfolio_household';
 const MAX_NAME_LENGTH = 60;
 const MAX_MEMBERS = 20;
 
-export type HouseholdError = 'invalid_year' | 'invalid_member' | 'invalid_date' | 'invalid_amount' | 'invalid_status';
+export type HouseholdError = 'invalid_year' | 'invalid_member' | 'invalid_date' | 'invalid_amount' | 'invalid_status' | 'invalid_plan';
 export type HouseholdResult = { success: true } | { success: false; error: HouseholdError };
 
 export interface HouseholdInput {
@@ -78,7 +79,8 @@ function isPastDay(value: string): boolean {
 const isAmount = (value: number | undefined): boolean => value === undefined || (Number.isFinite(value) && value >= 0);
 
 function validate(jurisdiction: JurisdictionId, taxYear: string, input: HouseholdInput): HouseholdError | null {
-    const window = getJurisdiction(jurisdiction).taxYear.window(taxYear);
+    const { taxYear: { window: windowOf }, household: spec } = getJurisdiction(jurisdiction);
+    const window = windowOf(taxYear);
     if (!window) return 'invalid_year';
     const { members, year } = input;
     if (!HOUSEHOLD_STATUSES.includes(year.status) || (year.filing !== 'own' && year.filing !== 'attached')) return 'invalid_status';
@@ -99,14 +101,22 @@ function validate(jurisdiction: JurisdictionId, taxYear: string, input: Househol
     if (births.some(day => day !== undefined && !isPastDay(day))) return 'invalid_date';
     const events = [year.unionDate, year.separationDate, year.deathDate];
     if (events.some(day => day !== undefined && (!isPastDay(day) || day < window.start || day > window.end))) return 'invalid_date';
+    const { studentLoan, residence } = year;
+    if (studentLoan?.plan !== undefined && !spec.loanPlans?.(taxYear).includes(studentLoan.plan)) return 'invalid_plan';
+    if (residence?.status !== undefined && !RESIDENCE_STATUSES.includes(residence.status)) return 'invalid_status';
+    if (residence?.status === 'arrived' || residence?.status === 'left') {
+        if (!residence.date || !isPastDay(residence.date) || residence.date < window.start || residence.date > window.end) return 'invalid_date';
+    }
     if (year.parents && !(isAmount(year.parents.taxableIncome) && Number.isFinite(year.parents.shares) && year.parents.shares >= 1)) return 'invalid_amount';
     return null;
 }
 
 /** What is still true the next year. */
 function carriedOver(year: HouseholdYear): HouseholdYear {
-    const { unionDate: _unionDate, separateReturns: _separateReturns, separationDate: _separationDate, deathDate: _deathDate, parents: _parents, ...kept } = year;
-    return consistentYear({ ...kept, dependants: year.dependants.map(({ supportPaid: _supportPaid, ...dependant }) => dependant) });
+    const { unionDate: _unionDate, separateReturns: _separateReturns, separationDate: _separationDate, deathDate: _deathDate, parents: _parents, residence, ...kept } = year;
+    // Someone who lives abroad still does; an arrival or a departure is the event of one year
+    const { date: _date, status, ...lasting } = residence ?? {};
+    return consistentYear({ ...kept, residence: { ...lasting, ...(status === 'abroad' ? { status } : {}) }, dependants: year.dependants.map(({ supportPaid: _supportPaid, ...dependant }) => dependant) });
 }
 
 export const householdService = {

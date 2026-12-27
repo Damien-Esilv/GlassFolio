@@ -2,7 +2,7 @@
  * The household of a tax year (Epic E58 — TGLA-378): who is in it, and the facts a declaration depends on. Neutral
  * types and pure functions: each country reads from them what its own rules need (French shares, British couple).
  */
-import type { Account, UnifiedTransaction } from '../../../types/types.backend';
+import type { Account, ResidenceYear, UnifiedTransaction } from '../../../types/types.backend';
 
 /** The user, their spouse or partner, and the holder of an account in both names. */
 export const SELF_ID = 'self';
@@ -86,6 +86,14 @@ export interface ParentsReturn {
     couple: boolean;
 }
 
+export const RESIDENCE_STATUSES = ['abroad', 'arrived', 'left'] as const satisfies ReadonlyArray<NonNullable<ResidenceYear['status']>>;
+
+/** A student loan repaid through the tax return */
+export interface StudentLoanYear {
+    plan?: string;
+    postgraduate?: boolean;
+}
+
 /** The situation of one tax year. */
 export interface HouseholdYear {
     /** On the last day of the year */
@@ -112,8 +120,18 @@ export interface HouseholdYear {
     disabled?: boolean;
     partnerDisabled?: boolean;
     partnerStudying?: boolean;
+    /** Registered blind or severely sight impaired */
+    blind?: boolean;
+    partnerBlind?: boolean;
+    /** Holds a veteran's card or a war pension, or is the surviving spouse of someone who did */
+    veteran?: boolean;
+    partnerVeteran?: boolean;
+    /** Receives the pension of a war widow or widower */
+    warWidow?: boolean;
     birthDate?: string;
     studying?: boolean;
+    studentLoan?: StudentLoanYear;
+    residence?: ResidenceYear;
     /** Files a return of their own, or is attached to their parents' one */
     filing: 'own' | 'attached';
     parents?: ParentsReturn;
@@ -139,7 +157,7 @@ export const hasPartner = (year: HouseholdYear): boolean => isUnion(year.status)
 /** The year with another partner: the former one's own children leave, and those of both are the user's alone. */
 export function withPartner<T extends HouseholdYear>(year: T, partnerId: string): T {
     return {
-        ...year, partnerId, partnerStatus: undefined, partnerDisabled: undefined, partnerStudying: undefined,
+        ...year, partnerId, partnerStatus: undefined, partnerDisabled: undefined, partnerStudying: undefined, partnerBlind: undefined, partnerVeteran: undefined,
         dependants: year.dependants.filter(({ childOf }) => childOf !== 'partner').map(({ childOf: _childOf, claimedBy: _claimedBy, ...dependant }) => dependant),
     };
 }
@@ -155,7 +173,7 @@ export const claimOf = (dependant: Pick<DependantYear, 'childOf' | 'claimedBy'>)
 
 /** Without the answers that contradict the situation: they stay behind when the user changes their mind. */
 export function consistentYear(year: HouseholdYear): HouseholdYear {
-    const { unionDate, separateReturns, separationDate, deathDate, lastUnion, cohabiting, partnerStatus, partnerId, partnerDisabled, partnerStudying, livesAlone: alone, raisedChildAlone, ...rest } = year;
+    const { unionDate, separateReturns, separationDate, deathDate, lastUnion, cohabiting, partnerStatus, partnerId, partnerDisabled, partnerStudying, partnerBlind, partnerVeteran, livesAlone: alone, raisedChildAlone, studentLoan, residence, ...rest } = year;
     const union = isUnion(year.status);
     const together = livesTogether(year);
     const partnered = hasPartner(year);
@@ -167,9 +185,18 @@ export function consistentYear(year: HouseholdYear): HouseholdYear {
         ...given(year.status === 'divorced', { separationDate }),
         ...given(partnerDied(year), { deathDate, lastUnion }),
         ...given(together, { cohabiting, partnerStatus }),
-        ...given(partnered, { partnerId, partnerDisabled, partnerStudying }),
+        ...given(partnered, { partnerId, partnerDisabled, partnerStudying, partnerBlind, partnerVeteran }),
         ...given(!union && !together, { livesAlone: alone, raisedChildAlone }),
+        ...given(Boolean(studentLoan?.plan || studentLoan?.postgraduate), { studentLoan }),
+        ...given(Boolean(residence?.status || residence?.newcomer), { residence }),
     };
+}
+
+/** Lives in the country for tax on a day of the year. */
+export function residentOn(residence: ResidenceYear | undefined, day: string): boolean {
+    if (!residence?.status) return true;
+    if (residence.status === 'abroad' || !residence.date) return false;
+    return residence.status === 'arrived' ? day >= residence.date : day <= residence.date;
 }
 
 /** Full years of age on a day. */

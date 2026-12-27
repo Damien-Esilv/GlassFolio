@@ -54,6 +54,8 @@ export interface FrComputeOptions {
      * (older callers and tests). Present but unknown: nothing is assumed, the report says the income is missing.
      */
     earnedIncome?: EarnedIncomeYear;
+    /** Taxable profit of the businesses, when there are some: a loss is negative (TGLA-413) */
+    businessProfit?: number;
     /** Birth dates by person, when known: a student's exemption depends on them (TGLA-379) */
     birthDates?: Readonly<Record<string, string>>;
     /** The person of the first column: the user, or their partner when they file apart (TGLA-388) */
@@ -139,6 +141,8 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
     const earned = options.earnedIncome
         ? (options.earnedIncome.known ? frEarnedIncome(options.earnedIncome, entry.params.earnedIncome, youth) : null)
         : { ...frEarnedIncome(summarizeEarnedIncome([{ kind: 'other', amount: profile.otherTaxableIncome, source: 'manual' }]), entry.params.earnedIncome, youth), steps: [] };
+    const { businessProfit } = options;
+    const earnedTaxable = earned || businessProfit !== undefined ? Math.max(0, (earned?.taxable ?? 0) + (businessProfit ?? 0)) : undefined;
     const earnedConfidence: FiscalConfidence = options.earnedIncome?.estimated ? 'estimated' : 'determined';
     const period = { start: options.period?.start ?? window.start, end: options.period?.end ?? window.end };
     const inYear = (date: string): boolean => dayOf(date) >= period.start && dayOf(date) <= period.end;
@@ -155,7 +159,7 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
     );
     const legacyProfile: FiscalProfile = {
         fiscalShares: profile.fiscalShares,
-        otherTaxableIncome: earned?.taxable ?? 0,
+        otherTaxableIncome: earnedTaxable ?? 0,
         hasOpted2OP: profile.hasOpted2OP,
         familyStatus: profile.familyStatus,
         lossCarryforwards: carried,
@@ -170,7 +174,7 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
 
     const anomalies = new AnomalyLog();
     if (resolved.carriedOver) anomalies.add('ratesCarriedOver', 'info', { params: { year: entry.taxYear } });
-    if (!earned) anomalies.add('earnedIncomeMissing', 'warning', { params: { year: taxYear } });
+    if (earnedTaxable === undefined) anomalies.add('earnedIncomeMissing', 'warning', { params: { year: taxYear } });
     else if (options.earnedIncome?.estimated) anomalies.add('earnedIncomeEstimated', 'info');
     for (const key of new Set(earned?.issues.map(issue => issue.key))) anomalies.add(key, key === 'studentTooOld' ? 'warning' : 'info', { params: { year: taxYear, age: entry.params.youth.studentMaximumAge.value } });
     for (const event of [...summary.cto.events, ...summary.income.events, ...summary.pea.withdrawals]) {
@@ -317,7 +321,7 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
     const estimatedTax = round2(securitiesAndIncomeTax + cryptoTax + peaTax + movables.tax);
     // Without the year's earned income the barème cannot be compared: the PFU stays, nothing is recommended
     const summaryFigures: TaxFigure[] = [
-        ...(earned && options.earnedIncome ? [{ key: 'earnedTaxable', amount: earned.taxable } as TaxFigure] : []),
+        ...(earnedTaxable !== undefined && options.earnedIncome ? [{ key: 'earnedTaxable', amount: earnedTaxable } as TaxFigure] : []),
         { key: 'frPfuTotal', amount: round2(comparison.pfuTotal), tone: profile.hasOpted2OP ? 'neutral' : 'highlight' },
         ...(earned || profile.hasOpted2OP ? [{ key: 'frBaremeTotal', amount: round2(comparison.baremeTotal), tone: profile.hasOpted2OP ? 'highlight' : 'neutral' } as TaxFigure] : []),
         ...(cryptoTax > 0 ? [{ key: 'frCryptoTax', amount: round2(cryptoTax) } as TaxFigure] : []),

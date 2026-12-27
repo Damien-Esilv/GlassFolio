@@ -30,6 +30,11 @@ describe('compareUkRental', () => {
         expect(result.actual.tax).toBe(2920);
     });
 
+    it('uses the Scottish bands for a Scottish taxpayer', () => {
+        // £8,800 on top of £50,000 at 42 % = £3,696, less £600
+        expect(compareUkRental({ ...let12k, otherIncome: 50_000, scottish: true }, '2025-26').actual.tax).toBe(3_096);
+    });
+
     it('applies rent-a-room to a lodger', () => {
         const above = compareUkRental({ kind: 'lodger', rents: 9000, expenses: 1000, financeCosts: 0, otherIncome: 30000 }, '2025-26');
         // Actual: £8,000 at 20 % = £1,600; rent-a-room: £9,000 − £7,500 = £1,500 at 20 % = £300

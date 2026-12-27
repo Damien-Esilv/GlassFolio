@@ -985,12 +985,25 @@ export interface FrTaxProfile {
     lossCarryforwardsAsOf?: string;
 }
 
+/** Where the user lived for tax, when it was not in the country all year: away, arrived or left on a day. */
+export interface ResidenceYear {
+    status?: 'abroad' | 'arrived' | 'left';
+    /** First day of residence after an arrival, last one before a departure */
+    date?: string;
+    /** Lives abroad and keeps the personal allowances */
+    allowances?: boolean;
+    /** In the first years after a long time abroad: a country may leave their foreign income alone */
+    newcomer?: boolean;
+}
+
 /** UK taxpayer, for the income tax band that sets the CGT, dividend and savings rates. */
 export interface UkTaxProfile {
     /** Taxable income other than savings, dividends and gains (salary, pension, rent), before the personal allowance */
     otherTaxableIncome: number;
     /** Capital losses of earlier years still to use */
     capitalLossesBroughtForward: number;
+    /** From the household of the year, never stored here */
+    residence?: ResidenceYear;
 }
 
 /**

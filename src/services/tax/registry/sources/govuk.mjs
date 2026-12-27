@@ -38,6 +38,25 @@ export const UK_FIGURE_CHECKS = Object.freeze([
   { path: 'childBenefitCharge.fullChargeFrom', page: 'child-benefit-tax-charge', text: (p) => pounds(p.childBenefitCharge.fullChargeFrom.value) },
   { path: 'childBenefitCharge.eldestWeekly', page: 'child-benefit', text: (p) => `£${p.childBenefitCharge.eldestWeekly.value.toFixed(2)}` },
   { path: 'childBenefitCharge.otherWeekly', page: 'child-benefit', text: (p) => `£${p.childBenefitCharge.otherWeekly.value.toFixed(2)}` },
+  { path: 'incomeTax.blindPersonsAllowance', page: 'blind-persons-allowance', text: (p) => pounds(p.incomeTax.blindPersonsAllowance.value) },
+  // The page counts from zero income: the registry's bands come after the Personal Allowance
+  { path: 'scottishIncomeTax.brackets', page: 'scottish-income-tax', text: (p) => pounds(p.incomeTax.personalAllowance.value + p.scottishIncomeTax.brackets.value[1].from) },
+  { path: 'nationalInsurance.lowerProfitsLimit', page: 'self-employed-national-insurance-rates', text: (p) => pounds(p.nationalInsurance.lowerProfitsLimit.value) },
+  { path: 'nationalInsurance.upperProfitsLimit', page: 'self-employed-national-insurance-rates', text: (p) => pounds(p.nationalInsurance.upperProfitsLimit.value) },
+  { path: 'nationalInsurance.smallProfitsThreshold', page: 'self-employed-national-insurance-rates', text: (p) => pounds(p.nationalInsurance.smallProfitsThreshold.value) },
+  { path: 'nationalInsurance.mainRate', page: 'self-employed-national-insurance-rates', text: (p) => percent(p.nationalInsurance.mainRate.value) },
+  { path: 'nationalInsurance.upperRate', page: 'self-employed-national-insurance-rates', text: (p) => percent(p.nationalInsurance.upperRate.value) },
+  { path: 'nationalInsurance.class2Weekly', page: 'self-employed-national-insurance-rates', text: (p) => `£${p.nationalInsurance.class2Weekly.value.toFixed(2)}` },
+  { path: 'studentLoan.plan1', page: 'repaying-your-student-loan', text: (p) => pounds(p.studentLoan.plan1.value) },
+  { path: 'studentLoan.plan2', page: 'repaying-your-student-loan', text: (p) => pounds(p.studentLoan.plan2.value) },
+  { path: 'studentLoan.plan4', page: 'repaying-your-student-loan', text: (p) => pounds(p.studentLoan.plan4.value) },
+  { path: 'studentLoan.plan5', page: 'repaying-your-student-loan', text: (p) => pounds(p.studentLoan.plan5.value) },
+  { path: 'studentLoan.postgraduate', page: 'repaying-your-student-loan', text: (p) => pounds(p.studentLoan.postgraduate.value) },
+  { path: 'studentLoan.rate', page: 'repaying-your-student-loan', text: (p) => percent(p.studentLoan.rate.value) },
+  { path: 'studentLoan.postgraduateRate', page: 'repaying-your-student-loan', text: (p) => percent(p.studentLoan.postgraduateRate.value) },
+  { path: 'selfEmployment.mainPoolRate', page: 'work-out-capital-allowances', text: (p) => percent(p.selfEmployment.mainPoolRate.value) },
+  { path: 'selfEmployment.specialPoolRate', page: 'work-out-capital-allowances', text: (p) => percent(p.selfEmployment.specialPoolRate.value) },
+  { path: 'selfEmployment.smallPool', page: 'work-out-capital-allowances', text: (p) => pounds(p.selfEmployment.smallPool.value) },
 ]);
 
 export const UK_PAGES = Object.freeze([...new Set(UK_FIGURE_CHECKS.map((check) => check.page))].sort());

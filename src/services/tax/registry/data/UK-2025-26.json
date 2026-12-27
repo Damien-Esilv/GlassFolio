@@ -2,7 +2,7 @@
     "schemaVersion": 1,
     "countryCode": "UK",
     "taxYear": "2025-26",
-    "revision": 6,
+    "revision": 7,
     "status": "final",
     "currency": "GBP",
     "period": {
@@ -104,9 +104,9 @@
             "id": "hmrc-sa100",
             "sourceName": "HMRC — Tax Return (SA100)",
             "sourceUrl": "https://assets.publishing.service.gov.uk/media/69c14d07cfa346b9d4704a8d/SA100-2026.pdf",
-            "officialReference": "SA100 2026 — Tax Return, page TR 3 (tax year 2025–26)",
+            "officialReference": "SA100 2026 — Tax Return, pages TR 3 to TR 5 (tax year 2025–26)",
             "effectiveFrom": "2025-04-06",
-            "lastVerifiedAt": "2026-12-21",
+            "lastVerifiedAt": "2026-12-27",
             "retrievedVia": "manual"
         },
         {
@@ -261,6 +261,105 @@
             "effectiveFrom": "2009-04-06",
             "lastVerifiedAt": "2026-12-24",
             "retrievedVia": "manual"
+        },
+        {
+            "id": "govscot-income-tax",
+            "sourceName": "Scottish Government — Scottish Income Tax rates and bands",
+            "sourceUrl": "https://www.gov.scot/publications/scottish-income-tax-rates-and-bands/",
+            "officialReference": "Scotland Act 1998, s. 80C; Scottish Rate Resolution",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-national-insurance",
+            "sourceName": "GOV.UK — Rates and allowances: National Insurance contributions",
+            "sourceUrl": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+            "officialReference": "Social Security Contributions and Benefits Act 1992, ss. 11 and 15; SI 2001/1004, regs 21 and 100",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-student-loan",
+            "sourceName": "GOV.UK — Repaying your student loan",
+            "sourceUrl": "https://www.gov.uk/repaying-your-student-loan/what-you-pay",
+            "officialReference": "Education (Student Loans) (Repayment) Regulations 2009, regs 29–30",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-sa110",
+            "sourceName": "HMRC — SA110 Notes, Tax calculation summary notes",
+            "sourceUrl": "https://www.gov.uk/government/publications/self-assessment-tax-calculation-summary-sa110",
+            "officialReference": "SA110 Notes, section 21; SI 2009/470, reg. 29",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-sa103",
+            "sourceName": "HMRC — SA103 Self-employment pages and notes",
+            "sourceUrl": "https://www.gov.uk/government/publications/self-assessment-self-employment-short-sa103s",
+            "officialReference": "SA103S and SA103F Notes; Capital Allowances Act 2001, s. 56A",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-capital-allowances",
+            "sourceName": "GOV.UK — Work out your capital allowances",
+            "sourceUrl": "https://www.gov.uk/work-out-capital-allowances/rates-and-pools",
+            "officialReference": "Capital Allowances Act 2001, ss. 51A, 56 and 104D",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-sa-calculation",
+            "sourceName": "HMRC — Self Assessment technical specifications: tax calculation",
+            "sourceUrl": "https://www.gov.uk/government/publications/self-assessment-technical-specifications-2026-for-individual-returns",
+            "officialReference": "Calculate Tax and NIC, stage 27 (student loans)",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-loss-relief",
+            "sourceName": "HMRC — Limit on Income Tax reliefs (HS204)",
+            "sourceUrl": "https://www.gov.uk/government/publications/limit-on-income-tax-reliefs-hs204-self-assessment-helpsheet",
+            "officialReference": "Income Tax Act 2007, s. 24A",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-sa104",
+            "sourceName": "HMRC — SA104 Partnership pages and notes",
+            "sourceUrl": "https://www.gov.uk/government/publications/self-assessment-partnership-short-sa104s",
+            "officialReference": "SA104S and its notes; ITTOIA 2005, ss. 846–863",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-sa107",
+            "sourceName": "HMRC — SA107 Trusts etc and notes",
+            "sourceUrl": "https://www.gov.uk/government/publications/self-assessment-trusts-etc-sa107",
+            "officialReference": "SA107 and its notes; ITA 2007, ss. 493–494",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-sa109",
+            "sourceName": "HMRC — SA109 Residence and foreign income and gains regime",
+            "sourceUrl": "https://www.gov.uk/government/publications/self-assessment-residence-remittance-basis-etc-sa109",
+            "officialReference": "SA109 and its notes; Finance Act 2013, Sch. 45; ITTOIA 2005, Part 8, Ch. 5",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
         }
     ],
     "params": {
@@ -310,6 +409,11 @@
                 "kind": "amount",
                 "value": 1000,
                 "sourceId": "govuk-property-allowance"
+            },
+            "blindPersonsAllowance": {
+                "kind": "amount",
+                "value": 3130,
+                "sourceId": "govuk-income-tax-rates"
             }
         },
         "capitalGains": {
@@ -454,12 +558,22 @@
                 "kind": "amount",
                 "value": 2880,
                 "sourceId": "govuk-pension-tax-relief"
+            },
+            "earningsFloor": {
+                "kind": "amount",
+                "value": 3600,
+                "sourceId": "govuk-pension-tax-relief"
             }
         },
         "selfAssessment": {
-            "foreignIncomeOnMainReturn": {
+            "foreignInterestOnMainReturn": {
                 "kind": "amount",
                 "value": 2000,
+                "sourceId": "hmrc-sa100"
+            },
+            "foreignDividendsOnMainReturn": {
+                "kind": "amount",
+                "value": 500,
                 "sourceId": "hmrc-sa100"
             },
             "paymentOnAccountFrom": {
@@ -533,6 +647,162 @@
                 "kind": "amount",
                 "value": 17.25,
                 "sourceId": "govuk-child-benefit-rates"
+            }
+        },
+        "scottishIncomeTax": {
+            "brackets": {
+                "kind": "brackets",
+                "value": [
+                    {
+                        "from": 0,
+                        "to": 2827,
+                        "rate": 0.19
+                    },
+                    {
+                        "from": 2827,
+                        "to": 14921,
+                        "rate": 0.2
+                    },
+                    {
+                        "from": 14921,
+                        "to": 31092,
+                        "rate": 0.21
+                    },
+                    {
+                        "from": 31092,
+                        "to": 62430,
+                        "rate": 0.42
+                    },
+                    {
+                        "from": 62430,
+                        "to": 125140,
+                        "rate": 0.45
+                    },
+                    {
+                        "from": 125140,
+                        "to": null,
+                        "rate": 0.48
+                    }
+                ],
+                "sourceId": "govscot-income-tax"
+            }
+        },
+        "nationalInsurance": {
+            "lowerProfitsLimit": {
+                "kind": "amount",
+                "value": 12570,
+                "sourceId": "govuk-national-insurance"
+            },
+            "upperProfitsLimit": {
+                "kind": "amount",
+                "value": 50270,
+                "sourceId": "govuk-national-insurance"
+            },
+            "mainRate": {
+                "kind": "rate",
+                "value": 0.06,
+                "sourceId": "govuk-national-insurance"
+            },
+            "upperRate": {
+                "kind": "rate",
+                "value": 0.02,
+                "sourceId": "govuk-national-insurance"
+            },
+            "employeeRate": {
+                "kind": "rate",
+                "value": 0.08,
+                "sourceId": "govuk-national-insurance"
+            },
+            "class2Weekly": {
+                "kind": "amount",
+                "value": 3.5,
+                "sourceId": "govuk-national-insurance"
+            },
+            "smallProfitsThreshold": {
+                "kind": "amount",
+                "value": 6845,
+                "sourceId": "govuk-national-insurance"
+            }
+        },
+        "studentLoan": {
+            "plan1": {
+                "kind": "amount",
+                "value": 26065,
+                "sourceId": "hmrc-sa-calculation"
+            },
+            "plan2": {
+                "kind": "amount",
+                "value": 28470,
+                "sourceId": "hmrc-sa-calculation"
+            },
+            "plan4": {
+                "kind": "amount",
+                "value": 32745,
+                "sourceId": "hmrc-sa-calculation"
+            },
+            "postgraduate": {
+                "kind": "amount",
+                "value": 21000,
+                "sourceId": "hmrc-sa-calculation"
+            },
+            "rate": {
+                "kind": "rate",
+                "value": 0.09,
+                "sourceId": "govuk-student-loan"
+            },
+            "postgraduateRate": {
+                "kind": "rate",
+                "value": 0.06,
+                "sourceId": "govuk-student-loan"
+            },
+            "unearnedFrom": {
+                "kind": "amount",
+                "value": 2000,
+                "sourceId": "hmrc-sa110"
+            }
+        },
+        "selfEmployment": {
+            "fullPageFrom": {
+                "kind": "amount",
+                "value": 90000,
+                "sourceId": "hmrc-sa103"
+            },
+            "annualInvestmentAllowance": {
+                "kind": "amount",
+                "value": 1000000,
+                "sourceId": "govuk-capital-allowances"
+            },
+            "mainPoolRate": {
+                "kind": "rate",
+                "value": 0.18,
+                "sourceId": "govuk-capital-allowances"
+            },
+            "specialPoolRate": {
+                "kind": "rate",
+                "value": 0.06,
+                "sourceId": "govuk-capital-allowances"
+            },
+            "smallPool": {
+                "kind": "amount",
+                "value": 1000,
+                "sourceId": "hmrc-sa103"
+            },
+            "lossReliefCap": {
+                "kind": "amount",
+                "value": 50000,
+                "sourceId": "govuk-loss-relief"
+            },
+            "lossReliefShare": {
+                "kind": "rate",
+                "value": 0.25,
+                "sourceId": "govuk-loss-relief"
+            }
+        },
+        "winterFuelCharge": {
+            "threshold": {
+                "kind": "amount",
+                "value": 35000,
+                "sourceId": "hmrc-sa100"
             }
         }
     },
@@ -899,8 +1169,26 @@
         },
         {
             "formId": "SA100",
+            "boxId": "13",
+            "concept": "incapacity_benefit",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "14",
+            "concept": "incapacity_benefit_tax_taken_off",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
             "boxId": "15",
             "concept": "jobseekers_allowance",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "16",
+            "concept": "other_state_benefits",
             "sourceId": "hmrc-sa100"
         },
         {
@@ -923,15 +1211,723 @@
         },
         {
             "formId": "SA100",
-            "boxId": "TR 5 · 1",
+            "boxId": "TR 4 · 13",
+            "concept": "blind_person",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 4 · 15",
+            "concept": "blind_surplus_from_partner",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 4 · 16",
+            "concept": "blind_surplus_to_partner",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 5 · SL 1",
+            "concept": "student_loan_due",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 5 · SL 2",
+            "concept": "student_loan_deducted",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 5 · SL 3",
+            "concept": "postgraduate_loan_deducted",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 5 · CB 1",
             "concept": "child_benefit_received",
             "sourceId": "hmrc-sa100"
         },
         {
             "formId": "SA100",
-            "boxId": "TR 5 · 2",
+            "boxId": "TR 5 · CB 2",
             "concept": "child_benefit_children",
             "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA100",
+            "boxId": "TR 5 · WFP 1",
+            "concept": "winter_fuel_payment",
+            "sourceId": "hmrc-sa100"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "5",
+            "concept": "trade_start",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "6",
+            "concept": "trade_end",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "7",
+            "concept": "trade_accounts_end",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "8",
+            "concept": "trade_accruals",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "9",
+            "concept": "trade_turnover",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "10",
+            "concept": "trade_other_income",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "10.1",
+            "concept": "trade_allowance_used",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "11",
+            "concept": "trade_goods",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "12",
+            "concept": "trade_vehicle",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "13",
+            "concept": "trade_staff",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "14",
+            "concept": "trade_premises",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "15",
+            "concept": "trade_repairs",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "16",
+            "concept": "trade_fees",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "17",
+            "concept": "trade_finance",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "18",
+            "concept": "trade_office",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "19",
+            "concept": "trade_other_costs",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "20",
+            "concept": "trade_total_costs",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "21",
+            "concept": "trade_net_profit",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "22",
+            "concept": "trade_net_loss",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "23",
+            "concept": "trade_aia",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "24",
+            "concept": "trade_small_pool",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "24.1",
+            "concept": "trade_zero_emission_cars",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "25",
+            "concept": "trade_other_capital_allowances",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "26",
+            "concept": "trade_balancing_charge",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "27",
+            "concept": "trade_own_use",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "28",
+            "concept": "trade_tax_profit",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "29",
+            "concept": "trade_losses_used",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "31",
+            "concept": "trade_taxable_profit",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "32",
+            "concept": "trade_tax_loss",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "33",
+            "concept": "trade_loss_against_income",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "35",
+            "concept": "trade_loss_carried_forward",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "36",
+            "concept": "class2_voluntary",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "37",
+            "concept": "class4_exempt",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103S",
+            "boxId": "38",
+            "concept": "trade_cis",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "6",
+            "concept": "trade_start",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "7",
+            "concept": "trade_end",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "8",
+            "concept": "trade_accounts_start",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "9",
+            "concept": "trade_accounts_end",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "10",
+            "concept": "trade_accruals",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "15",
+            "concept": "trade_turnover",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "16",
+            "concept": "trade_other_income",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "16.1",
+            "concept": "trade_allowance_used",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "17",
+            "concept": "trade_goods",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "18",
+            "concept": "trade_subcontractors",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "19",
+            "concept": "trade_staff",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "20",
+            "concept": "trade_vehicle",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "21",
+            "concept": "trade_premises",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "22",
+            "concept": "trade_repairs",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "23",
+            "concept": "trade_office",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "24",
+            "concept": "trade_advertising",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "25",
+            "concept": "trade_interest",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "26",
+            "concept": "trade_bank_charges",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "27",
+            "concept": "trade_bad_debts",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "28",
+            "concept": "trade_fees",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "30",
+            "concept": "trade_other_costs",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "31",
+            "concept": "trade_total_costs",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "47",
+            "concept": "trade_net_profit",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "48",
+            "concept": "trade_net_loss",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "49",
+            "concept": "trade_aia",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "50",
+            "concept": "trade_main_pool",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "51",
+            "concept": "trade_special_pool",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "52.1",
+            "concept": "trade_zero_emission_cars",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "56",
+            "concept": "trade_cessation_allowance",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "57",
+            "concept": "trade_total_capital_allowances",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "59",
+            "concept": "trade_balancing_charge",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "60",
+            "concept": "trade_own_use",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "61",
+            "concept": "trade_total_additions",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "63",
+            "concept": "trade_total_deductions",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "64",
+            "concept": "trade_tax_profit",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "65",
+            "concept": "trade_tax_loss",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "73",
+            "concept": "trade_adjusted_profit",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "74",
+            "concept": "trade_losses_used",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "76",
+            "concept": "trade_taxable_profit",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "77",
+            "concept": "trade_adjusted_loss",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "78",
+            "concept": "trade_loss_against_income",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "80",
+            "concept": "trade_loss_carried_forward",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "81",
+            "concept": "trade_cis",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "100",
+            "concept": "class2_voluntary",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA103F",
+            "boxId": "101",
+            "concept": "class4_exempt",
+            "sourceId": "hmrc-sa103"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "3",
+            "concept": "partner_start",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "4",
+            "concept": "partner_end",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "8",
+            "concept": "partner_share",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "16",
+            "concept": "partner_adjusted_profit",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "17",
+            "concept": "partner_losses_used",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "18",
+            "concept": "partner_profit_after_losses",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "20",
+            "concept": "partner_taxable_profit",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "21",
+            "concept": "partner_loss",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "22",
+            "concept": "partner_loss_against_income",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "24",
+            "concept": "partner_loss_carried_forward",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "25",
+            "concept": "class2_voluntary",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "26",
+            "concept": "class4_exempt",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "28",
+            "concept": "partner_interest",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "30",
+            "concept": "partner_cis",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA104S",
+            "boxId": "31",
+            "concept": "partner_tax",
+            "sourceId": "hmrc-sa104"
+        },
+        {
+            "formId": "SA107",
+            "boxId": "1",
+            "concept": "trust_discretionary",
+            "sourceId": "hmrc-sa107"
+        },
+        {
+            "formId": "SA107",
+            "boxId": "3",
+            "concept": "trust_non_savings",
+            "sourceId": "hmrc-sa107"
+        },
+        {
+            "formId": "SA107",
+            "boxId": "4",
+            "concept": "trust_savings",
+            "sourceId": "hmrc-sa107"
+        },
+        {
+            "formId": "SA107",
+            "boxId": "5",
+            "concept": "trust_dividends",
+            "sourceId": "hmrc-sa107"
+        },
+        {
+            "formId": "SA107",
+            "boxId": "16",
+            "concept": "estate_non_savings",
+            "sourceId": "hmrc-sa107"
+        },
+        {
+            "formId": "SA107",
+            "boxId": "17",
+            "concept": "estate_savings",
+            "sourceId": "hmrc-sa107"
+        },
+        {
+            "formId": "SA107",
+            "boxId": "18",
+            "concept": "estate_dividends",
+            "sourceId": "hmrc-sa107"
+        },
+        {
+            "formId": "SA109",
+            "boxId": "1",
+            "concept": "not_resident",
+            "sourceId": "hmrc-sa109"
+        },
+        {
+            "formId": "SA109",
+            "boxId": "3",
+            "concept": "split_year",
+            "sourceId": "hmrc-sa109"
+        },
+        {
+            "formId": "SA109",
+            "boxId": "4",
+            "concept": "resident_year_before",
+            "sourceId": "hmrc-sa109"
+        },
+        {
+            "formId": "SA109",
+            "boxId": "6",
+            "concept": "split_year_date",
+            "sourceId": "hmrc-sa109"
+        },
+        {
+            "formId": "SA109",
+            "boxId": "10",
+            "concept": "days_in_country",
+            "sourceId": "hmrc-sa109"
+        },
+        {
+            "formId": "SA109",
+            "boxId": "16",
+            "concept": "non_resident_allowances",
+            "sourceId": "hmrc-sa109"
+        },
+        {
+            "formId": "SA109",
+            "boxId": "17",
+            "concept": "nationality",
+            "sourceId": "hmrc-sa109"
+        },
+        {
+            "formId": "SA109",
+            "boxId": "23",
+            "concept": "arrival_date",
+            "sourceId": "hmrc-sa109"
+        },
+        {
+            "formId": "SA109",
+            "boxId": "28",
+            "concept": "foreign_income_claim",
+            "sourceId": "hmrc-sa109"
+        },
+        {
+            "formId": "SA109",
+            "boxId": "29",
+            "concept": "foreign_gains_claim",
+            "sourceId": "hmrc-sa109"
         }
     ]
 }

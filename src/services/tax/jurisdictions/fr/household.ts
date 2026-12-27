@@ -37,6 +37,10 @@ export interface FrShareFacts {
     formerSingleParent: boolean;
     disabled: boolean;
     partnerDisabled: boolean;
+    /** Over 74 with a veteran's card or a war pension, or widowed of someone who had one (box W); one of a couple (box S) */
+    veteran?: boolean;
+    /** Has a war widow's or widower's pension (box G) */
+    warWidow?: boolean;
 }
 
 export interface FrShares {
@@ -47,7 +51,7 @@ export interface FrShares {
     ordinaryHalves: number;
     /** Half shares of a lone parent's first child, under their own cap (which covers two halves) */
     loneParentHalves: number;
-    /** Half shares given for a disability: they carry a complement when the cap applies */
+    /** Half shares given for a disability, or to a veteran or a war widow: they carry a complement when the cap applies */
     disabilityHalves: number;
     /** The half share of box L, under its own cap */
     formerLoneParent: boolean;
@@ -80,9 +84,11 @@ export function frShares(facts: FrShareFacts): FrShares {
         : 0;
     const dependantsDisabled = HALF * (facts.disabledExclusive + facts.disabledOthers) + QUARTER * facts.disabledShared;
     const ownDisabled = HALF * ((facts.disabled ? 1 : 0) + (couple && facts.partnerDisabled ? 1 : 0));
-    const disability = dependantsDisabled + ownDisabled;
-    // A disability gives the half share first: box L would not add a second one
-    const formerLoneParent = alone && !hasDependants && facts.formerSingleParent && !facts.disabled;
+    // One half share at most, never on top of a disability; a person alone loses it with someone in charge (CGI, art. 195, 1 and 6)
+    const veteran = ownDisabled === 0 && (couple ? facts.veteran : (facts.veteran || facts.warWidow) && !hasDependants) ? HALF : 0;
+    const disability = dependantsDisabled + ownDisabled + veteran;
+    // That half share comes first: box L would not add a second one
+    const formerLoneParent = alone && !hasDependants && facts.formerSingleParent && ownDisabled + veteran === 0;
     const shares = (couple || widowed ? 2 : 1) + children + loneParent + disability + (formerLoneParent ? HALF : 0);
     const base = couple ? 2 : 1;
     // The lone parent's cap covers the two halves of the first child, or the four quarters of the first two
@@ -119,8 +125,18 @@ function claimedBy(year: HouseholdYear, who: 'self' | 'partner'): DependantYear[
 
 const inCharge = (dependant: DependantYear): boolean => dependant.care === 'full' || dependant.care === 'shared' || dependant.care === 'attached';
 
+/** Age at the end of the year from which a veteran's card gives a half share */
+const VETERAN_AGE = 74;
+
+/** Whether a half share comes from a veteran's card or a war pension, theirs or their partner's: without a birth date, no. */
+export function countsAsVeteran(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): boolean {
+    const oldEnough = (birthDate?: string): boolean => birthDate !== undefined && ageOn(birthDate, `${taxYear}-12-31`) >= VETERAN_AGE;
+    const partner = filesTogether(year) || partnerDied(year) ? members.find(member => member.id === partnerIdOf(year)) : undefined;
+    return (Boolean(year.veteran) && oldEnough(year.birthDate)) || (Boolean(year.partnerVeteran) && oldEnough(partner?.birthDate));
+}
+
 /** The shares of a year's household; null for a student attached to their parents, who has none of their own. */
-export function frSharesOf(members: readonly HouseholdMember[], year: HouseholdYear): FrShares | null {
+export function frSharesOf(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): FrShares | null {
     if (year.filing === 'attached') return null;
     const relation = new Map(members.map(member => [member.id, member.relation]));
     const counted = claimedBy(year, 'self').filter(inCharge);
@@ -141,6 +157,8 @@ export function frSharesOf(members: readonly HouseholdMember[], year: HouseholdY
         formerSingleParent: livesAlone(year) && Boolean(year.raisedChildAlone),
         disabled: Boolean(year.disabled),
         partnerDisabled: Boolean(year.partnerDisabled),
+        veteran: countsAsVeteran(members, year, taxYear),
+        warWidow: Boolean(year.warWidow),
     });
 }
 
@@ -178,7 +196,7 @@ export function frReturns(members: readonly HouseholdMember[], year: HouseholdYe
     const partner = members.find(member => member.id === partnerId);
     if (!filesApart(year) || !partner) return [own];
     const {
-        partnerId: _partnerId, partnerStatus, partnerDisabled, partnerStudying, disabled: _disabled, studying: _studying, birthDate: _birthDate,
+        partnerId: _partnerId, partnerStatus, partnerDisabled, partnerStudying, partnerVeteran, veteran: _veteran, warWidow: _warWidow, disabled: _disabled, studying: _studying, birthDate: _birthDate,
         livesAlone: _livesAlone, raisedChildAlone: _raisedChildAlone, parents: _parents, ...common
     } = year;
     const dependants = claimedBy(year, 'partner');
@@ -188,7 +206,8 @@ export function frReturns(members: readonly HouseholdMember[], year: HouseholdYe
         id: 'partner', main: partnerId, members: [partnerId, ...onReturn(theirs)],
         household: {
             ...common, filing: 'own', status: isUnion(year.status) ? year.status : partnerStatus ?? 'single', dependants,
-            ...(partnerDisabled ? { disabled: true } : {}), ...(partnerStudying ? { studying: true } : {}), ...(partner.birthDate ? { birthDate: partner.birthDate } : {}),
+            ...(partnerDisabled ? { disabled: true } : {}), ...(partnerStudying ? { studying: true } : {}),
+            ...(partnerVeteran ? { veteran: true } : {}), ...(partner.birthDate ? { birthDate: partner.birthDate } : {}),
         },
     }];
 }
@@ -220,6 +239,7 @@ export function frDependantCares(member: HouseholdMember, facts: { studying: boo
 export function frHouseholdIssues(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string, youth: YouthRules): HouseholdIssue[] {
     const issues: HouseholdIssue[] = [];
     if (hasPartner(year) && !members.some(member => member.id === partnerIdOf(year))) issues.push({ key: 'partnerMissing' });
+    if ((year.veteran || year.partnerVeteran) && !countsAsVeteran(members, year, taxYear)) issues.push({ key: 'veteranAge' });
     for (const dependant of year.dependants) {
         const member = members.find(item => item.id === dependant.memberId);
         if (!member) continue;
@@ -232,8 +252,8 @@ export function frHouseholdIssues(members: readonly HouseholdMember[], year: Hou
 }
 
 /** The profile the year's calculation uses: the shares of the household replace the number typed by hand. */
-export function withFrHousehold(profile: FrTaxProfile, members: readonly HouseholdMember[], year: HouseholdYear): FrTaxProfile {
-    const shares = frSharesOf(members, year);
+export function withFrHousehold(profile: FrTaxProfile, members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): FrTaxProfile {
+    const shares = frSharesOf(members, year, taxYear);
     return {
         ...profile,
         familyStatus: year.status === 'civil_partnership' ? 'pacs' : year.status,
@@ -254,12 +274,12 @@ export function frAttachable(members: readonly HouseholdMember[], year: Househol
 }
 
 export const frHousehold: HouseholdSpec<FrTaxProfile> = {
-    questions: ['separateReturns', 'livesAlone', 'raisedChildAlone', 'disabled', 'studying', 'filing', 'schooling', 'support', 'separation', 'death'],
+    questions: ['separateReturns', 'livesAlone', 'raisedChildAlone', 'disabled', 'studying', 'filing', 'schooling', 'support', 'separation', 'death', 'veteran'],
     applyTo: withFrHousehold,
     returnMembers: frReturnMembers,
     returns: frReturns,
     attachable: (members, year, taxYear) => frAttachable(members, year, taxYear, youthRules(taxYear)),
     cares: (member, facts, taxYear) => frDependantCares(member, facts, taxYear, youthRules(taxYear)),
     issues: (members, year, taxYear) => frHouseholdIssues(members, year, taxYear, youthRules(taxYear)),
-    shares: (members, year) => frSharesOf(members, year)?.shares ?? null,
+    shares: (members, year, taxYear) => frSharesOf(members, year, taxYear)?.shares ?? null,
 };

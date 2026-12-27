@@ -1,0 +1,10 @@
+{
+  "id": "impot_revenu.credits_impots.plaf_nich.plafond",
+  "values": {
+    "2009-01-01": 25000,
+    "2010-01-01": 20000,
+    "2011-01-01": 18000,
+    "2013-01-01": 10000
+  },
+  "lastValueStillValidOn": "2025-02-24"
+}

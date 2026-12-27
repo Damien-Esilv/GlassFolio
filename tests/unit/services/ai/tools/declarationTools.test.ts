@@ -37,6 +37,7 @@ interface Progress {
     amounts: Array<Record<string, unknown> & { concept: string }>;
     emptyBoxes?: Array<{ concept: string; box: string; label: string }>;
     rentals: Array<Record<string, unknown> & { id: string }>;
+    businesses: Array<Record<string, unknown> & { id: string }>;
     documents: Array<{ kind: string; title: string; received: boolean }>;
     pointsToCheck: Array<{ explanation: string }>;
 }
@@ -48,7 +49,7 @@ const amountOf = async (concept: string) => (await progress()).amounts.find(item
 const salary = (amount: number, fields: Record<string, unknown> = {}) =>
     run('set_earned_income', { taxYear: '2025', mode: 'replace', lines: [{ kind: 'salary', label: 'ACME', amount, ...fields }] });
 
-const CHANGING = ['set_household', 'set_account_holder', 'set_rental_year', 'set_declaration_amount', 'confirm_declaration_item'];
+const CHANGING = ['set_household', 'set_account_holder', 'set_rental_year', 'set_business_year', 'set_declaration_amount', 'confirm_declaration_item'];
 const TOOLS = ['get_declaration_progress', 'get_best_declaration', ...CHANGING];
 
 describe('declaration AI tools', () => {
@@ -56,7 +57,7 @@ describe('declaration AI tools', () => {
     beforeEach(() => {
         aiToolRegistry.clear();
         registerAllStandardTools();
-        for (const key of ['glassfolio_tax_declarations', 'glassfolio_household', 'glassfolio_earned_income', 'glassfolio_rental_income', 'glassfolio_tax_documents']) appStorage.removeItem(key);
+        for (const key of ['glassfolio_tax_declarations', 'glassfolio_household', 'glassfolio_earned_income', 'glassfolio_rental_income', 'glassfolio_business_income', 'glassfolio_tax_documents']) appStorage.removeItem(key);
         stored.user = { id: 'u', preferences: { fiscalProfile: FR } };
         taxReportService.clearCache();
         accounts = [{ id: 'mine', ownerId: 'u', instituteId: 'bank', name: 'Savings', type: 'savings', defaultCurrency: 'EUR', wrapperType: 'CTO' } as Account];
@@ -159,6 +160,42 @@ describe('declaration AI tools', () => {
         expect(await run('set_rental_year', { taxYear: '2025', name: 'X', kind: 'unfurnished', holderId: 'partner', amounts: { rents: 1 } })).toMatchObject({ success: false, error: 'unknown_person' });
     });
 
+    it('records a micro-business, then corrects one figure and one answer (TGLA-413)', async () => {
+        await salary(30_000);
+        const saved = await run<{ id: string }>('set_business_year', { taxYear: '2025', name: 'Design', kind: 'micro', amounts: { liberal: 12_000 }, flags: ['flatTax'] });
+        expect(saved).toMatchObject({ success: true, name: 'Design', taxYear: '2025', flags: ['flatTax'] });
+        expect(await amountOf('flat_tax_liberal_receipts')).toMatchObject({ box: '5TE', amount: 12_000, correctWith: 'set_business_year' });
+        await run('set_business_year', { taxYear: '2025', id: saved.id, amounts: { liberal: 13_000 } });
+        await run('set_business_year', { taxYear: '2025', id: saved.id, flags: [] });
+        const { businesses } = await progress();
+        expect(businesses).toEqual([{ id: saved.id, name: 'Design', kind: 'micro', holderId: 'self', amounts: { liberal: 13_000 }, flags: [] }]);
+        expect(await amountOf('micro_liberal_receipts')).toMatchObject({ box: '5HQ', amount: 13_000 });
+        expect(await run('set_declaration_amount', { taxYear: '2025', concept: 'micro_liberal_receipts', amount: 1 })).toEqual({ success: false, error: 'computed_from_businesses' });
+    });
+
+    it('refuses a business the country does not know', async () => {
+        expect(await run('set_business_year', { taxYear: '2025', id: 'nope', amounts: { liberal: 1 } })).toEqual({ success: false, error: 'not_found' });
+        expect(await run('set_business_year', { taxYear: '2025', name: 'X', kind: 'trade', amounts: { turnover: 1 } })).toMatchObject({ success: false, error: 'invalid_kind', supported: expect.arrayContaining(['micro']) });
+        expect(await run('set_business_year', { taxYear: '2025', name: 'X', kind: 'micro', amounts: { turnover: 1 } })).toMatchObject({ success: false, error: 'invalid_amount', supported: ['sales', 'services', 'liberal'] });
+        expect(await run('set_business_year', { taxYear: '2025', name: 'X', kind: 'micro', amounts: {}, flags: ['accruals'] })).toMatchObject({ success: false, error: 'invalid_flag', supported: expect.arrayContaining(['flatTax']) });
+        expect(await run('set_business_year', { taxYear: '2025', name: 'X', kind: 'micro', amounts: {}, holderId: 'partner' })).toMatchObject({ success: false, error: 'unknown_person' });
+        expect(await run('set_business_year', { taxYear: '2025', name: 'X', kind: 'micro', amounts: {}, startDate: '2024-06-01' })).toMatchObject({ success: false, error: 'invalid_date' });
+    });
+
+    it('fills what only one country asks: a student loan, a residence, a veteran (TGLA-412, TGLA-415, TGLA-421)', async () => {
+        await run('set_household', { taxYear: '2025', birthDate: '1945-02-01', veteran: true });
+        expect(householdService.yearOf('FR', '2025')).toMatchObject({ veteran: true });
+        expect((await progress()).household.shares).toBe(1.5);
+        stored.user = { id: 'u', preferences: { fiscalProfile: UK } };
+        await run('set_household', { taxYear: '2025-26', blind: true, studentLoan: { plan: 'plan2' }, residence: { status: 'arrived', date: '2025-09-01', newcomer: true } });
+        await run('set_household', { taxYear: '2025-26', studentLoan: { postgraduate: true } });
+        expect(householdService.yearOf('UK', '2025-26')).toMatchObject({ blind: true, studentLoan: { plan: 'plan2', postgraduate: true }, residence: { status: 'arrived', date: '2025-09-01', newcomer: true } });
+        await run('set_household', { taxYear: '2025-26', blind: false, studentLoan: { plan: '', postgraduate: false }, residence: { status: '', newcomer: false } });
+        const cleared = householdService.yearOf('UK', '2025-26');
+        for (const fact of ['blind', 'studentLoan', 'residence']) expect(cleared, fact).not.toHaveProperty(fact);
+        expect(await run('set_household', { taxYear: '2025-26', studentLoan: { plan: 'plan9' } })).toMatchObject({ success: false, error: 'invalid_plan', supported: expect.arrayContaining(['plan2']) });
+    });
+
     it('types an amount in a box, and goes back to the app figure', async () => {
         await salary(30_000);
         expect(await run('set_declaration_amount', { taxYear: '2025', concept: 'other_investment_income', amount: 2_050 })).toMatchObject({ success: true, box: '2TR', amount: 2_050, source: 'manual' });
@@ -247,7 +284,7 @@ describe('what the user reads before approving', () => {
     beforeEach(async () => {
         aiToolRegistry.clear();
         registerAllStandardTools();
-        for (const key of ['glassfolio_household', 'glassfolio_rental_income']) appStorage.removeItem(key);
+        for (const key of ['glassfolio_household', 'glassfolio_rental_income', 'glassfolio_business_income']) appStorage.removeItem(key);
         stored.user = { id: 'u', preferences: { fiscalProfile: FR } };
         vi.spyOn(db, 'getAccounts').mockReturnValue([{ id: 'mine', name: 'Livret' } as Account]);
         await run('set_household', { taxYear: '2025', status: 'married', partner: { name: 'Alex' }, people: [{ relation: 'child', name: 'Lou', birthDate: '2015-02-03', care: 'full' }] });
@@ -273,6 +310,15 @@ describe('what the user reads before approving', () => {
         ]);
         expect(read('set_earned_income', { taxYear: '2025', mode: 'add', lines: [{ kind: 'salary', label: 'ACME', amount: 9000, nature: 'student_job', memberId: 'partner' }] })[2])
             .toBe('Lignes : Type: Salaire · Libellé: ACME · Montant: 9000 · Nature: Job étudiant · Personne: Alex');
+    });
+
+    it('reads a business and the new facts of the household in words', () => {
+        expect(read('set_business_year', { name: 'Design', kind: 'micro', amounts: { liberal: 12000 }, flags: ['flatTax'], startDate: '2025-03-01' })).toEqual([
+            'Nom : Design', "Type : Micro-entreprise (auto-entrepreneur)", 'Montants : Activité libérale (BNC): 12000', "Réponses : J'ai choisi le versement libératoire", 'Date de début : 2025-03-01',
+        ]);
+        expect(read('set_household', { studentLoan: { plan: 'plan2' }, residence: { status: 'arrived', date: '2025-09-01' } })).toEqual([
+            'Prêt étudiant : Plan: Plan 2 : Angleterre de 2012 à 2023, ou pays de Galles depuis 2012', "Où vous viviez : Situation: Je suis arrivé au Royaume-Uni · Date: 2025-09-01",
+        ]);
     });
 
     it('hides nothing it does not know', () => {

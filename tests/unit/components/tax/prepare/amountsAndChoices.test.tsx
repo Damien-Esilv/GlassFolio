@@ -133,7 +133,7 @@ describe('BestStep', () => {
         // Being attached costs this family less: the page does not say the return is already the cheapest
         expect(screen.getByText('tax:prepare.choices.noSavingButHousehold')).toBeInTheDocument();
         expect(screen.queryByText('tax:prepare.choices.noSaving')).not.toBeInTheDocument();
-        fireEvent.click(screen.getByText('tax:prepare.choices.settle'));
+        fireEvent.click(screen.getByText('tax:prepare.choices.settleIn.household'));
         expect(goTo).toHaveBeenCalledWith('household');
     });
 });

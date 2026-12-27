@@ -14,6 +14,7 @@ import {
 } from '../../../services/tax/household/household';
 import { householdService } from '../../../services/tax/household/householdService';
 import { usePersonName } from '../../../hooks/usePersonName';
+import { ResidenceCard, StudentLoanCard } from './HouseholdCountryCards';
 import { Card, CheckField, readAmount, SelectField, TextField } from './shared';
 
 interface Draft {
@@ -136,7 +137,7 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
     // What contradicts the situation is left out, as it will be once saved
     const effective: HouseholdYearView = { ...consistentYear(year), filing: attached ? 'attached' : 'own' };
     const filesTwo = spec.returns(members, effective, taxYear).some(({ id }) => id === 'partner');
-    const shares = spec.shares(members, effective);
+    const shares = spec.shares(members, effective, taxYear);
     const issues = spec.issues(members, effective, taxYear);
 
     const submit = async (event: React.FormEvent): Promise<void> => {
@@ -198,12 +199,18 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
                 <div className="space-y-2">
                     {asks('studying') && <CheckField label={t('tax:household.studying')} hint={t('tax:household.studyingHint')} checked={Boolean(year.studying)} onChange={studying => setYear({ studying })} />}
                     {asks('disabled') && <CheckField label={t('tax:household.disabled')} hint={t('tax:household.disabledHint')} checked={Boolean(year.disabled)} onChange={disabled => setYear({ disabled })} />}
+                    {asks('blind') && <CheckField label={t('tax:household.blind')} hint={t('tax:household.blindHint')} checked={Boolean(year.blind)} onChange={blind => setYear({ blind })} />}
+                    {asks('veteran') && <CheckField label={t('tax:household.veteran')} hint={t('tax:household.veteranHint')} checked={Boolean(year.veteran)} onChange={veteran => setYear({ veteran })} />}
+                    {asks('veteran') && !union && <CheckField label={t('tax:household.warWidow')} checked={Boolean(year.warWidow)} onChange={warWidow => setYear({ warWidow })} />}
                     {asks('livesAlone') && !union && !together && <CheckField label={t('tax:household.livesAlone')} hint={t('tax:household.livesAloneHint')} checked={Boolean(year.livesAlone)} onChange={livesAlone => setYear({ livesAlone })} />}
                     {asks('raisedChildAlone') && !union && !together && year.livesAlone && year.dependants.length === 0 && (
                         <CheckField label={t('tax:household.raisedChildAlone')} hint={t('tax:household.raisedChildAloneHint')} checked={Boolean(year.raisedChildAlone)} onChange={raisedChildAlone => setYear({ raisedChildAlone })} />
                     )}
                 </div>
             </Card>
+
+            {asks('studentLoan') && <StudentLoanCard year={year} plans={spec.loanPlans?.(taxYear) ?? []} onChange={setYear} />}
+            {asks('residence') && <ResidenceCard year={year} onChange={setYear} />}
 
             {attachable && (
                 <Card id="household-parents" title={t(union ? 'tax:household.parents.coupleTitle' : 'tax:household.parents.title')} intro={t(union ? 'tax:household.parents.coupleIntro' : 'tax:household.parents.intro')}>
@@ -234,6 +241,8 @@ export const HouseholdForm: React.FC<{ jurisdiction: JurisdictionId; taxYear: st
                     <div className="space-y-2">
                         {asks('separateReturns') && union && year.unionDate && !attached && <CheckField label={t('tax:household.separateReturns')} hint={t('tax:household.separateReturnsHint')} checked={Boolean(year.separateReturns)} onChange={separateReturns => setYear({ separateReturns })} />}
                         {asks('disabled') && <CheckField label={t('tax:household.partnerDisabled')} checked={Boolean(year.partnerDisabled)} onChange={partnerDisabled => setYear({ partnerDisabled })} />}
+                        {asks('blind') && union && <CheckField label={t('tax:household.partnerBlind')} checked={Boolean(year.partnerBlind)} onChange={partnerBlind => setYear({ partnerBlind })} />}
+                        {asks('veteran') && union && <CheckField label={t('tax:household.partnerVeteran')} checked={Boolean(year.partnerVeteran)} onChange={partnerVeteran => setYear({ partnerVeteran })} />}
                         {asks('studying') && <CheckField label={t('tax:household.partnerStudying')} checked={Boolean(year.partnerStudying)} onChange={partnerStudying => setYear({ partnerStudying })} />}
                     </div>
                     {draft.known.includes(partnerId) && <Button type="button" size="sm" variant="ghost" onClick={() => setPartner(householdService.newPartnerId())}><UserPlus size={14} aria-hidden="true" />{t('tax:household.otherPartner')}</Button>}

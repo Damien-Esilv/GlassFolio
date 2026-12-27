@@ -14,6 +14,7 @@ import { rateText } from '../../tax/export/rateText';
 import { listRegistryBoxes, resolveRegistryEntry } from '../../tax/registry/loadRegistry';
 import { listParams } from '../../tax/registry/schema';
 import { RENTAL_FIELDS } from '../../tax/rental/rentalYear';
+import { businessYearService } from '../../tax/business/businessYearService';
 import { rentalYearService } from '../../tax/rental/rentalYearService';
 import { windfallService } from '../../tax/windfall/windfallService';
 
@@ -22,14 +23,16 @@ const FIELDS = 'ai:actionCard.fields.';
 
 /** Where the words of a parameter's values are, when they are not free text */
 const VALUE_KEYS: Readonly<Record<string, readonly string[]>> = {
-  status: ['tax:household.statuses.FR.'],
+  status: ['tax:household.statuses.FR.', 'tax:household.residence.statuses.'],
+  plan: ['tax:household.studentLoan.plans.'],
+  flags: ['tax:business.flags.'],
   partnerStatus: ['tax:household.statuses.FR.'],
   lastUnion: ['tax:household.lastUnions.'],
   relation: ['tax:household.relations.'],
   care: ['tax:household.cares.'],
   schooling: ['tax:household.schoolingLevels.'],
   filing: ['tax:prepare.choices.filing.options.'],
-  kind: ['tax:rental.kinds.', 'tax:earnedIncome.kinds.', 'tax:windfall.kinds.'],
+  kind: ['tax:rental.kinds.', 'tax:business.kinds.', 'tax:earnedIncome.kinds.', 'tax:windfall.kinds.'],
   tie: ['tax:windfall.ties.'],
   goods: ['tax:windfall.goods.'],
   action: ['ai:actionCard.rateActions.'],
@@ -45,7 +48,15 @@ const VALUE_KEYS: Readonly<Record<string, readonly string[]>> = {
 const PARTNER_WORDS: Readonly<Record<string, string>> = { returnId: 'tax:prepare.returns.', childOf: 'tax:household.parentsOf.', claimedBy: 'tax:household.claims.' };
 const PERSON_KEYS: ReadonlySet<string> = new Set(['memberId', 'holderId', 'personId', 'notDependants']);
 
-export function declarationPreview(params: Record<string, unknown>, context?: AIExecutionContext): AIParameterSummary[] {
+/** What a tool's figures and its id are about, when they are not a let property's */
+interface PreviewSubject { fields: string; id: string }
+const RENTAL: PreviewSubject = { fields: 'tax:rental.fields.', id: 'property' };
+const BUSINESS: PreviewSubject = { fields: 'tax:business.fields.', id: 'business' };
+
+export const declarationPreview = (params: Record<string, unknown>, context?: AIExecutionContext): AIParameterSummary[] => preview(params, context, RENTAL);
+export const businessPreview = (params: Record<string, unknown>, context?: AIExecutionContext): AIParameterSummary[] => preview(params, context, BUSINESS);
+
+function preview(params: Record<string, unknown>, context: AIExecutionContext | undefined, subject: PreviewSubject): AIParameterSummary[] {
   const lng = context?.language ?? i18n.language;
   const word = (key: string): string | undefined => (i18n.exists(key, { lng }) ? String(i18n.t(key, { lng })) : undefined);
 
@@ -93,21 +104,21 @@ export function declarationPreview(params: Record<string, unknown>, context?: AI
     const title = `tax:reminders.items.${key}.title`;
     return key === 'windfall' ? windfall(about) : word(title) && String(i18n.t(title, { lng, year: about }));
   };
-  const property = (id: string): string | undefined => {
+  const recorded = (id: string, service: typeof rentalYearService | typeof businessYearService): string | undefined => {
     for (const { id: country, taxYear } of listAvailableJurisdictions()) {
       for (const year of taxYear.supported(new Date().toISOString().slice(0, 10))) {
-        const found = rentalYearService.ofYear(country, year).find(rental => rental.id === id);
+        const found = service.ofYear(country, year).find(record => record.id === id);
         if (found) return found.name;
       }
     }
     return undefined;
   };
 
-  const label = (key: string): string => {
+  const label = (key: string, parent?: string): string => {
     // « amount » is a quantity for the operations of the portfolio, a sum of money here
     if (key === 'amount') return word('tax:prepare.amounts.value') ?? key;
-    if ((RENTAL_FIELDS as readonly string[]).includes(key)) return word(`tax:rental.fields.${key}`) ?? key;
-    return word(`${FIELDS}${key}`) ?? key;
+    if (parent === 'amounts' || (RENTAL_FIELDS as readonly string[]).includes(key)) return word(`${subject.fields}${key}`) ?? word(`${FIELDS}${key}`) ?? key;
+    return word(`${FIELDS}${key}`) ?? word(`${subject.fields}${key}`) ?? key;
   };
   const named = (key: string, value: string): string | undefined => {
     if (PERSON_KEYS.has(key)) return person(value);
@@ -115,7 +126,8 @@ export function declarationPreview(params: Record<string, unknown>, context?: AI
     if (key === 'accountId') return db.getAccounts().find(account => account.id === value)?.name;
     if (key === 'liabilityId') return db.getLiabilities().find(liability => liability.id === value)?.name;
     if (key === 'propertyId' || key === 'instrumentId') return db.getInstruments().find(instrument => instrument.id === value)?.name;
-    if (key === 'property') return property(value);
+    if (key === 'property') return recorded(value, rentalYearService);
+    if (key === 'business') return recorded(value, businessYearService);
     if (key === 'windfallId') return windfall(value);
     if (key === 'reminderId') return reminder(value);
     if (key === 'path') return rate(value)?.name;
@@ -139,7 +151,7 @@ export function declarationPreview(params: Record<string, unknown>, context?: AI
       return Object.entries(value).filter(([, part]) => !isEmpty(part)).map(([name, part]) => {
         // The id of an element of `people` is a person's
         const field = name === 'id' ? 'personId' : name;
-        return `${label(field)}: ${describe(field, part)}`;
+        return `${label(field, key)}: ${describe(field, part)}`;
       }).join(' · ');
     }
     if (key === 'value' && typeof params.path === 'string') return rate(params.path)?.words(value) ?? String(value);
@@ -150,7 +162,7 @@ export function declarationPreview(params: Record<string, unknown>, context?: AI
 
   // An empty text removes a fact: it is shown as such
   return Object.entries(params).filter(([, value]) => value !== undefined && value !== null).map(([name, value]) => {
-    const key = name === 'id' ? 'property' : name;
+    const key = name === 'id' ? subject.id : name;
     return { label: label(key), values: Array.isArray(value) ? value.map(item => describe(key, item)) : [describe(key, value) || '—'] };
   });
 }

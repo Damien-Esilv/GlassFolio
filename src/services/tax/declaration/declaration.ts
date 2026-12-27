@@ -10,6 +10,7 @@ import type { EarnedIncomeYear } from '../engine/earnedIncome';
 import type { TaxDocument } from '../documents/taxDocumentService';
 import type { TaxDocumentKind } from '../documents/taxDocument';
 import type { HouseholdMember, HouseholdYear, ReturnClaim, ReturnPeriod } from '../household/household';
+import type { BusinessYear } from '../business/businessYear';
 import type { RentalKind, RentalYear } from '../rental/rentalYear';
 import type { WindfallView } from '../windfall/windfall';
 import type { JurisdictionId } from '../jurisdictions/types';
@@ -126,8 +127,8 @@ export interface DeclarationField {
 }
 
 export interface DeclaredAmount extends MergedAmount, Omit<DeclarationField, 'concept'> {
-    /** Worked out from the let properties: corrected there, not here */
-    derived?: boolean;
+    /** Worked out from the let properties or the businesses: corrected there, not here */
+    derived?: 'rental' | 'business';
 }
 
 export interface DeclarationChoiceOption {
@@ -225,6 +226,7 @@ export interface ReturnData {
     report: TaxReport;
     earnedIncome: EarnedIncomeYear;
     rentals: RentalYear[];
+    businesses: BusinessYear[];
     /** Members it covers; null while the household is unknown */
     members: readonly string[] | null;
 }
@@ -253,6 +255,10 @@ export interface DeclarationContext extends ReturnData {
     documents: readonly TaxDocument[];
     /** The tax notice of the year before */
     previousNotice?: TaxDocument;
+    /** The one before that: some rights depend on it */
+    noticeTwoYearsBefore?: TaxDocument;
+    /** Businesses of the two years before: some limits look back */
+    earlierBusinesses?: readonly BusinessYear[];
     /** Charges and credits spotted in the cash flow */
     spotted: readonly AppAmount[];
     /** Money received once: hardly ever income, sometimes declared apart */

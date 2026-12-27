@@ -39,6 +39,7 @@ export interface WhatIfYear {
 
 export interface WhatIfContext {
     taxYear: string;
+    subdivisionId?: string | null;
     household: HouseholdYear;
     members: readonly HouseholdMember[];
     birthDates: Readonly<Record<string, string>>;

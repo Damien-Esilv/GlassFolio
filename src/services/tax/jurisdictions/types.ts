@@ -16,6 +16,7 @@ import type { GuideTopic } from '../engine/guide';
 import type { EarnedIncomeKind, EarnedIncomeNature, EarnedIncomeYear } from '../engine/earnedIncome';
 import type { PayslipKind } from '../documents/payslip';
 import type { RealEstateDetails } from '../../../types/assetDetails';
+import type { BusinessSpec } from '../business/businessYear';
 import type { RentalField, RentalKind } from '../rental/rentalYear';
 import type { DeclarationSpec } from '../declaration/declaration';
 import type { DependantCare, HouseholdMember, HouseholdYear, ReturnPeriod } from '../household/household';
@@ -42,8 +43,6 @@ export interface SubdivisionSpec {
     options(): SubdivisionOption[];
     /** Short tag shown next to the choice (France: the online-declaration zone) */
     badgeKey?(id: string): string | undefined;
-    /** Options listed but not computed yet: the settings warn about them */
-    isSupported(id: string): boolean;
 }
 
 interface FieldBase<K extends string> {
@@ -96,12 +95,13 @@ export interface EarnedIncomeSpec {
 
 /** Something that does not hold together in a year's household: `tax:household.issues.<key>`. */
 export interface HouseholdIssue {
-    key: 'partnerMissing' | 'careNotAllowed' | 'birthDateMissing';
+    key: 'partnerMissing' | 'careNotAllowed' | 'birthDateMissing' | 'veteranAge';
     memberId?: string;
 }
 
 /** Questions about the household a country needs; the page asks only these (Epic E58 — TGLA-378). */
-export type HouseholdQuestion = 'separateReturns' | 'livesAlone' | 'raisedChildAlone' | 'disabled' | 'studying' | 'filing' | 'schooling' | 'support' | 'separation' | 'death';
+export type HouseholdQuestion = 'separateReturns' | 'livesAlone' | 'raisedChildAlone' | 'disabled' | 'studying' | 'filing' | 'schooling' | 'support' | 'separation' | 'death'
+    | 'blind' | 'studentLoan' | 'residence' | 'veteran';
 
 /** One of the returns a household files for a year (Epic E59 — TGLA-388). */
 export interface ReturnPlan {
@@ -121,8 +121,10 @@ export type ReturnId = 'own' | 'partner' | 'before' | 'after';
 /** What a jurisdiction reads from the household of a year. */
 export interface HouseholdSpec<P extends object> {
     questions: readonly HouseholdQuestion[];
+    /** Student loan plans repaid through the return of a year; absent where there is no such thing */
+    loanPlans?(taxYear: string): readonly string[];
     /** The profile the year is computed with */
-    applyTo(profile: P, members: readonly HouseholdMember[], year: HouseholdYear): P;
+    applyTo(profile: P, members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): P;
     /** Everyone whose income and accounts go on the user's return (on both, the year of a death) */
     returnMembers(year: HouseholdYear): string[];
     /** The returns of the year the app can prepare; the first one is shown first */
@@ -133,7 +135,7 @@ export interface HouseholdSpec<P extends object> {
     cares(member: HouseholdMember, facts: { studying: boolean; disabled: boolean }, taxYear: string): DependantCare[];
     issues(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): HouseholdIssue[];
     /** Shares of the household (France); null where there is no such thing */
-    shares(members: readonly HouseholdMember[], year: HouseholdYear): number | null;
+    shares(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): number | null;
 }
 
 export interface TaxJurisdictionModule<P extends object = object> {
@@ -166,6 +168,8 @@ export interface TaxJurisdictionModule<P extends object = object> {
     rentalChargesApart(kind: RentalKind): boolean;
     /** Figures asked for each kind of letting */
     rentalFields(kind: RentalKind): readonly RentalField[];
+    /** Businesses of the self-employed: their kinds, and what each one needs (Epic E63) */
+    business: BusinessSpec;
     /** The year's return, prepared from every source, and the cheapest way to file it (Epic E58) */
     declaration: DeclarationSpec;
     /** Gifts, estates, winnings: whether they are taxed, and what to declare (Epic E59 — TGLA-390) */
@@ -177,11 +181,12 @@ export interface TaxJurisdictionModule<P extends object = object> {
     calendar(taxYear: string, subdivisionId?: string): Deadline[];
     /**
      * The year's report: pure, from the journal and the profile, every rate from the registry. `earnedIncome`: salaries,
-     * benefits and pensions of the year (TGLA-374); absent, the profile's single figure is used. `main`, `period`: the
+     * benefits and pensions of the year (TGLA-374); absent, the profile's single figure is used. `businessProfit`: what the
+     * businesses add to it (TGLA-413). `main`, `period`: the
      * person and the part of the year of one return, when a household files several (TGLA-388).
      */
     compute(input: TaxComputationInput, options: {
-        taxYear: string; profile: P; subdivisionId?: string | null; earnedIncome?: EarnedIncomeYear; birthDates?: Readonly<Record<string, string>>;
+        taxYear: string; profile: P; subdivisionId?: string | null; earnedIncome?: EarnedIncomeYear; businessProfit?: number; birthDates?: Readonly<Record<string, string>>;
         main?: string; period?: ReturnPeriod;
     }): TaxReport;
     /** What one more gain would add to the tax of the year of a report */

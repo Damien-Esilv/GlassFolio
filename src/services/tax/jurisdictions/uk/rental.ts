@@ -30,6 +30,8 @@ export interface UkRentalInput {
     replacements?: readonly ReplacementItem[];
     /** The profile's other taxable income */
     otherIncome: number;
+    /** Taxed with the Scottish bands */
+    scottish?: boolean;
     /** Property losses of earlier years, set only against this property business */
     lossesBroughtForward?: number;
 }
@@ -62,7 +64,7 @@ export function compareUkRental(input: UkRentalInput, taxYear: string): UkRental
     const rents = Math.max(0, input.rents);
     const other = Math.max(0, input.otherIncome);
     const marginal = (profit: number): number => profit > 0
-        ? computeUkIncomeTax({ otherIncome: other, miscIncome: profit, savings: 0, dividends: 0 }, params).miscTax
+        ? computeUkIncomeTax({ otherIncome: other, miscIncome: profit, savings: 0, dividends: 0, scottish: input.scottish }, params).miscTax
         : 0;
 
     const replacements = (input.replacements ?? []).filter(item => item.hasReceipt && item.cost > 0);

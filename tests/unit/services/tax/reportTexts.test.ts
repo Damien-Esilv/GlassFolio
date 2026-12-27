@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Account, Institute, Instrument, UnifiedTransaction } from '../../../../src/types/types.backend';
 import type { TaxReport } from '../../../../src/services/tax/engine/report';
 import { computeFrReport } from '../../../../src/services/tax/jurisdictions/fr/compute';
+import { boxLabel } from '../../../../src/services/tax/jurisdictions/uk/pages';
 import { computeUkReport } from '../../../../src/services/tax/jurisdictions/uk/compute';
 import { summarizeEarnedIncome } from '../../../../src/services/tax/engine/earnedIncome';
 import { getRegistryEntry, listRegistryTaxYears } from '../../../../src/services/tax/registry/loadRegistry';
@@ -111,6 +112,11 @@ const input = {
     rateLookup: (currency: string) => (currency === 'JPY' ? undefined : { rate: 1, estimated: false }),
     cryptoPriceAt: (symbol: string) => ({ ETH: 2000, SOL: 100 } as Record<string, number>)[symbol],
 };
+/** Group and name of a box in `report.boxes`: a number may hold dots, a group never does */
+const ukBoxName = (box: Parameters<typeof boxLabel>[0]): string[] => {
+    const path = boxLabel(box).replace('tax:report.boxes.', '');
+    return [path.slice(0, path.indexOf('.')), path.slice(path.indexOf('.') + 1)];
+};
 const keysOf = (report: TaxReport): string[] => report.anomalies.map(anomaly => anomaly.key).sort();
 
 describe('texts of a report', () => {
@@ -137,8 +143,10 @@ describe('texts of the forms', () => {
     it('names every box of the registry, in both languages', () => {
         const gaps = (['FR', 'UK'] as const).flatMap(country => listRegistryTaxYears(country).flatMap(year => getRegistryEntry(country, year)!.forms.flatMap(({ formId, boxId, concept }) =>
             [enTax, frTax].flatMap(texts => {
-                const labels = (texts.report.boxes as Record<string, Record<string, string>>)[formId] ?? {};
-                return labels[boxId] ?? labels[concept] ? [] : [`${formId} ${boxId} ${concept}`];
+                const boxes = texts.report.boxes as Record<string, Record<string, string>>;
+                // The name the British return itself shows: some pages share theirs
+                const name = country === 'UK' ? ukBoxName({ formId, boxId, concept }) : [formId, boxId in (boxes[formId] ?? {}) ? boxId : concept];
+                return boxes[name[0]]?.[name[1]] ? [] : [name.join(' ')];
             }))));
         expect([...new Set(gaps)]).toEqual([]);
     });

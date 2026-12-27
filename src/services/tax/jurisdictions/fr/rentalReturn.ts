@@ -4,10 +4,11 @@
  * without a home let directly, and no 2044 when they are the only ones. Furnished lettings go by kind and by owner on
  * the 2042-C-PRO: receipts under micro-BIC, a profit or a loss under the actual regime. Pure; limits from the registry.
  */
-import { isPartnerId, jointPartnerOf } from '../../household/household';
+import { isPartnerId, jointPartnerOf, SELF_ID } from '../../household/household';
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { FrParams } from '../../registry/schema';
-import { sumOf, type RentalYear } from '../../rental/rentalYear';
+import type { RentalYear } from '../../rental/rentalYear';
+import { sumOf } from '../../yearAmounts';
 import { compareRentalRegimes, type LettingKind } from './rental';
 
 export type RentalRegime = 'micro' | 'real';
@@ -41,7 +42,7 @@ function thresholdOf(kind: string, params: FrParams['furnishedLetting']): number
     return kind === 'touristClassified' ? params.touristClassifiedThreshold.value : params.touristUnclassifiedThreshold.value;
 }
 
-/** `couple`: a return with two columns; a person alone has every letting in the first one. */
+/** `couple`: a return with two columns; a person alone has theirs in the first one. A dependant's go in the third. */
 export function frRentalAmounts(rentals: readonly RentalYear[], taxYear: string, wanted: FrRentalRegimes, couple = true): FrRentalAmounts {
     const entry = resolveRegistryEntry('FR', taxYear)?.entry;
     if (!entry) throw new Error(`No French rules for ${taxYear}`);
@@ -118,6 +119,11 @@ export function frRentalAmounts(rentals: readonly RentalYear[], taxYear: string,
     }
     add('earlier_property_deficits', bare.reduce((sum, rental) => sum + sumOf(rental.amounts, ['earlierLosses']), 0));
 
+    const columnOf = (holderId = SELF_ID): string => {
+        if (holderId === SELF_ID || jointPartnerOf(holderId) !== null) return '';
+        if (isPartnerId(holderId)) return couple ? '_spouse' : '';
+        return '_dependant_1';
+    };
     for (const rental of furnished) {
         const figures = rental.amounts;
         const values: Array<[string, number]> = [];
@@ -140,7 +146,7 @@ export function frRentalAmounts(rentals: readonly RentalYear[], taxYear: string,
             if (couple && jointPartnerOf(rental.holderId) !== null) {
                 add(concept, amount / 2);
                 add(`${concept}_spouse`, amount / 2);
-            } else add(couple && rental.holderId !== undefined && isPartnerId(rental.holderId) ? `${concept}_spouse` : concept, amount);
+            } else add(`${concept}${columnOf(rental.holderId)}`, amount);
         }
     }
     return { amounts, sheets, microAvailable, present: { unfurnished: bare.length > 0, furnished: furnished.length > 0 } };

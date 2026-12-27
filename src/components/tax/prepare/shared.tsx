@@ -33,14 +33,16 @@ export const Card: React.FC<{ title: string; intro?: string; children?: React.Re
     </section>
 );
 
-/** The hint is described, not named: a screen reader says the label first. */
+/** The hint is described, not named: a screen reader says the label first. Side by side in a grid, fields line up whatever the length of their labels. */
 const Field: React.FC<{ label: string; hint?: string; children: (ids: { id: string; describedBy?: string }) => React.ReactNode }> = ({ label, hint, children }) => {
     const id = useId();
     return (
-        <div className="flex flex-col gap-1 text-xs text-secondary">
-            <label htmlFor={id}>{label}</label>
-            {children({ id, ...(hint ? { describedBy: `${id}-hint` } : {}) })}
-            {hint && <span id={`${id}-hint`} className="text-tertiary">{hint}</span>}
+        <div className="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-1 text-xs text-secondary">
+            <label htmlFor={id} className="self-end">{label}</label>
+            <div className="flex min-w-0 flex-col gap-1">
+                {children({ id, ...(hint ? { describedBy: `${id}-hint` } : {}) })}
+                {hint && <span id={`${id}-hint`} className="text-tertiary">{hint}</span>}
+            </div>
         </div>
     );
 };

@@ -1,12 +1,15 @@
 /**
- * United Kingdom income tax on investment income and Capital Gains Tax (Epic E55 — TGLA-356), for England, Wales
- * and Northern Ireland. Income stacks in the statutory order: other income first, then savings, then dividends
+ * United Kingdom income tax on investment income and Capital Gains Tax (Epic E55 — TGLA-356), Scottish bands included
+ * (Epic E63 — TGLA-410). Income stacks in the statutory order: other income first, then savings, then dividends
  * (Income Tax Act 2007, s. 16); allowances at nil rate still use up the bands. Gains are taxed on top of the income
  * (TCGA 1992, s. 1H, 1I). Every rate and threshold comes from the registry entry of the tax year.
  */
 import type { RatioParam, ScheduleParam, UkParams } from '../../registry/schema';
 import type { CalcStep } from '../../engine/report';
 import { round2 } from '../../engine/report';
+
+/** Whether a nation of the profile has the Scottish bands */
+export const isScottish = (nation: string | null | undefined): boolean => nation === 'scotland';
 
 export const ratioOf = (param: RatioParam): number => param.numerator / param.denominator;
 
@@ -17,19 +20,26 @@ export function scheduleRateAt(param: ScheduleParam, day: string): number {
     return rate;
 }
 
-interface Bands {
-    basicBand: number;
-    additionalThreshold: number;
-}
+/** HMRC drops what is below a penny on each band of tax, and rounds a reduction up to the next penny */
+export const penceDown = (amount: number): number => Math.floor(Math.round(amount * 1e6) / 1e4) / 100;
+export const penceUp = (amount: number): number => Math.ceil(Math.round(amount * 1e6) / 1e4) / 100;
+const HALF_A_PENNY = 1 / 200;
+/** On the return, income goes down to the pound; expenses, reliefs and tax already paid go up */
+export const poundsDown = (amount: number): number => Math.floor(Math.round(amount * 100) / 100);
+export const poundsUp = (amount: number): number => Math.ceil(Math.round(amount * 100) / 100);
 
-/** Tax on `amount` of income sitting from `start` upwards, at a rate per band. */
-function slice(start: number, amount: number, bands: Bands, rates: readonly [number, number, number]): number {
-    if (amount <= 0) return 0;
-    const end = start + amount;
-    const overlap = (low: number, high: number): number => Math.max(0, Math.min(end, high) - Math.max(start, low));
-    return overlap(0, bands.basicBand) * rates[0]
-        + overlap(bands.basicBand, bands.additionalThreshold) * rates[1]
-        + overlap(bands.additionalThreshold, Number.POSITIVE_INFINITY) * rates[2];
+/** Rates by band of taxable income, from the lowest */
+type Ladder = ReadonlyArray<{ to: number; rate: number }>;
+
+/** Tax on `amount` of income sitting from `start` upwards. */
+function ladderTax(start: number, amount: number, ladder: Ladder): number {
+    let low = 0;
+    let tax = 0;
+    for (const { to, rate } of ladder) {
+        tax += penceDown(Math.max(0, Math.min(start + amount, to) - Math.max(start, low)) * rate);
+        low = to;
+    }
+    return tax;
 }
 
 export interface UkIncomeInput {
@@ -45,16 +55,30 @@ export interface UkIncomeInput {
     bandExtension?: number;
     /** Part of the personal allowance given to the partner (Marriage Allowance) */
     allowanceGiven?: number;
+    /** Scottish taxpayer: the Scottish bands for everything but savings and dividends (Scotland Act 1998, s. 80C) */
+    scottish?: boolean;
+    /** Blind Person's Allowance, the part a partner could not use included */
+    blindAllowance?: number;
+    /** Losses of the year set against the whole income */
+    losses?: number;
+    /** No allowance at all: most non-residents, and newcomers who claim the foreign income regime */
+    withoutAllowances?: boolean;
 }
 
 export interface UkIncomeResult {
     personalAllowance: number;
+    /** Personal and Blind Person's Allowances */
+    allowances: number;
     adjustedNetIncome: number;
     taxableIncome: number;
     /** Basic rate band left for gains */
     remainingBasicBand: number;
     /** Highest band any income reaches */
     band: 'basic' | 'higher' | 'additional';
+    /** Rate of the next pound of pay */
+    marginalRate: number;
+    /** Nothing is taxed above the basic rate (Scottish starter, basic and intermediate rates included) */
+    basicRateOnly: boolean;
     startingRateUsed: number;
     personalSavingsAllowance: number;
     personalSavingsAllowanceUsed: number;
@@ -70,66 +94,102 @@ export interface UkIncomeResult {
 export function computeUkIncomeTax(input: UkIncomeInput, params: UkParams): UkIncomeResult {
     const tax = params.incomeTax;
     const extension = Math.max(0, input.bandExtension ?? 0);
-    const bands: Bands = { basicBand: tax.basicRateBand.value + extension, additionalThreshold: tax.additionalRateThreshold.value + extension };
-    const nonSavingsRates = [tax.basicRate.value, tax.higherRate.value, tax.additionalRate.value] as const;
-    const dividendRates = [params.dividends.ordinaryRate.value, params.dividends.upperRate.value, params.dividends.additionalRate.value] as const;
+    const basicBand = tax.basicRateBand.value + extension;
+    const additionalThreshold = tax.additionalRateThreshold.value + extension;
+    const ladder = (basic: number, higher: number, additional: number): Ladder =>
+        [{ to: basicBand, rate: basic }, { to: additionalThreshold, rate: higher }, { to: Number.POSITIVE_INFINITY, rate: additional }];
+    const mainLadder = ladder(tax.basicRate.value, tax.higherRate.value, tax.additionalRate.value);
+    const dividendLadder = ladder(params.dividends.ordinaryRate.value, params.dividends.upperRate.value, params.dividends.additionalRate.value);
+    // Payments widen the Scottish basic rate band, which moves every band above it
+    const nonSavingsLadder: Ladder = input.scottish
+        ? params.scottishIncomeTax.brackets.value.map(({ to, rate }, index) => ({ to: to === null ? Number.POSITIVE_INFINITY : index === 0 ? to : to + extension, rate }))
+        : mainLadder;
 
     const other = Math.max(0, input.otherIncome);
     const misc = Math.max(0, input.miscIncome);
     const savings = Math.max(0, input.savings);
     const dividends = Math.max(0, input.dividends);
-
-    const adjustedNetIncome = Math.max(0, other + misc + savings + dividends - extension);
-    const taper = Math.max(0, adjustedNetIncome - tax.allowanceTaperThreshold.value) * ratioOf(tax.allowanceTaperRatio);
-    const personalAllowance = Math.max(0, tax.personalAllowance.value - taper - Math.max(0, input.allowanceGiven ?? 0));
-
-    // The allowance goes to other income first, then savings, then dividends
     const nonSavings = other + misc;
-    const nonSavingsTaxable = Math.max(0, nonSavings - personalAllowance);
-    const otherTaxable = Math.max(0, other - personalAllowance);
-    let allowanceLeft = Math.max(0, personalAllowance - nonSavings);
-    const savingsTaxable = Math.max(0, savings - allowanceLeft);
-    allowanceLeft = Math.max(0, allowanceLeft - savings);
-    const dividendsTaxable = Math.max(0, dividends - allowanceLeft);
-    const taxableIncome = nonSavingsTaxable + savingsTaxable + dividendsTaxable;
+    const losses = Math.max(0, input.losses ?? 0);
+    const totalIncome = nonSavings + savings + dividends;
 
-    const nonSavingsTax = slice(0, nonSavingsTaxable, bands, nonSavingsRates);
-    const miscTax = slice(otherTaxable, nonSavingsTaxable - otherTaxable, bands, nonSavingsRates);
+    const adjustedNetIncome = Math.max(0, totalIncome - losses - extension);
+    const taper = Math.floor(Math.max(0, adjustedNetIncome - tax.allowanceTaperThreshold.value) * ratioOf(tax.allowanceTaperRatio));
+    const personalAllowance = input.withoutAllowances ? 0 : Math.max(0, tax.personalAllowance.value - taper - Math.max(0, input.allowanceGiven ?? 0));
+    const allowances = personalAllowance + (input.withoutAllowances ? 0 : Math.max(0, input.blindAllowance ?? 0));
 
-    const startingRateUsed = Math.min(savingsTaxable, Math.max(0, params.savings.startingRateBand.value - nonSavingsTaxable));
-    const band: UkIncomeResult['band'] = taxableIncome > bands.additionalThreshold ? 'additional' : taxableIncome > bands.basicBand ? 'higher' : 'basic';
+    const taxableIncome = Math.max(0, totalIncome - losses - allowances);
+    const band: UkIncomeResult['band'] = taxableIncome > additionalThreshold ? 'additional' : taxableIncome > basicBand ? 'higher' : 'basic';
     const personalSavingsAllowance = band === 'basic'
         ? params.savings.personalSavingsAllowanceBasic.value
         : band === 'higher' ? params.savings.personalSavingsAllowanceHigher.value : 0;
-    const personalSavingsAllowanceUsed = Math.min(savingsTaxable - startingRateUsed, personalSavingsAllowance);
-    const savingsAtRate = savingsTaxable - startingRateUsed - personalSavingsAllowanceUsed;
-    const savingsTax = slice(nonSavingsTaxable + startingRateUsed + personalSavingsAllowanceUsed, savingsAtRate, bands, nonSavingsRates);
+    const startingRateBand = params.savings.startingRateBand.value;
+    const dividendAllowance = params.dividends.allowance.value;
 
-    const dividendAllowanceUsed = Math.min(dividendsTaxable, params.dividends.allowance.value);
-    const dividendTax = slice(nonSavingsTaxable + savingsTaxable + dividendAllowanceUsed, dividendsTaxable - dividendAllowanceUsed, bands, dividendRates);
+    /** The tax when this much of each income is left to tax */
+    const taxOn = (pay: number, interest: number) => {
+        const shares = taxableIncome - pay - interest;
+        const starting = Math.min(interest, Math.max(0, startingRateBand - pay));
+        const allowance = Math.min(interest - starting, personalSavingsAllowance);
+        const nil = Math.min(shares, dividendAllowance);
+        const nonSavingsTax = ladderTax(0, pay, nonSavingsLadder);
+        const savingsTax = ladderTax(pay + starting + allowance, interest - starting - allowance, mainLadder);
+        const dividendTax = ladderTax(pay + interest + nil, shares - nil, dividendLadder);
+        return { pay, interest, shares, starting, allowance, nil, nonSavingsTax, savingsTax, dividendTax, total: nonSavingsTax + savingsTax + dividendTax };
+    };
+    /**
+     * Allowances and losses go where they save most (ITA 2007, ss. 25(2)–(3)). The tax is linear between the edges of
+     * the bands and of the nil rates, so the best split sits where two of these edges meet, or at an end.
+     */
+    const reliefs = totalIncome - taxableIncome;
+    let best = taxOn(Math.max(0, nonSavings - reliefs), Math.max(0, savings - Math.max(0, reliefs - nonSavings)));
+    if (reliefs > 0 && savings + dividends > 0 && taxableIncome > 0) {
+        const edges = [...new Set([...nonSavingsLadder, ...mainLadder].map(({ to }) => to).filter(Number.isFinite))];
+        const payEdges = [0, nonSavings, startingRateBand, ...edges, ...edges.map(edge => edge - personalSavingsAllowance)];
+        const interestEdges = [0, savings, personalSavingsAllowance];
+        const shareEdges = [0, dividends, dividendAllowance, ...[startingRateBand, startingRateBand + personalSavingsAllowance, ...edges, ...edges.map(edge => edge - dividendAllowance)].map(edge => taxableIncome - edge)];
+        const splits = [
+            ...payEdges.flatMap(pay => [...interestEdges.map(interest => [pay, interest]), ...shareEdges.map(shares => [pay, taxableIncome - pay - shares])]),
+            ...interestEdges.flatMap(interest => shareEdges.map(shares => [taxableIncome - interest - shares, interest])),
+        ];
+        for (const [pay, interest] of splits) {
+            const shares = taxableIncome - pay - interest;
+            if (pay < 0 || pay > nonSavings || interest < 0 || interest > savings || shares < 0 || shares > dividends) continue;
+            const split = taxOn(pay, interest);
+            if (split.total < best.total - HALF_A_PENNY) best = split;
+        }
+    }
+
+    const miscTaxable = Math.min(misc, best.pay);
+    const miscTax = ladderTax(best.pay - miscTaxable, miscTaxable, nonSavingsLadder);
+    const rateAt = (amount: number): number => (nonSavingsLadder.find(({ to }) => amount <= to) ?? nonSavingsLadder[nonSavingsLadder.length - 1]).rate;
+    const mainRate = { basic: tax.basicRate.value, higher: tax.higherRate.value, additional: tax.additionalRate.value }[band];
 
     const steps: CalcStep[] = [
-        { key: 'ukPersonalAllowance', params: { allowance: round2(personalAllowance), income: round2(adjustedNetIncome) } },
+        { key: 'ukPersonalAllowance', params: { allowance: round2(allowances), income: round2(adjustedNetIncome) } },
         { key: 'ukTaxableIncome', params: { taxable: round2(taxableIncome), band } },
     ];
-    if (savings > 0) steps.push({ key: 'ukSavings', params: { savings: round2(savingsTaxable), starting: round2(startingRateUsed), psa: round2(personalSavingsAllowanceUsed), tax: round2(savingsTax) } });
-    if (dividends > 0) steps.push({ key: 'ukDividends', params: { dividends: round2(dividendsTaxable), allowance: round2(dividendAllowanceUsed), tax: round2(dividendTax) } });
+    if (savings > 0) steps.push({ key: 'ukSavings', params: { savings: round2(best.interest), starting: round2(best.starting), psa: round2(best.allowance), tax: round2(best.savingsTax) } });
+    if (dividends > 0) steps.push({ key: 'ukDividends', params: { dividends: round2(best.shares), allowance: round2(best.nil), tax: round2(best.dividendTax) } });
     if (misc > 0) steps.push({ key: 'ukMiscIncome', params: { income: round2(misc), tax: round2(miscTax) } });
 
     return {
         personalAllowance: round2(personalAllowance),
+        allowances: round2(allowances),
         adjustedNetIncome: round2(adjustedNetIncome),
         taxableIncome: round2(taxableIncome),
-        remainingBasicBand: round2(Math.max(0, bands.basicBand - taxableIncome)),
+        remainingBasicBand: round2(Math.max(0, basicBand - taxableIncome)),
         band,
-        startingRateUsed: round2(startingRateUsed),
+        marginalRate: taxableIncome <= 0 ? 0 : input.scottish && best.pay > 0 ? rateAt(best.pay) : mainRate,
+        basicRateOnly: band === 'basic' && (!input.scottish || best.pay <= 0 || rateAt(best.pay) < tax.higherRate.value),
+        startingRateUsed: round2(best.starting),
         personalSavingsAllowance,
-        personalSavingsAllowanceUsed: round2(personalSavingsAllowanceUsed),
-        dividendAllowanceUsed: round2(dividendAllowanceUsed),
+        personalSavingsAllowanceUsed: round2(best.allowance),
+        dividendAllowanceUsed: round2(best.nil),
         miscTax: round2(miscTax),
-        nonSavingsTax: round2(nonSavingsTax),
-        savingsTax: round2(savingsTax),
-        dividendTax: round2(dividendTax),
+        nonSavingsTax: round2(best.nonSavingsTax),
+        savingsTax: round2(best.savingsTax),
+        dividendTax: round2(best.dividendTax),
         steps,
     };
 }

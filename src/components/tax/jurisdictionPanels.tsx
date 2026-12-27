@@ -27,7 +27,7 @@ const numberOf = (profile: object, key: string): number => {
 
 export const RENTAL_SIMULATORS: Record<JurisdictionId, React.FC<PanelProps>> = {
     FR: ({ taxYear, profile, earnedTaxable }) => <FrRentalSimulator taxYear={taxYear} otherIncome={earnedTaxable} shares={numberOf(profile, 'fiscalShares') || 1} />,
-    UK: ({ taxYear, earnedTaxable }) => <UkRentalSimulator taxYear={taxYear} otherIncome={earnedTaxable} />,
+    UK: ({ taxYear, storedProfile, earnedTaxable }) => <UkRentalSimulator taxYear={taxYear} otherIncome={earnedTaxable} nation={storedProfile.subdivisionId} />,
 };
 
 /** Reductions and credits found in the cash flow (donations, home help, childcare, retirement savings) */

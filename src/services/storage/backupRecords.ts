@@ -18,6 +18,7 @@ export const BACKUP_RECORD_KEYS: readonly string[] = [
     'glassfolio_household',
     'glassfolio_earned_income',
     'glassfolio_rental_income',
+    'glassfolio_business_income',
     'glassfolio_windfalls',
     'glassfolio_tax_reminders',
     'glassfolio_tax_declarations',

@@ -11,6 +11,7 @@ import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { UkParams } from '../../registry/schema';
 import { amountOf, type WhatIfContext, type WhatIfFact, type WhatIfOutcome, type WhatIfSpec } from '../../whatIf/whatIf';
 import { computeUkBill } from './incomeTax';
+import { isScottish } from './taxBands';
 
 const URLS = {
     union: 'https://www.gov.uk/marriage-allowance',
@@ -25,9 +26,9 @@ function paramsOf(taxYear: string): UkParams {
     return resolved.entry.params;
 }
 
-async function union({ taxYear, household, partner, today, suppose }: WhatIfContext): Promise<WhatIfOutcome> {
+async function union({ taxYear, subdivisionId, household, partner, today, suppose }: WhatIfContext): Promise<WhatIfOutcome> {
     const params = paramsOf(taxYear);
-    const theirs = computeUkBill({ nonSavings: partner.total ?? 0, savings: 0, dividends: 0 }, params);
+    const theirs = computeUkBill({ nonSavings: partner.total ?? 0, savings: 0, dividends: 0, scottish: isScottish(subdivisionId) }, params);
     const married = await suppose({ members: partner.members, income: partner.income, household: consistentYear({ ...household, status: 'married', cohabiting: false, partnerId: partner.id }) });
     const before = round2(today.total + theirs.total);
     const choice = married.declaration.choices.find(({ id }) => id === 'marriageAllowance');
@@ -44,7 +45,7 @@ async function union({ taxYear, household, partner, today, suppose }: WhatIfCont
     };
 }
 
-async function child(count: number, { taxYear, household, members, earned, partner, today, suppose }: WhatIfContext): Promise<WhatIfOutcome> {
+async function child(count: number, { taxYear, subdivisionId, household, members, earned, partner, today, suppose }: WhatIfContext): Promise<WhatIfOutcome> {
     const params = paramsOf(taxYear);
     const rules = params.childBenefitCharge;
     const window = taxYearWindow('UK', taxYear)!;
@@ -57,7 +58,7 @@ async function child(count: number, { taxYear, household, members, earned, partn
     const theirs = partner.total ?? 0;
     const partnerPays = theirs > earnedIncomeTotal(earned);
     const totalWith = async (benefit: number): Promise<number> => {
-        if (partnerPays) return round2(today.total + computeUkBill({ nonSavings: theirs, savings: 0, dividends: 0, childBenefit: benefit }, params).total);
+        if (partnerPays) return round2(today.total + computeUkBill({ nonSavings: theirs, savings: 0, dividends: 0, childBenefit: benefit, scottish: isScottish(subdivisionId) }, params).total);
         return (await suppose({ amounts: { child_benefit_received: benefit } })).total;
     };
     const before = await totalWith(now);

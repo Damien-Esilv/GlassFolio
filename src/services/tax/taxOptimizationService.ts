@@ -118,6 +118,7 @@ export const taxOptimizationService = {
         const levers = module.levers({
             report,
             profile: { ...taxReportService.profileOf(profile, taxYear, scope), otherTaxableIncome: earnedTaxable ?? 0 },
+            subdivisionId: resolved.subdivisionId,
             today,
             yearOpen,
             yearEnd: window.end,

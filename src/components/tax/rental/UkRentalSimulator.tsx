@@ -8,8 +8,9 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle, Plus, Trash2 } from 'lucide-react';
 import { compareUkRental, type ReplacementItem, type UkRentalOutcome } from '../../../services/tax/jurisdictions/uk/rental';
+import { isScottish } from '../../../services/tax/jurisdictions/uk/taxBands';
 import { StepList, useReportFormat } from '../TaxReportView';
-import { sumOf } from '../../../services/tax/rental/rentalYear';
+import { sumOf } from '../../../services/tax/yearAmounts';
 import type { RentalSource } from '../../../services/tax/rental/rentalPrefill';
 import { AmountField, FIELD_CLASS, ResultRow } from './fields';
 import { RentalSourceBar } from './RentalSource';
@@ -20,9 +21,11 @@ const KINDS: readonly UkLettingKind[] = ['let', 'lodger'];
 interface Props {
     taxYear: string;
     otherIncome: number;
+    /** Nation of the profile: Scotland has its own bands */
+    nation?: string | null;
 }
 
-export const UkRentalSimulator: React.FC<Props> = ({ taxYear, otherIncome: initialIncome }) => {
+export const UkRentalSimulator: React.FC<Props> = ({ taxYear, otherIncome: initialIncome, nation }) => {
     const { t } = useTranslation();
     const { money } = useReportFormat('GBP');
     const [kind, setKind] = useState<UkLettingKind>('let');
@@ -45,11 +48,11 @@ export const UkRentalSimulator: React.FC<Props> = ({ taxYear, otherIncome: initi
 
     const comparison = useMemo(() => {
         try {
-            return compareUkRental({ kind, rents, expenses, financeCosts, replacements, otherIncome, lossesBroughtForward: losses }, taxYear);
+            return compareUkRental({ kind, rents, expenses, financeCosts, replacements, otherIncome, lossesBroughtForward: losses, scottish: isScottish(nation) }, taxYear);
         } catch {
             return null;
         }
-    }, [kind, rents, expenses, financeCosts, replacements, otherIncome, losses, taxYear]);
+    }, [kind, rents, expenses, financeCosts, replacements, otherIncome, losses, nation, taxYear]);
 
     const updateItem = (index: number, patch: Partial<ReplacementItem>): void =>
         setReplacements(items => items.map((item, position) => (position === index ? { ...item, ...patch } : item)));

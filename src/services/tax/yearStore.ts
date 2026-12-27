@@ -40,13 +40,3 @@ export function yearStore<T extends YearRecord>(key: string, isValid: (value: T)
         },
     };
 }
-
-/** Amounts by name, positive and in cents; null when one of them is not a number. */
-export function cleanAmounts(amounts: Readonly<Record<string, number>>): Record<string, number> | null {
-    const clean: Record<string, number> = {};
-    for (const [name, amount] of Object.entries(amounts)) {
-        if (!Number.isFinite(amount) || amount < 0) return null;
-        clean[name] = Math.round(amount * 100) / 100;
-    }
-    return clean;
-}

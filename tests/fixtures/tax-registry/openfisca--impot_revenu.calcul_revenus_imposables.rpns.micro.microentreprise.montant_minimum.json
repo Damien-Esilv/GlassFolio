@@ -1,0 +1,9 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.montant_minimum",
+  "values": {
+    "1979-01-01": null,
+    "1991-01-01": 2000,
+    "2001-01-01": 305
+  },
+  "lastValueStillValidOn": "2025-08-22"
+}

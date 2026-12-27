@@ -14,6 +14,7 @@ vi.mock('../../../../../src/services/db', async importOriginal => {
 import { getRegistryInfo, resolveRegistryEntry } from '../../../../../src/services/tax/registry/loadRegistry';
 import { correctEntry, type RateChange } from '../../../../../src/services/tax/registry/rateCorrections';
 import { taxRateService } from '../../../../../src/services/tax/registry/taxRateService';
+import { business, preparedDeclaration, salary } from '../../../helpers/declarationContext';
 import { OPENFISCA_PARAMETER_URL } from '../../../../../src/services/tax/registry/sources/openfisca.mjs';
 
 const FIXTURES = join(process.cwd(), 'tests/fixtures/tax-registry');
@@ -111,6 +112,23 @@ describe('checking the French rates', () => {
     it('applies a new income tax scale', async () => {
         await check({ [SCALE]: add({ '2026-01-01': { 0: 0, 11700: 0.11, 29830: 0.3, 85300: 0.41, 183460: 0.45 } }, 'brackets') });
         expect(resolveRegistryEntry('FR', '2026')!.entry.params.incomeTax.brackets.value[1]).toEqual({ from: 11700, to: 29830, rate: 0.11 });
+    });
+
+    it('works out the return of 2026 with the rates of 2026 once they are published, a micro-business included (TGLA-413)', async () => {
+        const taxOf = (): number | undefined => preparedDeclaration({ taxYear: '2026', income: [salary(30_000)], businesses: [business({ taxYear: '2026', amounts: { liberal: 10_000 } })] }).declaration.tax.total;
+        const { incomeTax: { brackets } } = resolveRegistryEntry('FR', '2026')!.entry.params;
+        // 27,000 of salary and 6,600 of profit, on the scale carried over from 2025
+        expect(taxOf()).toBe(3_184);
+        const published = { 0: 0, 12000: 0.11, 30500: 0.3, 87000: 0.41, 187000: 0.45 };
+        await check({
+            [SCALE]: add({ '2026-01-01': published }, 'brackets'),
+            'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bnc.taux': add({ '2026-01-01': 0.3 }),
+        });
+        expect(taxRateService.changes('FR').map(({ path, state }) => [path, state]).sort()).toEqual([['incomeTax.brackets', 'applied'], ['microBusiness.liberalAllowance', 'applied']]);
+        // The profit is now 7,000: 11 % from 12,000 to 30,500, 30 % above
+        expect(taxOf()).toBe(3_085);
+        // The year already declared keeps its own scale
+        expect(resolveRegistryEntry('FR', '2025')!.entry.params.incomeTax.brackets.value).toEqual(brackets.value);
     });
 
     it('opens a year the app does not know yet with the official rates already published', async () => {

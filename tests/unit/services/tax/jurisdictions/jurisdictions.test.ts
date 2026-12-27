@@ -65,8 +65,6 @@ describe('jurisdiction modules (TGLA-352)', () => {
     it('United Kingdom: Self Assessment dates of 2024-25', () => {
         const dates = Object.fromEntries(getJurisdiction('UK').calendar('2024-25').map(deadline => [deadline.id, deadline.date]));
         expect(dates).toEqual({ year_end: '2025-04-05', register: '2025-10-05', paper: '2025-10-31', online: '2026-01-31', payment_on_account: '2026-07-31' });
-        expect(getJurisdiction('UK').subdivision?.isSupported('scotland')).toBe(false);
-        expect(getJurisdiction('UK').subdivision?.isSupported('england')).toBe(true);
     });
 
     it('offers the registry years up to the current one', () => {

@@ -3,7 +3,7 @@
  * dividends, a crypto swap, staking, a Sovereign and a painting. Every expected figure is worked out by hand.
  */
 import { describe, expect, it } from 'vitest';
-import type { Account, Institute, Instrument, UnifiedTransaction, WrapperType } from '../../../../../src/types/types.backend';
+import type { Account, Institute, Instrument, UkTaxProfile, UnifiedTransaction, WrapperType } from '../../../../../src/types/types.backend';
 import { computeUkReport } from '../../../../../src/services/tax/jurisdictions/uk/compute';
 import { summarizeEarnedIncome, UNKNOWN_EARNED_INCOME } from '../../../../../src/services/tax/engine/earnedIncome';
 
@@ -123,7 +123,7 @@ describe('computeUkReport (2025–26)', () => {
 
     it('puts UK and foreign dividends in their SA100 boxes', () => {
         expect(box('SA100', '4')).toBe(300);
-        // An Irish-domiciled ETF pays foreign dividends; under £2,000 they stay on the main return
+        // An Irish-domiciled ETF pays foreign dividends; up to £500 they stay on the main return
         expect(box('SA100', '6')).toBe(150);
         expect(report.forms.some(form => form.formId === 'SA106')).toBe(false);
     });
@@ -176,3 +176,57 @@ describe('earned income of the year (TGLA-374)', () => {
     });
 });
 
+
+describe('where the taxpayer lives (E63)', () => {
+    const profile = { otherTaxableIncome: 40_000, capitalLossesBroughtForward: 0 };
+    const dividend = (instrumentId: string, date: string, amount: string) => tx('gia', instrumentId, 'INCOME', date, { subType: 'DIVIDEND', amountPrimary: amount });
+    const staking = (date: string, value: number) => tx('exchange', 'ETH', 'INCOME', date, { subType: 'STAKING_REWARD', quantity: '1', priceUnit: String(value), amountPrimary: String(value) });
+    const reportOf = (rows: UnifiedTransaction[], over: { nation?: string; residence?: UkTaxProfile['residence'] } = {}) =>
+        computeUkReport({ transactions: rows, accounts, institutes, instruments }, { taxYear: '2025-26', profile: { ...profile, ...(over.residence ? { residence: over.residence } : {}) }, nation: over.nation ?? 'england' });
+    const lines = (result: ReturnType<typeof reportOf>, id: string) => result.sections.find(s => s.id === id)?.lines ?? [];
+
+    it('uses the Scottish bands for income that is neither savings nor dividends', () => {
+        // £1,200 of rewards, £200 above the trading allowance: 21 % in Scotland at £40,000 of pay, 20 % elsewhere
+        const scotland = reportOf([staking('2025-07-01', 1_200)], { nation: 'scotland' });
+        expect(scotland.headline.estimatedTax).toBe(42);
+        expect(scotland.anomalies).toEqual([]);
+        expect(reportOf([staking('2025-07-01', 1_200)]).headline.estimatedTax).toBe(40);
+    });
+
+    it('sends all the foreign income to the foreign pages once one part is above its limit', () => {
+        const large = reportOf([dividend('VWRL', '2025-12-01', '501')]);
+        expect(large.forms.map(({ formId }) => formId)).toEqual(['SA106']);
+        expect(large.forms[0].boxes[0]).toMatchObject({ labelKey: 'tax:report.boxes.SA106.foreign_dividends', amount: 501, steps: [{ key: 'ukForeignIncomeLimit', params: { interest: 2_000, dividends: 500 } }] });
+        expect(reportOf([dividend('VWRL', '2025-12-01', '500')]).forms.map(({ formId }) => formId)).toEqual(['SA100']);
+    });
+
+    it('leaves out the foreign income and the sales of the days lived abroad', () => {
+        const rows = [
+            tx('gia', 'VWRL', 'BUY', '2025-04-20', { quantity: '10', priceUnit: '90', amountPrimary: '-900' }),
+            tx('gia', 'VWRL', 'SELL', '2025-06-01', { quantity: '4', priceUnit: '100', amountPrimary: '400' }),
+            tx('gia', 'VWRL', 'SELL', '2025-11-01', { quantity: '6', priceUnit: '100', amountPrimary: '600' }),
+            dividend('VWRL', '2025-06-10', '100'), dividend('VWRL', '2025-12-10', '60'), dividend('VOD', '2025-06-10', '30'), staking('2025-06-15', 1_500),
+        ];
+        const arrived = reportOf(rows, { residence: { status: 'arrived', date: '2025-09-01' } });
+        expect(lines(arrived, 'securities').map(({ date, kind, result, noteKey }) => [date, kind, result, noteKey])).toEqual([['2025-06-01', 'exempt', 0, 'ukNotResident'], ['2025-11-01', 'disposal', 60, undefined]]);
+        expect(arrived.forms.find(({ formId }) => formId === 'SA108')?.boxes.find(({ boxId }) => boxId === '23')?.amount).toBe(1);
+        const figure = (result: ReturnType<typeof reportOf>, key: string) => result.sections.find(s => s.id === 'income')?.figures.find(f => f.key === key)?.amount;
+        expect(figure(arrived, 'foreignDividends')).toBe(60);
+        expect(figure(arrived, 'ukDividends')).toBe(30);
+        expect(figure(arrived, 'miscIncome')).toBeUndefined();
+        const left = reportOf(rows, { residence: { status: 'left', date: '2025-09-01' } });
+        expect(figure(left, 'foreignDividends')).toBe(100);
+        const abroad = reportOf(rows, { residence: { status: 'abroad' } });
+        expect(lines(abroad, 'securities').every(({ kind }) => kind === 'exempt')).toBe(true);
+        expect(abroad.headline).toMatchObject({ gains: 0, estimatedTax: 0 });
+        expect(abroad.forms.map(({ formId }) => formId)).toEqual(['SA100']);
+    });
+
+    it('marks the gains made abroad, which a new resident may leave out', () => {
+        const result = reportOf([
+            tx('gia', 'VWRL', 'BUY', '2025-04-20', { quantity: '1', priceUnit: '90', amountPrimary: '-90' }), tx('gia', 'VWRL', 'SELL', '2025-10-01', { quantity: '1', priceUnit: '100', amountPrimary: '100' }),
+            tx('gia', 'VOD', 'BUY', '2025-04-20', { quantity: '1', priceUnit: '90', amountPrimary: '-90' }), tx('gia', 'VOD', 'SELL', '2025-10-01', { quantity: '1', priceUnit: '100', amountPrimary: '100' }),
+        ]);
+        expect(Object.fromEntries(lines(result, 'securities').map(({ symbol, foreign }) => [symbol, foreign]))).toEqual({ VWRL: true, VOD: undefined });
+    });
+});

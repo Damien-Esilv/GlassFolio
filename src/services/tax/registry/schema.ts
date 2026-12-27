@@ -336,13 +336,54 @@ export const FrParamsSchema = z.object({
         professionalThreshold: AmountParamSchema,
         deficitCarryForward: CountParamSchema,
     }).strict(),
+    /** Micro-businesses (CGI, art. 50-0 and 102 ter), and the tax paid on receipts instead of the scale (art. 151-0) */
+    microBusiness: z.object({
+        salesThreshold: AmountParamSchema,
+        /** Services and liberal professions alike */
+        servicesThreshold: AmountParamSchema,
+        salesAllowance: RateParamSchema,
+        servicesAllowance: RateParamSchema,
+        liberalAllowance: RateParamSchema,
+        /** Per person and per nature of receipts */
+        minimumAllowance: AmountParamSchema,
+        flatTaxSales: RateParamSchema,
+        flatTaxServices: RateParamSchema,
+        flatTaxLiberal: RateParamSchema,
+        /** Reference income of two years before, for one share */
+        flatTaxIncomeLimit: AmountParamSchema,
+    }).strict(),
+    farm: z.object({
+        /** Average receipts of three years */
+        microThreshold: AmountParamSchema,
+        microAllowance: RateParamSchema,
+        /** Above this other income, a farm loss only comes off farm profits (CGI, art. 156, I-1°) */
+        lossIncomeLimit: AmountParamSchema,
+    }).strict(),
+    /** What reductions and credits together may save in a year (CGI, art. 200-0 A) */
+    reductionCaps: z.object({
+        general: AmountParamSchema,
+        overseas: AmountParamSchema,
+    }).strict(),
+    /** Investments overseas (2042-IOM; CGI, art. 199 undecies A to D) */
+    overseasInvestment: z.object({
+        socialHousingCap: AmountParamSchema,
+        otherCap: AmountParamSchema,
+        /** Limits as a share of the taxable income, on option */
+        socialHousingIncomeShare: RateParamSchema,
+        otherIncomeShare: RateParamSchema,
+        /** Part of the reduction handed over to who runs the investment: out of the limits */
+        socialHousingPassedOn: RateParamSchema,
+        leasedPassedOn: RateParamSchema,
+        smallLeasedPassedOn: RateParamSchema,
+        carryForward: CountParamSchema,
+    }).strict(),
     foreignAccounts: z.object({
         bankAccountPenalty: AmountParamSchema,
         cryptoAccountPenalty: AmountParamSchema,
     }).strict(),
 }).strict();
 
-/** United Kingdom (England, Wales and Northern Ireland), by tax year 6 April – 5 April. */
+/** United Kingdom, by tax year 6 April – 5 April. Scotland has its own bands for everything but savings and dividends. */
 export const UkParamsSchema = z.object({
     incomeTax: z.object({
         personalAllowance: AmountParamSchema,
@@ -357,6 +398,46 @@ export const UkParamsSchema = z.object({
         additionalRate: RateParamSchema,
         /** Trading and miscellaneous income (crypto rewards included) up to this is tax-free; above it, it is deducted instead of the real expenses */
         tradingAllowance: AmountParamSchema,
+        /** On top of the personal allowance; the part not used goes to the spouse or civil partner */
+        blindPersonsAllowance: AmountParamSchema,
+    }).strict(),
+    /** Bands of taxable income, once the personal allowance is taken off */
+    scottishIncomeTax: z.object({ brackets: BracketsParamSchema }).strict(),
+    /** Self-employed people: Class 4 on profits; Class 2 only by choice since April 2024 */
+    nationalInsurance: z.object({
+        lowerProfitsLimit: AmountParamSchema,
+        upperProfitsLimit: AmountParamSchema,
+        mainRate: RateParamSchema,
+        upperRate: RateParamSchema,
+        /** What an employee pays between the same limits: caps Class 4 for someone who is both */
+        employeeRate: RateParamSchema,
+        class2Weekly: AmountParamSchema,
+        /** From these profits, Class 2 counts as paid: choosing to pay it is for smaller ones */
+        smallProfitsThreshold: AmountParamSchema,
+    }).strict(),
+    studentLoan: z.object({
+        plan1: AmountParamSchema,
+        plan2: AmountParamSchema,
+        plan4: AmountParamSchema,
+        /** Nobody repays it before April 2026 */
+        plan5: AmountParamSchema.optional(),
+        postgraduate: AmountParamSchema,
+        rate: RateParamSchema,
+        postgraduateRate: RateParamSchema,
+        /** Savings, dividends, rents…: counted, and then in full, only above this */
+        unearnedFrom: AmountParamSchema,
+    }).strict(),
+    selfEmployment: z.object({
+        /** From this turnover, the full pages (SA103F) replace the short ones (SA103S) */
+        fullPageFrom: AmountParamSchema,
+        annualInvestmentAllowance: AmountParamSchema,
+        mainPoolRate: RateParamSchema,
+        specialPoolRate: RateParamSchema,
+        /** A pool of this much or less can be written off at once */
+        smallPool: AmountParamSchema,
+        /** Losses set against other income are capped at this amount, or at this share of the income if it is more */
+        lossReliefCap: AmountParamSchema,
+        lossReliefShare: RateParamSchema,
     }).strict(),
     capitalGains: z.object({
         annualExemptAmount: AmountParamSchema,
@@ -404,16 +485,18 @@ export const UkParamsSchema = z.object({
         carryForwardYears: CountParamSchema,
         /** What someone without earnings can pay in a year and still get the basic rate added */
         netWithoutEarnings: AmountParamSchema,
+        /** Payments get tax relief up to the earnings of the year, and always up to this */
+        earningsFloor: AmountParamSchema,
     }).strict(),
     selfAssessment: z.object({
-        /** Foreign interest or dividends up to this go on the main return (SA100); above it, on the Foreign pages (SA106) */
-        foreignIncomeOnMainReturn: AmountParamSchema,
+        /** Foreign interest and dividends up to these go on the main return (SA100); above, on the Foreign pages (SA106) */
+        foreignInterestOnMainReturn: AmountParamSchema,
+        foreignDividendsOnMainReturn: AmountParamSchema,
         /** Two payments on account are due when last year's bill reaches this… */
         paymentOnAccountFrom: AmountParamSchema,
         /** …unless more than this share of the tax was taken at source */
         taxedAtSourceShare: RateParamSchema,
     }).strict(),
-    /** Part of the personal allowance a low earner gives to a basic-rate spouse or civil partner */
     /** Gifts and estates: the giver's estate pays, hardly ever the person who receives */
     gifts: z.object({
         estateThreshold: AmountParamSchema,
@@ -423,6 +506,7 @@ export const UkParamsSchema = z.object({
         /** Interest a child gets on money given by a parent: above this, it is taxed as the parent's */
         childInterestLimit: AmountParamSchema,
     }).strict(),
+    /** Part of the personal allowance a low earner gives to a basic-rate spouse or civil partner */
     marriageAllowance: z.object({
         transfer: AmountParamSchema,
     }).strict(),
@@ -436,6 +520,10 @@ export const UkParamsSchema = z.object({
         eldestWeekly: AmountParamSchema,
         otherWeekly: AmountParamSchema,
     }).strict(),
+    /** From 2025-26, the Winter Fuel Payment is paid back in full above this income */
+    winterFuelCharge: z.object({
+        threshold: AmountParamSchema,
+    }).strict().optional(),
 }).strict();
 
 export type FrParams = z.infer<typeof FrParamsSchema>;

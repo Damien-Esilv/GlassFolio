@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "countryCode": "FR",
   "taxYear": "2026",
-  "revision": 8,
+  "revision": 9,
   "status": "provisional",
   "currency": "EUR",
   "period": {
@@ -321,6 +321,60 @@
       "sourceName": "Service-Public — Plan d'épargne retraite : ce qui change en 2026",
       "sourceUrl": "https://www.service-public.gouv.fr/particuliers/actualites/A18841",
       "officialReference": "Loi n° 2026-103 du 19 février 2026, art. 10",
+      "effectiveFrom": "2026-01-01",
+      "lastVerifiedAt": "2026-12-27",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "micro-seuils",
+      "sourceName": "BOFiP — Seuils des régimes micro",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/14069-PGP.html",
+      "officialReference": "CGI, art. 50-0, 64 bis et 102 ter",
+      "effectiveFrom": "2026-01-01",
+      "lastVerifiedAt": "2026-12-27",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "micro-entreprise",
+      "sourceName": "DGFiP — Brochure pratique, micro-BIC et micro-BNC",
+      "sourceUrl": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/accueil.htm",
+      "officialReference": "CGI, art. 50-0 et 102 ter",
+      "effectiveFrom": "2026-01-01",
+      "lastVerifiedAt": "2026-12-27",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "versement-liberatoire",
+      "sourceName": "DGFiP — Brochure pratique, versement libératoire",
+      "sourceUrl": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/accueil.htm",
+      "officialReference": "CGI, art. 151-0",
+      "effectiveFrom": "2026-01-01",
+      "lastVerifiedAt": "2026-12-27",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "agricole",
+      "sourceName": "DGFiP — Brochure pratique, bénéfices agricoles",
+      "sourceUrl": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/accueil.htm",
+      "officialReference": "CGI, art. 64 bis et 156, I-1°",
+      "effectiveFrom": "2026-01-01",
+      "lastVerifiedAt": "2026-12-27",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "plafond-global",
+      "sourceName": "Service-Public — Plafonnement global des niches fiscales",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31179",
+      "officialReference": "CGI, art. 200-0 A",
+      "effectiveFrom": "2026-01-01",
+      "lastVerifiedAt": "2026-12-27",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "outre-mer",
+      "sourceName": "DGFiP — Brochure pratique, investissements outre-mer",
+      "sourceUrl": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/accueil.htm",
+      "officialReference": "CGI, art. 199 undecies A à 199 undecies D et 244 quater W",
       "effectiveFrom": "2026-01-01",
       "lastVerifiedAt": "2026-12-27",
       "retrievedVia": "manual"
@@ -1379,6 +1433,130 @@
         "value": 750,
         "sourceId": "comptes-etrangers"
       }
+    },
+    "microBusiness": {
+      "salesThreshold": {
+        "kind": "amount",
+        "value": 203100,
+        "sourceId": "micro-seuils"
+      },
+      "servicesThreshold": {
+        "kind": "amount",
+        "value": 83600,
+        "sourceId": "micro-seuils"
+      },
+      "salesAllowance": {
+        "kind": "rate",
+        "value": 0.71,
+        "sourceId": "micro-entreprise"
+      },
+      "servicesAllowance": {
+        "kind": "rate",
+        "value": 0.5,
+        "sourceId": "micro-entreprise"
+      },
+      "liberalAllowance": {
+        "kind": "rate",
+        "value": 0.34,
+        "sourceId": "micro-entreprise"
+      },
+      "minimumAllowance": {
+        "kind": "amount",
+        "value": 305,
+        "sourceId": "micro-entreprise"
+      },
+      "flatTaxSales": {
+        "kind": "rate",
+        "value": 0.01,
+        "sourceId": "versement-liberatoire"
+      },
+      "flatTaxServices": {
+        "kind": "rate",
+        "value": 0.017,
+        "sourceId": "versement-liberatoire"
+      },
+      "flatTaxLiberal": {
+        "kind": "rate",
+        "value": 0.022,
+        "sourceId": "versement-liberatoire"
+      },
+      "flatTaxIncomeLimit": {
+        "kind": "amount",
+        "value": 29315,
+        "sourceId": "versement-liberatoire"
+      }
+    },
+    "farm": {
+      "microThreshold": {
+        "kind": "amount",
+        "value": 129200,
+        "sourceId": "micro-seuils"
+      },
+      "microAllowance": {
+        "kind": "rate",
+        "value": 0.87,
+        "sourceId": "agricole"
+      },
+      "lossIncomeLimit": {
+        "kind": "amount",
+        "value": 128826,
+        "sourceId": "agricole"
+      }
+    },
+    "reductionCaps": {
+      "general": {
+        "kind": "amount",
+        "value": 10000,
+        "sourceId": "plafond-global"
+      },
+      "overseas": {
+        "kind": "amount",
+        "value": 18000,
+        "sourceId": "plafond-global"
+      }
+    },
+    "overseasInvestment": {
+      "socialHousingCap": {
+        "kind": "amount",
+        "value": 40000,
+        "sourceId": "outre-mer"
+      },
+      "otherCap": {
+        "kind": "amount",
+        "value": 30600,
+        "sourceId": "outre-mer"
+      },
+      "socialHousingIncomeShare": {
+        "kind": "rate",
+        "value": 0.15,
+        "sourceId": "outre-mer"
+      },
+      "otherIncomeShare": {
+        "kind": "rate",
+        "value": 0.11,
+        "sourceId": "outre-mer"
+      },
+      "socialHousingPassedOn": {
+        "kind": "rate",
+        "value": 0.7,
+        "sourceId": "outre-mer"
+      },
+      "leasedPassedOn": {
+        "kind": "rate",
+        "value": 0.56,
+        "sourceId": "outre-mer"
+      },
+      "smallLeasedPassedOn": {
+        "kind": "rate",
+        "value": 0.66,
+        "sourceId": "outre-mer"
+      },
+      "carryForward": {
+        "kind": "count",
+        "value": 5,
+        "unit": "years",
+        "sourceId": "outre-mer"
+      }
     }
   },
   "forms": [
@@ -1972,6 +2150,24 @@
     },
     {
       "formId": "2042",
+      "boxId": "W",
+      "concept": "veteran",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "S",
+      "concept": "veteran_couple",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "G (A)",
+      "concept": "war_widow",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
       "boxId": "F",
       "concept": "dependent_children",
       "sourceId": "brochure-ir"
@@ -2146,6 +2342,12 @@
     },
     {
       "formId": "2042-C-PRO",
+      "boxId": "5PG",
+      "concept": "furnished_tourist_classified_receipts_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-C-PRO",
       "boxId": "5NH",
       "concept": "furnished_tourist_unclassified_receipts",
       "sourceId": "brochure-ir"
@@ -2154,6 +2356,12 @@
       "formId": "2042-C-PRO",
       "boxId": "5OH",
       "concept": "furnished_tourist_unclassified_receipts_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5PH",
+      "concept": "furnished_tourist_unclassified_receipts_dependant_1",
       "sourceId": "brochure-ir"
     },
     {
@@ -2170,6 +2378,12 @@
     },
     {
       "formId": "2042-C-PRO",
+      "boxId": "5PI",
+      "concept": "furnished_long_term_receipts_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-C-PRO",
       "boxId": "5NA",
       "concept": "furnished_real_profit",
       "sourceId": "brochure-ir"
@@ -2182,6 +2396,12 @@
     },
     {
       "formId": "2042-C-PRO",
+      "boxId": "5PA",
+      "concept": "furnished_real_profit_dependant_1",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-C-PRO",
       "boxId": "5NY",
       "concept": "furnished_real_deficit",
       "sourceId": "brochure-ir"
@@ -2190,6 +2410,12 @@
       "formId": "2042-C-PRO",
       "boxId": "5OY",
       "concept": "furnished_real_deficit_spouse",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5PY",
+      "concept": "furnished_real_deficit_dependant_1",
       "sourceId": "brochure-ir"
     },
     {
@@ -2281,6 +2507,498 @@
       "boxId": "263",
       "concept": "property_result",
       "sourceId": "form-2044"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5KO",
+      "concept": "micro_sales_receipts",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5LO",
+      "concept": "micro_sales_receipts_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5MO",
+      "concept": "micro_sales_receipts_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5KP",
+      "concept": "micro_services_receipts",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5LP",
+      "concept": "micro_services_receipts_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5MP",
+      "concept": "micro_services_receipts_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5HQ",
+      "concept": "micro_liberal_receipts",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5IQ",
+      "concept": "micro_liberal_receipts_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5JQ",
+      "concept": "micro_liberal_receipts_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5NO",
+      "concept": "occasional_sales_receipts",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5OO",
+      "concept": "occasional_sales_receipts_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5PO",
+      "concept": "occasional_sales_receipts_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5NP",
+      "concept": "occasional_services_receipts",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5OP",
+      "concept": "occasional_services_receipts_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5PP",
+      "concept": "occasional_services_receipts_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5KU",
+      "concept": "occasional_liberal_receipts",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5LU",
+      "concept": "occasional_liberal_receipts_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5MU",
+      "concept": "occasional_liberal_receipts_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5TA",
+      "concept": "flat_tax_sales_receipts",
+      "sourceId": "versement-liberatoire"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5UA",
+      "concept": "flat_tax_sales_receipts_spouse",
+      "sourceId": "versement-liberatoire"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5VA",
+      "concept": "flat_tax_sales_receipts_dependant_1",
+      "sourceId": "versement-liberatoire"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5TB",
+      "concept": "flat_tax_services_receipts",
+      "sourceId": "versement-liberatoire"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5UB",
+      "concept": "flat_tax_services_receipts_spouse",
+      "sourceId": "versement-liberatoire"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5VB",
+      "concept": "flat_tax_services_receipts_dependant_1",
+      "sourceId": "versement-liberatoire"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5TE",
+      "concept": "flat_tax_liberal_receipts",
+      "sourceId": "versement-liberatoire"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5UE",
+      "concept": "flat_tax_liberal_receipts_spouse",
+      "sourceId": "versement-liberatoire"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5VE",
+      "concept": "flat_tax_liberal_receipts_dependant_1",
+      "sourceId": "versement-liberatoire"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5KC",
+      "concept": "trade_profit",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5LC",
+      "concept": "trade_profit_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5MC",
+      "concept": "trade_profit_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5KF",
+      "concept": "trade_loss",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5LF",
+      "concept": "trade_loss_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5MF",
+      "concept": "trade_loss_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5NC",
+      "concept": "occasional_trade_profit",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5OC",
+      "concept": "occasional_trade_profit_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5PC",
+      "concept": "occasional_trade_profit_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5NF",
+      "concept": "occasional_trade_loss",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5OF",
+      "concept": "occasional_trade_loss_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5PF",
+      "concept": "occasional_trade_loss_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5QC",
+      "concept": "liberal_profit",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5RC",
+      "concept": "liberal_profit_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5SC",
+      "concept": "liberal_profit_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5QE",
+      "concept": "liberal_loss",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5RE",
+      "concept": "liberal_loss_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5SE",
+      "concept": "liberal_loss_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5JG",
+      "concept": "occasional_liberal_profit",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5RF",
+      "concept": "occasional_liberal_profit_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5SF",
+      "concept": "occasional_liberal_profit_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5JJ",
+      "concept": "occasional_liberal_loss",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5RG",
+      "concept": "occasional_liberal_loss_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5SG",
+      "concept": "occasional_liberal_loss_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5XB",
+      "concept": "farm_micro_receipts",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5YB",
+      "concept": "farm_micro_receipts_spouse",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5ZB",
+      "concept": "farm_micro_receipts_dependant_1",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5HD",
+      "concept": "farm_timber",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5ID",
+      "concept": "farm_timber_spouse",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5JD",
+      "concept": "farm_timber_dependant_1",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5HC",
+      "concept": "farm_profit",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5IC",
+      "concept": "farm_profit_spouse",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5JC",
+      "concept": "farm_profit_dependant_1",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5HF",
+      "concept": "farm_loss",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5IF",
+      "concept": "farm_loss_spouse",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5JF",
+      "concept": "farm_loss_dependant_1",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5HY",
+      "concept": "self_employed_social_base",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5IY",
+      "concept": "self_employed_social_base_spouse",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5JY",
+      "concept": "self_employed_social_base_dependant_1",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5RW",
+      "concept": "earlier_occasional_trade_losses",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5MT",
+      "concept": "earlier_occasional_liberal_losses",
+      "sourceId": "micro-entreprise"
+    },
+    {
+      "formId": "2042-C-PRO",
+      "boxId": "5QQ",
+      "concept": "earlier_farm_losses",
+      "sourceId": "agricole"
+    },
+    {
+      "formId": "2042-C",
+      "boxId": "6FL",
+      "concept": "earlier_global_deficits",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HYJ",
+      "concept": "overseas_social_housing",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HLS",
+      "concept": "overseas_leased_56",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HLT",
+      "concept": "overseas_leased_66",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HLU",
+      "concept": "overseas_own_business",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HVG",
+      "concept": "overseas_housing",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HVO",
+      "concept": "overseas_works",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HYI",
+      "concept": "overseas_social_housing_carried",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HKS",
+      "concept": "overseas_leased_56_carried",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HKT",
+      "concept": "overseas_leased_66_carried",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HKU",
+      "concept": "overseas_own_business_carried",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HJA",
+      "concept": "overseas_business_credit",
+      "sourceId": "outre-mer"
+    },
+    {
+      "formId": "2042-IOM",
+      "boxId": "HQA",
+      "concept": "overseas_income_share_option",
+      "sourceId": "outre-mer"
     }
   ]
 }

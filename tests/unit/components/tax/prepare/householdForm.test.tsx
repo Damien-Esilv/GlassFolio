@@ -195,4 +195,51 @@ describe('HouseholdForm', () => {
             expect(householdService.yearOf('FR', '2025')?.partnerId).toBe('partner');
         });
     });
+
+    describe('in the United Kingdom', () => {
+        const save = async (onSaved: ReturnType<typeof vi.fn>): Promise<void> => {
+            fireEvent.click(screen.getByText('tax:household.save'));
+            await waitFor(() => expect(onSaved).toHaveBeenCalled());
+        };
+
+        it('asks about sight, a student loan and where the user lived', async () => {
+            const onSaved = vi.fn();
+            render(<HouseholdForm jurisdiction="UK" taxYear="2025-26" onSaved={onSaved} />);
+            fireEvent.click(await screen.findByLabelText('tax:household.blind'));
+            expect(screen.queryByLabelText('tax:household.partnerBlind')).not.toBeInTheDocument();
+            fireEvent.change(label('status'), { target: { value: 'married' } });
+            fireEvent.click(screen.getByLabelText('tax:household.partnerBlind'));
+            fireEvent.change(label('studentLoan.plan'), { target: { value: 'plan2' } });
+            fireEvent.click(label('studentLoan.postgraduate'));
+            fireEvent.change(label('residence.status'), { target: { value: 'arrived' } });
+            fireEvent.change(label('residence.arrivalDate'), { target: { value: '2025-09-01' } });
+            fireEvent.click(label('residence.newcomer'));
+            await save(onSaved);
+            expect(householdService.yearOf('UK', '2025-26')).toMatchObject({
+                blind: true, partnerBlind: true, studentLoan: { plan: 'plan2', postgraduate: true }, residence: { status: 'arrived', date: '2025-09-01', newcomer: true },
+            });
+        });
+
+        it('offers only the plans repaid that year, and keeps no answer about them once removed', async () => {
+            const onSaved = vi.fn();
+            render(<HouseholdForm jurisdiction="UK" taxYear="2025-26" onSaved={onSaved} />);
+            const plan = await screen.findByLabelText('tax:household.studentLoan.plan');
+            expect([...plan.querySelectorAll('option')].map(({ value }) => value)).toEqual(['', 'plan1', 'plan2', 'plan4']);
+            fireEvent.change(plan, { target: { value: 'plan1' } });
+            fireEvent.change(plan, { target: { value: '' } });
+            fireEvent.change(label('residence.status'), { target: { value: 'abroad' } });
+            fireEvent.click(label('residence.allowances'));
+            fireEvent.change(label('residence.status'), { target: { value: '' } });
+            await save(onSaved);
+            const saved = householdService.yearOf('UK', '2025-26');
+            expect(saved).not.toHaveProperty('studentLoan');
+            expect(saved).not.toHaveProperty('residence');
+        });
+
+        it('asks a French household none of this', async () => {
+            render(<HouseholdForm jurisdiction="FR" taxYear="2025" onSaved={vi.fn()} />);
+            await screen.findByLabelText('tax:household.birthDate');
+            for (const key of ['blind', 'studentLoan.plan', 'residence.status']) expect(screen.queryByLabelText(`tax:household.${key}`)).not.toBeInTheDocument();
+        });
+    });
 });
