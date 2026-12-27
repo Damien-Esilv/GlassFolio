@@ -205,7 +205,7 @@ export const AuthConfirm: React.FC = () => {
 
                 {status === 'error' && (
                     <>
-                        <div className="flex items-center space-x-2 p-3 text-xs rounded-xl bg-negative/10 border border-negative/20 text-negative text-left">
+                        <div className="flex items-center space-x-2 p-3 text-xs rounded-xl bg-error/10 border border-error/20 text-error text-left">
                             <AlertCircle size={16} className="shrink-0" />
                             <span>{errorMessage}</span>
                         </div>

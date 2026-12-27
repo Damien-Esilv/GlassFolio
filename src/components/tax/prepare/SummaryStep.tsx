@@ -76,7 +76,7 @@ export const SummaryStep: React.FC<StepProps & { profile: FiscalProfile }> = ({ 
             )}
             <div className="flex flex-wrap items-center gap-3">
                 <Button size="sm" isLoading={pdf === 'building'} disabled={pdf === 'building'} onClick={() => { void download(); }}><Download size={14} aria-hidden="true" />{t('tax:prepare.summary.downloadPdf')}</Button>
-                {pdf === 'failed' && <p role="alert" className="text-xs text-negative">{t('tax:report.pdfFailed')}</p>}
+                {pdf === 'failed' && <p role="alert" className="text-xs text-error">{t('tax:report.pdfFailed')}</p>}
             </div>
             <FormSheetsView report={declaration} />
             <Card id="prepare-file" title={t('tax:prepare.summary.fileTitle')} intro={t('tax:prepare.summary.fileIntro')}>

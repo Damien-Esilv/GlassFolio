@@ -67,7 +67,7 @@ const DeclarationAssistant: React.FC = () => {
                 </div>
             )}
 
-            {failed && !isLoading && <p className="rounded-xl border border-negative/30 bg-negative/5 p-4 text-sm text-negative">{t('tax:report.failed')}</p>}
+            {failed && !isLoading && <p className="rounded-xl border border-error/30 bg-error/5 p-4 text-sm text-error">{t('tax:report.failed')}</p>}
 
             {report && (
                 <div className="space-y-6 animate-slide-in-left" aria-busy={isLoading} style={{ animationDelay: `${STAGGER_DELAY_MS * 2}ms` }}>

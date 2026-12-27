@@ -16,6 +16,7 @@ import { DEFAULT_PUBLIC_LANGUAGE, languageFromPath } from './config/publicRoutes
 import { startAppIconSync } from './services/preferences/appIcon';
 import { applyLogoAttribute } from './services/preferences/logoPreference';
 import { applyMotionAttributes, isMotionEnabled } from './services/preferences/motionPreferences';
+import { applyImmersiveColours } from './services/preferences/immersiveColours';
 import { applyAccessibilityAttributes } from './services/preferences/accessibilityPreferences';
 
 // Opened on 127.0.0.1: go to localhost, the address on which every browser feature works
@@ -37,6 +38,7 @@ applyAnimationTimings(document.documentElement);
 // The animation preference of this device (TGLA-348), on <html> before the first paint
 applyMotionAttributes();
 applyAccessibilityAttributes();
+applyImmersiveColours();
 applyLogoAttribute();
 startAppIconSync();
 

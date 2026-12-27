@@ -504,6 +504,12 @@
         "category": "Strictly Necessary (Preferences)",
         "purpose": "Remembers your accessibility settings on this device (text size, contrast, colours, buttons, markers, spacing), so they apply before you sign in. Only written if you set them. Holds no financial data and stays on this device.",
         "lifespan": "Until you change it"
+      },
+      "immersive": {
+        "key": "gf_immersive",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Remembers on this device that you turned on full immersive colours, to apply them before sign-in. Only written if you turn it on. Holds no financial data.",
+        "lifespan": "Until you turn it off"
       }
     },
     "managerTitle": "Interactive Analytics Consent Manager",

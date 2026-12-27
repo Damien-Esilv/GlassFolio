@@ -752,7 +752,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
         {attachmentError && (
           <div
             role="alert"
-            className="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-negative-subtle border border-negative/30 text-xs text-negative"
+            className="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-error-subtle border border-error/30 text-xs text-error"
           >
             <div className="flex items-start gap-1.5">
               <AlertCircle size={14} className="shrink-0 mt-0.5" />

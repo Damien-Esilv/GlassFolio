@@ -129,6 +129,10 @@
       "reset": "Revenir à mon niveau",
       "offTitle": "Cheat code désactivé",
       "offInfo": "Pour tout débloquer à nouveau, tapez ces touches au clavier, ici dans les Paramètres. Sur téléphone, touchez {{taps}} fois de suite le titre des thèmes déblocables."
+    },
+    "immersive": {
+      "title": "Immersion totale",
+      "info": "Les alertes et les erreurs prennent aussi les couleurs du thème, au lieu de l’orange et du rouge."
     }
   },
   "dataAndBackup": {

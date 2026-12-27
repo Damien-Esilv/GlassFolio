@@ -579,7 +579,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                                             <p className="text-sm text-secondary" role="status">{t('settings:connections.banks.connecting', { bank: bankName })}</p>
                                         )}
                                         {flowFor(bankName)}
-                                        {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+                                        {error && <p role="alert" className="text-xs text-error">{error}</p>}
                                         {!working && step.name === 'credentials' && !askCredentials && (
                                             <Button size="sm" variant="ghost" onClick={cancel}>{t('common:buttons.close')}</Button>
                                         )}
@@ -651,7 +651,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                                     className="mt-0.5 rounded-sm border-subtle text-primary focus:ring-primary" />
                                 <span>{t('settings:connections.banks.acknowledge')}</span>
                             </label>
-                            {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+                            {error && <p role="alert" className="text-xs text-error">{error}</p>}
                             <div className="flex flex-wrap gap-2">
                                 <Button type="submit" isLoading={working} disabled={working || !bank}>{t('settings:connections.banks.connect')}</Button>
                                 <Button variant="ghost" disabled={working} onClick={cancel}>{t('common:buttons.cancel')}</Button>
@@ -662,7 +662,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                     {step.name !== 'credentials' && (
                         <>
                             {flowFor(bank?.name ?? module)}
-                            {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+                            {error && <p role="alert" className="text-xs text-error">{error}</p>}
                         </>
                     )}
                 </div>

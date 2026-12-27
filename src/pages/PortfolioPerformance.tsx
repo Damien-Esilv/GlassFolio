@@ -542,7 +542,7 @@ const PortfolioPerformance: React.FC = () => {
                      className="text-2xl font-extrabold"
                      animated
                   />
-                  {isOutperforming ? <Award size={20} className="text-warning" /> : <ShieldAlert size={20} className="text-negative" />}
+                  {isOutperforming ? <Award size={20} className="text-warning" /> : <ShieldAlert size={20} className="text-error" />}
                </div>
                <p className="text-tertiary text-xs mt-1">vs Benchmark @ {benchmarkRate}%</p>
             </div>

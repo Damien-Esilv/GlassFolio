@@ -157,7 +157,7 @@ const WalletForm: React.FC<{ accountChoices: AccountChoice[]; onAdded: (connecti
                 </span>
             </label>
             {history && <StartDateField id="connection-start" value={startDate} onChange={setStartDate} />}
-            {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+            {error && <p role="alert" className="text-xs text-error">{error}</p>}
             <Button type="submit" isLoading={saving} disabled={saving}>{t('settings:connections.form.submit')}</Button>
         </form>
     );
@@ -176,7 +176,7 @@ const HistoryForm: React.FC<{ connection: SafeConnection; onRead: (day: string) 
     return (
         <form onSubmit={submit} noValidate className="space-y-3 mt-3 pt-3 border-t border-border">
             <StartDateField id={`wallet-start-${connection.id}`} value={day} onChange={setDay} />
-            {refused && <p role="alert" className="text-xs text-negative">{t('settings:connections.form.errors.start_date')}</p>}
+            {refused && <p role="alert" className="text-xs text-error">{t('settings:connections.form.errors.start_date')}</p>}
             <div className="flex flex-wrap gap-2">
                 <Button size="sm" type="submit">{t('settings:connections.wallets.read')}</Button>
                 <Button size="sm" variant="ghost" onClick={onCancel}>{t('common:buttons.cancel')}</Button>

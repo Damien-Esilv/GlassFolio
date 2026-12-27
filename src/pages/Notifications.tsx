@@ -36,7 +36,7 @@ function getCategoryIcon(category?: NotificationCategory, type?: string) {
     case 'goals':
       return <Trophy size={16} className="text-warning" />;
     case 'security':
-      return <ShieldAlert size={16} className={type === 'error' ? 'text-negative' : type === 'warning' ? 'text-warning' : 'text-brand'} />;
+      return <ShieldAlert size={16} className={type === 'error' ? 'text-error' : type === 'warning' ? 'text-warning' : 'text-brand'} />;
     case 'cashflow':
       return <Wallet size={16} className={type === 'warning' ? 'text-warning' : 'text-brand'} />;
     default:
@@ -249,7 +249,7 @@ export const Notifications: React.FC = () => {
                 onClick={() => {
                   if (window.confirm(t('notifications:filters.clearReadConfirm'))) void clearReadAlerts();
                 }}
-                className="text-xs shrink-0 text-secondary hover:text-negative"
+                className="text-xs shrink-0 text-secondary hover:text-error"
               >
                 <Trash2 size={14} className="mr-1" />
                 <span>{t('notifications:filters.clearRead')}</span>
@@ -344,7 +344,7 @@ export const Notifications: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => deleteAlert(alert.id)}
-                      className="p-1.5 text-secondary hover:text-negative hover:bg-subtle rounded-lg transition-colors"
+                      className="p-1.5 text-secondary hover:text-error hover:bg-subtle rounded-lg transition-colors"
                       title={t('notifications:bell.deleteAlert')}
                       aria-label={t('notifications:bell.deleteAlert')}
                     >
@@ -544,7 +544,7 @@ export const Notifications: React.FC = () => {
                           deleteAlertRule(rule.id);
                         }
                       }}
-                      className="p-1.5 text-secondary hover:text-negative hover:bg-subtle rounded-lg transition-colors"
+                      className="p-1.5 text-secondary hover:text-error hover:bg-subtle rounded-lg transition-colors"
                       title={t('notifications:rules.deleteConfirm')}
                       aria-label={t('notifications:rules.deleteConfirm')}
                     >

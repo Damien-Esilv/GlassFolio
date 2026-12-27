@@ -132,7 +132,7 @@ export const DocumentForm: React.FC<{
                     </fieldset>}
                 </>
             )}
-            {error && <p role="alert" className="text-xs text-negative">{t(`tax:documents.errors.${error}`)}</p>}
+            {error && <p role="alert" className="text-xs text-error">{t(`tax:documents.errors.${error}`)}</p>}
             <div className="flex gap-2">
                 <Button type="submit" size="sm" isLoading={saving} disabled={saving}>{t('tax:documents.save')}</Button>
                 <Button type="button" size="sm" variant="ghost" onClick={onCancel}>{t('common:buttons.cancel')}</Button>

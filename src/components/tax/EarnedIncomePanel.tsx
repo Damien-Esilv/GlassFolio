@@ -452,7 +452,7 @@ export const EarnedIncomePanel: React.FC<{
                                     </label>
                                 )}
                             </div>
-                            {error && <p className="text-xs text-negative" role="alert">{error}</p>}
+                            {error && <p className="text-xs text-error" role="alert">{error}</p>}
                             <div className="flex flex-wrap justify-end gap-2">
                                 <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={() => { setMode({ kind: 'idle' }); setError(null); }}>{t('common:buttons.cancel')}</Button>
                                 <Button type="submit" size="sm" isLoading={saving} disabled={saving}>{t(mode.kind === 'payslip' ? 'tax:earnedIncome.payslip.save' : 'tax:earnedIncome.save')}</Button>
@@ -478,7 +478,7 @@ export const EarnedIncomePanel: React.FC<{
                                     <p className="text-xs text-warning">{t('tax:earnedIncome.cashflow.netWarning')}</p>
                                 </>
                             )}
-                            {error && <p className="text-xs text-negative" role="alert">{error}</p>}
+                            {error && <p className="text-xs text-error" role="alert">{error}</p>}
                             <div className="flex flex-wrap justify-end gap-2">
                                 <Button size="sm" variant="ghost" disabled={saving} onClick={() => setMode({ kind: 'idle' })}>{t('common:buttons.cancel')}</Button>
                                 {mode.estimates && mode.estimates.length > 0 && (
@@ -488,7 +488,7 @@ export const EarnedIncomePanel: React.FC<{
                         </div>
                     )}
 
-                    {mode.kind === 'idle' && error && <p className="text-xs text-negative" role="alert">{error}</p>}
+                    {mode.kind === 'idle' && error && <p className="text-xs text-error" role="alert">{error}</p>}
                 </div>
             )}
         </section>

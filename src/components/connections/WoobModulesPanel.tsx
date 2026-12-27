@@ -130,7 +130,7 @@ export const WoobModulesPanel: React.FC<{ status: WoobStatus; onChanged: () => P
                     </div>
                 )}
                 {working && <p className="text-xs text-secondary" role="status">{t('settings:connections.banks.modules.working')}</p>}
-                {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+                {error && <p role="alert" className="text-xs text-error">{error}</p>}
             </div>
         </details>
     );

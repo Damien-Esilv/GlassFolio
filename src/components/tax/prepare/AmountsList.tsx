@@ -72,7 +72,7 @@ const AmountRow: React.FC<{ item: Item; money: (value: number) => string; save: 
                     <TextField type="amount" label={t('tax:prepare.amounts.value')} value={text} onChange={next => { setInvalid(false); setText(next); }} />
                     <Button type="submit" size="sm">{t('common:buttons.save')}</Button>
                     <Button type="button" size="sm" variant="ghost" onClick={() => setText(null)}>{t('common:buttons.cancel')}</Button>
-                    {invalid && <p role="alert" className="w-full text-xs text-negative">{t('tax:prepare.amounts.invalid')}</p>}
+                    {invalid && <p role="alert" className="w-full text-xs text-error">{t('tax:prepare.amounts.invalid')}</p>}
                 </form>
             )}
         </li>
@@ -133,7 +133,7 @@ export const AmountsList: React.FC<StepProps & { step: 'income' | 'charges' }> =
                         <TextField type="amount" label={t('tax:prepare.amounts.value')} value={text} onChange={value => { setInvalid(false); setText(value); }} />
                         <Button type="submit" size="sm" variant="secondary"><Plus size={14} aria-hidden="true" />{t('tax:prepare.amounts.add')}</Button>
                     </div>
-                    {invalid && <p role="alert" className="text-xs text-negative">{t('tax:prepare.amounts.invalid')}</p>}
+                    {invalid && <p role="alert" className="text-xs text-error">{t('tax:prepare.amounts.invalid')}</p>}
                 </form>
             )}
         </div>

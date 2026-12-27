@@ -1,5 +1,5 @@
 /**
- * AI / MCP tools of the display preferences: animations (Epic E53, TGLA-348), logo colour (TGLA-369), accessibility mode (TGLA-426).
+ * AI / MCP tools of the display preferences: animations (Epic E53, TGLA-348), logo colour (TGLA-369), accessibility mode (TGLA-426), immersive colours (TGLA-428).
  * Device preferences, not financial data:
  *   - get_animation_preference: Full, None or Custom, the switch of each kind of animation, and what plays.
  *   - set_animation_preference: chooses the mode (and, for Custom, the switches) on this device.
@@ -30,6 +30,7 @@ import {
     type AccessibilityToggles,
     type TextSize,
 } from '../../preferences/accessibilityPreferences';
+import { getImmersiveColours, setImmersiveColours } from '../../preferences/immersiveColours';
 import { isThemeCheatOn, setThemeCheat } from '../../preferences/themeCheat';
 import { getLogoFollowsTheme, setLogoFollowsTheme } from '../../preferences/logoPreference';
 
@@ -157,6 +158,33 @@ export const setAccessibilityPreferenceTool: AIToolDefinition<SetAccessibilityPa
             if (typeof value === 'boolean') options[option] = value;
         }
         return describeAccessibility(setAccessibilityPreference({ enabled: params.enabled, textSize: params.textSize, options }));
+    },
+};
+
+interface ImmersiveResult {
+    enabled: boolean;
+}
+
+export const getImmersiveColoursTool: AIToolDefinition<Record<string, never>, ImmersiveResult> = {
+    name: 'get_immersive_colors',
+    description: 'Whether full immersive colours are on for this device (Settings → Appearance → Full immersion): warnings and errors then take the theme\'s colours instead of orange and red. Read-only.',
+    requiresConfirmation: false,
+    parameters: { type: 'object', properties: {} },
+    execute: async () => ({ enabled: getImmersiveColours() }),
+};
+
+export const setImmersiveColoursTool: AIToolDefinition<ImmersiveResult, ImmersiveResult> = {
+    name: 'set_immersive_colors',
+    description: 'Turns full immersive colours on or off: warnings and errors take the theme\'s colours, or stay orange and red (the default). Gains, losses and charts follow the theme either way. A display preference of this device only; no financial data changes.',
+    requiresConfirmation: false,
+    parameters: {
+        type: 'object',
+        properties: { enabled: { type: 'boolean', description: 'true: warnings and errors take the theme\'s colours.' } },
+        required: ['enabled'],
+    },
+    execute: async (params) => {
+        if (typeof params?.enabled !== 'boolean') throw new Error('enabled must be true or false');
+        return { enabled: setImmersiveColours(params.enabled) };
     },
 };
 

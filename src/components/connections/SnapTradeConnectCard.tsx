@@ -217,7 +217,7 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
                     <p className="text-xs text-tertiary">{t('settings:connections.snaptrade.countryHelp')}</p>
                 </div>
             )}
-            {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+            {error && <p role="alert" className="text-xs text-error">{error}</p>}
             <div className="flex flex-wrap gap-2">
                 <Button isLoading={working} disabled={working || external.length === 0} onClick={() => void save()}>
                     {t(connection ? 'settings:connections.snaptrade.saveMapping' : 'settings:connections.snaptrade.save')}
@@ -260,7 +260,7 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
                         ) : (
                             <LinkedAccounts accountMap={connection.accountMap} names={names} describeAccount={describeAccount} syncedAt={connection.lastSyncAt} />
                         )}
-                        {error && <p role="alert" className="text-xs text-negative mt-3">{error}</p>}
+                        {error && <p role="alert" className="text-xs text-error mt-3">{error}</p>}
                         <div className="mt-4">
                             <SyncControls connection={connection} syncing={syncing} disabled={busy || working}
                                 onSync={() => void onSync(connection)} onDelete={options => onDelete(connection.id, options)}>
@@ -313,7 +313,7 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
                         </div>
                     </div>
                     <p className="text-xs text-tertiary">{t('settings:connections.snaptrade.keyNote')}</p>
-                    {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+                    {error && <p role="alert" className="text-xs text-error">{error}</p>}
                     <Button type="submit" isLoading={working} disabled={working}>{t('settings:connections.snaptrade.test')}</Button>
                 </form>
             ) : mappingStep}

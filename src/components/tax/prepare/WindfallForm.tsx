@@ -80,7 +80,7 @@ export const WindfallForm: React.FC<{
                 </div>
             )}
             {draft.date && years.containing(draft.date) !== taxYear && /^\d{4}-/.test(draft.date) && <p className="text-xs text-secondary">{t('tax:windfall.otherYear', { year: years.containing(draft.date) })}</p>}
-            {error && <p role="alert" className="text-xs text-negative">{t(`tax:windfall.errors.${error}`)}</p>}
+            {error && <p role="alert" className="text-xs text-error">{t(`tax:windfall.errors.${error}`)}</p>}
             <div className="flex flex-wrap gap-2">
                 <Button type="submit" size="sm" disabled={saving}>{t('tax:windfall.save')}</Button>
                 <Button type="button" size="sm" variant="ghost" onClick={onCancel}>{t('common:buttons.cancel')}</Button>

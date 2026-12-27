@@ -163,7 +163,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                 </div>
 
                 {error && (
-                    <div className="flex items-center space-x-2 p-3 text-xs rounded-xl bg-negative/10 border border-negative/20 text-negative">
+                    <div className="flex items-center space-x-2 p-3 text-xs rounded-xl bg-error/10 border border-error/20 text-error">
                         <AlertCircle size={16} className="shrink-0" />
                         <span>{error}</span>
                     </div>
@@ -366,7 +366,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
                             <button
                                 type="button"
                                 onClick={() => setShowLostKeyWarning(true)}
-                                className="text-xs text-subtle hover:text-negative transition-colors"
+                                className="text-xs text-subtle hover:text-error transition-colors"
                             >
                                 {t('auth:recovery.lostKeyQuestion', 'I lost both my password and my recovery key')}
                             </button>
@@ -390,7 +390,7 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
             {showLostKeyWarning && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
                     <div className="w-full max-w-md p-6 rounded-[20px] bg-card border border-subtle space-y-4 shadow-float">
-                        <div className="flex items-center space-x-3 text-negative">
+                        <div className="flex items-center space-x-3 text-error">
                             <ShieldAlert size={24} />
                             <h3 className="text-lg font-bold">
                                 {t('auth:recovery.e2eeNoticeTitle', 'Security Notice')}

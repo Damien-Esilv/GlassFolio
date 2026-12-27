@@ -149,7 +149,7 @@ export const ValuationHistoryEditor: React.FC<ValuationHistoryEditorProps> = ({ 
                                 </>
                             ) : confirmDelete === point.id ? (
                                 <>
-                                    <span className="flex-1 text-negative">{t('positions.valuationHistory.deleteConfirm', { date: formatDate(`${point.date}T00:00:00`, dateFormat) })}</span>
+                                    <span className="flex-1 text-error">{t('positions.valuationHistory.deleteConfirm', { date: formatDate(`${point.date}T00:00:00`, dateFormat) })}</span>
                                     <Button type="button" variant="danger" size="sm" disabled={busy} onClick={() => void remove(point.id)}>
                                         {t('positions.valuationHistory.deleteYes')}
                                     </Button>
@@ -173,7 +173,7 @@ export const ValuationHistoryEditor: React.FC<ValuationHistoryEditorProps> = ({ 
                                     </button>
                                     <button
                                         type="button"
-                                        className={`${iconButton} hover:text-negative`}
+                                        className={`${iconButton} hover:text-error`}
                                         disabled={busy}
                                         onClick={() => { setEditing(null); setConfirmDelete(point.id); }}
                                         aria-label={t('positions.valuationHistory.delete')}

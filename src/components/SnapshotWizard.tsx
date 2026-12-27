@@ -442,9 +442,9 @@ const SnapshotPreviewStep: React.FC<{
 
             {/* Rows rejected by the parser */}
             {invalidPositions.length > 0 && (
-                <div className="bg-card border border-negative/30 rounded-xl overflow-hidden">
-                    <div className="px-4 py-3 border-b border-subtle bg-negative-subtle">
-                        <h3 className="text-sm font-bold text-negative">
+                <div className="bg-card border border-error/30 rounded-xl overflow-hidden">
+                    <div className="px-4 py-3 border-b border-subtle bg-error-subtle">
+                        <h3 className="text-sm font-bold text-error">
                             {t('snapshotWizard.preview.invalidRows', { count: invalidPositions.length })}
                         </h3>
                     </div>
@@ -453,7 +453,7 @@ const SnapshotPreviewStep: React.FC<{
                             <li key={pos.id} className="px-4 py-2 flex flex-wrap gap-2">
                                 <span className="font-mono text-secondary">{t('snapshotWizard.preview.rowNumber', { row: pos.rowIndex + 1 })}</span>
                                 <span className="font-bold text-primary">{pos.position.displayName}</span>
-                                <span className="text-negative">{pos.errors.map(e => formatFieldError(t, e)).join(', ')}</span>
+                                <span className="text-error">{pos.errors.map(e => formatFieldError(t, e)).join(', ')}</span>
                             </li>
                         ))}
                     </ul>
@@ -497,7 +497,7 @@ const ReconciliationRow: React.FC<{ diff: ReconciliationDiff; currency: string; 
     let actionKey = 'snapshotWizard.reconciliation.actions.unchanged';
     let actionClass = 'bg-subtle text-secondary';
     if (diff.syntheticType !== 'NONE') {
-        if (diff.isClosure) { actionKey = 'snapshotWizard.reconciliation.actions.close'; actionClass = 'bg-negative-subtle text-negative'; }
+        if (diff.isClosure) { actionKey = 'snapshotWizard.reconciliation.actions.close'; actionClass = 'bg-error-subtle text-error'; }
         else if (isNew) { actionKey = 'snapshotWizard.reconciliation.actions.new'; actionClass = 'bg-brand/10 text-brand'; }
         else if (diff.direction === 'increase') { actionKey = 'snapshotWizard.reconciliation.actions.increase'; actionClass = 'bg-positive-subtle text-positive'; }
         else if (diff.direction === 'decrease') { actionKey = 'snapshotWizard.reconciliation.actions.decrease'; actionClass = 'bg-warning-subtle text-warning'; }
@@ -505,7 +505,7 @@ const ReconciliationRow: React.FC<{ diff: ReconciliationDiff; currency: string; 
     }
 
     return (
-        <tr className={diff.isClosure ? 'bg-negative-subtle' : ''}>
+        <tr className={diff.isClosure ? 'bg-error-subtle' : ''}>
             <td className="px-4 py-3">
                 <span className="font-bold text-primary">{diff.displayName}</span>
                 {diff.assetIsin && <span className="block text-xs text-secondary font-mono">{diff.assetIsin}</span>}

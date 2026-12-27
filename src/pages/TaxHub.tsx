@@ -98,7 +98,7 @@ const TaxHub: React.FC = () => {
             )}
 
             {!isLoading && report && report.anomalies.some(anomaly => anomaly.severity === 'blocking') && (
-                <Link to={`/tax/declaration${yearQuery}`} className="flex items-center gap-2 rounded-xl border border-negative/30 bg-negative/5 p-3 text-xs text-negative hover:underline">
+                <Link to={`/tax/declaration${yearQuery}`} className="flex items-center gap-2 rounded-xl border border-error/30 bg-error/5 p-3 text-xs text-error hover:underline">
                     <AlertTriangle size={14} aria-hidden="true" />
                     {t('tax:report.blockingInHub', { count: report.anomalies.filter(anomaly => anomaly.severity === 'blocking').length })}
                 </Link>

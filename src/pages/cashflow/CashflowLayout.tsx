@@ -406,7 +406,7 @@ const CashflowLayout: React.FC = () => {
             {hasOperations === false && !page.needsRents ? (
                 <CashflowEmptyState onCreate={() => setManualOpen(true)} woobAvailable={woobAvailable} />
             ) : error ? (
-                <p className="text-sm text-negative" role="alert">{t('cashflow:errors.load')}</p>
+                <p className="text-sm text-error" role="alert">{t('cashflow:errors.load')}</p>
             ) : !summary && loading ? (
                 <CashflowSkeleton label={t('cashflow:loading')} />
             ) : (

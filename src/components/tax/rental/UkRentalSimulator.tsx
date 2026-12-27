@@ -131,7 +131,7 @@ export const UkRentalSimulator: React.FC<Props> = ({ taxYear, otherIncome: initi
                                         type="button"
                                         onClick={() => setReplacements(items => items.filter((_, position) => position !== index))}
                                         aria-label={t('tax:optimization.rental.removeItem')}
-                                        className="p-2 text-secondary hover:text-negative"
+                                        className="p-2 text-secondary hover:text-error"
                                     >
                                         <Trash2 size={16} aria-hidden="true" />
                                     </button>

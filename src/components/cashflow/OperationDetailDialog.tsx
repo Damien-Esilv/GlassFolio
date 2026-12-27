@@ -136,12 +136,12 @@ export const OperationDetailDialog: React.FC<{
                     </span>
                 </label>
 
-                {error && <p className="text-sm text-negative" role="alert">{t(`cashflow:manual.errors.${error}`)}</p>}
+                {error && <p className="text-sm text-error" role="alert">{t(`cashflow:manual.errors.${error}`)}</p>}
 
                 {confirmingDelete ? (
                     // Confirmed in place, as everywhere in the app (never the browser's own dialog)
                     <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
-                        <p className="flex items-start gap-1.5 text-xs text-negative flex-1 min-w-48" role="alert">
+                        <p className="flex items-start gap-1.5 text-xs text-error flex-1 min-w-48" role="alert">
                             <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                             {t('cashflow:operations.detail.deleteConfirm')}
                         </p>

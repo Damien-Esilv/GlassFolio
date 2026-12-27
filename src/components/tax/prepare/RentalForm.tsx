@@ -234,7 +234,7 @@ export const RentalForm: React.FC<{
                 ))}
             </div>
             <p className="text-xs text-tertiary">{t('tax:rental.shareHint')}</p>
-            {error && <p role="alert" className="text-xs text-negative">{t(`tax:rental.errors.${error}`)}</p>}
+            {error && <p role="alert" className="text-xs text-error">{t(`tax:rental.errors.${error}`)}</p>}
             <div className="flex gap-2">
                 <Button type="submit" size="sm" isLoading={saving} disabled={saving}>{t('tax:rental.save')}</Button>
                 <Button type="button" size="sm" variant="ghost" onClick={onCancel}>{t('common:buttons.cancel')}</Button>

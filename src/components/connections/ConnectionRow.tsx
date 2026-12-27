@@ -9,8 +9,8 @@ import { formatLocalizedDay } from '../../utils/date';
 export const STATUS_STYLE: Record<ConnectionStatus, string> = {
     ok: 'bg-positive-subtle text-positive',
     never_synced: 'bg-subtle text-secondary',
-    error: 'bg-negative-subtle text-negative',
-    auth_failed: 'bg-negative-subtle text-negative',
+    error: 'bg-error-subtle text-error',
+    auth_failed: 'bg-error-subtle text-error',
     rate_limited: 'bg-warning-subtle text-warning',
     needs_mapping: 'bg-warning-subtle text-warning',
     reauth_required: 'bg-warning-subtle text-warning',
@@ -64,7 +64,7 @@ export const SyncControls: React.FC<{
     return (
         <div className="flex flex-wrap items-center justify-between gap-3">
             {confirming ? (
-                <p className="flex items-start gap-1.5 text-xs text-negative min-w-0 flex-1" role="alert">
+                <p className="flex items-start gap-1.5 text-xs text-error min-w-0 flex-1" role="alert">
                     <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                     {t('settings:connections.removeChoice')}
                 </p>

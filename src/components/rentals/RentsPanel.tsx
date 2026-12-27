@@ -25,7 +25,7 @@ const STATUS_CLASS: Record<RentStatus, string> = {
     received: THEME_INTENT.positive.text,
     partial: THEME_INTENT.warning.text,
     expected: 'text-tertiary',
-    missing: THEME_INTENT.negative.text,
+    missing: 'text-error',
     late: THEME_INTENT.warning.text,
     tenant_left: 'text-secondary',
     ignored: 'text-tertiary',
@@ -245,7 +245,7 @@ export const RentsPanel: React.FC = () => {
         await load();
     };
 
-    if (failed) return <p className="text-sm text-negative" role="alert">{t('cashflow:rents.error')}</p>;
+    if (failed) return <p className="text-sm text-error" role="alert">{t('cashflow:rents.error')}</p>;
     if (!assets) return <SkeletonRegion label={t('cashflow:loading')} className={card}><SkeletonRows rows={5} /></SkeletonRegion>;
     if (assets.length === 0) {
         return (

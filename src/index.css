@@ -86,7 +86,9 @@
   --color-warning-subtle: rgba(245, 158, 11, 0.1);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #ef4444;
+  --text-on-error: #ffffff;
+  --color-error-subtle: rgba(239, 68, 68, 0.12);
   --color-warning: #f59e0b;
   --color-info: #137fec;
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -180,7 +182,9 @@
   --color-warning-subtle: rgba(245, 158, 11, 0.15);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #ef4444;
+  --text-on-error: #ffffff;
+  --color-error-subtle: rgba(239, 68, 68, 0.12);
   --color-warning: #f59e0b;
   --color-info: #137fec;
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -269,7 +273,9 @@
   --color-warning-subtle: rgba(251, 191, 36, 0.15);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #f43f5e;
+  --text-on-error: #0b0b0b;
+  --color-error-subtle: rgba(244, 63, 94, 0.12);
   --color-warning: #fbbf24;
   --color-info: #137fec;
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -359,14 +365,18 @@
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens (Single Source of Truth) */
-  --color-positive: #0b7a55;
-  --color-positive-subtle: rgba(11, 122, 85, 0.12);
+  --color-positive: #0f6478;
+  --color-positive-subtle: rgba(15, 100, 120, 0.12);
+  --text-on-negative: #ffffff;
+  --text-on-positive: #ffffff;
   --color-negative: #8f1414;
-  --color-negative-subtle: rgba(143, 20, 20, 0.1);
+  --color-negative-subtle: rgba(143, 20, 20, 0.12);
   --color-warning-subtle: rgba(180, 83, 9, 0.12);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #b3261e;
+  --text-on-error: #ffffff;
+  --color-error-subtle: rgba(179, 38, 30, 0.12);
   --color-warning: #b45309;
   --color-info: #137fec;
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -374,56 +384,56 @@
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #f59e0b;
-  --color-accent-blue: #137fec;
-  --color-accent-indigo: #6366f1;
-  --color-accent-purple: #8b5cf6;
-  --color-accent-rose: #f43f5e;
-  --color-accent-cyan: #06b6d4;
-  --color-accent-orange: #f97316;
-  --color-accent-gold: #a16207;
-  --color-accent-teal: #0d9488;
-  --color-accent-fuchsia: #c026d3;
-  --color-accent-slate: #64748b;
-  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+  --color-accent-amber: #508ff9;
+  --color-accent-blue: #aa244a;
+  --color-accent-indigo: #1f2b94;
+  --color-accent-purple: #177f8e;
+  --color-accent-rose: #aa8b74;
+  --color-accent-cyan: #513721;
+  --color-accent-orange: #d462b2;
+  --color-accent-gold: #6c0256;
+  --color-accent-teal: #6150a4;
+  --color-accent-fuchsia: #d45624;
+  --color-accent-slate: #855326;
+  --color-accent-indigo-subtle: rgba(31, 43, 148, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
   /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
-  --color-cashflow-income: #b2bfce;
-  --color-cashflow-expense: #f180b5;
-  --color-cashflow-expense-fixed: #df5770;
-  --color-cashflow-available: #6aa5fd;
-  --color-cashflow-savings: #6ccd83;
-  --color-cashflow-transfer: #848078;
-  --color-cashflow-forecast: #b28fef;
-  --color-cashflow-cat-1: #f88d98;
-  --color-cashflow-cat-2: #13b28e;
-  --color-cashflow-cat-3: #de92da;
-  --color-cashflow-cat-4: #84a647;
-  --color-cashflow-cat-5: #a7a6fd;
-  --color-cashflow-cat-6: #c18f23;
-  --color-cashflow-cat-7: #56bcfa;
-  --color-cashflow-cat-8: #dc795e;
-  --color-cashflow-cat-9: #00cac9;
-  --color-cashflow-cat-10: #d474a2;
-  --color-cashflow-cat-11: #72c882;
-  --color-cashflow-cat-12: #ad82d7;
-  --color-cashflow-cat-13: #bfb547;
-  --color-cashflow-cat-14: #6a97e8;
-  --color-cashflow-cat-15: #ee9b57;
-  --color-cashflow-cat-16: #17aac6;
-  --color-cashflow-income-1: #5ce9f0;
-  --color-cashflow-income-2: #49c1ea;
-  --color-cashflow-income-3: #10a89b;
-  --color-cashflow-income-4: #3080bc;
-  --color-cashflow-income-5: #9d8df1;
-  --color-cashflow-ramp-1: #ac8694;
-  --color-cashflow-ramp-2: #a77182;
-  --color-cashflow-ramp-3: #a25c6f;
-  --color-cashflow-ramp-4: #9c465b;
-  --color-cashflow-ramp-5: #942d45;
-  --color-cashflow-ramp-6: #8c062d;
-  --color-cashflow-ramp-7: #76041d;
+  --color-cashflow-income: #ac2536;
+  --color-cashflow-expense: #508ff9;
+  --color-cashflow-expense-fixed: #013687;
+  --color-cashflow-available: #aa8b74;
+  --color-cashflow-savings: #513721;
+  --color-cashflow-transfer: #177f8e;
+  --color-cashflow-forecast: #d462b2;
+  --color-cashflow-cat-1: #ac2536;
+  --color-cashflow-cat-2: #508ff9;
+  --color-cashflow-cat-3: #013687;
+  --color-cashflow-cat-4: #aa8b74;
+  --color-cashflow-cat-5: #513721;
+  --color-cashflow-cat-6: #177f8e;
+  --color-cashflow-cat-7: #d462b2;
+  --color-cashflow-cat-8: #6347b8;
+  --color-cashflow-cat-9: #6c0256;
+  --color-cashflow-cat-10: #745569;
+  --color-cashflow-cat-11: #d45624;
+  --color-cashflow-cat-12: #0a596c;
+  --color-cashflow-cat-13: #9a2c7e;
+  --color-cashflow-cat-14: #827ab6;
+  --color-cashflow-cat-15: #8e4e00;
+  --color-cashflow-cat-16: #2f6dd3;
+  --color-cashflow-income-1: #ac2536;
+  --color-cashflow-income-2: #508ff9;
+  --color-cashflow-income-3: #013687;
+  --color-cashflow-income-4: #aa8b74;
+  --color-cashflow-income-5: #513721;
+  --color-cashflow-ramp-1: #a18888;
+  --color-cashflow-ramp-2: #a36c6c;
+  --color-cashflow-ramp-3: #a24f51;
+  --color-cashflow-ramp-4: #96353b;
+  --color-cashflow-ramp-5: #891426;
+  --color-cashflow-ramp-6: #720119;
+  --color-cashflow-ramp-7: #570111;
 }
 
 /* Lemon Sky (light, unlocked at level 7): sky blue page, deep blue buttons, a lemon selected entry. */
@@ -456,14 +466,18 @@
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens (Single Source of Truth) */
-  --color-positive: #00512f;
-  --color-positive-subtle: rgba(0, 81, 47, 0.12);
+  --color-positive: #003f66;
+  --color-positive-subtle: rgba(0, 63, 102, 0.12);
+  --text-on-negative: #ffffff;
+  --text-on-positive: #ffffff;
   --color-negative: #8a0f1a;
   --color-negative-subtle: rgba(138, 15, 26, 0.12);
   --color-warning-subtle: rgba(180, 83, 9, 0.12);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #a4161a;
+  --text-on-error: #ffffff;
+  --color-error-subtle: rgba(164, 22, 26, 0.12);
   --color-warning: #b45309;
   --color-info: #137fec;
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -471,56 +485,56 @@
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #f59e0b;
-  --color-accent-blue: #137fec;
-  --color-accent-indigo: #6366f1;
-  --color-accent-purple: #8b5cf6;
-  --color-accent-rose: #f43f5e;
-  --color-accent-cyan: #06b6d4;
-  --color-accent-orange: #f97316;
-  --color-accent-gold: #a16207;
-  --color-accent-teal: #0d9488;
-  --color-accent-fuchsia: #c026d3;
-  --color-accent-slate: #64748b;
-  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+  --color-accent-amber: #b576c3;
+  --color-accent-blue: #076798;
+  --color-accent-indigo: #591e66;
+  --color-accent-purple: #774897;
+  --color-accent-rose: #049a78;
+  --color-accent-cyan: #034937;
+  --color-accent-orange: #6387ac;
+  --color-accent-gold: #087158;
+  --color-accent-teal: #534b63;
+  --color-accent-fuchsia: #7c6a80;
+  --color-accent-slate: #444394;
+  --color-accent-indigo-subtle: rgba(89, 30, 102, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
   /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
-  --color-cashflow-income: #b2bfce;
-  --color-cashflow-expense: #f180b5;
-  --color-cashflow-expense-fixed: #df5770;
-  --color-cashflow-available: #6aa5fd;
-  --color-cashflow-savings: #6ccd83;
-  --color-cashflow-transfer: #848078;
-  --color-cashflow-forecast: #b28fef;
-  --color-cashflow-cat-1: #f88d98;
-  --color-cashflow-cat-2: #13b28e;
-  --color-cashflow-cat-3: #de92da;
-  --color-cashflow-cat-4: #84a647;
-  --color-cashflow-cat-5: #a7a6fd;
-  --color-cashflow-cat-6: #c18f23;
-  --color-cashflow-cat-7: #56bcfa;
-  --color-cashflow-cat-8: #dc795e;
-  --color-cashflow-cat-9: #00cac9;
-  --color-cashflow-cat-10: #d474a2;
-  --color-cashflow-cat-11: #72c882;
-  --color-cashflow-cat-12: #ad82d7;
-  --color-cashflow-cat-13: #bfb547;
-  --color-cashflow-cat-14: #6a97e8;
-  --color-cashflow-cat-15: #ee9b57;
-  --color-cashflow-cat-16: #17aac6;
-  --color-cashflow-income-1: #5ce9f0;
-  --color-cashflow-income-2: #49c1ea;
-  --color-cashflow-income-3: #10a89b;
-  --color-cashflow-income-4: #3080bc;
-  --color-cashflow-income-5: #9d8df1;
-  --color-cashflow-ramp-1: #ac8694;
-  --color-cashflow-ramp-2: #a77182;
-  --color-cashflow-ramp-3: #a25c6f;
-  --color-cashflow-ramp-4: #9c465b;
-  --color-cashflow-ramp-5: #942d45;
-  --color-cashflow-ramp-6: #8c062d;
-  --color-cashflow-ramp-7: #76041d;
+  --color-cashflow-income: #076798;
+  --color-cashflow-expense: #b576c3;
+  --color-cashflow-expense-fixed: #591e66;
+  --color-cashflow-available: #049a78;
+  --color-cashflow-savings: #034937;
+  --color-cashflow-transfer: #774897;
+  --color-cashflow-forecast: #0b3880;
+  --color-cashflow-cat-1: #076798;
+  --color-cashflow-cat-2: #b576c3;
+  --color-cashflow-cat-3: #591e66;
+  --color-cashflow-cat-4: #049a78;
+  --color-cashflow-cat-5: #034937;
+  --color-cashflow-cat-6: #774897;
+  --color-cashflow-cat-7: #0b3880;
+  --color-cashflow-cat-8: #6387ac;
+  --color-cashflow-cat-9: #087158;
+  --color-cashflow-cat-10: #534b63;
+  --color-cashflow-cat-11: #7c6a80;
+  --color-cashflow-cat-12: #8388e0;
+  --color-cashflow-cat-13: #6466bb;
+  --color-cashflow-cat-14: #9d8ba2;
+  --color-cashflow-cat-15: #444394;
+  --color-cashflow-cat-16: #018090;
+  --color-cashflow-income-1: #076798;
+  --color-cashflow-income-2: #b576c3;
+  --color-cashflow-income-3: #591e66;
+  --color-cashflow-income-4: #049a78;
+  --color-cashflow-income-5: #034937;
+  --color-cashflow-ramp-1: #7f92a0;
+  --color-cashflow-ramp-2: #5583a3;
+  --color-cashflow-ramp-3: #1d73a5;
+  --color-cashflow-ramp-4: #07618f;
+  --color-cashflow-ramp-5: #085076;
+  --color-cashflow-ramp-6: #003f60;
+  --color-cashflow-ramp-7: #012f48;
 }
 
 /* Salmon paper (light, unlocked at level 8): the pink paper of financial newspapers, with petrol blue. */
@@ -553,14 +567,18 @@
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens (Single Source of Truth) */
-  --color-positive: #10803f;
-  --color-positive-subtle: rgba(16, 128, 63, 0.12);
+  --color-positive: #0b6670;
+  --color-positive-subtle: rgba(11, 102, 112, 0.12);
+  --text-on-negative: #ffffff;
+  --text-on-positive: #ffffff;
   --color-negative: #b3261e;
-  --color-negative-subtle: rgba(179, 38, 30, 0.1);
+  --color-negative-subtle: rgba(179, 38, 30, 0.12);
   --color-warning-subtle: rgba(180, 83, 9, 0.12);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #b3261e;
+  --text-on-error: #ffffff;
+  --color-error-subtle: rgba(179, 38, 30, 0.12);
   --color-warning: #b45309;
   --color-info: #0b6e78;
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -568,56 +586,56 @@
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #f59e0b;
-  --color-accent-blue: #137fec;
-  --color-accent-indigo: #6366f1;
-  --color-accent-purple: #8b5cf6;
-  --color-accent-rose: #f43f5e;
-  --color-accent-cyan: #06b6d4;
-  --color-accent-orange: #f97316;
-  --color-accent-gold: #a16207;
-  --color-accent-teal: #0d9488;
-  --color-accent-fuchsia: #c026d3;
-  --color-accent-slate: #64748b;
-  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+  --color-accent-amber: #721216;
+  --color-accent-blue: #387d85;
+  --color-accent-indigo: #d67069;
+  --color-accent-purple: #074a28;
+  --color-accent-rose: #033c77;
+  --color-accent-cyan: #815709;
+  --color-accent-orange: #963b64;
+  --color-accent-gold: #9b8101;
+  --color-accent-teal: #2460a8;
+  --color-accent-fuchsia: #4985cf;
+  --color-accent-slate: #309960;
+  --color-accent-indigo-subtle: rgba(214, 112, 105, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
   /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
-  --color-cashflow-income: #b2bfce;
-  --color-cashflow-expense: #f180b5;
-  --color-cashflow-expense-fixed: #df5770;
-  --color-cashflow-available: #6aa5fd;
-  --color-cashflow-savings: #6ccd83;
-  --color-cashflow-transfer: #848078;
-  --color-cashflow-forecast: #b28fef;
-  --color-cashflow-cat-1: #f88d98;
-  --color-cashflow-cat-2: #13b28e;
-  --color-cashflow-cat-3: #de92da;
-  --color-cashflow-cat-4: #84a647;
-  --color-cashflow-cat-5: #a7a6fd;
-  --color-cashflow-cat-6: #c18f23;
-  --color-cashflow-cat-7: #56bcfa;
-  --color-cashflow-cat-8: #dc795e;
-  --color-cashflow-cat-9: #00cac9;
-  --color-cashflow-cat-10: #d474a2;
-  --color-cashflow-cat-11: #72c882;
-  --color-cashflow-cat-12: #ad82d7;
-  --color-cashflow-cat-13: #bfb547;
-  --color-cashflow-cat-14: #6a97e8;
-  --color-cashflow-cat-15: #ee9b57;
-  --color-cashflow-cat-16: #17aac6;
-  --color-cashflow-income-1: #5ce9f0;
-  --color-cashflow-income-2: #49c1ea;
-  --color-cashflow-income-3: #10a89b;
-  --color-cashflow-income-4: #3080bc;
-  --color-cashflow-income-5: #9d8df1;
-  --color-cashflow-ramp-1: #ac8694;
-  --color-cashflow-ramp-2: #a77182;
-  --color-cashflow-ramp-3: #a25c6f;
-  --color-cashflow-ramp-4: #9c465b;
-  --color-cashflow-ramp-5: #942d45;
-  --color-cashflow-ramp-6: #8c062d;
-  --color-cashflow-ramp-7: #76041d;
+  --color-cashflow-income: #0f6d76;
+  --color-cashflow-expense: #d67069;
+  --color-cashflow-expense-fixed: #721216;
+  --color-cashflow-available: #86700a;
+  --color-cashflow-savings: #033c77;
+  --color-cashflow-transfer: #4985cf;
+  --color-cashflow-forecast: #074a28;
+  --color-cashflow-cat-1: #0f6d76;
+  --color-cashflow-cat-2: #d67069;
+  --color-cashflow-cat-3: #721216;
+  --color-cashflow-cat-4: #86700a;
+  --color-cashflow-cat-5: #033c77;
+  --color-cashflow-cat-6: #4985cf;
+  --color-cashflow-cat-7: #074a28;
+  --color-cashflow-cat-8: #963b64;
+  --color-cashflow-cat-9: #119a70;
+  --color-cashflow-cat-10: #664a1f;
+  --color-cashflow-cat-11: #87686a;
+  --color-cashflow-cat-12: #c0851f;
+  --color-cashflow-cat-13: #688a92;
+  --color-cashflow-cat-14: #2460a8;
+  --color-cashflow-cat-15: #9a4312;
+  --color-cashflow-cat-16: #4e343e;
+  --color-cashflow-income-1: #0f6d76;
+  --color-cashflow-income-2: #d67069;
+  --color-cashflow-income-3: #721216;
+  --color-cashflow-income-4: #86700a;
+  --color-cashflow-income-5: #033c77;
+  --color-cashflow-ramp-1: #7b9598;
+  --color-cashflow-ramp-2: #458991;
+  --color-cashflow-ramp-3: #037a84;
+  --color-cashflow-ramp-4: #016770;
+  --color-cashflow-ramp-5: #00555c;
+  --color-cashflow-ramp-6: #0b4348;
+  --color-cashflow-ramp-7: #073236;
 }
 
 /* Forest (dark, unlocked at level 9): forest green page, lime buttons with a dark label. */
@@ -651,16 +669,18 @@
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens */
-  --color-positive: #4ade9f;
-  --color-positive-subtle: rgba(74, 222, 159, 0.12);
-  --text-on-negative: #06291f;
-  --text-on-positive: #06291f;
-  --color-negative: #ffa59e;
-  --color-negative-subtle: rgba(255, 165, 158, 0.12);
+  --color-positive: #c8f366;
+  --color-positive-subtle: rgba(200, 243, 102, 0.12);
+  --text-on-negative: #0b0b0b;
+  --text-on-positive: #0b0b0b;
+  --color-negative: #e8a87c;
+  --color-negative-subtle: rgba(232, 168, 124, 0.12);
   --color-warning-subtle: rgba(251, 191, 36, 0.15);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #ff7b72;
+  --text-on-error: #0b0b0b;
+  --color-error-subtle: rgba(255, 123, 114, 0.12);
   --color-warning: #fbbf24;
   --color-info: #6aa5fd;
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -668,55 +688,55 @@
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #fbbf24;
-  --color-accent-blue: #137fec;
-  --color-accent-indigo: #818cf8;
-  --color-accent-purple: #a78bfa;
-  --color-accent-rose: #fb7185;
-  --color-accent-cyan: #22d3ee;
-  --color-accent-orange: #fb923c;
-  --color-accent-gold: #d8c08a;
-  --color-accent-teal: #2dd4bf;
-  --color-accent-fuchsia: #e879f9;
-  --color-accent-slate: #a8b4c6;
-  --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
+  --color-accent-amber: #22fcfd;
+  --color-accent-blue: #77af28;
+  --color-accent-indigo: #feda77;
+  --color-accent-purple: #b77610;
+  --color-accent-rose: #4d7b7b;
+  --color-accent-cyan: #8cbcbb;
+  --color-accent-orange: #79e47f;
+  --color-accent-gold: #e4a40f;
+  --color-accent-teal: #098926;
+  --color-accent-fuchsia: #c5e8d0;
+  --color-accent-slate: #01b597;
+  --color-accent-indigo-subtle: rgba(254, 218, 119, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
-  --color-cashflow-income: #b2bfce;
-  --color-cashflow-expense: #f180b5;
-  --color-cashflow-expense-fixed: #df5770;
-  --color-cashflow-available: #6aa5fd;
-  --color-cashflow-savings: #6ccd83;
-  --color-cashflow-transfer: #848078;
-  --color-cashflow-forecast: #b28fef;
-  --color-cashflow-cat-1: #f88d98;
-  --color-cashflow-cat-2: #13b28e;
-  --color-cashflow-cat-3: #de92da;
-  --color-cashflow-cat-4: #84a647;
-  --color-cashflow-cat-5: #a7a6fd;
-  --color-cashflow-cat-6: #c18f23;
-  --color-cashflow-cat-7: #56bcfa;
-  --color-cashflow-cat-8: #dc795e;
-  --color-cashflow-cat-9: #00cac9;
-  --color-cashflow-cat-10: #d474a2;
-  --color-cashflow-cat-11: #72c882;
-  --color-cashflow-cat-12: #ad82d7;
-  --color-cashflow-cat-13: #bfb547;
-  --color-cashflow-cat-14: #6a97e8;
-  --color-cashflow-cat-15: #ee9b57;
-  --color-cashflow-cat-16: #17aac6;
-  --color-cashflow-income-1: #5ce9f0;
-  --color-cashflow-income-2: #49c1ea;
-  --color-cashflow-income-3: #10a89b;
-  --color-cashflow-income-4: #3080bc;
-  --color-cashflow-income-5: #9d8df1;
-  --color-cashflow-ramp-1: #fedee9;
-  --color-cashflow-ramp-2: #ffc3d5;
-  --color-cashflow-ramp-3: #f8abbe;
-  --color-cashflow-ramp-4: #f193a6;
-  --color-cashflow-ramp-5: #e97a8c;
-  --color-cashflow-ramp-6: #e16171;
-  --color-cashflow-ramp-7: #d74553;
+  --color-cashflow-income: #77af28;
+  --color-cashflow-expense: #22fcfd;
+  --color-cashflow-expense-fixed: #f9e03f;
+  --color-cashflow-available: #4d7b7b;
+  --color-cashflow-savings: #8cbcbb;
+  --color-cashflow-transfer: #b77610;
+  --color-cashflow-forecast: #79e47f;
+  --color-cashflow-cat-1: #77af28;
+  --color-cashflow-cat-2: #22fcfd;
+  --color-cashflow-cat-3: #f9e03f;
+  --color-cashflow-cat-4: #4d7b7b;
+  --color-cashflow-cat-5: #8cbcbb;
+  --color-cashflow-cat-6: #b77610;
+  --color-cashflow-cat-7: #79e47f;
+  --color-cashflow-cat-8: #e4a40f;
+  --color-cashflow-cat-9: #098926;
+  --color-cashflow-cat-10: #d3e5c3;
+  --color-cashflow-cat-11: #01b597;
+  --color-cashflow-cat-12: #a79a78;
+  --color-cashflow-cat-13: #757633;
+  --color-cashflow-cat-14: #edbd86;
+  --color-cashflow-cat-15: #5d9669;
+  --color-cashflow-cat-16: #a9ba78;
+  --color-cashflow-income-1: #77af28;
+  --color-cashflow-income-2: #22fcfd;
+  --color-cashflow-income-3: #f9e03f;
+  --color-cashflow-income-4: #4d7b7b;
+  --color-cashflow-income-5: #8cbcbb;
+  --color-cashflow-ramp-1: #e6f3df;
+  --color-cashflow-ramp-2: #c7e6b7;
+  --color-cashflow-ramp-3: #a8d88f;
+  --color-cashflow-ramp-4: #90c770;
+  --color-cashflow-ramp-5: #77b650;
+  --color-cashflow-ramp-6: #61a433;
+  --color-cashflow-ramp-7: #4c9207;
 }
 
 /* Vermilion night (dark, unlocked at level 10; palette of the Focal project): night blue, off-white and orange. Losses are a light pink, away from the orange. */
@@ -749,16 +769,18 @@
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens */
-  --color-positive: #10b981;
-  --color-positive-subtle: rgba(16, 185, 129, 0.15);
-  --text-on-negative: #031b36;
-  --text-on-positive: #031b36;
+  --color-positive: #6fd3ff;
+  --color-positive-subtle: rgba(111, 211, 255, 0.12);
+  --text-on-negative: #0b0b0b;
+  --text-on-positive: #0b0b0b;
   --color-negative: #ff8fa3;
-  --color-negative-subtle: rgba(255, 143, 163, 0.15);
+  --color-negative-subtle: rgba(255, 143, 163, 0.12);
   --color-warning-subtle: rgba(251, 191, 36, 0.15);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #ff7b72;
+  --text-on-error: #0b0b0b;
+  --color-error-subtle: rgba(255, 123, 114, 0.12);
   --color-warning: #fbbf24;
   --color-info: #6aa5fd;
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -766,55 +788,55 @@
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #fbbf24;
-  --color-accent-blue: #137fec;
-  --color-accent-indigo: #818cf8;
-  --color-accent-purple: #a78bfa;
-  --color-accent-rose: #fb7185;
-  --color-accent-cyan: #22d3ee;
-  --color-accent-orange: #fb923c;
-  --color-accent-gold: #d8c08a;
-  --color-accent-teal: #2dd4bf;
-  --color-accent-fuchsia: #e879f9;
-  --color-accent-slate: #a8b4c6;
-  --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
+  --color-accent-amber: #0274c7;
+  --color-accent-blue: #f26b59;
+  --color-accent-indigo: #99eefd;
+  --color-accent-purple: #fdb862;
+  --color-accent-rose: #b0a2fe;
+  --color-accent-cyan: #856d52;
+  --color-accent-orange: #1baec2;
+  --color-accent-gold: #fecee4;
+  --color-accent-teal: #b0967a;
+  --color-accent-fuchsia: #cd5394;
+  --color-accent-slate: #876fe4;
+  --color-accent-indigo-subtle: rgba(153, 238, 253, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
-  --color-cashflow-income: #b2bfce;
-  --color-cashflow-expense: #f180b5;
-  --color-cashflow-expense-fixed: #df5770;
-  --color-cashflow-available: #6aa5fd;
-  --color-cashflow-savings: #6ccd83;
-  --color-cashflow-transfer: #848078;
-  --color-cashflow-forecast: #b28fef;
-  --color-cashflow-cat-1: #f88d98;
-  --color-cashflow-cat-2: #13b28e;
-  --color-cashflow-cat-3: #de92da;
-  --color-cashflow-cat-4: #84a647;
-  --color-cashflow-cat-5: #a7a6fd;
-  --color-cashflow-cat-6: #c18f23;
-  --color-cashflow-cat-7: #56bcfa;
-  --color-cashflow-cat-8: #dc795e;
-  --color-cashflow-cat-9: #00cac9;
-  --color-cashflow-cat-10: #d474a2;
-  --color-cashflow-cat-11: #72c882;
-  --color-cashflow-cat-12: #ad82d7;
-  --color-cashflow-cat-13: #bfb547;
-  --color-cashflow-cat-14: #6a97e8;
-  --color-cashflow-cat-15: #ee9b57;
-  --color-cashflow-cat-16: #17aac6;
-  --color-cashflow-income-1: #5ce9f0;
-  --color-cashflow-income-2: #49c1ea;
-  --color-cashflow-income-3: #10a89b;
-  --color-cashflow-income-4: #3080bc;
-  --color-cashflow-income-5: #9d8df1;
-  --color-cashflow-ramp-1: #fedee9;
-  --color-cashflow-ramp-2: #ffc3d5;
-  --color-cashflow-ramp-3: #f8abbe;
-  --color-cashflow-ramp-4: #f193a6;
-  --color-cashflow-ramp-5: #e97a8c;
-  --color-cashflow-ramp-6: #e16171;
-  --color-cashflow-ramp-7: #d74553;
+  --color-cashflow-income: #f26b59;
+  --color-cashflow-expense: #1edff9;
+  --color-cashflow-expense-fixed: #4270bd;
+  --color-cashflow-available: #ffd6a8;
+  --color-cashflow-savings: #b0a2fe;
+  --color-cashflow-transfer: #936831;
+  --color-cashflow-forecast: #10a9de;
+  --color-cashflow-cat-1: #f26b59;
+  --color-cashflow-cat-2: #1edff9;
+  --color-cashflow-cat-3: #4270bd;
+  --color-cashflow-cat-4: #ffd6a8;
+  --color-cashflow-cat-5: #b0a2fe;
+  --color-cashflow-cat-6: #936831;
+  --color-cashflow-cat-7: #10a9de;
+  --color-cashflow-cat-8: #cca995;
+  --color-cashflow-cat-9: #af6f8e;
+  --color-cashflow-cat-10: #fe7fc0;
+  --color-cashflow-cat-11: #c6e1ff;
+  --color-cashflow-cat-12: #f09c17;
+  --color-cashflow-cat-13: #628f97;
+  --color-cashflow-cat-14: #876fe4;
+  --color-cashflow-cat-15: #f5b0d0;
+  --color-cashflow-cat-16: #91b8cb;
+  --color-cashflow-income-1: #f26b59;
+  --color-cashflow-income-2: #1edff9;
+  --color-cashflow-income-3: #4270bd;
+  --color-cashflow-income-4: #ffd6a8;
+  --color-cashflow-income-5: #b0a2fe;
+  --color-cashflow-ramp-1: #ffe9e5;
+  --color-cashflow-ramp-2: #fdcec6;
+  --color-cashflow-ramp-3: #fcb2a5;
+  --color-cashflow-ramp-4: #fc9382;
+  --color-cashflow-ramp-5: #f07968;
+  --color-cashflow-ramp-6: #e06351;
+  --color-cashflow-ramp-7: #cf4b3b;
 }
 
 /* Crimson (light, unlocked at level 11): pearl page, warm sand surfaces, crimson buttons. Losses are a burnt orange. */
@@ -847,14 +869,18 @@
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens (Single Source of Truth) */
-  --color-positive: #0b6b42;
-  --color-positive-subtle: rgba(11, 107, 66, 0.12);
+  --color-positive: #0b5f6b;
+  --color-positive-subtle: rgba(11, 95, 107, 0.12);
+  --text-on-negative: #ffffff;
+  --text-on-positive: #ffffff;
   --color-negative: #a82c00;
   --color-negative-subtle: rgba(168, 44, 0, 0.12);
   --color-warning-subtle: rgba(180, 83, 9, 0.12);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #b3261e;
+  --text-on-error: #ffffff;
+  --color-error-subtle: rgba(179, 38, 30, 0.12);
   --color-warning: #b45309;
   --color-info: #137fec;
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -862,56 +888,56 @@
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #f59e0b;
-  --color-accent-blue: #137fec;
-  --color-accent-indigo: #6366f1;
-  --color-accent-purple: #8b5cf6;
-  --color-accent-rose: #f43f5e;
-  --color-accent-cyan: #06b6d4;
-  --color-accent-orange: #f97316;
-  --color-accent-gold: #a16207;
-  --color-accent-teal: #0d9488;
-  --color-accent-fuchsia: #c026d3;
-  --color-accent-slate: #64748b;
-  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+  --color-accent-amber: #a6930b;
+  --color-accent-blue: #9f315d;
+  --color-accent-indigo: #404005;
+  --color-accent-purple: #760a03;
+  --color-accent-rose: #bf77a7;
+  --color-accent-cyan: #816e58;
+  --color-accent-orange: #dd6d45;
+  --color-accent-gold: #5f4757;
+  --color-accent-teal: #6b0755;
+  --color-accent-fuchsia: #a58d7a;
+  --color-accent-slate: #764002;
+  --color-accent-indigo-subtle: rgba(64, 64, 5, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
   /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
-  --color-cashflow-income: #b2bfce;
-  --color-cashflow-expense: #f180b5;
-  --color-cashflow-expense-fixed: #df5770;
-  --color-cashflow-available: #6aa5fd;
-  --color-cashflow-savings: #6ccd83;
-  --color-cashflow-transfer: #848078;
-  --color-cashflow-forecast: #b28fef;
-  --color-cashflow-cat-1: #f88d98;
-  --color-cashflow-cat-2: #13b28e;
-  --color-cashflow-cat-3: #de92da;
-  --color-cashflow-cat-4: #84a647;
-  --color-cashflow-cat-5: #a7a6fd;
-  --color-cashflow-cat-6: #c18f23;
-  --color-cashflow-cat-7: #56bcfa;
-  --color-cashflow-cat-8: #dc795e;
-  --color-cashflow-cat-9: #00cac9;
-  --color-cashflow-cat-10: #d474a2;
-  --color-cashflow-cat-11: #72c882;
-  --color-cashflow-cat-12: #ad82d7;
-  --color-cashflow-cat-13: #bfb547;
-  --color-cashflow-cat-14: #6a97e8;
-  --color-cashflow-cat-15: #ee9b57;
-  --color-cashflow-cat-16: #17aac6;
-  --color-cashflow-income-1: #5ce9f0;
-  --color-cashflow-income-2: #49c1ea;
-  --color-cashflow-income-3: #10a89b;
-  --color-cashflow-income-4: #3080bc;
-  --color-cashflow-income-5: #9d8df1;
-  --color-cashflow-ramp-1: #ac8694;
-  --color-cashflow-ramp-2: #a77182;
-  --color-cashflow-ramp-3: #a25c6f;
-  --color-cashflow-ramp-4: #9c465b;
-  --color-cashflow-ramp-5: #942d45;
-  --color-cashflow-ramp-6: #8c062d;
-  --color-cashflow-ramp-7: #76041d;
+  --color-cashflow-income: #a4323b;
+  --color-cashflow-expense: #a6930b;
+  --color-cashflow-expense-fixed: #404005;
+  --color-cashflow-available: #cd6aaf;
+  --color-cashflow-savings: #6b0755;
+  --color-cashflow-transfer: #777258;
+  --color-cashflow-forecast: #dd6d45;
+  --color-cashflow-cat-1: #a4323b;
+  --color-cashflow-cat-2: #a6930b;
+  --color-cashflow-cat-3: #404005;
+  --color-cashflow-cat-4: #cd6aaf;
+  --color-cashflow-cat-5: #6b0755;
+  --color-cashflow-cat-6: #777258;
+  --color-cashflow-cat-7: #dd6d45;
+  --color-cashflow-cat-8: #5f4757;
+  --color-cashflow-cat-9: #760a03;
+  --color-cashflow-cat-10: #a9898c;
+  --color-cashflow-cat-11: #9b5686;
+  --color-cashflow-cat-12: #764002;
+  --color-cashflow-cat-13: #a55d0c;
+  --color-cashflow-cat-14: #cc566e;
+  --color-cashflow-cat-15: #646505;
+  --color-cashflow-cat-16: #845149;
+  --color-cashflow-income-1: #a4323b;
+  --color-cashflow-income-2: #a6930b;
+  --color-cashflow-income-3: #404005;
+  --color-cashflow-income-4: #cd6aaf;
+  --color-cashflow-income-5: #6b0755;
+  --color-cashflow-ramp-1: #a18888;
+  --color-cashflow-ramp-2: #a36c6c;
+  --color-cashflow-ramp-3: #a24f51;
+  --color-cashflow-ramp-4: #96353b;
+  --color-cashflow-ramp-5: #891426;
+  --color-cashflow-ramp-6: #720119;
+  --color-cashflow-ramp-7: #570111;
 }
 
 /* Latte (light, unlocked at level 12): cream page, coffee brown accent. Losses lean to crimson, away from the brown. */
@@ -944,14 +970,18 @@
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens (Single Source of Truth) */
-  --color-positive: #0b7a45;
-  --color-positive-subtle: rgba(11, 122, 69, 0.12);
+  --color-positive: #4f6b2a;
+  --color-positive-subtle: rgba(79, 107, 42, 0.12);
+  --text-on-negative: #ffffff;
+  --text-on-positive: #ffffff;
   --color-negative: #b5122e;
-  --color-negative-subtle: rgba(181, 18, 46, 0.1);
+  --color-negative-subtle: rgba(181, 18, 46, 0.12);
   --color-warning-subtle: rgba(180, 83, 9, 0.12);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #b3261e;
+  --text-on-error: #ffffff;
+  --color-error-subtle: rgba(179, 38, 30, 0.12);
   --color-warning: #b45309;
   --color-info: #137fec;
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -959,56 +989,56 @@
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #f59e0b;
-  --color-accent-blue: #137fec;
-  --color-accent-indigo: #6366f1;
-  --color-accent-purple: #8b5cf6;
-  --color-accent-rose: #f43f5e;
-  --color-accent-cyan: #06b6d4;
-  --color-accent-orange: #f97316;
-  --color-accent-gold: #a16207;
-  --color-accent-teal: #0d9488;
-  --color-accent-fuchsia: #c026d3;
-  --color-accent-slate: #64748b;
-  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+  --color-accent-amber: #cb7483;
+  --color-accent-blue: #8d4f0c;
+  --color-accent-indigo: #324501;
+  --color-accent-purple: #b07433;
+  --color-accent-rose: #748e40;
+  --color-accent-cyan: #6a1d30;
+  --color-accent-orange: #85696d;
+  --color-accent-gold: #61484b;
+  --color-accent-teal: #934252;
+  --color-accent-fuchsia: #593301;
+  --color-accent-slate: #5e4f07;
+  --color-accent-indigo-subtle: rgba(50, 69, 1, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
   /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
-  --color-cashflow-income: #b2bfce;
-  --color-cashflow-expense: #f180b5;
-  --color-cashflow-expense-fixed: #df5770;
-  --color-cashflow-available: #6aa5fd;
-  --color-cashflow-savings: #6ccd83;
-  --color-cashflow-transfer: #848078;
-  --color-cashflow-forecast: #b28fef;
-  --color-cashflow-cat-1: #f88d98;
-  --color-cashflow-cat-2: #13b28e;
-  --color-cashflow-cat-3: #de92da;
-  --color-cashflow-cat-4: #84a647;
-  --color-cashflow-cat-5: #a7a6fd;
-  --color-cashflow-cat-6: #c18f23;
-  --color-cashflow-cat-7: #56bcfa;
-  --color-cashflow-cat-8: #dc795e;
-  --color-cashflow-cat-9: #00cac9;
-  --color-cashflow-cat-10: #d474a2;
-  --color-cashflow-cat-11: #72c882;
-  --color-cashflow-cat-12: #ad82d7;
-  --color-cashflow-cat-13: #bfb547;
-  --color-cashflow-cat-14: #6a97e8;
-  --color-cashflow-cat-15: #ee9b57;
-  --color-cashflow-cat-16: #17aac6;
-  --color-cashflow-income-1: #5ce9f0;
-  --color-cashflow-income-2: #49c1ea;
-  --color-cashflow-income-3: #10a89b;
-  --color-cashflow-income-4: #3080bc;
-  --color-cashflow-income-5: #9d8df1;
-  --color-cashflow-ramp-1: #ac8694;
-  --color-cashflow-ramp-2: #a77182;
-  --color-cashflow-ramp-3: #a25c6f;
-  --color-cashflow-ramp-4: #9c465b;
-  --color-cashflow-ramp-5: #942d45;
-  --color-cashflow-ramp-6: #8c062d;
-  --color-cashflow-ramp-7: #76041d;
+  --color-cashflow-income: #8d4f0c;
+  --color-cashflow-expense: #cb7483;
+  --color-cashflow-expense-fixed: #324501;
+  --color-cashflow-available: #748e40;
+  --color-cashflow-savings: #6a1d30;
+  --color-cashflow-transfer: #526b19;
+  --color-cashflow-forecast: #b07433;
+  --color-cashflow-cat-1: #8d4f0c;
+  --color-cashflow-cat-2: #cb7483;
+  --color-cashflow-cat-3: #324501;
+  --color-cashflow-cat-4: #748e40;
+  --color-cashflow-cat-5: #6a1d30;
+  --color-cashflow-cat-6: #526b19;
+  --color-cashflow-cat-7: #b07433;
+  --color-cashflow-cat-8: #85696d;
+  --color-cashflow-cat-9: #61484b;
+  --color-cashflow-cat-10: #934252;
+  --color-cashflow-cat-11: #593301;
+  --color-cashflow-cat-12: #5e4f07;
+  --color-cashflow-cat-13: #86700a;
+  --color-cashflow-cat-14: #63624b;
+  --color-cashflow-cat-15: #86856d;
+  --color-cashflow-cat-16: #a85844;
+  --color-cashflow-income-1: #8d4f0c;
+  --color-cashflow-income-2: #cb7483;
+  --color-cashflow-income-3: #324501;
+  --color-cashflow-income-4: #748e40;
+  --color-cashflow-income-5: #6a1d30;
+  --color-cashflow-ramp-1: #9d8b7d;
+  --color-cashflow-ramp-2: #9c7352;
+  --color-cashflow-ramp-3: #995a1d;
+  --color-cashflow-ramp-4: #864900;
+  --color-cashflow-ramp-5: #6f3c02;
+  --color-cashflow-ramp-6: #582f02;
+  --color-cashflow-ramp-7: #422202;
 }
 
 /* Vermilion (light, unlocked at level 13): off-white page, night blue text, the same orange red. Losses are a dark wine red. */
@@ -1041,14 +1071,18 @@
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens (Single Source of Truth) */
-  --color-positive: #0b7a55;
-  --color-positive-subtle: rgba(11, 122, 85, 0.12);
+  --color-positive: #1f4f8f;
+  --color-positive-subtle: rgba(31, 79, 143, 0.12);
+  --text-on-negative: #ffffff;
+  --text-on-positive: #ffffff;
   --color-negative: #7d1030;
-  --color-negative-subtle: rgba(125, 16, 48, 0.1);
+  --color-negative-subtle: rgba(125, 16, 48, 0.12);
   --color-warning-subtle: rgba(180, 83, 9, 0.12);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #b3261e;
+  --text-on-error: #ffffff;
+  --color-error-subtle: rgba(179, 38, 30, 0.12);
   --color-warning: #b45309;
   --color-info: #137fec;
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -1056,56 +1090,56 @@
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #f59e0b;
-  --color-accent-blue: #137fec;
-  --color-accent-indigo: #6366f1;
-  --color-accent-purple: #8b5cf6;
-  --color-accent-rose: #f43f5e;
-  --color-accent-cyan: #06b6d4;
-  --color-accent-orange: #f97316;
-  --color-accent-gold: #a16207;
-  --color-accent-teal: #0d9488;
-  --color-accent-fuchsia: #c026d3;
-  --color-accent-slate: #64748b;
-  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+  --color-accent-amber: #2896f5;
+  --color-accent-blue: #ac281b;
+  --color-accent-indigo: #332492;
+  --color-accent-purple: #4e381f;
+  --color-accent-rose: #a68d71;
+  --color-accent-cyan: #106b82;
+  --color-accent-orange: #8254c4;
+  --color-accent-gold: #db5fa1;
+  --color-accent-teal: #995b79;
+  --color-accent-fuchsia: #e56636;
+  --color-accent-slate: #9b86c1;
+  --color-accent-indigo-subtle: rgba(51, 36, 146, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
   /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
-  --color-cashflow-income: #b2bfce;
-  --color-cashflow-expense: #f180b5;
-  --color-cashflow-expense-fixed: #df5770;
-  --color-cashflow-available: #6aa5fd;
-  --color-cashflow-savings: #6ccd83;
-  --color-cashflow-transfer: #848078;
-  --color-cashflow-forecast: #b28fef;
-  --color-cashflow-cat-1: #f88d98;
-  --color-cashflow-cat-2: #13b28e;
-  --color-cashflow-cat-3: #de92da;
-  --color-cashflow-cat-4: #84a647;
-  --color-cashflow-cat-5: #a7a6fd;
-  --color-cashflow-cat-6: #c18f23;
-  --color-cashflow-cat-7: #56bcfa;
-  --color-cashflow-cat-8: #dc795e;
-  --color-cashflow-cat-9: #00cac9;
-  --color-cashflow-cat-10: #d474a2;
-  --color-cashflow-cat-11: #72c882;
-  --color-cashflow-cat-12: #ad82d7;
-  --color-cashflow-cat-13: #bfb547;
-  --color-cashflow-cat-14: #6a97e8;
-  --color-cashflow-cat-15: #ee9b57;
-  --color-cashflow-cat-16: #17aac6;
-  --color-cashflow-income-1: #5ce9f0;
-  --color-cashflow-income-2: #49c1ea;
-  --color-cashflow-income-3: #10a89b;
-  --color-cashflow-income-4: #3080bc;
-  --color-cashflow-income-5: #9d8df1;
-  --color-cashflow-ramp-1: #ac8694;
-  --color-cashflow-ramp-2: #a77182;
-  --color-cashflow-ramp-3: #a25c6f;
-  --color-cashflow-ramp-4: #9c465b;
-  --color-cashflow-ramp-5: #942d45;
-  --color-cashflow-ramp-6: #8c062d;
-  --color-cashflow-ramp-7: #76041d;
+  --color-cashflow-income: #ac281b;
+  --color-cashflow-expense: #2896f5;
+  --color-cashflow-expense-fixed: #332492;
+  --color-cashflow-available: #a68d71;
+  --color-cashflow-savings: #106b82;
+  --color-cashflow-transfer: #4e381f;
+  --color-cashflow-forecast: #8254c4;
+  --color-cashflow-cat-1: #ac281b;
+  --color-cashflow-cat-2: #2896f5;
+  --color-cashflow-cat-3: #332492;
+  --color-cashflow-cat-4: #a68d71;
+  --color-cashflow-cat-5: #106b82;
+  --color-cashflow-cat-6: #4e381f;
+  --color-cashflow-cat-7: #8254c4;
+  --color-cashflow-cat-8: #db5fa1;
+  --color-cashflow-cat-9: #700048;
+  --color-cashflow-cat-10: #995b79;
+  --color-cashflow-cat-11: #e56636;
+  --color-cashflow-cat-12: #9b86c1;
+  --color-cashflow-cat-13: #9c640d;
+  --color-cashflow-cat-14: #044262;
+  --color-cashflow-cat-15: #1c5abe;
+  --color-cashflow-cat-16: #3890a8;
+  --color-cashflow-income-1: #ac281b;
+  --color-cashflow-income-2: #2896f5;
+  --color-cashflow-income-3: #332492;
+  --color-cashflow-income-4: #a68d71;
+  --color-cashflow-income-5: #106b82;
+  --color-cashflow-ramp-1: #a18984;
+  --color-cashflow-ramp-2: #a36e64;
+  --color-cashflow-ramp-3: #a25144;
+  --color-cashflow-ramp-4: #96372b;
+  --color-cashflow-ramp-5: #8a180d;
+  --color-cashflow-ramp-6: #720500;
+  --color-cashflow-ramp-7: #570301;
 }
 
 /* Sakura (dark, unlocked at level 14): black page, one bold pink. Losses are orange. */
@@ -1138,16 +1172,18 @@
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens */
-  --color-positive: #34d399;
-  --color-positive-subtle: rgba(52, 211, 153, 0.12);
-  --text-on-negative: #131015;
-  --text-on-positive: #131015;
-  --color-negative: #ffa06b;
-  --color-negative-subtle: rgba(255, 160, 107, 0.12);
+  --color-positive: #ff5fae;
+  --color-positive-subtle: rgba(255, 95, 174, 0.12);
+  --text-on-negative: #0b0b0b;
+  --text-on-positive: #0b0b0b;
+  --color-negative: #b9a7ff;
+  --color-negative-subtle: rgba(185, 167, 255, 0.12);
   --color-warning-subtle: rgba(251, 191, 36, 0.15);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #ff6b6b;
+  --text-on-error: #0b0b0b;
+  --color-error-subtle: rgba(255, 107, 107, 0.12);
   --color-warning: #fbbf24;
   --color-info: #6aa5fd;
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -1155,55 +1191,55 @@
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #fbbf24;
-  --color-accent-blue: #137fec;
-  --color-accent-indigo: #818cf8;
-  --color-accent-purple: #a78bfa;
-  --color-accent-rose: #fb7185;
-  --color-accent-cyan: #22d3ee;
-  --color-accent-orange: #fb923c;
-  --color-accent-gold: #d8c08a;
-  --color-accent-teal: #2dd4bf;
-  --color-accent-fuchsia: #e879f9;
-  --color-accent-slate: #a8b4c6;
-  --color-accent-indigo-subtle: rgba(129, 140, 248, 0.15);
+  --color-accent-amber: #ffd6a8;
+  --color-accent-blue: #d9779f;
+  --color-accent-indigo: #5863d3;
+  --color-accent-purple: #faa2fe;
+  --color-accent-rose: #9c640d;
+  --color-accent-cyan: #fd9320;
+  --color-accent-orange: #aa4298;
+  --color-accent-gold: #a482f8;
+  --color-accent-teal: #8282a4;
+  --color-accent-fuchsia: #c13a46;
+  --color-accent-slate: #bdc5e9;
+  --color-accent-indigo-subtle: rgba(88, 99, 211, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
-  --color-cashflow-income: #b2bfce;
-  --color-cashflow-expense: #f180b5;
-  --color-cashflow-expense-fixed: #df5770;
-  --color-cashflow-available: #6aa5fd;
-  --color-cashflow-savings: #6ccd83;
-  --color-cashflow-transfer: #848078;
-  --color-cashflow-forecast: #b28fef;
-  --color-cashflow-cat-1: #f88d98;
-  --color-cashflow-cat-2: #13b28e;
-  --color-cashflow-cat-3: #de92da;
-  --color-cashflow-cat-4: #84a647;
-  --color-cashflow-cat-5: #a7a6fd;
-  --color-cashflow-cat-6: #c18f23;
-  --color-cashflow-cat-7: #56bcfa;
-  --color-cashflow-cat-8: #dc795e;
-  --color-cashflow-cat-9: #00cac9;
-  --color-cashflow-cat-10: #d474a2;
-  --color-cashflow-cat-11: #72c882;
-  --color-cashflow-cat-12: #ad82d7;
-  --color-cashflow-cat-13: #bfb547;
-  --color-cashflow-cat-14: #6a97e8;
-  --color-cashflow-cat-15: #ee9b57;
-  --color-cashflow-cat-16: #17aac6;
-  --color-cashflow-income-1: #5ce9f0;
-  --color-cashflow-income-2: #49c1ea;
-  --color-cashflow-income-3: #10a89b;
-  --color-cashflow-income-4: #3080bc;
-  --color-cashflow-income-5: #9d8df1;
-  --color-cashflow-ramp-1: #fedee9;
-  --color-cashflow-ramp-2: #ffc3d5;
-  --color-cashflow-ramp-3: #f8abbe;
-  --color-cashflow-ramp-4: #f193a6;
-  --color-cashflow-ramp-5: #e97a8c;
-  --color-cashflow-ramp-6: #e16171;
-  --color-cashflow-ramp-7: #d74553;
+  --color-cashflow-income: #e968a1;
+  --color-cashflow-expense: #ffd6a8;
+  --color-cashflow-expense-fixed: #5863d3;
+  --color-cashflow-available: #9c640d;
+  --color-cashflow-savings: #9babfd;
+  --color-cashflow-transfer: #fd9320;
+  --color-cashflow-forecast: #9e518f;
+  --color-cashflow-cat-1: #e968a1;
+  --color-cashflow-cat-2: #ffd6a8;
+  --color-cashflow-cat-3: #5863d3;
+  --color-cashflow-cat-4: #9c640d;
+  --color-cashflow-cat-5: #9babfd;
+  --color-cashflow-cat-6: #fd9320;
+  --color-cashflow-cat-7: #9e518f;
+  --color-cashflow-cat-8: #fda9d8;
+  --color-cashflow-cat-9: #b0967a;
+  --color-cashflow-cat-10: #d95544;
+  --color-cashflow-cat-11: #7d84a5;
+  --color-cashflow-cat-12: #dadaff;
+  --color-cashflow-cat-13: #c277e3;
+  --color-cashflow-cat-14: #f98e8f;
+  --color-cashflow-cat-15: #b46f7f;
+  --color-cashflow-cat-16: #c6a6be;
+  --color-cashflow-income-1: #e968a1;
+  --color-cashflow-income-2: #ffd6a8;
+  --color-cashflow-income-3: #5863d3;
+  --color-cashflow-income-4: #9c640d;
+  --color-cashflow-income-5: #9babfd;
+  --color-cashflow-ramp-1: #fde8ef;
+  --color-cashflow-ramp-2: #ffcadd;
+  --color-cashflow-ramp-3: #feabcb;
+  --color-cashflow-ramp-4: #f590b8;
+  --color-cashflow-ramp-5: #e876a6;
+  --color-cashflow-ramp-6: #d75f94;
+  --color-cashflow-ramp-7: #c64882;
 }
 
 /* Amethyst (light, unlocked at level 15): lilac page, Deep Lilac accent. */
@@ -1237,14 +1273,18 @@
   --color-brand-static: #137fec;
 
   /* Business Intent Tokens (Single Source of Truth) */
-  --color-positive: #0b7a55;
-  --color-positive-subtle: rgba(11, 122, 85, 0.12);
-  --color-negative: #b3261e;
-  --color-negative-subtle: rgba(179, 38, 30, 0.1);
+  --color-positive: #5b3fb0;
+  --color-positive-subtle: rgba(91, 63, 176, 0.12);
+  --text-on-negative: #ffffff;
+  --text-on-positive: #ffffff;
+  --color-negative: #a3245a;
+  --color-negative-subtle: rgba(163, 36, 90, 0.12);
   --color-warning-subtle: rgba(180, 83, 9, 0.12);
 
   --color-success: var(--color-positive);
-  --color-error: var(--color-negative);
+  --color-error: #b3261e;
+  --text-on-error: #ffffff;
+  --color-error-subtle: rgba(179, 38, 30, 0.12);
   --color-warning: #b45309;
   --color-info: #6a49b3;
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -1252,56 +1292,56 @@
   /* Chart & Accent Palette Tokens */
   --color-accent-green: var(--color-positive);
   --color-accent-red: var(--color-negative);
-  --color-accent-amber: #f59e0b;
-  --color-accent-blue: #137fec;
-  --color-accent-indigo: #6366f1;
-  --color-accent-purple: #8b5cf6;
-  --color-accent-rose: #f43f5e;
-  --color-accent-cyan: #06b6d4;
-  --color-accent-orange: #f97316;
-  --color-accent-gold: #a16207;
-  --color-accent-teal: #0d9488;
-  --color-accent-fuchsia: #c026d3;
-  --color-accent-slate: #64748b;
-  --color-accent-indigo-subtle: rgba(99, 102, 241, 0.1);
+  --color-accent-amber: #e55d7a;
+  --color-accent-blue: #7c4692;
+  --color-accent-indigo: #5e8cf9;
+  --color-accent-purple: #347a9f;
+  --color-accent-rose: #02435f;
+  --color-accent-cyan: #74052c;
+  --color-accent-orange: #48198a;
+  --color-accent-gold: #b96dd8;
+  --color-accent-teal: #9b7787;
+  --color-accent-fuchsia: #67444f;
+  --color-accent-slate: #5863d3;
+  --color-accent-indigo-subtle: rgba(94, 140, 249, 0.15);
 
   /* Cash flow palette (TGLA-247): roles, 16 expense categories, 4 income shades, 7-step ramp. Contrast >= 3:1 on --bg-card. */
   /* Same choice as the light theme: the dark theme's colours, except the amount ramp. */
-  --color-cashflow-income: #b2bfce;
-  --color-cashflow-expense: #f180b5;
-  --color-cashflow-expense-fixed: #df5770;
-  --color-cashflow-available: #6aa5fd;
-  --color-cashflow-savings: #6ccd83;
-  --color-cashflow-transfer: #848078;
-  --color-cashflow-forecast: #b28fef;
-  --color-cashflow-cat-1: #f88d98;
-  --color-cashflow-cat-2: #13b28e;
-  --color-cashflow-cat-3: #de92da;
-  --color-cashflow-cat-4: #84a647;
-  --color-cashflow-cat-5: #a7a6fd;
-  --color-cashflow-cat-6: #c18f23;
-  --color-cashflow-cat-7: #56bcfa;
-  --color-cashflow-cat-8: #dc795e;
-  --color-cashflow-cat-9: #00cac9;
-  --color-cashflow-cat-10: #d474a2;
-  --color-cashflow-cat-11: #72c882;
-  --color-cashflow-cat-12: #ad82d7;
-  --color-cashflow-cat-13: #bfb547;
-  --color-cashflow-cat-14: #6a97e8;
-  --color-cashflow-cat-15: #ee9b57;
-  --color-cashflow-cat-16: #17aac6;
-  --color-cashflow-income-1: #5ce9f0;
-  --color-cashflow-income-2: #49c1ea;
-  --color-cashflow-income-3: #10a89b;
-  --color-cashflow-income-4: #3080bc;
-  --color-cashflow-income-5: #9d8df1;
-  --color-cashflow-ramp-1: #ac8694;
-  --color-cashflow-ramp-2: #a77182;
-  --color-cashflow-ramp-3: #a25c6f;
-  --color-cashflow-ramp-4: #9c465b;
-  --color-cashflow-ramp-5: #942d45;
-  --color-cashflow-ramp-6: #8c062d;
-  --color-cashflow-ramp-7: #76041d;
+  --color-cashflow-income: #6a44b4;
+  --color-cashflow-expense: #e55d7a;
+  --color-cashflow-expense-fixed: #74052c;
+  --color-cashflow-available: #7791ca;
+  --color-cashflow-savings: #02435f;
+  --color-cashflow-transfer: #7a555a;
+  --color-cashflow-forecast: #5d0878;
+  --color-cashflow-cat-1: #6a44b4;
+  --color-cashflow-cat-2: #e55d7a;
+  --color-cashflow-cat-3: #74052c;
+  --color-cashflow-cat-4: #7791ca;
+  --color-cashflow-cat-5: #02435f;
+  --color-cashflow-cat-6: #7a555a;
+  --color-cashflow-cat-7: #5d0878;
+  --color-cashflow-cat-8: #af5bc1;
+  --color-cashflow-cat-9: #1570d1;
+  --color-cashflow-cat-10: #9a2c7e;
+  --color-cashflow-cat-11: #9f777c;
+  --color-cashflow-cat-12: #2a2793;
+  --color-cashflow-cat-13: #55778b;
+  --color-cashflow-cat-14: #bf395b;
+  --color-cashflow-cat-15: #7b6fe3;
+  --color-cashflow-cat-16: #5b4277;
+  --color-cashflow-income-1: #6a44b4;
+  --color-cashflow-income-2: #e55d7a;
+  --color-cashflow-income-3: #74052c;
+  --color-cashflow-income-4: #7791ca;
+  --color-cashflow-income-5: #02435f;
+  --color-cashflow-ramp-1: #928b9f;
+  --color-cashflow-ramp-2: #8374a1;
+  --color-cashflow-ramp-3: #765ca2;
+  --color-cashflow-ramp-4: #674698;
+  --color-cashflow-ramp-5: #592f8e;
+  --color-cashflow-ramp-6: #4a177f;
+  --color-cashflow-ramp-7: #3a006a;
 }
 
 /* Logo in the theme's main colour, when chosen in Settings (src/services/preferences/logoPreference.ts). */
@@ -1838,4 +1878,97 @@ input[type="range"]::-moz-range-thumb {
   position: fixed;
   inset: 0;
   z-index: 60;
+}
+
+/* Full immersive colours (TGLA-428): alerts take the theme's hues. An accessibility colour option always wins. */
+html[data-immersive='on'][data-theme='light']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #6d45c9;
+  --color-warning-subtle: rgba(109, 69, 201, 0.15);
+  --color-error: #b0126b;
+  --color-error-subtle: rgba(176, 18, 107, 0.12);
+  --text-on-error: #ffffff;
+}
+html[data-immersive='on'][data-theme='night']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #c4b5fd;
+  --color-warning-subtle: rgba(196, 181, 253, 0.15);
+  --color-error: #f472b6;
+  --color-error-subtle: rgba(244, 114, 182, 0.12);
+  --text-on-error: #0b0b0b;
+}
+html[data-immersive='on'][data-theme='dark']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #c4b5fd;
+  --color-warning-subtle: rgba(196, 181, 253, 0.15);
+  --color-error: #f472b6;
+  --color-error-subtle: rgba(244, 114, 182, 0.12);
+  --text-on-error: #0b0b0b;
+}
+html[data-immersive='on'][data-theme='coral']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #7a3f8f;
+  --color-warning-subtle: rgba(122, 63, 143, 0.15);
+  --color-error: #a8123c;
+  --color-error-subtle: rgba(168, 18, 60, 0.12);
+  --text-on-error: #ffffff;
+}
+html[data-immersive='on'][data-theme='azure']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #4a45a0;
+  --color-warning-subtle: rgba(74, 69, 160, 0.15);
+  --color-error: #8c1457;
+  --color-error-subtle: rgba(140, 20, 87, 0.12);
+  --text-on-error: #ffffff;
+}
+html[data-immersive='on'][data-theme='salmon']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #7a5200;
+  --color-warning-subtle: rgba(122, 82, 0, 0.15);
+  --color-error: #97244e;
+  --color-error-subtle: rgba(151, 36, 78, 0.12);
+  --text-on-error: #ffffff;
+}
+html[data-immersive='on'][data-theme='forest']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #e0c77a;
+  --color-warning-subtle: rgba(224, 199, 122, 0.15);
+  --color-error: #ff8f6b;
+  --color-error-subtle: rgba(255, 143, 107, 0.12);
+  --text-on-error: #0b0b0b;
+}
+html[data-immersive='on'][data-theme='vermilion-night']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #ffc9a8;
+  --color-warning-subtle: rgba(255, 201, 168, 0.15);
+  --color-error: #ff6f91;
+  --color-error-subtle: rgba(255, 111, 145, 0.12);
+  --text-on-error: #0b0b0b;
+}
+html[data-immersive='on'][data-theme='crimson']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #7a4b12;
+  --color-warning-subtle: rgba(122, 75, 18, 0.15);
+  --color-error: #8a0032;
+  --color-error-subtle: rgba(138, 0, 50, 0.12);
+  --text-on-error: #ffffff;
+}
+html[data-immersive='on'][data-theme='latte']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #735a12;
+  --color-warning-subtle: rgba(115, 90, 18, 0.15);
+  --color-error: #93191f;
+  --color-error-subtle: rgba(147, 25, 31, 0.12);
+  --text-on-error: #ffffff;
+}
+html[data-immersive='on'][data-theme='vermilion']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #34459a;
+  --color-warning-subtle: rgba(52, 69, 154, 0.15);
+  --color-error: #9d0a00;
+  --color-error-subtle: rgba(157, 10, 0, 0.12);
+  --text-on-error: #ffffff;
+}
+html[data-immersive='on'][data-theme='sakura']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #ffc2df;
+  --color-warning-subtle: rgba(255, 194, 223, 0.15);
+  --color-error: #c77dff;
+  --color-error-subtle: rgba(199, 125, 255, 0.12);
+  --text-on-error: #0b0b0b;
+}
+html[data-immersive='on'][data-theme='amethyst']:not([data-a11y-contrast='on']):not([data-a11y-color-safe='on']) {
+  --color-warning: #3f4fa8;
+  --color-warning-subtle: rgba(63, 79, 168, 0.15);
+  --color-error: #a11a6b;
+  --color-error-subtle: rgba(161, 26, 107, 0.12);
+  --text-on-error: #ffffff;
 }

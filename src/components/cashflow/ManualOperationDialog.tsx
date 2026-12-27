@@ -163,7 +163,7 @@ export const ManualOperationDialog: React.FC<{
                             <span>{t('cashflow:manual.note')}</span>
                             <textarea value={note} maxLength={500} rows={2} onChange={e => setNote(e.target.value)} className={CASHFLOW_TEXTAREA} />
                         </label>
-                        {error && <p className="text-sm text-negative" role="alert">{t(`cashflow:manual.errors.${error}`)}</p>}
+                        {error && <p className="text-sm text-error" role="alert">{t(`cashflow:manual.errors.${error}`)}</p>}
                     </>
                 )}
                 <div className="flex justify-end gap-2 pt-2">

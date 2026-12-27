@@ -127,7 +127,7 @@ export const WhatIfPanel: React.FC<{ taxYear: string; profile: FiscalProfile }> 
             </form>
             <p className="text-xs text-tertiary">{t(`tax:whatIf.kinds.${kind}.hint`)}</p>
 
-            {result === 'failed' && <p role="alert" className="rounded-xl border border-negative/30 bg-negative/5 p-4 text-sm text-negative">{t('tax:report.failed')}</p>}
+            {result === 'failed' && <p role="alert" className="rounded-xl border border-error/30 bg-error/5 p-4 text-sm text-error">{t('tax:report.failed')}</p>}
             {result && result !== 'failed' && result.status === 'blocked' && (
                 <div role="status" className="rounded-xl bg-warning/10 border border-warning/30 p-4 flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-primary">{t(`tax:whatIf.blocked.${result.reason}`)}</p>

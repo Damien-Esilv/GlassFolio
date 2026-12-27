@@ -155,7 +155,7 @@ export const SessionAuditPanel: React.FC = () => {
                         </div>
                     )}
                     {signOutResult && (
-                        <p role="status" className={`text-xs ${signOutResult.ok ? 'text-positive' : 'text-negative'}`}>{signOutResult.message}</p>
+                        <p role="status" className={`text-xs ${signOutResult.ok ? 'text-positive' : 'text-error'}`}>{signOutResult.message}</p>
                     )}
                 </div>
             )}

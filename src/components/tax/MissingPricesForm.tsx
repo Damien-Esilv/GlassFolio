@@ -66,7 +66,7 @@ export const MissingPricesForm: React.FC<{ prices: ReadonlyArray<{ symbol: strin
                 })}
             </ul>
             {(invalid || failed) && (
-                <p role="alert" className="text-xs text-negative">{t(invalid ? 'tax:report.missingPrices.invalid' : 'tax:report.missingPrices.failed')}</p>
+                <p role="alert" className="text-xs text-error">{t(invalid ? 'tax:report.missingPrices.invalid' : 'tax:report.missingPrices.failed')}</p>
             )}
             <Button type="submit" size="sm" variant="secondary" disabled={filled.length === 0}>
                 {t('tax:report.missingPrices.save')}

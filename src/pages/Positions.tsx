@@ -340,7 +340,7 @@ const Positions: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openTrade(pos, 'sell')}
-                              className="p-1.5 rounded-lg text-tertiary hover:text-negative hover:bg-subtle transition-colors"
+                              className="p-1.5 rounded-lg text-tertiary hover:text-error hover:bg-subtle transition-colors"
                               title={t('transactions:operationDialog.sellAction')}
                               aria-label={`${t('transactions:operationDialog.sellAction')} ${pos.symbol}`}
                             >

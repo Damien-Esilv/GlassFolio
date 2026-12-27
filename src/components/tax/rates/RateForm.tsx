@@ -91,7 +91,7 @@ export const RateForm: React.FC<{
                 ))}
             </div>
             <TextField label={t('tax:rates.form.source')} hint={t(`tax:rates.form.sourceHint.${jurisdiction}`)} type="url" value={url} onChange={setUrl} />
-            {error && <p role="alert" className="text-xs text-negative">{t(`tax:rates.errors.${error}`)}</p>}
+            {error && <p role="alert" className="text-xs text-error">{t(`tax:rates.errors.${error}`)}</p>}
             <div className="flex flex-wrap gap-2">
                 <Button type="submit" size="sm" disabled={saving}>{t('common:buttons.save')}</Button>
                 <Button type="button" size="sm" variant="ghost" onClick={onDone}>{t('common:buttons.cancel')}</Button>
