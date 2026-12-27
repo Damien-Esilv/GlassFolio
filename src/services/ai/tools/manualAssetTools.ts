@@ -39,7 +39,7 @@ const STONES_HELP =
 export const DETAILS_HELP =
   'Details by type (the "kind" must match the type): '
   + `precious_metal {kind:"precious_metal", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: ${METAL_PRODUCTS.map(product => product.id).join(', ')}; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), ${STONES_HELP}}; `
-  + 'real_estate {kind:"real_estate", propertyType: main_residence|rental|secondary|land|parking|scpi, dwelling?: apartment|house, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; '
+  + 'real_estate {kind:"real_estate", propertyType: main_residence|rental|secondary|land|parking|scpi, dwelling?: apartment|house, letting? (rental only): unfurnished|furnished|tourist, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; '
   + `collectible {kind:"collectible", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, ${STONES_HELP}}; `
   + 'vehicle {kind:"vehicle", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; '
   + 'private_equity {kind:"private_equity", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}.';

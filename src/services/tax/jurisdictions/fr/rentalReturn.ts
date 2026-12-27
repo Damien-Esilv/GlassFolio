@@ -3,7 +3,7 @@
  * under micro-foncier, or the result of the 2044 (4BA to 4BD). Furnished ones go by kind and by owner on the
  * 2042-C-PRO: receipts under micro-BIC, a profit or a loss under the actual regime. Pure; limits from the registry.
  */
-import { JOINT_ID, PARTNER_ID } from '../../household/household';
+import { isPartnerId, jointPartnerOf } from '../../household/household';
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { FrParams } from '../../registry/schema';
 import { sumOf, type RentalYear } from '../../rental/rentalYear';
@@ -40,7 +40,8 @@ function thresholdOf(kind: string, params: FrParams['furnishedLetting']): number
     return kind === 'touristClassified' ? params.touristClassifiedThreshold.value : params.touristUnclassifiedThreshold.value;
 }
 
-export function frRentalAmounts(rentals: readonly RentalYear[], taxYear: string, wanted: FrRentalRegimes): FrRentalAmounts {
+/** `couple`: a return with two columns; a person alone has every letting in the first one. */
+export function frRentalAmounts(rentals: readonly RentalYear[], taxYear: string, wanted: FrRentalRegimes, couple = true): FrRentalAmounts {
     const entry = resolveRegistryEntry('FR', taxYear)?.entry;
     if (!entry) throw new Error(`No French rules for ${taxYear}`);
     const params = entry.params;
@@ -117,10 +118,10 @@ export function frRentalAmounts(rentals: readonly RentalYear[], taxYear: string,
             }
         }
         for (const [concept, amount] of values) {
-            if (rental.holderId === JOINT_ID) {
+            if (couple && jointPartnerOf(rental.holderId) !== null) {
                 add(concept, amount / 2);
                 add(`${concept}_spouse`, amount / 2);
-            } else add(rental.holderId === PARTNER_ID ? `${concept}_spouse` : concept, amount);
+            } else add(couple && rental.holderId !== undefined && isPartnerId(rental.holderId) ? `${concept}_spouse` : concept, amount);
         }
     }
     return { amounts, sheets, microAvailable, present: { unfurnished: bare.length > 0, furnished: furnished.length > 0 } };

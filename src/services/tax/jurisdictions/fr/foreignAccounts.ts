@@ -1,9 +1,11 @@
 /**
  * Accounts and contracts held abroad by a French tax resident (Epic E55 — TGLA-360): form 3916 / 3916-bis, one return for
  * each account, every year it is opened, held, used or closed, even without any operation (CGI, art. 1649 A, 1649 AA and
- * 1649 bis C; BOI-CF-CPF-30-20, BOI-RPPM-PVBMC-30-30 § 70). What is not known is said to be completed, never guessed.
+ * 1649 bis C; BOI-CF-CPF-30-20, BOI-RPPM-PVBMC-30-30 § 70). What is not known is said to be completed, never guessed;
+ * what the app knows about an institution (TGLA-392) is proposed, and said to be.
  */
 import type { Account, Institute } from '../../../../types/types.backend';
+import { DIRECTORY_VERIFIED_AT, hasFrenchBranch, heldKindOf, knownCompanyOf, startsWithName } from '../../../../config/institutionDirectory';
 import { INSTITUTION_COUNTRIES } from '../../../../constants/institutionCountries';
 import { TO_COMPLETE_KEY, type FormBox, type FormSheet } from '../../engine/report';
 import { dayOf, type TaxComputationInput } from '../../engine/transactions';
@@ -35,14 +37,29 @@ const LISTED_PLATFORMS: ReadonlyArray<readonly [code: string, name: string, ...o
 
 /** The platform's code and official name, when the institution's name is one of its names or starts with it. */
 function listedPlatform(institution: Institute): string | undefined {
-    const name = institution.name.trim().toUpperCase();
-    const listed = LISTED_PLATFORMS.find(([, ...names]) => names.some(known => name.startsWith(known) && !/^[\p{L}\p{N}]/u.test(name.slice(known.length))));
+    const listed = LISTED_PLATFORMS.find(([, ...names]) => startsWithName(institution.name, names));
     return listed && `${listed[0]} ${listed[1]}`;
 }
 
 function kindOf(account: Account, institution: Institute): HoldingKind {
     if (account.wrapperType === 'ASSURANCE_VIE') return 'insurance';
-    return institution.type === 'exchange' || account.type.startsWith('crypto') ? 'digital_assets' : 'bank';
+    return heldKindOf(account, institution) === 'digital_assets' ? 'digital_assets' : 'bank';
+}
+
+/** The institution as the form describes it for this account: what the user wrote, else what the app knows. */
+function describe(account: Account, institution: Institute): { described: Institute; proposed: boolean } {
+    const known = account.wrapperType === 'ASSURANCE_VIE' ? undefined : knownCompanyOf(institution, heldKindOf(account, institution));
+    if (!known) return { described: institution, proposed: false };
+    const { legalName, address, website } = institution;
+    return {
+        described: { ...institution, country: known.country, legalName: legalName || known.legalName, address: address || known.address, website: website || known.website },
+        proposed: known.country !== institution.country || !legalName || !address,
+    };
+}
+
+/** Whether an institution's country is known, from the user or from the only companies its accounts can be with. */
+export function isCountryKnown(institution: Institute, accounts: readonly Account[]): boolean {
+    return Boolean(institution.country) || accounts.filter(({ instituteId }) => instituteId === institution.id).every(account => describe(account, institution).described.country);
 }
 
 /**
@@ -70,7 +87,7 @@ function countryOf({ country = 'OTHER' }: Institute): Answer {
     return (INSTITUTION_COUNTRIES as readonly string[]).includes(country) ? { textKey: `transactions:importWizard.context.countries.${country}` } : { text: country };
 }
 
-function boxesOf(account: Account, institution: Institute, kind: HoldingKind, taxYear: string): FormBox[] {
+function boxesOf(account: Account, institution: Institute, kind: HoldingKind, taxYear: string, firstUse: string | undefined): FormBox[] {
     const organisation = written(institution.legalName || institution.name);
     const address = written(institution.address);
     const country = countryOf(institution);
@@ -85,8 +102,10 @@ function boxesOf(account: Account, institution: Institute, kind: HoldingKind, ta
         ];
     }
     const frame = kind === 'bank' ? '3.1' : '4.1';
+    // Without its opening date, the first operation known says when it was opened at the latest
+    const opened = account.openedAt || !firstUse ? written(account.openedAt?.slice(0, 10)) : choice('openedBefore', { date: firstUse });
     const dates = [
-        box(frame, 'opened', written(account.openedAt?.slice(0, 10))),
+        box(frame, 'opened', opened),
         ...(account.closedAt?.startsWith(taxYear) ? [box(frame, 'closed', written(account.closedAt.slice(0, 10)))] : []),
     ];
     if (kind === 'bank') {
@@ -104,10 +123,18 @@ function boxesOf(account: Account, institution: Institute, kind: HoldingKind, ta
 
 /** The returns to file for a year, from the accounts and the institutions that hold them. */
 export function foreignAccountReturns(input: Pick<TaxComputationInput, 'accounts' | 'institutes' | 'transactions'>, taxYear: string): ForeignAccountReturns {
-    const usedInYear = new Set(input.transactions.filter(tx => dayOf(tx.transactionDate).startsWith(taxYear)).map(tx => tx.accountId));
+    const usedInYear = new Set<string>();
+    const firstUse = new Map<string, string>();
+    for (const { accountId, transactionDate } of input.transactions) {
+        const day = dayOf(transactionDate);
+        if (day.startsWith(taxYear)) usedInYear.add(accountId);
+        if (day < (firstUse.get(accountId) ?? '9999')) firstUse.set(accountId, day);
+    }
     const holdings = input.institutes.flatMap(institution => input.accounts
-        .filter(account => account.instituteId === institution.id && isDeclared(account, institution, taxYear, usedInYear))
-        .map(account => ({ account, institution, kind: kindOf(account, institution), title: `${institution.name} · ${account.name}` })));
+        .filter(account => account.instituteId === institution.id)
+        .map(account => ({ account, ...describe(account, institution) }))
+        .filter(({ account, described }) => isDeclared(account, described, taxYear, usedInYear))
+        .map(({ account, described, proposed }) => ({ account, institution: described, proposed, kind: kindOf(account, institution), title: `${institution.name} · ${account.name}` })));
     if (holdings.length === 0) return { ticks: [], incomplete: [] };
     /** What the settings can hold, and do not: a platform of the official list needs nothing but its code */
     const isIncomplete = ({ account, institution, kind }: typeof holdings[number]): boolean => {
@@ -115,13 +142,15 @@ export function foreignAccountReturns(input: Pick<TaxComputationInput, 'accounts
         if (kind !== 'digital_assets') return !institution.address;
         return !listedPlatform(institution) && !(institution.address && institution.website);
     };
+    // A platform of the official list needs nothing but its code: nothing about it is proposed
+    const proposed = holdings.filter(holding => holding.proposed && !(holding.kind === 'digital_assets' && listedPlatform(holding.institution))).map(({ institution }) => institution.name);
     return {
         sheet: {
             formId: '3916',
             officialUrl: FR_FORM_URLS['3916'],
             boxes: [],
-            notes: [{ key: 'frForeignPerAccount' }, { key: 'frForeignToState' }, ...(input.institutes.some(institution => institution.type === 'wallet') ? [{ key: 'frForeignWallets' }] : [])],
-            rows: holdings.map(({ account, institution, kind, title }) => ({ key: account.id, title, boxes: boxesOf(account, institution, kind, taxYear) })),
+            notes: [{ key: 'frForeignPerAccount' }, { key: 'frForeignToState' }, ...(proposed.length > 0 ? [{ key: 'frForeignProposed', params: { names: [...new Set(proposed)].join(', '), date: DIRECTORY_VERIFIED_AT } }] : []), ...(holdings.some(({ institution, kind }) => kind === 'bank' && hasFrenchBranch(institution)) ? [{ key: 'frForeignBranch' }] : []), ...(input.institutes.some(institution => institution.type === 'wallet') ? [{ key: 'frForeignWallets' }] : [])],
+            rows: holdings.map(({ account, institution, kind, title }) => ({ key: account.id, title, boxes: boxesOf(account, institution, kind, taxYear, firstUse.get(account.id)) })),
         },
         ticks: [
             ...(holdings.some(holding => holding.kind === 'insurance') ? ['foreign_contracts' as const] : []),

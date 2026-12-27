@@ -42,7 +42,7 @@ describe('taxReportCsv', () => {
         expect(rows[start + 1]).toMatch(/597\.5$/);
         expect(rows[start + 2]).toMatch(/2025-06-01$/);
         // A repeated block with a name goes by it, and a value the form words is worded
-        expect(rows.at(-1)).toBe("Form 3916 / 3916-bis — accounts abroad,IBKR · CTO,3.1,Account number,Ends with 1234: copy it in full from a statement");
+        expect(rows.at(-1)).toBe("Form 3916 / 3916-bis — accounts abroad,IBKR · CTO,3.1,Account number,Ends with 1234: copy it in full from a statement or your online profile");
         // No key is left in place of a text
         expect(rows.join('\n')).not.toMatch(/tax:|report\./);
     });

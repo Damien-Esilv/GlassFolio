@@ -39,10 +39,10 @@ import {
 import { convertToCurrency, dayOf, enrich, fxMissing, taxClassOf, unclassifiedDisposals, type EnrichedTransaction, type TaxComputationInput } from '../../engine/transactions';
 import { getRegistryInfo, resolveRegistryEntry } from '../../registry/loadRegistry';
 import { summarizeEarnedIncome, type EarnedIncomeYear } from '../../engine/earnedIncome';
-import { PARTNER_ID, SELF_ID } from '../../household/household';
+import { isPartnerId, SELF_ID, type ReturnPeriod } from '../../household/household';
 import { frCryptoRewards } from './cryptoGains';
 import { frEarnedIncome, type FrEarnedIncome } from './earnedIncome';
-import { foreignAccountReturns } from './foreignAccounts';
+import { foreignAccountReturns, isCountryKnown } from './foreignAccounts';
 import { FR_FORM_URLS } from './formLinks';
 
 export interface FrComputeOptions {
@@ -56,6 +56,10 @@ export interface FrComputeOptions {
     earnedIncome?: EarnedIncomeYear;
     /** Birth dates by person, when known: a student's exemption depends on them (TGLA-379) */
     birthDates?: Readonly<Record<string, string>>;
+    /** The person of the first column: the user, or their partner when they file apart (TGLA-388) */
+    main?: string;
+    /** The part of the year this return covers, when a death splits it */
+    period?: ReturnPeriod;
 }
 
 /** What the doubts of an event mean for the user. */
@@ -136,7 +140,8 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
         ? (options.earnedIncome.known ? frEarnedIncome(options.earnedIncome, entry.params.earnedIncome, youth) : null)
         : { ...frEarnedIncome(summarizeEarnedIncome([{ kind: 'other', amount: profile.otherTaxableIncome, source: 'manual' }]), entry.params.earnedIncome, youth), steps: [] };
     const earnedConfidence: FiscalConfidence = options.earnedIncome?.estimated ? 'estimated' : 'determined';
-    const inYear = (date: string): boolean => dayOf(date) >= window.start && dayOf(date) <= window.end;
+    const period = { start: options.period?.start ?? window.start, end: options.period?.end ?? window.end };
+    const inYear = (date: string): boolean => dayOf(date) >= period.start && dayOf(date) <= period.end;
 
     // Losses carried into the year: the latest notice's, then the journal's own years after it
     const maxYears = rules.lossCarryforward.maxYears;
@@ -157,7 +162,7 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
     };
     const summary = buildTaxSummary(
         [...input.transactions], [...input.accounts], [...input.institutes], [...input.instruments],
-        taxYear, legacyProfile, 'FR', { rateToEur: input.rateLookup, cryptoPriceAt: input.cryptoPriceAt },
+        taxYear, legacyProfile, 'FR', { rateToEur: input.rateLookup, cryptoPriceAt: input.cryptoPriceAt, ...(options.period ? { within: inYear } : {}) },
     );
 
     // The whole journal with its accounts and assets, amounts in euros
@@ -230,7 +235,7 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
     // ---- Income ----
     const received = summary.income.events.map(event => eventToLine(event, 'income'));
     // Coins received are taxed when sold, at no cost: listed for information
-    const rewards = rewardLines(frCryptoRewards(rows, taxYear, input.cryptoPriceAt), tx => (tx.subType === 'MINING_REWARD' ? 'frMining' : 'frStaking'), () => 'complex');
+    const rewards = rewardLines(frCryptoRewards(rows, taxYear, input.cryptoPriceAt).filter(({ tx }) => inYear(tx.transactionDate)), tx => (tx.subType === 'MINING_REWARD' ? 'frMining' : 'frStaking'), () => 'complex');
     const income = [...received, ...rewards];
     if (income.length > 0) {
         sections.push({
@@ -289,7 +294,7 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
 
     // ---- Forms ----
     const forms = buildFrForms(summary.formMappings, crypto, movables.lines, entry.forms, summary.crypto.events);
-    if (earned && options.earnedIncome) addEarnedIncomeBoxes(forms, earned, entry.forms, earnedConfidence);
+    if (earned && options.earnedIncome) addEarnedIncomeBoxes(forms, earned, options.main, entry.forms, earnedConfidence);
     const abroad = foreignAccountReturns(input, taxYear);
     if (abroad.sheet) {
         const boxes = entry.forms.filter(box => box.formId === '2042' && abroad.ticks.some(concept => concept === box.concept));
@@ -332,7 +337,7 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
         jurisdiction: 'FR',
         taxYear,
         currency: 'EUR',
-        period: { start: window.start, end: window.end },
+        period,
         engineVersion: TAX_ENGINE_VERSION,
         registry,
         sections,
@@ -452,7 +457,7 @@ export function lossCarryforwardDetail(
 function institutionsWithoutCountry(input: TaxComputationInput): string[] {
     const used = new Set(input.accounts.map(account => account.instituteId));
     return input.institutes
-        .filter(institute => !institute.country && used.has(institute.id))
+        .filter(institute => used.has(institute.id) && !isCountryKnown(institute, input.accounts))
         .filter(institute => institute.type === 'bank' || institute.type === 'broker' || institute.type === 'exchange')
         .map(institute => institute.name)
         .sort((a, b) => a.localeCompare(b));
@@ -589,19 +594,19 @@ function incomeReturnSheet(forms: FormSheet[]): FormSheet {
 export const PERSON_SUFFIXES = ['', '_spouse', '_dependant_1', '_dependant_2'] as const;
 
 /** The column of the return a person's income goes in; a third dependant shares the last one, as the form asks. */
-export function personSuffix(memberId: string, people: ReadonlyArray<{ memberId: string }>): typeof PERSON_SUFFIXES[number] {
-    if (memberId === SELF_ID) return '';
-    if (memberId === PARTNER_ID) return '_spouse';
-    const rank = people.filter(person => person.memberId !== SELF_ID && person.memberId !== PARTNER_ID).findIndex(person => person.memberId === memberId);
+export function personSuffix(memberId: string, people: ReadonlyArray<{ memberId: string }>, main: string = SELF_ID): typeof PERSON_SUFFIXES[number] {
+    if (memberId === main) return '';
+    if (isPartnerId(memberId)) return '_spouse';
+    const rank = people.filter(person => person.memberId !== main && !isPartnerId(person.memberId)).findIndex(person => person.memberId === memberId);
     return rank <= 0 ? '_dependant_1' : '_dependant_2';
 }
 
 /** Boxes 1AJ to 1DZ: everyone's earned income as declared, to compare with the pre-filled return. */
-function addEarnedIncomeBoxes(forms: FormSheet[], earned: FrEarnedIncome, registryBoxes: ReadonlyArray<{ formId: string; boxId: string; concept: string }>, confidence: FiscalConfidence): void {
+function addEarnedIncomeBoxes(forms: FormSheet[], earned: FrEarnedIncome, main: string | undefined, registryBoxes: ReadonlyArray<{ formId: string; boxId: string; concept: string }>, confidence: FiscalConfidence): void {
     const boxOf = new Map(registryBoxes.filter(box => box.formId === '2042').map(box => [box.concept, box.boxId]));
     const values = new Map<string, number>();
     for (const person of earned.people) {
-        const suffix = personSuffix(person.memberId, earned.people);
+        const suffix = personSuffix(person.memberId, earned.people, main);
         const amounts: Array<[string, number]> = [
             ['salaries', person.salaries], ['unemployment_benefits', person.unemployment], ['actual_expenses', person.actualExpenses ?? 0],
             ['pensions', person.pensions], ['disability_pensions', person.disabilityPensions], ['support_received', person.supportReceived],

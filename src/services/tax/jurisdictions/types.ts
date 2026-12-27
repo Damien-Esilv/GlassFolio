@@ -15,9 +15,11 @@ import type { GainSimulation, GainSimulationRequest } from '../engine/gainSimula
 import type { GuideTopic } from '../engine/guide';
 import type { EarnedIncomeKind, EarnedIncomeNature, EarnedIncomeYear } from '../engine/earnedIncome';
 import type { PayslipKind } from '../documents/payslip';
+import type { PropertyLetting } from '../../../types/assetDetails';
 import type { RentalField, RentalKind } from '../rental/rentalYear';
 import type { DeclarationSpec } from '../declaration/declaration';
-import type { DependantCare, HouseholdMember, HouseholdYear } from '../household/household';
+import type { DependantCare, HouseholdMember, HouseholdYear, ReturnPeriod } from '../household/household';
+import type { WindfallSpec } from '../windfall/windfall';
 
 export type JurisdictionId = TaxJurisdictionId & RegistryCountry;
 
@@ -97,15 +99,34 @@ export interface HouseholdIssue {
 }
 
 /** Questions about the household a country needs; the page asks only these (Epic E58 — TGLA-378). */
-export type HouseholdQuestion = 'separateReturns' | 'livesAlone' | 'raisedChildAlone' | 'disabled' | 'studying' | 'filing' | 'schooling' | 'support';
+export type HouseholdQuestion = 'separateReturns' | 'livesAlone' | 'raisedChildAlone' | 'disabled' | 'studying' | 'filing' | 'schooling' | 'support' | 'separation' | 'death';
+
+/** One of the returns a household files for a year (Epic E59 — TGLA-388). */
+export interface ReturnPlan {
+    /** `tax:prepare.returns.<id>`: the user's (with their spouse), their partner's, or the two of a year with a death */
+    id: ReturnId;
+    /** The person of its first column */
+    main: string;
+    /** Everyone whose income and accounts it covers */
+    members: string[];
+    /** The household as that return states it: the partner's one is written from their side */
+    household: HouseholdYear;
+    /** The part of the year it covers, when it is not the whole of it */
+    period?: ReturnPeriod;
+}
+export type ReturnId = 'own' | 'partner' | 'before' | 'after';
 
 /** What a jurisdiction reads from the household of a year. */
 export interface HouseholdSpec<P extends object> {
     questions: readonly HouseholdQuestion[];
     /** The profile the year is computed with */
     applyTo(profile: P, members: readonly HouseholdMember[], year: HouseholdYear): P;
-    /** Everyone whose income and accounts go on the user's return */
+    /** Everyone whose income and accounts go on the user's return (on both, the year of a death) */
     returnMembers(year: HouseholdYear): string[];
+    /** The returns of the year the app can prepare; the first one is shown first */
+    returns(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): ReturnPlan[];
+    /** The user, with their spouse, may still be on their parents' return: false where there is no such thing */
+    attachable(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): boolean;
     /** How a person may count in the year, from their age */
     cares(member: HouseholdMember, facts: { studying: boolean; disabled: boolean }, taxYear: string): DependantCare[];
     issues(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): HouseholdIssue[];
@@ -137,13 +158,24 @@ export interface TaxJurisdictionModule<P extends object = object> {
     household: HouseholdSpec<P>;
     /** Kinds of letting its rules tell apart, the usual one first (Epic E58 — TGLA-381) */
     rentalKinds: readonly RentalKind[];
+    /** The kind of a property from how it is let in the portfolio; the usual one when it does not say (TGLA-391) */
+    rentalKindOf(letting: PropertyLetting | undefined): RentalKind;
     /** Figures asked for each kind of letting */
     rentalFields(kind: RentalKind): readonly RentalField[];
     /** The year's return, prepared from every source, and the cheapest way to file it (Epic E58) */
     declaration: DeclarationSpec;
+    /** Gifts, estates, winnings: whether they are taxed, and what to declare (Epic E59 — TGLA-390) */
+    windfalls: WindfallSpec;
     calendar(taxYear: string, subdivisionId?: string): Deadline[];
-    /** The year's report: pure, from the journal and the profile, every rate from the registry. `earnedIncome`: salaries, benefits and pensions of the year (TGLA-374); absent, the profile's single figure is used */
-    compute(input: TaxComputationInput, options: { taxYear: string; profile: P; subdivisionId?: string | null; earnedIncome?: EarnedIncomeYear; birthDates?: Readonly<Record<string, string>> }): TaxReport;
+    /**
+     * The year's report: pure, from the journal and the profile, every rate from the registry. `earnedIncome`: salaries,
+     * benefits and pensions of the year (TGLA-374); absent, the profile's single figure is used. `main`, `period`: the
+     * person and the part of the year of one return, when a household files several (TGLA-388).
+     */
+    compute(input: TaxComputationInput, options: {
+        taxYear: string; profile: P; subdivisionId?: string | null; earnedIncome?: EarnedIncomeYear; birthDates?: Readonly<Record<string, string>>;
+        main?: string; period?: ReturnPeriod;
+    }): TaxReport;
     /** What one more gain would add to the tax of the year of a report */
     simulateGain(report: TaxReport, profile: P, request: GainSimulationRequest): GainSimulation;
     /** Legal ways to pay less: the whole catalogue of the jurisdiction, marked against the user's figures */

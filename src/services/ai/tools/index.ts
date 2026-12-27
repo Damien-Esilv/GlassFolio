@@ -78,6 +78,8 @@ import {
   setHouseholdTool,
   setRentalYearTool,
 } from './declarationTools';
+import { recordWindfallTool } from './windfallTools';
+import { getTaxRateStatusTool, setTaxRateTool } from './taxRateTools';
 import {
   getCashflowSummaryTool,
   listCashflowTransactionsTool,
@@ -194,6 +196,9 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(setRentalYearTool);
   aiToolRegistry.registerTool(setDeclarationAmountTool);
   aiToolRegistry.registerTool(confirmDeclarationItemTool);
+  aiToolRegistry.registerTool(recordWindfallTool);
+  aiToolRegistry.registerTool(getTaxRateStatusTool);
+  aiToolRegistry.registerTool(setTaxRateTool);
   // Cash flow (Epic E52)
   aiToolRegistry.registerTool(getCashflowSummaryTool);
   aiToolRegistry.registerTool(listCashflowTransactionsTool);

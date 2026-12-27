@@ -3,9 +3,14 @@
  * p. 369), who its return covers, and which choices a person's age allows. Pure functions.
  */
 import type { FrTaxProfile } from '../../../../types';
-import { ageOn, PARTNER_ID, SELF_ID, type DependantCare, type DependantYear, type HouseholdMember, type HouseholdYear } from '../../household/household';
-import type { HouseholdIssue, HouseholdSpec } from '../types';
+import {
+    ageOn, claimOf, hasPartner, isUnion, jointIdOf, livesAlone, livesTogether, partnerDied, partnerIdOf, SELF_ID,
+    type DependantCare, type DependantYear, type HouseholdMember, type HouseholdYear,
+} from '../../household/household';
+import type { HouseholdIssue, HouseholdSpec, ReturnPlan } from '../types';
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
+import { taxYearWindow } from '../../core/taxYear';
+import { filingFactsOf, frFilingDuty, type YouthRules } from './filingDuty';
 
 /** Half a share, and the quarter each parent gets for a child in shared custody */
 const HALF = 1 / 2;
@@ -14,6 +19,8 @@ const QUARTER = 1 / 4;
 export interface FrShareFacts {
     /** Married or in a civil partnership, on one return */
     couple: boolean;
+    /** Files alone after their spouse's death in the year: as many shares as the couple */
+    survivor: boolean;
     /** Widowed with someone in charge: keeps the couple's shares */
     widowedWithDependants: boolean;
     /** Children in full charge and attached adults, disabled relatives included */
@@ -46,6 +53,8 @@ export interface FrShares {
     formerLoneParent: boolean;
     /** Widowed with dependants: another complement when the cap applies */
     widowed: boolean;
+    /** The year of a spouse's death: the couple's shares, but the allowances of one person */
+    survivor: boolean;
 }
 
 /** Shares of children: a half for each of the first two, a whole one from the third; children in shared custody rank last. */
@@ -61,20 +70,21 @@ function childShares(exclusive: number, shared: number): number {
 export function frShares(facts: FrShareFacts): FrShares {
     const exclusive = facts.exclusive + facts.disabledOthers;
     const hasDependants = exclusive + facts.shared > 0;
-    const widowed = facts.widowedWithDependants && hasDependants;
-    const alone = !facts.couple && !widowed;
+    const couple = facts.couple || facts.survivor;
+    const widowed = !couple && facts.widowedWithDependants && hasDependants;
+    const alone = !couple && !widowed;
     const children = childShares(exclusive, facts.shared);
     // Lone parent: a half share for the first child, or a quarter for each of the first two in shared custody
     const loneParent = alone && facts.livesAlone && hasDependants
         ? (exclusive > 0 ? HALF : QUARTER * Math.min(2, facts.shared))
         : 0;
     const dependantsDisabled = HALF * (facts.disabledExclusive + facts.disabledOthers) + QUARTER * facts.disabledShared;
-    const ownDisabled = HALF * ((facts.disabled ? 1 : 0) + (facts.couple && facts.partnerDisabled ? 1 : 0));
+    const ownDisabled = HALF * ((facts.disabled ? 1 : 0) + (couple && facts.partnerDisabled ? 1 : 0));
     const disability = dependantsDisabled + ownDisabled;
     // A disability gives the half share first: box L would not add a second one
     const formerLoneParent = alone && !hasDependants && facts.formerSingleParent && !facts.disabled;
-    const shares = (facts.couple || widowed ? 2 : 1) + children + loneParent + disability + (formerLoneParent ? HALF : 0);
-    const base = facts.couple ? 2 : 1;
+    const shares = (couple || widowed ? 2 : 1) + children + loneParent + disability + (formerLoneParent ? HALF : 0);
+    const base = couple ? 2 : 1;
     // The lone parent's cap covers the two halves of the first child, or the four quarters of the first two
     const loneParentHalves = loneParent * 2 * 2;
     return {
@@ -85,12 +95,26 @@ export function frShares(facts: FrShareFacts): FrShares {
         disabilityHalves: disability * 2,
         formerLoneParent,
         widowed,
+        survivor: facts.survivor,
     };
 }
 
-/** One return for the couple, unless they chose two for the year of the union (box B). */
-function filesTogether(year: HouseholdYear): boolean {
-    return (year.status === 'married' || year.status === 'civil_partnership') && !(year.separateReturns && year.unionDate);
+/** One return for the couple, unless they chose two for the year of the union (box B): not open to a couple attached to parents. */
+export function filesTogether(year: HouseholdYear): boolean {
+    return isUnion(year.status) && !(year.separateReturns && year.unionDate && year.filing !== 'attached');
+}
+
+/** Two people of one home, each with a return: a couple without a union, or the year of one filed apart. */
+export const filesApart = (year: HouseholdYear): boolean => livesTogether(year) || (isUnion(year.status) && !filesTogether(year));
+
+/** The people one of the two returns counts; from then on they are simply that person's. */
+function claimedBy(year: HouseholdYear, who: 'self' | 'partner'): DependantYear[] {
+    if (!filesApart(year)) return year.dependants;
+    return year.dependants.flatMap(({ childOf: _childOf, ...dependant }) => {
+        const claim = claimOf({ claimedBy: dependant.claimedBy, childOf: _childOf });
+        if (claim !== 'shared') return claim === who ? [{ ...dependant, claimedBy: 'self' as const }] : [];
+        return [{ ...dependant, care: dependant.care === 'full' ? 'shared' as const : dependant.care, claimedBy: 'self' as const }];
+    });
 }
 
 const inCharge = (dependant: DependantYear): boolean => dependant.care === 'full' || dependant.care === 'shared' || dependant.care === 'attached';
@@ -99,38 +123,74 @@ const inCharge = (dependant: DependantYear): boolean => dependant.care === 'full
 export function frSharesOf(members: readonly HouseholdMember[], year: HouseholdYear): FrShares | null {
     if (year.filing === 'attached') return null;
     const relation = new Map(members.map(member => [member.id, member.relation]));
-    const counted = year.dependants.filter(inCharge);
+    const counted = claimedBy(year, 'self').filter(inCharge);
     const others = counted.filter(dependant => relation.get(dependant.memberId) === 'other');
     const children = counted.filter(dependant => relation.get(dependant.memberId) !== 'other');
     const exclusive = children.filter(dependant => dependant.care !== 'shared');
     const shared = children.filter(dependant => dependant.care === 'shared');
     return frShares({
         couple: filesTogether(year),
+        survivor: partnerDied(year),
         widowedWithDependants: year.status === 'widowed' && counted.length > 0,
         exclusive: exclusive.length,
         shared: shared.length,
         disabledExclusive: exclusive.filter(dependant => dependant.disabled).length,
         disabledShared: shared.filter(dependant => dependant.disabled).length,
         disabledOthers: others.length,
-        livesAlone: Boolean(year.livesAlone),
-        formerSingleParent: Boolean(year.livesAlone && year.raisedChildAlone),
+        livesAlone: livesAlone(year),
+        formerSingleParent: livesAlone(year) && Boolean(year.raisedChildAlone),
         disabled: Boolean(year.disabled),
         partnerDisabled: Boolean(year.partnerDisabled),
     });
 }
 
-/** Everyone whose income and accounts go on the user's return. */
+const onReturn = (dependants: readonly DependantYear[]): string[] =>
+    dependants.filter(({ care }) => care !== 'supported' && care !== 'other_parent').map(({ memberId }) => memberId);
+
+/** Everyone whose income and accounts go on the user's return, or on one of the two of a year with a death. */
 export function frReturnMembers(year: HouseholdYear): string[] {
-    return [
-        SELF_ID,
-        ...(filesTogether(year) ? [PARTNER_ID] : []),
-        ...year.dependants.filter(dependant => dependant.care !== 'supported').map(dependant => dependant.memberId),
-    ];
+    return [SELF_ID, ...(filesTogether(year) || partnerDied(year) ? [partnerIdOf(year)] : []), ...onReturn(claimedBy(year, 'self'))];
 }
 
-interface YouthRules {
-    attachmentBeforeAge: { value: number };
-    studentAttachmentBeforeAge: { value: number };
+const nextDay = (day: string): string => new Date(Date.parse(`${day}T00:00:00Z`) + 24 * 3600 * 1000).toISOString().slice(0, 10);
+
+/** Death of a spouse (brochure pratique 2026, p. 77): the couple until that day, then the survivor. */
+function returnsOfDeath(year: HouseholdYear, deathDate: string, taxYear: string): ReturnPlan[] {
+    const window = taxYearWindow('FR', taxYear);
+    if (!window) return [];
+    const partnerId = partnerIdOf(year);
+    // An attached adult goes on one of the two returns only; schooling on the one that ends the year
+    const minors = year.dependants.filter(({ care }) => care !== 'attached' && care !== 'attached_family').map(({ schooling: _schooling, ...dependant }) => dependant);
+    const adults = year.dependants.filter(({ care }) => care === 'attached' || care === 'attached_family').map(({ memberId }) => memberId);
+    const before: ReturnPlan = {
+        id: 'before', main: SELF_ID, members: [SELF_ID, partnerId, ...onReturn(minors)], period: { start: window.start, end: deathDate, whole: [partnerId] },
+        household: { ...year, status: year.lastUnion ?? 'married', dependants: minors },
+    };
+    if (deathDate >= window.end) return [before];
+    return [before, { id: 'after', main: SELF_ID, members: [SELF_ID, jointIdOf(partnerId), ...onReturn(year.dependants)], period: { start: nextDay(deathDate), end: window.end, whole: adults }, household: year }];
+}
+
+/** The returns of a year: one, or two when a couple files apart or when one of them died. */
+export function frReturns(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string): ReturnPlan[] {
+    if (partnerDied(year) && year.deathDate) return returnsOfDeath(year, year.deathDate, taxYear);
+    const own: ReturnPlan = { id: 'own', main: SELF_ID, members: frReturnMembers(year), household: { ...year, dependants: claimedBy(year, 'self') } };
+    const partnerId = partnerIdOf(year);
+    const partner = members.find(member => member.id === partnerId);
+    if (!filesApart(year) || !partner) return [own];
+    const {
+        partnerId: _partnerId, partnerStatus, partnerDisabled, partnerStudying, disabled: _disabled, studying: _studying, birthDate: _birthDate,
+        livesAlone: _livesAlone, raisedChildAlone: _raisedChildAlone, parents: _parents, ...common
+    } = year;
+    const dependants = claimedBy(year, 'partner');
+    // A child of both whose charge is shared is read once: their income stays on the user's return
+    const theirs = dependants.filter(({ memberId }) => !own.members.includes(memberId));
+    return [own, {
+        id: 'partner', main: partnerId, members: [partnerId, ...onReturn(theirs)],
+        household: {
+            ...common, filing: 'own', status: isUnion(year.status) ? year.status : partnerStatus ?? 'single', dependants,
+            ...(partnerDisabled ? { disabled: true } : {}), ...(partnerStudying ? { studying: true } : {}), ...(partner.birthDate ? { birthDate: partner.birthDate } : {}),
+        },
+    }];
 }
 
 /** The age that decides is the one on 1 January of the income year. */
@@ -146,9 +206,9 @@ export function canBeAttached(birthDate: string, facts: { studying: boolean; dis
 /** How a person may count in the year's return, from their age. Without a birth date nothing is ruled out. */
 export function frDependantCares(member: HouseholdMember, facts: { studying: boolean; disabled: boolean }, taxYear: string, youth: YouthRules): DependantCare[] {
     if (member.relation === 'other') return facts.disabled ? ['full', 'supported'] : ['supported'];
-    if (!member.birthDate) return ['full', 'shared', 'attached', 'attached_family', 'supported'];
+    if (!member.birthDate) return ['full', 'shared', 'other_parent', 'attached', 'attached_family', 'supported'];
     const reachesMajority = ageOn(member.birthDate, `${taxYear}-12-31`) >= ADULT_AGE;
-    if (ageAtStart(member.birthDate, taxYear) < ADULT_AGE) return reachesMajority ? ['full', 'shared', 'supported'] : ['full', 'shared'];
+    if (ageAtStart(member.birthDate, taxYear) < ADULT_AGE) return reachesMajority ? ['full', 'shared', 'other_parent', 'supported'] : ['full', 'shared', 'other_parent'];
     return [
         ...(facts.disabled ? ['full' as const] : []),
         ...(canBeAttached(member.birthDate, facts, taxYear, youth) ? ['attached' as const, 'attached_family' as const] : []),
@@ -159,8 +219,7 @@ export function frDependantCares(member: HouseholdMember, facts: { studying: boo
 /** What does not hold together in a year's household, often one carried over from the year before. */
 export function frHouseholdIssues(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string, youth: YouthRules): HouseholdIssue[] {
     const issues: HouseholdIssue[] = [];
-    const couple = year.status === 'married' || year.status === 'civil_partnership';
-    if (couple && !members.some(member => member.relation === 'partner')) issues.push({ key: 'partnerMissing' });
+    if (hasPartner(year) && !members.some(member => member.id === partnerIdOf(year))) issues.push({ key: 'partnerMissing' });
     for (const dependant of year.dependants) {
         const member = members.find(item => item.id === dependant.memberId);
         if (!member) continue;
@@ -188,10 +247,18 @@ function youthRules(taxYear: string): YouthRules {
     return youth;
 }
 
+/** Whether the user, with their spouse, may be on their parents' return. Not offered the year of a death, which has two. */
+export function frAttachable(members: readonly HouseholdMember[], year: HouseholdYear, taxYear: string, youth: YouthRules): boolean {
+    const duty = frFilingDuty(filingFactsOf(members, year), taxYear, youth);
+    return duty.attachable && duty.status !== 'minor' && !partnerDied(year);
+}
+
 export const frHousehold: HouseholdSpec<FrTaxProfile> = {
-    questions: ['separateReturns', 'livesAlone', 'raisedChildAlone', 'disabled', 'studying', 'filing', 'schooling', 'support'],
+    questions: ['separateReturns', 'livesAlone', 'raisedChildAlone', 'disabled', 'studying', 'filing', 'schooling', 'support', 'separation', 'death'],
     applyTo: withFrHousehold,
     returnMembers: frReturnMembers,
+    returns: frReturns,
+    attachable: (members, year, taxYear) => frAttachable(members, year, taxYear, youthRules(taxYear)),
     cares: (member, facts, taxYear) => frDependantCares(member, facts, taxYear, youthRules(taxYear)),
     issues: (members, year, taxYear) => frHouseholdIssues(members, year, taxYear, youthRules(taxYear)),
     shares: (members, year) => frSharesOf(members, year)?.shares ?? null,

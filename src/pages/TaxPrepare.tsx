@@ -10,6 +10,7 @@ import Button from '../components/Button';
 import { EarnedIncomePanel } from '../components/tax/EarnedIncomePanel';
 import { TaxRegistryBadge } from '../components/tax/TaxRegistryBadge';
 import { TaxYearPicker } from '../components/tax/TaxYearPicker';
+import { useReportFormat } from '../components/tax/TaxReportView';
 import { AmountsList } from '../components/tax/prepare/AmountsList';
 import { BestStep } from '../components/tax/prepare/BestStep';
 import { ChecksStep } from '../components/tax/prepare/ChecksStep';
@@ -19,9 +20,11 @@ import { RentalPanel } from '../components/tax/prepare/RentalPanel';
 import { Card, type StepProps } from '../components/tax/prepare/shared';
 import { StartStep } from '../components/tax/prepare/StartStep';
 import { SummaryStep } from '../components/tax/prepare/SummaryStep';
+import { WindfallPanel } from '../components/tax/prepare/WindfallPanel';
 import { STAGGER_DELAY_MS } from '../constants/animations';
 import { useDeclaration } from '../hooks/useDeclaration';
 import { useTaxYear } from '../hooks/useTaxReport';
+import type { ReturnId } from '../services/tax/jurisdictions/types';
 import { DECLARATION_STEPS, type DeclarationStep } from '../services/tax/declaration/declaration';
 import { CONFIRMED_STEPS, declarationService, type ConfirmedStep, type DeclarationProgress } from '../services/tax/declaration/declarationService';
 
@@ -37,10 +40,12 @@ const TaxPrepare: React.FC = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { profile, jurisdiction, subdivisionId, years, taxYear, setTaxYear } = useTaxYear();
-    const { prepared: loaded, isLoading, failed, refresh, show } = useDeclaration(taxYear, profile, Boolean(jurisdiction));
+    const [pickedReturn, setPickedReturn] = useState<{ taxYear: string; id: ReturnId } | null>(null);
+    const { prepared: loaded, isLoading, failed, refresh, show } = useDeclaration(taxYear, profile, Boolean(jurisdiction), pickedReturn && pickedReturn.taxYear === taxYear ? pickedReturn.id : undefined);
     const prepared = loaded && loaded.declaration.taxYear === taxYear && loaded.declaration.jurisdiction === jurisdiction ? loaded : null;
     const [picked, setPicked] = useState<{ taxYear: string; step: DeclarationStep } | null>(null);
     const [confirming, setConfirming] = useState(false);
+    const { money } = useReportFormat(prepared?.declaration.currency ?? 'EUR', { wholeAmounts: true });
     const heading = useRef<HTMLHeadingElement>(null);
     const moved = useRef(false);
 
@@ -71,7 +76,7 @@ const TaxPrepare: React.FC = () => {
         if (!taxYear || !step || !isConfirmed(step)) return;
         setConfirming(true);
         try {
-            show(await declarationService.confirm(taxYear, profile, step));
+            show(await declarationService.confirm(taxYear, profile, step, true, prepared?.returnId));
             goTo(following);
         } finally {
             setConfirming(false);
@@ -113,6 +118,24 @@ const TaxPrepare: React.FC = () => {
                 </div>
             )}
 
+            {prepared && taxYear && prepared.returns.length > 1 && (
+                <section aria-labelledby="prepare-returns" className="space-y-3 rounded-2xl border border-subtle bg-card p-5">
+                    <div>
+                        <h2 id="prepare-returns" className="text-sm font-semibold text-primary">{t('tax:prepare.returns.title')}</h2>
+                        <p className="mt-1 text-xs text-secondary leading-relaxed">{t('tax:prepare.returns.intro')}</p>
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                        {prepared.returns.map(({ id, name, state, total }) => (
+                            <button key={id} type="button" aria-pressed={id === prepared.returnId} disabled={isLoading && id !== prepared.returnId} onClick={() => setPickedReturn({ taxYear, id })}
+                                className={`rounded-xl border p-3 text-left transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${id === prepared.returnId ? 'border-primary bg-subtle/50' : 'border-subtle hover:bg-subtle/50'}`}>
+                                <span className="block text-sm font-medium text-primary">{t(`tax:prepare.returns.${id}`, { name: name || t('tax:earnedIncome.partner') })}</span>
+                                <span className="block text-xs text-secondary">{t(`tax:prepare.returns.states.${state}`)} · <span className="tabular-nums">{money(total)}</span></span>
+                            </button>
+                        ))}
+                    </div>
+                </section>
+            )}
+
             {props && step && jurisdiction && taxYear && (
                 <div key={taxYear} className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] animate-slide-in-left" style={{ animationDelay: `${STAGGER_DELAY_MS}ms` }}>
                     <nav aria-label={t('tax:prepare.stepsLabel')} className="min-w-0 rounded-2xl border border-subtle bg-card p-2 lg:sticky lg:top-24">
@@ -148,8 +171,9 @@ const TaxPrepare: React.FC = () => {
                         {step === 'documents' && <DocumentsStep {...props} years={years} />}
                         {step === 'income' && (
                             <>
-                                <EarnedIncomePanel jurisdiction={jurisdiction} taxYear={taxYear} years={years} onChange={refresh} />
-                                <RentalPanel jurisdiction={jurisdiction} taxYear={taxYear} properties={props.prepared.properties} onChange={refresh} />
+                                <EarnedIncomePanel jurisdiction={jurisdiction} taxYear={taxYear} years={years} onChange={refresh} covers={props.prepared.scope.members} />
+                                <RentalPanel jurisdiction={jurisdiction} taxYear={taxYear} properties={props.prepared.properties} onChange={refresh} covers={props.prepared.scope.members} />
+                                <WindfallPanel jurisdiction={jurisdiction} taxYear={taxYear} onChange={refresh} covers={props.prepared.scope.members} period={props.prepared.scope.period} />
                             </>
                         )}
                         {(step === 'income' || step === 'charges') && (

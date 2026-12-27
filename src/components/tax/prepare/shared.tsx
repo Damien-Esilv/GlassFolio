@@ -1,11 +1,8 @@
 /** Pieces shared by the steps of « Prepare my return » (Epic E58 — TGLA-384). */
 import React, { useId } from 'react';
-import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import type { PreparedDeclaration } from '../../../services/tax/declaration/declarationService';
 import type { DeclarationStep } from '../../../services/tax/declaration/declaration';
-import { JOINT_ID, PARTNER_ID, SELF_ID } from '../../../services/tax/household/household';
-import { householdService } from '../../../services/tax/household/householdService';
 import { FIELD_CLASS } from '../rental/fields';
 
 export interface StepProps {
@@ -52,7 +49,7 @@ export const TextField: React.FC<{
     label: string;
     value: string;
     onChange: (value: string) => void;
-    type?: 'text' | 'date' | 'amount';
+    type?: 'text' | 'date' | 'amount' | 'url';
     hint?: string;
 }> = ({ label, value, onChange, type = 'text', hint }) => (
     <Field label={label} hint={hint}>
@@ -60,10 +57,10 @@ export const TextField: React.FC<{
             <input
                 id={id}
                 aria-describedby={describedBy}
-                type={type === 'date' ? 'date' : 'text'}
+                type={type === 'amount' ? 'text' : type}
                 inputMode={type === 'amount' ? 'decimal' : undefined}
                 autoComplete="off"
-                maxLength={type === 'text' ? 80 : undefined}
+                maxLength={type === 'text' ? 80 : type === 'url' ? 500 : undefined}
                 value={value}
                 onChange={event => onChange(event.target.value)}
                 className={`${FIELD_CLASS} ${type === 'amount' ? 'tabular-nums' : ''}`}
@@ -102,18 +99,8 @@ export const OfficialLink: React.FC<{ href: string; children: React.ReactNode }>
 );
 
 /** A text of several lines, one item a line. */
-export const LineList: React.FC<{ text: string; ordered?: boolean }> = ({ text, ordered }) => {
+export const LineList: React.FC<{ text: string; ordered?: boolean; small?: boolean }> = ({ text, ordered, small }) => {
     const items = text.split('\n').filter(Boolean).map(line => <li key={line}>{line}</li>);
-    const className = 'space-y-1 pl-5 text-sm text-secondary leading-relaxed';
+    const className = `space-y-1 pl-5 ${small ? 'text-xs' : 'text-sm'} text-secondary leading-relaxed`;
     return ordered ? <ol className={`list-decimal ${className}`}>{items}</ol> : <ul className={`list-disc ${className}`}>{items}</ul>;
 };
-
-/** What a person of the household is called on the page. */
-export function usePersonName(): (id: string) => string {
-    const { t } = useTranslation();
-    return id => {
-        if (id === SELF_ID) return t('tax:earnedIncome.you');
-        if (id === JOINT_ID) return t('tax:household.joint');
-        return householdService.members().find(member => member.id === id)?.name || t(id === PARTNER_ID ? 'tax:earnedIncome.partner' : 'tax:earnedIncome.memberUnnamed');
-    };
-}

@@ -149,6 +149,16 @@
             "type": "string",
             "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
           },
+          "returnId": {
+            "type": "string",
+            "enum": [
+              "own",
+              "partner",
+              "before",
+              "after"
+            ],
+            "description": "Which return, when the year has two (returns of get_declaration_progress): own and partner for a couple who files apart, before and after the death of a spouse in France. The first one by default"
+          },
           "step": {
             "type": "string",
             "enum": [
@@ -435,7 +445,7 @@
     },
     {
       "name": "create_manual_asset",
-      "description": "Add an asset held outside the market: physical gold or silver, a property or SCPI parts, a watch, a painting, wine, a car, shares of a start-up, a crowdfunding investment… It creates the asset with its class and details and records its purchase as one undoable entry. Quantity is the number of coins, bars or parts; for a property it is the share held (0.5 for half, at most 1). A metal with its weight follows the metal price; a vehicle loses value along its depreciation curve; the others are valued by the values entered (currentValue now, then record_valuation). Without accountId the asset goes to the \"physical assets\" account, created when missing. Details by type (the \"kind\" must match the type): precious_metal {kind:\"precious_metal\", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: napoleon_20f, napoleon_10f, vreneli_20f, sovereign, half_sovereign, krugerrand_1oz, maple_leaf_gold_1oz, philharmonic_gold_1oz, american_eagle_gold_1oz, britannia_gold_1oz, mexican_50_pesos, us_20_dollars, maple_leaf_silver_1oz, philharmonic_silver_1oz, american_eagle_silver_1oz, britannia_silver_1oz, hercule_50f, hercule_10f, semeuse_5f, maple_leaf_platinum_1oz, gold_bar_1000g, gold_bar_500g, gold_bar_250g, gold_bar_100g, gold_bar_50g, gold_bar_20g, gold_bar_10g, gold_bar_5g, gold_bar_1oz, silver_bar_1000g, silver_bar_500g, silver_bar_100g, platinum_bar_1oz; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; real_estate {kind:\"real_estate\", propertyType: main_residence|rental|secondary|land|parking|scpi, dwelling?: apartment|house, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; collectible {kind:\"collectible\", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; vehicle {kind:\"vehicle\", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; private_equity {kind:\"private_equity\", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}. Requires explicit human confirmation before execution.",
+      "description": "Add an asset held outside the market: physical gold or silver, a property or SCPI parts, a watch, a painting, wine, a car, shares of a start-up, a crowdfunding investment… It creates the asset with its class and details and records its purchase as one undoable entry. Quantity is the number of coins, bars or parts; for a property it is the share held (0.5 for half, at most 1). A metal with its weight follows the metal price; a vehicle loses value along its depreciation curve; the others are valued by the values entered (currentValue now, then record_valuation). Without accountId the asset goes to the \"physical assets\" account, created when missing. Details by type (the \"kind\" must match the type): precious_metal {kind:\"precious_metal\", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: napoleon_20f, napoleon_10f, vreneli_20f, sovereign, half_sovereign, krugerrand_1oz, maple_leaf_gold_1oz, philharmonic_gold_1oz, american_eagle_gold_1oz, britannia_gold_1oz, mexican_50_pesos, us_20_dollars, maple_leaf_silver_1oz, philharmonic_silver_1oz, american_eagle_silver_1oz, britannia_silver_1oz, hercule_50f, hercule_10f, semeuse_5f, maple_leaf_platinum_1oz, gold_bar_1000g, gold_bar_500g, gold_bar_250g, gold_bar_100g, gold_bar_50g, gold_bar_20g, gold_bar_10g, gold_bar_5g, gold_bar_1oz, silver_bar_1000g, silver_bar_500g, silver_bar_100g, platinum_bar_1oz; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; real_estate {kind:\"real_estate\", propertyType: main_residence|rental|secondary|land|parking|scpi, dwelling?: apartment|house, letting? (rental only): unfurnished|furnished|tourist, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; collectible {kind:\"collectible\", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; vehicle {kind:\"vehicle\", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; private_equity {kind:\"private_equity\", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}. Requires explicit human confirmation before execution.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -491,7 +501,7 @@
           },
           "details": {
             "type": "object",
-            "description": "Details by type (the \"kind\" must match the type): precious_metal {kind:\"precious_metal\", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: napoleon_20f, napoleon_10f, vreneli_20f, sovereign, half_sovereign, krugerrand_1oz, maple_leaf_gold_1oz, philharmonic_gold_1oz, american_eagle_gold_1oz, britannia_gold_1oz, mexican_50_pesos, us_20_dollars, maple_leaf_silver_1oz, philharmonic_silver_1oz, american_eagle_silver_1oz, britannia_silver_1oz, hercule_50f, hercule_10f, semeuse_5f, maple_leaf_platinum_1oz, gold_bar_1000g, gold_bar_500g, gold_bar_250g, gold_bar_100g, gold_bar_50g, gold_bar_20g, gold_bar_10g, gold_bar_5g, gold_bar_1oz, silver_bar_1000g, silver_bar_500g, silver_bar_100g, platinum_bar_1oz; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; real_estate {kind:\"real_estate\", propertyType: main_residence|rental|secondary|land|parking|scpi, dwelling?: apartment|house, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; collectible {kind:\"collectible\", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; vehicle {kind:\"vehicle\", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; private_equity {kind:\"private_equity\", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}.",
+            "description": "Details by type (the \"kind\" must match the type): precious_metal {kind:\"precious_metal\", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: napoleon_20f, napoleon_10f, vreneli_20f, sovereign, half_sovereign, krugerrand_1oz, maple_leaf_gold_1oz, philharmonic_gold_1oz, american_eagle_gold_1oz, britannia_gold_1oz, mexican_50_pesos, us_20_dollars, maple_leaf_silver_1oz, philharmonic_silver_1oz, american_eagle_silver_1oz, britannia_silver_1oz, hercule_50f, hercule_10f, semeuse_5f, maple_leaf_platinum_1oz, gold_bar_1000g, gold_bar_500g, gold_bar_250g, gold_bar_100g, gold_bar_50g, gold_bar_20g, gold_bar_10g, gold_bar_5g, gold_bar_1oz, silver_bar_1000g, silver_bar_500g, silver_bar_100g, platinum_bar_1oz; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; real_estate {kind:\"real_estate\", propertyType: main_residence|rental|secondary|land|parking|scpi, dwelling?: apartment|house, letting? (rental only): unfurnished|furnished|tourist, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; collectible {kind:\"collectible\", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; vehicle {kind:\"vehicle\", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; private_equity {kind:\"private_equity\", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}.",
             "additionalProperties": true
           },
           "currentValue": {
@@ -764,6 +774,16 @@
           "taxYear": {
             "type": "string",
             "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "returnId": {
+            "type": "string",
+            "enum": [
+              "own",
+              "partner",
+              "before",
+              "after"
+            ],
+            "description": "Which return, when the year has two (returns of get_declaration_progress): own and partner for a couple who files apart, before and after the death of a spouse in France. The first one by default"
           }
         }
       },
@@ -898,13 +918,23 @@
     },
     {
       "name": "get_declaration_progress",
-      "description": "Say how far the user is in preparing the tax return of a year: whether they must file, the household and its shares, every amount with its box and where it comes from (manual, document, app, estimate), the documents expected and received, the let properties, the points to check, and which steps are confirmed. Call it before any set_ tool of the return: it gives the concepts of the boxes, the ids of the people and those of the let properties. search also lists the boxes still empty whose wording or number matches, to fill one with set_declaration_amount. Read-only: the app never files a return. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "description": "Say how far the user is in preparing the tax return of a year: whether they must file, the household and its shares, every amount with its box and where it comes from (manual, document, app, estimate), the documents expected and received, the let properties, the money received once (gifts, estates, winnings) and the transfers nothing explains yet, the points to check, and which steps are confirmed. When the year has two returns, returns lists them and returnId reads one. Call it before any set_ tool of the return: it gives the concepts of the boxes, the ids of the people and those of the let properties. search also lists the boxes still empty whose wording or number matches, to fill one with set_declaration_amount. Read-only: the app never files a return. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "taxYear": {
             "type": "string",
             "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "returnId": {
+            "type": "string",
+            "enum": [
+              "own",
+              "partner",
+              "before",
+              "after"
+            ],
+            "description": "Which return, when the year has two (returns of get_declaration_progress): own and partner for a couple who files apart, before and after the death of a spouse in France. The first one by default"
           },
           "search": {
             "type": "string",
@@ -1134,8 +1164,22 @@
       }
     },
     {
+      "name": "get_tax_rate_status",
+      "description": "Say whether the tax rates of the app are up to date: when the official sources (OpenFisca France, GOV.UK) were last asked, by this device itself, and every value that changed since this version of the app, with the value before and now, its source, its state (in_force, waiting_for_the_user, refused) and what it does to the user's tax of that year (for the first 12). now is absent when GOV.UK changed a page and the user must read the new figure on it. A rate that is not listed is the app's own: get_tax_registry_info gives them all. An entirely new rule cannot be picked up this way. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_tax_rate_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_tax_registry_info",
-      "description": "The official tax rates, thresholds, allowances and brackets GlassFolio uses for a year (France or United Kingdom), each with its official source, and when they were last checked. Rates are fractions (0.128 is 12.8 %), amounts are in the currency of the country. carriedOver means the year is not published yet and the rates of ratesOfYear are used. Quote these figures instead of remembering them. Read-only; works before a tax country is chosen when jurisdiction is given.",
+      "description": "The official tax rates, thresholds, allowances and brackets GlassFolio uses for a year (France or United Kingdom), each with its official source, and when they were last checked. Rates are fractions (0.128 is 12.8 %), amounts are in the currency of the country. carriedOver means the year is not published yet and the rates of ratesOfYear are used. Values corrected since this version of the app, by an official source or by the user, are included (get_tax_rate_status says which). Quote these figures instead of remembering them. Read-only; works before a tax country is chosen when jurisdiction is given.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1516,7 +1560,7 @@
     },
     {
       "name": "list_institutions",
-      "description": "List the institutions (banks, brokers, wallets) and their accounts: id, name, type, country (ISO code, absent when unknown), registered name, address and website when recorded, currency, tax wrapper, opening and closing dates, last characters of the account number, number of operations, and the automatic sync that feeds each account (null when it is fed by imports and manual entries).",
+      "description": "List the institutions (banks, brokers, wallets) and their accounts: id, name, type, country (ISO code, absent when unknown), registered name, address and website when recorded, currency, tax wrapper, opening and closing dates, last characters of the account number, number of operations, known (registered name, address, country and official page of the company the app recognised, already used on the return when nothing else is recorded), and the automatic sync that feeds each account (null when it is fed by imports and manual entries).",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -2456,6 +2500,124 @@
       }
     },
     {
+      "name": "record_windfall",
+      "description": "Record money, or an object, received once: a gift, an estate, life insurance after a death, winnings, the sale of a belonging, a loan paid back or received. Answers whether it is taxed, what to declare, where and by when, with the official page, and counts the allowances of earlier gifts of the same person. Never call it income. With an id from get_declaration_progress (moneyReceivedOnce) only what is given changes, and remove deletes it. For a transfer of moneyToExplain, pass its operationId with its date and amount once the user has said where it comes from; nothingToDeclare true sets it aside for good. The date decides the tax year. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id of a sum already recorded; leave out to add one"
+          },
+          "remove": {
+            "type": "boolean",
+            "description": "true: delete the sum with that id"
+          },
+          "operationId": {
+            "type": "string",
+            "description": "Bank operation it comes from, from moneyToExplain"
+          },
+          "nothingToDeclare": {
+            "type": "boolean",
+            "description": "true: that operation is nothing of the kind, and is not asked about again"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cash_gift",
+              "goods_gift",
+              "inheritance",
+              "life_insurance",
+              "gambling",
+              "sale",
+              "loan_repaid",
+              "loan_received"
+            ],
+            "description": "What it is"
+          },
+          "date": {
+            "type": "string",
+            "description": "Day it was received, YYYY-MM-DD"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount or value in the country's currency; the user's part for an estate"
+          },
+          "memberId": {
+            "type": "string",
+            "description": "Who received it: self by default, partner, or the id of a person of the household"
+          },
+          "from": {
+            "type": "string",
+            "description": "First name of who gave it: allowances count for each person"
+          },
+          "tie": {
+            "type": "string",
+            "enum": [
+              "parent",
+              "grandparent",
+              "great_grandparent",
+              "child",
+              "spouse",
+              "sibling",
+              "uncle_aunt",
+              "relative",
+              "unrelated"
+            ],
+            "description": "What the person who gives, or who died, is to the one who receives"
+          },
+          "occasion": {
+            "type": "boolean",
+            "description": "A present for a birthday, a wedding, an exam, of a reasonable value"
+          },
+          "giverAged": {
+            "type": "boolean",
+            "description": "France: the giver had reached the age that closes the exemption for family gifts"
+          },
+          "giverHasChildren": {
+            "type": "boolean",
+            "description": "France: the uncle or aunt who gives has children"
+          },
+          "lateContributions": {
+            "type": "boolean",
+            "description": "France, life insurance: contributions paid after the age where the rules change"
+          },
+          "professional": {
+            "type": "boolean",
+            "description": "Gambling is the user's regular activity, not luck"
+          },
+          "goods": {
+            "type": "string",
+            "enum": [
+              "everyday",
+              "metal",
+              "precious",
+              "other"
+            ],
+            "description": "What was sold: everyday (furniture, car), metal (gold), precious (jewel, art, collectible), other"
+          },
+          "interest": {
+            "type": "number",
+            "description": "Interest received on top of the money lent"
+          },
+          "deathDate": {
+            "type": "string",
+            "description": "Date of the death, YYYY-MM-DD, for an estate or life insurance"
+          },
+          "declared": {
+            "type": "boolean",
+            "description": "The user did what the advice asked for"
+          }
+        }
+      },
+      "annotations": {
+        "title": "record_windfall",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "rename_account",
       "description": "Rename an institution or an account. Requires explicit human confirmation. Use list_institutions to find the id.",
       "inputSchema": {
@@ -2769,6 +2931,16 @@
             "type": "string",
             "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
           },
+          "returnId": {
+            "type": "string",
+            "enum": [
+              "own",
+              "partner",
+              "before",
+              "after"
+            ],
+            "description": "Which return, when the year has two (returns of get_declaration_progress): own and partner for a couple who files apart, before and after the death of a spouse in France. The first one by default"
+          },
           "concept": {
             "type": "string",
             "description": "Concept of the box, from get_declaration_progress"
@@ -2905,7 +3077,7 @@
     },
     {
       "name": "set_household",
-      "description": "Fill the user's household for a tax year: their own situation (birth date, studies, living alone, disability, attached to their parents' return or not), the partner, the children and the other people they support. The shares, the student exemption and the choices of the return follow from it. Only the facts given change; false, or an empty text, removes one. people adds someone, or changes the person whose id is given (ids come from get_declaration_progress); notDependants takes people out of this year's return without forgetting them. care: full (in the user's charge), shared (shared custody), attached (adult child on the user's return), attached_family (with a partner or children of their own), supported (adult who files alone and receives support). parents, optional, lets the app compare filing alone with being on the parents' return. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "description": "Fill the user's household for a tax year: their own situation (birth date, studies, living alone, disability, attached to their parents' return or not), the partner, whether married, in a civil partnership or living together unmarried (cohabiting), a separation or a death within the year, the children and the other people they support. The shares, the student exemption and the choices of the return follow from it. Only the facts given change; false, or an empty text, removes one. people adds someone, or changes the person whose id is given (ids come from get_declaration_progress); notDependants takes people out of this year's return without forgetting them. care: full (in the user's charge), shared (shared custody), attached (adult child on the user's return), attached_family (with a partner or children of their own), supported (adult who files alone and receives support), other_parent (child living with their other parent). Two unmarried people, a separation or a death mean two returns, or one each: returns says which ones the app prepares. A new partner after another one is added with partner.someoneNew: never rename the former one. parents, optional, lets the app compare filing alone with being on the parents' return. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2922,11 +3094,40 @@
               "divorced",
               "widowed"
             ],
-            "description": "Situation at the end of the year; living together unmarried is single"
+            "description": "Legal status at the end of the year. Living together unmarried is not one: keep the user's own status and set cohabiting"
           },
           "unionDate": {
             "type": "string",
             "description": "Date of the marriage or civil partnership when it took place in the year, YYYY-MM-DD"
+          },
+          "separationDate": {
+            "type": "string",
+            "description": "Date of the separation or divorce when it took place in the year, YYYY-MM-DD; with status divorced"
+          },
+          "deathDate": {
+            "type": "string",
+            "description": "Date the partner died when it was in the year, YYYY-MM-DD; with status widowed"
+          },
+          "lastUnion": {
+            "type": "string",
+            "enum": [
+              "married",
+              "civil_partnership"
+            ],
+            "description": "The union that death ended"
+          },
+          "cohabiting": {
+            "type": "boolean",
+            "description": "Lives as a couple without a marriage or a civil partnership"
+          },
+          "partnerStatus": {
+            "type": "string",
+            "enum": [
+              "single",
+              "divorced",
+              "widowed"
+            ],
+            "description": "With cohabiting: legal status of the partner"
           },
           "separateReturns": {
             "type": "boolean",
@@ -2984,8 +3185,16 @@
           },
           "partner": {
             "type": "object",
-            "description": "The spouse or civil partner; only with status married or civil_partnership",
+            "description": "The spouse, civil partner or person the user lives with; only when the year has one",
             "properties": {
+              "id": {
+                "type": "string",
+                "description": "Id of a partner already known, to take them for this year"
+              },
+              "someoneNew": {
+                "type": "boolean",
+                "description": "true: a different person from the partner of earlier years"
+              },
               "name": {
                 "type": "string",
                 "description": "First name"
@@ -2997,6 +3206,10 @@
               "disabled": {
                 "type": "boolean",
                 "description": "Holds a disability card, or an equivalent pension"
+              },
+              "studying": {
+                "type": "boolean",
+                "description": "A student on 1 January or 31 December of the year"
               }
             }
           },
@@ -3034,7 +3247,8 @@
                     "shared",
                     "attached",
                     "attached_family",
-                    "supported"
+                    "supported",
+                    "other_parent"
                   ],
                   "description": "How they count in the return"
                 },
@@ -3057,7 +3271,11 @@
                 },
                 "supportPaid": {
                   "type": "number",
-                  "description": "Support paid over the year to an adult who files alone"
+                  "description": "Support paid over the year to an adult who files alone, or to a child's other parent"
+                },
+                "supportsFamily": {
+                  "type": "boolean",
+                  "description": "That adult is married or has children, and the user alone supports them"
                 },
                 "livesWithUs": {
                   "type": "boolean",
@@ -3066,6 +3284,24 @@
                 "familySize": {
                   "type": "number",
                   "description": "Attached with a family: number of people, themselves included"
+                },
+                "childOf": {
+                  "type": "string",
+                  "enum": [
+                    "both",
+                    "self",
+                    "partner"
+                  ],
+                  "description": "Whose child, when the couple files two returns: both, self (the user's, by default) or partner"
+                },
+                "claimedBy": {
+                  "type": "string",
+                  "enum": [
+                    "self",
+                    "partner",
+                    "shared"
+                  ],
+                  "description": "Which of the two returns counts the child: self, partner, or shared between both"
                 }
               }
             }
@@ -3116,7 +3352,7 @@
     },
     {
       "name": "set_institution_details",
-      "description": "Record the registered name, postal address and website of a bank, broker or exchange, which the return for accounts held abroad asks for (France: form 3916 / 3916-bis). Only the details given change; an empty text removes one. Take them from the user or from a document they gave, never from memory. Requires explicit human confirmation. Use list_institutions to find the id and what is already known.",
+      "description": "Record the registered name, postal address and website of a bank, broker or exchange, which the return for accounts held abroad asks for (France: form 3916 / 3916-bis). Only the details given change; an empty text removes one. Not needed when list_institutions gives known, unless the user has a contract with another company. Take them from the user or from a document they gave, never from memory. Requires explicit human confirmation. Use list_institutions to find the id and what is already known.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3403,6 +3639,96 @@
       },
       "annotations": {
         "title": "set_tax_prices",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_tax_rate",
+      "description": "Change a tax rate, threshold or scale the app computes with, for one tax year. action: use_official accepts the value an official source gives (from get_tax_rate_status); correct writes a value by hand, with the official page it is on; undo goes back to the value of the app; check_now asks the official sources again; automatic_on and automatic_off turn the weekly check on or off. The path of a rate comes from get_tax_registry_info or get_tax_rate_status. Rates are fractions (0.128 is 12.8 %). Give value for a single figure, bands for a scale (every band, the first one from 0), periods for a value that changes within the year. A wrong rate makes every tax of the year wrong: read the figure on the official page, never from memory. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "use_official",
+              "correct",
+              "undo",
+              "check_now",
+              "automatic_on",
+              "automatic_off"
+            ],
+            "description": "What to do"
+          },
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year"
+          },
+          "path": {
+            "type": "string",
+            "description": "Rate to change, for example \"crypto.exemptionThreshold\""
+          },
+          "value": {
+            "type": "number",
+            "description": "With correct: the new figure; a fraction for a rate"
+          },
+          "bands": {
+            "type": "array",
+            "description": "With correct, for a scale: every band, in order",
+            "items": {
+              "type": "object",
+              "description": "One band",
+              "properties": {
+                "startsAt": {
+                  "type": "number",
+                  "description": "Amount the band starts at"
+                },
+                "rate": {
+                  "type": "number",
+                  "description": "Rate of the band, a fraction"
+                }
+              },
+              "required": [
+                "startsAt",
+                "rate"
+              ]
+            }
+          },
+          "periods": {
+            "type": "array",
+            "description": "With correct, for a value that changes within the year: every value, in order",
+            "items": {
+              "type": "object",
+              "description": "One value and its first day",
+              "properties": {
+                "startsOn": {
+                  "type": "string",
+                  "description": "First day, YYYY-MM-DD"
+                },
+                "value": {
+                  "type": "number",
+                  "description": "The figure from that day; a fraction for a rate"
+                }
+              },
+              "required": [
+                "startsOn",
+                "value"
+              ]
+            }
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "With correct: address of the official page, https"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "annotations": {
+        "title": "set_tax_rate",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
@@ -3763,7 +4089,7 @@
           },
           "details": {
             "type": "object",
-            "description": "Facts the value is worked out from; null removes them. Details by type (the \"kind\" must match the type): precious_metal {kind:\"precious_metal\", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: napoleon_20f, napoleon_10f, vreneli_20f, sovereign, half_sovereign, krugerrand_1oz, maple_leaf_gold_1oz, philharmonic_gold_1oz, american_eagle_gold_1oz, britannia_gold_1oz, mexican_50_pesos, us_20_dollars, maple_leaf_silver_1oz, philharmonic_silver_1oz, american_eagle_silver_1oz, britannia_silver_1oz, hercule_50f, hercule_10f, semeuse_5f, maple_leaf_platinum_1oz, gold_bar_1000g, gold_bar_500g, gold_bar_250g, gold_bar_100g, gold_bar_50g, gold_bar_20g, gold_bar_10g, gold_bar_5g, gold_bar_1oz, silver_bar_1000g, silver_bar_500g, silver_bar_100g, platinum_bar_1oz; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; real_estate {kind:\"real_estate\", propertyType: main_residence|rental|secondary|land|parking|scpi, dwelling?: apartment|house, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; collectible {kind:\"collectible\", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; vehicle {kind:\"vehicle\", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; private_equity {kind:\"private_equity\", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}.",
+            "description": "Facts the value is worked out from; null removes them. Details by type (the \"kind\" must match the type): precious_metal {kind:\"precious_metal\", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: napoleon_20f, napoleon_10f, vreneli_20f, sovereign, half_sovereign, krugerrand_1oz, maple_leaf_gold_1oz, philharmonic_gold_1oz, american_eagle_gold_1oz, britannia_gold_1oz, mexican_50_pesos, us_20_dollars, maple_leaf_silver_1oz, philharmonic_silver_1oz, american_eagle_silver_1oz, britannia_silver_1oz, hercule_50f, hercule_10f, semeuse_5f, maple_leaf_platinum_1oz, gold_bar_1000g, gold_bar_500g, gold_bar_250g, gold_bar_100g, gold_bar_50g, gold_bar_20g, gold_bar_10g, gold_bar_5g, gold_bar_1oz, silver_bar_1000g, silver_bar_500g, silver_bar_100g, platinum_bar_1oz; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; real_estate {kind:\"real_estate\", propertyType: main_residence|rental|secondary|land|parking|scpi, dwelling?: apartment|house, letting? (rental only): unfurnished|furnished|tourist, commune?, postalCode?, inseeCode?, surfaceM2?, notaryFees?, worksCost?}; collectible {kind:\"collectible\", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; vehicle {kind:\"vehicle\", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; private_equity {kind:\"private_equity\", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}.",
             "additionalProperties": true
           },
           "mergeIntoId": {

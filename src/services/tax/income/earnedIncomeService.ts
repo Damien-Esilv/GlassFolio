@@ -11,10 +11,11 @@ import { delay, isRealUserVaultActive } from '../../db';
 import { buildDemoEarnedIncome } from '../../mockData.earnedIncome';
 import { cashflowService } from '../../cashflow/cashflowService';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
-import { SELF_ID } from '../household/household';
+import { daysOf, SELF_ID, type ReturnPeriod } from '../household/household';
 import {
     EARNED_INCOME_KINDS,
     EARNED_INCOME_SOURCES,
+    lineInPeriod,
     summarizeEarnedIncome,
     UNKNOWN_EARNED_INCOME,
     type EarnedIncomeKind,
@@ -164,14 +165,19 @@ export const earnedIncomeService = {
         return [...new Set(read().lines.filter(line => line.jurisdiction === jurisdiction).map(line => line.taxYear))].sort().reverse();
     },
 
-    /** What the tax computation receives for the year: unknown when there is no line. `members`: those of one return. */
-    yearSummary(jurisdiction: JurisdictionId, taxYear: string, members?: readonly string[] | null): EarnedIncomeYear {
+    /** What the tax computation receives for the year: unknown when there is no line. `members`, `period`: those of one return. */
+    yearSummary(jurisdiction: JurisdictionId, taxYear: string, members?: readonly string[] | null, period?: ReturnPeriod): EarnedIncomeYear {
         const store = read();
         const lines = store.lines.filter(line => line.jurisdiction === jurisdiction && line.taxYear === taxYear && (!members || members.includes(line.memberId ?? SELF_ID)));
         if (lines.length === 0) return UNKNOWN_EARNED_INCOME;
         const costs = Object.fromEntries([...new Set(lines.map(line => line.memberId ?? SELF_ID))]
             .map(memberId => [memberId, store.actualExpenses[costsKey(jurisdiction, taxYear, memberId)] ?? 0]));
-        return summarizeEarnedIncome(lines, costs);
+        const year = getJurisdiction(jurisdiction).taxYear.window(taxYear);
+        if (!period || !year) return summarizeEarnedIncome(lines, costs);
+        const inside = lines.flatMap(line => lineInPeriod(line, period, year) ?? []);
+        const part = daysOf(period) / daysOf(year);
+        const partCosts = Object.fromEntries(Object.entries(costs).map(([memberId, amount]) => [memberId, period.whole.includes(memberId) ? amount : round2(amount * part)]));
+        return { ...summarizeEarnedIncome(inside.map(({ line }) => line), partCosts), known: true, ...(inside.some(({ prorated }) => prorated) ? { prorated: true } : {}) };
     },
 
     actualExpenses(jurisdiction: JurisdictionId, taxYear: string, memberId?: string): number | undefined {

@@ -18,6 +18,10 @@ interface Situation {
     disabled?: true;
     overseas?: 'standard' | 'remote';
     seniors?: number;
+    /** Widowed, with someone in charge */
+    widowed?: true;
+    /** People of an attached family: box N */
+    attachedFamily?: number;
 }
 interface Official { taxable: number; reference: number; social?: number; balance: number }
 type Case = [name: string, situation: Situation, boxes: Record<string, number>, official: Official];
@@ -28,14 +32,14 @@ const conceptOf = new Map(listRegistryBoxes('FR', '2025').filter(({ boxId }) => 
 function compute(situation: Situation, boxes: Record<string, number>): FrTaxResult {
     const [exclusive, shared] = situation.children ?? [0, 0];
     const couple = situation.couple ?? false;
-    const amounts: Record<string, number> = { dependent_children: exclusive, shared_children: shared };
+    const amounts: Record<string, number> = { dependent_children: exclusive, shared_children: shared, ...(situation.attachedFamily ? { attached_family_members: situation.attachedFamily } : {}) };
     for (const [box, amount] of Object.entries(boxes)) {
         if (!conceptOf.has(box)) throw new Error(`Box ${box} is not in the registry`);
         amounts[conceptOf.get(box)!] = amount;
     }
     const ret: FrReturn = {
         shares: frShares({
-            couple, exclusive, shared, widowedWithDependants: false, disabledExclusive: 0, disabledShared: 0, disabledOthers: 0, partnerDisabled: false,
+            couple, exclusive, shared, survivor: false, widowedWithDependants: situation.widowed ?? false, disabledExclusive: 0, disabledShared: 0, disabledOthers: 0, partnerDisabled: false,
             livesAlone: situation.livesAlone ?? false, formerSingleParent: situation.formerSingleParent ?? false, disabled: situation.disabled ?? false,
         }),
         couple,
@@ -76,6 +80,30 @@ describe('households', () => check([
     ['Guadeloupe, Martinique, Réunion', { overseas: 'standard' }, { '1AJ': 45_000 }, { taxable: 40_500, reference: 40_500, balance: 3_678 }],
     ['Guyane, Mayotte', { overseas: 'remote' }, { '1AJ': 45_000 }, { taxable: 40_500, reference: 40_500, balance: 3_152 }],
     ['retired person', { seniors: 1 }, { '1AS': 18_000 }, { taxable: 13_378, reference: 13_378, balance: 0 }],
+]));
+
+/** Read on 24 December 2026. The simulator has no box Z: the two returns of a year with a death are checked on the brochure's own rules. */
+describe('every kind of family (TGLA-388)', () => check([
+    ['two people living together, the parent who declares their child', { children: [1, 0] }, { '1AJ': 38_000 }, { taxable: 34_200, reference: 34_200, balance: 1_787 }],
+    ['two people living together, two children, over the cap', { children: [2, 0] }, { '1AJ': 62_000 }, { taxable: 55_800, reference: 55_800, balance: 6_230 }],
+    ['separated, pays for a child who lives with their other parent', {}, { '1AJ': 42_000, '6GU': 2_400 }, { taxable: 35_400, reference: 35_400, balance: 3_724 }],
+    ['separated, receives that support and lives alone with the child', { children: [1, 0], livesAlone: true }, { '1AJ': 26_000, '1AO': 2_400 }, { taxable: 25_346, reference: 25_346, balance: 0 }],
+    ['divorce settlement paid over two years', {}, { '1AJ': 60_000, '7WN': 10_000, '7WO': 20_000 }, { taxable: 54_000, reference: 54_000, balance: 6_804 }],
+    ['divorce settlement over the limit', {}, { '1AJ': 90_000, '7WN': 40_000, '7WO': 50_000 }, { taxable: 81_000, reference: 81_000, balance: 11_304 }],
+    ['divorce settlement carried over', {}, { '1AJ': 60_000, '7WP': 8_000 }, { taxable: 54_000, reference: 54_000, balance: 7_304 }],
+    ['widowed with a child', { widowed: true, children: [1, 0] }, { '1AJ': 45_000 }, { taxable: 40_500, reference: 40_500, balance: 940 }],
+    ['widowed with a child, over the cap', { widowed: true, children: [1, 0] }, { '1AJ': 95_000 }, { taxable: 85_500, reference: 85_500, balance: 11_424 }],
+    ['widowed with two children, over the cap', { widowed: true, children: [2, 0] }, { '1AJ': 95_000 }, { taxable: 85_500, reference: 85_500, balance: 9_617 }],
+    ['blended family: two children, a third in shared custody', { couple: true, children: [2, 1] }, { '1AJ': 48_000, '1BJ': 31_000 }, { taxable: 71_100, reference: 71_100, balance: 3_355 }],
+]));
+
+describe('a young couple (TGLA-389)', () => check([
+    ['attached to the parents of one of them, without income', { couple: true, attachedFamily: 2 }, { '1AJ': 55_000, '1BJ': 30_000 }, { taxable: 62_790, reference: 62_790, balance: 5_045 }],
+    ['attached with their baby', { couple: true, attachedFamily: 3 }, { '1AJ': 55_000, '1BJ': 30_000 }, { taxable: 55_935, reference: 55_935, balance: 3_601 }],
+    ['attached with their own salaries', { couple: true, attachedFamily: 2 }, { '1AJ': 55_000, '1BJ': 30_000, '1CJ': 3_595, '1DJ': 9_000 }, { taxable: 73_976, reference: 73_976, balance: 8_401 }],
+    ['parents who help them, the in-laws too', { couple: true }, { '1AJ': 55_000, '1BJ': 30_000, '6EL': 13_710 }, { taxable: 69_645, reference: 69_645, balance: 7_101 }],
+    ['the couple who receives that help', { couple: true }, { '1AJ': 3_595, '1BJ': 9_000, '1AO': 6_855 }, { taxable: 17_355, reference: 17_355, balance: 0 }],
+    ['on their own return', { couple: true }, { '1AJ': 12_000, '1BJ': 24_000 }, { taxable: 32_400, reference: 32_400, balance: 0 }],
 ]));
 
 describe('salaries, charges, reductions and credits', () => check([

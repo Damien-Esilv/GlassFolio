@@ -60,6 +60,15 @@ export const PUBLIC_DATA_ORIGINS = Object.freeze([
 ]);
 
 /**
+ * Official tax rates the app checks itself, at most once a week (TGLA-393), CORS open and no key: the parameters of
+ * OpenFisca France and the guidance pages of GOV.UK. Nothing about the user is sent.
+ */
+export const TAX_RATE_ORIGINS = Object.freeze([
+  'https://api.fr.openfisca.org',
+  'https://www.gov.uk',
+]);
+
+/**
  * Services the user reaches with their own API key, kept in the vault: the WatchCharts watch price API (TGLA-287, paid,
  * `x-api-key` header) and Etherscan (TGLA-359, free or paid, wallet transactions). Nothing is called without a key.
  */
@@ -91,7 +100,7 @@ export const CSP_PROFILES = Object.freeze({
   /** Self-hosted Docker image / `npm run dev`: market data goes through the same-origin /yf proxy. */
   local: Object.freeze({
     scriptSrc: Object.freeze(["'self'"]),
-    connectSrc: Object.freeze(["'self'", ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...USER_KEY_ORIGINS, ...RELEASE_CHECK_ORIGINS, ...LOCAL_AI_ORIGINS]),
+    connectSrc: Object.freeze(["'self'", ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...TAX_RATE_ORIGINS, ...USER_KEY_ORIGINS, ...RELEASE_CHECK_ORIGINS, ...LOCAL_AI_ORIGINS]),
     imgSrc: Object.freeze(["'self'", 'data:', 'blob:']),
     frameSrc: Object.freeze(["'none'"]),
   }),
@@ -107,6 +116,7 @@ export const CSP_PROFILES = Object.freeze({
       ...AI_AND_MARKET_ORIGINS,
       ...CONNECTOR_DIRECT_ORIGINS,
       ...PUBLIC_DATA_ORIGINS,
+      ...TAX_RATE_ORIGINS,
       ...USER_KEY_ORIGINS,
       ...LOCAL_AI_ORIGINS,
     ]),

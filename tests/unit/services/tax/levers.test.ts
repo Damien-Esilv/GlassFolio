@@ -173,6 +173,19 @@ describe('levers of a student and of a couple (TGLA-383)', () => {
         expect(byId(buildFrLevers(context(report('FR', '2026', {}))), 'frStudentExemption')?.status).toBe('info');
     });
 
+    it('counts a partner who studies on the return they share, not on two separate ones (TGLA-389)', () => {
+        const exemption = (overrides: Partial<HouseholdYear>): string | undefined => byId(student({ studying: false, partnerStudying: true, ...overrides }), 'frStudentExemption')?.status;
+        expect(exemption({ status: 'married' })).toBe('check');
+        expect(exemption({ status: 'married', unionDate: '2026-05-02', separateReturns: true })).toBe('info');
+        expect(exemption({ cohabiting: true })).toBe('info');
+    });
+
+    it('does not tell someone taxed on their income to file without income', () => {
+        const levers = student({}, { profile: { otherTaxableIncome: 30_000, fiscalShares: 1 } });
+        expect(byId(levers, 'frFileWithoutIncome')?.status).toBe('info');
+        expect(byId(levers, 'frStudentExemption')?.status).toBe('check');
+    });
+
     it('points to the plans whose clock is worth starting early', () => {
         expect(byId(student(), 'frOpenPea')?.status).toBe('check');
         expect(byId(student(), 'frPeac')?.status).toBe('check');

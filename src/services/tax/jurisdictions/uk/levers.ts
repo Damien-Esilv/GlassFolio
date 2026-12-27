@@ -8,6 +8,7 @@ import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { RegistryEntry, UkParams } from '../../registry/schema';
 import { addYears, reportFigure, type LeverContext, type TaxLever } from '../../engine/levers';
 import { round2 } from '../../engine/report';
+import { sharesAllowance } from './household';
 import { computeUkIncomeTax, scheduleRateAt } from './taxBands';
 
 /** Accounts whose gains and income are taxed: a General Investment Account, or an account without a wrapper */
@@ -166,7 +167,7 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
     });
 
     // ---- Household ----
-    const couple = context.household?.status === 'married' || context.household?.status === 'civil_partnership';
+    const couple = sharesAllowance(context.household);
     const transfer = params.marriageAllowance.transfer.value;
     levers.push({
         id: 'ukMarriageAllowance',

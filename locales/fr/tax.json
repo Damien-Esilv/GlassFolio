@@ -361,7 +361,7 @@
         "revision": "rév. {{revision}}",
         "verifiedOn": "vérifié le {{date}}",
         "provisional": "provisoire",
-        "bundled": "Taux fournis avec cette version de GlassFolio, qui ne les télécharge jamais : les nouveaux taux arrivent avec une mise à jour. Chacun cite sa source officielle :"
+        "bundled": "Taux fournis avec GlassFolio, puis vérifiés par l'app elle-même auprès des sources officielles, une fois par semaine au plus. Chacun cite sa source :"
     },
     "report": {
         "computing": "Calcul de votre déclaration : journal, taux de change de chaque jour, cours du marché, puis les formulaires…",
@@ -496,7 +496,9 @@
             "frForeignPerAccount": "Une déclaration par compte ou contrat, chaque année où il est ouvert, détenu, utilisé ou clos, même sans aucun mouvement. Les numéros de cadre sont ceux du formulaire 2026.",
             "frForeignToState": "À préciser vous-même : compte détenu en propre ou par procuration (cadres 3.2 et 4.3), usage personnel ou professionnel (cadre 5).",
             "frForeignWallets": "Un portefeuille dont vous seul gardez les clés n'est pas dans cette liste : l'obligation vise les comptes ouverts auprès d'un organisme établi à l'étranger.",
-            "ukTradingAllowance": "Les premiers {{allowance}} de revenus crypto (staking, minage) sont exonérés grâce au trading allowance. Il est partagé avec vos revenus d'indépendant : ce que vous y avez déjà utilisé ne compte plus ici."
+            "ukTradingAllowance": "Les premiers {{allowance}} de revenus crypto (staking, minage) sont exonérés grâce au trading allowance. Il est partagé avec vos revenus d'indépendant : ce que vous y avez déjà utilisé ne compte plus ici.",
+            "frForeignProposed": "Nom, adresse ou pays proposés par l'app pour {{names}}, d'après des sources officielles vérifiées le {{date}}. Comparez avec votre contrat ; vos propres réponses gagnent toujours.",
+            "frForeignBranch": "Cette banque a une succursale en France. Si votre IBAN a commencé par FR toute l'année, le compte est en principe tenu en France : choisissez « France » comme pays. S'il a changé pendant l'année, déclarez l'ancien compte. Aucune page officielle ne tranche ce cas : dans le doute, déclarez-le."
         },
         "steps": {
             "matchSameDay": "Règle du même jour : {{quantity}} unités pour un coût de {{cost}}.",
@@ -864,7 +866,10 @@
                 "I": "dont enfants en résidence alternée avec carte d'invalidité",
                 "R": "Personnes invalides vivant sous votre toit",
                 "J": "Enfants majeurs rattachés, célibataires",
-                "N": "Enfants rattachés mariés ou chargés de famille"
+                "N": "Enfants rattachés mariés ou chargés de famille",
+                "X": "Date du mariage ou du Pacs",
+                "Y": "Date du divorce, de la séparation ou de la rupture du Pacs",
+                "Z": "Date du décès du conjoint"
             },
             "2042-C": {
                 "3AN": "Plus-value nette sur actifs numériques",
@@ -981,7 +986,11 @@
                 "7GC": "Frais de garde du 3e enfant",
                 "7GE": "Frais de garde du 1er enfant (résidence alternée)",
                 "7GF": "Frais de garde du 2e enfant (résidence alternée)",
-                "7GG": "Frais de garde du 3e enfant (résidence alternée)"
+                "7GG": "Frais de garde du 3e enfant (résidence alternée)",
+                "7WN": "Prestation compensatoire : sommes versées dans l'année",
+                "7WO": "Prestation compensatoire : total décidé par le jugement",
+                "7WM": "Prestation compensatoire : capital remplaçant une rente",
+                "7WP": "Prestation compensatoire : report de l'année précédente"
             },
             "2042-C-PRO": {
                 "5NG": "Meublés de tourisme classés, recettes (déclarant 1)",
@@ -1067,8 +1076,8 @@
         "toComplete": "À compléter",
         "foreign": {
             "tick": "À cocher",
-            "numberEnding": "Se termine par {{ending}} : à recopier en entier depuis un relevé",
-            "numberToCopy": "À recopier depuis un relevé",
+            "numberEnding": "Se termine par {{ending}} : à recopier en entier depuis un relevé ou votre profil en ligne",
+            "numberToCopy": "À recopier en entier depuis un relevé ou votre profil en ligne",
             "kinds": {
                 "bank": "Compte bancaire ou de titres",
                 "digital_assets": "Compte d'actifs numériques",
@@ -1078,7 +1087,8 @@
                 "current": "Compte courant",
                 "savings": "Compte d'épargne",
                 "other": "Autre : compte de titres"
-            }
+            },
+            "openedBefore": "Le {{date}} au plus tard, d'après votre première opération : la date exacte est sur votre contrat"
         },
         "carryforwardsTitle": "Moins-values reportées sur les années suivantes",
         "carryforwardUntil": "Moins-value de {{year}}, utilisable jusqu'en {{until}}",
@@ -1635,9 +1645,9 @@
         "deleteWarning": "Cette ligne sera retirée du calcul de l'année.",
         "deleteConfirm": "Supprimer",
         "total": "Total de l'année",
-        "onReturn": "Revenus de votre déclaration",
-        "offReturn": "Pas dans votre déclaration",
-        "offReturnHint": "Ces revenus vont sur une autre déclaration que la vôtre : ils ne comptent pas dans le total.",
+        "onReturn": "Revenus de cette déclaration",
+        "offReturn": "Pas dans cette déclaration",
+        "offReturnHint": "Ces revenus vont sur une autre déclaration : ils ne comptent pas dans ce total.",
         "actualExpenses": "Frais réels (au lieu de la déduction forfaitaire)",
         "actualExpensesPlaceholder": "Vide : déduction forfaitaire",
         "actualExpensesHint": "Frais professionnels justifiés de l'année : trajets, repas, double résidence…",
@@ -1716,7 +1726,8 @@
         },
         "you": "Vous",
         "memberUnnamed": "Autre personne du foyer",
-        "partner": "Conjoint"
+        "partner": "Conjoint",
+        "actualExpensesOf": "Frais réels, au lieu de la déduction forfaitaire ({{name}})"
     },
     "pdf": {
         "title": "Rapport fiscal {{year}} · {{country}}",
@@ -1744,14 +1755,16 @@
                 "married": "Marié(e)",
                 "civil_partnership": "Pacsé(e)",
                 "divorced": "Divorcé(e) ou séparé(e)",
-                "widowed": "Veuf ou veuve"
+                "widowed": "Veuf ou veuve",
+                "cohabiting": "En couple, sans mariage ni Pacs"
             },
             "UK": {
                 "single": "Célibataire",
                 "married": "Marié(e)",
                 "civil_partnership": "Partenaire civil",
                 "divorced": "Divorcé(e) ou séparé(e)",
-                "widowed": "Veuf ou veuve"
+                "widowed": "Veuf ou veuve",
+                "cohabiting": "En couple, sans mariage ni partenariat civil"
             }
         },
         "birthDate": "Date de naissance",
@@ -1770,7 +1783,9 @@
             "taxableIncomeHint": "Facultatif, sans vous compter. Il est sur leur avis d'impôt. Il sert à comparer les deux choix.",
             "shares": "Parts de vos parents",
             "sharesHint": "Facultatif, sans vous compter. Un couple a 2 parts, plus une demi-part pour chacun des deux premiers enfants.",
-            "couple": "Mes parents sont mariés ou pacsés"
+            "couple": "Mes parents sont mariés ou pacsés",
+            "coupleTitle": "Rattachés à des parents ?",
+            "coupleIntro": "Un seul de vous deux suffit : moins de 21 ans, ou moins de 25 ans pendant ses études. Les parents déduisent alors un montant par personne rattachée. Indiquez ci-dessous les chiffres des parents choisis."
         },
         "attached": "Mes parents me déclarent avec eux",
         "attachedHint": "Vos revenus s'ajoutent aux leurs et vous n'envoyez pas de déclaration.",
@@ -1781,7 +1796,7 @@
         "unionDate": "Date du mariage ou du Pacs",
         "unionDateHint": "Seulement si c'était cette année-là.",
         "separateReturns": "Nous faisons chacun notre déclaration cette année-là",
-        "separateReturnsHint": "Possible seulement l'année du mariage ou du Pacs, sans retour en arrière (case B).",
+        "separateReturnsHint": "Possible seulement l'année du mariage ou du Pacs, sans retour en arrière (case B). Si vous étiez déjà pacsés ensemble avant de vous marier, ce choix n'existe pas.",
         "people": {
             "title": {
                 "FR": "Enfants et personnes à charge",
@@ -1805,7 +1820,8 @@
             "shared": "Garde alternée",
             "attached": "Majeur rattaché",
             "attached_family": "Majeur rattaché, en couple ou avec enfants",
-            "supported": "Vous lui versez une pension"
+            "supported": "Vous lui versez une pension",
+            "other_parent": "Vit chez son autre parent"
         },
         "schooling": "Scolarité",
         "schoolingLevels": {
@@ -1816,7 +1832,7 @@
         },
         "supportPaid": "Pension versée dans l'année",
         "supportPaidHint": "Argent, loyer ou frais payés pour cette personne, justificatifs à l'appui.",
-        "familySize": "Nombre de personnes rattachées avec lui ou elle",
+        "familySize": "Personnes rattachées, votre enfant compris",
         "personStudying": "Fait des études",
         "personDisabled": "A une carte d'invalidité",
         "livesWithUs": "Vit chez nous",
@@ -1839,13 +1855,56 @@
         "shares": "Parts du foyer : {{shares}}",
         "save": "Enregistrer et continuer",
         "carried": "Repris de {{year}}. Vérifiez que rien n'a changé.",
-        "joint": "Commun"
+        "joint": "Commun",
+        "together": {
+            "own": "Votre état civil",
+            "partner": "Son état civil",
+            "hint": "La loi ne connaît pas l'union libre : chacun garde son état civil.",
+            "intro": {
+                "FR": "Sans mariage ni Pacs, chacun fait sa propre déclaration. L'app prépare les deux.",
+                "UK": "Chacun fait sa propre déclaration. Votre conjoint compte seulement pour la High Income Child Benefit Charge."
+            }
+        },
+        "separationDate": "Date de la séparation ou du divorce",
+        "separationDateHint": "Seulement si c'était cette année-là. Chacun déclare alors ses revenus de toute l'année.",
+        "deathDate": "Date du décès de votre conjoint",
+        "deathDateHint": {
+            "FR": "Seulement si c'était cette année-là. Il faut alors deux déclarations, et l'app prépare les deux.",
+            "UK": "Seulement si c'était cette année-là. La Marriage Allowance reste possible pour cette année."
+        },
+        "lastUnion": "Vous étiez",
+        "lastUnions": {
+            "married": "Mariés",
+            "civil_partnership": "Pacsés"
+        },
+        "withWhom": "Avec qui ?",
+        "newPartner": "Une nouvelle personne",
+        "otherPartner": "C'est une autre personne",
+        "partnerStudying": "Il ou elle fait des études",
+        "careHint": "L'année où un enfant change de foyer, chacun des deux parents peut le compter à sa charge.",
+        "childOf": "C'est l'enfant de",
+        "parentsOf": {
+            "both": "Vous deux",
+            "self": "Vous",
+            "partner": "{{name}}"
+        },
+        "claimedBy": "Sur la déclaration de",
+        "claims": {
+            "self": "Vous",
+            "partner": "{{name}}",
+            "shared": "Les deux, à parts égales"
+        },
+        "jointWith": "Commun avec {{name}}",
+        "attachedCouple": "Des parents nous déclarent avec eux",
+        "attachedCoupleHint": "Vos parents ou ceux de votre conjoint, pas les deux. Vos revenus à tous les deux s'ajoutent aux leurs et vous n'envoyez pas de déclaration.",
+        "supportsFamily": "Marié, pacsé ou parent, et personne d'autre ne l'aide",
+        "supportsFamilyHint": "La limite de déduction est alors doublée."
     },
     "rental": {
         "title": "Loyers de l'année",
         "share": {
-            "none": "Pas dans votre déclaration",
-            "half": "La moitié va dans votre déclaration"
+            "none": "Pas dans cette déclaration",
+            "half": "La moitié va dans cette déclaration"
         },
         "intro": {
             "FR": "Une fiche par logement loué. Les loyers sont ceux reçus dans l'année, sans les charges payées par le locataire.",
@@ -2050,7 +2109,19 @@
             "ukScotland": "L'Écosse a ses propres tranches pour les salaires et les loyers. L'app calcule avec celles du reste du Royaume-Uni.",
             "ukStudent": "Un étudiant paie l'impôt comme tout le monde. Un prêt étudiant ou une bourse d'études à temps plein ne se déclare pas.",
             "ukChildBenefit": "Votre revenu ajusté dépasse {{threshold}} et vous avez des enfants. Indiquez les allocations reçues pour calculer ce que vous devez rendre.",
-            "ukForeignTax": "{{amount}} d'impôt a été retenu à l'étranger. Vous pouvez en récupérer une partie avec la page SA106."
+            "ukForeignTax": "{{amount}} d'impôt a été retenu à l'étranger. Vous pouvez en récupérer une partie avec la page SA106.",
+            "cohabitingTwoReturns": "Vous vivez en couple sans mariage ni Pacs : chacun fait sa propre déclaration, et la case « parent isolé » (T) n'est pas possible.",
+            "separationYear": "Vous vous êtes séparés cette année-là : chacun déclare ses revenus de toute l'année et sa part des revenus communs. Votre situation au 31 décembre décide de tout.",
+            "deathTwoReturns": "Deux déclarations pour cette année : une commune du 1er janvier au jour du décès, puis la vôtre jusqu'au 31 décembre. Si la première laisse des moins-values non utilisées, vous pouvez les reporter sur la seconde : l'app ne le fait pas toute seule.",
+            "splitByDays": "Certains montants n'ont pas de date : l'app les répartit selon le nombre de jours de chaque période. Corrigez-les si vous connaissez le montant exact.",
+            "documentsWholeYear": "Vos documents couvrent l'année entière. L'app ne les utilise pas pour une partie d'année : servez-vous-en pour vérifier les montants.",
+            "deathHeirs": "Après le décès, les comptes au seul nom de la personne décédée reviennent à ses héritiers. S'ils vous reviennent, ajoutez leurs revenus à cette déclaration.",
+            "adultOnOneReturn": "Un enfant majeur rattaché ne compte que sur une des deux déclarations. L'app le met sur celle d'après le décès.",
+            "ukCohabiting": "Vous vivez en couple sans mariage ni partenariat civil : la Marriage Allowance n'est pas possible. Pour les allocations familiales (Child Benefit), vous comptez quand même comme un couple.",
+            "ukChildBenefitPartner": "Vous avez des enfants et deux revenus élevés : c'est celui de vous deux qui gagne le plus qui rend les allocations (Child Benefit). D'après vos chiffres, ce n'est pas vous.",
+            "attachedFamily": "Vos parents écrivent {{count}} dans la case N et déduisent {{allowance}} de leur revenu, au lieu d'une part en plus. Donnez-leur une demande de rattachement signée.",
+            "windfallsToDeclare_one": "Une somme reçue reste à déclarer à part, avec son propre formulaire.",
+            "windfallsToDeclare_other": "{{count}} sommes reçues restent à déclarer à part, chacune avec son formulaire."
         },
         "choices": {
             "saving": "{{amount}} de moins",
@@ -2138,7 +2209,22 @@
                     "allowance": "Property allowance"
                 }
             },
-            "noSavingButHousehold": "Vos cases sont déjà remplies au mieux. Mais un choix ci-dessous, qui dépend de votre foyer, coûterait moins cher."
+            "noSavingButHousehold": "Vos cases sont déjà remplies au mieux. Mais un choix ci-dessous, qui dépend de votre foyer, coûterait moins cher.",
+            "children": {
+                "title": "Qui déclare les enfants ?",
+                "text": "Vos enfants communs peuvent aller sur votre déclaration, sur l'autre, ou être partagés à parts égales. Les totaux comptent les deux déclarations. Décidez à deux.",
+                "options": {
+                    "self": "Tous sur votre déclaration",
+                    "partner": "Tous sur l'autre déclaration",
+                    "split": "Répartis entre vous",
+                    "shared": "Partagés à parts égales"
+                }
+            },
+            "claimed": {
+                "self": "{{name}} : vous",
+                "partner": "{{name}} : l'autre déclaration",
+                "shared": "{{name}} : à parts égales"
+            }
         },
         "duty": {
             "minor": {
@@ -2184,6 +2270,10 @@
             "ukNotRequired": {
                 "title": "Vous n'avez sans doute rien à envoyer",
                 "text": "L'impôt sur votre salaire est déjà retenu par votre employeur. Si HMRC vous demande une déclaration, vous devez quand même l'envoyer."
+            },
+            "choiceCouple": {
+                "title": "Votre couple a le choix",
+                "text": "L'un de vous deux est assez jeune, ou étudie encore : des parents peuvent vous déclarer tous les deux avec eux. Sinon, vous faites votre propre déclaration commune."
             }
         },
         "tax": {
@@ -2267,8 +2357,588 @@
             "toCheck_one": "Estimation : un point à vérifier.",
             "toCheck_other": "Estimation : {{count}} points à vérifier.",
             "resume": "Continuer ma déclaration",
-            "reopen": "Revoir ma déclaration"
+            "reopen": "Revoir ma déclaration",
+            "returnsReady_one": "Une déclaration sur {{total}} est prête.",
+            "returnsReady_other": "{{count}} déclarations sur {{total}} sont prêtes."
         },
-        "updating": "Mise à jour des calculs…"
+        "updating": "Mise à jour des calculs…",
+        "returns": {
+            "title": "Deux déclarations cette année",
+            "intro": "Choisissez celle que vous préparez. Chacune garde ses montants et ses étapes validées.",
+            "own": "Votre déclaration",
+            "partner": "Sa déclaration ({{name}})",
+            "before": "Avant le décès : déclaration commune",
+            "after": "Après le décès : vous seul(e)",
+            "states": {
+                "none": "À commencer",
+                "started": "Commencée",
+                "ready": "Prête"
+            }
+        }
+    },
+    "windfall": {
+        "title": "Argent reçu une seule fois",
+        "intro": "Un don, un héritage, un gain au loto, une vente… La plupart du temps, ce n'est pas un revenu et l'impôt ne change pas. Certains se déclarent quand même, à part.",
+        "add": "Ajouter une somme reçue",
+        "save": "Enregistrer",
+        "kind": "De quoi s'agit-il ?",
+        "amount": "Montant ou valeur",
+        "date": "Reçu le",
+        "member": "Reçu par",
+        "receivedBy": "reçu par {{name}}",
+        "choose": "Choisir",
+        "edit": "Modifier : {{name}}",
+        "delete": "Supprimer : {{name}}",
+        "deleteWarning": "Cette somme ne sera plus comptée, y compris pour les dons suivants.",
+        "earlier": "Reçu les années précédentes",
+        "whereFrom": "D'où vient cet argent ?",
+        "answer": "Répondre",
+        "nothing": "Rien à déclarer",
+        "official": "Page officielle",
+        "by": "À faire avant le {{date}}.",
+        "otherYear": "Cette date tombe en {{year}} : la somme sera rangée dans cette année-là.",
+        "kinds": {
+            "cash_gift": "Don d'argent",
+            "goods_gift": "Don d'un objet ou d'un bien",
+            "inheritance": "Héritage",
+            "life_insurance": "Assurance vie d'une personne décédée",
+            "gambling": "Gain au loto ou aux jeux",
+            "sale": "Vente d'un objet",
+            "loan_repaid": "Prêt qu'on vous a remboursé",
+            "loan_received": "Argent qu'on vous a prêté"
+        },
+        "ties": {
+            "parent": "Votre père ou votre mère",
+            "grandparent": "Un de vos grands-parents",
+            "great_grandparent": "Un de vos arrière-grands-parents",
+            "child": "Votre enfant",
+            "spouse": "Votre époux ou partenaire de Pacs",
+            "sibling": "Votre frère ou votre sœur",
+            "uncle_aunt": "Votre oncle ou votre tante",
+            "relative": "Un autre parent (cousin, grand-oncle…)",
+            "unrelated": "Un ami, un concubin, une autre personne"
+        },
+        "goods": {
+            "everyday": "Meubles, électroménager, voiture",
+            "metal": "Or ou autre métal précieux",
+            "precious": "Bijou, œuvre d'art, objet de collection",
+            "other": "Autre chose"
+        },
+        "questions": {
+            "from": "Prénom de la personne",
+            "tie": "Qui est cette personne pour vous ?",
+            "occasion": "C'est un cadeau pour une occasion (anniversaire, mariage, examen…)",
+            "giverAged": "La personne avait déjà {{giverAge}} ans",
+            "giverHasChildren": "Cette personne a des enfants",
+            "lateContributions": "L'argent avait été versé sur le contrat après les {{contributionsAge}} ans de la personne",
+            "professional": "Le jeu est mon activité habituelle (poker, par exemple)",
+            "goods": "Qu'avez-vous vendu ?",
+            "interest": "Dont intérêts",
+            "deathDate": "Date du décès",
+            "declared": "C'est fait"
+        },
+        "hints": {
+            "from": "Pour compter à part les dons de chaque personne.",
+            "interest": "Ce que vous avez reçu en plus de la somme prêtée.",
+            "occasion": "Sa valeur doit rester raisonnable par rapport aux moyens de la personne."
+        },
+        "errors": {
+            "invalid_kind": "Choisissez de quoi il s'agit.",
+            "invalid_date": "Indiquez la date où vous l'avez reçu.",
+            "invalid_amount": "Un montant n'est pas valide.",
+            "missing_tie": "Indiquez qui est cette personne pour vous."
+        },
+        "figures": {
+            "familyCash": "Exonéré : don d'argent familial",
+            "allowance": "Exonéré : abattement",
+            "taxable": "Partie taxée",
+            "left": "Encore possible sans droits",
+            "duty": "Droits à payer, estimés"
+        },
+        "verdicts": {
+            "present": "Un cadeau d'usage : ni impôt, ni déclaration.",
+            "giftNoDuty": "Pas d'impôt à payer. Ce don n'est pas un revenu, mais il se déclare.",
+            "giftDuty": "Ce don n'est pas un revenu, mais il dépasse ce qui est exonéré : des droits de donation sont dus.",
+            "estateSpouse": "Aucun droit à payer entre époux ou partenaires de Pacs.",
+            "estateNoDuty": "Pas de droits de succession à payer sur cette part. Un héritage n'est pas un revenu.",
+            "estateDuty": "Un héritage n'est pas un revenu, mais des droits de succession sont dus sur cette part.",
+            "lifeInsuranceNoDuty": "Rien à payer : cette somme reste sous le plafond exonéré.",
+            "lifeInsuranceDuty": "Une partie dépasse le plafond exonéré. L'assureur retient le prélèvement avant de vous verser l'argent.",
+            "lifeInsuranceLate": "L'abattement est de {{allowance}} pour tous les bénéficiaires ensemble. Le reste suit les règles de l'héritage : l'app ne peut pas calculer votre part seule.",
+            "gambling": "Un gain dû au hasard n'est pas imposable. Il n'y a rien à déclarer.",
+            "gamblingActivity": "Quand le jeu est une activité habituelle, les gains peuvent être imposés comme des bénéfices. Demandez conseil à votre service des impôts.",
+            "saleEveryday": "Vendre ses meubles, son électroménager ou sa voiture n'est pas imposable.",
+            "saleSmall": "Rien à payer : la vente ne dépasse pas {{threshold}}.",
+            "saleGain": "Si vous avez vendu plus cher que vous n'aviez acheté, le gain est imposé à {{rate}}, plus les prélèvements sociaux. Plus rien après {{years}} ans.",
+            "salePrecious": "Une taxe de {{rate}} du prix de vente est due.",
+            "loanRepaid": "Récupérer l'argent que vous avez prêté n'est pas un revenu.",
+            "loanInterest": "Seuls les intérêts sont un revenu : {{interest}}. L'app les ajoute à votre déclaration.",
+            "loanReceived": "Un prêt n'est pas un revenu, puisque vous devez le rendre.",
+            "ukGift": "Un don n'est pas un revenu : vous n'avez pas d'impôt à payer dessus. De l'impôt peut être dû seulement si la personne meurt dans les {{years}} ans.",
+            "ukEstate": "Vous ne payez pas d'impôt sur l'héritage reçu. C'est la succession qui paie, à {{rate}}, au-delà de {{threshold}}.",
+            "ukLifeInsurance": "Cette somme n'est pas un revenu. Elle peut compter dans la succession si le contrat n'était pas placé dans un trust.",
+            "ukGambling": "Les gains aux jeux et aux paris ne sont pas imposables. Il n'y a rien à déclarer.",
+            "ukSaleEveryday": "Vendre sa voiture ou des affaires courantes n'est en général pas imposable.",
+            "ukSaleGain": "Au-delà de {{threshold}}, le gain sur un objet peut être imposé (Capital Gains Tax)."
+        },
+        "declare": {
+            "familyGift": "Déclarez ce don en ligne, sur impots.gouv.fr : Déclarer, puis « Déclarer un don ou une cession de droits sociaux ». C'est à vous de le faire, pas à la personne qui donne.",
+            "gift": "Déclarez ce don en ligne, sur impots.gouv.fr : Déclarer, puis « Déclarer un don ou une cession de droits sociaux ». Le délai de renouvellement des abattements part de ce jour-là.",
+            "estate": "Une déclaration de succession est à déposer si tout ce que la personne possédait dépasse {{threshold}}. Souvent, le notaire s'en charge.",
+            "lateLifeInsurance": "Déclarez la somme avec le formulaire 2705-A avant de demander l'argent à l'assureur.",
+            "otherSale": "S'il y a un gain, déclarez la vente avec le formulaire 2048-M.",
+            "preciousSale": "Si un professionnel vous l'a acheté, il s'occupe de la taxe. Sinon, déclarez la vente avec le formulaire 2091.",
+            "loanContract": "Au-delà de {{threshold}} prêtés ou empruntés dans l'année, le contrat se déclare avec le formulaire 2062, en même temps que les revenus de l'année du prêt.",
+            "gamblingActivity": "Ces gains se déclarent alors comme des bénéfices, avec le formulaire 2042-C-PRO.",
+            "ukSale": "S'il y a un gain, il va dans les pages SA108 de votre déclaration."
+        },
+        "notes": {
+            "presentValue": "Une somme trop élevée par rapport aux moyens de la personne serait vue comme un don.",
+            "earlierGifts_one": "Un don de la même personne, reçu il y a moins de {{years}} ans, est compté.",
+            "earlierGifts_other": "{{count}} dons de la même personne, reçus il y a moins de {{years}} ans, sont comptés.",
+            "nameGiver": "Ajoutez le prénom de la personne : chacun a ses propres plafonds.",
+            "disabledAllowance": "En cas de handicap qui empêche de travailler normalement, {{allowance}} de plus sont exonérés.",
+            "deferrable": "Au-dessus de {{threshold}}, vous pouvez choisir de payer les droits après le décès de la personne.",
+            "propertyByNotary": "Un logement ou un terrain se donne toujours devant un notaire, qui fait la déclaration.",
+            "siblingExemption": "Un frère ou une sœur qui vivait avec la personne depuis 5 ans peut être exonéré, sous conditions.",
+            "estateByNotary": "Le calcul du notaire fait foi : les dettes et les frais d'obsèques diminuent la somme taxée.",
+            "insurerWithholds": "L'assureur fait les démarches. Vérifiez seulement le montant qu'il retient.",
+            "trackedAsset": "Si cet objet est suivi dans l'app, enregistrez plutôt sa vente : le calcul sera complet.",
+            "saleOption": "Avec une facture d'achat, vous pouvez choisir d'être imposé sur le gain plutôt que sur le prix. Rien n'est dû après {{years}} ans.",
+            "loanProof": "Gardez un écrit daté et signé : sans preuve, le prêt pourrait être vu comme un don.",
+            "earnings": "Ce que cet argent rapporte ensuite, une fois placé, est imposable comme d'habitude.",
+            "giveAway": "Si vous partagez votre gain avec un proche, c'est un don : il peut avoir à le déclarer.",
+            "ukGiverEstate": "Si la personne meurt dans les {{years}} ans, le don compte dans sa succession, taxée à {{rate}} au-delà de {{threshold}}.",
+            "ukParentInterest": "Pour un enfant mineur : si l'argent vient d'un parent et rapporte plus de {{limit}} d'intérêts par an, c'est le parent qui est imposé.",
+            "ukEstateLater": "Les revenus de ce que vous héritez, comme des loyers ou des dividendes, sont imposables ensuite."
+        },
+        "notOnReturn": "pas dans cette déclaration"
+    },
+    "rates": {
+        "groups": {
+            "FR": {
+                "pfu": "Prélèvement forfaitaire unique",
+                "socialContributions": "Prélèvements sociaux",
+                "incomeTax": "Impôt sur le revenu",
+                "earnedIncome": "Salaires et pensions",
+                "lifeAnnuity": "Rentes viagères : part imposable",
+                "youth": "Étudiants et jeunes",
+                "familyQuotient": "Quotient familial",
+                "taxDiscount": "Décote",
+                "overseasReduction": "Réduction d'outre-mer",
+                "specialAllowances": "Abattements spéciaux",
+                "familySupport": "Pensions versées à la famille",
+                "credits": "Réductions et crédits d'impôt",
+                "highIncome": "Hauts revenus",
+                "advanceWaiver": "Dispense d'acompte : revenu maximum",
+                "popularSavings": "Épargne réglementée",
+                "securities": "Actions et fonds",
+                "crypto": "Cryptomonnaies",
+                "movables": "Métaux précieux et objets",
+                "pea": "PEA",
+                "lifeInsurance": "Assurance vie",
+                "gifts": "Dons reçus et droits de succession",
+                "estates": "Héritage",
+                "privateLoans": "Prêts entre proches",
+                "wealthTax": "Impôt sur la fortune immobilière",
+                "rentalIncome": "Location vide",
+                "furnishedLetting": "Location meublée",
+                "foreignAccounts": "Comptes à l'étranger non déclarés"
+            },
+            "UK": {
+                "incomeTax": "Impôt sur le revenu",
+                "capitalGains": "Plus-values",
+                "dividends": "Dividendes",
+                "savings": "Intérêts",
+                "isa": "ISA",
+                "chattels": "Biens meubles",
+                "property": "Location et immobilier",
+                "pension": "Retraite",
+                "selfAssessment": "Déclaration annuelle",
+                "gifts": "Dons et héritage",
+                "marriageAllowance": "Marriage Allowance",
+                "childBenefitCharge": "Remboursement des allocations familiales"
+            }
+        },
+        "labels": {
+            "FR": {
+                "pfu": {
+                    "incomeTax": "Part d'impôt sur le revenu"
+                },
+                "socialContributions": {
+                    "csgInvestmentIncome": "CSG sur les dividendes, les intérêts et le PEA",
+                    "csgCapitalGains": "CSG sur les plus-values",
+                    "csgReducedCategories": "CSG sur l'assurance vie, les loyers et l'immobilier",
+                    "crds": "CRDS",
+                    "solidarityLevy": "Prélèvement de solidarité",
+                    "deductibleCsg": "CSG déductible avec le barème"
+                },
+                "incomeTax": {
+                    "brackets": "Barème, pour une part",
+                    "dividendAllowanceRate": "Abattement sur les dividendes"
+                },
+                "earnedIncome": {
+                    "salaryDeductionRate": "Déduction pour frais professionnels",
+                    "salaryDeductionMinimum": "Déduction pour frais, au moins",
+                    "salaryDeductionMaximum": "Déduction pour frais, au plus",
+                    "pensionAllowanceRate": "Abattement sur les pensions",
+                    "pensionAllowanceMinimum": "Abattement sur les pensions, au moins",
+                    "pensionAllowanceMaximum": "Abattement sur les pensions, au plus"
+                },
+                "lifeAnnuity": {
+                    "under50": "Première rente avant 50 ans",
+                    "from50": "De 50 à 59 ans",
+                    "from60": "De 60 à 69 ans",
+                    "from70": "À partir de 70 ans"
+                },
+                "youth": {
+                    "studentJobExemption": "Job étudiant : salaires exonérés",
+                    "studentMaximumAge": "Job étudiant : âge maximum au 1er janvier",
+                    "apprenticeExemption": "Apprentis et stagiaires : salaires exonérés",
+                    "attachmentBeforeAge": "Rattachement aux parents, avant",
+                    "studentAttachmentBeforeAge": "Rattachement d'un étudiant, avant"
+                },
+                "familyQuotient": {
+                    "halfShareCap": "Avantage maximum par demi-part",
+                    "singleParentCap": "Parent isolé : avantage maximum de la première part",
+                    "formerSingleParentCap": "Personne seule ayant élevé un enfant : avantage maximum",
+                    "disabilityComplement": "Invalidité : réduction complémentaire",
+                    "widowedComplement": "Veuvage avec enfant : réduction complémentaire"
+                },
+                "taxDiscount": {
+                    "single": "Décote, une personne",
+                    "couple": "Décote, un couple",
+                    "rate": "Part de l'impôt retirée de la décote",
+                    "collectionThreshold": "Impôt non réclamé en dessous de"
+                },
+                "overseasReduction": {
+                    "rate": "Guadeloupe, Martinique, La Réunion",
+                    "cap": "Guadeloupe, Martinique, La Réunion : au plus",
+                    "remoteRate": "Guyane et Mayotte",
+                    "remoteCap": "Guyane et Mayotte : au plus"
+                },
+                "specialAllowances": {
+                    "senior": "65 ans ou plus, ou invalidité",
+                    "seniorIncomeLimit": "Abattement entier : revenu maximum",
+                    "seniorReduced": "Abattement réduit de moitié",
+                    "seniorReducedIncomeLimit": "Abattement réduit : revenu maximum",
+                    "attachedFamily": "Enfant marié ou parent rattaché, par personne"
+                },
+                "familySupport": {
+                    "adultChildCap": "Enfant majeur : déduction maximum",
+                    "hostedChildFlat": "Enfant majeur logé et nourri : forfait"
+                },
+                "credits": {
+                    "donations": {
+                        "rate": "Dons aux associations",
+                        "incomeShareCap": "Dons : part maximum du revenu",
+                        "aidRate": "Dons aux organismes d'aide",
+                        "aidCap": "Dons aux organismes d'aide : plafond"
+                    },
+                    "homeServices": {
+                        "rate": "Emploi à domicile",
+                        "cap": "Emploi à domicile : dépenses maximum",
+                        "perDependant": "Emploi à domicile : en plus par enfant",
+                        "maximumCap": "Emploi à domicile : plafond avec enfants"
+                    },
+                    "childcare": {
+                        "rate": "Garde d'enfant",
+                        "capPerChild": "Garde d'enfant : dépenses maximum par enfant",
+                        "beforeAge": "Garde d'enfant : avant"
+                    },
+                    "unionDues": {
+                        "rate": "Cotisation syndicale",
+                        "salaryShareCap": "Cotisation syndicale : part maximum du salaire"
+                    },
+                    "schooling": {
+                        "lowerSecondary": "Enfant au collège",
+                        "upperSecondary": "Enfant au lycée",
+                        "higherEducation": "Enfant dans le supérieur"
+                    },
+                    "retirementSavings": {
+                        "floor": "PER : déduction minimum garantie",
+                        "ceiling": "PER : déduction maximum"
+                    },
+                    "divorceSettlement": {
+                        "rate": "Prestation compensatoire",
+                        "cap": "Prestation compensatoire : montant maximum"
+                    }
+                },
+                "highIncome": {
+                    "single": "Contribution, une personne",
+                    "couple": "Contribution, un couple",
+                    "minimumTax": {
+                        "rate": "Impôt minimum",
+                        "singleThreshold": "Impôt minimum : à partir de, une personne",
+                        "coupleThreshold": "Impôt minimum : à partir de, un couple",
+                        "dependantIncrease": "Impôt minimum : en moins par personne à charge",
+                        "coupleIncrease": "Impôt minimum : en moins pour un couple",
+                        "smoothingRate": "Impôt minimum : taux du lissage",
+                        "smoothingSingleLimit": "Impôt minimum : lissage jusqu'à, une personne",
+                        "smoothingCoupleLimit": "Impôt minimum : lissage jusqu'à, un couple"
+                    }
+                },
+                "advanceWaiver": {
+                    "interestSingle": "Intérêts, une personne",
+                    "interestCouple": "Intérêts, un couple",
+                    "dividendsSingle": "Dividendes, une personne",
+                    "dividendsCouple": "Dividendes, un couple"
+                },
+                "popularSavings": {
+                    "lep": {
+                        "oneShare": "LEP : revenu maximum, une part",
+                        "perHalfShare": "LEP : en plus par demi-part"
+                    },
+                    "peac": {
+                        "depositCap": "PEAC : versements maximum",
+                        "openBeforeAge": "PEAC : ouverture avant"
+                    }
+                },
+                "securities": {
+                    "lossCarryForward": "Report des moins-values"
+                },
+                "crypto": {
+                    "exemptionThreshold": "Ventes de l'année exonérées jusqu'à"
+                },
+                "movables": {
+                    "metalsFlatTax": "Taxe forfaitaire, métaux précieux",
+                    "objectsFlatTax": "Taxe forfaitaire, bijoux et objets d'art",
+                    "flatTaxCrds": "CRDS sur la taxe forfaitaire",
+                    "objectsExemptionThreshold": "Objets : vente exonérée jusqu'à",
+                    "gainsIncomeTax": "Impôt sur la plus-value",
+                    "abatementPerYear": "Abattement par année de détention",
+                    "abatementStartsAfter": "L'abattement commence après",
+                    "exemptAfter": "Plus-value exonérée après",
+                    "declaredWithin": "Vente à déclarer sous"
+                },
+                "pea": {
+                    "depositCap": "Versements maximum",
+                    "combinedCapWithPme": "Versements maximum, PEA et PEA-PME ensemble",
+                    "taxFreeAfter": "Retraits sans impôt après"
+                },
+                "lifeInsurance": {
+                    "allowanceSingle": "Abattement annuel, une personne",
+                    "allowanceCouple": "Abattement annuel, un couple",
+                    "reducedRateAfter": "Taux réduit après",
+                    "reducedRate": "Taux réduit",
+                    "premiumsThreshold": "Taux réduit : versements jusqu'à",
+                    "deathAllowancePerBeneficiary": "Décès : abattement par bénéficiaire",
+                    "premiumsBeforeAge": "Décès : versements faits avant"
+                },
+                "gifts": {
+                    "childAllowance": "Abattement, enfant ou parent",
+                    "grandchildAllowance": "Abattement, petit-enfant",
+                    "greatGrandchildAllowance": "Abattement, arrière-petit-enfant",
+                    "spouseAllowance": "Abattement, époux ou partenaire de Pacs",
+                    "siblingAllowance": "Abattement, frère ou sœur",
+                    "nephewAllowance": "Abattement, neveu ou nièce",
+                    "disabledAllowance": "Abattement, personne handicapée",
+                    "renewalAfter": "Les abattements reviennent après",
+                    "familyCash": "Don familial d'argent exonéré",
+                    "familyCashDonorBeforeAge": "Don familial : donateur de moins de",
+                    "familyCashDeclaredWithin": "Don familial : à déclarer sous",
+                    "deferrableAbove": "Don révélable à la succession au-dessus de",
+                    "lineScale": "Barème, parents et enfants",
+                    "spouseScale": "Barème, époux ou partenaire de Pacs (don)",
+                    "siblingScale": "Barème, frères et sœurs",
+                    "relativeRate": "Taux, parents jusqu'au 4e degré",
+                    "unrelatedRate": "Taux, autres personnes"
+                },
+                "estates": {
+                    "defaultAllowance": "Abattement par défaut",
+                    "declaredWithin": "Déclaration à déposer sous",
+                    "undeclaredFamily": "Pas de déclaration jusqu'à, famille proche",
+                    "undeclaredOthers": "Pas de déclaration jusqu'à, autres héritiers",
+                    "lifeInsuranceScale": "Assurance vie d'un proche : barème",
+                    "lateContributionsAllowance": "Assurance vie : versements après 70 ans exonérés"
+                },
+                "privateLoans": {
+                    "declaredAbove": "Prêt à déclarer au-dessus de"
+                },
+                "wealthTax": {
+                    "realEstateThreshold": "Patrimoine immobilier à partir de"
+                },
+                "rentalIncome": {
+                    "microThreshold": "Micro-foncier : loyers maximum",
+                    "microAllowance": "Micro-foncier : abattement",
+                    "managementFlat": "Frais de gestion, forfait par logement",
+                    "deficitCap": "Déficit imputable sur le revenu",
+                    "deficitEnergyCap": "Déficit imputable, rénovation énergétique",
+                    "deficitCarryForward": "Report du déficit"
+                },
+                "furnishedLetting": {
+                    "longTermThreshold": "Micro-BIC, longue durée : loyers maximum",
+                    "longTermAllowance": "Micro-BIC, longue durée : abattement",
+                    "touristClassifiedThreshold": "Tourisme classé : loyers maximum",
+                    "touristClassifiedAllowance": "Tourisme classé : abattement",
+                    "touristUnclassifiedThreshold": "Tourisme non classé : loyers maximum",
+                    "touristUnclassifiedAllowance": "Tourisme non classé : abattement",
+                    "smallEquipmentThreshold": "Petit équipement déduit tout de suite jusqu'à",
+                    "furnitureUsefulLife": "Amortissement des meubles sur",
+                    "buildingUsefulLife": "Amortissement du logement sur",
+                    "landShare": "Part du terrain, non amortie",
+                    "professionalThreshold": "Loueur professionnel à partir de",
+                    "deficitCarryForward": "Report du déficit"
+                },
+                "foreignAccounts": {
+                    "bankAccountPenalty": "Amende par compte",
+                    "cryptoAccountPenalty": "Amende par compte de cryptomonnaies"
+                }
+            },
+            "UK": {
+                "incomeTax": {
+                    "personalAllowance": "Abattement personnel",
+                    "allowanceTaperThreshold": "L'abattement diminue à partir de",
+                    "allowanceTaperRatio": "Baisse de l'abattement par livre au-dessus",
+                    "basicRateBand": "Tranche au taux de base",
+                    "additionalRateThreshold": "Taux additionnel à partir de",
+                    "basicRate": "Taux de base",
+                    "higherRate": "Taux supérieur",
+                    "additionalRate": "Taux additionnel",
+                    "tradingAllowance": "Abattement pour petites activités"
+                },
+                "capitalGains": {
+                    "annualExemptAmount": "Montant annuel exonéré",
+                    "basicRate": "Taux de base",
+                    "higherRate": "Taux supérieur",
+                    "bedAndBreakfastWindow": "Règle du rachat rapproché",
+                    "lossClaimYears": "Pertes à déclarer sous"
+                },
+                "dividends": {
+                    "allowance": "Abattement",
+                    "ordinaryRate": "Taux ordinaire",
+                    "upperRate": "Taux supérieur",
+                    "additionalRate": "Taux additionnel"
+                },
+                "savings": {
+                    "personalSavingsAllowanceBasic": "Abattement, taux de base",
+                    "personalSavingsAllowanceHigher": "Abattement, taux supérieur",
+                    "startingRateBand": "Tranche à taux zéro"
+                },
+                "isa": {
+                    "annualAllowance": "Versements maximum par an",
+                    "lifetimeIsaAllowance": "Lifetime ISA : versements maximum",
+                    "lifetimeIsaBonus": "Lifetime ISA : prime"
+                },
+                "chattels": {
+                    "exemption": "Vente exonérée jusqu'à",
+                    "marginalReliefFactor": "Allègement au-dessus du seuil"
+                },
+                "property": {
+                    "propertyAllowance": "Abattement pour loyers",
+                    "rentARoomRelief": "Chambre chez soi : loyers exonérés",
+                    "residentialReportingDays": "Vente d'un logement à déclarer sous"
+                },
+                "pension": {
+                    "annualAllowance": "Versements maximum par an",
+                    "carryForwardYears": "Report des années précédentes"
+                },
+                "selfAssessment": {
+                    "foreignIncomeOnMainReturn": "Dividendes étrangers sur la déclaration principale jusqu'à",
+                    "paymentOnAccountFrom": "Acomptes demandés à partir de",
+                    "taxedAtSourceShare": "Pas d'acompte si l'impôt est déjà retenu à"
+                },
+                "gifts": {
+                    "estateThreshold": "Succession exonérée jusqu'à",
+                    "estateRate": "Taux sur la succession",
+                    "forgottenAfter": "Un don ne compte plus après",
+                    "childInterestLimit": "Intérêts d'un enfant sur l'argent d'un parent"
+                },
+                "marriageAllowance": {
+                    "transfer": "Abattement transféré au conjoint"
+                },
+                "childBenefitCharge": {
+                    "threshold": "Revenu à partir de",
+                    "fullChargeFrom": "Remboursement total à partir de",
+                    "stepAmount": "Palier de revenu",
+                    "stepRate": "Part remboursée par palier",
+                    "eldestWeekly": "Allocation par semaine, premier enfant",
+                    "otherWeekly": "Allocation par semaine, autres enfants"
+                }
+            }
+        },
+        "title": "Taux utilisés",
+        "subtitle": "Chaque taux et chaque seuil derrière vos calculs, avec sa source officielle.",
+        "seeAll": "Voir tous les taux utilisés",
+        "waiting_one": "{{count}} taux à confirmer",
+        "waiting_other": "{{count}} taux à confirmer",
+        "updated_one": "{{count}} taux mis à jour",
+        "updated_other": "{{count}} taux mis à jour",
+        "changes": "Ce qui a changé",
+        "list": "Tous les taux",
+        "search": "Chercher un taux",
+        "none": "Aucun taux ne correspond.",
+        "followed": "Suivi automatiquement",
+        "correct": "Corriger : {{name}}",
+        "carriedOver": "Les taux de {{year}} ne sont pas encore tous publiés : l'app part de ceux de {{known}} et applique les nouveaux dès qu'une source officielle les donne.",
+        "check": {
+            "title": "Vérification des taux",
+            "intro": {
+                "FR": "L'app demande elle-même les taux à OpenFisca France, un projet ouvert né dans l'administration qui met la loi fiscale en chiffres. Un nouveau taux s'applique tout seul s'il est daté de l'année et proche de l'ancien ; sinon l'app vous demande. Rien sur vous n'est envoyé, et sans internet elle garde les derniers taux connus.",
+                "UK": "L'app relit elle-même les pages de GOV.UK. Elles donnent du texte : quand un chiffre n'y est plus, l'app vous montre la page et vous demande le nouveau montant. Rien sur vous n'est envoyé, et sans internet elle garde les derniers taux connus."
+            },
+            "last": "Dernière vérification : {{date}}",
+            "never": "Pas encore vérifiés depuis cet appareil.",
+            "now": "Vérifier maintenant",
+            "running": "Vérification…",
+            "automatic": "Vérifier tout seul, une fois par semaine",
+            "unreachable": "Les sources officielles n'ont pas répondu. Vos taux restent ceux d'avant.",
+            "nothing": "Les sources officielles ne signalent aucun changement.",
+            "applied_one": "{{count}} taux mis à jour.",
+            "applied_other": "{{count}} taux mis à jour.",
+            "proposed_one": "{{count}} taux à confirmer.",
+            "proposed_other": "{{count}} taux à confirmer.",
+            "failed_one": "{{count}} source n'a pas répondu.",
+            "failed_other": "{{count}} sources n'ont pas répondu."
+        },
+        "change": {
+            "year": "Année {{year}}",
+            "becomes": "devient",
+            "proposed": "Une source officielle donne une autre valeur. L'app attend votre accord.",
+            "pageChanged": "Ce chiffre n'est plus sur la page officielle. Ouvrez-la, puis entrez le nouveau montant.",
+            "applied": "Mis à jour d'après une source officielle.",
+            "manual": "Corrigé par vous.",
+            "effect": "Votre impôt {{year}} passe de {{before}} à {{after}}.",
+            "noEffect": "Aucun effet sur votre impôt {{year}}.",
+            "effectiveFrom": "valable depuis le {{date}}",
+            "pageUpdated": "page mise à jour le {{date}}",
+            "accept": "Utiliser le nouveau taux",
+            "enter": "Entrer le nouveau montant",
+            "keep": "Garder l'ancien",
+            "undo": "Annuler"
+        },
+        "form": {
+            "value": "Nouvelle valeur ({{unit}})",
+            "valueFrom": "Nouvelle valeur ({{unit}}) depuis le {{date}}",
+            "from": "À partir de ({{unit}}), tranche {{row}}",
+            "rate": "Taux (%), tranche {{row}}",
+            "units": {
+                "days": "jours",
+                "months": "mois",
+                "years": "ans"
+            },
+            "source": "Adresse de la page officielle",
+            "sourceHint": {
+                "FR": "Par exemple une page de service-public.gouv.fr, impots.gouv.fr ou legifrance.gouv.fr.",
+                "UK": "Par exemple une page de gov.uk."
+            }
+        },
+        "errors": {
+            "invalid_value": "Cette valeur n'est pas possible : vérifiez les nombres, et l'ordre des tranches.",
+            "invalid_source": "Collez l'adresse de la page officielle : elle commence par https://",
+            "unknown_rate": "Ce taux n'existe pas pour cette année."
+        },
+        "value": {
+            "dated": "{{value}} depuis le {{date}}",
+            "between": "de {{from}} à {{to}} : {{rate}}",
+            "above": "au-delà de {{from}} : {{rate}}",
+            "days_one": "{{count}} jour",
+            "days_other": "{{count}} jours",
+            "months_one": "{{count}} mois",
+            "months_other": "{{count}} mois",
+            "years_one": "{{count}} an",
+            "years_other": "{{count}} ans"
+        },
+        "followedCount": "{{followed}} valeurs sur {{total}} sont suivies automatiquement. Les autres changent rarement : elles arrivent avec une mise à jour de l'app, ou se corrigent ici avec le crayon."
     }
 }

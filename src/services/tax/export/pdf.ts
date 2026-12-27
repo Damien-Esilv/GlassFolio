@@ -40,6 +40,8 @@ export interface PdfTexts {
     today: string;
     /** Name of someone of the household, by id */
     person?: (id: string) => string;
+    /** Which return it is, when the year has two */
+    returnName?: string;
 }
 
 const SEVERITY_ORDER = ['blocking', 'warning', 'info'] as const;
@@ -131,7 +133,7 @@ export function taxReportDocument(report: TaxReport, texts: PdfTexts, declaratio
     if (forms.length === 0) blocks.push({ kind: 'paragraph', text: t('tax:report.noForms'), tone: 'muted' });
     else blocks.push({ kind: 'paragraph', text: t('tax:report.formsIntro'), tone: 'muted' });
     const boxValue = (box: TaxReport['forms'][number]['boxes'][number]): string => {
-        if (box.kind === 'text') return box.text && /^\d{4}-\d{2}-\d{2}$/.test(box.text) ? date(box.text) : boxText(box, t);
+        if (box.kind === 'text') return boxText(box, t, date);
         if (box.kind === 'count') return new Intl.NumberFormat(texts.language).format(box.amount);
         return money(box.amount);
     };
@@ -215,8 +217,10 @@ export function taxReportDocument(report: TaxReport, texts: PdfTexts, declaratio
     return {
         title,
         subtitle: [
+            ...(texts.returnName ? [texts.returnName] : []),
             t('tax:pdf.registry', { year: report.registry.entryTaxYear, revision: report.registry.revision, verified: date(report.registry.lastVerifiedAt) })
-                + (report.registry.status === 'provisional' ? ` · ${t('tax:pdf.provisional')}` : ''),
+                + (report.registry.status === 'provisional' ? ` · ${t('tax:pdf.provisional')}` : '')
+                + (report.registry.corrections ? ` · ${t('tax:rates.updated', { count: report.registry.corrections })}` : ''),
             t('tax:pdf.generated', { date: texts.today, engine: report.engineVersion }),
         ],
         blocks,

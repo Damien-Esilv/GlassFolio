@@ -21,6 +21,130 @@
       "officialSource": "https://api.fr.openfisca.org/latest/parameter/taxation_capital.prelevements_sociaux.csg.taux_global.produits_de_placement",
       "officialCheckedUpTo": "2026-03-30",
       "reason": "LFSS 2026 (loi n° 2025-1403, art. 12) raises the CSG to 10.6 % on capital gains realised from 1 January 2025; OpenFisca dates the raise at 2026-01-01, the date it applies to dividends and interest."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "earnedIncome.salaryDeductionMinimum",
+      "registry": 509,
+      "official": 504,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpro.min",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "earnedIncome.salaryDeductionMaximum",
+      "registry": 14555,
+      "official": 14426,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpro.max",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "earnedIncome.pensionAllowanceMinimum",
+      "registry": 454,
+      "official": 450,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpen.min",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "earnedIncome.pensionAllowanceMaximum",
+      "registry": 4439,
+      "official": 4399,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpen.max",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "familySupport.hostedChildFlat",
+      "registry": 4075,
+      "official": 4039,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.charges_deductibles.accueil_personne_agee.plafond",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "credits.donations.aidCap",
+      "registry": [
+        {
+          "from": "2025-01-01",
+          "amount": 1000
+        },
+        {
+          "from": "2025-10-14",
+          "amount": 2000
+        }
+      ],
+      "official": [
+        {
+          "from": "2025-01-01",
+          "amount": 2000
+        }
+      ],
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_reductions_impots.dons.dons_coluche.plafond",
+      "officialCheckedUpTo": "2025-08-22",
+      "reason": "OpenFisca dates the 2,000 € cap from 1 January 2025; the finance law for 2026 applies it to donations made from 14 October 2025."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "earnedIncome.salaryDeductionMinimum",
+      "registry": 509,
+      "official": 504,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpro.min",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "earnedIncome.salaryDeductionMaximum",
+      "registry": 14555,
+      "official": 14426,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpro.max",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "earnedIncome.pensionAllowanceMinimum",
+      "registry": 454,
+      "official": 450,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpen.min",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "earnedIncome.pensionAllowanceMaximum",
+      "registry": 4439,
+      "official": 4399,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpen.max",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "familySupport.hostedChildFlat",
+      "registry": 4075,
+      "official": 4039,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.charges_deductibles.accueil_personne_agee.plafond",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
     }
   ]
 }

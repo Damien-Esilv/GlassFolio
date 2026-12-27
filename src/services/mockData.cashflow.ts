@@ -144,7 +144,12 @@ function monthOperations(monthIndex: number, monthsAgo: number, rand: () => numb
         { accountId: checking, day: 28, amount: -600, label: 'VIR PERMANENT VERS PEA BOURSOBANK' },
         { accountId: checking, day: 28, amount: -150, label: 'VIR VERS LIVRET A' },
         { accountId: DEMO_LIVRET_ACCOUNT_ID, day: 28, amount: 150, label: 'VIR DE COMPTE COURANT' },
+        // The furnished studio (TGLA-391): the rent comes in, its loan goes out
+        { accountId: checking, day: 4, amount: 520, label: 'VIR SEPA RECU /DE LEA MARTIN /MOTIF LOYER STUDIO' },
+        { accountId: checking, day: 10, amount: -427.08, label: 'PRLV SEPA CREDIT AGRICOLE ECHEANCE PRET STUDIO' },
     ];
+    if (monthIndex % 3 === 1) ops.push({ accountId: checking, day: 12, amount: -95, label: 'PRLV SEPA SYNDIC COPRO STUDIO VILLEURBANNE' });
+    if (monthIndex === 0) ops.push({ accountId: checking, day: 8, amount: -110, label: 'PRLV SEPA MACIF ASSURANCE PNO STUDIO' });
     const groceries = ['CARREFOUR CITY', 'MONOPRIX', 'LIDL', 'PICARD', 'BIOCOOP', 'FRANPRIX'];
     for (let i = 0, n = 5 + Math.floor(rand() * 3); i < n; i++) {
         const day = 1 + Math.floor(rand() * 28);
@@ -186,7 +191,10 @@ function monthOperations(monthIndex: number, monthsAgo: number, rand: () => numb
         ops.push({ accountId: checking, day: 18, amount: -100, label: 'CARTE DON RESTOS DU COEUR' });
         ops.push({ accountId: checking, day: 20, amount: 1500, label: 'VIR SEPA RECU /DE ACME SAS /MOTIF PRIME ANNUELLE SALAIRE' });
     }
-    if (monthIndex === 9) ops.push({ accountId: checking, day: 16, amount: -890, label: 'PRLV SEPA DGFIP TAXE FONCIERE' });
+    if (monthIndex === 9) {
+        ops.push({ accountId: checking, day: 16, amount: -890, label: 'PRLV SEPA DGFIP TAXE FONCIERE' });
+        ops.push({ accountId: checking, day: 16, amount: -480, label: 'PRLV SEPA DGFIP TAXE FONCIERE STUDIO' });
+    }
     if (monthIndex === 6) {
         ops.push({ accountId: checking, day: 9, amount: -620, label: `CARTE ${dd(9)} AIRBNB LISBOA` });
         ops.push({ accountId: checking, day: 9, amount: -312.4, label: `CARTE ${dd(9)} AIR FRANCE` });

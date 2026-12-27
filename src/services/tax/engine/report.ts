@@ -115,9 +115,13 @@ export interface FormBox {
 /** `textKey` of a box the app cannot fill: the user writes it on the form */
 export const TO_COMPLETE_KEY = 'tax:report.toComplete';
 
-/** What a text box says, in the user's language. */
-export function boxText(box: Pick<FormBox, 'text' | 'textKey' | 'textParams'>, t: (key: string, params?: Record<string, unknown>) => string): string {
-    return box.textKey ? t(box.textKey, box.textParams) : box.text ?? '';
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** What a text box says, in the user's language; `date` writes its days in full (left as they are without it). */
+export function boxText(box: Pick<FormBox, 'text' | 'textKey' | 'textParams'>, t: (key: string, params?: Record<string, unknown>) => string, date: (day: string) => string = day => day): string {
+    const say = (value: string): string => (ISO_DAY.test(value) ? date(value) : value);
+    if (!box.textKey) return say(box.text ?? '');
+    return t(box.textKey, box.textParams && Object.fromEntries(Object.entries(box.textParams).map(([name, value]) => [name, say(value)])));
 }
 
 export interface FormSheet {

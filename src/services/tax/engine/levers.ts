@@ -136,10 +136,13 @@ export function reportFigure(report: TaxReport, key: string, sectionId?: string)
     return figures?.find(figure => figure.key === key)?.amount ?? 0;
 }
 
-/** Same day `years` later (29 February falls back to 28) */
-export function addYears(day: string, years: number): string {
+/** Same day `months` later, the last of the month when it has no such day */
+export function addMonths(day: string, months: number): string {
     const [year, month, date] = day.slice(0, 10).split('-').map(Number);
-    const target = new Date(Date.UTC(year + years, month - 1, date));
-    if (target.getUTCMonth() !== month - 1) target.setUTCDate(0);
+    const target = new Date(Date.UTC(year, month - 1 + months, date));
+    if (target.getUTCDate() !== date) target.setUTCDate(0);
     return target.toISOString().slice(0, 10);
 }
+
+/** Same day `years` later (29 February falls back to 28) */
+export const addYears = (day: string, years: number): string => addMonths(day, years * 12);

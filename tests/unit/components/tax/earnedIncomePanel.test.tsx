@@ -158,4 +158,33 @@ describe('EarnedIncomePanel', () => {
         fireEvent.click(screen.getByText('tax:earnedIncome.addManual'));
         expect(within(screen.getByLabelText('tax:earnedIncome.fields.member')).getByText('Camille')).toBeInTheDocument();
     });
+
+    it('asks for the income of a partner without a union, and shows it on their return (TGLA-388)', async () => {
+        household({ status: 'single', cohabiting: true });
+        await salary('ACME SAS', 32000);
+        await salary('Mairie Exemple', 25100, PARTNER_ID);
+        render(<EarnedIncomePanel jurisdiction="FR" taxYear="2025" years={YEARS} onChange={vi.fn()} covers={[PARTNER_ID]} />);
+        fireEvent.click(await screen.findByText('tax:earnedIncome.show'));
+        expect(within(screen.getByRole('list', { name: 'tax:earnedIncome.onReturn' })).getByText('Mairie Exemple')).toBeInTheDocument();
+        expect(digits(screen.getByTestId('earned-income-total'))).toBe('2510000');
+        fireEvent.click(screen.getByText('tax:earnedIncome.addManual'));
+        expect(within(screen.getByLabelText('tax:earnedIncome.fields.member')).getAllByRole('option').map(({ textContent }) => textContent)).toEqual(['tax:earnedIncome.you', 'Camille']);
+        // What is added on their return is theirs unless the user says otherwise
+        expect(screen.getByLabelText('tax:earnedIncome.fields.member')).toHaveValue(PARTNER_ID);
+    });
+
+    it('takes the actual costs of each person who works, on one return (TGLA-388)', async () => {
+        household({ status: 'married' });
+        await salary('ACME SAS', 32000);
+        await salary('Mairie Exemple', 25100, PARTNER_ID);
+        const onChange = vi.fn();
+        render(<EarnedIncomePanel jurisdiction="FR" taxYear="2025" years={YEARS} onChange={onChange} />);
+        fireEvent.click(await screen.findByText('tax:earnedIncome.show'));
+        const [, theirs] = screen.getAllByLabelText(/^tax:earnedIncome\.actualExpensesOf/);
+        fireEvent.change(theirs, { target: { value: '4200' } });
+        fireEvent.blur(theirs);
+        await waitFor(() => expect(onChange).toHaveBeenCalled());
+        expect(earnedIncomeService.actualExpenses('FR', '2025', PARTNER_ID)).toBe(4200);
+        expect(earnedIncomeService.actualExpenses('FR', '2025')).toBeUndefined();
+    });
 });

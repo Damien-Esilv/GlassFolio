@@ -1,0 +1,11 @@
+{
+  "id": "impot_revenu.calcul_reductions_impots.dons.taux_reduction",
+  "values": {
+    "1975-01-01": null,
+    "1989-01-01": 0.4,
+    "1996-01-01": 0.5,
+    "2002-01-01": 0.6,
+    "2005-01-01": 0.66
+  },
+  "lastValueStillValidOn": "2025-02-25"
+}

@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Account, Institute, UnifiedTransaction } from '../../../../../src/types/types.backend';
+import { DIRECTORY_VERIFIED_AT } from '../../../../../src/config/institutionDirectory';
 import { foreignAccountReturns } from '../../../../../src/services/tax/jurisdictions/fr/foreignAccounts';
 
 const institution = (id: string, type: Institute['type'], country: string | undefined, extra: Partial<Institute> = {}): Institute =>
@@ -84,8 +85,8 @@ describe('accounts held abroad', () => {
     });
 
     it('explains why a wallet is missing from the list, only to someone who holds one', () => {
-        const notes = (institutes: Institute[]) => returnsOf(institutes, [account('CTO', 'IBKR')]).sheet!.notes!.map(note => note.key);
-        const broker = institution('IBKR', 'broker', 'IE');
+        const notes = (institutes: Institute[]) => returnsOf(institutes, [account('CTO', 'Courtier')]).sheet!.notes!.map(note => note.key);
+        const broker = institution('Courtier', 'broker', 'IE');
         expect(notes([broker])).toEqual(['frForeignPerAccount', 'frForeignToState']);
         expect(notes([broker, institution('Ledger', 'wallet', undefined)])).toEqual(['frForeignPerAccount', 'frForeignToState', 'frForeignWallets']);
     });
@@ -124,5 +125,40 @@ describe('accounts held abroad', () => {
         );
         expect(both.ticks).toEqual(['foreign_contracts', 'foreign_accounts']);
         expect(both.incomplete).toEqual(['IBKR · CTO', 'Lux Vie · Contrat']);
+    });
+
+    it('proposes the name, address and country of a known institution, and says where they come from (TGLA-392)', () => {
+        const { sheet, incomplete } = returnsOf([institution('Degiro', 'broker', undefined)], [account('Titres', 'Degiro', { openedAt: '2022-03-04' })]);
+        expect(answers(sheet!.rows![0]).slice(4)).toEqual([
+            ['3.1', 'organisation', 'flatexDEGIRO Bank Dutch Branch'],
+            ['3.1', 'address', 'Amstelplein 1, 1096 HA Amsterdam'],
+            ['3.1', 'country', 'transactions:importWizard.context.countries.NL'],
+        ]);
+        expect(sheet!.notes).toContainEqual({ key: 'frForeignProposed', params: { names: 'Degiro', date: DIRECTORY_VERIFIED_AT } });
+        expect(incomplete).toEqual([]);
+    });
+
+    it('keeps what the user wrote over what it knows', () => {
+        const { sheet } = returnsOf([institution('Degiro', 'broker', 'NL', { legalName: 'Mon courtier BV', address: 'Rue 1, Utrecht' })], [account('Titres', 'Degiro')]);
+        expect(answers(sheet!.rows![0]).slice(4, 6)).toEqual([['3.1', 'organisation', 'Mon courtier BV'], ['3.1', 'address', 'Rue 1, Utrecht']]);
+        expect(sheet!.notes!.map(({ key }) => key)).not.toContain('frForeignProposed');
+    });
+
+    it('declares the shares and crypto-assets a French branch does not hold', () => {
+        const revolut = [institution('Revolut', 'bank', 'FR')];
+        const accounts = [account('Courant', 'Revolut', { type: 'checking' }), account('Actions', 'Revolut'), account('Crypto', 'Revolut', { type: 'crypto_spot' })];
+        expect(declared(revolut, accounts)).toEqual(['Actions', 'Crypto']);
+    });
+
+    it('explains what an account held by a branch in France changes, when the institution has one', () => {
+        const notes = (name: string, country: string) => returnsOf([institution(name, 'bank', country)], [account('Courant', name, { type: 'checking' })]).sheet!.notes!.map(({ key }) => key);
+        expect(notes('N26', 'DE')).toContain('frForeignBranch');
+        expect(notes('Wise', 'BE')).not.toContain('frForeignBranch');
+    });
+
+    it('gives the first operation as the latest opening day possible, still to be completed', () => {
+        const { sheet, incomplete } = returnsOf([institution('Degiro', 'broker', 'NL')], [account('Titres', 'Degiro')], { transactions: [operation('Titres', '2024-05-06T09:00:00Z'), operation('Titres', '2023-02-01T09:00:00Z')] });
+        expect(sheet!.rows![0].boxes.find(({ labelKey }) => labelKey.endsWith('.opened'))).toMatchObject({ textKey: 'tax:report.foreign.openedBefore', textParams: { date: '2023-02-01' } });
+        expect(incomplete).toEqual(['Degiro · Titres']);
     });
 });

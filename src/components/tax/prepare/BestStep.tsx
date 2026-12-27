@@ -8,12 +8,13 @@ import { Link } from 'react-router-dom';
 import { Scale } from 'lucide-react';
 import { LeverCard } from '../LeverCard';
 import { useReportFormat } from '../TaxReportView';
+import { usePersonName } from '../../../hooks/usePersonName';
 import { declarationService } from '../../../services/tax/declaration/declarationService';
 import type { DeclarationChoice } from '../../../services/tax/declaration/declaration';
 import { groupLevers, type TaxLever } from '../../../services/tax/engine/levers';
 import { taxOptimizationService } from '../../../services/tax/taxOptimizationService';
 import type { FiscalProfile } from '../../../types/types.backend';
-import { OfficialLink, usePersonName, type StepProps } from './shared';
+import { OfficialLink, type StepProps } from './shared';
 
 const ChoiceCard: React.FC<{ choice: DeclarationChoice; currency: string; choose: (id: string, value: string | null) => Promise<void>; goTo: StepProps['goTo'] }> = ({ choice, currency, choose, goTo }) => {
     const { t, i18n } = useTranslation();
@@ -33,10 +34,13 @@ const ChoiceCard: React.FC<{ choice: DeclarationChoice; currency: string; choose
             </div>
             <p className="text-xs leading-relaxed text-secondary">{t(`${base}.text`, values)}</p>
             <div className="space-y-2">
-                {choice.options.map(({ value, total }) => {
+                {choice.options.map(({ value, total, claims }) => {
                     const content = (
                         <>
-                            <span className="min-w-0 flex-1">{t(`${base}.options.${value}`, values)}</span>
+                            <span className="min-w-0 flex-1">
+                                {t(`${base}.options.${value}`, values)}
+                                {claims && <span className="block text-xs text-secondary">{claims.map(({ memberId, claim }) => t(`tax:prepare.choices.claimed.${claim}`, { name: personName(memberId) })).join(' · ')}</span>}
+                            </span>
                             {value === choice.best && choice.saving > 0 && <span className="text-xs font-medium text-positive">{t('tax:prepare.choices.best')}</span>}
                             {total !== undefined && <span className="tabular-nums text-secondary">{money(total)}</span>}
                         </>
@@ -73,14 +77,14 @@ export const BestStep: React.FC<StepProps & { profile: FiscalProfile }> = ({ pre
 
     useEffect(() => {
         let cancelled = false;
-        taxOptimizationService.getLevers(taxYear, profile)
+        taxOptimizationService.getLevers(taxYear, profile, prepared.scope)
             .then(result => { if (!cancelled) setLevers(groupLevers(result.levers, result.holdings).personal); })
             .catch(() => { if (!cancelled) setLevers([]); });
         return () => { cancelled = true; };
     }, [prepared]); // eslint-disable-line react-hooks/exhaustive-deps -- the prepared return follows the year and the profile
 
     const choose = async (id: string, value: string | null): Promise<void> => {
-        await declarationService.choose(taxYear, profile, id, value);
+        await declarationService.choose(taxYear, profile, id, value, prepared.returnId);
         onChange();
     };
 

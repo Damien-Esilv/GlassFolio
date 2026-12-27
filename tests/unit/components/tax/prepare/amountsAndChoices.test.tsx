@@ -13,7 +13,9 @@ import { BestStep } from '../../../../../src/components/tax/prepare/BestStep';
 import { ChecksStep } from '../../../../../src/components/tax/prepare/ChecksStep';
 import { SummaryStep } from '../../../../../src/components/tax/prepare/SummaryStep';
 import { declarationService } from '../../../../../src/services/tax/declaration/declarationService';
-import { document, line, preparedDeclaration, rental, salary } from '../../../helpers/declarationContext';
+import { emptyHouseholdYear } from '../../../../../src/services/tax/household/household';
+import { getJurisdiction } from '../../../../../src/services/tax/jurisdictions';
+import { document, line, preparedDeclaration, rental, returnsOf, salary } from '../../../helpers/declarationContext';
 
 const row = (box: string): HTMLElement => screen.getByText(box).closest('li') as HTMLElement;
 
@@ -35,7 +37,7 @@ describe('AmountsList', () => {
         render(<AmountsList prepared={prepared} step="income" onChange={onChange} goTo={vi.fn()} />);
         fireEvent.click(within(row('2DC')).getByText('tax:prepare.amounts.useApp'));
         await waitFor(() => expect(onChange).toHaveBeenCalled());
-        expect(keep).toHaveBeenCalledWith('FR', '2025', 'dividends_with_allowance', true);
+        expect(keep).toHaveBeenCalledWith('FR', '2025', 'dividends_with_allowance', true, 'own');
     });
 
     it('corrects an amount, refuses text, and undoes the correction', async () => {
@@ -50,9 +52,9 @@ describe('AmountsList', () => {
         expect(within(row('1AJ')).getByRole('alert')).toBeInTheDocument();
         fireEvent.change(input, { target: { value: '29 500,5' } });
         fireEvent.click(within(row('1AJ')).getByText('common:buttons.save'));
-        await waitFor(() => expect(set).toHaveBeenCalledWith('FR', '2025', 'salaries', 29500.5));
+        await waitFor(() => expect(set).toHaveBeenCalledWith('FR', '2025', 'salaries', 29500.5, 'own'));
         fireEvent.click(within(row('1AS')).getByText('tax:prepare.amounts.reset'));
-        await waitFor(() => expect(set).toHaveBeenLastCalledWith('FR', '2025', 'pensions', null));
+        await waitFor(() => expect(set).toHaveBeenLastCalledWith('FR', '2025', 'pensions', null, 'own'));
         expect(onChange).toHaveBeenCalledTimes(2);
     });
 
@@ -62,7 +64,7 @@ describe('AmountsList', () => {
         fireEvent.change(screen.getByLabelText('tax:prepare.amounts.box'), { target: { value: 'donations' } });
         fireEvent.change(screen.getByLabelText('tax:prepare.amounts.value'), { target: { value: '200' } });
         fireEvent.click(screen.getByText('tax:prepare.amounts.add'));
-        await waitFor(() => expect(set).toHaveBeenCalledWith('FR', '2025', 'donations', 200));
+        await waitFor(() => expect(set).toHaveBeenCalledWith('FR', '2025', 'donations', 200, 'own'));
     });
 
     it('does not let the boxes of a let property be corrected one by one', () => {
@@ -101,7 +103,27 @@ describe('BestStep', () => {
         expect(screen.getByRole('radio', { name: /investments\.options\.scale/ })).toBeChecked();
         fireEvent.click(screen.getByRole('radio', { name: /investments\.options\.flat/ }));
         await waitFor(() => expect(onChange).toHaveBeenCalled());
-        expect(choose).toHaveBeenCalledWith('2025', {}, 'investments', 'flat');
+        expect(choose).toHaveBeenCalledWith('2025', {}, 'investments', 'flat', 'own');
+    });
+
+    it('asks for the advice of the return shown', async () => {
+        const scope = { main: 'partner', members: ['partner'], household: { ...emptyHouseholdYear(), studying: true } };
+        render(<MemoryRouter><BestStep prepared={{ ...preparedDeclaration(), returnId: 'partner', scope }} profile={{} as never} onChange={vi.fn()} goTo={vi.fn()} /></MemoryRouter>);
+        await waitFor(() => expect(optimization.getLevers).toHaveBeenCalledWith('2025', {}, scope));
+    });
+
+    it('says who counts which child when the parents share them out', () => {
+        const child = (id: string, birthDate: string) => ({ id, relation: 'child' as const, name: id, birthDate });
+        const [{ context }] = returnsOf({
+            household: { cohabiting: true, dependants: ['lou', 'sam'].map(memberId => ({ memberId, care: 'full' as const, childOf: 'both' as const })) },
+            householdMembers: [{ id: 'partner', relation: 'partner', name: 'Alex' }, child('lou', '2015-01-01'), child('sam', '2017-01-01')],
+            income: [salary(60_000), salary(60_000, { memberId: 'partner' })],
+        });
+        const prepared = { ...preparedDeclaration(), declaration: getJurisdiction('FR').declaration.build(context) };
+        const split = prepared.declaration.choices.find(({ id }) => id === 'children')!.options.find(({ value }) => value === 'split')!;
+        expect(split.claims!.map(({ claim }) => claim).sort()).toEqual(['partner', 'self']);
+        render(<MemoryRouter><BestStep prepared={prepared} profile={{} as never} onChange={vi.fn()} goTo={vi.fn()} /></MemoryRouter>);
+        expect(screen.getByText(/choices\.claimed\.(self|partner) · .*choices\.claimed\.(self|partner)/)).toBeInTheDocument();
     });
 
     it('sends back to the household for what is settled there', () => {

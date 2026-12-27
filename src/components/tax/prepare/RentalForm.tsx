@@ -5,6 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Landmark, Wallet } from 'lucide-react';
+import { usePersonName } from '../../../hooks/usePersonName';
 import Button from '../../Button';
 import { useReportFormat } from '../TaxReportView';
 import { getJurisdiction, type JurisdictionId } from '../../../services/tax/jurisdictions';
@@ -19,7 +20,7 @@ import {
 } from '../../../services/tax/rental/rentalYear';
 import { rentalYearService } from '../../../services/tax/rental/rentalYearService';
 import { formatLocalizedDay } from '../../../utils/date';
-import { CHECKBOX_CLASS, readAmount, SelectField, TextField, usePersonName } from './shared';
+import { CHECKBOX_CLASS, readAmount, SelectField, TextField } from './shared';
 
 export interface RentalReading {
     amounts: RentalAmounts;
@@ -47,15 +48,17 @@ export const RentalForm: React.FC<{
     jurisdiction: JurisdictionId;
     taxYear: string;
     /** Let properties of the portfolio */
-    properties: ReadonlyArray<{ id: string; name: string }>;
+    properties: ReadonlyArray<{ id: string; name: string; kind?: RentalKind }>;
     /** Those already entered for the year */
     rentals: readonly RentalYear[];
     initial?: Partial<RentalYear>;
+    /** Whose home a new one is, unless the user says otherwise */
+    owner?: string;
     /** Figures of a document: the user says which property it is about */
     read?: RentalReading;
     onSaved: () => void | Promise<void>;
     onCancel: () => void;
-}> = ({ jurisdiction, taxYear, properties, rentals, initial, read, onSaved, onCancel }) => {
+}> = ({ jurisdiction, taxYear, properties, rentals, initial, owner = SELF_ID, read, onSaved, onCancel }) => {
     const { t, i18n } = useTranslation();
     const module = getJurisdiction(jurisdiction);
     const { money } = useReportFormat(module.currency);
@@ -75,7 +78,8 @@ export const RentalForm: React.FC<{
             ...(source.instrumentId ? { instrumentId: source.instrumentId } : {}),
             name: source.name ?? '',
             kind: source.kind ?? module.rentalKinds[0],
-            holderId: source.holderId ?? SELF_ID,
+            // One already recorded without a name is the user's
+            holderId: source.holderId ?? (source.id ? SELF_ID : owner),
             texts: Object.fromEntries(Object.entries(source.amounts ?? {}).map(([field, amount]) => [field, String(amount)])),
             origins: source.origins ?? {},
             operationIds: source.operationIds ?? [],
@@ -94,7 +98,7 @@ export const RentalForm: React.FC<{
         const known = rentals.find(({ id }) => id === target);
         if (known) return known;
         const property = properties.find(({ id }) => `${PROPERTY}${id}` === target);
-        return property ? { instrumentId: property.id, name: property.name } : {};
+        return property ? { instrumentId: property.id, name: property.name, ...(property.kind ? { kind: property.kind } : {}) } : {};
     };
     const [target, setTarget] = useState(read ? targets[0].value : NEW);
     const [draft, setDraft] = useState<Draft>(() => draftOf(initial ?? (read ? sourceOf(targets[0].value) : {})));

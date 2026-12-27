@@ -159,6 +159,7 @@
           "Wallets crypto en lecture seule (facultatif) : les adresses publiques que vous saisissez sont envoyées à des services qui lisent la blockchain, pour connaître leur solde et leurs opérations. Il s'agit de Blockstream (Bitcoin), de PublicNode, de Blockscout et de l'explorateur d'Optimism (Ethereum et réseaux compatibles), de Routescan (Avalanche), de Liquify (THORChain), des serveurs publics de Solana, et d'Etherscan seulement si vous avez enregistré votre propre clé. Ces services peuvent rapprocher ces adresses entre elles et de votre adresse IP. Une clé publique étendue (xpub) ne quitte jamais votre appareil : seules les adresses qu'elle produit sont envoyées.",
           "Courtiers reliés par SnapTrade (facultatif) : GlassFolio demande à SnapTrade vos positions et vos opérations, avec votre propre clé. Cette clé reste chiffrée dans votre coffre : seule une signature est envoyée avec chaque demande.",
           "Estimation d'un bien immobilier (facultatif) : geo.api.gouv.fr, data.gouv.fr et l'Insee reçoivent la commune ou la zone du bien, jamais son adresse complète ni sa valeur. Cote d'une montre (facultatif) : WatchCharts reçoit la marque et la référence, avec votre propre clé.",
+          "Taux d'impôt : une fois par semaine au plus, l'app demande elle-même les taux officiels à OpenFisca France (api.fr.openfisca.org) ou à GOV.UK, selon votre pays. Ces services reçoivent votre adresse IP et le nom des taux demandés, jamais vos montants, vos revenus ni votre situation. Vous pouvez couper cette vérification dans Aide Fiscale, page « Taux utilisés » : l'app garde alors les derniers taux connus.",
           "Fournisseurs d'IA configurés par l'utilisateur : Si vous configurez une clé d'API personnelle (OpenAI, Anthropic, Google Gemini, Groq, OpenRouter), les requêtes sont envoyées directement depuis votre navigateur au fournisseur sélectionné, selon ses propres conditions. Alternativement, vous pouvez utiliser Ollama en local pour une assistance IA 100 % hors-ligne, sans aucune fuite de données.",
           "Ressources statiques : Tailwind CSS et l'ensemble des dépendances sont compilés au build et servis directement par GlassFolio ('self'). Aucun CDN tiers n'est appelé pour le CSS. La police Inter est hébergée localement et n'appelle aucun service Google."
         ]
@@ -264,9 +265,9 @@
         "location": "Canada"
       },
       "publicData": {
-        "name": "geo.api.gouv.fr, data.gouv.fr, Insee",
-        "purpose": "Estimation d'un bien immobilier, à partir de sa commune",
-        "location": "UE (France)"
+        "name": "geo.api.gouv.fr, data.gouv.fr, Insee, OpenFisca France, GOV.UK",
+        "purpose": "Estimation d'un bien immobilier, à partir de sa commune ; vérification des taux d'impôt",
+        "location": "UE (France) et Royaume-Uni"
       },
       "aiProviders": {
         "name": "Fournisseurs d'IA (BYOK)",

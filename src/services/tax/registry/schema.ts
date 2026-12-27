@@ -183,6 +183,8 @@ export const FrParamsSchema = z.object({
         /** Reduction per child studying on 31 December */
         schooling: z.object({ lowerSecondary: AmountParamSchema, upperSecondary: AmountParamSchema, higherEducation: AmountParamSchema }).strict(),
         retirementSavings: z.object({ floor: AmountParamSchema, ceiling: AmountParamSchema }).strict(),
+        /** Prestation compensatoire paid in cash within twelve months of the divorce (CGI, art. 199 octodecies) */
+        divorceSettlement: z.object({ rate: RateParamSchema, cap: AmountParamSchema }).strict(),
     }).strict(),
     highIncome: z.object({
         /** Exceptional contribution on the reference income (CGI, art. 223 sexies) */
@@ -230,6 +232,8 @@ export const FrParamsSchema = z.object({
         abatementPerYear: RateParamSchema,
         abatementStartsAfter: CountParamSchema,
         exemptAfter: CountParamSchema,
+        /** The sale is declared, and the tax paid, within this */
+        declaredWithin: CountParamSchema,
     }).strict(),
     pea: z.object({
         depositCap: AmountParamSchema,
@@ -246,10 +250,48 @@ export const FrParamsSchema = z.object({
         deathAllowancePerBeneficiary: AmountParamSchema,
         premiumsBeforeAge: CountParamSchema,
     }).strict(),
-    /** Gifts during lifetime: each parent gives each child this free of gift tax, again after the period below */
+    /** Gifts received (droits de donation) and estates (droits de succession): allowances by tie, then a scale */
     gifts: z.object({
+        /** Between a parent and a child, both ways */
         childAllowance: AmountParamSchema,
+        grandchildAllowance: AmountParamSchema,
+        greatGrandchildAllowance: AmountParamSchema,
+        spouseAllowance: AmountParamSchema,
+        siblingAllowance: AmountParamSchema,
+        nephewAllowance: AmountParamSchema,
+        /** On top of the one of the tie, for a person whose disability keeps them from working normally */
+        disabledAllowance: AmountParamSchema,
+        /** Allowances and lower brackets are available again after this long */
         renewalAfter: CountParamSchema,
+        /** Family gift of money (CGI, art. 790 G): on top of the allowance, declared within a month */
+        familyCash: AmountParamSchema,
+        familyCashDonorBeforeAge: CountParamSchema,
+        familyCashDeclaredWithin: CountParamSchema,
+        /** Above this, the duties can wait until the giver's death */
+        deferrableAbove: AmountParamSchema,
+        lineScale: BracketsParamSchema,
+        spouseScale: BracketsParamSchema,
+        siblingScale: BracketsParamSchema,
+        /** Nephews, nieces, and relatives up to the fourth degree */
+        relativeRate: RateParamSchema,
+        /** No family tie, a partner without a union included */
+        unrelatedRate: RateParamSchema,
+    }).strict(),
+    estates: z.object({
+        /** When no other allowance applies: grandchildren, relatives, friends */
+        defaultAllowance: AmountParamSchema,
+        declaredWithin: CountParamSchema,
+        /** No declaration under these: to a spouse or in direct line, then to anyone else */
+        undeclaredFamily: AmountParamSchema,
+        undeclaredOthers: AmountParamSchema,
+        /** Life insurance on a death, contributions paid before 70: what exceeds each beneficiary's allowance (CGI, art. 990 I) */
+        lifeInsuranceScale: BracketsParamSchema,
+        /** Contributions paid after 70: one allowance for every beneficiary together (CGI, art. 757 B) */
+        lateContributionsAllowance: AmountParamSchema,
+    }).strict(),
+    /** Loan between two people: its contract goes with the return above this (form 2062) */
+    privateLoans: z.object({
+        declaredAbove: AmountParamSchema,
     }).strict(),
     wealthTax: z.object({
         realEstateThreshold: AmountParamSchema,
@@ -361,6 +403,15 @@ export const UkParamsSchema = z.object({
         taxedAtSourceShare: RateParamSchema,
     }).strict(),
     /** Part of the personal allowance a low earner gives to a basic-rate spouse or civil partner */
+    /** Gifts and estates: the giver's estate pays, hardly ever the person who receives */
+    gifts: z.object({
+        estateThreshold: AmountParamSchema,
+        estateRate: RateParamSchema,
+        /** A gift is out of the giver's estate after this long */
+        forgottenAfter: CountParamSchema,
+        /** Interest a child gets on money given by a parent: above this, it is taxed as the parent's */
+        childInterestLimit: AmountParamSchema,
+    }).strict(),
     marriageAllowance: z.object({
         transfer: AmountParamSchema,
     }).strict(),

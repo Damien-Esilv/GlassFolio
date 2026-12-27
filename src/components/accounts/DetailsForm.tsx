@@ -3,7 +3,9 @@ import React, { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import Button from '../Button';
+import { DIRECTORY_VERIFIED_AT } from '../../config/institutionDirectory';
 import type { ManagementResult } from '../../services/accountManagementService';
+import { formatLocalizedDay } from '../../utils/date';
 
 export interface DetailField<K extends string> {
     key: K;
@@ -30,13 +32,15 @@ export const DetailsToggle: React.FC<{ name: string; open: boolean; onToggle: ()
     );
 };
 
-export function DetailsForm<K extends string>({ name, fields, onSave, onClose }: {
+export function DetailsForm<K extends string>({ name, fields, sourceUrl, onSave, onClose }: {
     name: string;
+    /** Where the values the app filled in come from, when it filled some (TGLA-392) */
+    sourceUrl?: string;
     fields: Array<DetailField<K>>;
     onSave: (values: Record<K, string>) => Promise<ManagementResult>;
     onClose: () => void;
 }): React.ReactElement {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const id = useId();
     const [values, setValues] = useState(() => Object.fromEntries(fields.map(field => [field.key, field.value])) as Record<K, string>);
     const [error, setError] = useState<ManagementResult['error']>();
@@ -54,7 +58,14 @@ export function DetailsForm<K extends string>({ name, fields, onSave, onClose }:
     };
     return (
         <form aria-label={t('settings:accounts.detailsLabel', { name })} className="@container basis-full space-y-3 rounded-lg border border-subtle bg-subtle/30 p-3" onSubmit={event => { event.preventDefault(); void save(); }}>
-            <p className="text-xs text-secondary">{t('settings:accounts.detailsHelp')}</p>
+            <p className="text-xs text-secondary">
+                {t('settings:accounts.detailsHelp')}
+                {sourceUrl && (
+                    <> {t('settings:accounts.detailsProposed', { date: formatLocalizedDay(DIRECTORY_VERIFIED_AT, i18n.language) })}{' '}
+                        <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">{t('settings:accounts.detailsSource')}</a>
+                    </>
+                )}
+            </p>
             <div className="grid grid-cols-1 @lg:grid-cols-3 gap-3">
                 {fields.map(field => (
                     <div key={field.key}>

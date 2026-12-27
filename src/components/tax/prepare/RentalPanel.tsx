@@ -6,9 +6,9 @@ import Button from '../../Button';
 import { DeleteInPlace } from '../../ui/DeleteInPlace';
 import { useReportFormat } from '../TaxReportView';
 import { getJurisdiction, type JurisdictionId } from '../../../services/tax/jurisdictions';
-import type { RentalYear } from '../../../services/tax/rental/rentalYear';
+import type { RentalKind, RentalYear } from '../../../services/tax/rental/rentalYear';
 import { rentalYearService } from '../../../services/tax/rental/rentalYearService';
-import { holderShare } from '../../../services/tax/household/household';
+import { holderShare, mainPersonOf } from '../../../services/tax/household/household';
 import { householdService } from '../../../services/tax/household/householdService';
 import { RentalForm } from './RentalForm';
 import { Card } from './shared';
@@ -16,9 +16,11 @@ import { Card } from './shared';
 export const RentalPanel: React.FC<{
     jurisdiction: JurisdictionId;
     taxYear: string;
-    properties: ReadonlyArray<{ id: string; name: string }>;
+    properties: ReadonlyArray<{ id: string; name: string; kind?: RentalKind }>;
     onChange: () => void;
-}> = ({ jurisdiction, taxYear, properties, onChange }) => {
+    /** Whose rents the return shown covers, when the year has several; the user's return otherwise */
+    covers?: readonly string[] | null;
+}> = ({ jurisdiction, taxYear, properties, onChange, covers }) => {
     const { t } = useTranslation();
     const { money } = useReportFormat(getJurisdiction(jurisdiction).currency);
     const [rentals, setRentals] = useState<RentalYear[] | null>(null);
@@ -37,7 +39,7 @@ export const RentalPanel: React.FC<{
         onChange();
     };
     const year = householdService.yearOf(jurisdiction, taxYear);
-    const members = year ? getJurisdiction(jurisdiction).household.returnMembers(year) : null;
+    const members = covers ?? (year ? getJurisdiction(jurisdiction).household.returnMembers(year) : null);
     const shareOf = (rental: RentalYear): number => (members ? holderShare(rental.holderId, members) : 1);
     const missing = properties.filter(({ id }) => !rentals?.some(({ instrumentId }) => instrumentId === id));
 
@@ -62,10 +64,10 @@ export const RentalPanel: React.FC<{
                 </ul>
             )}
             {editing
-                ? <RentalForm key={editing.id ?? editing.instrumentId ?? 'new'} jurisdiction={jurisdiction} taxYear={taxYear} properties={properties} rentals={rentals ?? []} initial={editing} onSaved={reload} onCancel={() => setEditing(null)} />
+                ? <RentalForm key={editing.id ?? editing.instrumentId ?? 'new'} jurisdiction={jurisdiction} taxYear={taxYear} properties={properties} rentals={rentals ?? []} initial={editing} owner={mainPersonOf(covers)} onSaved={reload} onCancel={() => setEditing(null)} />
                 : rentals && (
                     <div className="flex flex-wrap gap-2">
-                        {missing.map(({ id, name }) => <Button key={id} size="sm" onClick={() => setEditing({ instrumentId: id, name })}><Plus size={14} aria-hidden="true" />{t('tax:rental.complete', { name })}</Button>)}
+                        {missing.map(({ id, name, kind }) => <Button key={id} size="sm" onClick={() => setEditing({ instrumentId: id, name, ...(kind ? { kind } : {}) })}><Plus size={14} aria-hidden="true" />{t('tax:rental.complete', { name })}</Button>)}
                         <Button size="sm" variant="secondary" onClick={() => setEditing({})}><Plus size={14} aria-hidden="true" />{t('tax:rental.add')}</Button>
                     </div>
                 )}

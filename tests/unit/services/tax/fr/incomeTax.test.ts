@@ -10,9 +10,9 @@ import type { FrParams } from '../../../../../src/services/tax/registry/schema';
 
 const params = (year: string): FrParams => getRegistryEntry('FR', year)!.params as FrParams;
 const plain = (shares: number, base: 1 | 2, extra: Partial<FrShares> = {}): FrShares =>
-    ({ shares, base, ordinaryHalves: (shares - base) * 2, loneParentHalves: 0, disabilityHalves: 0, formerLoneParent: false, widowed: false, ...extra });
-const family = (facts: { couple?: boolean; livesAlone?: boolean; widowedWithDependants?: boolean; children: number }): FrShares => frShares({
-    couple: false, widowedWithDependants: false, exclusive: facts.children, shared: 0, disabledExclusive: 0, disabledShared: 0, disabledOthers: 0,
+    ({ shares, base, ordinaryHalves: (shares - base) * 2, loneParentHalves: 0, disabilityHalves: 0, formerLoneParent: false, widowed: false, survivor: false, ...extra });
+const family = (facts: { couple?: boolean; livesAlone?: boolean; widowedWithDependants?: boolean; survivor?: boolean; children: number }): FrShares => frShares({
+    couple: false, survivor: false, widowedWithDependants: false, exclusive: facts.children, shared: 0, disabledExclusive: 0, disabledShared: 0, disabledOthers: 0,
     livesAlone: false, formerSingleParent: false, disabled: false, partnerDisabled: false, ...facts,
 });
 const single = plain(1, 1);
@@ -198,5 +198,34 @@ describe('earlier property losses', () => {
         const taxable = (amounts: Record<string, number>): number => computeFrIncomeTax(ret(single, amounts), params('2025')).taxableIncome;
         expect(taxable({ micro_property_income: 10_000, earlier_property_deficits: 3_000 })).toBe(4_000);
         expect(taxable({ property_income: 1_000, earlier_property_deficits: 3_000 })).toBe(0);
+    });
+});
+
+describe('a couple that ends (TGLA-388)', () => {
+    // Worked examples of the 2026 guide, p. 252
+    it.each([
+        ['the first of two years, above the cap', { divorce_settlement_paid: 6_000, divorce_settlement_total: 36_000 }, 1_271],
+        ['what is left for the second year', { divorce_settlement_carried: 25_417 }, 6_354],
+        ['the first of two years, under the cap', { divorce_settlement_paid: 2_800, divorce_settlement_total: 28_000 }, 700],
+        ['paid at once, above the cap', { divorce_settlement_paid: 40_000, divorce_settlement_total: 40_000 }, 7_625],
+        ['a pension turned into capital, paid at once', { divorce_settlement_paid: 40_000, divorce_settlement_total: 50_000, divorce_settlement_converted: 40_000 }, 6_100],
+        ['a total left blank', { divorce_settlement_paid: 10_000 }, 2_500],
+    ])('takes 25 %% off a settlement paid in cash: %s', (_name, amounts, expected) => {
+        const line = computeFrIncomeTax(ret(single, { ...net(100_000), ...amounts }), params('2025')).lines.find(({ key }) => key === 'reductions');
+        expect(line?.amount).toBe(-expected);
+    });
+
+    it('gives the survivor the shares of the couple, and the allowances of one person', () => {
+        const survivor = family({ survivor: true, children: 1 });
+        // The scale and the cap of a couple with one child (2.5 shares measured from 2)…
+        const gross = (shares: FrShares, isCouple: boolean, income: number): number => {
+            const result = computeFrIncomeTax({ ...ret(shares, net(income)), couple: isCouple }, params('2025'));
+            return result.lines.filter(({ key }) => key === 'grossTax' || key === 'quotientCap').reduce((sum, { amount }) => sum + amount, 0);
+        };
+        const together = family({ couple: true, children: 1 });
+        for (const income of [40_000, 95_000, 180_000]) expect(gross(survivor, false, income)).toBe(gross(together, true, income));
+        // …but the discount of a single person, which is smaller
+        const discount = (isCouple: boolean, shares: FrShares): number => computeFrIncomeTax({ ...ret(shares, net(40_000)), couple: isCouple }, params('2025')).incomeTax;
+        expect(discount(false, survivor)).toBeGreaterThan(discount(true, together));
     });
 });

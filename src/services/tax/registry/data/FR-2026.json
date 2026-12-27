@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "countryCode": "FR",
   "taxYear": "2026",
-  "revision": 6,
+  "revision": 8,
   "status": "provisional",
   "currency": "EUR",
   "period": {
@@ -142,16 +142,16 @@
       "sourceUrl": "https://www.impots.gouv.fr/particulier/questions/je-suis-beneficiaire-dune-assurance-vie-comment-la-declarer",
       "officialReference": "CGI, art. 990 I et 757 B",
       "effectiveFrom": "2014-01-01",
-      "lastVerifiedAt": "2026-12-21",
+      "lastVerifiedAt": "2026-12-24",
       "retrievedVia": "manual"
     },
     {
       "id": "donations",
       "sourceName": "Service-Public.fr — Droits de donation selon le lien de parenté",
       "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14203",
-      "officialReference": "CGI, art. 779 et 784",
+      "officialReference": "CGI, art. 777, 779, 784, 790 B, 790 D, 790 E et 790 F",
       "effectiveFrom": "2012-08-17",
-      "lastVerifiedAt": "2026-12-21",
+      "lastVerifiedAt": "2026-12-24",
       "retrievedVia": "manual"
     },
     {
@@ -171,6 +171,15 @@
       "effectiveFrom": "2026-01-01",
       "lastVerifiedAt": "2026-12-23",
       "retrievedVia": "manual"
+    },
+    {
+      "id": "smic",
+      "sourceName": "OpenFisca France — Smic brut mensuel",
+      "sourceUrl": "https://api.fr.openfisca.org/latest/parameter/marche_travail.salaire_minimum.smic.smic_b_mensuel",
+      "officialReference": "CGI, art. 81, 36° et 81 bis : 3 et 12 fois le Smic mensuel moyen de l’année ; arrêté du 22 mai 2026 relevant le Smic au 1er juin 2026",
+      "effectiveFrom": "2026-01-01",
+      "lastVerifiedAt": "2026-12-24",
+      "retrievedVia": "openfisca"
     },
     {
       "id": "rattachement",
@@ -242,6 +251,60 @@
       "officialReference": "CGI, art. 14 à 33 quinquies",
       "effectiveFrom": "2026-01-01",
       "lastVerifiedAt": "2026-12-23",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "don-familial",
+      "sourceName": "Service-Public — Dons familiaux de sommes d'argent",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10203",
+      "officialReference": "CGI, art. 790 G",
+      "effectiveFrom": "2012-08-17",
+      "lastVerifiedAt": "2026-12-24",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "don-manuel",
+      "sourceName": "DGFiP — Déclarer un don manuel",
+      "sourceUrl": "https://www.impots.gouv.fr/particulier/don-manuel",
+      "officialReference": "CGI, art. 635 A et 757",
+      "effectiveFrom": "2026-01-01",
+      "lastVerifiedAt": "2026-12-24",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "successions",
+      "sourceName": "Service-Public — Droits de succession",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35794",
+      "officialReference": "CGI, art. 777, 779, 784, 788 et 796-0 bis",
+      "effectiveFrom": "2012-08-17",
+      "lastVerifiedAt": "2026-12-24",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "declaration-succession",
+      "sourceName": "DGFiP — Déclarer une succession",
+      "sourceUrl": "https://www.impots.gouv.fr/particulier/declarer-une-succesion",
+      "officialReference": "CGI, art. 641 et 800",
+      "effectiveFrom": "2006-01-01",
+      "lastVerifiedAt": "2026-12-24",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "pret-prive",
+      "sourceName": "DGFiP — Déclaration de contrat de prêt n° 2062",
+      "sourceUrl": "https://www.impots.gouv.fr/particulier/questions/un-proche-ma-prete-de-largent-dois-je-le-declarer",
+      "officialReference": "CGI, art. 242 ter, 3",
+      "effectiveFrom": "2020-09-27",
+      "lastVerifiedAt": "2026-12-24",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "jeux-hasard",
+      "sourceName": "BOFiP — Gains de loterie, de paris et de poker",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/2824-PGP.html/identifiant=BOI-BNC-CHAMP-10-10-20-40-20230628",
+      "officialReference": "BOI-BNC-CHAMP-10-10-20-40",
+      "effectiveFrom": "2023-06-28",
+      "lastVerifiedAt": "2026-12-24",
       "retrievedVia": "manual"
     }
   ],
@@ -380,8 +443,8 @@
     "youth": {
       "studentJobExemption": {
         "kind": "amount",
-        "value": 5405,
-        "sourceId": "jeunes"
+        "value": 5546,
+        "sourceId": "smic"
       },
       "studentMaximumAge": {
         "kind": "count",
@@ -391,8 +454,8 @@
       },
       "apprenticeExemption": {
         "kind": "amount",
-        "value": 21622,
-        "sourceId": "jeunes"
+        "value": 22184,
+        "sourceId": "smic"
       },
       "attachmentBeforeAge": {
         "kind": "count",
@@ -625,6 +688,18 @@
           "value": 37680,
           "sourceId": "charges"
         }
+      },
+      "divorceSettlement": {
+        "rate": {
+          "kind": "rate",
+          "value": 0.25,
+          "sourceId": "brochure-ir"
+        },
+        "cap": {
+          "kind": "amount",
+          "value": 30500,
+          "sourceId": "brochure-ir"
+        }
       }
     },
     "highIncome": {
@@ -819,6 +894,12 @@
         "value": 22,
         "unit": "years",
         "sourceId": "objets-precieux"
+      },
+      "declaredWithin": {
+        "kind": "count",
+        "value": 1,
+        "unit": "months",
+        "sourceId": "objets-precieux"
       }
     },
     "pea": {
@@ -884,11 +965,222 @@
         "value": 100000,
         "sourceId": "donations"
       },
+      "grandchildAllowance": {
+        "kind": "amount",
+        "value": 31865,
+        "sourceId": "donations"
+      },
+      "greatGrandchildAllowance": {
+        "kind": "amount",
+        "value": 5310,
+        "sourceId": "donations"
+      },
+      "spouseAllowance": {
+        "kind": "amount",
+        "value": 80724,
+        "sourceId": "donations"
+      },
+      "siblingAllowance": {
+        "kind": "amount",
+        "value": 15932,
+        "sourceId": "donations"
+      },
+      "nephewAllowance": {
+        "kind": "amount",
+        "value": 7967,
+        "sourceId": "donations"
+      },
+      "disabledAllowance": {
+        "kind": "amount",
+        "value": 159325,
+        "sourceId": "donations"
+      },
       "renewalAfter": {
         "kind": "count",
         "value": 15,
         "unit": "years",
         "sourceId": "donations"
+      },
+      "familyCash": {
+        "kind": "amount",
+        "value": 31865,
+        "sourceId": "don-familial"
+      },
+      "familyCashDonorBeforeAge": {
+        "kind": "count",
+        "value": 80,
+        "unit": "years",
+        "sourceId": "don-familial"
+      },
+      "familyCashDeclaredWithin": {
+        "kind": "count",
+        "value": 1,
+        "unit": "months",
+        "sourceId": "don-familial"
+      },
+      "deferrableAbove": {
+        "kind": "amount",
+        "value": 15000,
+        "sourceId": "don-manuel"
+      },
+      "lineScale": {
+        "kind": "brackets",
+        "value": [
+          {
+            "from": 0,
+            "to": 8072,
+            "rate": 0.05
+          },
+          {
+            "from": 8072,
+            "to": 12109,
+            "rate": 0.1
+          },
+          {
+            "from": 12109,
+            "to": 15932,
+            "rate": 0.15
+          },
+          {
+            "from": 15932,
+            "to": 552324,
+            "rate": 0.2
+          },
+          {
+            "from": 552324,
+            "to": 902838,
+            "rate": 0.3
+          },
+          {
+            "from": 902838,
+            "to": 1805677,
+            "rate": 0.4
+          },
+          {
+            "from": 1805677,
+            "to": null,
+            "rate": 0.45
+          }
+        ],
+        "sourceId": "donations"
+      },
+      "spouseScale": {
+        "kind": "brackets",
+        "value": [
+          {
+            "from": 0,
+            "to": 8072,
+            "rate": 0.05
+          },
+          {
+            "from": 8072,
+            "to": 15932,
+            "rate": 0.1
+          },
+          {
+            "from": 15932,
+            "to": 31865,
+            "rate": 0.15
+          },
+          {
+            "from": 31865,
+            "to": 552324,
+            "rate": 0.2
+          },
+          {
+            "from": 552324,
+            "to": 902838,
+            "rate": 0.3
+          },
+          {
+            "from": 902838,
+            "to": 1805677,
+            "rate": 0.4
+          },
+          {
+            "from": 1805677,
+            "to": null,
+            "rate": 0.45
+          }
+        ],
+        "sourceId": "donations"
+      },
+      "siblingScale": {
+        "kind": "brackets",
+        "value": [
+          {
+            "from": 0,
+            "to": 24430,
+            "rate": 0.35
+          },
+          {
+            "from": 24430,
+            "to": null,
+            "rate": 0.45
+          }
+        ],
+        "sourceId": "donations"
+      },
+      "relativeRate": {
+        "kind": "rate",
+        "value": 0.55,
+        "sourceId": "donations"
+      },
+      "unrelatedRate": {
+        "kind": "rate",
+        "value": 0.6,
+        "sourceId": "donations"
+      }
+    },
+    "estates": {
+      "defaultAllowance": {
+        "kind": "amount",
+        "value": 1594,
+        "sourceId": "successions"
+      },
+      "declaredWithin": {
+        "kind": "count",
+        "value": 6,
+        "unit": "months",
+        "sourceId": "declaration-succession"
+      },
+      "undeclaredFamily": {
+        "kind": "amount",
+        "value": 50000,
+        "sourceId": "declaration-succession"
+      },
+      "undeclaredOthers": {
+        "kind": "amount",
+        "value": 3000,
+        "sourceId": "declaration-succession"
+      },
+      "lifeInsuranceScale": {
+        "kind": "brackets",
+        "value": [
+          {
+            "from": 0,
+            "to": 700000,
+            "rate": 0.2
+          },
+          {
+            "from": 700000,
+            "to": null,
+            "rate": 0.3125
+          }
+        ],
+        "sourceId": "assurance-vie-deces"
+      },
+      "lateContributionsAllowance": {
+        "kind": "amount",
+        "value": 30500,
+        "sourceId": "assurance-vie-deces"
+      }
+    },
+    "privateLoans": {
+      "declaredAbove": {
+        "kind": "amount",
+        "value": 5000,
+        "sourceId": "pret-prive"
       }
     },
     "wealthTax": {
@@ -1546,6 +1838,24 @@
     },
     {
       "formId": "2042",
+      "boxId": "X",
+      "concept": "union_date",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "Y",
+      "concept": "separation_date",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "Z",
+      "concept": "death_date",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
       "boxId": "T",
       "concept": "single_parent",
       "sourceId": "brochure-ir"
@@ -1698,6 +2008,30 @@
       "formId": "2042-RICI",
       "boxId": "7GG",
       "concept": "childcare_shared_child_3",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7WN",
+      "concept": "divorce_settlement_paid",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7WO",
+      "concept": "divorce_settlement_total",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7WM",
+      "concept": "divorce_settlement_converted",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042-RICI",
+      "boxId": "7WP",
+      "concept": "divorce_settlement_carried",
       "sourceId": "brochure-ir"
     },
     {

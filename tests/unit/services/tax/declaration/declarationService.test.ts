@@ -54,6 +54,71 @@ describe('declarationService', () => {
         expect(declaration.choices.find(({ id }) => id === 'union')).toMatchObject({ chosen: 'joint', best: 'joint' });
     });
 
+    describe('a year with two returns (TGLA-388)', () => {
+        const cohabiting = { ...married, year: { ...married.year, status: 'single' as const, cohabiting: true } };
+        const statuses = (prepared: Awaited<ReturnType<typeof declarationService.load>>) => prepared.returns.map(({ id, state }) => [id, state]);
+
+        it("prepares the partner's one with their own accounts and income, in the first column", async () => {
+            await householdService.save('FR', '2025', cohabiting);
+            await salary('FR', '2025', 30_000);
+            await salary('FR', '2025', 20_000, 'partner');
+            await rentalYearService.save({ jurisdiction: 'FR', taxYear: '2025', name: 'Flat', kind: 'longTerm', holderId: 'joint', amounts: { rents: 8_000 } });
+            const mine = await declarationService.load('2025', FR);
+            const theirs = await declarationService.load('2025', FR, 'partner');
+            expect([mine.returnId, theirs.returnId]).toEqual(['own', 'partner']);
+            expect(mine.returns.map(({ id, name }) => [id, name])).toEqual([['own', ''], ['partner', 'Alex']]);
+            expect([amountOf(mine, 'other_investment_income'), amountOf(theirs, 'other_investment_income')]).toEqual([130, 70]);
+            expect([amountOf(mine, 'salaries'), amountOf(theirs, 'salaries')]).toEqual([30_000, 20_000]);
+            expect([amountOf(mine, 'furnished_long_term_receipts'), amountOf(theirs, 'furnished_long_term_receipts')]).toEqual([4_000, 4_000]);
+        });
+
+        it('keeps the answers and the progress of each one apart', async () => {
+            await householdService.save('FR', '2025', cohabiting);
+            await declarationService.setAmount('FR', '2025', 'donations', 200);
+            await declarationService.setAmount('FR', '2025', 'donations', 50, 'partner');
+            await declarationService.confirm('2025', FR, 'income', true, 'partner');
+            const mine = await declarationService.load('2025', FR);
+            const theirs = await declarationService.load('2025', FR, 'partner');
+            expect([amountOf(mine, 'donations'), amountOf(theirs, 'donations')]).toEqual([200, 50]);
+            expect(statuses(mine)).toEqual([['own', 'none'], ['partner', 'started']]);
+        });
+
+        it('falls back to the first one when the year has no such return any more', async () => {
+            await householdService.save('FR', '2025', married);
+            const prepared = await declarationService.load('2025', FR, 'partner');
+            expect(prepared.returnId).toBe('own');
+            expect(prepared.returns).toHaveLength(1);
+        });
+
+        it('splits the year of a death between its two returns, by date or by days', async () => {
+            await householdService.save('FR', '2025', { ...married, year: { ...married.year, status: 'widowed', deathDate: '2025-04-10', lastUnion: 'married' } });
+            vi.spyOn(db, 'getUnifiedTransactions').mockReturnValue([
+                interest('t1', 'mine', 100), { ...interest('t2', 'mine', 45), transactionDate: '2025-06-01T00:00:00Z' }, { ...interest('t3', 'ours', 10), transactionDate: '2025-06-01T00:00:00Z' },
+            ]);
+            await salary('FR', '2025', 36_500);
+            await salary('FR', '2025', 9_000, 'partner');
+            await earnedIncomeService.addLine({ jurisdiction: 'FR', taxYear: '2025', kind: 'pension', label: 'Fund', amount: 5_000, source: 'manual', periodStart: '2025-05-01', periodEnd: '2025-12-31' });
+            const before = await declarationService.load('2025', FR);
+            const after = await declarationService.load('2025', FR, 'after');
+            expect(before.returns.map(({ id }) => id)).toEqual(['before', 'after']);
+            // 100 days, then 265; what the person who died received stays whole
+            expect([amountOf(before, 'salaries'), amountOf(before, 'salaries_spouse'), amountOf(before, 'pensions')]).toEqual([10_000, 9_000, undefined]);
+            expect([amountOf(after, 'salaries'), amountOf(after, 'pensions')]).toEqual([26_500, 5_000]);
+            expect([amountOf(before, 'other_investment_income'), amountOf(after, 'other_investment_income')]).toEqual([100, 55]);
+            expect(before.report.period).toEqual({ start: '2025-01-01', end: '2025-04-10' });
+            expect(before.declaration.checks.map(({ key }) => key)).toContain('splitByDays');
+        });
+
+        it('counts who takes the children on both returns', async () => {
+            const kid = { id: 'lou', relation: 'child' as const, name: 'Lou', birthDate: '2015-01-01' };
+            await householdService.save('FR', '2025', { members: [...cohabiting.members, kid], year: { ...cohabiting.year, dependants: [{ memberId: 'lou', care: 'full', childOf: 'both' }] } });
+            await salary('FR', '2025', 20_000);
+            await salary('FR', '2025', 60_000, 'partner');
+            const { declaration } = await declarationService.load('2025', FR);
+            expect(declaration.choices.find(({ id }) => id === 'children')).toMatchObject({ chosen: 'self', best: 'partner' });
+        });
+    });
+
     it('gives a British adult their own accounts, and half of what is shared', async () => {
         await householdService.save('UK', '2025-26', { ...married, year: { ...married.year } });
         await salary('UK', '2025-26', 20_000);

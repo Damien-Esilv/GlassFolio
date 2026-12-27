@@ -20,9 +20,19 @@ const operation = (id: string, amount: number, rawLabel: string): object => ({ i
 
 describe('RentalPanel', () => {
     beforeEach(() => {
-        appStorage.removeItem(RENTAL_YEARS_STORAGE_KEY);
+        // Nothing recorded yet; without the key, the demo shows its studio
+        appStorage.setItem(RENTAL_YEARS_STORAGE_KEY, JSON.stringify({ version: 1, items: [] }));
         sources.operations.mockReset().mockResolvedValue([]);
         sources.loans.mockReset().mockResolvedValue([]);
+    });
+
+    it("adds a home to the partner's name on their own return", async () => {
+        render(<RentalPanel jurisdiction="FR" taxYear="2025" properties={[]} onChange={vi.fn()} covers={[PARTNER_ID]} />);
+        fireEvent.click(await screen.findByText('tax:rental.add'));
+        fireEvent.change(screen.getByLabelText('tax:rental.name'), { target: { value: 'Studio' } });
+        fireEvent.change(field('rents'), { target: { value: '7200' } });
+        fireEvent.click(screen.getByText('tax:rental.save'));
+        await waitFor(() => expect(rentalYearService.ofYear('FR', '2025')).toEqual([expect.objectContaining({ holderId: PARTNER_ID })]));
     });
 
     it('adds a property by hand and tells the page', async () => {
@@ -50,6 +60,13 @@ describe('RentalPanel', () => {
         expect(await line('Maison')).toHaveTextContent('tax:rental.share.none');
         expect(await line('Garage')).toHaveTextContent('tax:rental.share.half');
         appStorage.removeItem(HOUSEHOLD_STORAGE_KEY);
+    });
+
+    it('starts from how the property is let (TGLA-391)', async () => {
+        render(<RentalPanel jurisdiction="FR" taxYear="2025" properties={[{ id: 'p1', name: 'Studio', kind: 'longTerm' }]} onChange={vi.fn()} />);
+        fireEvent.click(await screen.findByRole('button', { name: 'tax:rental.complete' }));
+        expect(await screen.findByLabelText('tax:rental.kind')).toHaveValue('longTerm');
+        expect(screen.getByLabelText('tax:rental.name')).toHaveValue('Studio');
     });
 
     it('takes the bank operations left ticked', async () => {

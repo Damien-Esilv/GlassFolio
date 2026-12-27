@@ -1,9 +1,9 @@
 /**
- * The tax registry the app uses (Epic E55 — TGLA-351): the entries bundled with this version, and nothing else.
+ * The tax registry the app uses (Epic E55 — TGLA-351): the entries bundled with this version, with the corrections
+ * recorded since on this machine (Epic E59 — TGLA-393, rateCorrections.ts).
  *
- * Pure and synchronous: nothing here reads storage or the network. The app never downloads rates, so it does not
- * depend on any server or domain; new rates arrive with a new version (the weekly sync workflow proposes them in a
- * pull request).
+ * Synchronous, and nothing here reads the network: the app asks the official sources itself (taxRateService.ts), at
+ * most once a week, and works the same without them. It depends on no server nor domain of its own.
  */
 import FR_2024 from './data/FR-2024.json';
 import FR_2025 from './data/FR-2025.json';
@@ -11,6 +11,7 @@ import FR_2026 from './data/FR-2026.json';
 import UK_2024_25 from './data/UK-2024-25.json';
 import UK_2025_26 from './data/UK-2025-26.json';
 import UK_2026_27 from './data/UK-2026-27.json';
+import { correctedFor, ratesPrint } from './rateCorrections';
 import {
     RegistryEntrySchema,
     type FrRegistryEntry,
@@ -34,9 +35,29 @@ export function getBundledEntries(): RegistryEntry[] {
     return bundledCache;
 }
 
+type Corrected = { entry: RegistryEntry; applied: number };
+
+/** Corrected entries by country, tax year and year asked, for the corrections in force: built once for each set of them */
+let correctedCache: { print: string; entries: Map<string, Corrected> } = { print: '', entries: new Map() };
+
+function corrected(entry: RegistryEntry, taxYear: string): Corrected {
+    const print = ratesPrint();
+    if (print === '') return { entry, applied: 0 };
+    if (correctedCache.print !== print) correctedCache = { print, entries: new Map() };
+    const key = `${keyOf(entry)}:${taxYear}`;
+    const known = correctedCache.entries.get(key);
+    if (known) return known;
+    const own = correctedFor(entry, entry.taxYear);
+    // A year the app does not know yet: the rules of the last one, then what is already known of it
+    const next = taxYear === entry.taxYear ? { entry: own.entry, applied: 0 } : correctedFor(own.entry, taxYear);
+    const result = { entry: next.entry, applied: own.applied + next.applied };
+    correctedCache.entries.set(key, result);
+    return result;
+}
+
 /** Every entry, sorted by country then tax year. */
 export function getRegistryEntries(): Array<{ entry: RegistryEntry }> {
-    return getBundledEntries().map(entry => ({ entry })).sort((a, b) => keyOf(a.entry).localeCompare(keyOf(b.entry)));
+    return getBundledEntries().map(entry => ({ entry: corrected(entry, entry.taxYear).entry })).sort((a, b) => keyOf(a.entry).localeCompare(keyOf(b.entry)));
 }
 
 /** Tax years with an entry, oldest first. */
@@ -60,13 +81,14 @@ export function listRegistryBoxes(country: RegistryCountry, taxYear: string): Re
  * `carriedOver`), else the earliest known one. Undefined only when the country has no entry at all.
  */
 export function resolveRegistryEntry<C extends RegistryCountry>(country: C, taxYear: string): { entry: EntryOf<C>; carriedOver: boolean } | undefined {
-    const candidates = getRegistryEntries().filter(({ entry }) => entry.countryCode === country);
-    if (candidates.length === 0) return undefined;
-    const exact = candidates.find(({ entry }) => entry.taxYear === taxYear);
-    if (exact) return { entry: exact.entry as EntryOf<C>, carriedOver: false };
-    const before = candidates.filter(({ entry }) => entry.taxYear < taxYear);
-    const picked = before.length > 0 ? before[before.length - 1] : candidates[0];
-    return { entry: picked.entry as EntryOf<C>, carriedOver: true };
+    const picked = pickBundled(country, taxYear);
+    return picked && { entry: corrected(picked, taxYear).entry as EntryOf<C>, carriedOver: picked.taxYear !== taxYear };
+}
+
+/** The bundled entry a tax year is read from, before any correction. */
+export function pickBundled(country: RegistryCountry, taxYear: string): RegistryEntry | undefined {
+    const candidates = getBundledEntries().filter(entry => entry.countryCode === country).sort((a, b) => a.taxYear.localeCompare(b.taxYear));
+    return candidates.find(entry => entry.taxYear === taxYear) ?? candidates.filter(entry => entry.taxYear < taxYear).at(-1) ?? candidates[0];
 }
 
 export interface RegistryInfo {
@@ -79,6 +101,8 @@ export interface RegistryInfo {
     carriedOver: boolean;
     /** Most recent verification date among the entry's sources */
     lastVerifiedAt: string;
+    /** How many of its values were corrected since this version of the app; absent when none */
+    corrections?: number;
     sources: RegistrySource[];
 }
 
@@ -87,6 +111,8 @@ export function getRegistryInfo(country: RegistryCountry, taxYear: string): Regi
     const resolved = resolveRegistryEntry(country, taxYear);
     if (!resolved) return undefined;
     const { entry, carriedOver } = resolved;
+    const bundled = pickBundled(country, taxYear);
+    const applied = bundled ? corrected(bundled, taxYear).applied : 0;
     const lastVerifiedAt = entry.sources.map(source => source.lastVerifiedAt).sort().at(-1) ?? entry.period.start;
     return {
         countryCode: country,
@@ -96,6 +122,7 @@ export function getRegistryInfo(country: RegistryCountry, taxYear: string): Regi
         status: entry.status,
         carriedOver,
         lastVerifiedAt,
+        ...(applied > 0 ? { corrections: applied } : {}),
         sources: entry.sources,
     };
 }

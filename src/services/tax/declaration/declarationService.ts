@@ -12,17 +12,20 @@ import { buildLedger, QTY_EPSILON } from '../../portfolio/positionLedger';
 import { realEstateDetailsOf } from '../../portfolio/realEstate';
 import { localDay } from '../../portfolio/valuationHistory';
 import { taxDocumentService } from '../documents/taxDocumentService';
-import { holderShare, JOINT_ID, PARTNER_ID, SELF_ID } from '../household/household';
+import { daysOf, hasPartner, holderShare, isPartnerId, isUnion, partnerIdOf, SELF_ID, type HouseholdMember, type HouseholdYear } from '../household/household';
 import { householdService } from '../household/householdService';
 import { earnedIncomeService } from '../income/earnedIncomeService';
 import type { TaxReport } from '../engine/report';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
+import type { ReturnId, ReturnPlan } from '../jurisdictions/types';
 import { listRegistryBoxes } from '../registry/loadRegistry';
 import type { RentalAmounts, RentalYear } from '../rental/rentalYear';
+import { appliedChanges, supposing, type RateChange } from '../registry/rateCorrections';
 import { rentalYearService } from '../rental/rentalYearService';
-import { TaxProfileMissingError, taxReportService } from '../taxReportService';
+import { TaxProfileMissingError, taxReportService, type ReturnScope } from '../taxReportService';
+import { windfallService } from '../windfall/windfallService';
 import { yearStore, type YearRecord } from '../yearStore';
-import type { AppAmount, Declaration, DeclarationAnswers, DeclarationContext, DeclarationStep, ReturnData } from './declaration';
+import type { AppAmount, Declaration, DeclarationAnswers, DeclarationContext, DeclarationStep } from './declaration';
 
 export const DECLARATIONS_STORAGE_KEY = 'glassfolio_tax_declarations';
 
@@ -51,6 +54,11 @@ export interface PreparedDeclaration {
     declaration: Declaration;
     answers: DeclarationAnswers;
     progress: DeclarationProgress;
+    /** The return shown, among those of the year: two when a couple files apart, or when one of them died */
+    returnId: ReturnId;
+    /** Whose income and accounts it covers, and which part of the year */
+    scope: ReturnScope;
+    returns: Array<{ id: ReturnId; name: string; state: DeclarationProgress['state']; total: number; completedAt?: string }>;
     /** The report it starts from: disposals, anomalies, prices to complete */
     report: TaxReport;
     /** Let properties of the portfolio, and the institutions a statement can come from */
@@ -61,8 +69,12 @@ export interface PreparedDeclaration {
 const isObject = (value: unknown): boolean => typeof value === 'object' && value !== null;
 const store = yearStore<DeclarationRecord>(DECLARATIONS_STORAGE_KEY, item => isObject(item.amounts) && Array.isArray(item.keepApp) && isObject(item.choices) && isObject(item.confirmed));
 
-function recordOf(jurisdiction: JurisdictionId, taxYear: string): DeclarationRecord {
-    return store.ofYear(jurisdiction, taxYear)[0] ?? { id: `${jurisdiction}:${taxYear}`, jurisdiction, taxYear, amounts: {}, keepApp: [], choices: {}, confirmed: {} };
+/** The two returns of a year each keep their own answers; the first one keeps the place the only one has */
+const SECOND_RETURNS: ReadonlySet<ReturnId> = new Set<ReturnId>(['partner', 'after']);
+
+function recordOf(jurisdiction: JurisdictionId, taxYear: string, returnId?: ReturnId): DeclarationRecord {
+    const id = `${jurisdiction}:${taxYear}${returnId && SECOND_RETURNS.has(returnId) ? `:${returnId}` : ''}`;
+    return store.ofYear(jurisdiction, taxYear).find(record => record.id === id) ?? { id, jurisdiction, taxYear, amounts: {}, keepApp: [], choices: {}, confirmed: {} };
 }
 
 /** A short print of some figures (FNV-1a): enough to see that they changed. */
@@ -114,107 +126,173 @@ function progressOf(declaration: Declaration, record: DeclarationRecord, househo
     };
 }
 
-/** Let properties of a return: those its members hold, and half of what both partners own when they file apart. */
-function rentalsFor(rentals: readonly RentalYear[], members: readonly string[] | null): RentalYear[] {
+/** A return just confirmed or changed, its state among the year's returns included. */
+function withProgress(prepared: PreparedDeclaration, progress: DeclarationProgress): PreparedDeclaration {
+    const { state, completedAt } = progress;
+    const returns = prepared.returns.map(item => (item.id === prepared.returnId ? { id: item.id, name: item.name, total: item.total, state, ...(completedAt ? { completedAt } : {}) } : item));
+    return { ...prepared, progress, returns };
+}
+
+/** Let properties of a return: those its members hold, half of what both partners own when they file apart, and the days it covers. */
+function rentalsFor(rentals: readonly RentalYear[], members: readonly string[] | null, partOfYear: number): RentalYear[] {
     if (!members) return [...rentals];
     return rentals.flatMap(rental => {
-        const share = holderShare(rental.holderId, members);
+        const held = holderShare(rental.holderId, members);
+        const share = held * partOfYear;
         if (share === 0) return [];
         if (share === 1) return [rental];
         const amounts = Object.fromEntries(Object.entries(rental.amounts).map(([field, amount]) => [field, Math.round(amount * share * 100) / 100])) as RentalAmounts;
-        return [{ ...rental, amounts, ...(rental.holderId === JOINT_ID ? { holderId: members[0] } : {}) }];
+        return [{ ...rental, amounts, ...(held < 1 ? { holderId: members[0] } : {}) }];
     });
 }
 
-/** Let properties held in the portfolio, and whether a loan is linked to each. */
-async function letProperties(): Promise<DeclarationContext['properties'][number][]> {
+/** Let properties the members of a return hold in the portfolio, and whether a loan is linked to each. */
+async function letProperties(jurisdiction: JurisdictionId, members: readonly string[] | null): Promise<DeclarationContext['properties'][number][]> {
     const instruments = db.getInstruments().filter(instrument => realEstateDetailsOf(instrument)?.propertyType === 'rental');
     if (instruments.length === 0) return [];
-    const held = new Set([...buildLedger(db.getUnifiedTransactions()).values()].filter(entry => entry.state.quantity > QTY_EPSILON).map(entry => entry.lastTx.instrumentId));
+    const holders = new Map(db.getAccounts().map(({ id, holderId }) => [id, holderId]));
+    const held = new Set([...buildLedger(db.getUnifiedTransactions()).values()]
+        .filter(entry => entry.state.quantity > QTY_EPSILON && (!members || holderShare(holders.get(entry.lastTx.accountId), members) > 0)).map(entry => entry.lastTx.instrumentId));
     const loans = new Set((await liabilityService.list()).map(({ liability }) => liability.linkedInstrumentId));
-    return instruments.filter(({ id }) => held.has(id)).map(({ id, name }) => ({ id, name, hasLoan: loans.has(id) }));
+    return instruments.filter(({ id }) => held.has(id)).map(instrument => ({ id: instrument.id, name: instrument.name, hasLoan: loans.has(instrument.id), kind: getJurisdiction(jurisdiction).rentalKindOf(realEstateDetailsOf(instrument)?.letting) }));
+}
+
+/** What every return of a year has in common */
+interface YearToDeclare {
+    jurisdiction: JurisdictionId;
+    taxYear: string;
+    profile: FiscalProfile | undefined;
+    resolved: NonNullable<ReturnType<typeof taxReportService.resolveProfile>>;
+    household: HouseholdYear | null;
+    householdMembers: HouseholdMember[];
+    /** Rates to prepare it with instead of the ones in force: what a change does (TGLA-393) */
+    rates?: readonly RateChange[];
+}
+
+/** What a return covers; everything while the household is unknown. */
+const scopeOf = (plan: ReturnPlan | null): ReturnScope => ({
+    members: plan?.members ?? null, household: plan?.household ?? null,
+    ...(plan && plan.main !== SELF_ID ? { main: plan.main } : {}), ...(plan?.period ? { period: plan.period } : {}),
+});
+
+/** Everything one return of the year is prepared from. */
+async function gather(plan: ReturnPlan | null, year: YearToDeclare): Promise<DeclarationContext> {
+    const { jurisdiction, taxYear, profile, resolved, household, householdMembers, rates } = year;
+    const module = getJurisdiction(jurisdiction);
+    const window = module.taxYear.window(taxYear)!;
+    const scope: ReturnScope = { ...scopeOf(plan), ...(rates ? { rates } : {}) };
+    const spotting = module.declaration.spotted;
+    const [report, properties, items] = await Promise.all([
+        taxReportService.getTaxReport(taxYear, profile, scope),
+        letProperties(jurisdiction, scope.members),
+        Object.keys(spotting).length > 0 ? cashflowPlanningService.getTaxItems(taxYear, profile ?? {}, module.currency, scope) : null,
+    ]);
+    const spotted = (items?.items ?? []).flatMap((item): AppAmount[] => {
+        const concept = spotting[item.kind];
+        // Above its cap, an aid donation is already counted with the general ones
+        const amount = item.kind === 'donations_aid' ? item.base : item.paid;
+        return concept && amount > 0 ? [{ concept, amount, estimated: true }] : [];
+    });
+    const accounts = db.getAccounts();
+    const mine = accounts.filter(({ holderId }) => !scope.members || holderShare(holderId, scope.members) > 0);
+    // Documents are the user's, but for the statements of an institution where only their partner has an account
+    const theirs = plan?.id === 'partner';
+    const isPartners = (instituteId?: string): boolean => {
+        const there = accounts.filter(account => account.instituteId === instituteId);
+        return there.length > 0 && there.every(({ holderId }) => holderId !== undefined && isPartnerId(holderId));
+    };
+    const separate = theirs || (plan?.id === 'own' && Boolean(household) && !scope.members?.some(isPartnerId));
+    const documents = taxDocumentService.ofYear(jurisdiction, taxYear).filter(({ instituteId }) => !separate || isPartners(instituteId) === theirs);
+    const previous = module.taxYear.containing(new Date(Date.parse(`${window.start}T00:00:00Z`) - 24 * 3600 * 1000).toISOString().slice(0, 10));
+    const earlier = theirs ? [] : taxDocumentService.ofYear(jurisdiction, previous);
+    const partnerId = household ? partnerIdOf(household) : null;
+    const partnerIncome = household && partnerId && hasPartner(household) && !scope.members?.includes(partnerId) && !theirs ? earnedIncomeService.yearSummary(jurisdiction, taxYear, [partnerId]) : undefined;
+    const record = recordOf(jurisdiction, taxYear, plan?.id);
+    return {
+        report,
+        earnedIncome: earnedIncomeService.yearSummary(jurisdiction, taxYear, scope.members, plan?.period),
+        rentals: rentalsFor(rentalYearService.ofYear(jurisdiction, taxYear), scope.members, plan?.period ? daysOf(plan.period) / daysOf(window) : 1),
+        members: scope.members,
+        taxYear,
+        profile: taxReportService.profileOf(profile, taxYear, scope) ?? resolved.profile,
+        subdivisionId: resolved.subdivisionId,
+        householdMembers,
+        household: scope.household,
+        ...(plan ? { main: plan.main } : {}),
+        ...(plan?.period ? { period: plan.period } : {}),
+        birthDates: householdService.birthDates(jurisdiction, taxYear),
+        documents,
+        previousNotice: earlier.find(({ kind }) => kind === 'fr_assessment') ?? earlier.find(({ kind }) => kind === 'fr_return'),
+        spotted,
+        windfalls: windfallService.ofYear(jurisdiction, taxYear, scope.members, plan?.period),
+        accounts: mine.map(({ id, instituteId, wrapperType }) => ({ id, instituteId, wrapper: wrapperType ?? '' })),
+        institutions: db.getInstitutes().map(({ id, name, type, country }) => ({ id, name, type, ...(country ? { country } : {}) })),
+        properties,
+        answers: { amounts: record.amounts, keepApp: record.keepApp, choices: record.choices },
+        ...(partnerIncome ? { partnerIncome } : {}),
+    };
 }
 
 export const declarationService = {
-    /** The return of a year from everything known today, with the user's answers and how far they are. */
-    async load(taxYear: string, profile: FiscalProfile | undefined): Promise<PreparedDeclaration> {
+    /**
+     * A return of a year from everything known today, with the user's answers and how far they are. A year can have two
+     * (a couple who files apart, a death): `returnId` picks one, the first by default. `rates`: see rateEffect.ts.
+     */
+    async load(taxYear: string, profile: FiscalProfile | undefined, returnId?: ReturnId, rates?: readonly RateChange[]): Promise<PreparedDeclaration> {
         const resolved = taxReportService.resolveProfile(profile);
         if (!resolved) throw new TaxProfileMissingError();
-        const { jurisdiction, subdivisionId } = resolved;
+        const { jurisdiction } = resolved;
         const module = getJurisdiction(jurisdiction);
-        const window = module.taxYear.window(taxYear);
-        if (!window) throw new Error(`Unknown tax year ${taxYear}`);
-        const spec = module.declaration;
+        if (!module.taxYear.window(taxYear)) throw new Error(`Unknown tax year ${taxYear}`);
         const household = householdService.yearOf(jurisdiction, taxYear);
         const householdMembers = householdService.members();
-        const allRentals = rentalYearService.ofYear(jurisdiction, taxYear);
-        const dataOf = async (members: readonly string[] | null, only?: readonly string[]): Promise<ReturnData> => ({
-            report: await taxReportService.getTaxReport(taxYear, profile, only),
-            earnedIncome: earnedIncomeService.yearSummary(jurisdiction, taxYear, members),
-            rentals: rentalsFor(allRentals, members),
-            members,
-        });
-        const couple = household?.status === 'married' || household?.status === 'civil_partnership';
-        const apart = Boolean(couple && household?.unionDate && household.filing === 'own' && module.household.questions.includes('separateReturns'));
-        const dependants = household ? module.household.returnMembers({ ...household, separateReturns: true, unionDate: household.unionDate ?? window.start }) : [];
-        const together = [SELF_ID, PARTNER_ID, ...dependants.filter(id => id !== SELF_ID && id !== PARTNER_ID)];
+        const year: YearToDeclare = { jurisdiction, taxYear, profile, resolved, household, householdMembers, ...(rates ? { rates } : {}) };
+        const plansOf = (facts: HouseholdYear): ReturnPlan[] => module.household.returns(householdMembers, facts, taxYear);
 
-        const [data, properties, items, union] = await Promise.all([
-            dataOf(taxReportService.returnMembers(jurisdiction, taxYear)),
-            letProperties(),
-            Object.keys(spec.spotted).length > 0 ? cashflowPlanningService.getTaxItems(taxYear, profile ?? {}, module.currency) : null,
-            apart
-                ? Promise.all([dataOf(together, together), dataOf(dependants, dependants), dataOf([PARTNER_ID], [PARTNER_ID])]).then(([joint, own, partner]) => ({ joint, own, partner }))
-                : undefined,
-        ]);
-        const spotted = (items?.items ?? []).flatMap((item): AppAmount[] => {
-            const concept = spec.spotted[item.kind];
-            // Above its cap, an aid donation is already counted with the general ones
-            const amount = item.kind === 'donations_aid' ? item.base : item.paid;
-            return concept && amount > 0 ? [{ concept, amount, estimated: true }] : [];
+        const plans = household ? plansOf(household) : [];
+        // Two people of one home are compared together, whichever way they file
+        const apart = household ? plansOf({ ...household, separateReturns: true }) : [];
+        const joint = household?.unionDate && isUnion(household.status) ? plansOf({ ...household, separateReturns: false })[0] : undefined;
+        const compared = apart.length === 2 && apart[1].id === 'partner';
+        const contexts = await Promise.all((compared ? [...apart, ...(joint ? [joint] : [])] : plans.length > 0 ? plans : [null]).map(plan => gather(plan, year)));
+        const couple = compared && household ? { year: household, own: contexts[0], partner: contexts[1], ...(joint ? { joint: contexts[2] } : {}) } : undefined;
+        const filed = compared && plans.length === 1 && joint ? [contexts[2]] : compared ? contexts.slice(0, 2) : contexts;
+
+        const nameOf = (plan: ReturnPlan): string => (plan.id === 'partner' ? householdMembers.find(({ id }) => id === plan.main)?.name ?? '' : '');
+        const all = filed.map((context, index) => {
+            const plan = plans[index];
+            const declaration = supposing(rates ?? appliedChanges(), () => module.declaration.build({ ...context, ...(couple ? { couple } : {}) }));
+            return { id: plan?.id ?? 'own', name: plan ? nameOf(plan) : '', context, declaration, progress: progressOf(declaration, recordOf(jurisdiction, taxYear, plan?.id), household) };
         });
-        const previous = module.taxYear.containing(new Date(Date.parse(`${window.start}T00:00:00Z`) - 24 * 3600 * 1000).toISOString().slice(0, 10));
-        const earlier = taxDocumentService.ofYear(jurisdiction, previous);
-        const partnerIncome = couple && !data.members?.includes(PARTNER_ID) ? earnedIncomeService.yearSummary(jurisdiction, taxYear, [PARTNER_ID]) : undefined;
-        const record = recordOf(jurisdiction, taxYear);
-        const answers: DeclarationAnswers = { amounts: record.amounts, keepApp: record.keepApp, choices: record.choices };
-        const institutions = db.getInstitutes().map(({ id, name, type, country }) => ({ id, name, type, ...(country ? { country } : {}) }));
-        const declaration = spec.build({
-            ...data,
-            taxYear,
-            profile: taxReportService.profileOf(profile, taxYear) ?? resolved.profile,
-            subdivisionId,
-            householdMembers,
-            household,
-            birthDates: householdService.birthDates(jurisdiction, taxYear),
-            documents: taxDocumentService.ofYear(jurisdiction, taxYear),
-            previousNotice: earlier.find(({ kind }) => kind === 'fr_assessment') ?? earlier.find(({ kind }) => kind === 'fr_return'),
-            spotted,
-            accounts: db.getAccounts().map(({ id, instituteId, wrapperType }) => ({ id, instituteId, wrapper: wrapperType ?? '' })),
-            institutions,
-            properties,
-            answers,
-            ...(partnerIncome ? { partnerIncome } : {}),
-            ...(union ? { union } : {}),
-        });
-        return { declaration, answers, progress: progressOf(declaration, record, household), report: data.report, properties, institutions };
+        const shown = all.find(({ id }) => id === returnId) ?? all[0];
+        return {
+            declaration: shown.declaration,
+            answers: shown.context.answers,
+            progress: shown.progress,
+            returnId: shown.id,
+            scope: scopeOf(plans.find(({ id }) => id === shown.id) ?? null),
+            returns: all.map(({ id, name, declaration, progress: { state, completedAt } }) => ({ id, name, state, total: declaration.tax.total, ...(completedAt ? { completedAt } : {}) })),
+            report: shown.context.report,
+            properties: shown.context.properties,
+            institutions: shown.context.institutions,
+        };
     },
 
     /** An amount typed for a box, or null to go back to what the app and the documents say. False when it is refused. */
-    async setAmount(jurisdiction: JurisdictionId, taxYear: string, concept: string, amount: number | null): Promise<boolean> {
+    async setAmount(jurisdiction: JurisdictionId, taxYear: string, concept: string, amount: number | null, returnId?: ReturnId): Promise<boolean> {
         await delay(80);
         if (!getJurisdiction(jurisdiction).taxYear.window(taxYear) || !listRegistryBoxes(jurisdiction, taxYear).some(box => box.concept === concept)) return false;
         if (amount !== null && (!Number.isFinite(amount) || amount < 0)) return false;
-        const record = recordOf(jurisdiction, taxYear);
+        const record = recordOf(jurisdiction, taxYear, returnId);
         const { [concept]: _previous, ...amounts } = record.amounts;
         store.put({ ...record, amounts: amount === null ? amounts : { ...amounts, [concept]: Math.round(amount * 100) / 100 } });
         return true;
     },
 
     /** Prefers the app's figure of a box to the document's, or the other way round. */
-    async keepAppAmount(jurisdiction: JurisdictionId, taxYear: string, concept: string, keep: boolean): Promise<void> {
+    async keepAppAmount(jurisdiction: JurisdictionId, taxYear: string, concept: string, keep: boolean, returnId?: ReturnId): Promise<void> {
         await delay(50);
-        const record = recordOf(jurisdiction, taxYear);
+        const record = recordOf(jurisdiction, taxYear, returnId);
         const others = record.keepApp.filter(item => item !== concept);
         store.put({ ...record, keepApp: keep ? [...others, concept] : others });
     },
@@ -223,32 +301,32 @@ export const declarationService = {
      * Takes an option of a choice, or null for the cheapest one. The boxes it moves are the user's own doing: the steps
      * already confirmed stay so, except the choices themselves.
      */
-    async choose(taxYear: string, profile: FiscalProfile | undefined, id: string, value: string | null): Promise<PreparedDeclaration> {
+    async choose(taxYear: string, profile: FiscalProfile | undefined, id: string, value: string | null, returnId?: ReturnId): Promise<PreparedDeclaration> {
         await delay(50);
-        const { declaration: { jurisdiction }, progress } = await declarationService.load(taxYear, profile);
-        const record = recordOf(jurisdiction, taxYear);
+        const { declaration: { jurisdiction }, progress, returnId: shown } = await declarationService.load(taxYear, profile, returnId);
+        const record = recordOf(jurisdiction, taxYear, shown);
         const { [id]: _previous, ...choices } = record.choices;
         store.put({ ...record, choices: value === null ? choices : { ...choices, [id]: value } });
-        const prepared = await declarationService.load(taxYear, profile);
+        const prepared = await declarationService.load(taxYear, profile, returnId);
         const household = householdService.yearOf(jurisdiction, taxYear);
         const kept = progress.steps.filter(step => step.id !== 'best' && step.status === 'confirmed').map(step => [step.id, confirmationOf(prepared.declaration, step.id, household)] as const);
-        const current = recordOf(jurisdiction, taxYear);
+        const current = recordOf(jurisdiction, taxYear, shown);
         const next: DeclarationRecord = { ...current, confirmed: { ...current.confirmed, ...Object.fromEntries(kept) } };
         store.put(next);
-        return { ...prepared, progress: progressOf(prepared.declaration, next, household) };
+        return withProgress(prepared, progressOf(prepared.declaration, next, household));
     },
 
     /** Confirms a step on the figures of the moment, or opens it again. */
-    async confirm(taxYear: string, profile: FiscalProfile | undefined, step: ConfirmedStep, confirmed: boolean = true): Promise<PreparedDeclaration> {
-        const prepared = await declarationService.load(taxYear, profile);
-        const { jurisdiction } = prepared.declaration;
+    async confirm(taxYear: string, profile: FiscalProfile | undefined, step: ConfirmedStep, confirmed: boolean = true, returnId?: ReturnId): Promise<PreparedDeclaration> {
+        const prepared = await declarationService.load(taxYear, profile, returnId);
+        const { declaration: { jurisdiction }, returnId: shown } = prepared;
         const household = householdService.yearOf(jurisdiction, taxYear);
-        const record = recordOf(jurisdiction, taxYear);
+        const record = recordOf(jurisdiction, taxYear, shown);
         const { [step]: _previous, ...others } = record.confirmed;
         const { completedAt: _completedAt, ...kept } = record;
         const next: DeclarationRecord = { ...kept, confirmed: confirmed ? { ...others, [step]: confirmationOf(prepared.declaration, step, household) } : others };
         if (progressOf(prepared.declaration, next, household).state === 'ready') next.completedAt = localDay();
         store.put(next);
-        return { ...prepared, progress: progressOf(prepared.declaration, next, household) };
+        return withProgress(prepared, progressOf(prepared.declaration, next, household));
     },
 };

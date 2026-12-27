@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircle, Download } from 'lucide-react';
 import Button from '../../Button';
 import { FormSheetsView, useReportFormat } from '../TaxReportView';
+import { usePersonName } from '../../../hooks/usePersonName';
 import type { CalcStep } from '../../../services/tax/engine/report';
 import { getJurisdiction } from '../../../services/tax/jurisdictions';
 import { saveBlob } from '../../../services/files/saveBlob';
 import { formatLocalizedDay } from '../../../utils/date';
-import { Card, LineList, OfficialLink, usePersonName, type StepProps } from './shared';
+import { Card, LineList, OfficialLink, type StepProps } from './shared';
 
 /** « Less €0 of charges and €0 of allowances » helps nobody. */
 const saysSomething = ({ params = {} }: CalcStep): boolean => {
@@ -18,7 +19,7 @@ const saysSomething = ({ params = {} }: CalcStep): boolean => {
 
 export const SummaryStep: React.FC<StepProps> = ({ prepared }) => {
     const { t, i18n } = useTranslation();
-    const { declaration, progress, report } = prepared;
+    const { declaration, progress, report, returnId, returns } = prepared;
     const { jurisdiction, taxYear, tax, currency } = declaration;
     const { money, params, step } = useReportFormat(currency, { wholeAmounts: true });
     const personName = usePersonName();
@@ -34,8 +35,9 @@ export const SummaryStep: React.FC<StepProps> = ({ prepared }) => {
             const bytes = await buildTaxReportPdf(report, {
                 t: (key, options) => t(key, options ?? {}), money, params,
                 date: iso => formatLocalizedDay(iso, i18n.language), language: i18n.language, today: formatLocalizedDay(new Date().toISOString(), i18n.language), person: personName,
+                ...(returns.length > 1 ? { returnName: t(`tax:prepare.returns.${returnId}`, { name: returns.find(({ id }) => id === returnId)?.name || t('tax:earnedIncome.partner') }) } : {}),
             }, declaration);
-            saveBlob(new Blob([bytes.slice().buffer], { type: 'application/pdf' }), `glassfolio-tax-return-${jurisdiction.toLowerCase()}-${taxYear}.pdf`);
+            saveBlob(new Blob([bytes.slice().buffer], { type: 'application/pdf' }), `glassfolio-tax-return-${jurisdiction.toLowerCase()}-${taxYear}${returns.length > 1 ? `-${returnId}` : ''}.pdf`);
             setPdf('idle');
         } catch {
             setPdf('failed');

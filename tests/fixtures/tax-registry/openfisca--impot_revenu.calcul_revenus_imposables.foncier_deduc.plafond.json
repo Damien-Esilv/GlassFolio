@@ -1,0 +1,9 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.foncier_deduc.plafond",
+  "values": {
+    "1993-01-01": 50000,
+    "1995-01-01": 70000,
+    "2001-01-01": 10700
+  },
+  "lastValueStillValidOn": null
+}

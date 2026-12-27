@@ -4,11 +4,13 @@
  * value, and the full acquisition cost (price, notary fees, works) counts for the same share.
  * SCPI parts are bought by the unit, like a fund.
  */
-import type { DwellingType, Instrument, PropertyType, RealEstateDetails } from '../../types';
+import type { DwellingType, Instrument, PropertyLetting, PropertyType, RealEstateDetails } from '../../types';
 
 export const PROPERTY_TYPES: readonly PropertyType[] = ['main_residence', 'rental', 'secondary', 'land', 'parking', 'scpi'];
 
 export const DWELLING_TYPES: readonly DwellingType[] = ['apartment', 'house'];
+
+export const PROPERTY_LETTINGS: readonly PropertyLetting[] = ['unfurnished', 'furnished', 'tourist'];
 
 /** Kinds of property that are a dwelling: a flat or a house, with a local price per m² and a price index. */
 export const isDwelling = (propertyType: PropertyType): boolean =>
@@ -18,6 +20,7 @@ export const isDwelling = (propertyType: PropertyType): boolean =>
 export interface RealEstateInput {
     propertyType: PropertyType;
     dwelling?: DwellingType;
+    letting?: PropertyLetting;
     commune?: string;
     postalCode?: string;
     inseeCode?: string;
@@ -26,7 +29,7 @@ export interface RealEstateInput {
     worksCost?: number;
 }
 
-export type RealEstateError = 'invalid_property_type' | 'invalid_dwelling' | 'invalid_surface' | 'invalid_amount' | 'invalid_postal_code' | 'invalid_insee_code';
+export type RealEstateError = 'invalid_property_type' | 'invalid_dwelling' | 'invalid_letting' | 'invalid_surface' | 'invalid_amount' | 'invalid_postal_code' | 'invalid_insee_code';
 
 const MAX_COMMUNE = 80;
 /** French postal code: five digits */
@@ -40,6 +43,7 @@ const positiveOrAbsent = (value: number | undefined): boolean => value === undef
 export function buildRealEstateDetails(input: RealEstateInput): { ok: true; details: RealEstateDetails } | { ok: false; error: RealEstateError } {
     if (!PROPERTY_TYPES.includes(input.propertyType)) return { ok: false, error: 'invalid_property_type' };
     if (input.dwelling !== undefined && !DWELLING_TYPES.includes(input.dwelling)) return { ok: false, error: 'invalid_dwelling' };
+    if (input.letting !== undefined && !PROPERTY_LETTINGS.includes(input.letting)) return { ok: false, error: 'invalid_letting' };
     if (input.surfaceM2 !== undefined && !(Number.isFinite(input.surfaceM2) && input.surfaceM2 > 0)) return { ok: false, error: 'invalid_surface' };
     if (!positiveOrAbsent(input.notaryFees) || !positiveOrAbsent(input.worksCost)) return { ok: false, error: 'invalid_amount' };
     const postalCode = input.postalCode?.trim();
@@ -54,6 +58,7 @@ export function buildRealEstateDetails(input: RealEstateInput): { ok: true; deta
             kind: 'real_estate',
             propertyType: input.propertyType,
             ...(isDwelling(input.propertyType) && input.dwelling ? { dwelling: input.dwelling } : {}),
+            ...(input.propertyType === 'rental' && input.letting ? { letting: input.letting } : {}),
             // A part of SCPI has no address, area, notary or works of its own
             ...(!scpi && commune ? { commune } : {}),
             ...(!scpi && postalCode ? { postalCode } : {}),

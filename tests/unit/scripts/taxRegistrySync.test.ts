@@ -29,8 +29,9 @@ describe('tax registry sync (TGLA-353)', () => {
         expect(result.changed).toBe(false);
         expect(result.newDifferences).toEqual([]);
         expect(result.changedPages).toEqual([]);
-        // The one known difference: OpenFisca dates the 10.6 % CSG on capital gains from 2026, the LFSS from 2025
-        expect(result.differences.map((d: { taxYear: string; path: string }) => `${d.taxYear} ${d.path}`)).toEqual(['2025 socialContributions.csgCapitalGains']);
+        // Known differences, each explained: OpenFisca is late on some amounts of 2025, and dates two changes otherwise
+        expect(result.differences.map((d: { taxYear: string; path: string }) => `${d.taxYear} ${d.path}`)).toContain('2025 socialContributions.csgCapitalGains');
+        expect(readReviewed().differences.filter((d: { reason: string }) => d.reason.length < 40)).toEqual([]);
         expect(renderReport(result)).toContain('Every value matches');
     });
 
@@ -62,7 +63,7 @@ describe('tax registry sync (TGLA-353)', () => {
         const reviewed = readReviewed();
         expect(reviewed.differences[0].reason).toContain('LFSS 2026');
         const withoutNote = await run(FIXTURES, { ...reviewed, differences: [] });
-        expect(withoutNote.newDifferences).toHaveLength(1);
+        expect(withoutNote.newDifferences).toHaveLength(reviewed.differences.length);
         expect(withoutNote.nextReviewed.differences[0].reason).toBe('To review');
         const gone = { country: 'FR', taxYear: '2024', path: 'pfu.incomeTax', registry: 0.128, official: 0.2, officialSource: 'x', officialCheckedUpTo: null, reason: 'Old note' };
         const result = await run(FIXTURES, { ...reviewed, differences: [...reviewed.differences, gone] });

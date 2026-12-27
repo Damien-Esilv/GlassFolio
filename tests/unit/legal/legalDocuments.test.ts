@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { LEGAL_CONTACT_EMAIL, SUBPROCESSOR_IDS } from '../../../src/config/legal';
-import { AI_AND_MARKET_ORIGINS, CONNECTOR_DIRECT_ORIGINS, PUBLIC_DATA_ORIGINS, RELEASE_CHECK_ORIGINS, USER_KEY_ORIGINS } from '../../../server/securityHeaders.mjs';
+import { AI_AND_MARKET_ORIGINS, CONNECTOR_DIRECT_ORIGINS, PUBLIC_DATA_ORIGINS, RELEASE_CHECK_ORIGINS, TAX_RATE_ORIGINS, USER_KEY_ORIGINS } from '../../../server/securityHeaders.mjs';
 import { RELAY_PROVIDERS } from '../../../server/connectorRelaySpec.mjs';
 
 type Section = { id: string; title: string; paragraphs?: string[]; items?: string[]; table?: string };
@@ -40,6 +40,8 @@ const SERVICE_NAMES: Record<string, string> = {
   'geo.api.gouv.fr': 'geo.api.gouv.fr',
   'tabular-api.data.gouv.fr': 'data.gouv.fr',
   'bdm.insee.fr': 'Insee',
+  'api.fr.openfisca.org': 'OpenFisca',
+  'www.gov.uk': 'GOV.UK',
   'api.watchcharts.com': 'WatchCharts',
   'api.etherscan.io': 'Etherscan',
   'api.github.com': 'GitHub',
@@ -49,7 +51,7 @@ const SERVICE_NAMES: Record<string, string> = {
   'query1.finance.yahoo.com': 'Yahoo Finance',
 };
 const CALLED_HOSTS: string[] = [
-  ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...USER_KEY_ORIGINS, ...RELEASE_CHECK_ORIGINS,
+  ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...TAX_RATE_ORIGINS, ...USER_KEY_ORIGINS, ...RELEASE_CHECK_ORIGINS,
   ...Object.values(RELAY_PROVIDERS).map(provider => provider.origin),
 ].map(origin => new URL(origin).hostname);
 

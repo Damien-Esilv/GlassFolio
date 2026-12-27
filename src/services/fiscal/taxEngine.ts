@@ -76,6 +76,8 @@ export interface TaxSummaryOptions {
     rateToEur?: RateLookup;
     /** Market prices in euros on the days the crypto calculation needs them (TGLA-358) */
     cryptoPriceAt?: CryptoPriceLookup;
+    /** Only the events of this part of the year: the returns of a year with a death (TGLA-388) */
+    within?: (date: string) => boolean;
 }
 
 interface CostBasisEntry {
@@ -743,11 +745,13 @@ export function buildTaxSummary(
     const enriched = convertToCurrency(enrichTransactions(allTransactions, accounts, institutes, instruments), 'EUR', options.rateToEur);
 
     // --- Compute each category ---
-    const ctoEvents = calculateCTOCapitalGains(enriched, fiscalYear, rules);
+    const { within } = options;
+    const kept = (events: TaxableEvent[]): TaxableEvent[] => (within ? events.filter(({ eventDate }) => within(eventDate)) : events);
+    const ctoEvents = kept(calculateCTOCapitalGains(enriched, fiscalYear, rules));
     const crypto = frCryptoGains(enriched, fiscalYear, options.cryptoPriceAt);
-    const cryptoEvents = crypto.events;
-    const incomeEvents = calculateDividendTax(enriched, fiscalYear, rules);
-    const peaEvents = calculatePEAWithdrawals(enriched, fiscalYear, rules);
+    const cryptoEvents = kept(crypto.events);
+    const incomeEvents = kept(calculateDividendTax(enriched, fiscalYear, rules));
+    const peaEvents = kept(calculatePEAWithdrawals(enriched, fiscalYear, rules));
 
     // All events combined
     const allEvents = [...ctoEvents, ...cryptoEvents, ...incomeEvents, ...peaEvents];

@@ -548,7 +548,11 @@
       "self": "You",
       "partner": "Your partner",
       "member": "Someone else in the household",
-      "joint": "Joint account"
-    }
+      "joint": "Joint account",
+      "jointWith": "Joint account with {{name}}"
+    },
+    "countryProposed": "{{country}}, proposed",
+    "detailsProposed": "Empty boxes are filled in from an official source, checked on {{date}}. Save to keep them.",
+    "detailsSource": "Source"
   }
 }

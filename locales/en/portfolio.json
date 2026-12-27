@@ -405,7 +405,8 @@
             "invalid_amount": "Notary fees and works must be positive.",
             "invalid_postal_code": "The postal code has 5 digits.",
             "invalid_insee_code": "The town's Insee code is not valid.",
-            "invalid_dwelling": "Choose a flat or a house."
+            "invalid_dwelling": "Choose a flat or a house.",
+            "invalid_letting": "This kind of letting does not exist."
         },
         "estimate": {
             "title": "Automatic estimate",
@@ -439,6 +440,13 @@
                 "network": "The public data could not be reached.",
                 "record": "The value could not be recorded."
             }
+        },
+        "letting": "How is it let?",
+        "lettingAny": "Not sure yet",
+        "lettings": {
+            "unfurnished": "Unfurnished",
+            "furnished": "Furnished",
+            "tourist": "Short stays (holiday let)"
         }
     },
     "objects": {

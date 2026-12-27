@@ -1,0 +1,9 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.rpns.micro.microfoncier.plafond_recettes",
+  "values": {
+    "1997-01-01": 30000,
+    "1999-01-01": 60000,
+    "2001-01-01": 15000
+  },
+  "lastValueStillValidOn": "2025-08-22"
+}

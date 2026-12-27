@@ -45,7 +45,26 @@ describe('TaxPrepare', () => {
         await waitFor(() => expect(current()).toContain('tax:prepare.steps.charges'));
         fireEvent.click(screen.getByText('tax:prepare.confirm'));
         await waitFor(() => expect(current()).toContain('tax:prepare.steps.checks'));
-        expect(confirm).toHaveBeenCalledWith('2025', auth.profile, 'charges');
+        expect(confirm).toHaveBeenCalledWith('2025', auth.profile, 'charges', true, 'own');
+    });
+
+    it('shows both returns of the year, and prepares the one that is picked (TGLA-388)', async () => {
+        const own = withProgress({ state: 'started' }, { household: 'confirmed' });
+        const returns: PreparedDeclaration['returns'] = [{ id: 'own', name: '', state: 'started', total: 100 }, { id: 'partner', name: 'Alix', state: 'none', total: 50 }];
+        const load = vi.spyOn(declarationService, 'load').mockImplementation(async (_year, _profile, id) => ({ ...own, returnId: id ?? 'own', returns }));
+        show();
+        const mine = await screen.findByRole('button', { name: /tax:prepare\.returns\.own/ });
+        expect(mine).toHaveAttribute('aria-pressed', 'true');
+        fireEvent.click(screen.getByRole('button', { name: /tax:prepare\.returns\.partner/ }));
+        await waitFor(() => expect(screen.getByRole('button', { name: /tax:prepare\.returns\.partner/ })).toHaveAttribute('aria-pressed', 'true'));
+        expect(load).toHaveBeenLastCalledWith('2025', auth.profile, 'partner');
+    });
+
+    it('does not mention the returns when there is only one', async () => {
+        vi.spyOn(declarationService, 'load').mockResolvedValue(withProgress({ state: 'none' }));
+        show();
+        await screen.findByText('tax:prepare.start.dates');
+        expect(screen.queryByRole('button', { name: /tax:prepare\.returns/ })).not.toBeInTheDocument();
     });
 
     it('says so when the return cannot be prepared', async () => {
