@@ -5,10 +5,13 @@ import { CheckCircle, Download } from 'lucide-react';
 import Button from '../../Button';
 import { FormSheetsView, useReportFormat } from '../TaxReportView';
 import { usePersonName } from '../../../hooks/usePersonName';
+import type { FiscalProfile } from '../../../types/types.backend';
 import type { CalcStep } from '../../../services/tax/engine/report';
 import { getJurisdiction } from '../../../services/tax/jurisdictions';
 import { saveBlob } from '../../../services/files/saveBlob';
 import { formatLocalizedDay } from '../../../utils/date';
+import { NoticePanel } from './NoticePanel';
+import { RecordsPanel } from './RecordsPanel';
 import { Card, LineList, OfficialLink, type StepProps } from './shared';
 
 /** « Less €0 of charges and €0 of allowances » helps nobody. */
@@ -17,7 +20,7 @@ const saysSomething = ({ params = {} }: CalcStep): boolean => {
     return values.length === 0 || values.some(value => value !== 0);
 };
 
-export const SummaryStep: React.FC<StepProps> = ({ prepared }) => {
+export const SummaryStep: React.FC<StepProps & { profile: FiscalProfile }> = ({ prepared, onChange, profile }) => {
     const { t, i18n } = useTranslation();
     const { declaration, progress, report, returnId, returns } = prepared;
     const { jurisdiction, taxYear, tax, currency } = declaration;
@@ -80,6 +83,8 @@ export const SummaryStep: React.FC<StepProps> = ({ prepared }) => {
                 <LineList ordered text={t(`tax:prepare.summary.file.${jurisdiction}`)} />
                 <OfficialLink href={getJurisdiction(jurisdiction).declaration.officialUrls.file}>{t('tax:prepare.summary.openOfficial')}</OfficialLink>
             </Card>
+            <NoticePanel prepared={prepared} profile={profile} onChange={onChange} />
+            <RecordsPanel prepared={prepared} onChange={onChange} />
         </div>
     );
 };

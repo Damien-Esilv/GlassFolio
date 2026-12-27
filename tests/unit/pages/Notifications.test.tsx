@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import '../../../src/i18n';
+import i18n from '../../../src/i18n';
 import Notifications from '../../../src/pages/Notifications';
 import { STAGGER_DELAY_MS } from '../../../src/constants/animations';
 
@@ -66,5 +66,12 @@ describe('Notifications page animations and styling', () => {
     const { container } = render(<MemoryRouter><Notifications /></MemoryRouter>);
     const animatedNumbers = container.querySelectorAll('[aria-hidden="true"]');
     expect(animatedNumbers.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('marks one unread notification in the singular, in French', async () => {
+    await i18n.changeLanguage('fr');
+    render(<MemoryRouter><Notifications /></MemoryRouter>);
+    expect(screen.getAllByText('Non lue')).toHaveLength(1);
+    await i18n.changeLanguage('en');
   });
 });

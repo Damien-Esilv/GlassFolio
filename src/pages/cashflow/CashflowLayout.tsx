@@ -11,6 +11,7 @@ import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, Info, Landmark, 
 import Button from '../../components/Button';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
+import { rentService } from '../../services/portfolio/rentService';
 import { cashflowService } from '../../services/cashflow/cashflowService';
 import { cashflowCategoryService, type CategoryOption } from '../../services/cashflow/cashflowCategoryService';
 import {
@@ -240,6 +241,8 @@ const CashflowLayout: React.FC = () => {
     const [cashAccounts, setCashAccounts] = useState<CashAccountOption[]>([]);
     const [categories, setCategories] = useState<CategoryOption[]>([]);
     const [hasOperations, setHasOperations] = useState<boolean | null>(null);
+    // The "Rents" tab is for who lets something (Epic E57)
+    const [hasRents, setHasRents] = useState(false);
     const [bankSynced, setBankSynced] = useState(true);
     const [woobAvailable, setWoobAvailable] = useState(false);
     const [vaultUsage, setVaultUsage] = useState(0);
@@ -269,6 +272,7 @@ const CashflowLayout: React.FC = () => {
             setSettingsMonthStart(settings.monthStartDay);
             setMerchantLogos(settings.merchantLogos !== false);
             setHasOperations(firstOps.length > 0);
+            setHasRents(rentService.hasAny());
             const counted = new Set(accounts.filter(account => account.included).map(account => account.id));
             setBankSynced(connections.some(connection => Object.values(connection.accountMap).some(id => counted.has(id))));
             setVaultUsage(cashflowService.getVaultUsage());
@@ -342,7 +346,7 @@ const CashflowLayout: React.FC = () => {
                     </div>
                 </div>
 
-                {hasOperations !== false && (
+                {hasOperations !== false && page.periods !== 'none' && (
                     <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
                         <PeriodCarousel
                             preset={preset}
@@ -375,7 +379,7 @@ const CashflowLayout: React.FC = () => {
                 )}
 
                 <nav className="flex gap-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden -mb-4" aria-label={t('cashflow:tabsLabel')}>
-                    {CASHFLOW_PAGES.map(tab => (
+                    {CASHFLOW_PAGES.filter(tab => !tab.needsRents || hasRents || tab.key === page.key).map(tab => (
                         <NavLink
                             key={tab.key}
                             to={tab.path}
@@ -399,7 +403,7 @@ const CashflowLayout: React.FC = () => {
                 </div>
             )}
 
-            {hasOperations === false ? (
+            {hasOperations === false && !page.needsRents ? (
                 <CashflowEmptyState onCreate={() => setManualOpen(true)} woobAvailable={woobAvailable} />
             ) : error ? (
                 <p className="text-sm text-negative" role="alert">{t('cashflow:errors.load')}</p>

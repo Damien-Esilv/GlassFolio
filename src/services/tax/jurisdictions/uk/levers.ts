@@ -6,7 +6,7 @@
 import type { UkTaxProfile } from '../../../../types';
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { RegistryEntry, UkParams } from '../../registry/schema';
-import { addYears, reportFigure, type LeverContext, type TaxLever } from '../../engine/levers';
+import { addYears, beforeYearEnd, dayAfter, reportFigure, yearIsClosing, type LeverContext, type TaxLever } from '../../engine/levers';
 import { round2 } from '../../engine/report';
 import { sharesAllowance } from './household';
 import { computeUkIncomeTax, scheduleRateAt } from './taxBands';
@@ -55,6 +55,7 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
         concerns: { taxClasses: ['securities', 'crypto', 'cash'] },
         inPlace: hasIsa,
         params: { allowance: params.isa.annualAllowance.value, used: round2(isaPaidIn), room: round2(isaRoom), date: context.yearEnd },
+        ...beforeYearEnd(context, isaRoom > 0),
         legalRef: 'ISA Regulations 1998 (SI 1998/1870)',
         officialUrl: sourceUrl(entry, 'govuk-isa'),
     });
@@ -64,6 +65,7 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
         status: context.yearOpen && isaRoom > 0 && taxableValue > 0 ? 'check' : 'info',
         concerns: { taxClasses: ['securities'] },
         params: { room: round2(Math.min(isaRoom, taxableValue)), days },
+        ...beforeYearEnd(context, isaRoom > 0),
         legalRef: 'TCGA 1992, s. 106A',
         officialUrl: sourceUrl(entry, 'govuk-isa'),
     });
@@ -80,6 +82,21 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
         concerns: { taxClasses: ['securities', 'crypto'] },
         saving: bandKnown && context.yearOpen && realisable > 0 ? round2(realisable * cgtRate) : undefined,
         params: { exempt, left: round2(exemptLeft), realisable: round2(realisable), days, date: context.yearEnd, rate: cgtRate },
+        ...beforeYearEnd(context, realisable > 0),
+        legalRef: 'TCGA 1992, s. 1K',
+        officialUrl: sourceUrl(entry, 'govuk-cgt-allowances'),
+    });
+    // The year's exempt amount is used up: the next one starts on 6 April (TGLA-402)
+    const waiting = yearIsClosing(context) && exemptLeft === 0 && latentGains > 0;
+    const newYear = dayAfter(context.yearEnd);
+    levers.push({
+        id: 'ukSellNextYear',
+        category: 'losses',
+        status: waiting ? 'check' : 'info',
+        concerns: { taxClasses: ['securities', 'crypto'] },
+        saving: waiting && bandKnown ? round2(Math.min(exempt, latentGains) * cgtRate) : undefined,
+        params: { exempt, gain: round2(latentGains), date: newYear, rate: cgtRate },
+        ...(waiting ? { when: { kind: 'from', date: newYear } } : {}),
         legalRef: 'TCGA 1992, s. 1K',
         officialUrl: sourceUrl(entry, 'govuk-cgt-allowances'),
     });
@@ -94,6 +111,7 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
         concerns: { taxClasses: ['securities', 'crypto'] },
         saving: bandKnown && context.yearOpen && harvestable > 0 ? round2(harvestable * cgtRate) : undefined,
         params: { gains: round2(taxableGains), losses: round2(latentLosses), harvestable: round2(harvestable), days, date: context.yearEnd },
+        ...beforeYearEnd(context, harvestable > 0),
         legalRef: 'TCGA 1992, ss. 2, 106A',
         officialUrl: sourceUrl(entry, 'hmrc-share-identification'),
     });
@@ -145,6 +163,7 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
         concerns: hasSipp ? { wrappers: ['SIPP'] } : { earnedIncome: true },
         inPlace: hasSipp,
         saving: inTaper ? round2(pensionSaving) : undefined,
+        ...beforeYearEnd(context, inTaper),
         params: {
             allowance: params.pension.annualAllowance.value,
             years: params.pension.carryForwardYears.value,
@@ -178,6 +197,19 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
         params: { transfer, saving: round2(transfer * params.incomeTax.basicRate.value), allowance: params.incomeTax.personalAllowance.value },
         legalRef: 'ITA 2007, ss. 55A–55E',
         officialUrl: sourceUrl(entry, 'govuk-marriage-allowance'),
+    });
+    // What a low earner can still earn before any Income Tax (TGLA-402)
+    const allowance = params.incomeTax.personalAllowance.value;
+    const room = bandKnown && income > 0 ? round2(Math.max(0, allowance - income)) : 0;
+    levers.push({
+        id: 'ukAllowanceRoom',
+        category: 'income',
+        status: context.yearOpen && room > 0 ? 'check' : 'info',
+        concerns: { earnedIncome: true },
+        params: { allowance, earned: round2(income), room, date: context.yearEnd },
+        ...beforeYearEnd(context, room > 0),
+        legalRef: 'ITA 2007, s. 35',
+        officialUrl: sourceUrl(entry, 'govuk-income-tax-rates'),
     });
     levers.push({
         id: 'ukRefund',

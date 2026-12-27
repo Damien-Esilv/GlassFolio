@@ -57,8 +57,11 @@ export const formatLocalizedDate = (
 };
 
 /** Format a day without a time (YYYY-MM-DD) in words, as the language writes it: the same day in every time zone. */
-export const formatLocalizedDay = (day: string, locale: string | undefined, dateStyle: 'medium' | 'long' = 'medium'): string =>
-    new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString(locale, { dateStyle, timeZone: 'UTC' });
+export const formatLocalizedDay = (day: string, locale: string | undefined, dateStyle: 'medium' | 'long' = 'medium'): string => {
+    const text = new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString(locale, { dateStyle, timeZone: 'UTC' });
+    // Browsers write « 1 janvier », French writes « 1er janvier »
+    return locale?.startsWith('fr') ? text.replace(/^1 /, '1er ') : text;
+};
 
 /**
  * Format chart axis labels cleanly and unambiguously, respecting active locale AND user's dateFormat pattern order.

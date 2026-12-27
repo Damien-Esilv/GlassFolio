@@ -57,6 +57,37 @@ Plafond pour les cotisations versées en 2025 9 137 4 637`, 'FR');
         });
     });
 
+    it('reads the tax itself on a notice, to compare it with the calculation of the app', () => {
+        const { kind, facts } = readTaxDocumentText(`AVIS D'IMPÔT 2026
+Impôt sur les revenus 2025
+Nombre de parts 1,00
+Revenu imposable 54 000
+Impôt sur les revenus soumis au barème 8 104
+Impôt sur le revenu net avant corrections 8 104
+Impôt sur le revenu net 7 906
+Retenue à la source prélevée par vos employeurs 5 000
+Total des prélèvements sociaux nets 172
+Revenu fiscal de référence 54 000`, 'FR');
+        expect(kind).toBe('fr_assessment');
+        expect(facts).toEqual({ shares: 1, taxableIncome: 54_000, incomeTax: 7_906, withheld: 5_000, socialContributions: 172, referenceIncome: 54_000 });
+    });
+
+    it("reads HMRC's calculations: the SA302 and the P800", () => {
+        expect(readTaxDocumentText(`HM Revenue & Customs
+Tax calculation SA302
+Tax year 2025-26
+Total income received £45,000.00
+minus Personal Allowance £12,570.00
+Total income on which tax is due £32,430.00
+Income Tax due £6,486.00
+minus Tax deducted £5,000.00`, 'UK')).toMatchObject({ kind: 'uk_sa302', taxYear: '2025-26', facts: { taxableIncome: 32_430, incomeTax: 6_486, withheld: 5_000 } });
+        expect(readTaxDocumentText(`HM Revenue & Customs
+P800 Tax Calculation for the year ended 5 April 2026
+Taxable income £32,430.00
+Total tax due £6,486.00
+Tax paid £5,000.00`, 'UK')).toMatchObject({ kind: 'uk_p800', taxYear: '2025-26', facts: { taxableIncome: 32_430, incomeTax: 6_486, withheld: 5_000 } });
+    });
+
     it('reads the yearly statement of a bank by its codes, then by its labels', () => {
         const coded = readTaxDocumentText(`BANQUE FICTIVE SA
 IMPRIMÉ FISCAL UNIQUE - REVENUS 2025
@@ -88,6 +119,20 @@ Honoraires de gérance 672,00
 Assurance loyers impayés 240,00
 Provisions pour charges de copropriété 600,00`, 'FR');
         expect(labelled).toMatchObject({ kind: 'fr_rental_statement', amounts: { gross_rents: 9600, management_costs: 672, insurance_premiums: 240, condominium_provisions: 600 } });
+    });
+
+    it('reads the yearly statement of an SCPI, its costs, its interest and its share taxed abroad', () => {
+        const reading = readTaxDocumentText(`PIERRE EXEMPLE SCPI
+Relevé fiscal des revenus 2025
+Revenus fonciers bruts 1 240 €
+Frais et charges déductibles 210 €
+Intérêts d'emprunt de la société 95 €
+Intérêts personnels non compris
+Revenus ouvrant droit à un crédit d'impôt égal à l'impôt français 430 €`, 'FR');
+        expect(reading).toMatchObject({
+            kind: 'fr_scpi_statement', taxYear: '2025',
+            amounts: { company_gross_income: 1240, company_costs: 210, company_loan_interest: 95, income_with_french_tax_credit: 430 },
+        });
     });
 
     it('reads the interest certificate of a loan', () => {

@@ -38,7 +38,7 @@ function getCategoryIcon(category?: NotificationCategory, type?: string) {
   }
 }
 
-function formatRelativeTime(dateStr: string, t: { (key: string): string; (key: string, opts: Record<string, unknown>): string }): string {
+function formatRelativeTime(dateStr: string, language: string, t: { (key: string): string; (key: string, opts: Record<string, unknown>): string }): string {
   const ts = Date.parse(dateStr);
   if (Number.isNaN(ts)) return dateStr;
 
@@ -50,11 +50,11 @@ function formatRelativeTime(dateStr: string, t: { (key: string): string; (key: s
   if (diffH < 24) return t('notifications:time.hoursAgo', { count: diffH });
   const diffDays = Math.floor(diffH / 24);
   if (diffDays === 1) return t('notifications:time.yesterday');
-  return new Date(ts).toLocaleDateString();
+  return new Date(ts).toLocaleDateString(language);
 }
 
 export const NotificationBellDropdown: React.FC<NotificationBellDropdownProps> = ({ className = '' }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { alerts, unreadAlertsCount, markAlertAsRead, markAllAlertsAsRead, deleteAlert } = useData();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
@@ -210,7 +210,7 @@ export const NotificationBellDropdown: React.FC<NotificationBellDropdownProps> =
                     <div className="flex items-center gap-3 mt-1.5 text-xs text-tertiary">
                       <span className="flex items-center gap-1">
                         <Clock size={14} />
-                        {formatRelativeTime(alert.date, t)}
+                        {formatRelativeTime(alert.date, i18n.language, t)}
                       </span>
 
                       {alert.actionUrl && (

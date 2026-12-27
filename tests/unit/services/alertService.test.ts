@@ -243,6 +243,25 @@ describe('alertService', () => {
       expect(res.newAlerts.some((a) => a.title === 'BTC Target Reached')).toBe(true);
     });
 
+    it('warns once a day for a rule that fired on another day, however many times it is checked', async () => {
+      const rule: AlertRule = { id: 'rule-btc', name: 'BTC Target Reached', metric: 'price_above', symbol: 'BTC', threshold: 60000, enabled: true, createdAt: '2026-05-01T00:00:00.000Z', lastTriggeredAt: '2026-05-02T08:00:00.000Z' };
+      mockDb.__setMockState([], [rule]);
+      const check = async (): Promise<number> => (await alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000 })).newAlerts.filter((a) => a.title === 'BTC Target Reached').length;
+
+      expect(await check()).toBe(1);
+      expect(await check()).toBe(0);
+    });
+
+    it('does not repeat an alert when two checks run at the same time', async () => {
+      mockDb.__setMockState([], []);
+      const check = () => alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000 });
+      const [first, second] = await Promise.all([check(), check()]);
+
+      const dormant = [...first.newAlerts, ...second.newAlerts].filter((a) => a.messageKey === 'notifications:engine.dormantCash');
+      expect(dormant).toHaveLength(1);
+      expect((await alertService.getAlerts()).filter((a) => a.messageKey === 'notifications:engine.dormantCash')).toHaveLength(1);
+    });
+
     it('triggers dormant cash alert when cash ratio exceeds threshold', async () => {
       // 35,000 cash out of 100,000 = 35% > default 25%
       mockDb.__setMockState([], []);

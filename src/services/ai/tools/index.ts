@@ -78,7 +78,13 @@ import {
   setHouseholdTool,
   setRentalYearTool,
 } from './declarationTools';
+import { simulateLifeEventTool } from './whatIfTools';
+import { compareTaxNoticeTool } from './noticeTools';
+import { getYearTaxTipsTool } from './yearTipTools';
+import { listTaxRecordsTool } from './recordTools';
+import { completeTaxReminderTool, listTaxRemindersTool } from './reminderTools';
 import { recordWindfallTool } from './windfallTools';
+import { getPropertyIncomeTool, linkLiabilityToAssetTool, setPropertyRentalTool } from './propertyTools';
 import { getTaxRateStatusTool, setTaxRateTool } from './taxRateTools';
 import {
   getCashflowSummaryTool,
@@ -146,6 +152,9 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(getRateWatchTool);
   aiToolRegistry.registerTool(createLiabilityTool);
   aiToolRegistry.registerTool(recordLiabilityEventTool);
+  aiToolRegistry.registerTool(getPropertyIncomeTool);
+  aiToolRegistry.registerTool(setPropertyRentalTool);
+  aiToolRegistry.registerTool(linkLiabilityToAssetTool);
   aiToolRegistry.registerTool(getGamificationStatusTool);
   aiToolRegistry.registerTool(suggestNextMilestoneTool);
   aiToolRegistry.registerTool(listQuestsTool);
@@ -197,6 +206,12 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(setDeclarationAmountTool);
   aiToolRegistry.registerTool(confirmDeclarationItemTool);
   aiToolRegistry.registerTool(recordWindfallTool);
+  aiToolRegistry.registerTool(simulateLifeEventTool);
+  aiToolRegistry.registerTool(compareTaxNoticeTool);
+  aiToolRegistry.registerTool(getYearTaxTipsTool);
+  aiToolRegistry.registerTool(listTaxRecordsTool);
+  aiToolRegistry.registerTool(listTaxRemindersTool);
+  aiToolRegistry.registerTool(completeTaxReminderTool);
   aiToolRegistry.registerTool(getTaxRateStatusTool);
   aiToolRegistry.registerTool(setTaxRateTool);
   // Cash flow (Epic E52)

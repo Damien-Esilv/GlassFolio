@@ -83,10 +83,10 @@ describe('Cash flow palette (TGLA-247)', () => {
         expect(Object.keys(blocks).sort()).toEqual([...THEMES].sort());
     });
 
-    it('has 7 roles, 16 categories, 4 income shades and a 7-step ramp', () => {
+    it('has 7 roles, 16 categories, 5 income shades and a 7-step ramp', () => {
         expect(Object.keys(CASHFLOW_ROLE_TOKENS)).toHaveLength(7);
         expect(CASHFLOW_CATEGORY_PALETTE).toHaveLength(16);
-        expect(CASHFLOW_INCOME_PALETTE).toHaveLength(4);
+        expect(CASHFLOW_INCOME_PALETTE).toHaveLength(5);
         expect(CASHFLOW_RAMP).toHaveLength(7);
     });
 

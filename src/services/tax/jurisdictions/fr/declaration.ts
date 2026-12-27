@@ -22,6 +22,8 @@ import { filingFactsOf, frFilingDuty } from './filingDuty';
 import { FR_FORM_URLS } from './formLinks';
 import { frHouseholdIssues, frReturns, frSharesOf, type FrShares } from './household';
 import { computeFrIncomeTax, type FrReturn, type FrTaxResult } from './incomeTax';
+import { frNotice } from './notice';
+import { frRecords } from './records';
 import { frRentalAmounts, type FrRentalAmounts, type RentalRegime } from './rentalReturn';
 
 const SENIOR_AGE = 65;
@@ -59,8 +61,13 @@ const SHARED: readonly FieldRule[] = [
     ['lower_secondary_shared_children', 'charges', 'count'], ['upper_secondary_shared_children', 'charges', 'count'], ['higher_education_shared_children', 'charges', 'count'],
     ['credits_advance', 'charges'],
 ];
-/** Worked out from the let properties when there are some, typed otherwise (SCPI, a sheet already filled) */
-const BARE_LETTING = ['micro_property_income', 'property_income', 'property_deficit_on_property_income', 'property_deficit_on_total_income', 'earlier_property_deficits'] as const;
+/** Worked out from the let properties and SCPI parts when there are some, typed otherwise (a sheet already filled) */
+const BARE_LETTING = [
+    'micro_property_income', 'foreign_micro_property_income', 'property_income', 'foreign_property_income', 'property_deficit_on_property_income', 'property_deficit_on_total_income',
+    'earlier_property_deficits', 'income_with_french_tax_credit',
+] as const;
+/** Homes let bare and SCPI parts: property income, on the same lines */
+const isPropertyIncome = ({ kind }: { kind: string }): boolean => kind === 'unfurnished' || kind === 'scpi';
 const FURNISHED_LETTING = ['furnished_long_term_receipts', 'furnished_tourist_classified_receipts', 'furnished_tourist_unclassified_receipts', 'furnished_real_profit', 'furnished_real_deficit']
     .flatMap(concept => [concept, `${concept}_spouse`]);
 
@@ -208,6 +215,13 @@ function seniorsOf(context: DeclarationContext, main: string, couple: boolean): 
     return Number(senior(main, household?.disabled)) + Number(couple && senior(partnerIdOf(household ?? {}), household?.partnerDisabled));
 }
 
+/** Retirement savings paid from that age on are no longer deductible (since 2026): the user, then their partner. */
+function retirementReliefEnded({ birthDates, household, taxYear }: DeclarationContext, main: string, params: FrParams): readonly [boolean, boolean] {
+    const limit = params.credits.retirementSavings.noReliefFromAge?.value;
+    const past = (id: string): boolean => limit !== undefined && birthDates[id] !== undefined && ageOn(birthDates[id], `${taxYear}-01-01`) >= limit;
+    return [past(main), past(partnerIdOf(household ?? {}))];
+}
+
 function prepare(context: DeclarationContext, params: FrParams): Prepared {
     const { taxYear, answers, household, main = SELF_ID } = context;
     const data = context;
@@ -220,7 +234,7 @@ function prepare(context: DeclarationContext, params: FrParams): Prepared {
     const earned = frEarnedIncome(data.earnedIncome, params.earnedIncome, { youth: params.youth, taxYear, birthDates: context.birthDates });
     const people = data.earnedIncome.people.map(person => person.memberId);
 
-    const present = { unfurnished: data.rentals.some(({ kind }) => kind === 'unfurnished'), furnished: data.rentals.some(({ kind }) => kind !== 'unfurnished') };
+    const present = { unfurnished: data.rentals.some(isPropertyIncome), furnished: data.rentals.some(rental => !isPropertyIncome(rental)) };
     const derived = new Set<string>([...(present.unfurnished ? BARE_LETTING : []), ...(present.furnished ? FURNISHED_LETTING : [])]);
     const signed = (concept: string): string => (concept === SECURITIES.gain || concept === SECURITIES.loss ? SECURITIES.concept : concept);
 
@@ -310,6 +324,7 @@ function prepare(context: DeclarationContext, params: FrParams): Prepared {
     const taxOf: Prepared['taxOf'] = choice => computeFrIncomeTax({
         shares, couple, amounts: amountsOf(choice), progressiveScale: choice.investments === 'scale', cryptoProgressiveScale: choice.crypto === 'scale',
         overseas: OVERSEAS[context.subdivisionId ?? ''] ?? null, seniors, familiesHelped: familiesHelped(context),
+        retirementReliefEnded: retirementReliefEnded(context, main, params),
     }, params);
     return { data, main, shares, couple, earned, fixed, costs, rentalsOf, options, amountsOf, taxOf };
 }
@@ -485,8 +500,8 @@ function fieldsOf(context: DeclarationContext, prepared: Prepared, boxOf: Readon
         if (!columns.has(column)) columns.set(column, memberId);
     }
     const letting = [
-        ...(prepared.data.rentals.some(({ kind }) => kind === 'unfurnished') ? [] : BARE_LETTING),
-        ...(prepared.data.rentals.some(({ kind }) => kind !== 'unfurnished') ? [] : FURNISHED_LETTING),
+        ...(prepared.data.rentals.some(isPropertyIncome) ? [] : BARE_LETTING),
+        ...(prepared.data.rentals.some(rental => !isPropertyIncome(rental)) ? [] : FURNISHED_LETTING),
     ];
     const rules: Array<{ rule: FieldRule; memberId?: string }> = [
         ...PERSONAL.flatMap(([concept, step]) => [...columns].map(([column, memberId]) => ({ rule: [`${concept}${column}`, step] as const, memberId }))),
@@ -575,8 +590,8 @@ function expectedDocuments(context: DeclarationContext, earned: FrEarnedIncome):
     const paying = new Set(accounts.filter(account => incomeAccounts.has(account.id)).map(account => account.instituteId));
     const statements = documents.filter(document => document.kind === 'fr_ifu');
     const lettings = [
-        ...properties.map(property => ({ name: property.name, hasLoan: property.hasLoan, rental: rentals.find(rental => rental.instrumentId === property.id) })),
-        ...rentals.filter(rental => !properties.some(property => property.id === rental.instrumentId)).map(rental => ({ name: rental.name, hasLoan: false, rental })),
+        ...properties.map(property => ({ name: property.name, kind: property.kind, hasLoan: property.hasLoan, rental: rentals.find(rental => rental.instrumentId === property.id) })),
+        ...rentals.filter(rental => !properties.some(property => property.id === rental.instrumentId)).map(rental => ({ name: rental.name, kind: rental.kind, hasLoan: false, rental })),
     ];
     return [
         { kind: 'fr_prefilled', received: received('fr_prefilled') },
@@ -586,8 +601,8 @@ function expectedDocuments(context: DeclarationContext, earned: FrEarnedIncome):
             kind: 'fr_ifu', instituteId: id, name, received: statements.some(document => document.instituteId === id),
         })),
         ...statements.filter(({ instituteId }) => !instituteId || !paying.has(instituteId) || !isFrench(context, instituteId)).map(({ issuer }): ExpectedDocument => ({ kind: 'fr_ifu', name: issuer, received: true })),
-        ...lettings.flatMap(({ name, hasLoan, rental }): ExpectedDocument[] => [
-            { kind: 'fr_rental_statement', name, received: (rental?.amounts.rents ?? 0) > 0 },
+        ...lettings.flatMap(({ name, kind, hasLoan, rental }): ExpectedDocument[] => [
+            { kind: (rental?.kind ?? kind) === 'scpi' ? 'fr_scpi_statement' : 'fr_rental_statement', name, received: (rental?.amounts.rents ?? 0) > 0 },
             ...(hasLoan ? [{ kind: 'fr_loan_interest' as const, name, received: rental?.amounts.loanInterest !== undefined }] : []),
         ]),
     ];
@@ -641,9 +656,15 @@ function checksOf(context: DeclarationContext, prepared: Prepared, amounts: read
         if (prefilled !== undefined && Math.abs(prefilled - amount) > ROUNDING && Math.abs(prefilled - explained) > ROUNDING) add('prefilledDiffers', 'warning', step, { box: boxId, prefilled, amount });
     }
     const valueOf = (concept: string): number => amounts.find(item => item.concept === concept)?.amount ?? 0;
-    const floor = params.credits.retirementSavings.floor.value;
-    if (Math.max(valueOf('retirement_savings'), valueOf('retirement_savings_spouse')) > floor && valueOf('retirement_savings_cap') === 0) add('retirementCapUnknown', 'warning', 'documents', { floor });
+    const { floor: { value: floor }, noReliefFromAge } = params.credits.retirementSavings;
+    const ended = retirementReliefEnded(context, prepared.main, params);
+    if (noReliefFromAge && ['retirement_savings', 'retirement_savings_spouse'].some((concept, index) => ended[index] && valueOf(concept) > 0)) {
+        add('retirementAge', 'warning', 'documents', { age: noReliefFromAge.value });
+    } else if (Math.max(valueOf('retirement_savings'), valueOf('retirement_savings_spouse')) > floor && valueOf('retirement_savings_cap') === 0) add('retirementCapUnknown', 'warning', 'documents', { floor });
 
+    // Parts alone need no 2044, only a note with each company
+    const companies = context.rentals.filter(({ kind }) => kind === 'scpi');
+    if (companies.length > 0 && !context.rentals.some(({ kind }) => kind === 'unfurnished')) add('scpiNote', 'info', 'income', { names: companies.map(({ name }) => name).join(', ') });
     checks.push(...windfallChecks(context));
     const accounts = report.forms.find(form => form.formId === '3916')?.rows?.length ?? 0;
     if (accounts > 0) add('foreignAccounts', 'info', undefined, { count: accounts });
@@ -663,9 +684,12 @@ export const frDeclaration: DeclarationSpec = {
         { kind: 'fr_assessment', concepts: [] },
         { kind: 'fr_payslip', concepts: [] },
         { kind: 'fr_rental_statement', concepts: [] },
+        { kind: 'fr_scpi_statement', concepts: [] },
         { kind: 'fr_loan_interest', concepts: [] },
     ],
     officialUrls: { file: 'https://www.impots.gouv.fr/accueil', firstTime: 'https://www.service-public.gouv.fr/particuliers/vosdroits/F369' },
+    notice: frNotice,
+    records: frRecords,
     spotted: { donations_aid: 'aid_donations', donations: 'donations', home_services: 'home_services', childcare: 'childcare_child_1', per: 'retirement_savings' },
 
     build(context) {

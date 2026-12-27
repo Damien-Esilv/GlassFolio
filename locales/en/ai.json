@@ -139,7 +139,10 @@
       "set_declaration_amount": "Change an amount of your return",
       "confirm_declaration_item": "Confirm a point of your return",
       "record_windfall": "Record money received once",
-      "set_tax_rate": "Change a tax rate"
+      "set_tax_rate": "Change a tax rate",
+      "set_property_rental": "Change how a property is let",
+      "link_liability_to_asset": "Link a loan to what it paid for",
+      "complete_tax_reminder": "Mark a tax reminder as done"
     },
     "importPreview": {
       "account": "Target account",
@@ -288,7 +291,29 @@
       "rate": "Rate of the band",
       "periods": "Values by date",
       "startsOn": "Since",
-      "sourceUrl": "Official page"
+      "sourceUrl": "Official page",
+      "instrumentId": "Asset",
+      "use": "Use",
+      "letting": "Kind of letting",
+      "monthlyRent": "Monthly rent without charges",
+      "monthlyCharges": "Charges paid by the tenant",
+      "dueDay": "Day the rent is due",
+      "leaseStart": "Lease start",
+      "leaseEnd": "Lease end",
+      "bankLabel": "Tenant's name on the statement",
+      "nightlyRate": "Average price of a night",
+      "occupancyPercent": "Nights booked (%)",
+      "scpi": "SCPI parts",
+      "managementCompany": "Management company",
+      "subscriptionPrice": "Subscription price of a part",
+      "withdrawalPrice": "Withdrawal price of a part",
+      "distributionRatePercent": "Distribution rate (%)",
+      "foreignSharePercent": "Rents from abroad (%)",
+      "entitlementMonths": "Months before the first income",
+      "holding": "How it is held",
+      "missedMonth": "Rent not received",
+      "answer": "Answer",
+      "reminderId": "Reminder"
     },
     "more_one": "and {{count}} more",
     "more_other": "and {{count}} more",
@@ -301,6 +326,9 @@
       "check_now": "Check the official sources now",
       "automatic_on": "Check automatically, once a week",
       "automatic_off": "Stop checking automatically"
+    },
+    "rentAnswers": {
+      "none": "Take the answer back"
     }
   },
   "settings": {

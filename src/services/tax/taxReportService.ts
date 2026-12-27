@@ -11,7 +11,7 @@ import { vaultService } from '../security/vaultService';
 import { getJurisdiction, normalizeFiscalProfile, type JurisdictionId } from './jurisdictions';
 import type { HouseholdSpec } from './jurisdictions/types';
 import { coinSymbol, type CryptoPriceLookup } from './engine/cryptoRows';
-import type { EarnedIncomeYear } from './engine/earnedIncome';
+import type { EarnedIncomeEntry, EarnedIncomeYear } from './engine/earnedIncome';
 import { TAX_ENGINE_VERSION, type TaxReport } from './engine/report';
 import type { TaxComputationInput } from './engine/transactions';
 import { loadCryptoPrices, setManualPrices, type CryptoPriceRequest, type ManualPrice } from './collect/historicalPrices';
@@ -32,6 +32,8 @@ export interface ReturnScope {
     period?: ReturnPeriod;
     /** Rates to compute it with instead of the ones in force: what a change does (TGLA-393) */
     rates?: readonly RateChange[];
+    /** Income added to the saved one: a partner who is only supposed (TGLA-400) */
+    income?: readonly EarnedIncomeEntry[];
 }
 
 export class TaxProfileMissingError extends Error {
@@ -167,8 +169,8 @@ export const taxReportService = {
         earnedIncomeService.migrateLegacy(resolved.jurisdiction, module.taxYear.containing(new Date().toISOString()), legacyIncome);
         const yearProfile = taxReportService.profileOf(profile, taxYear, scope) ?? resolved.profile;
         const members = scope ? scope.members : taxReportService.returnMembers(resolved.jurisdiction, taxYear);
-        const { main, period, rates: supposed } = scope ?? {};
-        const earnedIncome = earnedIncomeService.yearSummary(resolved.jurisdiction, taxYear, members, period);
+        const { main, period, rates: supposed, income } = scope ?? {};
+        const earnedIncome = earnedIncomeService.yearSummary(resolved.jurisdiction, taxYear, members, period, income);
         const birthDates = householdService.birthDates(resolved.jurisdiction, taxYear);
         const dataVersion = db.getDataVersion();
         const key = JSON.stringify([resolved.jurisdiction, resolved.subdivisionId, yearProfile, members, taxYear, TAX_ENGINE_VERSION, earnedIncome, birthDates, main, period, supposed ? supposed.map(({ id, value }) => [id, value]) : ratesPrint()]);

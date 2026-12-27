@@ -314,6 +314,8 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                                                         <input 
                                                                             type="text" 
                                                                             value={typeof row[field] === 'object' ? JSON.stringify(row[field]) : (row[field] ?? '')} 
+                                                                            // A nested value typed as text would come back as text: it is shown, not edited
+                                                                            readOnly={typeof row[field] === 'object' && row[field] !== null}
                                                                             onChange={(e) => handleCellChange(activeEntityTab, idx, field, e.target.value)}
                                                                             className="w-full bg-subtle/80 border border-border/60 rounded-sm p-1 text-xs text-primary focus:ring-1 focus:ring-primary"
                                                                         />

@@ -42,7 +42,7 @@ function insuranceFrom(params: InsuranceParams): LiabilityInsurance | null {
 
 export const listLiabilitiesTool: AIToolDefinition<Record<string, never>, unknown[]> = {
     name: 'list_liabilities',
-    description: 'List the user\'s loans and debts: kind, capital borrowed, rate, capital due today (whole loan and the user\'s share), next monthly payment (and apart its installment and insurance premium), borrower insurance, end date, APR (TAEG) and total cost.',
+    description: 'List the user\'s loans and debts: kind, capital borrowed, rate, capital due today (whole loan and the user\'s share), next monthly payment (and apart its installment and insurance premium), borrower insurance, the asset it paid for (linkedInstrumentId), end date, APR (TAEG) and total cost.',
     parameters: { type: 'object', properties: {} },
     execute: async () => (await liabilityService.list()).map(item => ({
         id: item.liability.id,
@@ -52,6 +52,7 @@ export const listLiabilitiesTool: AIToolDefinition<Record<string, never>, unknow
         principal: item.liability.principal,
         annualRate: item.liability.annualRate,
         share: item.liability.share,
+        linkedInstrumentId: item.liability.linkedInstrumentId ?? null,
         remaining: item.remaining,
         remainingShare: item.remainingShare,
         monthlyPayment: item.monthlyPayment,

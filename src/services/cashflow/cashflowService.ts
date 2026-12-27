@@ -27,6 +27,7 @@ import type {
 import { buildCashflowOperations, includedAccountIds, CASH_ACCOUNT_TYPES } from './operations';
 import { summarizeCashflow } from './aggregator';
 import { merchantKey } from './text';
+import { rentPayersOf } from '../portfolio/realEstate';
 import { addRecurringInterval, detectRecurringSeries, recurringOperationIds } from './recurring';
 import { budgetMonthBounds, currentBudgetMonth, resolvePeriod, type CashflowPeriodPreset } from './period';
 import { resolveCashflowCategory, topLevelCashflowCategoryId } from '../../constants/cashflowCategories';
@@ -113,6 +114,7 @@ async function loadOperations(currency: string): Promise<CashflowOperation[]> {
         institutes: db.getInstitutes(),
         settings: db.getCashflowSettings(),
         rules: db.getCashflowRules(),
+        rentPayers: rentPayersOf(db.getInstruments()),
         annotations: db.getCashflowAnnotations(),
         customCategories: db.getCashflowCategories(),
         rates,

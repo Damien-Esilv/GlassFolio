@@ -86,7 +86,7 @@ afterEach(() => {
 const addLyonFlat = async (): Promise<string> => {
   const result = await createManualAsset({
     type: 'real_estate', name: 'Appartement Lyon', accountId: ACCOUNT, purchaseDate: '2020-02-10', quantity: 1, unitPrice: 220_000,
-    details: { kind: 'real_estate', propertyType: 'main_residence', dwelling: 'apartment', commune: 'Lyon', postalCode: '69003', surfaceM2: 60 },
+    details: { kind: 'real_estate', nature: 'apartment', use: 'main_residence', commune: 'Lyon', postalCode: '69003', surfaceM2: 60 },
   });
   if (result.success === false) throw new Error(result.error);
   return result.instrument.id;
@@ -156,7 +156,7 @@ describe('estimate of a property', () => {
   });
 
   it('falls back to the department when the commune has too few sales, and asks for the commune when ambiguous', async () => {
-    const details = { kind: 'real_estate' as const, propertyType: 'rental' as const, dwelling: 'apartment' as const, postalCode: '01400', surfaceM2: 40 };
+    const details = { kind: 'real_estate' as const, nature: 'apartment' as const, use: 'long_let' as const, postalCode: '01400', surfaceM2: 40 };
     await expect(estimateProperty({ details, purchase: null })).rejects.toMatchObject({ code: 'commune_not_found' });
     const estimate = await estimateProperty({ details: { ...details, commune: "L'Abergement-Clémenciat" }, purchase: null });
     expect(estimate.dvf).toMatchObject({ area: 'department', areaName: 'Ain', pricePerM2: 2900, value: 116_000 });
@@ -164,9 +164,9 @@ describe('estimate of a property', () => {
   });
 
   it('estimates only dwellings with a place, and uses the purchase alone when the area is unknown', async () => {
-    await expect(estimateProperty({ details: { kind: 'real_estate', propertyType: 'parking', postalCode: '69003' }, purchase: null })).rejects.toMatchObject({ code: 'not_a_dwelling' });
-    await expect(estimateProperty({ details: { kind: 'real_estate', propertyType: 'rental' }, purchase: null })).rejects.toMatchObject({ code: 'missing_location' });
-    const indexOnly = await estimateProperty({ details: { kind: 'real_estate', propertyType: 'rental', inseeCode: '69123' }, purchase: { day: '2020-05-01', price: 100_000 } });
+    await expect(estimateProperty({ details: { kind: 'real_estate', nature: 'parking', postalCode: '69003' }, purchase: null })).rejects.toMatchObject({ code: 'not_a_dwelling' });
+    await expect(estimateProperty({ details: { kind: 'real_estate', nature: 'dwelling', use: 'long_let' }, purchase: null })).rejects.toMatchObject({ code: 'missing_location' });
+    const indexOnly = await estimateProperty({ details: { kind: 'real_estate', nature: 'dwelling', use: 'long_let', inseeCode: '69123' }, purchase: { day: '2020-05-01', price: 100_000 } });
     expect(indexOnly.dvf).toBeUndefined();
     expect(indexOnly.index?.value).toBe(Math.round(100_000 * 132 / 111));
   });
@@ -182,9 +182,9 @@ describe('estimate of a property', () => {
 
 describe('form, security and texts', () => {
   it('keeps the kind of dwelling for a home only', () => {
-    expect(buildRealEstateDetails({ propertyType: 'rental', dwelling: 'house' })).toMatchObject({ ok: true, details: { dwelling: 'house' } });
+    expect(buildRealEstateDetails({ propertyType: 'rental', dwelling: 'house' })).toMatchObject({ ok: true, details: { nature: 'house' } });
     const parking = buildRealEstateDetails({ propertyType: 'parking', dwelling: 'house' });
-    expect(parking.ok && parking.details.dwelling).toBeFalsy();
+    expect(parking.ok && parking.details.nature).toBe('parking');
     expect(buildRealEstateDetails({ propertyType: 'rental', dwelling: 'castle' as never })).toEqual({ ok: false, error: 'invalid_dwelling' });
   });
 

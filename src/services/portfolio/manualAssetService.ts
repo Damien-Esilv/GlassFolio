@@ -72,7 +72,7 @@ export function manualAssetSymbol(type: ManualAssetType, details: AssetDetails |
     }
     const prefix = type === 'precious_metal' && details?.kind === 'precious_metal'
         ? `${METAL_CODES[details.metal]}-JEWEL`
-        : type === 'real_estate' && details?.kind === 'real_estate' && details.propertyType === 'scpi' ? 'SCPI' : manualEntryConfig(type).symbolPrefix;
+        : type === 'real_estate' && details?.kind === 'real_estate' && realEstateDetailsOf({ details })?.nature === 'scpi' ? 'SCPI' : manualEntryConfig(type).symbolPrefix;
     return `${prefix}-${shortId()}`;
 }
 
@@ -134,9 +134,11 @@ export function checkManualAsset(input: ManualAssetInput): ManualAssetError | nu
  * Creates the asset (or reuses the same coin or bar already held), records its purchase through the manual
  * entry path, then its current value when one is given. Nothing is kept when the purchase is refused.
  */
-export async function createManualAsset(input: ManualAssetInput, options: { allowDuplicate?: boolean } = {}): Promise<ManualAssetResult> {
-    const invalid = checkManualAsset(input);
+export async function createManualAsset(asked: ManualAssetInput, options: { allowDuplicate?: boolean } = {}): Promise<ManualAssetResult> {
+    const invalid = checkManualAsset(asked);
     if (invalid) return { success: false, error: invalid };
+    // A property described with the former words is stored with its nature and its use
+    const input = asked.details?.kind === 'real_estate' ? { ...asked, details: realEstateDetailsOf(asked) ?? asked.details } : asked;
 
     const account = db.getAccountById(input.accountId);
     const currency = (input.currency || account?.defaultCurrency || 'EUR').trim().toUpperCase();

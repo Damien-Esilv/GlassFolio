@@ -381,7 +381,10 @@ jobs:
             # 7168 -> 7328: every family situation, money received once, the directory of institutions and the tax rates
             #               checked on the device, with a name in EN/FR for each of the 230 rates (E59, TGLA-388..394):
             #               the Mac measures 7248 KB (2026-12-24)
-            limit_kb: 7328
+            # 7328 -> 7488: rents month by month, SCPI shares and the property wealth tax (E57, TGLA-395..399); what a
+            #               wedding or a child changes, the tax notice compared, dated advice, papers to keep and
+            #               reminders (E62, TGLA-400..405), with their EN/FR texts: the Mac measures 7424 KB
+            limit_kb: 7488
             landing: absent
             smoke: false
           - label: cloud-app
@@ -445,7 +448,10 @@ jobs:
             # 7168 -> 7328: every family situation, money received once, the directory of institutions and the tax rates
             #               checked on the device, with a name in EN/FR for each of the 230 rates (E59, TGLA-388..394):
             #               the Mac measures 7248 KB (2026-12-24)
-            limit_kb: 7328
+            # 7328 -> 7488: rents month by month, SCPI shares and the property wealth tax (E57, TGLA-395..399); what a
+            #               wedding or a child changes, the tax notice compared, dated advice, papers to keep and
+            #               reminders (E62, TGLA-400..405), with their EN/FR texts: the Mac measures 7424 KB
+            limit_kb: 7488
             landing: absent
             smoke: false
           - label: showcase
@@ -482,7 +488,9 @@ jobs:
             #               the three projection tools (E43, TGLA-322) add ~4 KB, still under
             # 2272 -> 2304: the legal texts cover the tax rates asked from OpenFisca and GOV.UK, the MCP docs three more
             #               tools (E59, TGLA-393, TGLA-394): the Mac measures 2272 KB
-            limit_kb: 2304
+            # 2304 -> 2336: the MCP docs list the nine tools of the rents and of the tax year (E57, E62): CI measured
+            #               2308 KB
+            limit_kb: 2336
             landing: present
             smoke: false
           - label: vercel-parity

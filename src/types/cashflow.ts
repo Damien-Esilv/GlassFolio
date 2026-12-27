@@ -9,7 +9,7 @@
 /** What a category does to the household budget. */
 export type CashflowCategoryKind = 'income' | 'expense' | 'savings' | 'transfer';
 
-export type BuiltinIncomeCategoryId = 'salary' | 'investment_income' | 'benefits_refunds' | 'other_income';
+export type BuiltinIncomeCategoryId = 'salary' | 'investment_income' | 'rental_income' | 'benefits_refunds' | 'other_income';
 
 export type BuiltinExpenseCategoryId =
     | 'housing'
@@ -143,7 +143,7 @@ export interface CashflowSettings {
 }
 
 /** Why an operation got its category (shown in the operation detail). */
-export type CategorizationSource = 'override' | 'transfer' | 'rule' | 'type' | 'bank' | 'keyword' | 'fallback';
+export type CategorizationSource = 'override' | 'transfer' | 'rule' | 'property' | 'type' | 'bank' | 'keyword' | 'fallback';
 
 /** One journal row seen through the cash flow: signed amount in the base currency and its category. */
 export interface CashflowOperation {
@@ -178,6 +178,8 @@ export interface CashflowMonth {
     /** YYYY-MM */
     month: string;
     income: number;
+    /** Part of the income that comes from rents and SCPI (Epic E57) */
+    rentalIncome: number;
     expenses: number;
     fixedExpenses: number;
     variableExpenses: number;

@@ -18,6 +18,7 @@ import {
     loanCostsOf, suggestOperations, sumSuggestions,
     type RentalAmounts, type RentalField, type RentalKind, type RentalOrigin, type RentalSuggestion, type RentalYear,
 } from '../../../services/tax/rental/rentalYear';
+import { prefillRental } from '../../../services/tax/rental/rentalPrefill';
 import { rentalYearService } from '../../../services/tax/rental/rentalYearService';
 import { formatLocalizedDay } from '../../../utils/date';
 import { CHECKBOX_CLASS, readAmount, SelectField, TextField } from './shared';
@@ -107,12 +108,31 @@ export const RentalForm: React.FC<{
     const [loans, setLoans] = useState<Liability[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const [prefilled, setPrefilled] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
         void liabilityService.list().then(list => { if (!cancelled) setLoans(list.map(({ liability }) => liability)); });
         return () => { cancelled = true; };
     }, []);
+
+    // A new sheet for a property of the portfolio opens with what the app knows; what is already there stays
+    const toPrefill = draft.id ? undefined : draft.instrumentId;
+    useEffect(() => {
+        if (!toPrefill) return undefined;
+        let cancelled = false;
+        void prefillRental(jurisdiction, taxYear, toPrefill).then(start => {
+            if (cancelled || !start || Object.keys(start.amounts).length === 0) return;
+            setPrefilled(true);
+            setDraft(current => ({
+                ...current,
+                texts: { ...Object.fromEntries(Object.entries(start.amounts).map(([field, amount]) => [field, String(amount)])), ...current.texts },
+                origins: { ...start.origins, ...current.origins },
+                operationIds: current.texts.rents === undefined ? start.operationIds : current.operationIds,
+            }));
+        });
+        return () => { cancelled = true; };
+    }, [jurisdiction, taxYear, toPrefill]);
 
     const fields = module.rentalFields(draft.kind);
     const holders = householdService.holders();
@@ -180,6 +200,7 @@ export const RentalForm: React.FC<{
                 {holders.length > 0 && <SelectField label={t('tax:rental.holder')} value={draft.holderId} onChange={holderId => setDraft({ ...draft, holderId })} options={holders.map(({ id }) => ({ value: id, label: personName(id) }))} />}
             </div>
 
+            {prefilled && <p role="status" className="text-xs text-secondary">{t('tax:rental.prefilled')}</p>}
             <div className="flex flex-wrap gap-2">
                 <Button type="button" size="sm" variant="secondary" disabled={suggestions === 'loading'} onClick={() => { void searchOperations(); }}><Wallet size={14} aria-hidden="true" />{t('tax:rental.fromBank')}</Button>
                 {offered.map(loan => <Button key={loan.id} type="button" size="sm" variant="secondary" onClick={() => applyLoan(loan)}><Landmark size={14} aria-hidden="true" />{t('tax:rental.fromLoan', { name: loan.name })}</Button>)}

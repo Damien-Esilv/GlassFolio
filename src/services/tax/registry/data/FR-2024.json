@@ -1098,6 +1098,62 @@
         "kind": "amount",
         "value": 1300000,
         "sourceId": "ifi"
+      },
+      "mainResidenceAllowance": {
+        "kind": "rate",
+        "value": 0.3,
+        "sourceId": "ifi"
+      },
+      "brackets": {
+        "kind": "brackets",
+        "sourceId": "ifi",
+        "value": [
+          {
+            "from": 0,
+            "to": 800000,
+            "rate": 0
+          },
+          {
+            "from": 800000,
+            "to": 1300000,
+            "rate": 0.005
+          },
+          {
+            "from": 1300000,
+            "to": 2570000,
+            "rate": 0.007
+          },
+          {
+            "from": 2570000,
+            "to": 5000000,
+            "rate": 0.01
+          },
+          {
+            "from": 5000000,
+            "to": 10000000,
+            "rate": 0.0125
+          },
+          {
+            "from": 10000000,
+            "to": null,
+            "rate": 0.015
+          }
+        ]
+      },
+      "reliefBase": {
+        "kind": "amount",
+        "value": 17500,
+        "sourceId": "ifi"
+      },
+      "reliefRate": {
+        "kind": "rate",
+        "value": 0.0125,
+        "sourceId": "ifi"
+      },
+      "reliefBelow": {
+        "kind": "amount",
+        "value": 1400000,
+        "sourceId": "ifi"
       }
     },
     "rentalIncome": {
@@ -1576,6 +1632,24 @@
       "formId": "2042",
       "boxId": "4BD",
       "concept": "earlier_property_deficits",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "4BK",
+      "concept": "foreign_micro_property_income",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "4BL",
+      "concept": "foreign_property_income",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8TK",
+      "concept": "income_with_french_tax_credit",
       "sourceId": "brochure-ir"
     },
     {

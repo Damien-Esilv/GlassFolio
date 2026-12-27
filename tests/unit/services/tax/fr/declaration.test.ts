@@ -171,6 +171,15 @@ describe('what is missing', () => {
         ]);
     });
 
+    it('no longer deducts retirement savings paid from 70 on, since 2026', () => {
+        const paid = (taxYear: string, birthDate: string): Declaration => build({ taxYear, income: [salary(60_000)], household: { status: 'single', filing: 'own', birthDate }, birthDates: { self: birthDate }, answers: { amounts: { retirement_savings: 4_000 }, keepApp: [], choices: {} } });
+        const [older, younger, before] = [paid('2026', '1950-05-05'), paid('2026', '1980-05-05'), paid('2025', '1950-05-05')];
+        expect(older.tax.referenceIncome! - younger.tax.referenceIncome!).toBe(0);
+        expect(older.tax.total).toBeGreaterThan(younger.tax.total);
+        expect(older.checks).toContainEqual(expect.objectContaining({ key: 'retirementAge', params: { age: 70 } }));
+        expect([younger, before].some(({ checks }) => checks.some(({ key }) => key === 'retirementAge'))).toBe(false);
+    });
+
     it("uses last year's notice: retirement savings limit and property losses", () => {
         const previousNotice = document({ kind: 'fr_assessment', taxYear: '2024', facts: { retirementCaps: [9_000], propertyDeficits: 2_000 } });
         const declaration = build({

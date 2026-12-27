@@ -12,17 +12,23 @@ import { parsePayslipText, type PayslipReading } from './payslip';
 
 export const TAX_DOCUMENT_KINDS = [
     'fr_payslip', 'uk_p60', 'uk_p45',
-    'fr_prefilled', 'fr_return', 'fr_assessment', 'fr_ifu', 'fr_rental_statement', 'fr_loan_interest',
-    'uk_rental_statement', 'uk_mortgage_interest',
+    'fr_prefilled', 'fr_return', 'fr_assessment', 'fr_ifu', 'fr_rental_statement', 'fr_scpi_statement', 'fr_loan_interest',
+    'uk_rental_statement', 'uk_mortgage_interest', 'uk_sa302', 'uk_p800',
     'unknown',
 ] as const;
 export type TaxDocumentKind = typeof TAX_DOCUMENT_KINDS[number];
 
-/** What a tax notice says besides the boxes: it serves the following year. */
+/** What a tax notice says besides the boxes: it is compared with the app's calculation, and serves the following year. */
 export interface TaxDocumentFacts {
     shares?: number;
     referenceIncome?: number;
     taxableIncome?: number;
+    /** Income tax of the year, reductions and credits taken off, before what was already withheld */
+    incomeTax?: number;
+    capitalGainsTax?: number;
+    socialContributions?: number;
+    /** Tax already withheld or paid in the year */
+    withheld?: number;
     /** Securities losses left to use, by the year they arose */
     securitiesLosses?: Record<string, number>;
     propertyDeficits?: number;
@@ -116,6 +122,14 @@ const FR_RENTAL_LABELS: readonly LabelRule[] = [
     ['gross_rents', /loyers? (bruts?|encaisses?|percus?|recus?)|total des loyers/],
 ];
 
+/** Yearly tax statement of an SCPI: what goes on lines 111 to 113 of the 2044, and what was taxed abroad */
+const FR_SCPI_LABELS: readonly LabelRule[] = [
+    ['income_with_french_tax_credit', /credit d'impot egal a l'impot francais|\b8tk\b/],
+    ['company_loan_interest', /interets/],
+    ['company_costs', /(frais|charges)/],
+    ['company_gross_income', /(revenus?|recettes|loyers?).*bruts?/],
+];
+
 const FR_LOAN_LABELS: readonly LabelRule[] = [
     ['loan_insurance', /assurance/],
     ['loan_interest', /interets/],
@@ -193,6 +207,9 @@ function assessmentFacts(lines: readonly string[]): TaxDocumentFacts {
         if (/nombre de parts?/.test(plain)) facts.shares ??= amount;
         else if (/revenu fiscal de reference/.test(plain)) facts.referenceIncome ??= amount;
         else if (/revenu (net )?imposable/.test(plain)) facts.taxableIncome ??= amount;
+        else if (/impot sur le revenu net(?! avant)/.test(plain)) facts.incomeTax ??= amount;
+        else if (/(total|montant) (des |net des )?prelevements sociaux/.test(plain)) facts.socialContributions ??= amount;
+        else if (/retenue a la source (prelevee|deja)|prelevement a la source deja/.test(plain)) facts.withheld ??= amount;
         else if (lossYear) facts.securitiesLosses = { ...facts.securitiesLosses, [lossYear[1]]: amount };
         else if (/deficits? fonciers?.*report/.test(plain)) facts.propertyDeficits ??= amount;
         else if (/plafond.*cotisations versees en 20\d{2}/.test(plain)) {
@@ -218,6 +235,9 @@ function readFrench(lines: readonly string[]): TaxDocumentReading {
     if (/compte rendu de (gerance|gestion)|declaration des revenus fonciers|releve de gerance/.test(plain)) {
         return { ...base, kind: 'fr_rental_statement', amounts: { ...readLabels(lines, FR_RENTAL_LABELS, endingAmount), ...propertyLines(lines, taxYear) } };
     }
+    if (/\bscpi\b|societes? civiles? de placement immobilier/.test(plain) && /revenus? (fonciers? )?bruts?|recettes brutes/.test(plain)) {
+        return { ...base, kind: 'fr_scpi_statement', amounts: readLabels(lines, FR_SCPI_LABELS, endingAmount) };
+    }
     if (/interets/.test(plain) && /(attestation|certificat|releve|tableau).*(interets|pret|emprunt)/.test(plain)) {
         return { ...base, kind: 'fr_loan_interest', amounts: readLabels(lines.filter(line => !/attestation|certificat/.test(normalize(line))), FR_LOAN_LABELS, endingAmount) };
     }
@@ -225,10 +245,27 @@ function readFrench(lines: readonly string[]): TaxDocumentReading {
     return { ...base, kind: 'unknown', amounts: {} };
 }
 
+/** HMRC's own calculation: the lines of an SA302 or a P800. */
+function calculationFacts(lines: readonly string[]): TaxDocumentFacts {
+    const facts: TaxDocumentFacts = {};
+    for (const line of lines) {
+        const plain = normalize(line);
+        const amount = britishEnding(line);
+        if (amount === undefined) continue;
+        if (/total income on which tax|^(total )?taxable income/.test(plain)) facts.taxableIncome ??= amount;
+        else if (/capital gains tax/.test(plain)) facts.capitalGainsTax ??= amount;
+        else if (/tax (already )?(deducted|paid)/.test(plain)) facts.withheld ??= amount;
+        else if (/(income tax|total tax) (due|charged)/.test(plain)) facts.incomeTax ??= amount;
+    }
+    return facts;
+}
+
 function readBritish(lines: readonly string[]): TaxDocumentReading {
     const plain = normalize(lines.join('\n'));
     const taxYear = ukYear(plain);
     const base = { issuer: issuerOf(lines), ...(taxYear ? { taxYear } : {}) };
+    if (/\bp800\b/.test(plain)) return { ...base, issuer: '', kind: 'uk_p800', amounts: {}, facts: calculationFacts(lines) };
+    if (/\bsa302\b|total income on which tax/.test(plain)) return { ...base, issuer: '', kind: 'uk_sa302', amounts: {}, facts: calculationFacts(lines) };
     if (/(landlord|letting|rental).*statement|statement.*(landlord|rent)/.test(plain)) return { ...base, kind: 'uk_rental_statement', amounts: readLabels(lines, UK_RENTAL_LABELS, britishEnding) };
     if (/(certificate|statement).*(mortgage|interest)|mortgage interest/.test(plain)) return { ...base, kind: 'uk_mortgage_interest', amounts: readLabels(lines, UK_LOAN_LABELS, britishEnding) };
     return { ...base, kind: 'unknown', amounts: {} };

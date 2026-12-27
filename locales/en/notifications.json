@@ -11,6 +11,7 @@
     "emptyDesc": "Nothing new. Alerts will appear here.",
     "allTab": "All",
     "unreadTab": "Unread",
+    "unread": "Unread",
     "markAllAsRead": "Mark all as read",
     "viewAll": "View all notifications",
     "deleteAlert": "Delete notification",
@@ -114,19 +115,19 @@
     "plAbove": "{{symbol}} unrealised gain ({{percent, number(maximumFractionDigits: 1)}} %) is above {{threshold, number(maximumFractionDigits: 1)}} %.",
     "plBelow": "{{symbol}} unrealised result ({{percent, number(maximumFractionDigits: 1)}} %) is below {{threshold, number(maximumFractionDigits: 1)}} %.",
     "dormantCashTitle": "High idle cash",
-    "dormantCash": "{{percent, number(maximumFractionDigits: 1)}} % of your wealth ({{amount}} {{currency}}) is not invested. Consider deploying it according to your target allocation.",
+    "dormantCash": "{{percent, number(maximumFractionDigits: 1)}} % of your wealth ({{amount}}) is not invested. Consider deploying it according to your target allocation.",
     "taxFilingTitle": "Tax return {{year}}",
     "taxFiling": "It must be filed online by {{deadline}}.",
     "goalReachedTitle": "Goal reached: {{goal}}",
-    "goalReached": "You reached your goal of {{target}} {{currency}}.",
+    "goalReached": "You reached your goal of {{target}}.",
     "questRewardTitle": "Quest reward available",
     "questReward": "Your quest is complete: claim your +{{xp}} XP.",
     "budgetOverTitle": "Budget exceeded",
-    "budgetOver": "{{category}}: {{spent}} {{currency}} spent this month, over the {{limit}} {{currency}} cap.",
+    "budgetOver": "{{category}}: {{spent}} spent this month, over the {{limit}} cap.",
     "newSubscriptionTitle": "New subscription detected",
-    "newSubscription": "{{merchant}} comes back regularly: {{amount}} {{currency}} each time.",
+    "newSubscription": "{{merchant}} comes back regularly: {{amount}} each time.",
     "priceRiseTitle": "Price rise",
-    "priceRise": "{{merchant}} went up {{percent}}%: now {{amount}} {{currency}}.",
+    "priceRise": "{{merchant}} went up {{percent}}%: now {{amount}}.",
     "revaluationTitle": "Time to update a value",
     "revaluation_one": "{{asset}} was last valued {{count}} month ago.",
     "revaluation_other": "{{asset}} was last valued {{count}} months ago.",
@@ -134,9 +135,11 @@
     "stonesValueTitle": "Stones without a value",
     "stonesValue": "{{asset}} counts its metal only: add the value of its stones.",
     "renegotiationTitle": "Renegotiation worth a look",
-    "renegotiation": "{{loan}}: about {{gain}} {{currency}} saved at {{rate}} %, net of costs.",
+    "renegotiation": "{{loan}}: about {{gain}} saved at {{rate, number(minimumFractionDigits: 2)}} %, net of costs.",
     "taxOpeningTitle": "Tax return {{year}} is open",
-    "taxOpening": "You can prepare it now and send it until {{deadline}}."
+    "taxOpening": "You can prepare it now and send it until {{deadline}}.",
+    "rentMissingTitle": "Rent not received",
+    "rentMissing": "{{property}}: {{amount}} was due on {{deadline}}. Say what happened."
   },
   "quickActions": {
     "revaluation_keep": "Keep the value",
@@ -215,6 +218,12 @@
       "message": "Your account was opened from a device it had not seen before."
     },
     "notMeAction": "It wasn’t me?"
+  },
+  "demo": {
+    "mappingTitle": "Assets to check",
+    "mapping": "{{number}} imported transactions are not linked to an asset. Check them.",
+    "dividendTitle": "Dividend received",
+    "dividend": "{{symbol}} paid you {{amount}} in dividends."
   },
   "release": {
     "title": "GlassFolio {{version}} is out",

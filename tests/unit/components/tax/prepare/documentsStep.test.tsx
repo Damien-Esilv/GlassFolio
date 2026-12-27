@@ -54,7 +54,7 @@ describe('DocumentsStep', () => {
         reader.read.mockResolvedValue({ status: 'read', reading: { kind: 'fr_assessment', issuer: '', taxYear: '2024', amounts: {}, facts: { referenceIncome: 21000, securitiesLosses: { 2021: 340 } } } });
         const { onChange } = show();
         drop('avis.pdf');
-        expect(await screen.findByLabelText('tax:documents.facts.referenceIncome')).toHaveValue('21000');
+        expect(await screen.findByLabelText('tax:notice.figures.referenceIncome')).toHaveValue('21000');
         fireEvent.click(screen.getByText('tax:documents.save'));
         await waitFor(() => expect(onChange).toHaveBeenCalled());
         expect(taxDocumentService.ofYear('FR', '2025')).toEqual([]);

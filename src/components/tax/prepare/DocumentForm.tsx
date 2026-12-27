@@ -8,11 +8,15 @@ import Button from '../../Button';
 import { getJurisdiction, type JurisdictionId } from '../../../services/tax/jurisdictions';
 import type { TaxDocumentFacts, TaxDocumentKind, TaxDocumentReading } from '../../../services/tax/documents/taxDocument';
 import { taxDocumentService } from '../../../services/tax/documents/taxDocumentService';
+import type { NoticeFigure } from '../../../services/tax/notice/notice';
 import { listRegistryBoxes } from '../../../services/tax/registry/loadRegistry';
 import { readAmount, SelectField, TextField } from './shared';
 
-/** A tax notice says what is left of earlier years, and carries no box to fill */
-const NOTICE_KINDS: ReadonlySet<TaxDocumentKind> = new Set<TaxDocumentKind>(['fr_assessment', 'fr_return']);
+/** Documents that say what is left of earlier years, for the next one */
+const CARRYING_KINDS: ReadonlySet<TaxDocumentKind> = new Set<TaxDocumentKind>(['fr_assessment', 'fr_return']);
+const CARRIED = ['propertyDeficits', 'retirementCap', 'retirementCapPartner'] as const;
+/** What last year's own return says of the household */
+const RETURN_FIGURES: readonly NoticeFigure[] = ['shares', 'referenceIncome'];
 const STATEMENT_KIND: TaxDocumentKind = 'fr_ifu';
 const LOSS_YEARS = 10;
 const OTHER = '';
@@ -31,7 +35,10 @@ export const DocumentForm: React.FC<{
     onCancel: () => void;
 }> = ({ jurisdiction, kind, taxYear, reading, fileName, institutions, instituteId, onSaved, onCancel }) => {
     const { t } = useTranslation();
-    const notice = NOTICE_KINDS.has(kind);
+    const carrying = CARRYING_KINDS.has(kind);
+    const figures = getJurisdiction(jurisdiction).declaration.notice.kinds.find(item => item.kind === kind)?.figures ?? (carrying ? RETURN_FIGURES : []);
+    // A tax notice states a result: it carries no box to fill
+    const notice = figures.length > 0;
     const statement = kind === STATEMENT_KIND;
     const boxes = listRegistryBoxes(jurisdiction, taxYear);
     const offered = getJurisdiction(jurisdiction).declaration.documents.find(item => item.kind === kind)?.concepts ?? [];
@@ -45,8 +52,7 @@ export const DocumentForm: React.FC<{
     const [name, setName] = useState(reading?.issuer ?? '');
     const [texts, setTexts] = useState<Record<string, string>>(() => ({
         ...Object.fromEntries(Object.entries(reading?.amounts ?? {}).map(([concept, amount]) => [concept, String(amount)])),
-        referenceIncome: asText(reading?.facts?.referenceIncome),
-        shares: asText(reading?.facts?.shares),
+        ...Object.fromEntries(figures.map(figure => [figure, asText(reading?.facts?.[figure])])),
         propertyDeficits: asText(reading?.facts?.propertyDeficits),
         retirementCap: asText(reading?.facts?.retirementCaps?.[0]),
         retirementCapPartner: asText(reading?.facts?.retirementCaps?.[1]),
@@ -67,9 +73,7 @@ export const DocumentForm: React.FC<{
         const losses = Object.fromEntries(lossYears.flatMap(year => { const amount = of(`loss:${year}`); return amount ? [[year, amount]] : []; }));
         const caps = of('retirementCap') !== undefined ? [of('retirementCap') ?? 0, ...(of('retirementCapPartner') !== undefined ? [of('retirementCapPartner') ?? 0] : [])] : undefined;
         const facts: TaxDocumentFacts = {
-            ...(of('shares') !== undefined ? { shares: of('shares') } : {}),
-            ...(of('referenceIncome') !== undefined ? { referenceIncome: of('referenceIncome') } : {}),
-            ...(reading?.facts?.taxableIncome !== undefined ? { taxableIncome: reading.facts.taxableIncome } : {}),
+            ...Object.fromEntries(figures.flatMap(figure => { const amount = of(figure); return amount === undefined ? [] : [[figure, amount]]; })),
             ...(Object.keys(losses).length > 0 ? { securitiesLosses: losses } : {}),
             ...(of('propertyDeficits') !== undefined ? { propertyDeficits: of('propertyDeficits') } : {}),
             ...(caps ? { retirementCaps: caps } : {}),
@@ -117,16 +121,15 @@ export const DocumentForm: React.FC<{
             {notice && (
                 <>
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {['referenceIncome', 'shares', 'propertyDeficits', 'retirementCap', 'retirementCapPartner'].map(key => (
-                            <TextField key={key} type="amount" label={t(`tax:documents.facts.${key}`)} value={texts[key] ?? ''} onChange={value => setText(key, value)} />
-                        ))}
+                        {figures.map(figure => <TextField key={figure} type="amount" label={t(`tax:notice.figures.${figure}`)} value={texts[figure] ?? ''} onChange={value => setText(figure, value)} />)}
+                        {carrying && CARRIED.map(key => <TextField key={key} type="amount" label={t(`tax:documents.facts.${key}`)} value={texts[key] ?? ''} onChange={value => setText(key, value)} />)}
                     </div>
-                    <fieldset className="space-y-2">
+                    {carrying && <fieldset className="space-y-2">
                         <legend className="text-xs font-semibold text-primary">{t('tax:documents.facts.losses')}</legend>
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                             {lossYears.map(year => <TextField key={year} type="amount" label={year} value={texts[`loss:${year}`] ?? ''} onChange={value => setText(`loss:${year}`, value)} />)}
                         </div>
-                    </fieldset>
+                    </fieldset>}
                 </>
             )}
             {error && <p role="alert" className="text-xs text-negative">{t(`tax:documents.errors.${error}`)}</p>}

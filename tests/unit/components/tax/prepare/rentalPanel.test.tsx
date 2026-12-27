@@ -6,6 +6,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }) }));
 const sources = vi.hoisted(() => ({ operations: vi.fn(), loans: vi.fn() }));
 vi.mock('../../../../../src/services/cashflow/cashflowService', () => ({ cashflowService: { listOperations: sources.operations } }));
+const prefill = vi.hoisted(() => vi.fn());
+vi.mock('../../../../../src/services/tax/rental/rentalPrefill', () => ({ prefillRental: prefill }));
 vi.mock('../../../../../src/services/liabilities/liabilityService', () => ({ liabilityService: { list: sources.loans } }));
 
 import { RentalPanel } from '../../../../../src/components/tax/prepare/RentalPanel';
@@ -24,6 +26,7 @@ describe('RentalPanel', () => {
         appStorage.setItem(RENTAL_YEARS_STORAGE_KEY, JSON.stringify({ version: 1, items: [] }));
         sources.operations.mockReset().mockResolvedValue([]);
         sources.loans.mockReset().mockResolvedValue([]);
+        prefill.mockReset().mockResolvedValue(null);
     });
 
     it("adds a home to the partner's name on their own return", async () => {
@@ -67,6 +70,23 @@ describe('RentalPanel', () => {
         fireEvent.click(await screen.findByRole('button', { name: 'tax:rental.complete' }));
         expect(await screen.findByLabelText('tax:rental.kind')).toHaveValue('longTerm');
         expect(screen.getByLabelText('tax:rental.name')).toHaveValue('Studio');
+    });
+
+    it('opens with what the app knows of the property, and never over what is typed (TGLA-398)', async () => {
+        let known: (value: unknown) => void = () => undefined;
+        prefill.mockReturnValue(new Promise(resolve => { known = resolve; }));
+        render(<RentalPanel jurisdiction="FR" taxYear="2025" properties={[{ id: 'p1', name: 'Studio', kind: 'longTerm' }]} onChange={vi.fn()} />);
+        fireEvent.click(await screen.findByRole('button', { name: 'tax:rental.complete' }));
+        fireEvent.change(field('loanInterest'), { target: { value: '900' } });
+        known({ name: 'Studio', kind: 'longTerm', instrumentId: 'p1', amounts: { rents: 6240, loanInterest: 850, propertyPrice: 86500 }, origins: { rents: 'cashflow', loanInterest: 'loan', propertyPrice: 'portfolio' }, operationIds: ['a'] });
+        await waitFor(() => expect(field('rents')).toHaveValue('6240'));
+        expect(prefill).toHaveBeenCalledWith('FR', '2025', 'p1');
+        expect(field('loanInterest')).toHaveValue('900');
+        expect(screen.getByText('tax:rental.prefilled')).toBeInTheDocument();
+        fireEvent.click(screen.getByText('tax:rental.save'));
+        await waitFor(() => expect(rentalYearService.ofYear('FR', '2025')).toEqual([expect.objectContaining({
+            amounts: { rents: 6240, loanInterest: 900, propertyPrice: 86500 }, origins: { rents: 'cashflow', loanInterest: 'manual', propertyPrice: 'portfolio' }, operationIds: ['a'],
+        })]));
     });
 
     it('takes the bank operations left ticked', async () => {

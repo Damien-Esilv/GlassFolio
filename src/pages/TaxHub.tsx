@@ -7,6 +7,8 @@ import { STAGGER_DELAY_MS } from '../constants/animations';
 import { getJurisdiction } from '../services/tax/jurisdictions';
 import { TaxRegistryBadge } from '../components/tax/TaxRegistryBadge';
 import { TaxYearPicker } from '../components/tax/TaxYearPicker';
+import { RemindersCard } from '../components/tax/RemindersCard';
+import { useAuth } from '../context/AuthContext';
 import { useTaxReport } from '../hooks/useTaxReport';
 import { useReportFormat } from '../components/tax/TaxReportView';
 
@@ -21,6 +23,8 @@ interface TaxHubCardItem {
 const TaxHub: React.FC = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const { user } = useAuth();
+    const profile = user?.preferences?.fiscalProfile;
     const { jurisdiction, years, taxYear, setTaxYear, report, isLoading } = useTaxReport();
     const { money } = useReportFormat(report?.currency ?? (jurisdiction ? getJurisdiction(jurisdiction).currency : 'EUR'));
     const yearQuery = taxYear ? `?year=${taxYear}` : '';
@@ -79,6 +83,8 @@ const TaxHub: React.FC = () => {
                     <Button size="sm" onClick={() => navigate('/settings?tab=fiscal')}>{t('tax:hub.goToSettings')}</Button>
                 </div>
             )}
+
+            {jurisdiction && profile && <RemindersCard profile={profile} currency={getJurisdiction(jurisdiction).currency} />}
 
             {!isLoading && report && (
                 <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-slide-in-left" style={{ animationDelay: `${STAGGER_DELAY_MS * 2}ms` }}>

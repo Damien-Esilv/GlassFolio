@@ -126,7 +126,7 @@ const TIMES_THE_USUAL = 3;
 const REGULAR_FROM = 3;
 const MOST_ASKED = 3;
 /** Money whose origin is known already */
-const EXPLAINED_CATEGORIES: ReadonlySet<string> = new Set(['salary', 'investment_income']);
+const EXPLAINED_CATEGORIES: ReadonlySet<string> = new Set(['salary', 'investment_income', 'rental_income']);
 
 /** The usual amount: the middle one, the smaller of the two when there are two */
 const usualAmount = (values: readonly number[]): number => [...values].sort((a, b) => a - b)[Math.floor((values.length - 1) / 2)] ?? 0;

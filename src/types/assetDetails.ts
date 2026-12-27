@@ -58,7 +58,16 @@ export interface PreciousMetalDetails {
     makingValue?: number;
 }
 
-/** Kinds of property (TGLA-278); SCPI parts are bought by the unit, the others by a share of the whole. */
+/** What a property is (Epic E57); `dwelling` when flat or house was never said. SCPI parts are bought by the unit. */
+export type PropertyNature = 'apartment' | 'house' | 'dwelling' | 'land' | 'parking' | 'scpi';
+
+/** What it is used for. A vacant property is one the user says is vacant: the app never decides it. */
+export type PropertyUse = 'main_residence' | 'secondary' | 'long_let' | 'short_let' | 'vacant';
+
+/** One word for both, for the rules that depend on them (tax levers, goals) */
+export type PropertyKind = 'main_residence' | 'secondary' | 'rental' | 'vacant' | 'dwelling' | 'land' | 'parking' | 'scpi';
+
+/** Former single field (TGLA-278), still read from vaults, backups and AI clients: see realEstateDetailsOf */
 export type PropertyType = 'main_residence' | 'rental' | 'secondary' | 'land' | 'parking' | 'scpi';
 
 /** How a rented property is let: it decides how the rents are taxed (TGLA-391). */
@@ -67,17 +76,55 @@ export type PropertyLetting = 'unfurnished' | 'furnished' | 'tourist';
 /** Kind of dwelling, for the local price per m² and the price index (TGLA-279). */
 export type DwellingType = 'apartment' | 'house';
 
+/** The lease of a let property (Epic E57); amounts are for the whole property, in the asset's currency. */
+export interface PropertyTenancy {
+    /** Rent of a month, without the charges */
+    monthlyRent?: number;
+    /** Charges the tenant pays with the rent */
+    monthlyCharges?: number;
+    /** Day of the month the rent is due, 1 to 31 */
+    dueDay?: number;
+    /** YYYY-MM-DD */
+    leaseStart?: string;
+    leaseEnd?: string;
+    /** Words of the bank statement that name the tenant or the agent: every operation with them is about this property */
+    bankLabel?: string;
+    /** Short let: average price of a night, and the share of the nights that are booked */
+    nightlyRate?: number;
+    occupancyPercent?: number;
+}
+
+/** How SCPI parts are held: it decides how their income is taxed. */
+export type ScpiHolding = 'direct' | 'life_insurance' | 'bare_ownership';
+
+/** What the statement of a SCPI says about one part (Epic E57). */
+export interface ScpiFacts {
+    managementCompany?: string;
+    subscriptionPrice?: number;
+    /** What a part is worth when it is given back */
+    withdrawalPrice?: number;
+    distributionRatePercent?: number;
+    /** Share of the rents that come from abroad: taxed there, not twice */
+    foreignSharePercent?: number;
+    /** Months before the first income */
+    entitlementMonths?: number;
+    holding?: ScpiHolding;
+}
+
 /**
  * A property. One unit is the whole property: the purchase's quantity is the share held (0.5 for half), so the
  * position is worth value × share. For SCPI one unit is one part.
  */
 export interface RealEstateDetails {
     kind: 'real_estate';
-    propertyType: PropertyType;
-    /** Flat or house, for a dwelling (main residence, rental, secondary home) */
-    dwelling?: DwellingType;
-    /** Rented property: bare, furnished for a long stay, or by the night */
+    nature: PropertyNature;
+    use?: PropertyUse;
+    /** Let property: bare, furnished for a long stay, or by the night */
     letting?: PropertyLetting;
+    /** Let property only */
+    tenancy?: PropertyTenancy;
+    /** SCPI parts only */
+    scpi?: ScpiFacts;
     /** Commune name, as typed or as found by its Insee code */
     commune?: string;
     postalCode?: string;

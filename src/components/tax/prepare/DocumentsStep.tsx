@@ -20,7 +20,7 @@ import { mainPersonOf } from '../../../services/tax/household/household';
 import { Card, SelectField, type StepProps } from './shared';
 
 const INCOME_KINDS: ReadonlySet<TaxDocumentKind> = new Set<TaxDocumentKind>(['fr_payslip', 'uk_p60', 'uk_p45']);
-const RENTAL_KINDS: ReadonlySet<TaxDocumentKind> = new Set<TaxDocumentKind>(['fr_rental_statement', 'fr_loan_interest', 'uk_rental_statement', 'uk_mortgage_interest']);
+const RENTAL_KINDS: ReadonlySet<TaxDocumentKind> = new Set<TaxDocumentKind>(['fr_rental_statement', 'fr_scpi_statement', 'fr_loan_interest', 'uk_rental_statement', 'uk_mortgage_interest']);
 
 type Mode =
     | { step: 'idle' }

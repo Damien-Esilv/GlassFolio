@@ -63,7 +63,7 @@
         "uncategorized_one": "{{count}} opération n'est pas encore catégorisée",
         "uncategorized_other": "{{count}} opérations ne sont pas encore catégorisées",
         "review": "Les classer",
-        "passiveHint": "Dividendes et intérêts comparés à vos dépenses de la période."
+        "passiveHint": "Dividendes, intérêts et loyers comparés à vos dépenses de la période."
     },
     "flows": {
         "title": "Où va votre argent",
@@ -165,6 +165,7 @@
             "override": "Votre choix",
             "transfer": "Virement entre vos comptes",
             "rule": "Une de vos règles",
+            "property": "Payeur d'un bien loué",
             "type": "Type d'opération",
             "bank": "Catégorie donnée par la banque",
             "keyword": "Marchand reconnu",
@@ -280,6 +281,7 @@
     "categories": {
         "salary": "Salaire et revenus d'activité",
         "investment_income": "Revenus du patrimoine",
+        "rental_income": "Loyers et revenus locatifs",
         "benefits_refunds": "Aides et remboursements",
         "other_income": "Autres revenus",
         "housing": "Logement",
@@ -324,6 +326,9 @@
         },
         "recurring": {
             "title": "Récurrents"
+        },
+        "rents": {
+            "title": "Loyers"
         },
         "operations": {
             "title": "Opérations"
@@ -438,5 +443,80 @@
         "manageBudgets": "Gérer",
         "moreBudgets_one": "+{{count}} autre",
         "moreBudgets_other": "+{{count}} autres"
+    },
+    "rents": {
+        "intro": "Ce que vos biens loués et vos parts de SCPI vous rapportent, mois par mois, d'après votre banque.",
+        "origin": {
+            "bank": "D'après votre banque",
+            "estimate": "Estimé",
+            "none": "Rien à montrer encore"
+        },
+        "originHint": {
+            "bank": "Moyenne des paiements retrouvés sur vos comptes.",
+            "estimate": "Calculé avec le bail, les nuits ou le taux de distribution : aucun paiement retrouvé pour le moment."
+        },
+        "phrase": {
+            "pays": "Ce bien se paie tout seul : il vous reste {{amount}} par mois.",
+            "even": "Ce bien se paie tout seul, sans rien vous laisser.",
+            "adds": "Vous ajoutez {{amount}} par mois pour ce bien.",
+            "noCosts": "Il vous rapporte {{amount}} par mois. Reliez son emprunt et indiquez ses charges pour connaître ce qu'il vous reste.",
+            "scpi": "Vos parts vous rapportent {{amount}} par mois. Les frais de la société sont déjà retirés.",
+            "kept": "Ces {{amount}} par mois restent dans le contrat d'assurance vie : ils n'arrivent pas sur votre compte.",
+            "bare": "En nue-propriété, les revenus vont à l'usufruitier : vous ne touchez rien pour le moment.",
+            "unknown": "Indiquez le loyer, ou le prix et le taux de la SCPI, pour suivre ce bien."
+        },
+        "figures": {
+            "rent": "Loyer par mois",
+            "income": "Revenu par mois",
+            "loan": "Emprunt",
+            "costs": "Charges",
+            "left": "Il vous reste",
+            "effort": "Vous ajoutez",
+            "selfFinancing": "Loyer sur emprunt"
+        },
+        "costsHint": "Charges de votre déclaration {{year}}, divisées par 12. Les travaux n'y sont pas.",
+        "costsMissing": "Charges non connues : elles viennent de la fiche de loyers de votre déclaration.",
+        "months": "Mois par mois",
+        "expectedOf": "{{received}} sur {{expected}}",
+        "status": {
+            "received": "Reçu",
+            "partial": "Reçu en partie",
+            "expected": "Attendu",
+            "missing": "Non reçu",
+            "late": "En retard",
+            "tenant_left": "Locataire parti",
+            "ignored": "Ignoré"
+        },
+        "question": {
+            "title": "Le loyer de {{month}} n'est pas arrivé.",
+            "body": "{{amount}} étaient attendus le {{date}}. Que s'est-il passé ?",
+            "late": "Il est en retard",
+            "tenant_left": "Le locataire est parti",
+            "ignored": "Ignorer ce mois"
+        },
+        "undo": "Annuler ma réponse pour {{month}}",
+        "left": {
+            "title": "Le locataire est parti.",
+            "body": "Tant que vous ne changez rien, le bien reste indiqué comme loué.",
+            "action": "Indiquer que le bien est vide"
+        },
+        "noMatch": "Aucun loyer reconnu sur vos comptes. Écrivez le nom du locataire, tel qu'il apparaît sur votre relevé, dans la fiche du bien.",
+        "edit": "Modifier la location",
+        "editParts": "Modifier les parts",
+        "loans": {
+            "title": "Emprunt de ce bien",
+            "none": "Aucun emprunt relié.",
+            "link": "Relier un emprunt",
+            "choose": "Choisir un emprunt",
+            "unlink": "Délier {{name}}",
+            "payment": "{{amount}} par mois",
+            "remaining": "reste {{amount}}"
+        },
+        "empty": {
+            "title": "Aucun bien loué pour le moment",
+            "body": "Ajoutez un logement loué ou des parts de SCPI, ou indiquez « Loué à l'année » dans la fiche d'un bien.",
+            "action": "Ouvrir mes actifs"
+        },
+        "error": "Les loyers n'ont pas pu être chargés."
     }
 }

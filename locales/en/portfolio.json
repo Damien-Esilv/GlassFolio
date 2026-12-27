@@ -377,21 +377,6 @@
     },
     "realEstate": {
         "legend": "Property details",
-        "propertyType": "Kind of property",
-        "propertyTypes": {
-            "main_residence": "Main residence",
-            "rental": "Rental property",
-            "secondary": "Second home",
-            "land": "Land",
-            "parking": "Parking space or garage",
-            "scpi": "SCPI shares"
-        },
-        "dwelling": "Kind of dwelling",
-        "dwellingAny": "Not specified",
-        "dwellings": {
-            "apartment": "Flat",
-            "house": "House"
-        },
         "commune": "Town",
         "postalCode": "Postal code",
         "surface": "Living area (m²)",
@@ -403,10 +388,13 @@
             "invalid_property_type": "Choose a kind of property.",
             "invalid_surface": "The area must be positive.",
             "invalid_amount": "Notary fees and works must be positive.",
-            "invalid_postal_code": "The postal code has 5 digits.",
+            "invalid_postal_code": "This postal code is neither French (5 digits) nor British (like SW1A 1AA).",
             "invalid_insee_code": "The town's Insee code is not valid.",
             "invalid_dwelling": "Choose a flat or a house.",
-            "invalid_letting": "This kind of letting does not exist."
+            "invalid_letting": "This kind of letting does not exist.",
+            "invalid_use": "Choose a use from the list.",
+            "invalid_tenancy": "Check the letting: positive amounts, a day from 1 to 31, a lease that ends after it starts.",
+            "invalid_scpi": "Check the SCPI figures: positive prices, percentages from 0 to 100."
         },
         "estimate": {
             "title": "Automatic estimate",
@@ -447,6 +435,57 @@
             "unfurnished": "Unfurnished",
             "furnished": "Furnished",
             "tourist": "Short stays (holiday let)"
+        },
+        "nature": "Kind of property",
+        "natures": {
+            "apartment": "Flat",
+            "house": "House",
+            "dwelling": "Dwelling (kind not specified)",
+            "land": "Land",
+            "parking": "Parking space or garage",
+            "scpi": "SCPI shares"
+        },
+        "use": "Use",
+        "useAny": "Not specified",
+        "uses": {
+            "main_residence": "Main residence",
+            "secondary": "Second home",
+            "long_let": "Let all year",
+            "short_let": "Let by the night",
+            "vacant": "Empty, no tenant"
+        },
+        "tenancy": {
+            "legend": "Letting",
+            "monthlyRent": "Monthly rent without charges ({{currency}})",
+            "monthlyCharges": "Charges paid by the tenant ({{currency}})",
+            "dueDay": "Rent day",
+            "leaseStart": "Lease start",
+            "leaseEnd": "Lease end",
+            "bankLabel": "Tenant's name on the statement",
+            "bankLabelHint": "Transfers with these words count as the rents of this property.",
+            "nightlyRate": "Average price of a night ({{currency}})",
+            "occupancyPercent": "Nights booked (%)",
+            "wholeHint": "Amounts for the whole property: your share is worked out from them."
+        },
+        "scpi": {
+            "managementCompany": "Management company",
+            "subscriptionPrice": "Subscription price of a share ({{currency}})",
+            "withdrawalPrice": "Withdrawal price of a share ({{currency}})",
+            "distributionRatePercent": "Distribution rate (%)",
+            "foreignSharePercent": "Rents from abroad (%)",
+            "entitlementMonths": "Months before the first income",
+            "holding": "How they are held",
+            "holdingAny": "Not specified",
+            "holdings": {
+                "direct": "Directly",
+                "life_insurance": "In a life insurance contract",
+                "bare_ownership": "Bare ownership"
+            },
+            "holdingHints": {
+                "direct": "The income is taxed as rent, not as dividends.",
+                "life_insurance": "Nothing to declare each year: tax is worked out when you withdraw.",
+                "bare_ownership": "No income, so no tax, until the usufruct comes back to you."
+            }
         }
     },
     "objects": {

@@ -128,11 +128,14 @@ export const test = base.extend<IsolatedServerFixture>({
   },
 });
 
+/** Passphrase of the throwaway vault each test creates. */
+export const TEST_PASSPHRASE = 'Trader-Vault-Passphrase-2026!';
+
 /** Creates a local vault with a passphrase and confirms the recovery key, leaving the app unlocked. */
 export async function onboardQuickLocalVault(page: Page): Promise<void> {
   await page.goto('/signup');
   await page.locator('#signup-name').fill('Portfolio Trader');
-  await page.locator('#signup-password').fill('Trader-Vault-Passphrase-2026!');
+  await page.locator('#signup-password').fill(TEST_PASSPHRASE);
   await page.locator('form button[type="submit"]').click();
 
   const recoveryKeyBox = page.getByTestId('recovery-key');

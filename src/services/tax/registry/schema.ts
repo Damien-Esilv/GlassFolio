@@ -182,7 +182,8 @@ export const FrParamsSchema = z.object({
         unionDues: z.object({ rate: RateParamSchema, salaryShareCap: RateParamSchema }).strict(),
         /** Reduction per child studying on 31 December */
         schooling: z.object({ lowerSecondary: AmountParamSchema, upperSecondary: AmountParamSchema, higherEducation: AmountParamSchema }).strict(),
-        retirementSavings: z.object({ floor: AmountParamSchema, ceiling: AmountParamSchema }).strict(),
+        /** `noReliefFromAge`: payments made from that age on are no longer deductible (since 2026) */
+        retirementSavings: z.object({ floor: AmountParamSchema, ceiling: AmountParamSchema, noReliefFromAge: CountParamSchema.optional() }).strict(),
         /** Prestation compensatoire paid in cash within twelve months of the divorce (CGI, art. 199 octodecies) */
         divorceSettlement: z.object({ rate: RateParamSchema, cap: AmountParamSchema }).strict(),
     }).strict(),
@@ -295,6 +296,14 @@ export const FrParamsSchema = z.object({
     }).strict(),
     wealthTax: z.object({
         realEstateThreshold: AmountParamSchema,
+        /** Taken off the value of the main residence (CGI, art. 973) */
+        mainResidenceAllowance: RateParamSchema,
+        /** Once the limit is passed, the scale starts lower than it (CGI, art. 977) */
+        brackets: BracketsParamSchema,
+        /** Relief just above the limit: a base less a share of the net wealth */
+        reliefBase: AmountParamSchema,
+        reliefRate: RateParamSchema,
+        reliefBelow: AmountParamSchema,
     }).strict(),
     /** Unfurnished letting (revenus fonciers): micro-foncier or the real regime with its property deficit */
     rentalIncome: z.object({
@@ -393,6 +402,8 @@ export const UkParamsSchema = z.object({
         annualAllowance: AmountParamSchema,
         /** Unused allowance of this many earlier years can be carried forward */
         carryForwardYears: CountParamSchema,
+        /** What someone without earnings can pay in a year and still get the basic rate added */
+        netWithoutEarnings: AmountParamSchema,
     }).strict(),
     selfAssessment: z.object({
         /** Foreign interest or dividends up to this go on the main return (SA100); above it, on the Foreign pages (SA106) */

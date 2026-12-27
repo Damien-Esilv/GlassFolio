@@ -6,14 +6,16 @@
 import { VALID_FIAT_CURRENCIES, type FiscalProfile } from '../../types/types.backend';
 import { db, delay } from '../db';
 import { currencyService } from '../currencyService';
+import { liabilityService } from '../liabilities/liabilityService';
 import { portfolioService } from '../portfolioService';
 import { buildLedger, QTY_EPSILON } from '../portfolio/positionLedger';
 import { householdService } from './household/householdService';
+import { earnedIncomeService } from './income/earnedIncomeService';
 import { getJurisdiction } from './jurisdictions';
 import { holderShare } from './household/household';
 import { taxReportService, TaxProfileMissingError, type ReturnScope } from './taxReportService';
-import { sortLevers, type LeverAccount, type LeverHoldings, type LeverPosition, type TaxLever } from './engine/levers';
-import { realEstateDetailsOf } from '../portfolio/realEstate';
+import { datedLevers, sortLevers, type LeverAccount, type LeverHoldings, type LeverPosition, type LeverProperty, type TaxLever } from './engine/levers';
+import { propertyKindOf, realEstateDetailsOf } from '../portfolio/realEstate';
 import { taxClassOf } from './engine/transactions';
 import type { TaxReport } from './engine/report';
 
@@ -38,9 +40,10 @@ export const taxOptimizationService = {
         if (!window) throw new Error(`Unknown tax year ${taxYear}`);
         const today = new Date().toISOString().slice(0, 10);
 
-        const [report, positions] = await Promise.all([
+        const [report, positions, loans] = await Promise.all([
             taxReportService.getTaxReport(taxYear, profile, scope),
             portfolioService.getPositions(),
+            liabilityService.list(),
         ]);
         await delay(100);
 
@@ -54,6 +57,7 @@ export const taxOptimizationService = {
         const currencies = new Set<string>([
             ...positions.map(position => (position.currency || module.currency).toUpperCase()),
             ...deposits.map(tx => (tx.assetSymbol ?? '').toUpperCase()),
+            ...loans.map(({ liability }) => liability.currency.toUpperCase()),
         ]);
         const rates = new Map<string, number>();
         await Promise.all([...currencies].map(async code => {
@@ -83,6 +87,18 @@ export const taxOptimizationService = {
             return total > 0 ? parts.filter(item => onReturn.has(item.accountId)).map(item => line(item.accountId, item.quantity / total)) : [line('', 1)];
         });
 
+        const properties: LeverProperty[] = positions.flatMap(position => {
+            const details = position.instrumentId ? realEstateDetailsOf(instruments.get(position.instrumentId)) : null;
+            const total = toReportCurrency(Number(position.marketValue) || 0, position.currency);
+            if (!details || total <= 0) return [];
+            const parts = ledgerParts.filter(item => item.instrumentId === position.instrumentId);
+            const held = parts.reduce((sum, item) => sum + item.quantity, 0);
+            // Only what the accounts of this return hold
+            const share = held > 0 ? parts.filter(item => onReturn.has(item.accountId)).reduce((sum, item) => sum + item.quantity, 0) / held : 1;
+            const debt = loans.filter(({ liability }) => liability.linkedInstrumentId === position.instrumentId).reduce((sum, { liability, remainingShare }) => sum + toReportCurrency(remainingShare, liability.currency), 0);
+            return share > 0 ? [{ kind: propertyKindOf(details), value: total * share, debt: debt * share, ...(details.scpi?.holding ? { holding: details.scpi.holding } : {}) }] : [];
+        });
+
         const leverAccounts: LeverAccount[] = accounts.map(account => {
             const own = deposits.filter(tx => tx.accountId === account.id);
             const amount = (tx: typeof own[number]): number => toReportCurrency(Math.abs(Number(tx.amountPrimary) || 0), tx.assetSymbol ?? '');
@@ -98,6 +114,7 @@ export const taxOptimizationService = {
         const yearOpen = today >= window.start && today <= window.end;
         // The marginal rate follows the year's earned income as the report computed it; unknown income sets none
         const earnedTaxable = report.summary.figures.find(figure => figure.key === 'earnedTaxable')?.amount;
+        const earners = earnedIncomeService.yearSummary(resolved.jurisdiction, taxYear, members).people;
         const levers = module.levers({
             report,
             profile: { ...taxReportService.profileOf(profile, taxYear, scope), otherTaxableIncome: earnedTaxable ?? 0 },
@@ -106,17 +123,30 @@ export const taxOptimizationService = {
             yearEnd: window.end,
             positions: leverPositions,
             accounts: leverAccounts,
+            properties,
+            people: earners,
+            birthDates: householdService.birthDates(resolved.jurisdiction, taxYear),
             household: scope ? scope.household : householdService.yearOf(resolved.jurisdiction, taxYear),
         });
         const holdings: LeverHoldings = {
             taxClasses: [...new Set(leverPositions.filter(position => position.value > 0).map(position => position.taxClass))],
             propertyTypes: [...new Set(positions.flatMap(position => {
                 const details = position.instrumentId ? realEstateDetailsOf(instruments.get(position.instrumentId)) : null;
-                return details && (Number(position.marketValue) || 0) > 0 ? [details.propertyType] : [];
+                return details && (Number(position.marketValue) || 0) > 0 ? [propertyKindOf(details)] : [];
             }))],
             wrappers: [...new Set(accounts.filter(account => account.isActive !== false).map(account => account.wrapperType ?? '').filter(Boolean))],
             earnedIncome: earnedTaxable !== undefined,
         };
         return { report, levers: sortLevers(levers), yearOpen, holdings };
+    },
+
+    /** What hangs on a date in the tax year that is running, whichever year the page shows (TGLA-402). */
+    async currentTips(profile: FiscalProfile | undefined): Promise<{ taxYear: string; currency: string; levers: TaxLever[] }> {
+        const resolved = taxReportService.resolveProfile(profile);
+        if (!resolved) throw new TaxProfileMissingError();
+        const module = getJurisdiction(resolved.jurisdiction);
+        const taxYear = module.taxYear.containing(new Date().toISOString().slice(0, 10));
+        const { levers } = await taxOptimizationService.getLevers(taxYear, profile);
+        return { taxYear, currency: module.currency, levers: datedLevers(levers) };
     },
 };

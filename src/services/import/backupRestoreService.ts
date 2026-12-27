@@ -1,5 +1,6 @@
 import { db, delay } from '../db';
 import { appStorage } from '../storage/appStorage';
+import { BACKUP_RECORD_KEYS, mergeBackupRecords, replaceBackupRecords } from '../storage/backupRecords';
 import { portfolioService } from '../portfolioService';
 import { verifyBackupChecksum } from './backupIntegrity';
 
@@ -197,6 +198,15 @@ export async function restoreBackupReset(backupData: Record<string, any[]>): Pro
     try {
         db.clearAll();
         writeResetData(data);
+        if (Array.isArray(backupData.savedRecords)) {
+            replaceBackupRecords(backupData.savedRecords);
+        } else {
+            // A backup made before these records existed says nothing about them: they stay
+            for (const key of BACKUP_RECORD_KEYS) {
+                const value = snapshot.get(key);
+                if (value) appStorage.setItem(key, value);
+            }
+        }
     } catch (err) {
         // Put the account back exactly as it was rather than leave it half restored
         for (const key of RESTORE_SCOPED_KEYS()) {
@@ -229,6 +239,15 @@ function writeResetData(data: Record<string, any[]>): void {
     if (data.assetPositions) db.saveAssetPositions(data.assetPositions);
     if (data.instruments) db.saveInstruments(data.instruments);
     if (data.valuationPoints) db.saveValuationPoints(data.valuationPoints);
+    if (data.liabilities) db.saveLiabilities(data.liabilities);
+    if (data.cashflowCategories) db.saveCashflowCategories(data.cashflowCategories);
+    if (data.cashflowRules) db.saveCashflowRules(data.cashflowRules);
+    if (data.cashflowAnnotations) db.saveCashflowAnnotations(data.cashflowAnnotations);
+    if (data.cashflowTombstones) db.saveCashflowTombstones(data.cashflowTombstones);
+    if (data.cashflowUpcoming) db.saveCashflowUpcoming(data.cashflowUpcoming);
+    if (data.cashflowRecurring) db.saveCashflowRecurring(data.cashflowRecurring);
+    if (data.cashflowBudgets) db.saveCashflowBudgets(data.cashflowBudgets);
+    if (data.cashflowSettings?.[0]) db.saveCashflowSettings(data.cashflowSettings[0]);
     if (data.quests && typeof (db as any).saveQuests === 'function') {
         (db as any).saveQuests(data.quests);
     }
@@ -272,12 +291,12 @@ export async function mergeBackupData(data: Record<string, any[]>): Promise<{ im
     await delay(300);
     let importedCount = 0;
 
-    const mergeEntityList = <T extends { id: string }>(current: T[], incoming: T[] = []): T[] => {
+    const mergeEntityList = <T extends { id: string }>(current: T[], incoming: T[] = [], keyOf: (item: T) => string = item => item.id): T[] => {
         const map = new Map<string, T>();
-        current.forEach(item => map.set(item.id, item));
+        current.forEach(item => map.set(keyOf(item), item));
         incoming.forEach(item => {
-            if (!map.has(item.id)) {
-                map.set(item.id, item);
+            if (!map.has(keyOf(item))) {
+                map.set(keyOf(item), item);
                 importedCount++;
             }
         });
@@ -301,6 +320,15 @@ export async function mergeBackupData(data: Record<string, any[]>): Promise<{ im
     if (data.assetPositions) db.saveAssetPositions(mergeEntityList(db.getAssetPositions(), data.assetPositions));
     if (data.instruments) db.saveInstruments(mergeEntityList(db.getInstruments(), data.instruments));
     if (data.valuationPoints) db.saveValuationPoints(mergeEntityList(db.getValuationPoints(), data.valuationPoints));
+    if (data.liabilities) db.saveLiabilities(mergeEntityList(db.getLiabilities(), data.liabilities));
+    if (data.cashflowCategories) db.saveCashflowCategories(mergeEntityList(db.getCashflowCategories(), data.cashflowCategories));
+    if (data.cashflowRules) db.saveCashflowRules(mergeEntityList(db.getCashflowRules(), data.cashflowRules));
+    if (data.cashflowAnnotations) db.saveCashflowAnnotations(mergeEntityList(db.getCashflowAnnotations(), data.cashflowAnnotations, item => item.transactionId));
+    if (data.cashflowTombstones) db.saveCashflowTombstones(mergeEntityList(db.getCashflowTombstones(), data.cashflowTombstones));
+    if (data.cashflowUpcoming) db.saveCashflowUpcoming(mergeEntityList(db.getCashflowUpcoming(), data.cashflowUpcoming));
+    if (data.cashflowRecurring) db.saveCashflowRecurring(mergeEntityList(db.getCashflowRecurring(), data.cashflowRecurring, item => item.key));
+    if (data.cashflowBudgets) db.saveCashflowBudgets(mergeEntityList(db.getCashflowBudgets(), data.cashflowBudgets, item => item.categoryId));
+    if (data.savedRecords) importedCount += mergeBackupRecords(data.savedRecords);
     if (data.quests && typeof (db as any).saveQuests === 'function' && typeof (db as any).getQuests === 'function') {
         (db as any).saveQuests(mergeEntityList((db as any).getQuests(), data.quests));
     }

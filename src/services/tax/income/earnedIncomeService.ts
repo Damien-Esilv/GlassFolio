@@ -18,6 +18,7 @@ import {
     lineInPeriod,
     summarizeEarnedIncome,
     UNKNOWN_EARNED_INCOME,
+    type EarnedIncomeEntry,
     type EarnedIncomeKind,
     type EarnedIncomeNature,
     type EarnedIncomeSource,
@@ -67,6 +68,9 @@ export interface CashflowIncomeEstimate {
     amount: number;
     operations: number;
 }
+
+/** What adding a year up reads of a line */
+type SummedLine = EarnedIncomeEntry & Pick<EarnedIncomeLine, 'periodStart' | 'periodEnd'>;
 
 interface Store {
     version: 1;
@@ -165,10 +169,14 @@ export const earnedIncomeService = {
         return [...new Set(read().lines.filter(line => line.jurisdiction === jurisdiction).map(line => line.taxYear))].sort().reverse();
     },
 
-    /** What the tax computation receives for the year: unknown when there is no line. `members`, `period`: those of one return. */
-    yearSummary(jurisdiction: JurisdictionId, taxYear: string, members?: readonly string[] | null, period?: ReturnPeriod): EarnedIncomeYear {
+    /**
+     * What the tax computation receives for the year: unknown when there is no line. `members`, `period`: those of one
+     * return. `supposed`: income counted as if it were saved (TGLA-400).
+     */
+    yearSummary(jurisdiction: JurisdictionId, taxYear: string, members?: readonly string[] | null, period?: ReturnPeriod, supposed: readonly EarnedIncomeEntry[] = []): EarnedIncomeYear {
         const store = read();
-        const lines = store.lines.filter(line => line.jurisdiction === jurisdiction && line.taxYear === taxYear && (!members || members.includes(line.memberId ?? SELF_ID)));
+        const saved = store.lines.filter(line => line.jurisdiction === jurisdiction && line.taxYear === taxYear);
+        const lines: SummedLine[] = [...saved, ...supposed].filter(line => !members || members.includes(line.memberId ?? SELF_ID));
         if (lines.length === 0) return UNKNOWN_EARNED_INCOME;
         const costs = Object.fromEntries([...new Set(lines.map(line => line.memberId ?? SELF_ID))]
             .map(memberId => [memberId, store.actualExpenses[costsKey(jurisdiction, taxYear, memberId)] ?? 0]));

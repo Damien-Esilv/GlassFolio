@@ -1,7 +1,8 @@
 /**
  * Rents of the year in the boxes of the French return (Epic E58 — TGLA-381). Unfurnished lettings go together: box 4BE
- * under micro-foncier, or the result of the 2044 (4BA to 4BD). Furnished ones go by kind and by owner on the
- * 2042-C-PRO: receipts under micro-BIC, a profit or a loss under the actual regime. Pure; limits from the registry.
+ * under micro-foncier, or the result of the 2044 (4BA to 4BD). SCPI parts are property income too: never micro-foncier
+ * without a home let directly, and no 2044 when they are the only ones. Furnished lettings go by kind and by owner on
+ * the 2042-C-PRO: receipts under micro-BIC, a profit or a loss under the actual regime. Pure; limits from the registry.
  */
 import { isPartnerId, jointPartnerOf } from '../../household/household';
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
@@ -18,7 +19,7 @@ export interface FrRentalRegimes {
 export interface FrRentalAmounts {
     /** Boxes of the 2042 and 2042-C-PRO, by concept */
     amounts: Record<string, number>;
-    /** Lines of the 2044, one sheet per property (actual regime) */
+    /** Lines of the 2044, one sheet per property or company (actual regime); none for SCPI parts alone */
     sheets: Array<{ rentalId: string; name: string; lines: Record<string, number> }>;
     /** Whether the receipts leave the choice of the micro regime */
     microAvailable: { unfurnished: boolean; furnished: boolean };
@@ -27,7 +28,7 @@ export interface FrRentalAmounts {
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 const COSTS = ['management', 'insurance', 'repairs', 'energyWorks', 'propertyTax', 'condominium', 'otherCosts'] as const;
-const isFurnished = (rental: RentalYear): boolean => rental.kind !== 'unfurnished';
+const isFurnished = (rental: RentalYear): boolean => rental.kind !== 'unfurnished' && rental.kind !== 'scpi';
 
 const FURNISHED_CONCEPTS: Readonly<Record<string, string>> = {
     longTerm: 'furnished_long_term_receipts',
@@ -52,27 +53,42 @@ export function frRentalAmounts(rentals: readonly RentalYear[], taxYear: string,
         if (amount > 0) amounts[concept] = round2((amounts[concept] ?? 0) + amount);
     };
 
+    const homes = bare.filter(({ kind }) => kind !== 'scpi');
     const bareRents = bare.reduce((sum, rental) => sum + sumOf(rental.amounts, ['rents']), 0);
     const receiptsByKind = new Map<string, number>();
     for (const rental of furnished) receiptsByKind.set(rental.kind, (receiptsByKind.get(rental.kind) ?? 0) + sumOf(rental.amounts, ['rents']));
     const microAvailable = {
-        unfurnished: bareRents <= params.rentalIncome.microThreshold.value,
+        unfurnished: homes.length > 0 && bareRents <= params.rentalIncome.microThreshold.value,
         furnished: [...receiptsByKind].every(([kind, receipts]) => receipts <= thresholdOf(kind, params.furnishedLetting)),
     };
 
     const sheets: FrRentalAmounts['sheets'] = [];
-    if (bare.length > 0 && wanted.unfurnished === 'micro' && microAvailable.unfurnished) add('micro_property_income', bareRents);
+    /** Net rents of foreign parts, already taxed there: marked apart, and at most what the parts bring in */
+    const foreignOf = (net: (rental: RentalYear) => number): number => round2(bare.reduce((sum, rental) => sum + Math.min(sumOf(rental.amounts, ['foreignIncome']), Math.max(0, net(rental))), 0));
+    if (bare.length > 0 && wanted.unfurnished === 'micro' && microAvailable.unfurnished) {
+        add('micro_property_income', bareRents);
+        const foreign = foreignOf(({ amounts: figures }) => sumOf(figures, ['rents']));
+        add('foreign_micro_property_income', foreign);
+        add('income_with_french_tax_credit', foreign * (1 - params.rentalIncome.microAllowance.value));
+    }
     else if (bare.length > 0) {
         const rules = params.rentalIncome;
         let interest = 0;
         let costs = 0;
-        for (const { id, name, amounts: figures } of bare) {
+        for (const { id, name, kind, amounts: figures } of bare) {
             const loan = sumOf(figures, ['loanInterest', 'loanInsurance']);
-            const other = sumOf(figures, COSTS) + rules.managementFlat.value;
+            const company = kind === 'scpi';
+            // The flat cost is per home let, not per company
+            const other = sumOf(figures, COSTS) + (company ? 0 : rules.managementFlat.value);
             const rents = sumOf(figures, ['rents']);
             interest += loan;
             costs += other;
-            const lines: Record<string, number> = {
+            const lines: Record<string, number> = company ? {
+                company_gross_income: rents,
+                company_costs: other,
+                company_loan_interest: loan,
+                company_result: round2(rents - other - loan),
+            } : {
                 gross_rents: rents,
                 management_costs: sumOf(figures, ['management']),
                 other_management_costs: rules.managementFlat.value,
@@ -84,9 +100,12 @@ export function frRentalAmounts(rentals: readonly RentalYear[], taxYear: string,
                 loan_interest: loan,
                 property_result: round2(rents - other - loan),
             };
-            sheets.push({ rentalId: id, name, lines: Object.fromEntries(Object.entries(lines).filter(([, amount]) => amount !== 0)) });
+            if (homes.length > 0) sheets.push({ rentalId: id, name, lines: Object.fromEntries(Object.entries(lines).filter(([, amount]) => amount !== 0)) });
         }
         const result = bareRents - interest - costs;
+        const foreign = Math.min(Math.max(0, result), foreignOf(({ amounts: figures }) => sumOf(figures, ['rents']) - sumOf(figures, [...COSTS, 'loanInterest', 'loanInsurance'])));
+        add('foreign_property_income', foreign);
+        add('income_with_french_tax_credit', foreign);
         if (result >= 0) add('property_income', result);
         else {
             // Interest is set against rents first: only what the other costs exceed reaches the total income, up to the cap

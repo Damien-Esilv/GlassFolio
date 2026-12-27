@@ -426,17 +426,15 @@ describe('sync of a wallet with its history', () => {
   it('waits for an import being saved, and gives up without a change when it does not end', async () => {
     reads.set('a', walletRead([received], [held(ETH, '2')]));
     const connection = await connect();
-    const realPause = globalThis.setImmediate;
     vi.useFakeTimers();
     transactionManager.begin();
     // Free when the run starts, busy again once the blockchain is read
     const busy = vi.spyOn(transactionManager, 'isBusy').mockReturnValueOnce(false).mockReturnValue(true);
-    let report: SyncReport | undefined;
-    void sync(connection).then(result => { report = result; });
-    for (let seconds = 0; !report && seconds < 120; seconds += 1) {
-      await vi.advanceTimersByTimeAsync(1000);
-      await new Promise(resolve => { realPause(resolve); });
-    }
+    const running = sync(connection);
+    // Hashing takes real time, more on a slow machine: the clock moves on only once the run waits for the import
+    await vi.waitFor(() => { expect(busy.mock.calls.length).toBeGreaterThan(1); }, { timeout: 4000 });
+    await vi.advanceTimersByTimeAsync(31_000);
+    const report = await running;
     busy.mockRestore();
     transactionManager.rollback();
     vi.useRealTimers();

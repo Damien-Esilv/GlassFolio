@@ -305,6 +305,12 @@ const Settings: React.FC = () => {
     if (!user) return null;
 
     const cardStyle = "bg-card rounded-2xl p-6 border border-border";
+    const savedNote = successMsg && (
+        <p role="status" className="text-xs font-semibold text-positive flex items-center gap-1.5">
+            <Check size={14} aria-hidden="true" />
+            {successMsg}
+        </p>
+    );
 
     return (
         <div className="max-w-5xl mx-auto pb-12">
@@ -453,7 +459,8 @@ const Settings: React.FC = () => {
                                         )}
                                     </div>
 
-                                    <div className="flex justify-end">
+                                    <div className="flex flex-wrap items-center justify-end gap-3">
+                                        {savedNote}
                                         <Button type="submit" isLoading={isSaving} success={profileSaved.success}>{t('common:buttons.saveProfile')}</Button>
                                     </div>
                                 </form>
@@ -866,6 +873,7 @@ const Settings: React.FC = () => {
                                 <p className="text-xs text-tertiary mb-6">
                                     {t('settings:dataAndBackup.subtitle')}
                                 </p>
+                                {savedNote && <div className="-mt-3 mb-6">{savedNote}</div>}
                                 {!exportAllowed && (
                                     <p className="text-xs text-warning bg-warning-subtle border border-warning/30 rounded-lg p-3 mb-4" role="note">
                                         {t('settings:dataAndBackup.exportUnavailableDemo')}

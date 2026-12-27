@@ -15,11 +15,13 @@ import type { GainSimulation, GainSimulationRequest } from '../engine/gainSimula
 import type { GuideTopic } from '../engine/guide';
 import type { EarnedIncomeKind, EarnedIncomeNature, EarnedIncomeYear } from '../engine/earnedIncome';
 import type { PayslipKind } from '../documents/payslip';
-import type { PropertyLetting } from '../../../types/assetDetails';
+import type { RealEstateDetails } from '../../../types/assetDetails';
 import type { RentalField, RentalKind } from '../rental/rentalYear';
 import type { DeclarationSpec } from '../declaration/declaration';
 import type { DependantCare, HouseholdMember, HouseholdYear, ReturnPeriod } from '../household/household';
+import type { RemindersSpec } from '../reminders/reminders';
 import type { WindfallSpec } from '../windfall/windfall';
+import type { WhatIfSpec } from '../whatIf/whatIf';
 
 export type JurisdictionId = TaxJurisdictionId & RegistryCountry;
 
@@ -159,13 +161,19 @@ export interface TaxJurisdictionModule<P extends object = object> {
     /** Kinds of letting its rules tell apart, the usual one first (Epic E58 — TGLA-381) */
     rentalKinds: readonly RentalKind[];
     /** The kind of a property from how it is let in the portfolio; the usual one when it does not say (TGLA-391) */
-    rentalKindOf(letting: PropertyLetting | undefined): RentalKind;
+    rentalKindOf(details: RealEstateDetails | null): RentalKind | null;
+    /** What the tenant pays for charges is not part of the rents to declare */
+    rentalChargesApart(kind: RentalKind): boolean;
     /** Figures asked for each kind of letting */
     rentalFields(kind: RentalKind): readonly RentalField[];
     /** The year's return, prepared from every source, and the cheapest way to file it (Epic E58) */
     declaration: DeclarationSpec;
     /** Gifts, estates, winnings: whether they are taxed, and what to declare (Epic E59 — TGLA-390) */
     windfalls: WindfallSpec;
+    /** What a union, a child or a retirement payment would change, before it happens (TGLA-400) */
+    whatIf: WhatIfSpec;
+    /** What to do by a date after a change in the family, and around the return (TGLA-404) */
+    reminders: RemindersSpec;
     calendar(taxYear: string, subdivisionId?: string): Deadline[];
     /**
      * The year's report: pure, from the journal and the profile, every rate from the registry. `earnedIncome`: salaries,

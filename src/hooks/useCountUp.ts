@@ -27,7 +27,8 @@ export function useCountUp(target: number, duration: number = ANIMATION_DURATION
 
         const start = performance.now();
         const step = (now: number): void => {
-            const progress = Math.min((now - start) / duration, 1);
+            // The time of a frame is when it began, which can be just before `start`
+            const progress = Math.min(Math.max(0, now - start) / duration, 1);
             const next = progress >= 1 ? target : from + (target - from) * easeOutCubic(progress);
             shownRef.current = next;
             setValue(next);

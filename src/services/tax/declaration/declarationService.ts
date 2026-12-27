@@ -23,7 +23,9 @@ import type { RentalAmounts, RentalYear } from '../rental/rentalYear';
 import { appliedChanges, supposing, type RateChange } from '../registry/rateCorrections';
 import { rentalYearService } from '../rental/rentalYearService';
 import { TaxProfileMissingError, taxReportService, type ReturnScope } from '../taxReportService';
+import type { Supposition } from '../whatIf/whatIf';
 import { windfallService } from '../windfall/windfallService';
+import { recordsToKeep, type RecordToKeep } from '../records/records';
 import { yearStore, type YearRecord } from '../yearStore';
 import type { AppAmount, Declaration, DeclarationAnswers, DeclarationContext, DeclarationStep } from './declaration';
 
@@ -39,6 +41,8 @@ interface DeclarationRecord extends YearRecord, DeclarationAnswers {
     confirmed: Partial<Record<ConfirmedStep, string>>;
     /** Day the last step was confirmed */
     completedAt?: string;
+    /** Papers put away, by rule */
+    recordsKept?: string[];
 }
 
 export interface DeclarationProgress {
@@ -64,6 +68,8 @@ export interface PreparedDeclaration {
     /** Let properties of the portfolio, and the institutions a statement can come from */
     properties: DeclarationContext['properties'];
     institutions: DeclarationContext['institutions'];
+    /** The papers that prove this return */
+    records: RecordToKeep[];
 }
 
 const isObject = (value: unknown): boolean => typeof value === 'object' && value !== null;
@@ -148,13 +154,25 @@ function rentalsFor(rentals: readonly RentalYear[], members: readonly string[] |
 
 /** Let properties the members of a return hold in the portfolio, and whether a loan is linked to each. */
 async function letProperties(jurisdiction: JurisdictionId, members: readonly string[] | null): Promise<DeclarationContext['properties'][number][]> {
-    const instruments = db.getInstruments().filter(instrument => realEstateDetailsOf(instrument)?.propertyType === 'rental');
+    const { rentalKindOf } = getJurisdiction(jurisdiction);
+    const instruments = db.getInstruments().flatMap(instrument => {
+        const kind = rentalKindOf(realEstateDetailsOf(instrument));
+        return kind ? [{ id: instrument.id, name: instrument.name, kind }] : [];
+    });
     if (instruments.length === 0) return [];
     const holders = new Map(db.getAccounts().map(({ id, holderId }) => [id, holderId]));
     const held = new Set([...buildLedger(db.getUnifiedTransactions()).values()]
         .filter(entry => entry.state.quantity > QTY_EPSILON && (!members || holderShare(holders.get(entry.lastTx.accountId), members) > 0)).map(entry => entry.lastTx.instrumentId));
     const loans = new Set((await liabilityService.list()).map(({ liability }) => liability.linkedInstrumentId));
-    return instruments.filter(({ id }) => held.has(id)).map(instrument => ({ id: instrument.id, name: instrument.name, hasLoan: loans.has(instrument.id), kind: getJurisdiction(jurisdiction).rentalKindOf(realEstateDetailsOf(instrument)?.letting) }));
+    return instruments.filter(({ id }) => held.has(id)).map(instrument => ({ ...instrument, hasLoan: loans.has(instrument.id) }));
+}
+
+/** What a year is prepared with instead of what is saved: nothing of it is kept. */
+export interface Instead {
+    /** Rates, rather than the ones in force: what a change does (TGLA-393) */
+    rates?: readonly RateChange[];
+    /** People, income and amounts of something that has not happened yet (TGLA-400) */
+    supposed?: Supposition;
 }
 
 /** What every return of a year has in common */
@@ -165,8 +183,7 @@ interface YearToDeclare {
     resolved: NonNullable<ReturnType<typeof taxReportService.resolveProfile>>;
     household: HouseholdYear | null;
     householdMembers: HouseholdMember[];
-    /** Rates to prepare it with instead of the ones in force: what a change does (TGLA-393) */
-    rates?: readonly RateChange[];
+    instead: Instead;
 }
 
 /** What a return covers; everything while the household is unknown. */
@@ -177,10 +194,10 @@ const scopeOf = (plan: ReturnPlan | null): ReturnScope => ({
 
 /** Everything one return of the year is prepared from. */
 async function gather(plan: ReturnPlan | null, year: YearToDeclare): Promise<DeclarationContext> {
-    const { jurisdiction, taxYear, profile, resolved, household, householdMembers, rates } = year;
+    const { jurisdiction, taxYear, profile, resolved, household, householdMembers, instead: { rates, supposed } } = year;
     const module = getJurisdiction(jurisdiction);
     const window = module.taxYear.window(taxYear)!;
-    const scope: ReturnScope = { ...scopeOf(plan), ...(rates ? { rates } : {}) };
+    const scope: ReturnScope = { ...scopeOf(plan), ...(rates ? { rates } : {}), ...(supposed?.income ? { income: supposed.income } : {}) };
     const spotting = module.declaration.spotted;
     const [report, properties, items] = await Promise.all([
         taxReportService.getTaxReport(taxYear, profile, scope),
@@ -206,11 +223,11 @@ async function gather(plan: ReturnPlan | null, year: YearToDeclare): Promise<Dec
     const previous = module.taxYear.containing(new Date(Date.parse(`${window.start}T00:00:00Z`) - 24 * 3600 * 1000).toISOString().slice(0, 10));
     const earlier = theirs ? [] : taxDocumentService.ofYear(jurisdiction, previous);
     const partnerId = household ? partnerIdOf(household) : null;
-    const partnerIncome = household && partnerId && hasPartner(household) && !scope.members?.includes(partnerId) && !theirs ? earnedIncomeService.yearSummary(jurisdiction, taxYear, [partnerId]) : undefined;
+    const partnerIncome = household && partnerId && hasPartner(household) && !scope.members?.includes(partnerId) && !theirs ? earnedIncomeService.yearSummary(jurisdiction, taxYear, [partnerId], undefined, supposed?.income) : undefined;
     const record = recordOf(jurisdiction, taxYear, plan?.id);
     return {
         report,
-        earnedIncome: earnedIncomeService.yearSummary(jurisdiction, taxYear, scope.members, plan?.period),
+        earnedIncome: earnedIncomeService.yearSummary(jurisdiction, taxYear, scope.members, plan?.period, supposed?.income),
         rentals: rentalsFor(rentalYearService.ofYear(jurisdiction, taxYear), scope.members, plan?.period ? daysOf(plan.period) / daysOf(window) : 1),
         members: scope.members,
         taxYear,
@@ -228,7 +245,8 @@ async function gather(plan: ReturnPlan | null, year: YearToDeclare): Promise<Dec
         accounts: mine.map(({ id, instituteId, wrapperType }) => ({ id, instituteId, wrapper: wrapperType ?? '' })),
         institutions: db.getInstitutes().map(({ id, name, type, country }) => ({ id, name, type, ...(country ? { country } : {}) })),
         properties,
-        answers: { amounts: record.amounts, keepApp: record.keepApp, choices: record.choices },
+        // Amounts supposed are the user's own, on the return they are in the first column of
+        answers: { amounts: { ...record.amounts, ...(theirs ? {} : supposed?.amounts) }, keepApp: record.keepApp, choices: record.choices },
         ...(partnerIncome ? { partnerIncome } : {}),
     };
 }
@@ -236,17 +254,19 @@ async function gather(plan: ReturnPlan | null, year: YearToDeclare): Promise<Dec
 export const declarationService = {
     /**
      * A return of a year from everything known today, with the user's answers and how far they are. A year can have two
-     * (a couple who files apart, a death): `returnId` picks one, the first by default. `rates`: see rateEffect.ts.
+     * (a couple who files apart, a death): `returnId` picks one, the first by default. `instead`: see rateEffect.ts and
+     * whatIfService.ts.
      */
-    async load(taxYear: string, profile: FiscalProfile | undefined, returnId?: ReturnId, rates?: readonly RateChange[]): Promise<PreparedDeclaration> {
+    async load(taxYear: string, profile: FiscalProfile | undefined, returnId?: ReturnId, instead: Instead = {}): Promise<PreparedDeclaration> {
+        const { rates, supposed } = instead;
         const resolved = taxReportService.resolveProfile(profile);
         if (!resolved) throw new TaxProfileMissingError();
         const { jurisdiction } = resolved;
         const module = getJurisdiction(jurisdiction);
         if (!module.taxYear.window(taxYear)) throw new Error(`Unknown tax year ${taxYear}`);
-        const household = householdService.yearOf(jurisdiction, taxYear);
-        const householdMembers = householdService.members();
-        const year: YearToDeclare = { jurisdiction, taxYear, profile, resolved, household, householdMembers, ...(rates ? { rates } : {}) };
+        const household = supposed?.household ?? householdService.yearOf(jurisdiction, taxYear);
+        const householdMembers = [...householdService.members(), ...(supposed?.members ?? [])];
+        const year: YearToDeclare = { jurisdiction, taxYear, profile, resolved, household, householdMembers, instead };
         const plansOf = (facts: HouseholdYear): ReturnPlan[] => module.household.returns(householdMembers, facts, taxYear);
 
         const plans = household ? plansOf(household) : [];
@@ -275,6 +295,7 @@ export const declarationService = {
             report: shown.context.report,
             properties: shown.context.properties,
             institutions: shown.context.institutions,
+            records: recordsToKeep(module.declaration.records, shown.declaration, shown.context, recordOf(jurisdiction, taxYear, shown.id).recordsKept ?? []),
         };
     },
 
@@ -286,6 +307,16 @@ export const declarationService = {
         const record = recordOf(jurisdiction, taxYear, returnId);
         const { [concept]: _previous, ...amounts } = record.amounts;
         store.put({ ...record, amounts: amount === null ? amounts : { ...amounts, [concept]: Math.round(amount * 100) / 100 } });
+        return true;
+    },
+
+    /** Ticks a paper the user has put away, or takes the tick off. False for a paper the country does not know. */
+    async keepRecord(jurisdiction: JurisdictionId, taxYear: string, id: string, kept: boolean, returnId?: ReturnId): Promise<boolean> {
+        await delay(50);
+        if (!getJurisdiction(jurisdiction).declaration.records.rules.some(rule => rule.id === id)) return false;
+        const record = recordOf(jurisdiction, taxYear, returnId);
+        const others = (record.recordsKept ?? []).filter(item => item !== id);
+        store.put({ ...record, recordsKept: kept ? [...others, id] : others });
         return true;
     },
 

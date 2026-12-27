@@ -1,14 +1,17 @@
 /**
  * Letting simulator for France (Epic E55 — TGLA-364): micro or real regime, unfurnished or furnished (LMNP), with the
  * furniture listed item by item. A piece without an invoice is shown but kept out of the real regime, as the law
- * requires proof of every expense. Nothing is saved: the figures stay in the page.
+ * requires proof of every expense. The figures can start from a home of the user; they stay in the page until saved.
  */
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle, Plus, Trash2 } from 'lucide-react';
 import { compareRentalRegimes, type FurnitureItem, type LettingKind, type RegimeOutcome } from '../../../services/tax/jurisdictions/fr/rental';
 import { StepList, useReportFormat } from '../TaxReportView';
+import { sumOf } from '../../../services/tax/rental/rentalYear';
+import type { RentalSource } from '../../../services/tax/rental/rentalPrefill';
 import { AmountField, FIELD_CLASS, ResultRow } from './fields';
+import { RentalSourceBar } from './RentalSource';
 
 const KINDS: readonly LettingKind[] = ['unfurnished', 'longTerm', 'touristClassified', 'touristUnclassified'];
 
@@ -32,6 +35,24 @@ export const FrRentalSimulator: React.FC<Props> = ({ taxYear, otherIncome: initi
     const [otherIncome, setOtherIncome] = useState(initialIncome);
     const [shares, setShares] = useState(initialShares > 0 ? initialShares : 1);
     const [furniture, setFurniture] = useState<FurnitureItem[]>([]);
+
+    /** Part of the interest shown that is the insurance of the loan */
+    const [loanInsurance, setLoanInsurance] = useState(0);
+
+    const startFrom = (source: RentalSource | null): void => {
+        const amounts = source?.amounts ?? {};
+        if (source) setKind(source.kind as LettingKind);
+        setRents(amounts.rents ?? 0);
+        setCharges(sumOf(amounts, ['management', 'insurance', 'propertyTax', 'condominium', 'otherCosts']));
+        setLoanInterest(sumOf(amounts, ['loanInterest', 'loanInsurance']));
+        setLoanInsurance(amounts.loanInsurance ?? 0);
+        setWorks(amounts.repairs ?? 0);
+        setEnergyWorks(amounts.energyWorks ?? 0);
+        setPropertyPrice(amounts.propertyPrice ?? 0);
+        setCarried(amounts.earlierLosses ?? 0);
+    };
+    const insured = Math.min(loanInsurance, loanInterest);
+    const figures = { kind, amounts: { rents, otherCosts: charges, repairs: works, energyWorks, loanInterest: loanInterest - insured, loanInsurance: insured, propertyPrice, earlierLosses: carried } };
 
     const furnished = kind !== 'unfurnished';
     const comparison = useMemo(() => {
@@ -78,6 +99,7 @@ export const FrRentalSimulator: React.FC<Props> = ({ taxYear, otherIncome: initi
 
     return (
         <div className="space-y-5">
+            <RentalSourceBar jurisdiction="FR" taxYear={taxYear} kinds={KINDS} onPick={startFrom} figures={figures} />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <label className="flex flex-col gap-1 text-xs text-secondary">
                     {t('tax:optimization.rental.kind')}

@@ -115,3 +115,7 @@ export function formatCurrency(
       : `${symbol}${formattedNum}`;
   }
 }
+
+/** An amount inside a sentence: the cents are written only when there are some. */
+export const formatShortCurrency = (value: number, currency: string, locale: string): string =>
+  formatCurrency(value, currency, locale, { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 });

@@ -7,7 +7,7 @@
  */
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import '../../../src/i18n';
 import i18n from '../../../src/i18n';
@@ -29,8 +29,8 @@ const summary: CashflowSummary = {
     periodStart: '2026-10-01', periodEnd: '2026-11-01', currency: 'EUR',
     income: 3250, expenses: 2100, savingsInvested: 600, available: 550, savingsRate: 0.354, passiveCoverage: 0.02,
     months: [
-        { month: '2026-09', income: 3250, expenses: 2000, fixedExpenses: 1500, variableExpenses: 500, savingsInvested: 600, available: 650, savingsRate: 0.38 },
-        { month: '2026-10', income: 3250, expenses: 2100, fixedExpenses: 1500, variableExpenses: 600, savingsInvested: 600, available: 550, savingsRate: 0.354 },
+        { month: '2026-09', income: 3250, expenses: 2000, fixedExpenses: 1500, variableExpenses: 500, savingsInvested: 600, available: 650, savingsRate: 0.38, rentalIncome: 0 },
+        { month: '2026-10', income: 3250, expenses: 2100, fixedExpenses: 1500, variableExpenses: 600, savingsInvested: 600, available: 550, savingsRate: 0.354, rentalIncome: 0 },
     ],
     categories: [
         { categoryId: 'salary', kind: 'income', amount: 3250, share: 1, count: 1, averageMonthly: 3250, deltaVsAverage: 0, children: [] },
@@ -46,6 +46,7 @@ const summary: CashflowSummary = {
 };
 
 const mocks = vi.hoisted(() => ({
+    hasRents: vi.fn(),
     listConnections: vi.fn(),
     getForecast: vi.fn(),
     getBudgetStatus: vi.fn(),
@@ -62,6 +63,7 @@ const mocks = vi.hoisted(() => ({
     setCategory: vi.fn(),
 }));
 
+vi.mock('../../../src/services/portfolio/rentService', () => ({ rentService: { hasAny: mocks.hasRents } }));
 vi.mock('../../../src/services/cashflow/cashflowService', () => ({
     cashflowService: {
         getSummary: mocks.getSummary,
@@ -100,6 +102,7 @@ const renderAt = (path: string) => render(
                 <Route index element={<CashflowOverview />} />
                 <Route path="recurring" element={<CashflowRecurring />} />
                 <Route path="budgets" element={<CashflowBudgets />} />
+                <Route path="rents" element={<p>Rents page</p>} />
                 <Route path="operations" element={<CashflowOperations />} />
             </Route>
         </Routes>
@@ -112,6 +115,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 beforeEach(async () => {
     vi.clearAllMocks();
     await i18n.changeLanguage('en');
+    mocks.hasRents.mockReturnValue(false);
     mocks.getSummary.mockResolvedValue(summary);
     mocks.listOperations.mockResolvedValue([operation]);
     mocks.listCashAccounts.mockResolvedValue([{ id: 'acc', name: 'Courant', instituteName: 'BoursoBank', currency: 'EUR', included: true }]);
@@ -183,6 +187,21 @@ describe('Cash flow pages', () => {
         renderAt('/cashflow');
         expect(await screen.findByText('No bank connected yet')).toBeTruthy();
         expect(screen.getByRole('link', { name: /Import a statement/ }).getAttribute('href')).toBe('/import');
+    });
+
+    it('has a tab for rents once something is let, even without a bank operation', async () => {
+        renderAt('/cashflow');
+        const tabs = await screen.findByRole('navigation', { name: 'Cash flow sections' });
+        await screen.findByText(/Cash available/i);
+        expect(within(tabs).queryByRole('link', { name: 'Rents' })).toBeNull();
+        cleanup();
+
+        mocks.hasRents.mockReturnValue(true);
+        mocks.listOperations.mockResolvedValue([]);
+        renderAt('/cashflow/rents');
+        expect(await screen.findByText('Rents page')).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Rents' }).getAttribute('aria-current')).toBe('page');
+        expect(screen.queryByRole('group', { name: 'Month' })).toBeNull();
     });
 
     it('shows the ways in when there is no bank operation yet', async () => {

@@ -15,7 +15,7 @@
  */
 import type { DvfArea, DwellingType, Instrument, PropertyEstimate, RealEstateDetails } from '../../types';
 import { db, delay } from '../db';
-import { isDwelling, realEstateDetailsOf } from './realEstate';
+import { dwellingOf, isDwelling, realEstateDetailsOf } from './realEstate';
 import { localDay } from './valuationHistory';
 
 export const GEO_API_URL = 'https://geo.api.gouv.fr/communes';
@@ -218,7 +218,7 @@ export interface PropertyFacts {
 
 /** Works out both estimates; the ones that cannot be made are left out. Fails when neither can. */
 export async function estimateProperty({ details, purchase }: PropertyFacts, today: string = localDay()): Promise<PropertyEstimate> {
-    if (!isDwelling(details.propertyType)) throw new PropertyEstimateFailure('not_a_dwelling');
+    if (!isDwelling(details.nature)) throw new PropertyEstimateFailure('not_a_dwelling');
     let communeCode = details.inseeCode;
     if (!communeCode) {
         if (!details.postalCode) throw new PropertyEstimateFailure('missing_location');
@@ -229,11 +229,11 @@ export async function estimateProperty({ details, purchase }: PropertyFacts, tod
     }
 
     const estimate: PropertyEstimate = { date: today };
-    const local = details.surfaceM2 ? await localPricePerM2(communeCode, details.postalCode, details.dwelling) : null;
+    const local = details.surfaceM2 ? await localPricePerM2(communeCode, details.postalCode, dwellingOf(details)) : null;
     if (local && details.surfaceM2) estimate.dvf = { value: Math.round(local.pricePerM2 * details.surfaceM2), ...local };
 
     if (purchase) {
-        const idbank = housingIndexSeries(departmentOf(communeCode), details.dwelling);
+        const idbank = housingIndexSeries(departmentOf(communeCode), dwellingOf(details));
         const points = parseBdmSeries(await getText(`${INSEE_BDM_URL}${idbank}?startPeriod=${quarterOf(purchase.day)}`));
         const indexed = indexedValue(purchase.price, purchase.day, points);
         if (indexed) estimate.index = { ...indexed, idbank };

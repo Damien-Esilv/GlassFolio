@@ -194,6 +194,13 @@ describe('formatLocalizedDay', () => {
     expect(formatLocalizedDay('2026-04-06', 'fr', 'long')).toBe('6 avril 2026');
   });
 
+  it('writes the first of the month as French does', () => {
+    expect(formatLocalizedDay('2027-01-01', 'fr', 'long')).toBe('1er janvier 2027');
+    expect(formatLocalizedDay('2027-01-01', 'fr-FR')).toBe('1er janv. 2027');
+    expect(formatLocalizedDay('2027-01-11', 'fr', 'long')).toBe('11 janvier 2027');
+    expect(formatLocalizedDay('2027-01-01', 'en', 'long')).toBe('January 1, 2027');
+  });
+
   it('names the same day in every time zone', () => {
     const zone = process.env.TZ;
     try {
