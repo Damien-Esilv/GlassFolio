@@ -42,8 +42,6 @@ export interface RentalYear {
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
-export const sumOf = (amounts: RentalAmounts, fields: readonly RentalField[]): number => round2(fields.reduce((sum, field) => sum + Math.max(0, amounts[field] ?? 0), 0));
-
 /** Lines of the forms documents name, by figure of the property */
 const DOCUMENT_FIELDS: Readonly<Record<string, RentalField>> = {
     gross_rents: 'rents',

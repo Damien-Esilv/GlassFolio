@@ -5,7 +5,8 @@
  */
 import { delay } from '../../db';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
-import { cleanAmounts, yearStore } from '../yearStore';
+import { cleanAmounts } from '../yearAmounts';
+import { yearStore } from '../yearStore';
 import { TAX_DOCUMENT_KINDS, type TaxDocumentFacts, type TaxDocumentKind } from './taxDocument';
 
 export const TAX_DOCUMENTS_STORAGE_KEY = 'glassfolio_tax_documents';

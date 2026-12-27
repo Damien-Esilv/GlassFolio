@@ -70,6 +70,7 @@ export const whatIfService = {
         const total = known?.known ? earnedIncomeTotal(known) : typed;
         const context: WhatIfContext = {
             taxYear,
+            subdivisionId: resolved.subdivisionId,
             household,
             members,
             birthDates: householdService.birthDates(jurisdiction, taxYear),

@@ -4,9 +4,11 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '../../../../../locales/en/tax.json';
 import fr from '../../../../../locales/fr/tax.json';
+import { BUSINESS_FIELD_GROUPS, BUSINESS_FIELDS, BUSINESS_FLAGS, BUSINESS_KINDS } from '../../../../../src/services/tax/business/businessYear';
 import { DECLARATION_STEPS } from '../../../../../src/services/tax/declaration/declaration';
-import { DEPENDANT_CARES, HOUSEHOLD_STATUSES, SCHOOLING_LEVELS } from '../../../../../src/services/tax/household/household';
+import { DEPENDANT_CARES, HOUSEHOLD_STATUSES, RESIDENCE_STATUSES, SCHOOLING_LEVELS } from '../../../../../src/services/tax/household/household';
 import { getJurisdiction } from '../../../../../src/services/tax/jurisdictions';
+import { listRegistryTaxYears } from '../../../../../src/services/tax/registry/loadRegistry';
 import { RENTAL_FIELDS, RENTAL_KINDS } from '../../../../../src/services/tax/rental/rentalYear';
 import { GIVER_TIES, SOLD_GOODS, WINDFALL_KINDS } from '../../../../../src/services/tax/windfall/windfall';
 
@@ -15,16 +17,17 @@ const matches = (text: string, pattern: RegExp): string[] => [...text.matchAll(p
 const module = (path: string): string => source(`src/services/tax/jurisdictions/${path}.ts`);
 
 const checks = [
-    ...matches(module('fr/declaration'), /\('([a-zA-Z]+)', '(?:info|warning)'/g), ...matches(module('uk/declaration'), /key: '([a-zA-Z]+)', tone/g), ...matches(module('uk/declaration'), /\('([a-zA-Z]+)', '(?:info|warning)'/g),
-    'partnerMissing', 'careNotAllowed', 'birthDateMissing', 'studentTooOld', 'studentAgeUnknown', 'trainingLimitShared',
+    ...matches(module('fr/declaration'), /\('([a-zA-Z0-9]+)', '(?:info|warning)'/g), ...matches(module('uk/declaration'), /key: '([a-zA-Z0-9]+)', tone/g), ...matches(module('uk/declaration'), /\('([a-zA-Z0-9]+)', '(?:info|warning)'/g),
+    ...matches(module('fr/businessChoices'), /\badd\('([a-zA-Z0-9]+)', '(?:info|warning)'/g), ...matches(module('fr/businessReturn'), /'(micro[A-Z][a-zA-Z]+)'/g).filter(key => key !== 'microFarm'),
+    'partnerMissing', 'careNotAllowed', 'birthDateMissing', 'veteranAge', 'studentTooOld', 'studentAgeUnknown', 'trainingLimitShared',
 ];
-const lines = [...matches(module('fr/incomeTax'), /\badd\('([a-zA-Z]+)'/g), ...matches(module('uk/incomeTax'), /\badd\('([a-zA-Z]+)'/g)];
-const paid = [...matches(module('fr/incomeTax'), /\{ key: '([a-zA-Z]+)', amount/g), 'withheld'];
+const lines = [...matches(module('fr/incomeTax'), /\badd\('([a-zA-Z0-9]+)'/g), ...matches(module('uk/incomeTax'), /\badd\('([a-zA-Z0-9]+)'/g), 'ukScottish', 'ukNonSavings'];
+const paid = [...matches(module('fr/incomeTax'), /\{ key: '([a-zA-Z0-9]+)', amount/g), 'withheld'];
 
 const windfalls = module('fr/windfalls') + module('uk/windfalls');
 const windfallKeys = [
-    ...matches(windfalls, /key: '([a-zA-Z]+)', tone/g).map(key => `verdicts.${key}`),
-    ...matches(windfalls, /notes: \[([^\n]*)/g).flatMap(list => matches(list, /key: '([a-zA-Z]+)'/g)).map(key => `notes.${key}`),
+    ...matches(windfalls, /key: '([a-zA-Z0-9]+)', tone/g).map(key => `verdicts.${key}`),
+    ...matches(windfalls, /notes: \[([^\n]*)/g).flatMap(list => matches(list, /key: '([a-zA-Z0-9]+)'/g)).map(key => `notes.${key}`),
     ...['earlierGifts', 'nameGiver', 'disabledAllowance', 'deferrable', 'propertyByNotary', 'siblingExemption', 'estateByNotary', 'ukGiverEstate', 'ukParentInterest'].map(key => `notes.${key}`),
     ...['familyGift', 'gift', 'estate', 'lateLifeInsurance', 'otherSale', 'preciousSale', 'loanContract', 'gamblingActivity', 'ukSale'].map(key => `declare.${key}`),
     ...['familyCash', 'allowance', 'taxable', 'left'].map(key => `figures.${key}`),
@@ -39,27 +42,36 @@ const keys: string[] = [
     ...checks.filter(key => key !== 'reportAnomalies').map(key => `prepare.checks.${key}`),
     ...[...lines, ...paid].map(key => `prepare.tax.${key}`),
     ...lines.map(key => `report.steps.prepare.${key}`),
-    ...['minor', 'choiceAtMajority', 'choice', 'choiceStudent', 'required', 'attached', 'attachmentNotAllowed', 'unknown', 'ukRequired', 'ukRefund', 'ukNotRequired'].flatMap(status => [`prepare.duty.${status}.title`, `prepare.duty.${status}.text`]),
+    ...['minor', 'choiceAtMajority', 'choice', 'choiceStudent', 'required', 'attached', 'attachmentNotAllowed', 'unknown', 'ukRequired', 'ukBusiness', 'ukRefund', 'ukNotRequired'].flatMap(status => [`prepare.duty.${status}.title`, `prepare.duty.${status}.text`]),
     ...Object.entries({
         union: ['joint', 'separate'], filing: ['own', 'support', 'attached'], investments: ['flat', 'scale'], crypto: ['flat', 'scale'], expenses: ['standard', 'actual'],
         unfurnished: ['micro', 'real'], furnished: ['micro', 'real'], marriageAllowance: ['none', 'give', 'receive'], letting: ['actual', 'allowance'],
+        trading: ['actual', 'allowance'], businessLoss: ['carryForward', 'otherIncome'], foreignRegime: ['worldwide', 'claim'],
+        flatTax: ['scale', 'flat'], microRegime: ['real', 'micro'], overseas: ['fixed', 'share'],
     }).flatMap(([id, options]) => [`prepare.choices.${id}.title`, `prepare.choices.${id}.text`, ...options.map(option => `prepare.choices.${id}.options.${option}`)]),
     ...(['FR', 'UK'] as const).flatMap(country => [
-        `prepare.start.first.${country}`, `prepare.start.exempt.${country}`, `prepare.start.scope.${country}`, `prepare.summary.file.${country}`, `rental.intro.${country}`,
+        `prepare.start.first.${country}`, `prepare.start.exempt.${country}`, `prepare.start.scope.${country}`, `prepare.summary.file.${country}`, `rental.intro.${country}`, `business.intro.${country}`,
         `household.people.title.${country}`, `household.people.intro.${country}`,
         ...HOUSEHOLD_STATUSES.map(status => `household.statuses.${country}.${status}`),
         ...getJurisdiction(country).declaration.documents.flatMap(({ kind }) => [`documents.kinds.${kind}`, `documents.where.${kind}`]),
     ]),
+    ...['household', 'income'].map(step => `prepare.choices.settleIn.${step}`), 'report.steps.prepare.effectiveRate',
     ...['manual', 'document', 'app', 'estimate'].map(item => `prepare.sources.${item}`),
     ...['confirmed', 'changed'].map(status => `prepare.status.${status}`),
     ...['income', 'charges'].flatMap(step => [`prepare.amounts.title.${step}`, `prepare.amounts.empty.${step}`]),
     ...['child', 'other', 'partner'].map(relation => `household.relations.${relation}`),
-    ...['partnerMissing', 'careNotAllowed', 'birthDateMissing'].map(issue => `household.issues.${issue}`),
+    ...['partnerMissing', 'careNotAllowed', 'birthDateMissing', 'veteranAge'].map(issue => `household.issues.${issue}`),
     ...DEPENDANT_CARES.map(care => `household.cares.${care}`), ...SCHOOLING_LEVELS.map(level => `household.schoolingLevels.${level}`),
     ...RENTAL_KINDS.map(kind => `rental.kinds.${kind}`), ...RENTAL_FIELDS.map(field => `rental.fields.${field}`),
     ...['invalid_name', 'invalid_kind', 'invalid_year', 'invalid_amount'].map(error => `rental.errors.${error}`),
+    ...['invalid_name', 'invalid_kind', 'invalid_year', 'invalid_amount', 'invalid_flag', 'invalid_date'].map(error => `business.errors.${error}`),
+    ...['rental', 'business'].flatMap(records => ['title', 'edit', 'delete', 'deleteWarning', 'add', 'share.none', 'share.half'].map(key => `${records}.${key}`)), 'rental.complete',
+    ...BUSINESS_KINDS.map(kind => `business.kinds.${kind}`), ...BUSINESS_FIELDS.map(field => `business.fields.${field}`), ...Object.keys(BUSINESS_FIELD_GROUPS).map(group => `business.groups.${group}`),
+    ...BUSINESS_FLAGS.flatMap(flag => [`business.flags.${flag}`, `business.flagHints.${flag}`]),
+    ...['here', ...RESIDENCE_STATUSES].map(status => `household.residence.statuses.${status}`),
+    ...listRegistryTaxYears('UK').flatMap(year => getJurisdiction('UK').household.loanPlans?.(year) ?? []).map(plan => `household.studentLoan.plans.${plan}`),
     ...['invalid_kind', 'invalid_year', 'invalid_amount'].map(error => `documents.errors.${error}`),
-    ...['invalid_year', 'invalid_member', 'invalid_date', 'invalid_amount', 'invalid_status'].map(error => `household.errors.${error}`),
+    ...['invalid_year', 'invalid_member', 'invalid_date', 'invalid_amount', 'invalid_status', 'invalid_plan'].map(error => `household.errors.${error}`),
 ];
 
 /** Keys written in full in the page, its components and the PDF */

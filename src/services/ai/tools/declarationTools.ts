@@ -4,11 +4,11 @@
  * that changes something waits for the user's approval, and nothing is ever filed.
  */
 import i18n from 'i18next';
-import type { FiscalProfile } from '../../../types/types.backend';
+import type { FiscalProfile, ResidenceYear } from '../../../types/types.backend';
 import type { AIExecutionContext, AIToolDefinition, AIToolParameterProperty } from '../types';
 import { accountManagementService, type ManagementResult } from '../../accountManagementService';
 import { CONFIRMED_STEPS, declarationService, type ConfirmedStep, type PreparedDeclaration } from '../../tax/declaration/declarationService';
-import type { DeclarationField } from '../../tax/declaration/declaration';
+import type { DeclarationField, DeclaredAmount } from '../../tax/declaration/declaration';
 import { groupLevers } from '../../tax/engine/levers';
 import { leverWords } from './leverWords';
 import type { CalcStep } from '../../tax/engine/report';
@@ -24,6 +24,7 @@ import {
   isPartnerId,
   PARTNER_ID,
   partnerIdOf,
+  RESIDENCE_STATUSES,
   RETURN_CLAIMS,
   SCHOOLING_LEVELS,
   SELF_ID,
@@ -39,16 +40,19 @@ import {
   type SchoolingLevel,
   type UnionStatus,
 } from '../../tax/household/household';
+import { BUSINESS_FIELDS, BUSINESS_FLAGS, BUSINESS_KINDS, type BusinessAmounts, type BusinessField, type BusinessFlag, type BusinessKind, type BusinessYear } from '../../tax/business/businessYear';
+import { businessYearService } from '../../tax/business/businessYearService';
+import type { KindedYearRecord, YearRecordInput } from '../../tax/yearRecordService';
 import { householdService } from '../../tax/household/householdService';
 import { personName } from '../../tax/household/personName';
 import { getJurisdiction, type JurisdictionId } from '../../tax/jurisdictions';
 import type { ReturnId } from '../../tax/jurisdictions/types';
-import { RENTAL_FIELDS, RENTAL_KINDS, type RentalAmounts, type RentalField, type RentalKind } from '../../tax/rental/rentalYear';
+import { RENTAL_FIELDS, RENTAL_KINDS, type RentalAmounts, type RentalField, type RentalKind, type RentalYear } from '../../tax/rental/rentalYear';
 import { rentalYearService } from '../../tax/rental/rentalYearService';
 import { taxOptimizationService } from '../../tax/taxOptimizationService';
 import { taxReportService } from '../../tax/taxReportService';
 import { windfallService } from '../../tax/windfall/windfallService';
-import { declarationPreview } from './declarationPreview';
+import { businessPreview, declarationPreview } from './declarationPreview';
 import { PROFILE_MISSING, TAX_YEAR_HELP, translator, userFiscalProfile, type ToolFailure } from './fiscalTools';
 import { windfallInWords } from './windfallWords';
 
@@ -60,6 +64,12 @@ const RETURN_PARAM: AIToolParameterProperty = {
 };
 export const NO_PROFILE_HELP = 'Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.';
 export const APPROVAL_HELP = 'Requires explicit human confirmation. Never guess: ask the user, or read a document they gave.';
+
+/** Boxes worked out from a record: the tool that corrects them, and why they cannot be typed */
+const DERIVED_FROM = {
+  rental: { tool: 'set_rental_year', error: 'computed_from_rentals' },
+  business: { tool: 'set_business_year', error: 'computed_from_businesses' },
+} as const satisfies Record<NonNullable<DeclaredAmount['derived']>, { tool: string; error: string }>;
 
 export interface TargetYear {
   jurisdiction: JurisdictionId;
@@ -162,7 +172,7 @@ export const getDeclarationProgressTool: AIToolDefinition<{ taxYear?: string; re
         ...(item.statement !== undefined ? { documentsSay: item.statement } : {}),
         ...(item.prefilled !== undefined ? { prefilledReturnSays: item.prefilled } : {}),
         ...(item.documents ? { documents: item.documents } : {}),
-        ...(item.derived ? { correctWith: 'set_rental_year' } : {}),
+        ...(item.derived ? { correctWith: DERIVED_FROM[item.derived].tool } : {}),
       })),
       ...(wanted ? {
         emptyBoxes: declaration.fields
@@ -170,6 +180,9 @@ export const getDeclarationProgressTool: AIToolDefinition<{ taxYear?: string; re
           .map(field => ({ concept: field.concept, form: field.formId, box: field.boxId, label: label(field), ...(field.memberId ? { person: person(field.memberId) } : {}) })),
       } : {}),
       rentals: rentalYearService.ofYear(target.jurisdiction, target.taxYear).map(({ id, name, kind, holderId, amounts }) => ({ id, name, kind, holderId: holderId ?? SELF_ID, amounts })),
+      businesses: businessYearService.ofYear(target.jurisdiction, target.taxYear).map(({ id, name, kind, holderId, amounts, flags, startDate, endDate }) => ({
+        id, name, kind, holderId: holderId ?? SELF_ID, amounts, flags: flags ?? [], ...given({ startDate, endDate }),
+      })),
       moneyReceivedOnce: windfallService.ofYear(target.jurisdiction, target.taxYear, prepared.scope.members, prepared.scope.period).map(view => windfallInWords(view, t, text)),
       ...(toExplain.length > 0 ? { moneyToExplain: toExplain.map(({ id, date, amount, label: wording }) => ({ operationId: id, date, amount, label: wording })) } : {}),
       documents: declaration.documents.map(({ kind, name, taxYear: about, received }) => ({ kind, title: t(`tax:documents.kinds.${kind}`), ...(name ? { from: name } : {}), ...(about ? { taxYear: about } : {}), received })),
@@ -284,8 +297,13 @@ interface HouseholdToolInput {
   raisedChildAlone?: boolean;
   disabled?: boolean;
   filing?: 'own' | 'attached';
+  blind?: boolean;
+  veteran?: boolean;
+  warWidow?: boolean;
+  studentLoan?: { plan?: string; postgraduate?: boolean };
+  residence?: { status?: NonNullable<ResidenceYear['status']> | ''; date?: string; allowances?: boolean; newcomer?: boolean };
   parents?: { taxableIncome: number; shares: number; couple?: boolean };
-  partner?: { id?: string; someoneNew?: boolean; name?: string; birthDate?: string; disabled?: boolean; studying?: boolean };
+  partner?: { id?: string; someoneNew?: boolean; name?: string; birthDate?: string; disabled?: boolean; studying?: boolean; blind?: boolean; veteran?: boolean };
   people?: PersonInput[];
   notDependants?: string[];
 }
@@ -319,6 +337,27 @@ export const setHouseholdTool: AIToolDefinition<HouseholdToolInput, HouseholdToo
       livesAlone: { type: 'boolean', description: 'No partner at home on 1 January of the year' },
       raisedChildAlone: { type: 'boolean', description: 'Raised a child alone for at least five years (France, box L)' },
       disabled: { type: 'boolean', description: 'The user holds a disability card, or an equivalent pension' },
+      blind: { type: 'boolean', description: 'United Kingdom: registered blind or severely sight impaired' },
+      veteran: { type: 'boolean', description: "France: holds a veteran's card or a war pension, or is the surviving spouse of someone who did" },
+      warWidow: { type: 'boolean', description: "France: receives a war widow's or widower's pension" },
+      studentLoan: {
+        type: 'object',
+        description: 'United Kingdom: a student loan being repaid; an empty plan and postgraduate false remove it',
+        properties: {
+          plan: { type: 'string', description: 'plan1, plan2, plan4 (Scotland) or plan5, from the payslips or the loan account' },
+          postgraduate: { type: 'boolean', description: 'Also repays a Postgraduate Loan' },
+        },
+      },
+      residence: {
+        type: 'object',
+        description: 'United Kingdom: only when the user did not live there all year; an empty status means all year',
+        properties: {
+          status: { type: 'string', enum: [...RESIDENCE_STATUSES, ''], description: 'abroad all year, arrived or left within the year' },
+          date: { type: 'string', description: 'First day of residence after an arrival, last one before a departure, YYYY-MM-DD' },
+          allowances: { type: 'boolean', description: 'Lives abroad and claims the British allowances' },
+          newcomer: { type: 'boolean', description: 'In the first four tax years of residence after ten years abroad' },
+        },
+      },
       filing: { type: 'string', enum: ['own', 'attached'], description: "own: files a return; attached: on their parents' return" },
       parents: {
         type: 'object',
@@ -340,6 +379,8 @@ export const setHouseholdTool: AIToolDefinition<HouseholdToolInput, HouseholdToo
           birthDate: { type: 'string', description: 'YYYY-MM-DD' },
           disabled: { type: 'boolean', description: 'Holds a disability card, or an equivalent pension' },
           studying: { type: 'boolean', description: 'A student on 1 January or 31 December of the year' },
+          blind: { type: 'boolean', description: 'United Kingdom: registered blind or severely sight impaired' },
+          veteran: { type: 'boolean', description: "France: holds a veteran's card or a war pension" },
         },
       },
       people: {
@@ -369,7 +410,7 @@ export const setHouseholdTool: AIToolDefinition<HouseholdToolInput, HouseholdToo
       notDependants: { type: 'array', description: 'Ids of the people no longer on the return this year', items: { type: 'string', description: 'Person id' } },
     },
   },
-  execute: async ({ taxYear, partner, people = [], notDependants = [], parents, ...facts }) => {
+  execute: async ({ taxYear, partner, people = [], notDependants = [], parents, studentLoan, residence, ...facts }) => {
     const target = await targetYear(taxYear);
     if (isFailure(target)) return target;
     const { household: spec } = getJurisdiction(target.jurisdiction);
@@ -380,7 +421,12 @@ export const setHouseholdTool: AIToolDefinition<HouseholdToolInput, HouseholdToo
     if (partner?.id !== undefined && !(isPartnerId(partner.id) && isSomeone(partner.id))) return { success: false, error: 'unknown_person' };
 
     const { filing, ...answers } = facts;
-    let year: HouseholdYear = consistentYear({ ...current, ...given({ ...answers, filing }) });
+    let year: HouseholdYear = consistentYear({
+      ...current,
+      ...given({ ...answers, filing }),
+      ...(studentLoan ? { studentLoan: compact({ ...current.studentLoan, ...given(studentLoan) }) } : {}),
+      ...(residence ? { residence: compact({ ...current.residence, ...given(residence) }) as ResidenceYear } : {}),
+    });
     if (partner && !hasPartner(year)) return { success: false, error: 'partner_without_couple' };
     if (hasPartner(year)) {
       const wanted = partner?.id ?? (partner?.someoneNew && members.some(({ id }) => isPartnerId(id)) ? householdService.newPartnerId() : partnerIdOf(year));
@@ -388,7 +434,7 @@ export const setHouseholdTool: AIToolDefinition<HouseholdToolInput, HouseholdToo
       const known = members.find(({ id }) => id === wanted) ?? { id: wanted, relation: 'partner' as const, name: '' };
       const next = { ...known, ...given({ name: partner?.name, birthDate: partner?.birthDate }) };
       members = [next, ...members.filter(({ id }) => id !== wanted)];
-      year = { ...year, ...given({ partnerDisabled: partner?.disabled, partnerStudying: partner?.studying }) };
+      year = { ...year, ...given({ partnerDisabled: partner?.disabled, partnerStudying: partner?.studying, partnerBlind: partner?.blind, partnerVeteran: partner?.veteran }) };
     }
 
     let dependants = year.dependants.filter(({ memberId }) => !notDependants.includes(memberId));
@@ -419,13 +465,13 @@ export const setHouseholdTool: AIToolDefinition<HouseholdToolInput, HouseholdToo
         ...(parents ? { parents: { taxableIncome: Number(parents.taxableIncome), shares: Number(parents.shares), couple: Boolean(parents.couple) } } : {}),
       },
     });
-    if (!saved.success) return { success: false, error: saved.error };
+    if (!saved.success) return { success: false, error: saved.error, ...(saved.error === 'invalid_plan' ? { supported: [...(spec.loanPlans?.(target.taxYear) ?? [])] } : {}) };
     const now = householdService.yearOf(target.jurisdiction, target.taxYear);
     const everyone = householdService.members();
     return {
       success: true,
       taxYear: target.taxYear,
-      shares: now ? spec.shares(everyone, now) : null,
+      shares: now ? spec.shares(everyone, now, target.taxYear) : null,
       returns: now ? spec.returns(everyone, now, target.taxYear).map(({ id }) => id) : [],
       people: peopleOf(),
     };
@@ -467,6 +513,28 @@ const RENTAL_FIELD_HELP: Record<RentalField, string> = {
   foreignIncome: 'SCPI parts only: net rents from abroad that were already taxed there',
 };
 
+/** The year's record a tool changes, with what it was given, or a new one. A figure left out keeps its value. */
+function recordOf<T extends KindedYearRecord & { holderId?: string }>(
+  { jurisdiction, taxYear }: TargetYear,
+  records: readonly T[],
+  { id, name, kind, holderId, amounts = {} }: { id?: string; name?: string; kind?: T['kind']; holderId?: string; amounts?: Partial<Record<string, number>> },
+): YearRecordInput<T> | (ToolFailure & { known?: string[] }) {
+  const current = id ? records.find(record => record.id === id) : undefined;
+  if (id && !current) return { success: false, error: 'not_found' };
+  if (holderId !== undefined && !holderIds().includes(holderId)) return unknownHolder();
+  const { holderId: before, updatedAt: _updatedAt, ...kept } = current ?? ({ name: '' } as T);
+  const holder = holderId ?? before;
+  return {
+    ...kept,
+    jurisdiction,
+    taxYear,
+    name: name ?? kept.name,
+    kind: kind ?? current?.kind,
+    amounts: { ...current?.amounts, ...Object.fromEntries(Object.entries(amounts).map(([field, amount]) => [field, Number(amount)])) },
+    ...(holder && holder !== SELF_ID ? { holderId: holder } : {}),
+  } as unknown as YearRecordInput<T>;
+}
+
 export const setRentalYearTool: AIToolDefinition<
   { taxYear?: string; id?: string; name?: string; kind?: RentalKind; holderId?: string; propertyId?: string; amounts?: Partial<Record<RentalField, number>> },
   { success: true; id: string; name: string; taxYear: string; amounts: RentalAmounts } | (ToolFailure & { known?: string[] })
@@ -492,29 +560,99 @@ export const setRentalYearTool: AIToolDefinition<
       },
     },
   },
-  execute: async ({ taxYear, id, name, kind, holderId, propertyId, amounts = {} }) => {
+  execute: async ({ taxYear, propertyId, ...facts }) => {
     const target = await targetYear(taxYear);
     if (isFailure(target)) return target;
-    const current = id ? rentalYearService.ofYear(target.jurisdiction, target.taxYear).find(rental => rental.id === id) : undefined;
-    if (id && !current) return { success: false, error: 'not_found' };
-    if (holderId !== undefined && !holderIds().includes(holderId)) return unknownHolder();
-    const holder = holderId ?? current?.holderId;
-    const { holderId: _holderId, ...kept } = current ?? { amounts: {}, name: '', kind: undefined };
-    const changed = Object.keys(amounts) as RentalField[];
-    const origins = { ...current?.origins, ...Object.fromEntries(changed.map(field => [field, 'manual' as const])) };
-    const saved = await rentalYearService.save({
-      ...kept,
-      jurisdiction: target.jurisdiction,
-      taxYear: target.taxYear,
-      name: name ?? kept.name,
-      kind: (kind ?? kept.kind) as RentalKind,
-      amounts: { ...kept.amounts, ...Object.fromEntries(changed.map(field => [field, Number(amounts[field])])) },
-      origins,
-      ...(propertyId ? { instrumentId: propertyId } : {}),
-      ...(holder && holder !== SELF_ID ? { holderId: holder } : {}),
-    });
-    if (!saved.success) return { success: false, error: saved.error, ...(saved.error === 'invalid_kind' ? { supported: [...getJurisdiction(target.jurisdiction).rentalKinds] } : {}) };
-    return { success: true, id: saved.rental.id, name: saved.rental.name, taxYear: target.taxYear, amounts: saved.rental.amounts };
+    const { rentalKinds } = getJurisdiction(target.jurisdiction);
+    const found = recordOf<RentalYear>(target, rentalYearService.ofYear(target.jurisdiction, target.taxYear), facts);
+    if (isFailure(found)) return found;
+    const origins = { ...found.origins, ...Object.fromEntries(Object.keys(facts.amounts ?? {}).map(field => [field, 'manual' as const])) };
+    const saved = await rentalYearService.save({ ...found, origins, ...(propertyId ? { instrumentId: propertyId } : {}) });
+    if (!saved.success) return { success: false, error: saved.error, ...(saved.error === 'invalid_kind' ? { supported: [...rentalKinds] } : {}) };
+    return { success: true, id: saved.record.id, name: saved.record.name, taxYear: target.taxYear, amounts: saved.record.amounts };
+  },
+};
+
+const BUSINESS_FIELD_HELP: Record<BusinessField, string> = {
+  sales: 'micro: sales of goods, meals or lodging, as received from customers',
+  services: 'micro: commercial or craft services, as received',
+  liberal: 'micro: receipts of a profession (BNC)',
+  turnover: 'Turnover',
+  otherIncome: 'Other business income',
+  receipts: 'microFarm: farm receipts of the year, before VAT',
+  receiptsLastYear: 'microFarm: receipts of the year before',
+  receiptsTwoYearsAgo: 'microFarm: receipts two years before',
+  timber: 'Farms: cadastral income of the woodland',
+  share: "partnership: the user's share of the profit",
+  shareLoss: "partnership: the user's share of the loss",
+  partnershipInterest: "partnership: the user's share of untaxed interest",
+  goods: 'Goods and materials',
+  subcontractors: 'Subcontractors',
+  staff: 'Wages and staff costs',
+  vehicle: 'Vehicle and travel',
+  premises: 'Rent, energy and insurance',
+  repairs: 'Repairs and upkeep',
+  office: 'Phone, internet and office costs',
+  advertising: 'Advertising',
+  fees: 'Accountant and other fees',
+  interest: 'Loan interest',
+  bankCharges: 'Bank charges',
+  badDebts: 'Invoices never paid',
+  contributions: 'Social contributions (France)',
+  taxes: 'Taxes of the business (France)',
+  otherCosts: 'Other costs, or the total when there is no detail',
+  depreciation: 'Depreciation of the year (France)',
+  equipment: 'Equipment bought, cars left out (United Kingdom)',
+  zeroEmissionCars: 'New zero-emission cars bought (United Kingdom)',
+  mainPool: 'Main pool brought forward (United Kingdom)',
+  specialPool: 'Special rate pool brought forward (United Kingdom)',
+  equipmentSold: 'Equipment sold (United Kingdom)',
+  ownUse: 'Goods taken for own use',
+  earlierLosses: 'Losses of earlier years still to use',
+  taxWithheld: 'Tax taken by contractors (CIS)',
+  otherTaxWithheld: 'Other tax withheld',
+};
+
+export const setBusinessYearTool: AIToolDefinition<
+  { taxYear?: string; id?: string; name?: string; kind?: BusinessKind; holderId?: string; amounts?: BusinessAmounts; flags?: BusinessFlag[]; startDate?: string; endDate?: string },
+  { success: true; id: string; name: string; taxYear: string; amounts: BusinessAmounts; flags: BusinessFlag[] } | (ToolFailure & { known?: string[] })
+> = {
+  name: 'set_business_year',
+  description:
+    `Record what a self-employed activity brought in and cost over a tax year, from the user's own figures or a document they gave. The app then works out the boxes, compares the schemes and warns about the limits. With an id from get_declaration_progress only what is given changes; without one an activity is added, with its name and kind. kind in France: micro (micro-entreprise, auto-entrepreneur: receipts only, no costs), commercial (BIC with accounts), liberal (BNC with accounts), microFarm, farm; in the United Kingdom: trade (sole trader), partnership (the user's share). flags replaces the whole list: flatTax (France, versement libératoire chosen with Urssaf), occasional, noContributions (France, Urssaf takes nothing on it), accruals, voluntaryClass2, class4Exempt (United Kingdom). It never works out Urssaf contributions. ${APPROVAL_HELP} ${NO_PROFILE_HELP}`,
+  requiresConfirmation: true,
+  preview: businessPreview,
+  parameters: {
+    type: 'object',
+    properties: {
+      taxYear: TAX_YEAR_PARAM,
+      id: { type: 'string', description: 'Id of an activity already recorded for the year; leave out to add one' },
+      name: { type: 'string', description: 'Name of the activity' },
+      kind: { type: 'string', enum: [...BUSINESS_KINDS], description: 'What it is' },
+      holderId: { type: 'string', description: 'Whose it is: self by default, partner, or the id of a person of the household' },
+      amounts: {
+        type: 'object',
+        description: "Yearly figures in the country's currency, 0 or more; a refused figure returns the ones the kind accepts",
+        properties: Object.fromEntries(BUSINESS_FIELDS.map(field => [field, { type: 'number', description: BUSINESS_FIELD_HELP[field] }])),
+      },
+      flags: { type: 'array', description: 'Answers that change the tax; an empty list removes them all', items: { type: 'string', enum: [...BUSINESS_FLAGS], description: 'Answer' } },
+      startDate: { type: 'string', description: 'Only when it began within the year, YYYY-MM-DD; an empty text removes it' },
+      endDate: { type: 'string', description: 'Only when it stopped within the year, YYYY-MM-DD; an empty text removes it' },
+    },
+  },
+  execute: async ({ taxYear, flags, startDate, endDate, ...facts }) => {
+    const target = await targetYear(taxYear);
+    if (isFailure(target)) return target;
+    const { business } = getJurisdiction(target.jurisdiction);
+    const found = recordOf<BusinessYear>(target, businessYearService.ofYear(target.jurisdiction, target.taxYear), facts);
+    if (isFailure(found)) return found;
+    const saved = await businessYearService.save(compact({ ...found, ...given({ flags, startDate, endDate }) }));
+    if (!saved.success) {
+      const supported: Partial<Record<typeof saved.error, readonly string[]>> = { invalid_kind: business.kinds, invalid_amount: business.fields(found.kind), invalid_flag: business.flags(found.kind) };
+      return { success: false, error: saved.error, ...(supported[saved.error] ? { supported: [...supported[saved.error]!] } : {}) };
+    }
+    const { id, name, amounts } = saved.record;
+    return { success: true, id, name, taxYear: target.taxYear, amounts, flags: saved.record.flags ?? [] };
   },
 };
 
@@ -524,7 +662,7 @@ export const setDeclarationAmountTool: AIToolDefinition<
 > = {
   name: 'set_declaration_amount',
   description:
-    `Type the amount of one box of the return, by its concept from get_declaration_progress (amounts, or emptyBoxes with search). A typed amount wins over the documents and over what the app worked out; useAppFigure true removes it. Prefer the tool that fixes the source when there is one: set_earned_income for salaries and pensions, set_rental_year for rents. ${APPROVAL_HELP} ${NO_PROFILE_HELP}`,
+    `Type the amount of one box of the return, by its concept from get_declaration_progress (amounts, or emptyBoxes with search). A typed amount wins over the documents and over what the app worked out; useAppFigure true removes it. Prefer the tool that fixes the source when there is one: set_earned_income for salaries and pensions, set_rental_year for rents, set_business_year for a self-employed activity. ${APPROVAL_HELP} ${NO_PROFILE_HELP}`,
   requiresConfirmation: true,
   preview: declarationPreview,
   parameters: {
@@ -545,7 +683,7 @@ export const setDeclarationAmountTool: AIToolDefinition<
     if (isFailure(before)) return before;
     const field = before.declaration.fields.find(item => item.concept === concept);
     const shown = before.declaration.amounts.find(item => item.concept === concept);
-    if (shown?.derived) return { success: false, error: 'computed_from_rentals' };
+    if (shown?.derived) return { success: false, error: DERIVED_FROM[shown.derived].error };
     if (!field) return { success: false, error: 'unknown_box' };
     if (!useAppFigure && amount === undefined) return { success: false, error: 'invalid_amount' };
     if (!(await declarationService.setAmount(target.jurisdiction, target.taxYear, concept, useAppFigure ? null : Number(amount), before.returnId))) return { success: false, error: 'invalid_amount' };

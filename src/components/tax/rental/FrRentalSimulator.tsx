@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle, Plus, Trash2 } from 'lucide-react';
 import { compareRentalRegimes, type FurnitureItem, type LettingKind, type RegimeOutcome } from '../../../services/tax/jurisdictions/fr/rental';
 import { StepList, useReportFormat } from '../TaxReportView';
-import { sumOf } from '../../../services/tax/rental/rentalYear';
+import { sumOf } from '../../../services/tax/yearAmounts';
 import type { RentalSource } from '../../../services/tax/rental/rentalPrefill';
 import { AmountField, FIELD_CLASS, ResultRow } from './fields';
 import { RentalSourceBar } from './RentalSource';

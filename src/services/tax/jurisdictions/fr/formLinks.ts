@@ -1,6 +1,6 @@
 /**
  * Official page of each French form (Epic E55): the filled forms and the country's list of forms open the same one.
- * The 2042-C, 2042-C-PRO and 2042-RICI are published on the page of the 2042.
+ * The 2042-C, 2042-C-PRO, 2042-RICI and 2042-IOM are published on the page of the 2042.
  */
 const FORMS = 'https://www.impots.gouv.fr/formulaire';
 const INCOME_RETURN = `${FORMS}/2042/declaration-des-revenus`;
@@ -10,6 +10,7 @@ export const FR_FORM_URLS: Readonly<Record<string, string>> = {
     '2042-C': INCOME_RETURN,
     '2042-C-PRO': INCOME_RETURN,
     '2042-RICI': INCOME_RETURN,
+    '2042-IOM': INCOME_RETURN,
     '2042-IFI': 'https://www.service-public.gouv.fr/particuliers/vosdroits/F138',
     '2044': `${FORMS}/2044/declaration-des-revenus-fonciers`,
     '2074': `${FORMS}/2074/declaration-des-plus-ou-moins-values-realisee`,

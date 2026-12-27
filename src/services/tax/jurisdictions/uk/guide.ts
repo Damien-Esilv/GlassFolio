@@ -1,6 +1,6 @@
 /**
- * The UK tax guide (Epic E55 — TGLA-365): England, Wales and Northern Ireland rules, one topic per subject, every
- * figure from the year's registry entry. Texts under `tax:guideTopics.<id>`.
+ * The UK tax guide (Epic E55 — TGLA-365): one topic per subject, every figure from
+ * the year's registry entry. Texts under `tax:guideTopics.<id>`.
  */
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { RegistryEntry } from '../../registry/schema';
@@ -160,7 +160,7 @@ export function buildUkGuide(taxYear: string): GuideTopic[] {
         {
             id: 'ukForeign',
             category: 'compliance',
-            params: { threshold: params.selfAssessment.foreignIncomeOnMainReturn.value },
+            params: { interest: params.selfAssessment.foreignInterestOnMainReturn.value, dividends: params.selfAssessment.foreignDividendsOnMainReturn.value },
             legalRef: 'TIOPA 2010, Part 2',
             officialUrl: sourceUrl(entry, 'hmrc-sa100'),
             forms: ['SA106', 'SA100'],

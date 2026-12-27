@@ -384,7 +384,10 @@ jobs:
             # 7328 -> 7488: rents month by month, SCPI shares and the property wealth tax (E57, TGLA-395..399); what a
             #               wedding or a child changes, the tax notice compared, dated advice, papers to keep and
             #               reminders (E62, TGLA-400..405), with their EN/FR texts: the Mac measures 7424 KB
-            limit_kb: 7488
+            # 7488 -> 7680: self-employment in both countries, Scotland, student loans, National Insurance, trusts and
+            #               residence for the UK; farming, overseas investments and the overall cap for France (E63,
+            #               TGLA-409..421), with their EN/FR texts: the Mac measures 7612 KB
+            limit_kb: 7680
             landing: absent
             smoke: false
           - label: cloud-app
@@ -451,7 +454,10 @@ jobs:
             # 7328 -> 7488: rents month by month, SCPI shares and the property wealth tax (E57, TGLA-395..399); what a
             #               wedding or a child changes, the tax notice compared, dated advice, papers to keep and
             #               reminders (E62, TGLA-400..405), with their EN/FR texts: the Mac measures 7424 KB
-            limit_kb: 7488
+            # 7488 -> 7680: self-employment in both countries, Scotland, student loans, National Insurance, trusts and
+            #               residence for the UK; farming, overseas investments and the overall cap for France (E63,
+            #               TGLA-409..421), with their EN/FR texts: the Mac measures 7612 KB
+            limit_kb: 7680
             landing: absent
             smoke: false
           - label: showcase

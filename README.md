@@ -71,9 +71,10 @@ More on the [sync page](https://glassfolio.dev/en/sync).
 - Financial goals with progress tracking, and an investor progression system (ranks, quests, streaks).
 
 ### Tax engine
-- **France** and the **United Kingdom** (England, Wales, Northern Ireland), each with its own rules, tax years, forms and deadlines. New jurisdictions plug into the same pipeline.
+- **France** and the **United Kingdom** (Scotland included), each with its own rules, tax years, forms and deadlines. New jurisdictions plug into the same pipeline.
 - Every rate comes from a versioned registry that names its official source, checked against OpenFisca and GOV.UK every week. Rates ship with each version: the app downloads none.
 - Declaration assistant: the boxes to copy (**2042**, **2042-C**, **2086**, **3916**…, or **SA100**, **SA108**, **SA106**), each figure explained step by step, what is missing, and a PDF, CSV or JSON export.
+- Self-employment in both countries: micro-entreprise or accounts in France, sole trader or partner in the United Kingdom, with the cheapest scheme worked out.
 - PFU vs progressive scale, crypto gains on the whole portfolio (France), same-day, 30-day and Section 104 matching (United Kingdom).
 - Payslips, P60 and P45 read on your device; levers to pay less sorted by what you hold; a guide with its official sources.
 - Cost basis computed on a shared ledger, with a selectable method.

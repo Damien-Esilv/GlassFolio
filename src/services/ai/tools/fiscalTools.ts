@@ -338,7 +338,6 @@ export const ANOMALY_TOOLS: Readonly<Record<string, readonly string[]>> = {
   peaOpenDateMissing: ['set_account_details'],
   peaValuationApproximated: [],
   ratesCarriedOver: ['set_tax_rate'],
-  scottishTaxpayer: [],
   taxClassUnknown: ['update_instrument'],
   ukForeignWrapper: ['set_account_wrapper'],
   ukNetworkFeesUnpriced: [],

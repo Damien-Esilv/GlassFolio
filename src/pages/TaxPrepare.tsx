@@ -14,6 +14,7 @@ import { useReportFormat } from '../components/tax/TaxReportView';
 import { AmountsList } from '../components/tax/prepare/AmountsList';
 import { BestStep } from '../components/tax/prepare/BestStep';
 import { ChecksStep } from '../components/tax/prepare/ChecksStep';
+import { BusinessPanel } from '../components/tax/prepare/BusinessPanel';
 import { DocumentsStep } from '../components/tax/prepare/DocumentsStep';
 import { HouseholdForm } from '../components/tax/prepare/HouseholdForm';
 import { RentalPanel } from '../components/tax/prepare/RentalPanel';
@@ -172,6 +173,7 @@ const TaxPrepare: React.FC = () => {
                         {step === 'income' && (
                             <>
                                 <EarnedIncomePanel jurisdiction={jurisdiction} taxYear={taxYear} years={years} onChange={refresh} covers={props.prepared.scope.members} />
+                                <BusinessPanel jurisdiction={jurisdiction} taxYear={taxYear} onChange={refresh} covers={props.prepared.scope.members} />
                                 <RentalPanel jurisdiction={jurisdiction} taxYear={taxYear} properties={props.prepared.properties} onChange={refresh} covers={props.prepared.scope.members} />
                                 <WindfallPanel jurisdiction={jurisdiction} taxYear={taxYear} onChange={refresh} covers={props.prepared.scope.members} period={props.prepared.scope.period} />
                             </>

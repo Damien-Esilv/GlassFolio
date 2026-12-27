@@ -9,7 +9,7 @@ import type { RegistryEntry, UkParams } from '../../registry/schema';
 import { addYears, beforeYearEnd, dayAfter, reportFigure, yearIsClosing, type LeverContext, type TaxLever } from '../../engine/levers';
 import { round2 } from '../../engine/report';
 import { sharesAllowance } from './household';
-import { computeUkIncomeTax, scheduleRateAt } from './taxBands';
+import { computeUkIncomeTax, isScottish, scheduleRateAt } from './taxBands';
 
 /** Accounts whose gains and income are taxed: a General Investment Account, or an account without a wrapper */
 const TAXABLE_WRAPPERS = new Set(['', 'GIA', 'CTO', 'OTHER']);
@@ -20,8 +20,8 @@ type UkEntry = Extract<RegistryEntry, { countryCode: 'UK' }>;
 const sourceUrl = (entry: UkEntry, id: string): string | undefined => entry.sources.find(source => source.id === id)?.sourceUrl;
 
 /** Income tax on employment or other non-savings income alone, after the personal allowance and its taper */
-const incomeTaxOn = (income: number, params: UkParams): number =>
-    computeUkIncomeTax({ otherIncome: 0, miscIncome: Math.max(0, income), savings: 0, dividends: 0 }, params).miscTax;
+const incomeTaxOn = (income: number, params: UkParams, scottish: boolean): number =>
+    computeUkIncomeTax({ otherIncome: Math.max(0, income), miscIncome: 0, savings: 0, dividends: 0, scottish }, params).nonSavingsTax;
 
 export function buildUkLevers(context: LeverContext): TaxLever[] {
     const resolved = resolveRegistryEntry('UK', context.report.taxYear);
@@ -30,6 +30,7 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
     const params = entry.params;
     const profile = context.profile as Partial<UkTaxProfile>;
     const report = context.report;
+    const scottish = isScottish(context.subdivisionId);
     const levers: TaxLever[] = [];
 
     const income = Math.max(0, profile.otherTaxableIncome ?? 0);
@@ -155,7 +156,7 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
     const taperTo = params.incomeTax.additionalRateThreshold.value;
     const inTaper = income > taperFrom;
     const contribution = inTaper ? Math.min(income, taperTo) - taperFrom : 0;
-    const pensionSaving = inTaper ? incomeTaxOn(income, params) - incomeTaxOn(income - contribution, params) : 0;
+    const pensionSaving = inTaper ? incomeTaxOn(income, params, scottish) - incomeTaxOn(income - contribution, params, scottish) : 0;
     levers.push({
         id: inTaper ? 'ukPensionTaper' : 'ukPensionRelief',
         category: 'retirement',
@@ -247,7 +248,7 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
         category: 'compliance',
         status: 'info',
         concerns: { taxClasses: ['securities'] },
-        params: { threshold: params.selfAssessment.foreignIncomeOnMainReturn.value },
+        params: { interest: params.selfAssessment.foreignInterestOnMainReturn.value, dividends: params.selfAssessment.foreignDividendsOnMainReturn.value },
         legalRef: 'TIOPA 2010, ss. 18–19',
         officialUrl: sourceUrl(entry, 'hmrc-sa100'),
     });

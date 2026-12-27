@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Briefcase, Check, Scale } from 'lucide-react';
+import { Briefcase, Check, Scale } from 'lucide-react';
 import type { FiscalProfile } from '../../types';
 import {
     getJurisdiction,
@@ -258,12 +258,6 @@ export const FiscalProfileSettings: React.FC<FiscalProfileSettingsProps> = ({ fi
                             <span className="px-2.5 py-1 rounded-lg bg-brand/10 text-brand text-xs font-bold shrink-0">{t(subdivisionBadge)}</span>
                         )}
                     </SettingRow>
-                )}
-                {module && subdivision && profile.subdivisionId && !subdivision.isSupported(profile.subdivisionId) && (
-                    <p className="flex items-start gap-2 text-xs text-warning">
-                        <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                        {t('tax:jurisdictions.subdivisionNotSupported')}
-                    </p>
                 )}
 
                 {required.map(field => renderField(field, values, false))}

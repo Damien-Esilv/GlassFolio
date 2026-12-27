@@ -41,6 +41,12 @@ export interface UkCapitalOptions extends ReadingOptions {
 export const symbolOf = (tx: EnrichedTransaction): string => tx.assetSymbol || tx.instrument?.marketIdentifier.symbol || '';
 export const nameOf = (tx: EnrichedTransaction): string => tx.instrument?.name || tx.label || symbolOf(tx);
 
+/** A British company or fund: by its ISIN, or by its listing when it has none */
+export function isBritish(tx: EnrichedTransaction): boolean {
+    const isin = tx.instrument?.marketIdentifier.isin?.toUpperCase();
+    return isin ? isin.startsWith('GB') : symbolOf(tx).toUpperCase().endsWith('.L');
+}
+
 export function capitalKindOf(tx: EnrichedTransaction): CapitalKind | null {
     const taxClass = taxClassOf(tx.instrument);
     if (taxClass === 'cash') return null;
@@ -138,6 +144,7 @@ function disposalLine(pool: string, disposal: MatchedDisposal, sources: readonly
         name: nameOf(tx),
         accountId: tx.accountId,
         kind: outcome.kind,
+        ...((capitalKind === 'listed' || capitalKind === 'unlisted') && !isBritish(tx) ? { foreign: true } : {}),
         proceeds: round2(disposal.proceeds),
         cost: round2(disposal.cost),
         fees: round2(disposal.fees),

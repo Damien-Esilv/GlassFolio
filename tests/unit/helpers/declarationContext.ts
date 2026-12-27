@@ -7,6 +7,7 @@ import type { HouseholdMember, HouseholdYear } from '../../../src/services/tax/h
 import type { ReturnPlan } from '../../../src/services/tax/jurisdictions/types';
 import type { TaxDocument } from '../../../src/services/tax/documents/taxDocumentService';
 import { recordsToKeep } from '../../../src/services/tax/records/records';
+import type { BusinessYear } from '../../../src/services/tax/business/businessYear';
 import type { RentalYear } from '../../../src/services/tax/rental/rentalYear';
 import { getJurisdiction, type JurisdictionId } from '../../../src/services/tax/jurisdictions';
 
@@ -29,6 +30,7 @@ export function report(jurisdiction: JurisdictionId, taxYear: string, lines: Tax
 export const salary = (amount: number, over: Partial<EarnedIncomeEntry> = {}): EarnedIncomeEntry => ({ kind: 'salary', amount, source: 'manual', ...over });
 export const document = (over: Partial<TaxDocument>): TaxDocument => ({ id: 'd', jurisdiction: 'FR', taxYear: '2025', kind: 'fr_ifu', issuer: 'Banque', amounts: {}, savedAt: '', ...over });
 export const rental = (over: Partial<RentalYear> = {}): RentalYear => ({ id: 'r', jurisdiction: 'FR', taxYear: '2025', name: 'Studio', kind: 'unfurnished', amounts: {}, updatedAt: '', ...over });
+export const business = (over: Partial<BusinessYear> = {}): BusinessYear => ({ id: 'b', jurisdiction: 'FR', taxYear: '2025', name: 'Design', kind: 'micro', amounts: {}, updatedAt: '', ...over });
 
 export interface ContextInput extends Partial<Omit<DeclarationContext, 'household' | 'householdMembers'>> {
     jurisdiction?: JurisdictionId;
@@ -50,6 +52,7 @@ export function declarationContext({ jurisdiction = 'FR', income = [], costs, li
         report: report(jurisdiction, taxYear, lines),
         earnedIncome: summarizeEarnedIncome(income, costs),
         rentals: [],
+        businesses: [],
         members: year ? module.household.returnMembers(year) : null,
         householdMembers,
         household: year,

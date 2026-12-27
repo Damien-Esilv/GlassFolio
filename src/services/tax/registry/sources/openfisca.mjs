@@ -94,6 +94,18 @@ export const FR_PARAMETER_MAP = Object.freeze([
   { path: 'rentalIncome.deficitCap', id: 'impot_revenu.calcul_revenus_imposables.foncier_deduc.plafond' },
   { path: 'furnishedLetting.longTermThreshold', id: 'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bic.services.plafond' },
   { path: 'furnishedLetting.longTermAllowance', id: 'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bic.services.taux' },
+  { path: 'microBusiness.salesThreshold', id: 'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bic.marchandises.plafond' },
+  { path: 'microBusiness.servicesThreshold', id: 'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bnc.plafond' },
+  { path: 'microBusiness.salesAllowance', id: 'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bic.marchandises.taux' },
+  { path: 'microBusiness.servicesAllowance', id: 'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bic.services.taux' },
+  { path: 'microBusiness.liberalAllowance', id: 'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bnc.taux' },
+  { path: 'microBusiness.minimumAllowance', id: 'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.montant_minimum' },
+  { path: 'farm.microThreshold', id: 'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_ba.plafond_recettes' },
+  { path: 'farm.microAllowance', id: 'impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_ba.taux' },
+  { path: 'microBusiness.flatTaxSales', id: 'impot_revenu.calcul_revenus_imposables.rpns.microsocial.vente' },
+  { path: 'microBusiness.flatTaxServices', id: 'impot_revenu.calcul_revenus_imposables.rpns.microsocial.servi' },
+  { path: 'microBusiness.flatTaxLiberal', id: 'impot_revenu.calcul_revenus_imposables.rpns.microsocial.bnc' },
+  { path: 'reductionCaps.general', id: 'impot_revenu.credits_impots.plaf_nich.plafond' },
 ]);
 
 /** The part of an answer the comparison reads: recorded as a fixture, so the tests never touch the network. */

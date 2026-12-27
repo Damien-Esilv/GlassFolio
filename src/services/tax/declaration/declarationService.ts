@@ -19,8 +19,9 @@ import type { TaxReport } from '../engine/report';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
 import type { ReturnId, ReturnPlan } from '../jurisdictions/types';
 import { listRegistryBoxes } from '../registry/loadRegistry';
-import type { RentalAmounts, RentalYear } from '../rental/rentalYear';
 import { appliedChanges, supposing, type RateChange } from '../registry/rateCorrections';
+import { businessYearService } from '../business/businessYearService';
+import { recordsFor } from '../yearAmounts';
 import { rentalYearService } from '../rental/rentalYearService';
 import { TaxProfileMissingError, taxReportService, type ReturnScope } from '../taxReportService';
 import type { Supposition } from '../whatIf/whatIf';
@@ -139,19 +140,6 @@ function withProgress(prepared: PreparedDeclaration, progress: DeclarationProgre
     return { ...prepared, progress, returns };
 }
 
-/** Let properties of a return: those its members hold, half of what both partners own when they file apart, and the days it covers. */
-function rentalsFor(rentals: readonly RentalYear[], members: readonly string[] | null, partOfYear: number): RentalYear[] {
-    if (!members) return [...rentals];
-    return rentals.flatMap(rental => {
-        const held = holderShare(rental.holderId, members);
-        const share = held * partOfYear;
-        if (share === 0) return [];
-        if (share === 1) return [rental];
-        const amounts = Object.fromEntries(Object.entries(rental.amounts).map(([field, amount]) => [field, Math.round(amount * share * 100) / 100])) as RentalAmounts;
-        return [{ ...rental, amounts, ...(held < 1 ? { holderId: members[0] } : {}) }];
-    });
-}
-
 /** Let properties the members of a return hold in the portfolio, and whether a loan is linked to each. */
 async function letProperties(jurisdiction: JurisdictionId, members: readonly string[] | null): Promise<DeclarationContext['properties'][number][]> {
     const { rentalKindOf } = getJurisdiction(jurisdiction);
@@ -220,15 +208,22 @@ async function gather(plan: ReturnPlan | null, year: YearToDeclare): Promise<Dec
     };
     const separate = theirs || (plan?.id === 'own' && Boolean(household) && !scope.members?.some(isPartnerId));
     const documents = taxDocumentService.ofYear(jurisdiction, taxYear).filter(({ instituteId }) => !separate || isPartners(instituteId) === theirs);
-    const previous = module.taxYear.containing(new Date(Date.parse(`${window.start}T00:00:00Z`) - 24 * 3600 * 1000).toISOString().slice(0, 10));
-    const earlier = theirs ? [] : taxDocumentService.ofYear(jurisdiction, previous);
+    const yearBefore = (year: string): string => module.taxYear.containing(new Date(Date.parse(`${module.taxYear.window(year)!.start}T00:00:00Z`) - 24 * 3600 * 1000).toISOString().slice(0, 10));
+    const earlierYears = [yearBefore(taxYear), yearBefore(yearBefore(taxYear))];
+    const [previousNotice, noticeTwoYearsBefore] = earlierYears.map(earlier => {
+        const papers = theirs ? [] : taxDocumentService.ofYear(jurisdiction, earlier);
+        return papers.find(({ kind }) => kind === 'fr_assessment') ?? papers.find(({ kind }) => kind === 'fr_return');
+    });
     const partnerId = household ? partnerIdOf(household) : null;
     const partnerIncome = household && partnerId && hasPartner(household) && !scope.members?.includes(partnerId) && !theirs ? earnedIncomeService.yearSummary(jurisdiction, taxYear, [partnerId], undefined, supposed?.income) : undefined;
     const record = recordOf(jurisdiction, taxYear, plan?.id);
+    const partOfYear = plan?.period ? daysOf(plan.period) / daysOf(window) : 1;
     return {
         report,
         earnedIncome: earnedIncomeService.yearSummary(jurisdiction, taxYear, scope.members, plan?.period, supposed?.income),
-        rentals: rentalsFor(rentalYearService.ofYear(jurisdiction, taxYear), scope.members, plan?.period ? daysOf(plan.period) / daysOf(window) : 1),
+        rentals: recordsFor(rentalYearService.ofYear(jurisdiction, taxYear), scope.members, partOfYear),
+        businesses: recordsFor(businessYearService.ofYear(jurisdiction, taxYear), scope.members, partOfYear),
+        earlierBusinesses: earlierYears.flatMap(earlier => recordsFor(businessYearService.ofYear(jurisdiction, earlier), scope.members, 1)),
         members: scope.members,
         taxYear,
         profile: taxReportService.profileOf(profile, taxYear, scope) ?? resolved.profile,
@@ -239,7 +234,8 @@ async function gather(plan: ReturnPlan | null, year: YearToDeclare): Promise<Dec
         ...(plan?.period ? { period: plan.period } : {}),
         birthDates: householdService.birthDates(jurisdiction, taxYear),
         documents,
-        previousNotice: earlier.find(({ kind }) => kind === 'fr_assessment') ?? earlier.find(({ kind }) => kind === 'fr_return'),
+        previousNotice,
+        noticeTwoYearsBefore,
         spotted,
         windfalls: windfallService.ofYear(jurisdiction, taxYear, scope.members, plan?.period),
         accounts: mine.map(({ id, instituteId, wrapperType }) => ({ id, instituteId, wrapper: wrapperType ?? '' })),

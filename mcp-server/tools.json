@@ -3020,6 +3020,228 @@
       }
     },
     {
+      "name": "set_business_year",
+      "description": "Record what a self-employed activity brought in and cost over a tax year, from the user's own figures or a document they gave. The app then works out the boxes, compares the schemes and warns about the limits. With an id from get_declaration_progress only what is given changes; without one an activity is added, with its name and kind. kind in France: micro (micro-entreprise, auto-entrepreneur: receipts only, no costs), commercial (BIC with accounts), liberal (BNC with accounts), microFarm, farm; in the United Kingdom: trade (sole trader), partnership (the user's share). flags replaces the whole list: flatTax (France, versement libératoire chosen with Urssaf), occasional, noContributions (France, Urssaf takes nothing on it), accruals, voluntaryClass2, class4Exempt (United Kingdom). It never works out Urssaf contributions. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of an activity already recorded for the year; leave out to add one"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the activity"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "micro",
+              "commercial",
+              "liberal",
+              "microFarm",
+              "farm",
+              "trade",
+              "partnership"
+            ],
+            "description": "What it is"
+          },
+          "holderId": {
+            "type": "string",
+            "description": "Whose it is: self by default, partner, or the id of a person of the household"
+          },
+          "amounts": {
+            "type": "object",
+            "description": "Yearly figures in the country's currency, 0 or more; a refused figure returns the ones the kind accepts",
+            "properties": {
+              "sales": {
+                "type": "number",
+                "description": "micro: sales of goods, meals or lodging, as received from customers"
+              },
+              "services": {
+                "type": "number",
+                "description": "micro: commercial or craft services, as received"
+              },
+              "liberal": {
+                "type": "number",
+                "description": "micro: receipts of a profession (BNC)"
+              },
+              "turnover": {
+                "type": "number",
+                "description": "Turnover"
+              },
+              "otherIncome": {
+                "type": "number",
+                "description": "Other business income"
+              },
+              "receipts": {
+                "type": "number",
+                "description": "microFarm: farm receipts of the year, before VAT"
+              },
+              "receiptsLastYear": {
+                "type": "number",
+                "description": "microFarm: receipts of the year before"
+              },
+              "receiptsTwoYearsAgo": {
+                "type": "number",
+                "description": "microFarm: receipts two years before"
+              },
+              "timber": {
+                "type": "number",
+                "description": "Farms: cadastral income of the woodland"
+              },
+              "share": {
+                "type": "number",
+                "description": "partnership: the user's share of the profit"
+              },
+              "shareLoss": {
+                "type": "number",
+                "description": "partnership: the user's share of the loss"
+              },
+              "partnershipInterest": {
+                "type": "number",
+                "description": "partnership: the user's share of untaxed interest"
+              },
+              "goods": {
+                "type": "number",
+                "description": "Goods and materials"
+              },
+              "subcontractors": {
+                "type": "number",
+                "description": "Subcontractors"
+              },
+              "staff": {
+                "type": "number",
+                "description": "Wages and staff costs"
+              },
+              "vehicle": {
+                "type": "number",
+                "description": "Vehicle and travel"
+              },
+              "premises": {
+                "type": "number",
+                "description": "Rent, energy and insurance"
+              },
+              "repairs": {
+                "type": "number",
+                "description": "Repairs and upkeep"
+              },
+              "office": {
+                "type": "number",
+                "description": "Phone, internet and office costs"
+              },
+              "advertising": {
+                "type": "number",
+                "description": "Advertising"
+              },
+              "fees": {
+                "type": "number",
+                "description": "Accountant and other fees"
+              },
+              "interest": {
+                "type": "number",
+                "description": "Loan interest"
+              },
+              "bankCharges": {
+                "type": "number",
+                "description": "Bank charges"
+              },
+              "badDebts": {
+                "type": "number",
+                "description": "Invoices never paid"
+              },
+              "contributions": {
+                "type": "number",
+                "description": "Social contributions (France)"
+              },
+              "taxes": {
+                "type": "number",
+                "description": "Taxes of the business (France)"
+              },
+              "otherCosts": {
+                "type": "number",
+                "description": "Other costs, or the total when there is no detail"
+              },
+              "depreciation": {
+                "type": "number",
+                "description": "Depreciation of the year (France)"
+              },
+              "equipment": {
+                "type": "number",
+                "description": "Equipment bought, cars left out (United Kingdom)"
+              },
+              "zeroEmissionCars": {
+                "type": "number",
+                "description": "New zero-emission cars bought (United Kingdom)"
+              },
+              "mainPool": {
+                "type": "number",
+                "description": "Main pool brought forward (United Kingdom)"
+              },
+              "specialPool": {
+                "type": "number",
+                "description": "Special rate pool brought forward (United Kingdom)"
+              },
+              "equipmentSold": {
+                "type": "number",
+                "description": "Equipment sold (United Kingdom)"
+              },
+              "ownUse": {
+                "type": "number",
+                "description": "Goods taken for own use"
+              },
+              "earlierLosses": {
+                "type": "number",
+                "description": "Losses of earlier years still to use"
+              },
+              "taxWithheld": {
+                "type": "number",
+                "description": "Tax taken by contractors (CIS)"
+              },
+              "otherTaxWithheld": {
+                "type": "number",
+                "description": "Other tax withheld"
+              }
+            }
+          },
+          "flags": {
+            "type": "array",
+            "description": "Answers that change the tax; an empty list removes them all",
+            "items": {
+              "type": "string",
+              "enum": [
+                "flatTax",
+                "occasional",
+                "noContributions",
+                "accruals",
+                "voluntaryClass2",
+                "class4Exempt"
+              ],
+              "description": "Answer"
+            }
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Only when it began within the year, YYYY-MM-DD; an empty text removes it"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Only when it stopped within the year, YYYY-MM-DD; an empty text removes it"
+          }
+        }
+      },
+      "annotations": {
+        "title": "set_business_year",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "set_cash_account_kind",
       "description": "Switch a cash account between a checking account, a regulated tax-free livret (France: Livret A, LDDS, LEP, livret jeune) and a taxed savings account (compte sur livret, term deposit, PEL, any UK savings account). A checking account takes bank operations, a savings account its operations or its balance; the interest of a taxed savings account is reported in the tax report. Only between these kinds; investment accounts keep theirs. Requires explicit human confirmation. Use list_institutions to find the id.",
       "inputSchema": {
@@ -3084,7 +3306,7 @@
     },
     {
       "name": "set_declaration_amount",
-      "description": "Type the amount of one box of the return, by its concept from get_declaration_progress (amounts, or emptyBoxes with search). A typed amount wins over the documents and over what the app worked out; useAppFigure true removes it. Prefer the tool that fixes the source when there is one: set_earned_income for salaries and pensions, set_rental_year for rents. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "description": "Type the amount of one box of the return, by its concept from get_declaration_progress (amounts, or emptyBoxes with search). A typed amount wins over the documents and over what the app worked out; useAppFigure true removes it. Prefer the tool that fixes the source when there is one: set_earned_income for salaries and pensions, set_rental_year for rents, set_business_year for a self-employed activity. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3314,6 +3536,60 @@
             "type": "boolean",
             "description": "The user holds a disability card, or an equivalent pension"
           },
+          "blind": {
+            "type": "boolean",
+            "description": "United Kingdom: registered blind or severely sight impaired"
+          },
+          "veteran": {
+            "type": "boolean",
+            "description": "France: holds a veteran's card or a war pension, or is the surviving spouse of someone who did"
+          },
+          "warWidow": {
+            "type": "boolean",
+            "description": "France: receives a war widow's or widower's pension"
+          },
+          "studentLoan": {
+            "type": "object",
+            "description": "United Kingdom: a student loan being repaid; an empty plan and postgraduate false remove it",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "description": "plan1, plan2, plan4 (Scotland) or plan5, from the payslips or the loan account"
+              },
+              "postgraduate": {
+                "type": "boolean",
+                "description": "Also repays a Postgraduate Loan"
+              }
+            }
+          },
+          "residence": {
+            "type": "object",
+            "description": "United Kingdom: only when the user did not live there all year; an empty status means all year",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "abroad",
+                  "arrived",
+                  "left",
+                  ""
+                ],
+                "description": "abroad all year, arrived or left within the year"
+              },
+              "date": {
+                "type": "string",
+                "description": "First day of residence after an arrival, last one before a departure, YYYY-MM-DD"
+              },
+              "allowances": {
+                "type": "boolean",
+                "description": "Lives abroad and claims the British allowances"
+              },
+              "newcomer": {
+                "type": "boolean",
+                "description": "In the first four tax years of residence after ten years abroad"
+              }
+            }
+          },
           "filing": {
             "type": "string",
             "enum": [
@@ -3371,6 +3647,14 @@
               "studying": {
                 "type": "boolean",
                 "description": "A student on 1 January or 31 December of the year"
+              },
+              "blind": {
+                "type": "boolean",
+                "description": "United Kingdom: registered blind or severely sight impaired"
+              },
+              "veteran": {
+                "type": "boolean",
+                "description": "France: holds a veteran's card or a war pension"
               }
             }
           },

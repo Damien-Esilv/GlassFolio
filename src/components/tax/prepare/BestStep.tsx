@@ -57,7 +57,7 @@ const ChoiceCard: React.FC<{ choice: DeclarationChoice; currency: string; choose
             </div>
             {i18n.exists(`${base}.warning`) && <p className="text-xs leading-relaxed text-warning">{t(`${base}.warning`, values)}</p>}
             <div className="flex flex-wrap items-center gap-3">
-                {settledIn && <button type="button" onClick={() => goTo(settledIn)} className="text-xs font-medium text-brand hover:underline">{t('tax:prepare.choices.settle')}</button>}
+                {settledIn && <button type="button" onClick={() => goTo(settledIn)} className="text-xs font-medium text-brand hover:underline">{t(`tax:prepare.choices.settleIn.${settledIn}`)}</button>}
                 {choice.officialUrl && <OfficialLink href={choice.officialUrl}>{t('tax:optimization.officialSource')}</OfficialLink>}
                 {choice.legalRef && <span className="text-xs text-tertiary">{choice.legalRef}</span>}
             </div>

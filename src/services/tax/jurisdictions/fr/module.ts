@@ -8,6 +8,7 @@ import { isLet } from '../../../portfolio/realEstate';
 import { listRegistryTaxYears } from '../../registry/loadRegistry';
 import { taxYearContaining, taxYearWindow, taxYearsUntil } from '../../core/taxYear';
 import type { Deadline, TaxJurisdictionModule } from '../types';
+import { frBusiness } from './business';
 import { computeFrenchTaxCalendar } from './calendar';
 import { buildFrGuide } from './guide';
 import { computeFrReport } from './compute';
@@ -64,7 +65,6 @@ export const frenchJurisdiction: TaxJurisdictionModule<FrTaxProfile> = {
         affects: ['calendar'],
         options: () => FRENCH_DEPARTMENTS.map(department => ({ id: department.code, label: `${department.code} - ${department.name}` })),
         badgeKey: id => `tax:jurisdictions.frZones.${getTaxZoneForDepartment(id)}`,
-        isSupported: () => true,
     },
     taxYear: {
         containing: dateIso => taxYearContaining('FR', dateIso),
@@ -103,6 +103,7 @@ export const frenchJurisdiction: TaxJurisdictionModule<FrTaxProfile> = {
     windfalls: frWindfalls,
     reminders: frReminders,
     whatIf: frWhatIf,
+    business: frBusiness,
     rentalKinds: ['unfurnished', 'longTerm', 'touristClassified', 'touristUnclassified', 'scpi'],
     // A holiday home is classified only once the town's tourist office says so
     rentalKindOf: details => {
@@ -133,6 +134,7 @@ export const frenchJurisdiction: TaxJurisdictionModule<FrTaxProfile> = {
         { id: '2044', titleKey: 'tax:jurisdictions.forms.fr2044', officialUrl: FR_FORM_URLS['2044'] },
         { id: '2042-C-PRO', titleKey: 'tax:jurisdictions.forms.fr2042CPro', officialUrl: FR_FORM_URLS['2042-C-PRO'] },
         { id: '2042-RICI', titleKey: 'tax:jurisdictions.forms.fr2042Rici', officialUrl: FR_FORM_URLS['2042-RICI'] },
+        { id: '2042-IOM', titleKey: 'tax:jurisdictions.forms.fr2042Iom', officialUrl: FR_FORM_URLS['2042-IOM'] },
         { id: '2042-IFI', titleKey: 'tax:jurisdictions.forms.fr2042Ifi', officialUrl: FR_FORM_URLS['2042-IFI'] },
         { id: '3916', titleKey: 'tax:jurisdictions.forms.fr3916', officialUrl: FR_FORM_URLS['3916'] },
     ],

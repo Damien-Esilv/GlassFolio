@@ -106,6 +106,8 @@ export interface LeverProperty {
 export interface LeverContext {
     report: TaxReport;
     profile: object;
+    /** Region, nation… of the profile */
+    subdivisionId?: string | null;
     /** Today, YYYY-MM-DD */
     today: string;
     /** The report's tax year has not ended: what is done before its end still counts */

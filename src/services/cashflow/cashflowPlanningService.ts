@@ -20,6 +20,9 @@ import { frHousehold } from '../tax/jurisdictions/fr/household';
 import { earnedIncomeService } from '../tax/income/earnedIncomeService';
 import { resolveRegistryEntry } from '../tax/registry/loadRegistry';
 import { frEarnedIncome } from '../tax/jurisdictions/fr/earnedIncome';
+import { frBusinessProfit } from '../tax/jurisdictions/fr/businessReturn';
+import { businessYearService } from '../tax/business/businessYearService';
+import { recordsFor } from '../tax/yearAmounts';
 
 /** Months whose day-to-day spending sets the daily average of the forecast. */
 const VARIABLE_MONTHS = 3;
@@ -181,13 +184,16 @@ export const cashflowPlanningService = {
         // The year's earned income when the user keeps it (TGLA-374), else the profile's former single figure
         const household = householdService.yearOf('FR', year);
         const earned = earnedIncomeService.yearSummary('FR', year, household && frHousehold.returnMembers(household));
-        const income = earned.known && entry ? frEarnedIncome(earned, entry.params.earnedIncome, { youth: entry.params.youth, taxYear: year, birthDates }).taxable : profile.otherTaxableIncome;
+        const businesses = recordsFor(businessYearService.ofYear('FR', year), household && frHousehold.returnMembers(household), 1);
+        const profit = businesses.length > 0 ? frBusinessProfit(businesses, year) : 0;
+        const income = (earned.known || businesses.length > 0) && entry
+            ? Math.max(0, frEarnedIncome(earned, entry.params.earnedIncome, { youth: entry.params.youth, taxYear: year, birthDates }).taxable + profit) : profile.otherTaxableIncome;
         let marginalRate: number | undefined;
         if (typeof profile.estimatedTMI === 'number' && profile.estimatedTMI > 0) {
             marginalRate = profile.estimatedTMI > 1 ? profile.estimatedTMI / 100 : profile.estimatedTMI;
         } else if (typeof income === 'number' && income > 0) {
             try {
-                const shares = (household && frHousehold.shares(householdService.members(), household)) ?? profile.fiscalShares ?? 1;
+                const shares = (household && frHousehold.shares(householdService.members(), household, year)) ?? profile.fiscalShares ?? 1;
                 marginalRate = calculateTMI(income / Math.max(1, shares), year);
             } catch {
                 marginalRate = undefined;

@@ -1,0 +1,31 @@
+{
+  "base_path": "/blind-persons-allowance",
+  "public_updated_at": "2016-02-16T16:53:59+00:00",
+  "parts": [
+    {
+      "slug": "overview",
+      "title": "Overview",
+      "body": "<p>Blind Person’s Allowance is an extra amount of <a href=\"/income-tax-rates\">tax-free allowance</a>.</p>\n\n<p>It means you can earn more before you start paying Income Tax.</p>\n"
+    },
+    {
+      "slug": "what-youll-get",
+      "title": "What you'll get",
+      "body": "<p>Blind Person’s Allowance is added to your yearly <a href=\"/income-tax-rates\">Personal Allowance</a> - the amount of money you can earn before you start paying Income Tax.</p>\n\n<table>\n  <thead>\n    <tr>\n      <th scope=\"col\">Tax year</th>\n      <th scope=\"col\">Blind Person’s Allowance</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>2026 to 2027</td>\n      <td>£3,250</td>\n    </tr>\n    <tr>\n      <td>2025 to 2026</td>\n      <td>£3,130</td>\n    </tr>\n  </tbody>\n</table>\n\n<p>If you and your spouse or civil partner are both eligible, you’ll each get an allowance.</p>\n\n<p>You can <a href=\"/blind-persons-allowance/transfer-allowance\">transfer your Blind Person’s Allowance</a> to your spouse or civil partner if you do not pay tax or earn enough to use all of your allowance.</p>\n\n<h2 id=\"previous-tax-years\">Previous tax years</h2>\n\n<p>Read the <a href=\"/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past#other-allowances\">Income Tax rates and allowances guidance</a> to check the Blind Person’s Allowance for current and previous tax years.</p>\n"
+    },
+    {
+      "slug": "eligibility",
+      "title": "Eligibility",
+      "body": "<h2 id=\"england-and-wales\">England and Wales</h2>\n\n<p>You can claim Blind Person’s Allowance if both of the following apply:</p>\n\n<ul>\n  <li>you’re registered with your local council as blind or severely sight impaired</li>\n  <li>you have a certificate that says you’re blind or severely sight impaired (or a similar document from your doctor)</li>\n</ul>\n\n<h2 id=\"scotland-and-northern-ireland\">Scotland and Northern Ireland</h2>\n\n<p>You can claim Blind Person’s Allowance if you cannot do work that eyesight is essential for.</p>\n"
+    },
+    {
+      "slug": "how-to-claim",
+      "title": "How to claim",
+      "body": "<p>Contact HM Revenue and Customs (<abbr title=\"HM Revenue and Customs\">HMRC</abbr>) to claim.</p>\n\n<div class=\"contact\">\n<p>HMRC<br>\nTelephone: 0300 200 3301<br>\nMonday to Friday, 8am to 6pm (except <a href=\"/bank-holidays\">bank holidays</a>)<br>\n<a href=\"/call-charges\">Find out about call charges</a></p>\n</div>\n\n"
+    },
+    {
+      "slug": "transfer-allowance",
+      "title": "Transfer your allowance",
+      "body": "<p>You can transfer your Blind Person’s Allowance to your spouse or civil partner if you do not pay tax or cannot use all of it.</p>\n\n<p>You can do this:</p>\n\n<ul>\n  <li>if you’re married or in a civil partnership</li>\n  <li>if you’re living with your spouse or civil partner</li>\n  <li>whether or not your spouse or civil partner is blind</li>\n</ul>\n\n<p>You can still transfer your allowance if you’re unable to live with your spouse or civil partner because of:</p>\n\n<ul>\n  <li>illness or old age, for example where your spouse or partner is in residential care</li>\n  <li>working away from home</li>\n  <li>an armed forces posting</li>\n  <li>being in prison</li>\n  <li>training or education</li>\n</ul>\n\n<h2 id=\"how-to-transfer-your-allowance\">How to transfer your allowance</h2>\n\n<p>To transfer your allowance to a spouse or civil partner, use <a href=\"/government/publications/income-tax-notice-of-transfer-of-surplus-income-tax-allowances-575t\">form 575</a> or call HM Revenue and Customs (<abbr title=\"HM Revenue and Customs\">HMRC</abbr>).</p>\n\n<div class=\"contact\">\n<p>HMRC<br>\nTelephone: 0300 200 3301<br>\nMonday to Friday, 8am to 6pm (except <a href=\"/bank-holidays\">bank holidays</a>)<br>\n<a href=\"/call-charges\">Find out about call charges</a></p>\n</div>\n\n<p>You’ll also get the option to transfer any <a href=\"/married-couples-allowance\">Married Couple’s Allowance</a>.</p>\n\n<p>If you’re making a claim to get tax back on savings and investment interest using <a href=\"/government/publications/income-tax-claim-for-repayment-of-tax-deducted-from-savings-and-investments-r40\">form R40</a> you can also ask for a copy of form 575 by ticking the appropriate box.</p>\n\n<h3 id=\"get-the-form-in-another-format\">Get the form in another format</h3>\n\n<p>Contact <a href=\"/contact/hm-revenue-customs/income-tax-enquiries-for-individuals-pensioners-and-employees\">HM Revenue and Customs (<abbr title=\"HM Revenue and Customs\">HMRC</abbr>)</a> if you need the form in a different format, for example Braille.</p>\n\n"
+    }
+  ]
+}

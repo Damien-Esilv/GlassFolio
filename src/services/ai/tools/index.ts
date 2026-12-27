@@ -77,6 +77,7 @@ import {
   setDeclarationAmountTool,
   setHouseholdTool,
   setRentalYearTool,
+  setBusinessYearTool,
 } from './declarationTools';
 import { simulateLifeEventTool } from './whatIfTools';
 import { compareTaxNoticeTool } from './noticeTools';
@@ -203,6 +204,7 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(setHouseholdTool);
   aiToolRegistry.registerTool(setAccountHolderTool);
   aiToolRegistry.registerTool(setRentalYearTool);
+  aiToolRegistry.registerTool(setBusinessYearTool);
   aiToolRegistry.registerTool(setDeclarationAmountTool);
   aiToolRegistry.registerTool(confirmDeclarationItemTool);
   aiToolRegistry.registerTool(recordWindfallTool);

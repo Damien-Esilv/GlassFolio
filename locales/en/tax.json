@@ -216,7 +216,7 @@
         "title": "Tax Guide",
         "subtitle": {
             "FR": "French rules for investors, with this year's figures and how to declare.",
-            "UK": "UK rules (England, Wales and Northern Ireland), with this year's figures and how to declare."
+            "UK": "UK rules, Scotland included, with this year's figures and how to declare."
         },
         "country": "Country",
         "categoryFilter": "Filter by subject",
@@ -259,7 +259,7 @@
         "title": "Fiscal Profile",
         "subtitle": "These details are used to compute personalized tax estimates. They are stored locally and never shared.",
         "taxResidence": "Tax Residence",
-        "taxResidenceInfo": "Country where you are tax resident: France or the United Kingdom (England, Wales, Northern Ireland). Calculations, tax years and forms follow this country.",
+        "taxResidenceInfo": "Country where you are tax resident: France or the United Kingdom, Scotland included. Calculations, tax years and forms follow this country.",
         "department": "Department of residence",
         "departmentInfo": "Automatically determines your online declaration deadline across the 3 French tax zones.",
         "familyStatus": "Family Status",
@@ -302,14 +302,13 @@
         "chipUnset": "Choose your jurisdiction",
         "chipAria": "Change the tax jurisdiction in the settings",
         "ukNation": "Nation of residence",
-        "ukNationInfo": "Scotland sets its own income tax bands, which also decide your Capital Gains Tax rate.",
+        "ukNationInfo": "Scotland sets its own bands for pay, pensions, rent and profits. Interest, dividends and gains follow the UK bands everywhere.",
         "ukNations": {
             "england": "England",
             "wales": "Wales",
             "northern_ireland": "Northern Ireland",
             "scotland": "Scotland"
         },
-        "subdivisionNotSupported": "The rules of this region are not computed yet: the figures use the rest of the country's rates.",
         "frZones": {
             "zone_1": "Zone 1",
             "zone_2": "Zone 2",
@@ -360,7 +359,13 @@
             "fr2042Rici": "2042-RICI — Tax reductions and credits",
             "fr2042Ifi": "2042-IFI — Real estate wealth tax",
             "sa105": "SA105 — UK property",
-            "sa102": "SA102 — Employment"
+            "sa102": "SA102 — Employment",
+            "sa103s": "SA103S — Self-employment (short)",
+            "sa103f": "SA103F — Self-employment (full)",
+            "sa104s": "SA104S — Partnership (short)",
+            "sa107": "SA107 — Trusts etc",
+            "sa109": "SA109 — Residence, foreign income and gains",
+            "fr2042Iom": "2042-IOM — Overseas investments"
         },
         "ukProfile": {
             "lossesBroughtForward": "Capital losses brought forward",
@@ -520,7 +525,7 @@
             "disposalResult": "Proceeds {{proceeds}} − fees {{fees}} − allowable cost {{cost}} = {{result}}.",
             "withholdingTax": "Tax withheld abroad: {{amount}} (foreign tax credit relief may apply).",
             "ukCgtRateChange": "Gains made before 30 October 2024 at the old rates: adjustment of {{adjustment}} entered in box 51.",
-            "ukForeignIncomeLimit": "Foreign dividends and interest up to {{limit}} go on the main return; above, on the Foreign pages (SA106).",
+            "ukForeignIncomeLimit": "Up to {{interest}} of foreign interest and {{dividends}} of foreign dividends, the main return is enough. Above either limit, both go on the Foreign pages (SA106).",
             "chattelExempt": "{{units}} item(s) sold for {{proceeds}} each, at or under {{threshold}}: exempt.",
             "chattelMarginalRelief": "{{units}} item(s) sold for {{proceeds}} each: the gain is capped at the marginal relief above {{threshold}}.",
             "chattelLossRestricted": "{{units}} item(s) sold for {{proceeds}} each: the loss is computed as if sold for {{threshold}}.",
@@ -581,7 +586,7 @@
                 "socialContributions": "Worked out on investments and rent.",
                 "highIncomeContribution": "Worked out on a reference income of {{referenceIncome}}.",
                 "highIncomeMinimum": "Top-up to reach {{rate}} of the reference income.",
-                "ukTaxable": "After {{allowance}} of personal allowance.",
+                "ukTaxable": "After {{allowance}} of allowances.",
                 "ukNonSavings": "By bands, from the basic rate to the highest one.",
                 "ukSavings": "The first {{allowance}} of interest is not taxed.",
                 "ukDividends": "The first {{allowance}} of dividends is not taxed.",
@@ -590,7 +595,19 @@
                 "ukChildBenefitCharge": "Your adjusted income is {{income}}, above {{threshold}}.",
                 "ukCapitalGains": "Worked out on the year's sales.",
                 "socialNotCollected": "Under {{threshold}}, the social contributions are not collected.",
-                "treatyCredit": "{{income}} of rents already taxed abroad: France cancels its tax on them, but counts them for the rate of the rest."
+                "treatyCredit": "{{income}} of rents already taxed abroad: France cancels its tax on them, but counts them for the rate of the rest.",
+                "ukScottish": "With Scotland's own bands. Interest and dividends follow the UK bands.",
+                "ukNonResident": "On {{income}}. Interest and dividends are left out, and so are the allowances: it costs less for you.",
+                "ukDividendCredit": "A non-resident's UK dividends count as taxed at {{rate}}.",
+                "ukGiftAidCharge": "The charities claimed back tax on {{gifts}} of gifts, more than the tax you pay. You owe the difference.",
+                "ukWinterFuelCharge": "Your adjusted income is {{income}}, above {{threshold}}.",
+                "ukClass4": "On {{profits}} of profits: the main rate from {{from}} to {{to}}, a lower rate above.",
+                "ukClass2": "{{weeks}} weeks at {{weekly}}. This year then counts for your State Pension.",
+                "ukStudentLoan": "{{rate}} of your income above {{threshold}}, less what your employer already took.",
+                "ukPostgraduateLoan": "{{rate}} of your income above {{threshold}}, less what your employer already took.",
+                "overseasInvestment": "Taken off the tax, within the limits of the year.",
+                "reductionCap": "Together, most reductions and credits cannot save more than {{limit}} a year. The rest is added back.",
+                "effectiveRate": "The rate is found with {{whole}}, which includes the receipts already taxed. Only the rest pays."
             }
         },
         "segments": {
@@ -634,7 +651,8 @@
             "frMovable_privateCar": "Exempt: selling a private car is not taxed. A collector's car is entered as a collectible and then falls under the tax on precious objects.",
             "frMining": "Mining falls under non-commercial profits: these amounts are declared apart (2042-C-PRO). They are listed for information, out of the totals.",
             "ukAirdrop": "An airdrop received without doing anything in return is not necessarily income; received for a service, it is. It is counted here as income, and that value becomes its cost for a later disposal.",
-            "ukNetworkFees": "Paying a fee in cryptoassets is a disposal of the tokens spent. These small disposals are gathered on one line; each day counts as one disposal on the form."
+            "ukNetworkFees": "Paying a fee in cryptoassets is a disposal of the tokens spent. These small disposals are gathered on one line; each day counts as one disposal on the form.",
+            "ukNotResident": "Received or sold while you lived abroad: not taxed in the UK."
         },
         "missing": {
             "deposit_cost_assumed": "transfer in without a cost: value of the day used",
@@ -662,10 +680,6 @@
             "ratesCarriedOver": {
                 "title": "Rates of an earlier year",
                 "text": "The official rates of this year are not published yet: those of {{year}} are used until the next version of the app."
-            },
-            "scottishTaxpayer": {
-                "title": "Scottish taxpayer",
-                "text": "Gains, interest and dividends follow the UK bands, which is right; other income uses the rest of the UK bands, not Scotland's: treat that part as an estimate."
             },
             "withdrawalUnmatched": {
                 "title": "Transfers out not matched",
@@ -885,13 +899,17 @@
                 "Z": "Date of the death of the spouse",
                 "4BK": "Of which foreign rents already taxed there (micro-foncier)",
                 "4BL": "Of which foreign rents already taxed there (actual-cost regime)",
-                "8TK": "Foreign income with a credit equal to the French tax"
+                "8TK": "Foreign income with a credit equal to the French tax",
+                "W": "Veteran's card or war pension, for someone alone",
+                "S": "Veteran's card or war pension, for a couple",
+                "G (A)": "War widow's or widower's pension (section A)"
             },
             "2042-C": {
                 "3AN": "Net gain on digital assets",
                 "3BN": "Net loss on digital assets",
                 "3CN": "Progressive scale option for crypto",
-                "3VT": "Gain on a withdrawal from a PEA under 5 years old"
+                "3VT": "Gain on a withdrawal from a PEA under 5 years old",
+                "6FL": "Total income, losses of earlier years"
             },
             "2086": {
                 "cession_date": "Date of the sale",
@@ -970,7 +988,7 @@
                 "foreign_interest_small": "Foreign interest up to £2,000",
                 "uk_dividends": "Dividends from UK companies",
                 "other_dividends": "Other dividends (UK funds)",
-                "foreign_dividends_small": "Foreign dividends up to £2,000",
+                "foreign_dividends_small": "Foreign dividends up to £500",
                 "other_taxable_income": "Other taxable income (crypto rewards above the trading allowance; describe it in box 21)",
                 "1": "Taxed UK interest",
                 "8": "State Pension",
@@ -980,8 +998,18 @@
                 "19": "Tax taken off other income",
                 "TR 4 · 1": "Payments to pension schemes (relief at source), basic rate tax included",
                 "TR 4 · 5": "Gift Aid payments",
-                "TR 5 · 1": "Child Benefit received",
-                "TR 5 · 2": "Number of children (Child Benefit)"
+                "13": "Taxable Incapacity Benefit and contribution-based ESA",
+                "14": "Tax taken off Incapacity Benefit",
+                "16": "Other taxable State Pensions and benefits",
+                "TR 4 · 13": "Registered blind (tick)",
+                "TR 4 · 15": "You want your partner's surplus allowance",
+                "TR 4 · 16": "Your partner is to have your surplus allowance",
+                "TR 5 · SL 1": "Student loan repayments have started",
+                "TR 5 · SL 2": "Student loan already taken by your employer",
+                "TR 5 · SL 3": "Postgraduate Loan already taken by your employer",
+                "TR 5 · CB 1": "Child Benefit received",
+                "TR 5 · CB 2": "Number of children (Child Benefit)",
+                "TR 5 · WFP 1": "Winter Fuel Payment received"
             },
             "SA106": {
                 "foreign_dividends": "Foreign dividends",
@@ -1011,14 +1039,88 @@
             "2042-C-PRO": {
                 "5NG": "Rated holiday lets, receipts (person 1)",
                 "5OG": "Rated holiday lets, receipts (person 2)",
+                "5PG": "Rated holiday lets, receipts (dependant)",
                 "5NH": "Unrated holiday lets, receipts (person 1)",
                 "5OH": "Unrated holiday lets, receipts (person 2)",
+                "5PH": "Unrated holiday lets, receipts (dependant)",
                 "5NI": "Other furnished lets, receipts (person 1)",
                 "5OI": "Other furnished lets, receipts (person 2)",
+                "5PI": "Other furnished lets, receipts (dependant)",
                 "5NA": "Furnished letting at actual cost, profit (person 1)",
                 "5OA": "Furnished letting at actual cost, profit (person 2)",
+                "5PA": "Furnished letting at actual cost, profit (dependant)",
                 "5NY": "Furnished letting at actual cost, loss (person 1)",
-                "5OY": "Furnished letting at actual cost, loss (person 2)"
+                "5OY": "Furnished letting at actual cost, loss (person 2)",
+                "5PY": "Furnished letting at actual cost, loss (dependant)",
+                "5KO": "Micro-business, sales of goods (person 1)",
+                "5LO": "Micro-business, sales of goods (person 2)",
+                "5MO": "Micro-business, sales of goods (dependant)",
+                "5KP": "Micro-business, services (person 1)",
+                "5LP": "Micro-business, services (person 2)",
+                "5MP": "Micro-business, services (dependant)",
+                "5HQ": "Micro-business, liberal profession (person 1)",
+                "5IQ": "Micro-business, liberal profession (person 2)",
+                "5JQ": "Micro-business, liberal profession (dependant)",
+                "5NO": "Occasional micro-business, sales of goods (person 1)",
+                "5OO": "Occasional micro-business, sales of goods (person 2)",
+                "5PO": "Occasional micro-business, sales of goods (dependant)",
+                "5NP": "Occasional micro-business, services (person 1)",
+                "5OP": "Occasional micro-business, services (person 2)",
+                "5PP": "Occasional micro-business, services (dependant)",
+                "5KU": "Occasional micro-business, liberal activity (person 1)",
+                "5LU": "Occasional micro-business, liberal activity (person 2)",
+                "5MU": "Occasional micro-business, liberal activity (dependant)",
+                "5TA": "Micro-business taxed on receipts, sales of goods (person 1)",
+                "5UA": "Micro-business taxed on receipts, sales of goods (person 2)",
+                "5VA": "Micro-business taxed on receipts, sales of goods (dependant)",
+                "5TB": "Micro-business taxed on receipts, services (person 1)",
+                "5UB": "Micro-business taxed on receipts, services (person 2)",
+                "5VB": "Micro-business taxed on receipts, services (dependant)",
+                "5TE": "Micro-business taxed on receipts, liberal profession (person 1)",
+                "5UE": "Micro-business taxed on receipts, liberal profession (person 2)",
+                "5VE": "Micro-business taxed on receipts, liberal profession (dependant)",
+                "5KC": "Trade with accounts, profit (person 1)",
+                "5LC": "Trade with accounts, profit (person 2)",
+                "5MC": "Trade with accounts, profit (dependant)",
+                "5KF": "Trade with accounts, loss (person 1)",
+                "5LF": "Trade with accounts, loss (person 2)",
+                "5MF": "Trade with accounts, loss (dependant)",
+                "5NC": "Occasional trade with accounts, profit (person 1)",
+                "5OC": "Occasional trade with accounts, profit (person 2)",
+                "5PC": "Occasional trade with accounts, profit (dependant)",
+                "5NF": "Occasional trade with accounts, loss (person 1)",
+                "5OF": "Occasional trade with accounts, loss (person 2)",
+                "5PF": "Occasional trade with accounts, loss (dependant)",
+                "5QC": "Liberal profession with accounts, profit (person 1)",
+                "5RC": "Liberal profession with accounts, profit (person 2)",
+                "5SC": "Liberal profession with accounts, profit (dependant)",
+                "5QE": "Liberal profession with accounts, loss (person 1)",
+                "5RE": "Liberal profession with accounts, loss (person 2)",
+                "5SE": "Liberal profession with accounts, loss (dependant)",
+                "5JG": "Occasional liberal activity with accounts, profit (person 1)",
+                "5RF": "Occasional liberal activity with accounts, profit (person 2)",
+                "5SF": "Occasional liberal activity with accounts, profit (dependant)",
+                "5JJ": "Occasional liberal activity with accounts, loss (person 1)",
+                "5RG": "Occasional liberal activity with accounts, loss (person 2)",
+                "5SG": "Occasional liberal activity with accounts, loss (dependant)",
+                "5XB": "Farm under micro-BA, receipts of the year (person 1)",
+                "5YB": "Farm under micro-BA, receipts of the year (person 2)",
+                "5ZB": "Farm under micro-BA, receipts of the year (dependant)",
+                "5HD": "Timber, flat-rate income (person 1)",
+                "5ID": "Timber, flat-rate income (person 2)",
+                "5JD": "Timber, flat-rate income (dependant)",
+                "5HC": "Farm with accounts, profit (person 1)",
+                "5IC": "Farm with accounts, profit (person 2)",
+                "5JC": "Farm with accounts, profit (dependant)",
+                "5HF": "Farm with accounts, loss (person 1)",
+                "5IF": "Farm with accounts, loss (person 2)",
+                "5JF": "Farm with accounts, loss (dependant)",
+                "5HY": "Business profit without Urssaf contributions, for social contributions (person 1)",
+                "5IY": "Business profit without Urssaf contributions, for social contributions (person 2)",
+                "5JY": "Business profit without Urssaf contributions, for social contributions (dependant)",
+                "5RW": "Occasional trade, losses of earlier years",
+                "5MT": "Occasional liberal activity, losses of earlier years",
+                "5QQ": "Farm, losses of earlier years"
             },
             "2044": {
                 "211": "Gross rents received",
@@ -1067,6 +1169,111 @@
                 "43": "Loss to carry forward",
                 "44": "Residential property finance costs",
                 "45": "Unused residential property finance costs brought forward"
+            },
+            "SA103S": {
+                "trade_start": "Start date, if it began this year",
+                "trade_end": "End date, if it stopped this year",
+                "trade_accounts_start": "Accounts start on",
+                "trade_accounts_end": "Accounts made up to",
+                "trade_accruals": "Traditional accounting (tick)",
+                "trade_turnover": "Turnover",
+                "trade_other_income": "Other business income",
+                "trade_allowance_used": "Trading income allowance",
+                "trade_goods": "Cost of goods",
+                "trade_subcontractors": "Subcontractors (construction)",
+                "trade_staff": "Wages and staff costs",
+                "trade_vehicle": "Car, van and travel",
+                "trade_premises": "Rent, power and insurance",
+                "trade_repairs": "Repairs and renewals",
+                "trade_office": "Phone, stationery and other office costs",
+                "trade_advertising": "Advertising and business entertainment",
+                "trade_interest": "Interest on loans",
+                "trade_bank_charges": "Bank and card charges",
+                "trade_finance": "Interest and bank charges",
+                "trade_bad_debts": "Bad debts",
+                "trade_fees": "Accountant, legal and professional fees",
+                "trade_other_costs": "Other business expenses",
+                "trade_total_costs": "Total expenses",
+                "trade_net_profit": "Net profit",
+                "trade_net_loss": "Net loss",
+                "trade_aia": "Annual Investment Allowance",
+                "trade_small_pool": "Small balance written off",
+                "trade_main_pool": "Allowance on the main pool",
+                "trade_special_pool": "Allowance on the special rate pool",
+                "trade_zero_emission_cars": "Zero-emission cars",
+                "trade_other_capital_allowances": "Other capital allowances",
+                "trade_cessation_allowance": "Allowance on selling or closing",
+                "trade_total_capital_allowances": "Total capital allowances",
+                "trade_balancing_charge": "Balancing charge",
+                "trade_own_use": "Goods taken for your own use",
+                "trade_total_additions": "Total added to the profit",
+                "trade_total_deductions": "Total taken off the profit",
+                "trade_tax_profit": "Net profit for tax purposes",
+                "trade_tax_loss": "Net loss for tax purposes",
+                "trade_adjusted_profit": "Adjusted profit of the year",
+                "trade_adjusted_loss": "Adjusted loss of the year",
+                "trade_losses_used": "Losses of earlier years used now",
+                "trade_taxable_profit": "Total taxable profit",
+                "trade_loss_against_income": "Loss set against your other income",
+                "trade_loss_carried_forward": "Loss to carry forward",
+                "trade_cis": "Tax taken by contractors (CIS)",
+                "class2_voluntary": "Pay Class 2 voluntarily (tick)",
+                "class4_exempt": "Exempt from Class 4 (tick)"
+            },
+            "SA104S": {
+                "partner_start": "Date you joined, if this year",
+                "partner_end": "Date you left, if this year",
+                "partner_share": "Your share of the profit or loss",
+                "partner_adjusted_profit": "Adjusted profit of the year",
+                "partner_losses_used": "Losses of earlier years used now",
+                "partner_profit_after_losses": "Profit after losses",
+                "partner_taxable_profit": "Total taxable profit",
+                "partner_loss": "Adjusted loss of the year",
+                "partner_loss_against_income": "Loss set against your other income",
+                "partner_loss_carried_forward": "Loss to carry forward",
+                "partner_interest": "Your share of untaxed interest",
+                "partner_cis": "Your share of tax taken by contractors (CIS)",
+                "partner_tax": "Your share of other tax taken off"
+            },
+            "SA107": {
+                "trust_discretionary": "Discretionary trust payments, net",
+                "trust_non_savings": "Trust income other than savings, net",
+                "trust_savings": "Trust savings income, net",
+                "trust_dividends": "Trust dividends, net",
+                "estate_non_savings": "Estate income other than savings, net",
+                "estate_savings": "Estate savings income, net",
+                "estate_dividends": "Estate dividends, net"
+            },
+            "SA109": {
+                "not_resident": "Not resident in the UK (tick)",
+                "split_year": "Split-year treatment (tick)",
+                "resident_year_before": "Resident the year before (tick)",
+                "split_year_date": "Date the UK part starts or ends",
+                "days_in_country": "Days spent in the UK",
+                "non_resident_allowances": "Personal allowances claimed as a non-resident (tick)",
+                "nationality": "Nationality and country of residence",
+                "arrival_date": "Date you came to live in the UK",
+                "foreign_income_claim": "Claim relief for foreign income (tick)",
+                "foreign_gains_claim": "Claim relief for foreign gains (tick)"
+            },
+            "2042-IOM": {
+                "HYI": "Social housing overseas, investment of 2024",
+                "HKS": "Equipment leased overseas, 56 % passed on, investment of 2024",
+                "HKT": "Equipment leased overseas, 66 % passed on, investment of 2024",
+                "HKU": "Investment in your own business overseas, investment of 2024",
+                "HVG": "Home and other investments overseas",
+                "HVN": "Renovation and cyclone or earthquake works overseas",
+                "HYH": "Social housing overseas, investment of 2023",
+                "HJS": "Equipment leased overseas, 56 % passed on, investment of 2023",
+                "HJT": "Equipment leased overseas, 66 % passed on, investment of 2023",
+                "HJU": "Investment in your own business overseas, investment of 2023",
+                "HJA": "Tax credit for your business overseas",
+                "HQA": "Limit as a share of income",
+                "HYJ": "Social housing overseas, investment of 2025",
+                "HLS": "Equipment leased overseas, 56 % passed on, investment of 2025",
+                "HLT": "Equipment leased overseas, 66 % passed on, investment of 2025",
+                "HLU": "Investment in your own business overseas, investment of 2025",
+                "HVO": "Renovation and cyclone or earthquake works overseas"
             }
         },
         "forms": {
@@ -1083,7 +1290,13 @@
             "2042-RICI": "Form 2042-RICI — tax reductions and credits",
             "2044": "Form 2044 — rental income at actual costs",
             "SA102": "SA102 — Employment",
-            "SA105": "SA105 — UK property"
+            "SA105": "SA105 — UK property",
+            "SA103S": "SA103S — Self-employment (short)",
+            "SA103F": "SA103F — Self-employment (full)",
+            "SA104S": "SA104S — Partnership (short)",
+            "SA107": "SA107 — Trusts and estates",
+            "SA109": "SA109 — Residence, foreign income and gains",
+            "2042-IOM": "Form 2042-IOM — investments overseas"
         },
         "noAnomalies": "No anomaly: every figure comes from your operations.",
         "anomaliesTitle": "To check before declaring",
@@ -1386,7 +1599,7 @@
         },
         "ukForeignTaxCredit": {
             "title": "Foreign income and foreign tax",
-            "text": "Foreign dividends and interest are taxable in the UK. Tax withheld abroad is credited against UK tax on the same income, up to the treaty rate. Up to {{threshold}} of foreign savings income can go on the main return; above it, use the Foreign pages (SA106).",
+            "text": "Foreign dividends and interest are taxable in the UK. Tax withheld abroad is credited against UK tax on the same income, up to the treaty rate. The main return is enough up to {{interest}} of foreign interest and {{dividends}} of foreign dividends; above either, use the Foreign pages (SA106).",
             "how": "Keep the broker statement that shows the foreign tax withheld.\nClaim Foreign Tax Credit Relief on SA106.\nReclaim tax withheld above the treaty rate from the foreign tax authority."
         },
         "frStudentExemption": {
@@ -1650,7 +1863,7 @@
         "ukForeign": {
             "title": "Foreign income",
             "summary": "Foreign income and gains are taxable in the UK, with a credit for tax paid abroad.",
-            "rules": "A UK resident is taxed on worldwide income and gains.\nTax withheld abroad is credited against UK tax on the same income, up to the treaty rate.\nWithholding above the treaty rate is reclaimed from the foreign tax authority.\nUp to {{threshold}} of foreign savings income can go on the main return; above it, you need the Foreign pages (SA106).\nNew arrivals may use the foreign income and gains (FIG) regime for their first four years of residence.\nAmounts are converted to pounds at the rate of the day, or at an average rate used consistently.",
+            "rules": "A UK resident is taxed on worldwide income and gains.\nTax withheld abroad is credited against UK tax on the same income, up to the treaty rate.\nWithholding above the treaty rate is reclaimed from the foreign tax authority.\nThe main return is enough up to {{interest}} of foreign interest and {{dividends}} of foreign dividends; above either, you need the Foreign pages (SA106).\nNew arrivals may use the foreign income and gains (FIG) regime for their first four years of residence.\nAmounts are converted to pounds at the rate of the day, or at an average rate used consistently.",
             "declare": "Fill in SA106 with the gross income and the foreign tax withheld, and claim Foreign Tax Credit Relief.\nKeep the broker statements that show the withholding.",
             "pitfalls": "Reporting foreign dividends net of withholding.\nClaiming a credit above the treaty rate.\nForgetting interest on an account abroad."
         },
@@ -1890,14 +2103,16 @@
         "issues": {
             "partnerMissing": "You are a couple: add your partner.",
             "careNotAllowed": "{{name}}: this kind of support is not possible at this age.",
-            "birthDateMissing": "{{name}}: the date of birth is missing."
+            "birthDateMissing": "{{name}}: the date of birth is missing.",
+            "veteranAge": "The veteran's half share starts the year of the 74th birthday. Check the date of birth: it is missing, or too recent."
         },
         "errors": {
             "invalid_year": "This year cannot be saved.",
             "invalid_member": "One of the people is not valid.",
             "invalid_date": "One of the dates is not valid.",
             "invalid_amount": "One of the amounts is not valid.",
-            "invalid_status": "Choose your status."
+            "invalid_status": "Choose your status.",
+            "invalid_plan": "Choose a student loan plan of the list."
         },
         "shares": "Household shares: {{shares}}",
         "save": "Save and continue",
@@ -1945,7 +2160,43 @@
         "attachedCouple": "Our parents include us in their return",
         "attachedCoupleHint": "Your parents or your spouse's, not both. The income of both of you is added to theirs and you send no return.",
         "supportsFamily": "Married, in a civil partnership or a parent, and nobody else helps them",
-        "supportsFamilyHint": "The limit you can deduct is then doubled."
+        "supportsFamilyHint": "The limit you can deduct is then doubled.",
+        "blind": "I am registered blind or severely sight impaired",
+        "blindHint": "On a council's register, or with a certificate in Scotland and Northern Ireland. It gives an extra allowance.",
+        "partnerBlind": "They are registered blind or severely sight impaired",
+        "veteran": "I have a veteran's card or a war pension",
+        "veteranHint": "Or your late spouse had that card, or this half share. It gives half a share more from the year you turn 74.",
+        "partnerVeteran": "They have a veteran's card or a war pension",
+        "warWidow": "I receive a war widow's or widower's pension",
+        "studentLoan": {
+            "title": "Student loan",
+            "intro": "Only if repayments have started. The plan is on your account with the Student Loans Company, or on your payslips.",
+            "plan": "Your plan",
+            "none": "No student loan to repay",
+            "plans": {
+                "plan1": "Plan 1: started before September 2012, or Northern Ireland",
+                "plan2": "Plan 2: England 2012 to 2023, or Wales since 2012",
+                "plan4": "Plan 4: Scotland",
+                "plan5": "Plan 5: England since August 2023"
+            },
+            "postgraduate": "I also repay a Postgraduate Loan"
+        },
+        "residence": {
+            "title": "Where you lived",
+            "status": "This year",
+            "statuses": {
+                "here": "In the UK all year",
+                "abroad": "Abroad all year",
+                "arrived": "I moved to the UK",
+                "left": "I left the UK"
+            },
+            "arrivalDate": "First day living in the UK",
+            "departureDate": "Last day living in the UK",
+            "allowances": "I claim the UK allowances",
+            "allowancesHint": "Possible for British and EEA citizens, among others, or under a tax treaty.",
+            "newcomer": "I came after ten years abroad, and this is one of my first four years",
+            "newcomerHint": "From 2025-26, your foreign income and gains can then stay out of tax. The app compares both."
+        }
     },
     "rental": {
         "title": "Rent of the year",
@@ -2134,7 +2385,8 @@
             "invalid": "Choose a box and enter a valid amount.",
             "box": "Add a box",
             "chooseBox": "Choose a box",
-            "add": "Add"
+            "add": "Add",
+            "derivedBusiness": "Comes from your business: correct it in its record."
         },
         "checks": {
             "title": "To check",
@@ -2148,7 +2400,7 @@
             "careNotAllowed": "{{name}}: this kind of support is not possible at this age.",
             "partnerDisabilityBox": "Your partner's disability card is ticked in box F of the return.",
             "moreThanTwoSupported": "You support more than two adult children. The return has two boxes: add the others in the section provided online.",
-            "incomeMissing": "No pay or income is given. Without it, the total tax cannot be worked out.",
+            "incomeMissing": "No pay, business or other income is given. Without it, the total tax cannot be worked out.",
             "incomeEstimated": "Your pay is estimated from your bank operations. Replace it with the one on your end-of-year payslip.",
             "studentTooOld": "{{name}}: the student job exemption stops after 25. The full pay is declared.",
             "studentAgeUnknown": "{{name}}: give the date of birth to know whether the student job exemption applies.",
@@ -2160,7 +2412,6 @@
             "retirementCapUnknown": "Your retirement savings limit is not known: the app uses the minimum, {{floor}}. Yours is on your tax notice.",
             "foreignAccounts_one": "You have one account abroad. Declare it with form 3916, even if it is empty.",
             "foreignAccounts_other": "You have {{count}} accounts abroad. Declare each one with form 3916, even if empty.",
-            "ukScotland": "Scotland has its own bands for pay and rent. The app uses those of the rest of the UK.",
             "ukStudent": "Students pay tax like everyone else. A student loan or a scholarship for full-time studies is not declared.",
             "ukChildBenefit": "Your adjusted income is above {{threshold}} and you have children. Enter the Child Benefit you received to work out what you must pay back.",
             "ukForeignTax": "{{amount}} of tax was withheld abroad. You may claim part of it back on page SA106.",
@@ -2177,12 +2428,32 @@
             "windfallsToDeclare_one": "One sum received still has to be declared separately, on its own form.",
             "windfallsToDeclare_other": "{{count}} sums received still have to be declared separately, each on its own form.",
             "scpiNote": "Your only property income comes from SCPI parts ({{names}}): no form 2044. Attach a note with the name and address of each company, its income and your loan interest.",
-            "retirementAge": "From {{age}}, payments into a PER are no longer deductible: the app does not count them. Leave this box empty."
+            "retirementAge": "From {{age}}, payments into a PER are no longer deductible: the app does not count them. Leave this box empty.",
+            "ukBlindPartner": "Enter your partner's income: the app then works out what is left of their Blind Person's Allowance, which can go to you.",
+            "ukBlindGive": "You do not use {{amount}} of your allowances. Your spouse or civil partner can have it: tick the box, and tell them the amount.",
+            "ukStudentLoanDeducted": "The app estimated what your employer took for your student loan. Correct it with your payslips or your P60.",
+            "ukClass2Counted": "Your profits reach {{threshold}}: this year already counts for your State Pension. No voluntary Class 2 to pay.",
+            "ukAbroad": "You lived abroad all year: only what comes from the UK is taxed here. A tax treaty can lower this tax further.",
+            "ukSplitYear": "You moved during the year. Enter foreign income only for the part of the year you lived in the UK. HMRC accepts a split year only in certain cases: check yours.",
+            "ukForeignRegime": "With this relief you lose your personal allowance and your tax-free gains for the year. You must still list each foreign income and gain on its page, with the relief claimed.",
+            "ukResidencePaper": "HMRC's free online service does not take page SA109. Use commercial software, or send the whole return on paper by 31 October.",
+            "microOver": "Your receipts, {{amount}} over a full year, are above the micro limit of {{limit}}. One year above is allowed: if {{year}} is above too, real accounts are required the year after.",
+            "microOverTwice": "Your receipts are above the micro limit of {{limit}} for the second year in a row. Real accounts are required from 1 January {{year}}.",
+            "microLost": "Your receipts were above the micro limit for the two years before: real accounts are required for {{year}}. Record this business with its costs.",
+            "microFarmOver": "The average farm receipts, {{amount}}, are above the micro-BA limit of {{limit}}. Real accounts are required from the year after.",
+            "flatTaxPaid": "About {{amount}} of tax was paid during the year on the receipts of the micro-business. It is on top of this total, and not on your tax notice.",
+            "flatTaxRight": "The fixed rate on receipts is only for a household with a reference income of {{limit}} at most in {{year}}. Add your notice for {{year}} to check it.",
+            "flatTaxNotAllowed": "Your reference income for {{year}} was {{income}}, above {{limit}}: the fixed rate on receipts was not open to you. Tell Urssaf, and record the business without it. Box 8UY gives back what was paid by mistake.",
+            "realAccounts": "With real accounts, the accounts themselves (forms 2031, 2035 or 2139) are sent apart, through software or an accountant. The return also asks for the income your contributions are based on.",
+            "youngFarmer": "Farmers who receive the grant for setting up pay no tax on part of their profit (box 5HM). The app does not count it.",
+            "earlierLossYears": "Losses of earlier years have a box for each year. The app puts them all in the latest one: split them if they come from several years.",
+            "globalDeficit": "Your losses are {{amount}} more than your income. This can come off your income of the next six years.",
+            "overseasCarried": "{{amount}} of overseas reductions could not be used this year. You can type them next year, for up to five years.",
+            "veteranAge": "The veteran's half share starts the year of the 74th birthday. Check the date of birth: it is missing, or too recent."
         },
         "choices": {
             "saving": "{{amount}} less",
             "best": "Cheapest",
-            "settle": "Change in “Household”",
             "total": "The cheapest options save you {{amount}}, compared with a return where you choose nothing. The app uses them, unless you prefer another option.",
             "noSaving": "With your figures, the basic return is already the cheapest.",
             "none": "With your figures, the law leaves no choice to compare.",
@@ -2265,7 +2536,7 @@
                     "allowance": "Property allowance"
                 }
             },
-            "noSavingButHousehold": "Your boxes are already filled in the best way. But one choice below, which depends on your household, would cost less.",
+            "noSavingButHousehold": "Your boxes are already filled in the best way. But one choice below, which is made elsewhere, would cost less.",
             "children": {
                 "title": "Who declares the children?",
                 "text": "Your children can go on your return, on the other one, or be shared equally. The totals count both returns. Decide together.",
@@ -2280,6 +2551,60 @@
                 "self": "{{name}}: you",
                 "partner": "{{name}}: the other return",
                 "shared": "{{name}}: equally"
+            },
+            "trading": {
+                "title": "Self-employment costs",
+                "text": "You deduct your real costs, or {{allowance}} instead. The allowance covers all your trades and small earnings together.",
+                "options": {
+                    "actual": "Actual costs",
+                    "allowance": "Trading allowance"
+                }
+            },
+            "businessLoss": {
+                "title": "Your business loss",
+                "text": "You lost {{amount}}. You can keep it for future profits of the same business, or take it off your other income of the year.",
+                "options": {
+                    "carryForward": "Keep it for later profits",
+                    "otherIncome": "Take it off this year's income"
+                }
+            },
+            "foreignRegime": {
+                "title": "Foreign income of a new resident",
+                "text": "For your first four years in the UK, after ten years abroad, you can leave foreign income and gains out of tax. You then lose your personal allowance and your tax-free gains.",
+                "options": {
+                    "worldwide": "Taxed on everything, allowances kept",
+                    "claim": "Foreign income exempt, allowances lost"
+                }
+            },
+            "settleIn": {
+                "household": "Change in “Household”",
+                "income": "Change in “Your income”"
+            },
+            "flatTax": {
+                "title": "Tax on the micro-business: {{name}}",
+                "text": "You can pay a fixed rate on your receipts, with your contributions, or let the profit follow your bands. The totals include what was already paid on receipts.",
+                "options": {
+                    "scale": "Progressive scale (nothing to ask for)",
+                    "flat": "Fixed rate on receipts (versement libératoire)"
+                },
+                "warning": "This is asked to Urssaf before 30 September, for the next year. It is open if your household had a reference income of {{limit}} at most in {{year}}."
+            },
+            "microRegime": {
+                "title": "Real accounts or micro regime: {{name}}",
+                "text": "Your receipts are low enough for the micro regime: a fixed share is taken off instead of your real costs.",
+                "options": {
+                    "real": "Real accounts",
+                    "micro": "Micro regime"
+                },
+                "warning": "Contributions also change with the regime: they are not in these totals. Ask Urssaf or an accountant before you switch."
+            },
+            "overseas": {
+                "title": "Limit of the overseas reductions",
+                "text": "These reductions have a fixed limit, or a limit that follows your income.",
+                "options": {
+                    "fixed": "Fixed limit (nothing to tick)",
+                    "share": "Limit as a share of income (tick HQA)"
+                }
             }
         },
         "duty": {
@@ -2330,6 +2655,10 @@
             "choiceCouple": {
                 "title": "You have a choice as a couple",
                 "text": "One of you is young enough, or still studying: parents can include both of you in their return. Otherwise, you file your own joint return."
+            },
+            "ukBusiness": {
+                "title": "You have to send a return",
+                "text": "Self-employment above the trading allowance, or a share in a partnership, always goes on a return. Register for Self Assessment by 5 October after the end of the tax year."
             }
         },
         "tax": {
@@ -2361,7 +2690,18 @@
             "ukChildBenefitCharge": "High Income Child Benefit Charge",
             "ukCapitalGains": "Capital Gains Tax",
             "socialNotCollected": "Small contributions not collected",
-            "treatyCredit": "Rents already taxed abroad"
+            "treatyCredit": "Rents already taxed abroad",
+            "ukScottish": "Tax on pay, rent and other income (Scotland)",
+            "ukNonResident": "Tax of a non-resident",
+            "ukDividendCredit": "Dividends treated as taxed",
+            "ukGiftAidCharge": "Tax to cover your Gift Aid",
+            "ukWinterFuelCharge": "Winter Fuel Payment repaid",
+            "ukClass4": "National Insurance, Class 4",
+            "ukClass2": "National Insurance, Class 2 (voluntary)",
+            "ukStudentLoan": "Student loan",
+            "ukPostgraduateLoan": "Postgraduate Loan",
+            "overseasInvestment": "Overseas investments",
+            "reductionCap": "Reductions and credits above the limit"
         },
         "levers": {
             "title": "Legal ways to pay less",
@@ -2404,8 +2744,8 @@
                 "UK": "Interest, dividends and gains in an ISA.\nPremium Bond prizes and lottery wins.\nStudent loans and scholarships for full-time studies.\nHousing Benefit and Universal Credit."
             },
             "scope": {
-                "FR": "The accounts of the self-employed: type the result.\nFarming income.\nOverseas investments (2042-IOM).\nThe veterans' half share.",
-                "UK": "Pages SA103F, SA104, SA107 and SA109.\nStudent loan repayments.\nThe Blind Person's Allowance.\nThe Scottish bands."
+                "FR": "The official accounts of a business with real accounts (2031, 2035, 2139).\nThe amount of Urssaf or MSA contributions.\nRare cases: patents, farm income spread over years, the allowance of young farmers.\nOverseas reductions: the app copies your certificate, it does not work it out.",
+                "UK": "The full accounts of a large business.\nLife insurance gains taxed in the UK, and Lloyd’s underwriters.\nCouples with someone born before 6 April 1935.\nOverseas Workday Relief and the Temporary Repatriation Facility."
             }
         },
         "settingsHint": "Your household (partner, children, shares) is filled in here:",
@@ -2600,7 +2940,11 @@
                 "wealthTax": "Property wealth tax",
                 "rentalIncome": "Unfurnished letting",
                 "furnishedLetting": "Furnished letting",
-                "foreignAccounts": "Undeclared foreign accounts"
+                "foreignAccounts": "Undeclared foreign accounts",
+                "microBusiness": "Micro-business",
+                "farm": "Farms",
+                "reductionCaps": "Limit on all tax breaks",
+                "overseasInvestment": "Overseas investments"
             },
             "UK": {
                 "incomeTax": "Income Tax",
@@ -2614,7 +2958,12 @@
                 "selfAssessment": "Self Assessment",
                 "gifts": "Gifts and inheritance",
                 "marriageAllowance": "Marriage Allowance",
-                "childBenefitCharge": "High Income Child Benefit Charge"
+                "childBenefitCharge": "High Income Child Benefit Charge",
+                "scottishIncomeTax": "Scottish Income Tax",
+                "nationalInsurance": "National Insurance",
+                "studentLoan": "Student loans",
+                "selfEmployment": "Self-employment",
+                "winterFuelCharge": "Winter Fuel Payment repayment"
             }
         },
         "labels": {
@@ -2846,6 +3195,37 @@
                 "foreignAccounts": {
                     "bankAccountPenalty": "Penalty per account",
                     "cryptoAccountPenalty": "Penalty per crypto account"
+                },
+                "microBusiness": {
+                    "salesThreshold": "Sales of goods: maximum receipts",
+                    "servicesThreshold": "Services and liberal professions: maximum receipts",
+                    "salesAllowance": "Sales of goods: allowance",
+                    "servicesAllowance": "Services: allowance",
+                    "liberalAllowance": "Liberal professions: allowance",
+                    "minimumAllowance": "Minimum allowance",
+                    "flatTaxSales": "Tax on receipts, sales of goods",
+                    "flatTaxServices": "Tax on receipts, services",
+                    "flatTaxLiberal": "Tax on receipts, liberal professions",
+                    "flatTaxIncomeLimit": "Tax on receipts: maximum income per share"
+                },
+                "farm": {
+                    "microThreshold": "Micro-BA: maximum receipts",
+                    "microAllowance": "Micro-BA: allowance",
+                    "lossIncomeLimit": "Farm loss set against other income up to an income of"
+                },
+                "reductionCaps": {
+                    "general": "Reductions and credits together",
+                    "overseas": "With overseas investments"
+                },
+                "overseasInvestment": {
+                    "socialHousingCap": "Social housing: maximum",
+                    "otherCap": "Other investments: maximum",
+                    "socialHousingIncomeShare": "Social housing: maximum as a share of income",
+                    "otherIncomeShare": "Other investments: maximum as a share of income",
+                    "socialHousingPassedOn": "Social housing: part passed on to the tenant body",
+                    "leasedPassedOn": "Leased equipment: part passed on",
+                    "smallLeasedPassedOn": "Leased equipment, small amounts: part passed on",
+                    "carryForward": "Unused part kept for"
                 }
             },
             "UK": {
@@ -2858,7 +3238,8 @@
                     "basicRate": "Basic rate",
                     "higherRate": "Higher rate",
                     "additionalRate": "Additional rate",
-                    "tradingAllowance": "Trading allowance"
+                    "tradingAllowance": "Trading allowance",
+                    "blindPersonsAllowance": "Blind Person's Allowance"
                 },
                 "capitalGains": {
                     "annualExemptAmount": "Annual exempt amount",
@@ -2895,12 +3276,14 @@
                 "pension": {
                     "annualAllowance": "Annual allowance",
                     "carryForwardYears": "Carried forward from earlier years",
-                    "netWithoutEarnings": "Highest payment with relief without earnings"
+                    "netWithoutEarnings": "Highest payment with relief without earnings",
+                    "earningsFloor": "Highest aided payment without enough earnings"
                 },
                 "selfAssessment": {
-                    "foreignIncomeOnMainReturn": "Foreign dividends on the main return up to",
                     "paymentOnAccountFrom": "Payments on account from",
-                    "taxedAtSourceShare": "No payment on account if tax is already deducted at"
+                    "taxedAtSourceShare": "No payment on account if tax is already deducted at",
+                    "foreignInterestOnMainReturn": "Foreign interest on the main return up to",
+                    "foreignDividendsOnMainReturn": "Foreign dividends on the main return up to"
                 },
                 "gifts": {
                     "estateThreshold": "Estate exempt up to",
@@ -2918,6 +3301,40 @@
                     "stepRate": "Charge per step",
                     "eldestWeekly": "Weekly benefit, eldest child",
                     "otherWeekly": "Weekly benefit, other children"
+                },
+                "scottishIncomeTax": {
+                    "brackets": "Scottish bands"
+                },
+                "nationalInsurance": {
+                    "lowerProfitsLimit": "Class 4 from",
+                    "upperProfitsLimit": "Class 4 upper limit",
+                    "mainRate": "Class 4 main rate",
+                    "upperRate": "Class 4 rate above the upper limit",
+                    "employeeRate": "Class 1 main rate for employees",
+                    "class2Weekly": "Class 2 per week",
+                    "smallProfitsThreshold": "Year counted for the State Pension from"
+                },
+                "studentLoan": {
+                    "plan1": "Plan 1 threshold",
+                    "plan2": "Plan 2 threshold",
+                    "plan4": "Plan 4 threshold (Scotland)",
+                    "plan5": "Plan 5 threshold",
+                    "postgraduate": "Postgraduate Loan threshold",
+                    "rate": "Repayment rate",
+                    "postgraduateRate": "Postgraduate Loan rate",
+                    "unearnedFrom": "Interest, dividends and rent count from"
+                },
+                "selfEmployment": {
+                    "fullPageFrom": "Full pages (SA103F) from a turnover of",
+                    "annualInvestmentAllowance": "Annual Investment Allowance",
+                    "mainPoolRate": "Main pool rate",
+                    "specialPoolRate": "Special rate pool rate",
+                    "smallPool": "Small pool written off up to",
+                    "lossReliefCap": "Loss set against other income up to",
+                    "lossReliefShare": "Or this share of income, if higher"
+                },
+                "winterFuelCharge": {
+                    "threshold": "Repaid above an income of"
                 }
             }
         },
@@ -3373,6 +3790,107 @@
                 "notification_one": "{{count}} piece of advice to look at before {{deadline}}.",
                 "notification_other": "{{count}} pieces of advice to look at before {{deadline}}."
             }
+        }
+    },
+    "business": {
+        "title": "Self-employment",
+        "add": "Add a business",
+        "edit": "Edit {{name}}",
+        "delete": "Delete {{name}}",
+        "deleteWarning": "This business's figures for the year will be erased.",
+        "name": "Name of the business",
+        "kind": "Kind of business",
+        "holder": "Whose is it?",
+        "startDate": "Started on",
+        "endDate": "Stopped on",
+        "dateHint": "Only if it was this year.",
+        "save": "Save the business",
+        "share": {
+            "none": "Not on this return",
+            "half": "Half goes on this return"
+        },
+        "intro": {
+            "FR": "One record per person and kind of business. A micro-entrepreneur only enters what customers paid during the year.",
+            "UK": "One record per business, for the tax year from 6 April to 5 April."
+        },
+        "kinds": {
+            "micro": "Micro-entreprise (auto-entrepreneur)",
+            "commercial": "Trade or craft with accounts (BIC réel)",
+            "liberal": "Profession with accounts (BNC, déclaration contrôlée)",
+            "microFarm": "Farm, micro-BA",
+            "farm": "Farm with accounts (BA réel)",
+            "trade": "Sole trader",
+            "partnership": "Partner in a partnership"
+        },
+        "groups": {
+            "income": "What it earned",
+            "costs": "What it cost",
+            "equipment": "Equipment and cars",
+            "other": "The rest"
+        },
+        "costsHint": "No detail? Put the total in “Other costs”.",
+        "fields": {
+            "sales": "Sales of goods, meals or lodging",
+            "services": "Services, trade or craft",
+            "liberal": "Professional services (BNC)",
+            "turnover": "Turnover",
+            "otherIncome": "Other business income",
+            "receipts": "Farm receipts of the year, before VAT",
+            "receiptsLastYear": "Farm receipts of the year before",
+            "receiptsTwoYearsAgo": "Farm receipts two years before",
+            "timber": "Woodland: income set by the land register",
+            "share": "Your share of the profit",
+            "shareLoss": "Your share of the loss",
+            "partnershipInterest": "Your share of untaxed interest",
+            "goods": "Goods and materials",
+            "subcontractors": "Subcontractors",
+            "staff": "Wages and staff costs",
+            "vehicle": "Car, van and travel",
+            "premises": "Rent, power and insurance",
+            "repairs": "Repairs and maintenance",
+            "office": "Phone, internet and office costs",
+            "advertising": "Advertising",
+            "fees": "Accountant and other fees",
+            "interest": "Interest on business loans",
+            "bankCharges": "Bank and card charges",
+            "badDebts": "Invoices never paid",
+            "contributions": "Social contributions",
+            "taxes": "Business taxes (CFE and others)",
+            "otherCosts": "Other costs",
+            "depreciation": "Depreciation of the year",
+            "equipment": "Equipment bought, cars left out",
+            "zeroEmissionCars": "New zero-emission cars bought",
+            "mainPool": "Main pool, brought forward",
+            "specialPool": "Special rate pool, brought forward",
+            "equipmentSold": "Equipment sold",
+            "ownUse": "Goods taken for yourself",
+            "earlierLosses": "Losses of earlier years",
+            "taxWithheld": "Tax taken by contractors (CIS)",
+            "otherTaxWithheld": "Other tax taken off"
+        },
+        "flags": {
+            "flatTax": "I chose the versement libératoire",
+            "occasional": "This is not a regular occupation",
+            "accruals": "I use traditional accounting",
+            "voluntaryClass2": "Pay voluntary Class 2 if profits are low",
+            "class4Exempt": "Exempt from Class 4",
+            "noContributions": "Urssaf takes nothing on this activity"
+        },
+        "flagHints": {
+            "flatTax": "You pay income tax with your contributions, at a fixed share of your receipts. It must have been asked for from Urssaf.",
+            "occasional": "Done now and then, without acting as a professional. The boxes are different, and a loss cannot reduce other income.",
+            "accruals": "“Accruals”: invoices count when you send them. By default, money counts when it moves (cash basis).",
+            "voluntaryClass2": "Only useful if this year would not otherwise count for your State Pension.",
+            "class4Exempt": "Under 16, or at State Pension age, at the start of the tax year.",
+            "noContributions": "Rare: small activities declared only to the tax office. Social contributions are then worked out with the return."
+        },
+        "errors": {
+            "invalid_name": "Give this business a name.",
+            "invalid_kind": "Choose a kind of business.",
+            "invalid_year": "This year cannot be saved.",
+            "invalid_amount": "An amount is not valid.",
+            "invalid_flag": "One of the answers does not fit this kind of business.",
+            "invalid_date": "The dates must fall within the tax year, the start before the end."
         }
     }
 }

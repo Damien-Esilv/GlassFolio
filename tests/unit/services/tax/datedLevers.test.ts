@@ -88,6 +88,9 @@ describe('the British year', () => {
         const levers = uk({ positions: [position('GIA', 800), position('GIA', -300)] }, report('UK', { ukTaxableGains: 400 }));
         for (const id of ['ukIsaAllowance', 'ukBedAndIsa', 'ukUseAnnualExempt', 'ukHarvestLosses']) expect(byId(levers, id)?.when, id).toEqual({ kind: 'before', date: '2027-04-05' });
         expect(byId(uk({ profile: { otherTaxableIncome: 110_000 } }), 'ukPensionTaper')?.when).toEqual({ kind: 'before', date: '2027-04-05' });
+        // £10,000 put aside saves 45 % of it and gives £5,000 of allowance back in Scotland, 40 % elsewhere
+        expect(byId(uk({ profile: { otherTaxableIncome: 110_000 }, subdivisionId: 'scotland' }), 'ukPensionTaper')?.saving).toBe(6_750);
+        expect(byId(uk({ profile: { otherTaxableIncome: 110_000 }, subdivisionId: 'england' }), 'ukPensionTaper')?.saving).toBe(6_000);
     });
 
     it('waits for 6 April once the exempt amount is used up', () => {

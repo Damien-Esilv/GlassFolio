@@ -1,13 +1,15 @@
 /**
  * United Kingdom tax report (Epic E55 — TGLA-356): Capital Gains Tax on shares, funds, cryptoassets and personal
- * possessions, and income tax on dividends, interest and crypto rewards, for a UK resident in England, Wales or
- * Northern Ireland. Pure: the same journal, profile and registry entry always give the same report.
+ * possessions, and income tax on dividends, interest and crypto rewards. Pure: the same journal, profile and registry
+ * entry always give the same report.
  *
  * - Shares, funds, cryptoassets and personal possessions: one pool per asset across every taxable account, disposals
  *   matched by the same-day, 30-day and Section 104 rules (`movements.ts`, `capital.ts`).
  * - ISA, Lifetime ISA and SIPP: exempt, listed apart. A French PEA or brokerage account held by a UK resident is
  *   taxable like a General Investment Account; a French life-insurance or PER contract has its own regime and is
  *   flagged rather than guessed.
+ * - Days lived abroad: foreign income, rewards and sales of these days are listed, not taxed (ITTOIA 2005, s. 368;
+ *   TCGA 1992, ss. 1A, 1G). British income still is.
  * - Every amount is converted to pounds at the rate of the operation's day.
  */
 import type { FiscalConfidence, UkTaxProfile, WrapperType } from '../../../../types/types.backend';
@@ -41,10 +43,13 @@ import {
 import { withholdingByIncome } from '../../engine/withholding';
 import { getRegistryInfo, resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { UkRegistryEntry } from '../../registry/schema';
-import { capitalKindOf, meaningsOf, nameOf, symbolOf, ukCapital } from './capital';
+import { capitalKindOf, isBritish, meaningsOf, nameOf, symbolOf, ukCapital, type CapitalLine } from './capital';
 import { isCoin } from './movements';
+import { residentOn } from '../../household/household';
 import { capitalGainsTax, cgtRateChange } from './capitalGainsTax';
-import { computeUkIncomeTax } from './taxBands';
+import { foreignPages, needsForeignPages } from './foreignPages';
+import { formUrl } from './pages';
+import { computeUkIncomeTax, isScottish } from './taxBands';
 
 export interface UkComputeOptions {
     taxYear: string;
@@ -56,6 +61,8 @@ export interface UkComputeOptions {
      * callers and tests). Present but unknown: nothing is assumed, the report says the income is missing.
      */
     earnedIncome?: EarnedIncomeYear;
+    /** Taxable profit of the businesses, when there are some: a loss is negative (TGLA-413) */
+    businessProfit?: number;
 }
 
 type Treatment = 'exempt' | 'taxable' | 'complex';
@@ -94,12 +101,19 @@ const worst = (values: FiscalConfidence[]): FiscalConfidence => {
     return 'determined';
 };
 
+/** What each kind of income adds up in, and whether it comes from abroad: coins are held where their owner lives */
+const INCOME_NATURES = {
+    ukMiscIncome: ['misc', true],
+    ukForeignDividend: ['foreignDividends', true],
+    ukFundDividend: ['ukFundDividends', false],
+    ukDividend: ['ukDividends', false],
+    ukForeignInterest: ['foreignInterest', true],
+    ukInterest: ['ukInterest', false],
+} as const;
+
 /** Dividends of UK companies go in SA100 box 4, of UK funds in box 5, the others are foreign income. */
 function dividendOrigin(tx: EnrichedTransaction): 'uk' | 'ukFund' | 'foreign' {
-    const isin = tx.instrument?.marketIdentifier.isin?.toUpperCase();
-    const symbol = symbolOf(tx).toUpperCase();
-    const british = isin ? isin.startsWith('GB') : symbol.endsWith('.L');
-    if (!british) return 'foreign';
+    if (!isBritish(tx)) return 'foreign';
     return tx.instrument?.type === 'etf' || tx.instrument?.type === 'fund' ? 'ukFund' : 'uk';
 }
 
@@ -119,9 +133,10 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
 
     const anomalies = new AnomalyLog();
     if (resolved.carriedOver) anomalies.add('ratesCarriedOver', 'info', { params: { year: entry.taxYear } });
-    if (options.nation === 'scotland') anomalies.add('scottishTaxpayer', 'warning');
-    const earnedKnown = options.earnedIncome ? options.earnedIncome.known : true;
-    const earnedIncome = options.earnedIncome ? earnedIncomeTotal(options.earnedIncome) : options.profile.otherTaxableIncome;
+    const { residence } = options.profile;
+    const abroad = residence?.status === 'abroad';
+    const earnedKnown = options.earnedIncome ? options.earnedIncome.known || options.businessProfit !== undefined : true;
+    const earnedIncome = Math.max(0, (options.earnedIncome ? earnedIncomeTotal(options.earnedIncome) : options.profile.otherTaxableIncome) + (options.businessProfit ?? 0));
     if (!earnedKnown) anomalies.add('earnedIncomeMissing', 'warning', { params: { year: options.taxYear } });
     else if (options.earnedIncome?.estimated) anomalies.add('earnedIncomeEstimated', 'info');
 
@@ -136,7 +151,11 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
     const capital = ukCapital(rows.filter(tx => treatmentOf(tx) === 'taxable' && capitalKindOf(tx) !== null), {
         inYear, windowDays, priceAt: input.cryptoPriceAt, chattels: params.chattels, rateChange, anomalies,
     });
-    const capitalLines = capital.lines;
+    /** Outside the days lived in the country, a line is shown and not taxed */
+    const untaxed = (line: TaxLine): boolean => !residentOn(residence, line.date);
+    const leftOut = <T extends TaxLine>(line: T): T => (untaxed(line) ? { ...line, kind: 'exempt', result: 0, noteKey: 'ukNotResident' } : line);
+    // A sale of property has its own return, wherever its owner lives
+    const capitalLines = capital.lines.map(line => (line.capitalKind === 'property' || line.kind === 'exempt' ? line : leftOut(line)));
 
     // ---- Income ----
     const incomeLines: TaxLine[] = [];
@@ -182,24 +201,14 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
         const isReward = (tx.subType && REWARD_SUBTYPES.has(tx.subType)) || isCoin(tx);
         const isDividend = !isReward && !isLendingHolding(tx.instrument) && (tx.subType === 'DIVIDEND' || /dividend/i.test(tx.rawType ?? '')
             || (tx.subType !== 'INTEREST' && ['stock', 'etf', 'fund'].includes(tx.instrument?.type ?? '')));
-        let noteKey: string;
-        if (isReward) {
-            totals.misc += amount;
-            noteKey = 'ukMiscIncome';
-        } else if (isDividend) {
-            const origin = dividendOrigin(tx);
-            if (origin === 'uk') totals.ukDividends += amount;
-            else if (origin === 'ukFund') totals.ukFundDividends += amount;
-            else totals.foreignDividends += amount;
-            noteKey = origin === 'foreign' ? 'ukForeignDividend' : origin === 'ukFund' ? 'ukFundDividend' : 'ukDividend';
-        } else if (isForeignInstitution(tx)) {
-            totals.foreignInterest += amount;
-            noteKey = 'ukForeignInterest';
-        } else {
-            totals.ukInterest += amount;
-            noteKey = 'ukInterest';
-        }
-        totals.withholding += withholding;
+        const origin = dividendOrigin(tx);
+        const noteKey = isReward ? 'ukMiscIncome'
+            : isDividend ? (origin === 'foreign' ? 'ukForeignDividend' : origin === 'ukFund' ? 'ukFundDividend' : 'ukDividend')
+                : isForeignInstitution(tx) ? 'ukForeignInterest' : 'ukInterest';
+        const [total, fromAbroad] = INCOME_NATURES[noteKey];
+        const taxed = !fromAbroad || residentOn(residence, dayOf(tx.transactionDate));
+        if (taxed) totals[total] += amount;
+        if (taxed) totals.withholding += withholding;
         const missing = fxMissing(tx);
         anomalies.addDoubts(missing, meaningsOf(tx), { ids: [tx.id], symbols: [symbolOf(tx)] });
         incomeLines.push({
@@ -209,22 +218,23 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
             symbol: symbolOf(tx),
             name: nameOf(tx),
             accountId: tx.accountId,
-            kind: 'income',
+            kind: taxed ? 'income' : 'exempt',
             proceeds: round2(amount),
             cost: 0,
             fees: 0,
-            result: round2(amount),
+            result: taxed ? round2(amount) : 0,
             ...(withholding > 0 ? { tax: round2(withholding) } : {}),
             confidence: confidenceOf(missing, meaningsOf(tx)),
             steps: withholding > 0 ? [{ key: 'withholdingTax', params: { amount: round2(withholding) } }] : [],
             missing,
-            noteKey,
-            box: INCOME_BOXES[noteKey],
+            noteKey: taxed ? noteKey : 'ukNotResident',
+            ...(taxed ? { box: INCOME_BOXES[noteKey] } : {}),
         });
     }
     if (complexWrapperRows.length > 0) anomalies.add('ukForeignWrapper', 'warning', { ids: complexWrapperRows });
-    incomeLines.push(...capital.rewards);
-    totals.misc += capital.rewards.reduce((sum, line) => sum + line.result, 0);
+    const rewards = capital.rewards.map(leftOut);
+    incomeLines.push(...rewards);
+    totals.misc += rewards.reduce((sum, line) => sum + line.result, 0);
 
     // ---- Tax of the year ----
     const dividends = totals.ukDividends + totals.ukFundDividends + totals.foreignDividends;
@@ -233,7 +243,11 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
     const tradingAllowance = params.incomeTax.tradingAllowance.value;
     const miscAllowance = Math.min(Math.max(0, totals.misc), tradingAllowance);
     const miscTaxable = round2(Math.max(0, totals.misc) - miscAllowance);
-    const income = computeUkIncomeTax({ otherIncome: earnedKnown ? earnedIncome : 0, miscIncome: miscTaxable, savings, dividends }, params);
+    // A non-resident leaves out British interest and dividends, or claims the allowances: the declaration compares both (ITA 2007, s. 811)
+    const income = computeUkIncomeTax({
+        otherIncome: earnedKnown ? earnedIncome : 0, miscIncome: miscTaxable, savings: abroad ? 0 : savings, dividends: abroad ? 0 : dividends,
+        scottish: !abroad && isScottish(options.nation), withoutAllowances: abroad && !residence?.allowances,
+    }, params);
 
     const chargeable = capitalLines.filter(line => line.capitalKind !== 'property' && line.kind === 'disposal');
     const { cgt, rateChangeAdjustment } = capitalGainsTax(chargeable, {
@@ -251,6 +265,7 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
         { key: 'losses', amount: sumBy(lines, line => Math.max(0, -line.result)), tone: 'negative' },
         { key: 'net', amount: sumBy(lines, line => line.result), tone: 'highlight' },
     ];
+    const sold = (lines: readonly CapitalLine[]): CapitalLine[] => lines.filter(line => line.kind === 'disposal');
     const securities = capitalLines.filter(line => line.capitalKind === 'listed' || line.capitalKind === 'unlisted');
     const crypto = capitalLines.filter(line => line.capitalKind === 'crypto');
     const chattels = capitalLines.filter(line => line.capitalKind === 'chattel');
@@ -258,8 +273,8 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
     if (property.length > 0) anomalies.add('ukPropertyDisposal', 'warning', { ids: property.flatMap(line => line.transactionIds) });
 
     const sections: TaxSection[] = [];
-    if (securities.length > 0) sections.push({ id: 'securities', figures: capitalFigures(securities), lines: securities, legalRef: 'TCGA 1992, ss. 104–106A', notes: [{ key: 'ukShareMatching', params: { days: windowDays } }] });
-    if (crypto.length > 0) sections.push({ id: 'crypto', figures: capitalFigures(crypto), lines: crypto, legalRef: 'HMRC Cryptoassets Manual CRYPTO22200', notes: [{ key: 'ukCryptoPooling' }] });
+    if (securities.length > 0) sections.push({ id: 'securities', figures: capitalFigures(sold(securities)), lines: securities, legalRef: 'TCGA 1992, ss. 104–106A', notes: [{ key: 'ukShareMatching', params: { days: windowDays } }] });
+    if (crypto.length > 0) sections.push({ id: 'crypto', figures: capitalFigures(sold(crypto)), lines: crypto, legalRef: 'HMRC Cryptoassets Manual CRYPTO22200', notes: [{ key: 'ukCryptoPooling' }] });
     if (incomeLines.length > 0) {
         sections.push({
             id: 'income',
@@ -284,7 +299,7 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
     if (chattels.length > 0) {
         sections.push({
             id: 'chattels',
-            figures: [...capitalFigures(chattels.filter(line => line.kind === 'disposal')), { key: 'exemptDisposals', amount: chattels.filter(line => line.kind === 'exempt').length }],
+            figures: [...capitalFigures(sold(chattels)), { key: 'exemptDisposals', amount: chattels.filter(line => line.kind === 'exempt').length }],
             lines: chattels,
             legalRef: 'TCGA 1992, ss. 262, 263, 45, 21',
             notes: [{ key: 'ukChattels', params: { threshold: params.chattels.exemption.value, factor: `${params.chattels.marginalReliefFactor.numerator}/${params.chattels.marginalReliefFactor.denominator}` } }],
@@ -306,13 +321,12 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
         formBox('SA108', `${prefix}_gains`, sumBy(lines, line => Math.max(0, line.result)), lines),
         formBox('SA108', `${prefix}_losses`, sumBy(lines, line => Math.max(0, -line.result)), lines),
     ];
-    const taxableChattels = chattels.filter(line => line.kind === 'disposal');
     const anyEstimate = chargeable.some(line => line.confidence !== 'determined');
     const sa108Boxes = [
-        ...sa108Section('crypto', crypto),
-        ...sa108Section('other', taxableChattels),
-        ...sa108Section('listed', securities.filter(line => line.capitalKind === 'listed')),
-        ...sa108Section('unlisted', securities.filter(line => line.capitalKind === 'unlisted')),
+        ...sa108Section('crypto', sold(crypto)),
+        ...sa108Section('other', sold(chattels)),
+        ...sa108Section('listed', sold(securities).filter(line => line.capitalKind === 'listed')),
+        ...sa108Section('unlisted', sold(securities).filter(line => line.capitalKind === 'unlisted')),
         cgt.broughtForwardUsed > 0 ? formBox('SA108', 'losses_brought_forward_used', cgt.broughtForwardUsed, chargeable) : null,
         cgt.carriedForward > 0 ? formBox('SA108', 'losses_carried_forward', cgt.carriedForward, chargeable) : null,
         rateChangeAdjustment > 0 ? formBox('SA108', 'cgt_rate_change_adjustment', rateChangeAdjustment, chargeable, [{ key: 'ukCgtRateChange', params: { adjustment: rateChangeAdjustment } }]) : null,
@@ -320,26 +334,25 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
     ].filter((box): box is FormBox => box !== null)
         .map(box => (box.kind === 'text' ? { ...box, text: 'X' } : box));
 
-    const foreignLimit = params.selfAssessment.foreignIncomeOnMainReturn.value;
+    const foreign = { interest: totals.foreignInterest, dividends: totals.foreignDividends };
+    const apart = needsForeignPages(foreign, params);
     const miscStep: CalcStep = { key: 'ukTradingAllowance', params: { income: round2(totals.misc), allowance: round2(miscAllowance), taxable: miscTaxable } };
     const dividendLines = (origin: string): TaxLine[] => incomeLines.filter(line => line.noteKey === origin);
     const sa100Boxes = [
         totals.ukInterest !== 0 ? formBox('SA100', 'uk_interest_untaxed', totals.ukInterest, dividendLines('ukInterest')) : null,
-        totals.foreignInterest !== 0 && totals.foreignInterest <= foreignLimit ? formBox('SA100', 'foreign_interest_small', totals.foreignInterest, dividendLines('ukForeignInterest')) : null,
+        totals.foreignInterest !== 0 && !apart ? formBox('SA100', 'foreign_interest_small', totals.foreignInterest, dividendLines('ukForeignInterest')) : null,
         totals.ukDividends !== 0 ? formBox('SA100', 'uk_dividends', totals.ukDividends, dividendLines('ukDividend')) : null,
         totals.ukFundDividends !== 0 ? formBox('SA100', 'other_dividends', totals.ukFundDividends, dividendLines('ukFundDividend')) : null,
-        totals.foreignDividends !== 0 && totals.foreignDividends <= foreignLimit ? formBox('SA100', 'foreign_dividends_small', totals.foreignDividends, dividendLines('ukForeignDividend')) : null,
-        miscTaxable > 0 ? formBox('SA100', 'other_taxable_income', miscTaxable, capital.rewards, [miscStep]) : null,
+        totals.foreignDividends !== 0 && !apart ? formBox('SA100', 'foreign_dividends_small', totals.foreignDividends, dividendLines('ukForeignDividend')) : null,
+        miscTaxable > 0 ? formBox('SA100', 'other_taxable_income', miscTaxable, rewards, [miscStep]) : null,
     ].filter((box): box is FormBox => box !== null);
-    const sa106Boxes: FormBox[] = [];
-    if (totals.foreignDividends > foreignLimit) sa106Boxes.push({ boxId: '', labelKey: 'tax:report.boxes.SA106.foreign_dividends', amount: round2(totals.foreignDividends), confidence: worst(dividendLines('ukForeignDividend').map(line => line.confidence)), steps: [{ key: 'ukForeignIncomeLimit', params: { limit: foreignLimit } }] });
-    if (totals.foreignInterest > foreignLimit) sa106Boxes.push({ boxId: '', labelKey: 'tax:report.boxes.SA106.foreign_interest', amount: round2(totals.foreignInterest), confidence: worst(dividendLines('ukForeignInterest').map(line => line.confidence)), steps: [{ key: 'ukForeignIncomeLimit', params: { limit: foreignLimit } }] });
-    if (sa106Boxes.length > 0 && totals.withholding > 0) sa106Boxes.push({ boxId: '', labelKey: 'tax:report.boxes.SA106.foreign_tax_paid', amount: round2(totals.withholding), confidence: 'estimated', steps: [] });
-
     const forms: FormSheet[] = [];
-    if (sa100Boxes.length > 0) forms.push({ formId: 'SA100', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-tax-return-sa100', boxes: sa100Boxes });
-    if (sa108Boxes.length > 0) forms.push({ formId: 'SA108', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-capital-gains-summary-sa108', boxes: sa108Boxes });
-    if (sa106Boxes.length > 0) forms.push({ formId: 'SA106', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-foreign-sa106', boxes: sa106Boxes });
+    if (sa100Boxes.length > 0) forms.push({ formId: 'SA100', officialUrl: formUrl('SA100'), boxes: sa100Boxes });
+    if (sa108Boxes.length > 0) forms.push({ formId: 'SA108', officialUrl: formUrl('SA108'), boxes: sa108Boxes });
+    if (apart) {
+        const certainty = (origin: string): FiscalConfidence => worst(dividendLines(origin).map(line => line.confidence));
+        forms.push(foreignPages(foreign, totals.withholding, params, { interest: certainty('ukForeignInterest'), dividends: certainty('ukForeignDividend') }));
+    }
 
     // ---- Summary ----
     const estimatedTax = round2(cgt.tax + income.savingsTax + income.dividendTax + income.miscTax);

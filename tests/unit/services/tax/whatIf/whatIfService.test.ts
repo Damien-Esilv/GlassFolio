@@ -151,6 +151,13 @@ describe('what if, in the United Kingdom', () => {
         expect(factOf(result, 'marriageAllowanceBand')).toBeTruthy();
     });
 
+    it('taxes both partners with the bands of their nation', async () => {
+        await home('UK');
+        await salary('UK', 30_000);
+        const scottish = { ...UK, subdivisionId: 'scotland' } as FiscalProfile;
+        expect(await whatIfService.simulate('2025-26', scottish, { kind: 'union', partnerIncome: 30_000 })).toMatchObject({ status: 'done', before: 6_965.64 });
+    });
+
     it('counts Child Benefit, and what a high income pays back', async () => {
         await home('UK');
         await salary('UK', 30_000);

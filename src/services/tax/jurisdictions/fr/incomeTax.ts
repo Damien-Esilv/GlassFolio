@@ -8,7 +8,9 @@
  */
 import type { CalcStep } from '../../engine/report';
 import type { FrParams } from '../../registry/schema';
+import { BUSINESS_PEOPLE, businessIncome, farmIncome } from './businessIncome';
 import type { FrShares } from './household';
+import { overseasReduction } from './overseasInvestment';
 
 export interface FrReturn {
     shares: FrShares;
@@ -49,6 +51,12 @@ export interface FrTaxResult {
     highIncomeMinimum: number;
     /** Revenu fiscal de référence */
     referenceIncome: number;
+    /** Tax paid during the year on the receipts of a micro-business (versement libératoire): on top of the notice */
+    paidOnReceipts: number;
+    /** Reductions of investments overseas the tax could not take: for the next years */
+    overseasCarried: number;
+    /** Losses larger than the income of the year: deductible for the six following ones */
+    deficitCarried: number;
     /** Everything due for the year, before what is already paid */
     total: number;
     alreadyPaid: Array<{ key: 'withheld' | 'instalments' | 'advanceFlatTax' | 'creditsAdvance'; amount: number }>;
@@ -106,7 +114,7 @@ function netIncome(ret: FrReturn, params: FrParams) {
     const property = Math.max(0, of('micro_property_income') * (1 - params.rentalIncome.microAllowance.value)
         + of('property_income') - of('earlier_property_deficits'));
     const letting = params.furnishedLetting;
-    const furnished = ['', '_spouse'].reduce((sum, who) => sum
+    const furnished = BUSINESS_PEOPLE.reduce((sum, who) => sum
         + of(`furnished_long_term_receipts${who}`) * (1 - letting.longTermAllowance.value)
         + of(`furnished_tourist_classified_receipts${who}`) * (1 - letting.touristClassifiedAllowance.value)
         + of(`furnished_tourist_unclassified_receipts${who}`) * (1 - letting.touristUnclassifiedAllowance.value)
@@ -124,11 +132,15 @@ function netIncome(ret: FrReturn, params: FrParams) {
     const scaled = (ret.progressiveScale ? dividends - dividendAllowance + interest + gains + pea - deductibleCsg : 0) + (ret.cryptoProgressiveScale ? crypto : 0);
     const flatTaxed = (ret.progressiveScale ? 0 : dividends + interest + gains + pea) + (ret.cryptoProgressiveScale ? 0 : crypto);
 
-    const total = salaries - deductions + pensions - pensionAllowance + annuities + property + furnished + insurance + of('other_income') + scaled
-        - of('property_deficit_on_total_income');
+    const business = businessIncome(ret.amounts, params);
+    const otherThanFarm = salaries - deductions + pensions - pensionAllowance + annuities + property + furnished + insurance + of('other_income') + scaled
+        - of('property_deficit_on_total_income') + business.scaled;
+    const total = euro(otherThanFarm + farmIncome(ret.amounts, otherThanFarm + flatTaxed, params) - of('earlier_global_deficits'));
     return {
-        total: Math.max(0, euro(total)),
-        deductions: deductions + pensionAllowance,
+        /** Losses can take it below zero: what is taxed apart is then reduced by the rest */
+        total,
+        business,
+        deductions: deductions + pensionAllowance + business.allowances,
         property,
         furnished,
         dividends,
@@ -173,12 +185,13 @@ function quotientTax(income: number, shares: FrShares, params: FrParams): { unca
     const uncapped = scaleTax(income / shares.shares, brackets) * shares.shares;
     if (shares.shares <= shares.base) return { uncapped, tax: uncapped, capped: false };
     const withoutExtra = scaleTax(income / shares.base, brackets) * shares.base;
-    const benefit = shares.ordinaryHalves * quotient.halfShareCap.value
+    // A quarter share halves the cap, which is then rounded to the euro
+    const benefit = euro(shares.ordinaryHalves * quotient.halfShareCap.value
         + shares.loneParentHalves * quotient.singleParentCap.value / 2
-        + (shares.formerLoneParent ? quotient.formerSingleParentCap.value : 0);
+        + (shares.formerLoneParent ? quotient.formerSingleParentCap.value : 0));
     const floor = withoutExtra - benefit;
     if (floor <= uncapped) return { uncapped, tax: uncapped, capped: false };
-    const complement = shares.disabilityHalves * quotient.disabilityComplement.value + (shares.widowed ? quotient.widowedComplement.value : 0);
+    const complement = euro(shares.disabilityHalves * quotient.disabilityComplement.value + (shares.widowed ? quotient.widowedComplement.value : 0));
     return { uncapped, tax: Math.max(uncapped, floor - complement), capped: true };
 }
 
@@ -202,8 +215,8 @@ function reductions(ret: FrReturn, netTotal: number, params: FrParams): number {
     return euro((aid + raised) * donations.aidRate.value) + euro(general * donations.rate.value) + euro(school) + euro(settled * settlement.rate.value);
 }
 
-/** Refundable credits (CGI, art. 199 sexdecies, 200 quater B and 199 quater C). */
-function credits(ret: FrReturn, params: FrParams): number {
+/** Refundable credits (CGI, art. 199 sexdecies, 200 quater B and 199 quater C): the first two count in the limit on all reductions. */
+function credits(ret: FrReturn, params: FrParams): { capped: number; others: number } {
     const of = (concept: string): number => Math.max(0, ret.amounts[concept] ?? 0);
     const { homeServices, childcare, unionDues } = params.credits;
     const dependants = ['dependent_children', 'attached_adult_children', 'attached_family_members', 'disabled_dependants'].reduce((sum, concept) => sum + of(concept), 0) + of('shared_children') / 2;
@@ -215,13 +228,16 @@ function credits(ret: FrReturn, params: FrParams): number {
     // Actual costs already include the dues
     const dues = ['', '_spouse'].reduce((sum, who) => (of(`actual_expenses${who}`) > 0 ? sum
         : sum + Math.min(of(`union_dues${who}`), (of(`salaries${who}`) + of(`unemployment_benefits${who}`) + of(`pensions${who}`)) * unionDues.salaryShareCap.value) * unionDues.rate.value), 0);
-    return euro(home) + euro(care) + euro(dues);
+    return { capped: euro(home) + euro(care), others: euro(dues) };
 }
 
-/** The contribution on high incomes, and the minimum tax that tops it up (CGI, art. 223 sexies and 224). */
-function highIncome(reference: number, incomeTax: number, ret: FrReturn, params: FrParams): { contribution: number; minimum: number } {
+/**
+ * The contribution on high incomes, and the minimum tax that tops it up (CGI, art. 223 sexies and 224). Receipts taxed
+ * apart set the rate of the first without paying it; what they paid counts for the second.
+ */
+function highIncome(reference: number, incomeTax: number, business: { taxedApart: number; paidOnReceipts: number }, ret: FrReturn, params: FrParams): { contribution: number; minimum: number } {
     const rules = params.highIncome;
-    const contribution = euro(scaleTax(reference, (ret.couple ? rules.couple : rules.single).value));
+    const contribution = reference > 0 ? euro(scaleTax(reference, (ret.couple ? rules.couple : rules.single).value) * (reference - business.taxedApart) / reference) : 0;
     const floor = rules.minimumTax;
     if (!floor) return { contribution, minimum: 0 };
     const threshold = (ret.couple ? floor.coupleThreshold : floor.singleThreshold).value;
@@ -230,7 +246,7 @@ function highIncome(reference: number, incomeTax: number, ret: FrReturn, params:
     let target = reference * floor.rate.value;
     const smoothingLimit = (ret.couple ? floor.smoothingCoupleLimit : floor.smoothingSingleLimit).value;
     if (reference <= smoothingLimit) target = Math.min(target, (reference - threshold) * floor.smoothingRate.value);
-    const paid = Math.max(0, incomeTax) + contribution + dependants * floor.dependantIncrease.value + (ret.couple ? floor.coupleIncrease.value : 0);
+    const paid = Math.max(0, incomeTax) + business.paidOnReceipts + contribution + dependants * floor.dependantIncrease.value + (ret.couple ? floor.coupleIncrease.value : 0);
     return { contribution, minimum: Math.max(0, euro(target - paid)) };
 }
 
@@ -242,19 +258,30 @@ export function computeFrIncomeTax(ret: FrReturn, params: FrParams): FrTaxResult
     };
 
     const income = netIncome(ret, params);
-    add('netIncome', income.total, { deductions: income.deductions });
+    add('netIncome', Math.max(0, income.total), { deductions: euro(income.deductions) });
     const deducted = charges(ret, params);
-    const afterCharges = Math.max(0, income.total - deducted.total);
-    const allowances = seniorAllowance(afterCharges, ret.seniors ?? 0, params.specialAllowances)
-        + of('attached_family_members') * params.specialAllowances.attachedFamily.value;
-    const taxableIncome = Math.max(0, euro(afterCharges - allowances));
+    const taxableOf = (net: number): { afterCharges: number; allowances: number; taxable: number } => {
+        const afterCharges = Math.max(0, net - deducted.total);
+        const allowances = seniorAllowance(afterCharges, ret.seniors ?? 0, params.specialAllowances)
+            + of('attached_family_members') * params.specialAllowances.attachedFamily.value;
+        return { afterCharges, allowances, taxable: Math.max(0, euro(afterCharges - allowances)) };
+    };
+    const { afterCharges, allowances, taxable: taxableIncome } = taxableOf(income.total);
     add('taxableIncome', taxableIncome, { charges: euro(deducted.total), allowances });
 
-    const quotient = quotientTax(taxableIncome, ret.shares, params);
-    let tax = euro(quotient.tax);
-    const marginalRate = rateAt(taxableIncome / ret.shares.shares, params.incomeTax.brackets.value);
-    add('grossTax', euro(quotient.uncapped), { shares: ret.shares.shares, marginalRate });
-    if (quotient.capped) add('quotientCap', tax - euro(quotient.uncapped));
+    // Receipts already taxed count to find the rate, then only the rest pays it (CGI, art. 151-0 and 197 C)
+    const { taxedApart } = income.business;
+    const wholeIncome = taxedApart > 0 ? taxableOf(income.total + taxedApart).taxable : taxableIncome;
+    const toPay = wholeIncome > 0 ? Math.min(1, taxableIncome / wholeIncome) : 0;
+    const quotient = quotientTax(wholeIncome, ret.shares, params);
+    // The tax on the whole is rounded before the part to pay is taken from it
+    const scaleDue = toPay < 1 ? euro(quotient.tax) * toPay : quotient.tax;
+    let tax = euro(scaleDue);
+    const uncapped = euro(toPay < 1 ? euro(quotient.uncapped) * toPay : quotient.uncapped);
+    const marginalRate = rateAt(wholeIncome / ret.shares.shares, params.incomeTax.brackets.value);
+    add('grossTax', uncapped, { shares: ret.shares.shares, marginalRate });
+    if (taxedApart > 0 && taxableIncome > 0) lines[lines.length - 1].steps.push({ key: 'prepare.effectiveRate', params: { whole: wholeIncome } });
+    if (quotient.capped) add('quotientCap', tax - uncapped);
 
     if (ret.overseas && tax > 0) {
         const rules = params.overseasReduction;
@@ -277,9 +304,23 @@ export function computeFrIncomeTax(ret: FrReturn, params: FrParams): FrTaxResult
         tax -= reduced;
         add('reductions', -reduced);
     }
+    const overseas = overseasReduction(ret.amounts, tax, taxableIncome, params);
+    if (overseas.used > 0) {
+        tax -= overseas.used;
+        add('overseasInvestment', -overseas.used);
+    }
+    // What goes over the limit on all reductions and credits is added back (CGI, art. 200-0 A)
+    const refundable = credits(ret, params);
+    const caps = params.reductionCaps;
+    const withinGeneral = Math.min(refundable.capped, caps.general.value);
+    const over = euro(refundable.capped - withinGeneral + Math.max(0, withinGeneral + overseas.kept - caps.overseas.value));
+    if (over > 0) {
+        tax += over;
+        add('reductionCap', over, { limit: overseas.kept > 0 ? caps.overseas.value : caps.general.value });
+    }
     // Income taxed abroad whose treaty gives a credit equal to the French tax: the average rate, never the money back
-    const treaty = Math.min(of('income_with_french_tax_credit'), income.total);
-    const relieved = treaty > 0 && taxableIncome > 0 ? Math.min(tax, euro(quotient.tax * Math.min(1, treaty / taxableIncome))) : 0;
+    const treaty = Math.min(of('income_with_french_tax_credit'), Math.max(0, income.total));
+    const relieved = treaty > 0 && taxableIncome > 0 ? Math.min(tax, euro(scaleDue * Math.min(1, treaty / taxableIncome))) : 0;
     if (relieved > 0) {
         tax -= relieved;
         add('treatyCredit', -relieved, { income: euro(treaty) });
@@ -296,10 +337,10 @@ export function computeFrIncomeTax(ret: FrReturn, params: FrParams): FrTaxResult
         tax -= foreign;
         add('foreignTaxCredit', -foreign);
     }
-    const refundable = credits(ret, params);
-    if (refundable > 0) {
-        tax -= refundable;
-        add('credits', -refundable);
+    const given = refundable.capped + refundable.others + euro(of('overseas_business_credit'));
+    if (given > 0) {
+        tax -= given;
+        add('credits', -given);
     }
     // What the bank already took settles the tax first: only the rest is let go
     const letGo = claimed ? 0 : Math.max(0, tax - euro(of('advance_flat_tax_paid')));
@@ -312,7 +353,8 @@ export function computeFrIncomeTax(ret: FrReturn, params: FrParams): FrTaxResult
     const social = params.socialContributions;
     const toLevy = Math.max(0, income.dividends + income.interest + income.insurance - of('income_already_taxed_social_deductible_csg'));
     // Asked for by the notice, investment income follows the rate of gains, not the one the bank applied during the year
-    const wealth = toLevy + income.annuities + income.gains + income.crypto + income.furnished;
+    const withoutUrssaf = BUSINESS_PEOPLE.reduce((sum, who) => sum + of(`self_employed_social_base${who}`), 0);
+    const wealth = toLevy + income.annuities + income.gains + income.crypto + income.furnished + withoutUrssaf;
     // The credit of a treaty covers the social contributions of the rents too
     const property = Math.max(0, income.property - treaty);
     // The notice rounds each contribution on its own
@@ -324,8 +366,8 @@ export function computeFrIncomeTax(ret: FrReturn, params: FrParams): FrTaxResult
     if (smallContributions) add('socialNotCollected', -dueContributions, { threshold: discount.collectionThreshold.value });
     const socialContributions = smallContributions ? 0 : dueContributions;
 
-    const referenceIncome = euro(taxableIncome + income.flatTaxed + income.dividendAllowance + deducted.retirement + income.exemptOvertime);
-    const high = highIncome(referenceIncome, tax, ret, params);
+    const referenceIncome = euro(wholeIncome + income.flatTaxed + income.dividendAllowance + deducted.retirement + income.exemptOvertime);
+    const high = highIncome(referenceIncome, tax, income.business, ret, params);
     if (high.contribution > 0) add('highIncomeContribution', high.contribution, { referenceIncome });
     if (high.minimum > 0) add('highIncomeMinimum', high.minimum, { rate: params.highIncome.minimumTax?.rate.value ?? 0 });
 
@@ -346,6 +388,9 @@ export function computeFrIncomeTax(ret: FrReturn, params: FrParams): FrTaxResult
         highIncomeContribution: high.contribution,
         highIncomeMinimum: high.minimum,
         referenceIncome,
+        paidOnReceipts: income.business.paidOnReceipts,
+        overseasCarried: overseas.carried,
+        deficitCarried: Math.max(0, -income.total),
         total,
         alreadyPaid,
         balance: total - alreadyPaid.reduce((sum, { amount }) => sum + amount, 0),

@@ -1,7 +1,7 @@
 /**
  * United Kingdom (Epic E55 — TGLA-352): tax year 6 April – 5 April, Self Assessment online by 31 January.
- * England, Wales and Northern Ireland share the rates handled here; Scotland's own income tax bands (which also set
- * its CGT band) are listed: gains, savings and dividends follow the UK bands there too, other income is estimated.
+ * England, Wales and Northern Ireland share their rates; Scotland has its own bands for everything but savings,
+ * dividends and gains.
  */
 import { z } from 'zod';
 import type { UkTaxProfile } from '../../../../types';
@@ -9,9 +9,11 @@ import { isLet } from '../../../portfolio/realEstate';
 import { listRegistryTaxYears } from '../../registry/loadRegistry';
 import { taxYearContaining, taxYearWindow, taxYearsUntil } from '../../core/taxYear';
 import type { Deadline, TaxJurisdictionModule } from '../types';
+import { ukBusiness } from './business';
 import { simulateUkGain } from './capitalGainsTax';
 import { computeUkReport } from './compute';
 import { ukDeclaration } from './declaration';
+import { UK_FORM_URLS, type UkFormId } from './formLinks';
 import { ukHousehold } from './household';
 import { buildUkLevers } from './levers';
 import { buildUkGuide } from './guide';
@@ -55,7 +57,6 @@ export const ukJurisdiction: TaxJurisdictionModule<UkTaxProfile> = {
         infoKey: 'tax:jurisdictions.ukNationInfo',
         affects: ['rates'],
         options: () => UK_NATIONS.map(nation => ({ id: nation, labelKey: `tax:jurisdictions.ukNations.${nation}` })),
-        isSupported: id => id !== 'scotland',
     },
     taxYear: {
         containing: dateIso => taxYearContaining('UK', dateIso),
@@ -84,6 +85,7 @@ export const ukJurisdiction: TaxJurisdictionModule<UkTaxProfile> = {
     windfalls: ukWindfalls,
     reminders: ukReminders,
     whatIf: ukWhatIf,
+    business: ukBusiness,
     rentalKinds: ['let', 'lodger'],
     rentalKindOf: details => (isLet(details) ? 'let' : null),
     rentalChargesApart: () => false,
@@ -94,15 +96,9 @@ export const ukJurisdiction: TaxJurisdictionModule<UkTaxProfile> = {
         { id: 'LISA', labelKey: 'tax:jurisdictions.wrappers.LISA', treatment: 'exempt' },
         { id: 'SIPP', labelKey: 'tax:jurisdictions.wrappers.SIPP', treatment: 'deferred' },
     ],
-    forms: [
-        { id: 'SA100', titleKey: 'tax:jurisdictions.forms.sa100', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-tax-return-sa100' },
-        { id: 'SA102', titleKey: 'tax:jurisdictions.forms.sa102', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-employment-sa102' },
-        { id: 'SA108', titleKey: 'tax:jurisdictions.forms.sa108', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-capital-gains-summary-sa108' },
-        { id: 'SA105', titleKey: 'tax:jurisdictions.forms.sa105', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-uk-property-sa105' },
-        { id: 'SA106', titleKey: 'tax:jurisdictions.forms.sa106', officialUrl: 'https://www.gov.uk/government/publications/self-assessment-foreign-sa106' },
-    ],
+    forms: (Object.keys(UK_FORM_URLS) as UkFormId[]).map(id => ({ id, titleKey: `tax:jurisdictions.forms.${id.toLowerCase()}`, officialUrl: UK_FORM_URLS[id] })),
     calendar: ukDeadlines,
-    compute: (input, { taxYear, profile, subdivisionId, earnedIncome }) => computeUkReport(input, { taxYear, profile, nation: subdivisionId, earnedIncome }),
+    compute: (input, { taxYear, profile, subdivisionId, earnedIncome, businessProfit }) => computeUkReport(input, { taxYear, profile, nation: subdivisionId, earnedIncome, businessProfit }),
     simulateGain: simulateUkGain,
     levers: buildUkLevers,
     guide: buildUkGuide,
