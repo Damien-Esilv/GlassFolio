@@ -132,7 +132,7 @@ export const Notifications: React.FC = () => {
         <h1 className="text-3xl font-bold text-primary">{t('notifications:title')}</h1>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-1 p-1 bg-subtle border border-subtle rounded-xl self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-subtle border border-subtle rounded-xl self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setSearchParams({ tab: 'inbox' })}
@@ -495,11 +495,14 @@ export const Notifications: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
+                      role="switch"
+                      aria-checked={rule.enabled}
                       onClick={() => toggleAlertRule(rule.id)}
-                      className={`w-10 h-6 rounded-full transition-colors relative ${
+                      className={`w-10 h-6 rounded-full transition-colors relative shrink-0 ${
                         rule.enabled ? 'bg-primary' : 'bg-black/20 dark:bg-white/20'
                       }`}
-                      aria-label={rule.enabled ? t('notifications:rules.enabled') : t('notifications:rules.disabled')}
+                      aria-label={rule.name}
+                      title={rule.enabled ? t('notifications:rules.enabled') : t('notifications:rules.disabled')}
                     >
                       <div
                         className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${

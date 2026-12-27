@@ -88,6 +88,39 @@
         }
       }
     },
+    "accessibility": {
+      "title": "Accessibility mode",
+      "info": "Larger text, stronger contrast, buttons that are easier to tap. Saved on this device.",
+      "systemInfo": "Your system asks for more contrast: it is already stronger here.",
+      "textSize": "Text size",
+      "sizes": {
+        "standard": "Normal",
+        "large": "Large",
+        "larger": "Very large"
+      },
+      "options": {
+        "contrast": {
+          "title": "Stronger contrast",
+          "info": "Bolder text and outlines, in every theme."
+        },
+        "colorSafe": {
+          "title": "Colours for colour blindness",
+          "info": "Gains are blue and losses are orange, instead of green and red."
+        },
+        "targets": {
+          "title": "Larger buttons and fields",
+          "info": "Easier to tap or to aim at."
+        },
+        "markers": {
+          "title": "Visible markers",
+          "info": "A thick frame shows where the keyboard is, and links are underlined."
+        },
+        "spacing": {
+          "title": "Airy text",
+          "info": "More space between letters, words and lines."
+        }
+      }
+    },
     "cheat": {
       "toastTitle": "Cheat code on",
       "toastInfo": "Every theme is unlocked. Pick one in Settings > Preferences.",

@@ -534,7 +534,9 @@ jobs:
             # 2272 -> 2304: the MCP docs list the seven tools of "Prepare my return" and the legal texts cover the
             #               household and the tax documents (E58, TGLA-385, TGLA-386): CI measured 2280 KB
             # 2304 -> 2336: same reason as the showcase build (E59, TGLA-393, TGLA-394)
-            limit_kb: 2336
+            # 2336 -> 2368: accessibility mode (E64, TGLA-423, TGLA-426): its display rules, EN/FR texts and two tools
+            #               in the MCP docs, 16 KB over develop: CI measured 2340 KB
+            limit_kb: 2368
             landing: present
             smoke: true
     steps:

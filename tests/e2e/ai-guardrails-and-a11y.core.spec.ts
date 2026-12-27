@@ -62,4 +62,42 @@ test.describe('Critical Journey 3 — Non-Modal AI Side Panel, Simultaneous Navi
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 10_000 });
     await expectAccessible(page);
   });
+
+  test('turns the accessibility mode on from Settings, keeps it after a reload, and passes the WCAG audit with every option', async ({ page }) => {
+    await page.goto('/signup');
+    await page.locator('#signup-name').fill('A11y Mode');
+    await page.locator('#signup-password').fill('A11y-Strong-Vault-Pass-2026!');
+    await page.locator('form button[type="submit"]').click();
+    const recoveryKeyBox = page.getByTestId('recovery-key');
+    await expect(recoveryKeyBox).toBeVisible({ timeout: 15_000 });
+    const last4 = (await recoveryKeyBox.innerText()).trim().replace(/-/g, '').slice(-4).toUpperCase();
+    await page.locator('input[type="checkbox"]').check();
+    await page.locator('#recovery-key-confirmation').fill(last4);
+    await page.locator('#recovery-key-confirmation').locator('..').locator('..').locator('button').last().click();
+    await expect(page.getByTestId('ai-open-button')).toBeVisible({ timeout: 15_000 });
+
+    await navigateSpa(page, '/settings?tab=preferences');
+    const setting = page.getByTestId('accessibility-setting');
+    await setting.getByRole('switch').first().click();
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('data-a11y-text', 'large');
+    await setting.getByRole('radio').last().click();
+    const off = setting.getByRole('switch', { checked: false });
+    while ((await off.count()) > 0) await off.first().click();
+    await expectAccessible(page);
+
+    for (const [theme, dark] of [['dark', true], ['azure', false], ['sakura', true]] as const) {
+      await page.evaluate(([key, isDark]) => {
+        document.documentElement.setAttribute('data-theme', key);
+        document.documentElement.classList.toggle('dark', isDark);
+      }, [theme, dark] as const);
+      await expectAccessible(page);
+    }
+
+    // A device preference: applied before the vault is unlocked
+    await page.reload();
+    await expect(root).toHaveAttribute('data-a11y-text', 'larger');
+    await expect(root).toHaveAttribute('data-a11y-color-safe', 'on');
+    await expectAccessible(page);
+  });
 });

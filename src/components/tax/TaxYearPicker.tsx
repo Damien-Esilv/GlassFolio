@@ -21,12 +21,12 @@ export const TaxYearPicker: React.FC<TaxYearPickerProps> = ({ jurisdiction, year
         return t(`tax:report.yearLabel.${jurisdiction}`, { year, next: String(start + 1), after: String(start + 2) });
     };
     return (
-        <div className="relative self-start sm:self-auto">
+        <div className="relative max-w-full self-start sm:self-auto">
             <select
                 value={value}
                 aria-label={t('tax:report.yearPicker')}
                 onChange={event => onChange(event.target.value)}
-                className="appearance-none bg-subtle text-primary border border-subtle rounded-lg px-4 py-2 pr-10 text-sm font-medium focus:ring-primary focus:border-primary cursor-pointer"
+                className="appearance-none max-w-full text-ellipsis bg-subtle text-primary border border-subtle rounded-lg px-4 py-2 pr-10 text-sm font-medium focus:ring-primary focus:border-primary cursor-pointer"
             >
                 {[...years].reverse().map(year => <option key={year} value={year}>{label(year)}</option>)}
             </select>

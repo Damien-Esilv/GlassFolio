@@ -88,6 +88,39 @@
         }
       }
     },
+    "accessibility": {
+      "title": "Mode accessibilité",
+      "info": "Texte plus grand, contraste renforcé, boutons plus faciles à toucher. Enregistré sur cet appareil.",
+      "systemInfo": "Votre système demande plus de contraste : il est déjà renforcé ici.",
+      "textSize": "Taille du texte",
+      "sizes": {
+        "standard": "Normale",
+        "large": "Grande",
+        "larger": "Très grande"
+      },
+      "options": {
+        "contrast": {
+          "title": "Contraste renforcé",
+          "info": "Textes et contours plus marqués, dans tous les thèmes."
+        },
+        "colorSafe": {
+          "title": "Couleurs pour daltoniens",
+          "info": "Les gains sont en bleu et les pertes en orange, au lieu du vert et du rouge."
+        },
+        "targets": {
+          "title": "Boutons et champs plus grands",
+          "info": "Plus faciles à toucher ou à viser."
+        },
+        "markers": {
+          "title": "Repères visibles",
+          "info": "Un cadre épais montre où vous êtes au clavier, et les liens sont soulignés."
+        },
+        "spacing": {
+          "title": "Texte aéré",
+          "info": "Plus d’espace entre les lettres, les mots et les lignes."
+        }
+      }
+    },
     "cheat": {
       "toastTitle": "Cheat code activé",
       "toastInfo": "Tous les thèmes sont débloqués. Choisissez dans Paramètres > Préférences.",

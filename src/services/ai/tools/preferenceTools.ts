@@ -1,8 +1,9 @@
 /**
- * AI / MCP tools of the display preferences: animations (Epic E53, TGLA-348) logo colour (TGLA-369).
+ * AI / MCP tools of the display preferences: animations (Epic E53, TGLA-348), logo colour (TGLA-369), accessibility mode (TGLA-426).
  * Device preferences, not financial data:
  *   - get_animation_preference: Full, None or Custom, the switch of each kind of animation, and what plays.
  *   - set_animation_preference: chooses the mode (and, for Custom, the switches) on this device.
+ *   - get_accessibility_preference / set_accessibility_preference: larger text, contrast, colours, buttons, keyboard.
  *   - get_logo_color / set_logo_color: GlassFolio blue, or the main colour of the theme.
  *   - get_theme_cheat / set_theme_cheat: the cheat code that unlocks every theme (TGLA-371).
  */
@@ -18,6 +19,17 @@ import {
     type MotionPreference,
     type MotionToggles,
 } from '../../preferences/motionPreferences';
+import {
+    ACCESSIBILITY_OPTIONS,
+    TEXT_SIZES,
+    getAccessibilityPreference,
+    isAccessibilityOptionOn,
+    isTextSize,
+    setAccessibilityPreference,
+    type AccessibilityPreference,
+    type AccessibilityToggles,
+    type TextSize,
+} from '../../preferences/accessibilityPreferences';
 import { isThemeCheatOn, setThemeCheat } from '../../preferences/themeCheat';
 import { getLogoFollowsTheme, setLogoFollowsTheme } from '../../preferences/logoPreference';
 
@@ -80,6 +92,71 @@ export const setAnimationPreferenceTool: AIToolDefinition<SetAnimationParams, An
             if (typeof value === 'boolean') toggles[category] = value;
         }
         return describe(setMotionPreference({ mode: params.mode, toggles }));
+    },
+};
+
+interface AccessibilityResult {
+    enabled: boolean;
+    /** False while nothing was chosen on this device: the system's contrast setting decides. */
+    chosen: boolean;
+    textSize: TextSize;
+    /** The choices, kept while the mode is off. */
+    options: AccessibilityToggles;
+    /** What actually applies now. */
+    active: AccessibilityToggles;
+}
+
+const describeAccessibility = (preference: AccessibilityPreference): AccessibilityResult => ({
+    enabled: preference.enabled,
+    chosen: preference.chosen,
+    textSize: preference.textSize,
+    options: preference.options,
+    active: Object.fromEntries(ACCESSIBILITY_OPTIONS.map(option => [option, isAccessibilityOptionOn(option, preference)])) as AccessibilityToggles,
+});
+
+const ACCESSIBILITY_HELP =
+    'contrast (stronger text and lines), colorSafe (gains in blue and losses in orange, for colour blindness), targets (larger buttons and fields), markers (thick keyboard focus and underlined links), spacing (more space between letters and lines)';
+
+export const getAccessibilityPreferenceTool: AIToolDefinition<Record<string, never>, AccessibilityResult> = {
+    name: 'get_accessibility_preference',
+    description: `The accessibility mode of this device (Settings → Appearance → Accessibility mode): on or off, text size, options and what applies now. Options: ${ACCESSIBILITY_HELP}. Read-only.`,
+    requiresConfirmation: false,
+    parameters: { type: 'object', properties: {} },
+    execute: async () => describeAccessibility(getAccessibilityPreference()),
+};
+
+interface SetAccessibilityParams {
+    enabled: boolean;
+    textSize?: TextSize;
+    options?: Partial<AccessibilityToggles>;
+}
+
+export const setAccessibilityPreferenceTool: AIToolDefinition<SetAccessibilityParams, AccessibilityResult> = {
+    name: 'set_accessibility_preference',
+    description: `Turns the accessibility mode of this device on or off, and sets its text size and options: ${ACCESSIBILITY_HELP}. What is not given keeps its value. A display preference of this device only, applied at once; no financial data changes.`,
+    requiresConfirmation: false,
+    parameters: {
+        type: 'object',
+        properties: {
+            enabled: { type: 'boolean', description: 'true: turn the mode on. false: back to the usual display.' },
+            textSize: { type: 'string', enum: [...TEXT_SIZES], description: 'standard, large (+12.5 %) or larger (+25 %).' },
+            options: {
+                type: 'object',
+                description: 'true to turn an option on, false to turn it off.',
+                properties: Object.fromEntries(ACCESSIBILITY_OPTIONS.map(option => [option, { type: 'boolean', description: `The ${option} option.` }])),
+            },
+        },
+        required: ['enabled'],
+    },
+    execute: async (params) => {
+        if (typeof params?.enabled !== 'boolean') throw new Error('enabled must be true or false');
+        if (params.textSize !== undefined && !isTextSize(params.textSize)) throw new Error(`textSize must be one of: ${TEXT_SIZES.join(', ')}`);
+        const options: Partial<AccessibilityToggles> = {};
+        for (const option of ACCESSIBILITY_OPTIONS) {
+            const value = params.options?.[option];
+            if (typeof value === 'boolean') options[option] = value;
+        }
+        return describeAccessibility(setAccessibilityPreference({ enabled: params.enabled, textSize: params.textSize, options }));
     },
 };
 

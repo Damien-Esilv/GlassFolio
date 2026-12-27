@@ -26,6 +26,7 @@ import { CloudStorageStatusCard } from '../components/security/CloudStorageStatu
 import { ThemeCheatSetting } from '../components/settings/ThemeCheatSetting';
 import { canUseTheme, createTapDetector, getThemeCheat, setThemeCheat, subscribeThemeCheat } from '../services/preferences/themeCheat';
 import { LogoColorSetting } from '../components/settings/LogoColorSetting';
+import { AccessibilitySetting } from '../components/settings/AccessibilitySetting';
 import { AssetLookupToggle } from '../components/settings/AssetLookupToggle';
 import { MotionPreferenceSetting } from '../components/settings/MotionPreferenceSetting';
 import { useSuccessFeedback } from '../hooks/useSuccessFeedback';
@@ -485,6 +486,7 @@ const Settings: React.FC = () => {
                                             </div>
                                         </div>
                                         <select
+                                            aria-label={t('settings:preferences.baseCurrency')}
                                             value={prefData.currency}
                                             onChange={(e) => updatePreference('currency', e.target.value)}
                                             className="bg-subtle border border-border text-primary text-sm rounded-lg p-2 min-w-[100px]"
@@ -507,6 +509,7 @@ const Settings: React.FC = () => {
                                             </div>
                                         </div>
                                         <select
+                                            aria-label={t('settings:preferences.language')}
                                             value={prefData.language}
                                             onChange={(e) => updatePreference('language', e.target.value as UserPreferences['language'])}
                                             className="bg-subtle border border-border text-primary text-sm rounded-lg p-2 min-w-[120px]"
@@ -526,6 +529,7 @@ const Settings: React.FC = () => {
                                             </div>
                                         </div>
                                         <select
+                                            aria-label={t('settings:preferences.dateFormat')}
                                             value={prefData.dateFormat || 'DD/MM/YYYY'}
                                             onChange={(e) => updatePreference('dateFormat', e.target.value as any)}
                                             className="bg-subtle border border-border text-primary text-sm rounded-lg p-2 min-w-[160px]"
@@ -664,6 +668,9 @@ const Settings: React.FC = () => {
 
                                         {/* 4. Animations (TGLA-348) */}
                                         <MotionPreferenceSetting />
+
+                                        {/* 5. Accessibility mode (TGLA-423) */}
+                                        <AccessibilitySetting />
                                     </div>
 
                                     {/* Granular Notifications Section */}
@@ -678,8 +685,10 @@ const Settings: React.FC = () => {
                                             </div>
                                             <button
                                                 type="button"
+                                                role="switch"
+                                                aria-checked={prefData.notifications}
                                                 onClick={handleToggleMasterNotifications}
-                                                className={`w-12 h-6 rounded-full transition-colors relative ${prefData.notifications ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
+                                                className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${prefData.notifications ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
                                                 aria-label={t('notifications:settings.master')}
                                             >
                                                 <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${prefData.notifications ? 'left-7' : 'left-1'}`} />
@@ -696,8 +705,10 @@ const Settings: React.FC = () => {
                                                     </div>
                                                     <button
                                                         type="button"
+                                                        role="switch"
+                                                        aria-checked={notifPrefs.inAppToasts}
                                                         onClick={handleToggleToasts}
-                                                        className={`w-10 h-5 rounded-full transition-colors relative p-0.5 inline-flex items-center ${notifPrefs.inAppToasts ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
+                                                        className={`w-10 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${notifPrefs.inAppToasts ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
                                                         aria-label={t('notifications:settings.toasts')}
                                                     >
                                                         <div className={`w-4 h-4 bg-white rounded-full transition-transform ${notifPrefs.inAppToasts ? 'translate-x-[20px]' : 'translate-x-0'}`} />
@@ -721,6 +732,8 @@ const Settings: React.FC = () => {
                                                             </div>
                                                             <button
                                                                 type="button"
+                                                                role="switch"
+                                                                aria-checked={notifPrefs.categories.portfolio}
                                                                 onClick={() => handleToggleCategory('portfolio')}
                                                                 className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${notifPrefs.categories.portfolio ? 'bg-primary' : 'bg-card border border-subtle'}`}
                                                                 aria-label={t('notifications:settings.categoryPortfolio')}
@@ -740,6 +753,8 @@ const Settings: React.FC = () => {
                                                             </div>
                                                             <button
                                                                 type="button"
+                                                                role="switch"
+                                                                aria-checked={notifPrefs.categories.fiscal}
                                                                 onClick={() => handleToggleCategory('fiscal')}
                                                                 className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${notifPrefs.categories.fiscal ? 'bg-primary' : 'bg-card border border-subtle'}`}
                                                                 aria-label={t('notifications:settings.categoryFiscal')}
@@ -759,6 +774,8 @@ const Settings: React.FC = () => {
                                                             </div>
                                                             <button
                                                                 type="button"
+                                                                role="switch"
+                                                                aria-checked={notifPrefs.categories.goals}
                                                                 onClick={() => handleToggleCategory('goals')}
                                                                 className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${notifPrefs.categories.goals ? 'bg-primary' : 'bg-card border border-subtle'}`}
                                                                 aria-label={t('notifications:settings.categoryGoals')}
@@ -778,6 +795,8 @@ const Settings: React.FC = () => {
                                                             </div>
                                                             <button
                                                                 type="button"
+                                                                role="switch"
+                                                                aria-checked={notifPrefs.categories.security}
                                                                 onClick={() => handleToggleCategory('security')}
                                                                 className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${notifPrefs.categories.security ? 'bg-primary' : 'bg-card border border-subtle'}`}
                                                                 aria-label={t('notifications:settings.categorySecurity')}
@@ -797,6 +816,8 @@ const Settings: React.FC = () => {
                                                             </div>
                                                             <button
                                                                 type="button"
+                                                                role="switch"
+                                                                aria-checked={notifPrefs.categories.cashflow ?? true}
                                                                 onClick={() => handleToggleCategory('cashflow')}
                                                                 className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${(notifPrefs.categories.cashflow ?? true) ? 'bg-primary' : 'bg-card border border-subtle'}`}
                                                                 aria-label={t('notifications:settings.categoryCashflow')}
@@ -820,6 +841,7 @@ const Settings: React.FC = () => {
                                                     </div>
                                                     <input
                                                         type="range"
+                                                        aria-label={t('notifications:settings.dormantCashTitle')}
                                                         min={5}
                                                         max={50}
                                                         step={1}

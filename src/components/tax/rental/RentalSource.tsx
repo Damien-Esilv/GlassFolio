@@ -77,7 +77,7 @@ export const RentalSourceBar: React.FC<Props> = ({ jurisdiction, taxYear, kinds,
                 </select>
             </label>
             {source && !source.recorded && (
-                <Button type="button" size="sm" variant="secondary" isLoading={state === 'saving'} disabled={state === 'saving'} onClick={() => { void save(source); }}>
+                <Button className="h-auto! min-h-8 py-1.5 whitespace-normal!" type="button" size="sm" variant="secondary" isLoading={state === 'saving'} disabled={state === 'saving'} onClick={() => { void save(source); }}>
                     <Save size={14} aria-hidden="true" />{t('tax:optimization.rental.saveSheet', { year: taxYear })}
                 </Button>
             )}

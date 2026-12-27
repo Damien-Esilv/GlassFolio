@@ -268,7 +268,7 @@ const Portfolio: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="w-full text-sm">
+                <div className="w-full text-sm wide-when-enlarged">
                     {/* Header */}
                     <div className="grid grid-cols-12 px-6 py-3 bg-subtle border-b border-border text-xs text-secondary font-medium">
                         <div className="col-span-5">{t('table.category')}</div>

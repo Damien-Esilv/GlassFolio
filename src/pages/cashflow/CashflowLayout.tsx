@@ -357,7 +357,7 @@ const CashflowLayout: React.FC = () => {
                         />
                         <div className="flex flex-wrap items-center gap-2">
                             {page.periods === 'any' && (
-                                <div className="flex gap-1 bg-subtle p-1 rounded-xl h-10" role="group" aria-label={t('cashflow:periods.label')}>
+                                <div className="flex flex-wrap gap-1 bg-subtle p-1 rounded-xl min-h-10" role="group" aria-label={t('cashflow:periods.label')}>
                                     {PRESETS.map(option => (
                                         <button
                                             key={option}

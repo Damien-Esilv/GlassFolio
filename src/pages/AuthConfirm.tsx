@@ -157,7 +157,7 @@ export const AuthConfirm: React.FC = () => {
                         <p className="text-sm text-subtle">{t('confirm.recoverySubtitle')}</p>
                         <Link
                             to="/reset-password?mode=recover"
-                            className="inline-block px-5 py-2.5 rounded-xl bg-primary text-inverted font-semibold text-sm hover:opacity-90 transition-opacity"
+                            className="inline-block px-5 py-2.5 rounded-xl bg-primary text-on-primary font-semibold text-sm hover:opacity-90 transition-opacity"
                         >
                             {t('confirm.proceedToReset')}
                         </Link>
@@ -196,7 +196,7 @@ export const AuthConfirm: React.FC = () => {
                         <p className="text-sm text-subtle">{t('confirm.inviteSubtitle')}</p>
                         <Link
                             to="/reset-password?mode=recover"
-                            className="inline-block px-5 py-2.5 rounded-xl bg-primary text-inverted font-semibold text-sm hover:opacity-90 transition-opacity"
+                            className="inline-block px-5 py-2.5 rounded-xl bg-primary text-on-primary font-semibold text-sm hover:opacity-90 transition-opacity"
                         >
                             {t('confirm.inviteButton')}
                         </Link>
