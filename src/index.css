@@ -1633,6 +1633,123 @@ html[data-motion-chosen='none'] *::after {
   scroll-behavior: auto !important;
 }
 
+/* Accessibility mode of this device (E64, TGLA-423): attributes written by accessibilityPreferences.ts.
+   Outside any layer on purpose: these rules must win over the utilities. Contrast checked in every theme by
+   tests/unit/standards/accessibilityColours.test.ts. */
+html[data-a11y-text='large'] {
+  font-size: 112.5%;
+}
+
+html[data-a11y-text='larger'] {
+  font-size: 125%;
+}
+
+/* A row of columns that no longer fits a phone scrolls sideways, instead of writing one column over the next */
+html[data-a11y-text] .wide-when-enlarged {
+  overflow-x: auto;
+}
+
+html[data-a11y-text] .wide-when-enlarged > * {
+  min-width: 40rem;
+}
+
+/* A menu entry goes to a second line rather than being cut */
+html[data-a11y-text] nav a .truncate,
+html[data-a11y-text] nav button .truncate {
+  white-space: normal;
+}
+
+/* Stronger contrast (TGLA-424): text at 7:1, lines at 3:1 */
+html[data-a11y-contrast='on'] {
+  --text-secondary: color-mix(in srgb, var(--text-primary) 97%, var(--bg-card));
+  --text-tertiary: color-mix(in srgb, var(--text-primary) 95%, var(--bg-card));
+  --border-subtle: color-mix(in srgb, var(--text-primary) 72%, var(--bg-card));
+  --border-strong: color-mix(in srgb, var(--text-primary) 88%, var(--bg-card));
+  --color-brand: color-mix(in srgb, var(--color-primary) 55%, var(--text-primary));
+  --color-positive: #064e3b;
+  --color-negative: #7f1d1d;
+  --color-warning: #713f12;
+  --text-on-positive: #ffffff;
+  --text-on-negative: #ffffff;
+}
+
+html.dark[data-a11y-contrast='on'] {
+  --color-positive: #6ee7b7;
+  --color-negative: #fca5a5;
+  --color-warning: #fcd34d;
+  --text-on-positive: #000000;
+  --text-on-negative: #000000;
+}
+
+/* The knob of a switch that is off, and no pattern behind the text of the public pages */
+html[data-a11y-contrast='on'] [role='switch'][aria-checked='false'] > div {
+  background-color: var(--text-primary);
+}
+
+html[data-a11y-contrast='on'] :is(.landing-grid, .landing-aurora) {
+  display: none;
+}
+
+/* Colour blindness (TGLA-424): gains in blue and losses in orange, after the contrast rules to win over them */
+html[data-a11y-color-safe='on'] {
+  --color-positive: #1e40af;
+  --color-negative: #9a3412;
+  --color-positive-subtle: color-mix(in srgb, var(--color-positive) 12%, transparent);
+  --color-negative-subtle: color-mix(in srgb, var(--color-negative) 12%, transparent);
+  --text-on-positive: #ffffff;
+  --text-on-negative: #ffffff;
+}
+
+html.dark[data-a11y-color-safe='on'] {
+  --color-positive: #7cc0ff;
+  --color-negative: #fb923c;
+  --text-on-positive: #000000;
+  --text-on-negative: #000000;
+}
+
+/* Larger buttons and fields (TGLA-425). A switch keeps its shape and gets a larger area around it. */
+html[data-a11y-targets='on'] :is(button:not([role='switch']), [role='button'], select, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), nav a) {
+  min-height: 44px;
+}
+
+/* Icon-only buttons: a minimum width on the others would let a row of tabs squeeze them under their own text */
+html[data-a11y-targets='on'] button[aria-label]:not([role='switch']):has(> svg:only-child) {
+  min-width: 44px;
+}
+
+html[data-a11y-targets='on'] :is(input[type='checkbox'], input[type='radio']) {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+html[data-a11y-targets='on'] [role='switch']::before {
+  content: '';
+  position: absolute;
+  inset: -0.75rem -0.25rem;
+}
+
+/* Visible markers (TGLA-425): where the keyboard is, and what is a link */
+html[data-a11y-markers='on'] :focus-visible {
+  outline: 3px solid var(--text-primary) !important;
+  outline-offset: 2px !important;
+}
+
+html[data-a11y-markers='on'] :is(p, dd, figcaption) a,
+html[data-a11y-markers='on'] a.text-brand {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Airy text (TGLA-423): spacing of WCAG 1.4.12, softened for letters so that amounts stay on one line */
+html[data-a11y-spacing='on'] body {
+  letter-spacing: 0.03em;
+  word-spacing: 0.12em;
+}
+
+html[data-a11y-spacing='on'] :is(p, li, dd, label) {
+  line-height: 1.75;
+}
+
 /* Custom: each kind of animation can be switched off on its own */
 html[data-motion-entrances='off'] :is(.animate-fade-in, .animate-fade-in-up, .animate-row-in, .animate-slide-in-left, .animate-scale-up, .animate-menu-in) {
   animation: none !important;

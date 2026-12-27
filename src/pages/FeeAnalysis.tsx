@@ -406,7 +406,7 @@ const FeeAnalysis: React.FC = () => {
                {/* Control Bar: Time Period Selector + Zoom Mode Toggle + Multi-Select ETF Selector Pills */}
                <div className="flex flex-wrap items-center gap-3">
                   {/* Time Period Selector */}
-                  <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+                  <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      <span className="text-xs font-semibold text-tertiary px-1.5">{t('reports:feeAnalysis.period')}:</span>
                      {(['6M', '1Y', '3Y', '5Y'] as const).map((p) => (
                         <button
@@ -424,7 +424,7 @@ const FeeAnalysis: React.FC = () => {
                   </div>
 
                   {/* Scale Mode / Zoom Toggle */}
-                  <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+                  <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      <button
                         onClick={() => setCompareScaleMode('global')}
                         className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-colors ${
@@ -601,7 +601,7 @@ const FeeAnalysis: React.FC = () => {
                </div>
 
                {/* Sectors vs Geography Toggle Switch */}
-               <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+               <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                   <button
                      onClick={() => setAllocationTab('sectors')}
                      className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 ${
@@ -754,7 +754,7 @@ const FeeAnalysis: React.FC = () => {
 
                {/* Horizon Selector & Scale Mode */}
                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+                  <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      <button
                         onClick={() => setScaleMode('global')}
                         className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
@@ -773,7 +773,7 @@ const FeeAnalysis: React.FC = () => {
                      >{t('reports:feeAnalysis.zoom')}</button>
                   </div>
 
-                  <div className="flex items-center gap-2 bg-subtle p-1 rounded-xl border border-subtle">
+                  <div className="flex flex-wrap items-center gap-2 bg-subtle p-1 rounded-xl border border-subtle">
                      <span className="text-xs font-semibold text-tertiary px-2">{t('reports:feeAnalysis.horizon')}:</span>
                      {([10, 20, 30, 50] as const).map((years) => (
                         <button

@@ -32,7 +32,7 @@ export class AppErrorBoundary extends React.Component<{ children: React.ReactNod
                     <button
                         type="button"
                         onClick={() => window.location.reload()}
-                        className="w-full py-2.5 rounded-xl bg-primary text-inverted font-semibold text-sm hover:opacity-90"
+                        className="w-full py-2.5 rounded-xl bg-primary text-on-primary font-semibold text-sm hover:opacity-90"
                     >
                         {i18n.t('common:errors.appCrashReload')}
                     </button>

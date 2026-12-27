@@ -754,6 +754,20 @@
       }
     },
     {
+      "name": "get_accessibility_preference",
+      "description": "The accessibility mode of this device (Settings → Appearance → Accessibility mode): on or off, text size, options and what applies now. Options: contrast (stronger text and lines), colorSafe (gains in blue and losses in orange, for colour blindness), targets (larger buttons and fields), markers (thick keyboard focus and underlined links), spacing (more space between letters and lines). Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_accessibility_preference",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_amortization_schedule",
       "description": "Amortization schedule of one loan (id from list_liabilities): monthly payment, interest, capital, insurance and capital due, from a date (default today).",
       "inputSchema": {
@@ -2838,6 +2852,63 @@
       "annotations": {
         "title": "rotate_encryption_key",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_accessibility_preference",
+      "description": "Turns the accessibility mode of this device on or off, and sets its text size and options: contrast (stronger text and lines), colorSafe (gains in blue and losses in orange, for colour blindness), targets (larger buttons and fields), markers (thick keyboard focus and underlined links), spacing (more space between letters and lines). What is not given keeps its value. A display preference of this device only, applied at once; no financial data changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "true: turn the mode on. false: back to the usual display."
+          },
+          "textSize": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "large",
+              "larger"
+            ],
+            "description": "standard, large (+12.5 %) or larger (+25 %)."
+          },
+          "options": {
+            "type": "object",
+            "description": "true to turn an option on, false to turn it off.",
+            "properties": {
+              "contrast": {
+                "type": "boolean",
+                "description": "The contrast option."
+              },
+              "colorSafe": {
+                "type": "boolean",
+                "description": "The colorSafe option."
+              },
+              "targets": {
+                "type": "boolean",
+                "description": "The targets option."
+              },
+              "markers": {
+                "type": "boolean",
+                "description": "The markers option."
+              },
+              "spacing": {
+                "type": "boolean",
+                "description": "The spacing option."
+              }
+            }
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "annotations": {
+        "title": "set_accessibility_preference",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }

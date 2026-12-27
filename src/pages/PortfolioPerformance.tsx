@@ -450,7 +450,7 @@ const PortfolioPerformance: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                <ChartModeToggle mode={chartMode} onChange={mode => void setChartMode(mode)} size="md" />
                {/* Time Period Selector */}
-            <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+            <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                {(['1M', '3M', 'YTD', '1Y', 'ALL'] as const).map((range) => (
                   <button
                      key={range}
@@ -554,9 +554,9 @@ const PortfolioPerformance: React.FC = () => {
                <Percent size={18} className="text-brand" />
                <span className="text-sm font-semibold text-primary">{t('reports:performance.benchmarkLabel')}</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
                <span className="text-xs text-secondary font-medium">{t('reports:performance.benchmarkRate')}:</span>
-               <div className="flex items-center gap-1.5">
+               <div className="flex flex-wrap items-center gap-1.5">
                   {[2.0, 3.0, 4.0, 5.0].map((rate) => (
                      <button
                         key={rate}
@@ -707,7 +707,7 @@ const PortfolioPerformance: React.FC = () => {
 
                <div className="flex flex-wrap items-center gap-3">
                   {/* Curve Display Mode Toggle (Separate vs Merged) */}
-                  <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+                  <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      <button
                         onClick={() => setCurveMode('separate')}
                         className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
@@ -731,7 +731,7 @@ const PortfolioPerformance: React.FC = () => {
                   </div>
 
                   {/* Time Period Selector for Comparison Chart */}
-                  <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+                  <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      {(['1M', '3M', '1Y', 'ALL'] as const).map((range) => (
                         <button
                            key={range}
@@ -801,9 +801,9 @@ const PortfolioPerformance: React.FC = () => {
                      <span>{t('reports:performance.catalogButton')}</span>
                   </button>
 
-                  <div className="relative">
+                  <div className="relative max-w-full">
                      <div className="flex items-center gap-2">
-                        <div className="relative">
+                        <div className="relative min-w-0">
                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-tertiary" size={14} />
                            <input
                               type="text"
@@ -819,7 +819,7 @@ const PortfolioPerformance: React.FC = () => {
                                     handleAddSearchItem();
                                  }
                               }}
-                              className="bg-card border border-subtle text-primary text-xs rounded-lg focus:ring-brand focus:border-brand pl-9 p-2 w-64 placeholder-tertiary disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="bg-card border border-subtle text-primary text-xs rounded-lg focus:ring-brand focus:border-brand pl-9 p-2 w-64 max-w-full placeholder-tertiary disabled:opacity-50 disabled:cursor-not-allowed"
                            />
                            {isSearching && (
                               <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-brand animate-spin" size={14} />
@@ -828,7 +828,7 @@ const PortfolioPerformance: React.FC = () => {
                         <button 
                            onClick={handleAddSearchItem}
                            disabled={selectedReferenceAssets.length >= 4 || !searchInputValue.trim() || searchResults.length === 0}
-                           className="p-2 bg-brand text-on-primary rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand/90 transition-colors"
+                           className="p-2 bg-brand text-on-primary rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand/90 transition-colors shrink-0"
                         >
                            <Plus size={16} />
                         </button>

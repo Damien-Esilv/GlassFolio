@@ -37,7 +37,7 @@ export const MotionPreferenceSetting: React.FC = () => {
                 </div>
             </div>
 
-            <div role="radiogroup" aria-labelledby="motion-preference-title" className="inline-flex gap-1 p-1 bg-subtle rounded-lg border border-subtle">
+            <div role="radiogroup" aria-labelledby="motion-preference-title" className="inline-flex flex-wrap gap-1 p-1 bg-subtle rounded-lg border border-subtle">
                 {MOTION_MODES.map(mode => {
                     const selected = preference.mode === mode;
                     return (

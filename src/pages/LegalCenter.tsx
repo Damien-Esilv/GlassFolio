@@ -56,6 +56,7 @@ const COOKIE_ROW_KEYS = [
   'motion',
   'logoColor',
   'themeCheat',
+  'accessibility',
   'uiState',
   'passkeyRpId',
   'deviceId',
@@ -404,6 +405,10 @@ const LegalCenter: React.FC = () => {
                   <li className="flex items-start gap-2">
                     <CheckCircle2 size={16} className="text-positive mt-0.5 shrink-0" />
                     <span>{t('legal:accessibility.featMotion')}</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 size={16} className="text-positive mt-0.5 shrink-0" />
+                    <span>{t('legal:accessibility.featMode')}</span>
                   </li>
                 </ul>
               </section>

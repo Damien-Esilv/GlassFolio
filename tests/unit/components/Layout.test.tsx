@@ -159,6 +159,10 @@ describe('<Layout /> Route Shell Resilience', () => {
     expect(screen.getByRole('banner')).toBeTruthy();
     expect(screen.getByText('Alex Trader')).toBeTruthy();
 
+    // Keyboard: the first link jumps over the menu, to the page itself (TGLA-425)
+    fireEvent.click(screen.getByText('navigation:skipToContent'));
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+
     // Open AI panel via header button
     const root = container.firstElementChild as HTMLElement;
     expect(root.style.getPropertyValue('--gf-ai-panel-w')).toBe('0px');

@@ -33,6 +33,8 @@
     "brandName": "GlassFolio",
     "collapseSidebar": "Réduire le menu latéral",
     "expandSidebar": "Développer le menu latéral",
+    "mainMenu": "Menu principal",
+    "skipToContent": "Aller au contenu",
     "resizeSidebar": "Redimensionner la barre latérale",
     "toggleMenu": "Ouvrir ou fermer le menu {{menu}}"
 }

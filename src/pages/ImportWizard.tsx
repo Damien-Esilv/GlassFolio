@@ -281,11 +281,11 @@ const StepIndicator: React.FC<{ currentStep: WizardStep }> = ({ currentStep }) =
   ];
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 sm:gap-2 min-w-0 max-w-full">
       {steps.map((step, idx) => (
         <React.Fragment key={step.num}>
           <div className={`
-            w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold
+            w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold
             ${currentStep === step.num ? 'bg-brand text-on-primary' :
               currentStep > step.num ? 'bg-success text-on-positive' :
                 'bg-subtle text-secondary'}
@@ -293,7 +293,7 @@ const StepIndicator: React.FC<{ currentStep: WizardStep }> = ({ currentStep }) =
             {currentStep > step.num ? <Check size={14} /> : step.num}
           </div>
           {idx < steps.length - 1 && (
-            <div className={`w-8 h-0.5 ${currentStep > step.num ? 'bg-success' : 'bg-subtle'}`} />
+            <div className={`w-8 min-w-1 h-0.5 ${currentStep > step.num ? 'bg-success' : 'bg-subtle'}`} />
           )}
         </React.Fragment>
       ))}

@@ -498,6 +498,12 @@
         "category": "Strictly Necessary (Preferences)",
         "purpose": "Remembers whether the theme cheat code is on for this device. Written only if you have used it. Holds no personal or financial data.",
         "lifespan": "Until you change it"
+      },
+      "accessibility": {
+        "key": "gf_accessibility",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Remembers your accessibility settings on this device (text size, contrast, colours, buttons, markers, spacing), so they apply before you sign in. Only written if you set them. Holds no financial data and stays on this device.",
+        "lifespan": "Until you change it"
       }
     },
     "managerTitle": "Interactive Analytics Consent Manager",
@@ -514,14 +520,15 @@
   },
   "accessibility": {
     "title": "Accessibility Declaration (RGAA 4.1)",
-    "lastUpdated": "Last updated: October 2026",
+    "lastUpdated": "Last updated: December 2026",
     "statusTitle": "1. Compliance Status",
     "statusText": "GlassFolio strives to make its interface accessible according to the General Accessibility Improvement Framework (RGAA version 4.1 / WCAG 2.1 level AA). This declaration is made voluntarily. The application is currently PARTIALLY COMPLIANT, pending a formal external audit.",
     "standardsTitle": "2. Implemented Accessibility Features",
     "featAria": "Semantic Landmarks & ARIA: Proper semantic tags (header, nav, main, section, footer), accessible button labels (aria-label on all icon-only controls), and accordion controls (aria-expanded, aria-controls).",
-    "featContrast": "WCAG AA Color Contrast: Strict SSOT semantic token system enforcing minimum 4.5:1 text-to-background contrast across Light, Dark, and Midnight themes.",
+    "featContrast": "WCAG AA Color Contrast: Strict SSOT semantic token system enforcing minimum 4.5:1 text-to-background contrast in every theme.",
     "featKeyboard": "Keyboard Navigation: Visible focus outlines and tab sequence across all interactive controls, modals, and drawers.",
     "featMotion": "Reduced Motion: Respects the user's operating system prefers-reduced-motion preference, disabling decorative transitions and animations.",
+    "featMode": "Accessibility mode: in Settings > Preferences, one setting enlarges the text, strengthens the contrast, replaces green and red with blue and orange, enlarges the buttons and makes the keyboard focus and the links visible. It is saved on the device.",
     "feedbackTitle": "3. Feedback & Contact",
     "feedbackText": "If you encounter an accessibility defect preventing access to content or a feature, write to {{email}} or open a ticket via https://github.com/Damien-Esilv."
   }

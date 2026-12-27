@@ -125,7 +125,7 @@ const Docs: React.FC = () => {
           {MCP_TOOLS.map((tool) => (
             <li key={tool.name} className="px-4 py-3 sm:flex sm:items-baseline sm:gap-4">
               <code className="block sm:w-72 shrink-0 font-mono text-[13px] font-semibold text-brand break-all">{tool.name}</code>
-              <span className="block flex-1 text-sm text-secondary leading-relaxed">{tool.description}</span>
+              <span className="block flex-1 min-w-0 wrap-anywhere text-sm text-secondary leading-relaxed">{tool.description}</span>
               <span className={`${badge} mt-2 sm:mt-0 inline-block ${tool.needsApproval ? 'bg-warning/15 text-warning border-warning/30' : 'bg-subtle text-secondary border-subtle'}`}>
                 {t(tool.needsApproval ? 'docs:tools.needsApproval' : 'docs:tools.readOnly')}
               </span>

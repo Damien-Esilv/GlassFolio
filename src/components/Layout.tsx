@@ -147,6 +147,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     typeof window !== 'undefined' && window.innerWidth > 0 ? window.innerWidth : 1440
   );
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const handleViewportResize = () => {
@@ -362,7 +363,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   // Sidebar content (shared between desktop and mobile)
   // A render function, not a component: a component declared here would be rebuilt on every render.
   const renderSidebarContent = (collapsed = false): React.ReactNode => (
-    <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+    <nav aria-label={t('navigation:mainMenu')} className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
       {/* 1. Dashboard */}
       <NavItem
         path="/"
@@ -618,6 +619,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         } as React.CSSProperties
       }
     >
+      {/* First stop of the Tab key: past the menu, straight to the page (TGLA-425) */}
+      <a
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          mainRef.current?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-card focus:text-primary focus:border focus:border-strong"
+      >
+        {t('navigation:skipToContent')}
+      </a>
+
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div
@@ -755,7 +768,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
 
           {/* Right Actions (AI Assistant + Notifications + Profile) */}
-          <div className="flex items-center gap-3 ml-auto">
+          <div className="flex items-center gap-2 sm:gap-3 ml-auto">
             <UpdatePill />
             <button
               onClick={() => setAIChatOpenPersisted((prev) => !prev)}
@@ -862,7 +875,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             isAnyResizing ? 'transition-none' : 'transition-[padding] duration-200'
           }`}
         >
-          <main className="p-4 md:p-6 lg:p-8">
+          <main id="main-content" ref={mainRef} tabIndex={-1} className="p-4 md:p-6 lg:p-8 outline-hidden">
             <LocalPersistenceNotice />
             <CloudSyncNotice />
             <VaultIntegrityNotice />
