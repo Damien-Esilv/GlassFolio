@@ -4,14 +4,15 @@
         "footer": "You are receiving this email because of activity on your Glassfolio account. If this was not you, secure your account immediately.",
         "ignoreNotice": "If you did not request this, you can safely ignore this email.",
         "securityNotice": "Was this not you? Reset your password and review your security settings right away.",
-        "linkFallback": "Button not working? Copy this link into your browser:"
+        "linkFallback": "Button not working? Copy this link into your browser:",
+        "codeValidity": "Valid for {minutes} minutes. Never give this code to anyone."
     },
     "events": {
         "confirmation": {
-            "subject": "Confirm your Glassfolio account",
+            "subject": "{{ .Token }} is your Glassfolio verification code",
             "heading": "Confirm your email address",
-            "body": "Welcome to Glassfolio! Enter the code below in the app, or use the button, to verify your email address.",
-            "codeLabel": "Your verification code",
+            "body": "Welcome to Glassfolio! Enter this code in the app, or use the button, to verify your email address.",
+            "codeLabel": "Your Glassfolio verification code is",
             "cta": "Confirm my email"
         },
         "recovery": {
@@ -27,10 +28,10 @@
             "cta": "Confirm new email"
         },
         "magic_link": {
-            "subject": "Your Glassfolio sign-in link",
+            "subject": "{{ .Token }} is your Glassfolio sign-in code",
             "heading": "Sign in to Glassfolio",
-            "body": "Enter the code below in the app or click the button to sign in to your Glassfolio account.",
-            "codeLabel": "Your sign-in code",
+            "body": "Enter this code in the app, or use the button, to sign in to your Glassfolio account.",
+            "codeLabel": "Your Glassfolio sign-in code is",
             "cta": "Sign in to Glassfolio"
         },
         "invite": {
@@ -43,7 +44,7 @@
             "subject": "{{ .Token }} is your Glassfolio verification code",
             "heading": "Confirm it's you",
             "body": "Enter this code in Glassfolio to confirm a sensitive action on your account.",
-            "codeLabel": "Your verification code"
+            "codeLabel": "Your Glassfolio verification code is"
         },
         "password_changed": {
             "subject": "Your Glassfolio password was changed",

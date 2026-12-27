@@ -141,6 +141,58 @@ describe('Epic 20 — Auth & Security UI Components', () => {
         });
     });
 
+    describe('codes that send themselves (E61, TGLA-407)', () => {
+        const gate = (email: string): void => {
+            render(<EmailVerificationGate userEmail={email} onVerified={vi.fn()} onSignOut={vi.fn()} />);
+        };
+
+        it('checks a code pasted with its sentence, with no button to press', async () => {
+            const verify = vi.spyOn(authService, 'verifyEmailOtp').mockRejectedValue(new Error('Token has expired or is invalid'));
+            gate('verify@example.com');
+            fireEvent.change(screen.getByLabelText(/Verification Code/i), { target: { value: 'Your Glassfolio verification code is 048213. Valid for 60 minutes.' } });
+            await waitFor(() => expect(verify).toHaveBeenCalledExactlyOnceWith('verify@example.com', '048213'));
+            // A wrong code is not sent again and again
+            expect((await screen.findByRole('alert')).textContent).toMatch(/Invalid or expired/);
+            expect(verify).toHaveBeenCalledTimes(1);
+        });
+
+        it('forgets the code of the previous email once a new one is sent', async () => {
+            vi.spyOn(authService, 'resendEmailVerification').mockResolvedValue(undefined);
+            gate('verify@example.com');
+            const field = screen.getByLabelText<HTMLInputElement>(/Verification Code/i);
+            fireEvent.change(field, { target: { value: '0482' } });
+            fireEvent.click(screen.getByRole('button', { name: /Resend/i }));
+            await waitFor(() => expect(field.value).toBe(''));
+        });
+
+        it('opens the mailbox of a known address, and says nothing for another', () => {
+            gate('verify@gmail.com');
+            const link = screen.getByRole('link', { name: 'Open Gmail' });
+            expect(link.getAttribute('href')).toBe('https://mail.google.com/');
+            expect(link.getAttribute('rel')).toContain('noopener');
+            gate('verify@example.com');
+            expect(screen.getAllByRole('link')).toHaveLength(1);
+        });
+
+        it('sends an authenticator code by itself, but waits for the button when backup codes are accepted', async () => {
+            const verify = vi.spyOn(authService, 'verifySecondFactor').mockRejectedValue(new Error('invalid'));
+            const modal = (): ReturnType<typeof render> => render(
+                <AuthProvider><TwoFactorChallengeModal isOpen={true} methods={['totp']} onCancel={vi.fn()} /></AuthProvider>
+            );
+            const capabilities = authCapabilitiesModule.getAuthCapabilities();
+            const spy = vi.spyOn(authCapabilitiesModule, 'getAuthCapabilities').mockReturnValue({ ...capabilities, backupCodes: true });
+            const { unmount } = modal();
+            fireEvent.change(screen.getByRole('textbox'), { target: { value: '123456' } });
+            await new Promise(resolve => setTimeout(resolve, 20));
+            expect(verify).not.toHaveBeenCalled();
+            unmount();
+            spy.mockReturnValue({ ...capabilities, backupCodes: false });
+            modal();
+            fireEvent.change(screen.getByRole('textbox'), { target: { value: '123 456' } });
+            await waitFor(() => expect(verify).toHaveBeenCalledExactlyOnceWith('123456'));
+        });
+    });
+
     describe('PasswordResetFlow', () => {
         it('renders request mode by default and allows switching to emergency recovery key mode', async () => {
             // Cloud: the reset email exists (local mode goes straight to the recovery key, see below)

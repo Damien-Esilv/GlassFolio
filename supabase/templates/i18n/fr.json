@@ -4,14 +4,15 @@
         "footer": "Vous recevez cet email suite à une activité sur votre compte Glassfolio. Si ce n'était pas vous, sécurisez votre compte immédiatement.",
         "ignoreNotice": "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet email.",
         "securityNotice": "Ce n'était pas vous ? Réinitialisez votre mot de passe et vérifiez vos paramètres de sécurité sans attendre.",
-        "linkFallback": "Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :"
+        "linkFallback": "Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
+        "codeValidity": "Valable {minutes} minutes. Ne donnez ce code à personne."
     },
     "events": {
         "confirmation": {
-            "subject": "Confirmez votre compte Glassfolio",
+            "subject": "{{ .Token }} est votre code de vérification Glassfolio",
             "heading": "Confirmez votre adresse email",
-            "body": "Bienvenue sur Glassfolio ! Saisissez le code ci-dessous dans l'application, ou utilisez le bouton, pour vérifier votre adresse email.",
-            "codeLabel": "Votre code de vérification",
+            "body": "Bienvenue sur Glassfolio ! Saisissez ce code dans l'application, ou utilisez le bouton, pour vérifier votre adresse email.",
+            "codeLabel": "Votre code de vérification Glassfolio est",
             "cta": "Confirmer mon email"
         },
         "recovery": {
@@ -27,10 +28,10 @@
             "cta": "Confirmer la nouvelle adresse"
         },
         "magic_link": {
-            "subject": "Votre lien de connexion Glassfolio",
+            "subject": "{{ .Token }} est votre code de connexion Glassfolio",
             "heading": "Connectez-vous à Glassfolio",
-            "body": "Saisissez le code ci-dessous dans l'application ou cliquez sur le bouton pour vous connecter à votre compte Glassfolio.",
-            "codeLabel": "Votre code de connexion",
+            "body": "Saisissez ce code dans l'application, ou utilisez le bouton, pour vous connecter à votre compte Glassfolio.",
+            "codeLabel": "Votre code de connexion Glassfolio est",
             "cta": "Me connecter à Glassfolio"
         },
         "invite": {
@@ -43,7 +44,7 @@
             "subject": "{{ .Token }} est votre code de vérification Glassfolio",
             "heading": "Confirmez que c'est bien vous",
             "body": "Saisissez ce code dans Glassfolio pour confirmer une action sensible sur votre compte.",
-            "codeLabel": "Votre code de vérification"
+            "codeLabel": "Votre code de vérification Glassfolio est"
         },
         "password_changed": {
             "subject": "Votre mot de passe Glassfolio a été modifié",
