@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, cpSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -8,6 +8,7 @@ import {
     loadLocales,
     EMAIL_EVENTS,
     apiFieldNames,
+    renderHtml,
 } from '../../../scripts/lib/emailTemplates.mjs';
 
 const TEMPLATES_DIR = join(process.cwd(), 'supabase', 'templates');
@@ -27,6 +28,9 @@ describe('Email template builder (Epic E25 — TGLA-084)', () => {
         expect(payload.passkey_enabled).toBe(true);
         expect(payload.site_url).toBe('https://app.glassfolio.dev');
         expect(payload.webauthn_rp_id).toBe('glassfolio.dev'); // existing passkeys are bound to this RP ID
+        // The name Supabase reads back: any other one looks changed at every run, so the script never says « up to date ».
+        expect(payload.webauthn_rp_display_name).toBe('GlassFolio');
+        expect(payload).not.toHaveProperty('webauthn_rp_name');
         expect(String(payload.uri_allow_list)).not.toContain('localhost');
         expect(payload.mfa_totp_enroll_enabled).toBe(true);
     });
@@ -37,7 +41,7 @@ describe('Email template builder (Epic E25 — TGLA-084)', () => {
         expect(html).toContain('{{ else }}');
         expect(html).toContain('Confirmez votre adresse email');
         expect(html).toContain('Confirm your email address');
-        expect(payload.mailer_subjects_confirmation).toContain('Confirmez votre compte Glassfolio');
+        expect(payload.mailer_subjects_confirmation).toContain('est votre code de vérification Glassfolio');
     });
 
     it('confirmation email carries both the OTP code and the confirmation link', () => {
@@ -106,5 +110,58 @@ describe('Email template builder (Epic E25 — TGLA-084)', () => {
         mkdirSync(join(dir, 'i18n'));
         writeFileSync(join(dir, 'i18n', 'fr.json'), '{}');
         expect(() => loadLocales(dir)).toThrow(/Default locale/);
+    });
+
+    /**
+     * No mailbox publishes the rule it uses to spot a code. What they have in common (E61, TGLA-406): a short run of
+     * digits in plain text, next to the words « verification code », near the top and in the notification's preview.
+     */
+    describe('a code that phones and mailboxes can spot', () => {
+        const withCode = Object.entries(EMAIL_EVENTS).filter(([, spec]) => spec.code).map(([event]) => event);
+        const locales = loadLocales(TEMPLATES_DIR) as Record<string, { events: Record<string, Record<string, string>> }>;
+        const layout = readFileSync(join(TEMPLATES_DIR, 'layout.html'), 'utf8');
+        const visibleText = (html: string): string => html.replace(/<head>[\s\S]*?<\/head>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const cases = Object.keys(locales).flatMap(lang => withCode.map(event => ({ lang, event })));
+        const words = { en: /code/i, fr: /code/i } as Record<string, RegExp>;
+
+        it.each(cases)('$event in $lang: the subject starts with the code and says what it is', ({ lang, event }) => {
+            const { subject } = locales[lang].events[event];
+            expect(subject.startsWith('{{ .Token }} ')).toBe(true);
+            expect(subject).toMatch(words[lang]);
+            expect(subject).toContain('Glassfolio');
+        });
+
+        it.each(cases)('$event in $lang: the first words of the email give the code', ({ lang, event }) => {
+            const text = visibleText(renderHtml(layout, locales, lang, event).replaceAll('{{ .Token }}', '123456'));
+            const start = text.slice(0, 80);
+            expect(start).toContain('123456');
+            expect(start).toMatch(words[lang]);
+        });
+
+        it.each(cases)('$event in $lang: the code is one piece of text, before any link, with no other number like it', ({ lang, event }) => {
+            const html = renderHtml(layout, locales, lang, event).replaceAll('{{ .Token }}', '123456');
+            expect(html).toMatch(/>123456<\/(p|span|strong)>/);
+            const link = html.indexOf('<a href=');
+            if (link !== -1) expect(html.lastIndexOf('123456')).toBeLessThan(link);
+            expect(new Set(visibleText(html).match(/\d{4,8}/g))).toEqual(new Set(['123456']));
+        });
+
+        it('says how long the code lasts, and sets that same time', () => {
+            expect(payload.mailer_otp_exp).toBe(3600);
+            for (const { lang, event } of cases) expect(visibleText(renderHtml(layout, locales, lang, event)), `${lang} ${event}`).toContain('60 minutes');
+        });
+
+        it('cuts a long link anywhere, but never a word of the sentence before it', () => {
+            const html = renderHtml(layout, locales, 'fr', 'confirmation');
+            const sentence = html.slice(html.lastIndexOf('<p', html.indexOf('Copiez ce lien')), html.indexOf('Copiez ce lien'));
+            expect(sentence).not.toContain('break-all');
+            expect(html).toMatch(/<a [^>]*word-break:break-all/);
+        });
+
+        it('shows no code preview in the emails without a code', () => {
+            for (const [event, spec] of Object.entries(EMAIL_EVENTS)) {
+                if (!spec.code) expect(renderHtml(layout, locales, 'en', event), event).not.toContain('.Token }}');
+            }
+        });
     });
 });

@@ -125,7 +125,7 @@ const ChallengePanel: React.FC<{
         );
     }
     return (
-        <form className="space-y-3 border border-border rounded-lg p-4" onSubmit={event => { event.preventDefault(); if (code.trim()) onAnswer(code.trim()); }}>
+        <form className="space-y-3 border border-border rounded-lg p-4" onSubmit={event => { event.preventDefault(); const answer = code.replace(/\s/g, ''); if (answer) onAnswer(answer); }}>
             <label htmlFor="bank-challenge-code" className="flex items-center gap-2 text-sm font-medium text-primary">
                 <KeyRound size={16} className="text-brand" aria-hidden="true" />
                 {challenge.mediumLabel
@@ -139,7 +139,7 @@ const ChallengePanel: React.FC<{
                     <p className="text-xs text-tertiary">{t('settings:connections.banks.challenge.imageHelp')}</p>
                 </div>
             )}
-            <input id="bank-challenge-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={16} value={code}
+            <input id="bank-challenge-code" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={32} value={code}
                 onChange={event => setCode(event.target.value)} className={`${inputClass} font-mono max-w-xs`} />
             <div className="flex flex-wrap gap-2">
                 <Button type="submit" isLoading={working} disabled={working || !code.trim()}>{t('settings:connections.banks.challenge.submit')}</Button>

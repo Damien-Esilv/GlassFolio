@@ -14,6 +14,9 @@ import { isShowcaseAvailable, buildShowcaseDestinationUrl, getShowcaseUrl, getDe
 import { usePublicThemeLang } from '../hooks/usePublicThemeLang';
 import { authService } from '../services/security/authService';
 import { AntiBotShield, AntiBotShieldHandle } from '../components/security/AntiBotShield';
+import { CodeByEmailHelp } from '../components/security/CodeByEmailHelp';
+import { OneTimeCodeField } from '../components/security/OneTimeCodeField';
+import { ONE_TIME_CODE_LENGTH } from '../utils/oneTimeCode';
 import { captchaTokenForResend, CaptchaRequiredError } from '../services/security/captchaResend';
 import { GoogleDrivePrivacyTooltip } from '../components/security/GoogleDrivePrivacyTooltip';
 import { mapAuthErrorMessage } from '../services/security/authErrorMapper';
@@ -122,6 +125,8 @@ const Signup: React.FC = () => {
       try {
          const captchaToken = captchaTokenForResend(antiBotRef.current?.getPayload().captchaToken);
          await authService.resendEmailVerification?.(email, { captchaToken });
+         // The code typed belongs to the previous email
+         setOtp('');
          setInfo(t('auth:verification.emailSent'));
          setResendCooldown(30);
       } catch (err: unknown) {
@@ -310,14 +315,14 @@ const Signup: React.FC = () => {
             </div>
 
             {error && (
-               <div className="mb-4 p-3 bg-error/10 border border-error/20 rounded-lg flex items-center gap-2 text-error text-sm">
+               <div role="alert" className="mb-4 p-3 bg-error/10 border border-error/20 rounded-lg flex items-center gap-2 text-error text-sm">
                   <AlertCircle size={16} className="shrink-0" />
                   <span>{error}</span>
                </div>
             )}
 
             {info && (
-               <div className="mb-4 p-3 bg-subtle border border-subtle rounded-lg flex items-center gap-2 text-secondary text-sm">
+               <div role="status" className="mb-4 p-3 bg-subtle border border-subtle rounded-lg flex items-center gap-2 text-secondary text-sm">
                   <Info size={16} className="shrink-0 text-brand" />
                   <span>{info}</span>
                </div>
@@ -473,21 +478,9 @@ const Signup: React.FC = () => {
             ) : (
                <form onSubmit={handleOtpVerification} className="space-y-4">
                   <p className="text-sm text-secondary">{t('auth:verification.subtitle')} <span className="font-medium text-primary">{email}</span></p>
-                  <div>
-                     <label htmlFor="signup-otp" className="block text-xs font-medium text-secondary mb-1.5">{t('auth:verification.otpLabel')}</label>
-                     <input
-                        id="signup-otp"
-                        name="otp"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        required
-                        value={otp}
-                        onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 8))}
-                        className="w-full bg-subtle border border-subtle text-primary font-mono text-center tracking-[0.5em] text-lg rounded-lg focus:ring-primary focus:border-primary p-2.5"
-                     />
-                  </div>
-                  <Button type="submit" className="w-full" isLoading={isLoading} disabled={otp.length < 6}>{t('auth:verification.confirmButton')}</Button>
+                  <OneTimeCodeField id="signup-otp" label={t('auth:verification.otpLabel')} value={otp} onChange={setOtp} busy={isLoading} paste autoFocus />
+                  <CodeByEmailHelp email={email} />
+                  <Button type="submit" className="w-full" isLoading={isLoading} disabled={otp.length !== ONE_TIME_CODE_LENGTH}>{t('auth:verification.confirmButton')}</Button>
                   <div className="flex flex-col items-center gap-2 pt-1 text-xs">
                      <button type="button" onClick={handleVerifiedViaLink} disabled={isLoading} className="text-brand hover:text-brand/80 font-medium">
                         {t('auth:verification.verifiedViaLinkButton')}

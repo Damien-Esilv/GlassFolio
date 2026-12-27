@@ -104,7 +104,8 @@ describe('<BankConnectCard />', () => {
         const key = login.mock.calls[0][0].key;
         expect(login.mock.calls[0][0]).toEqual({ key, module: 'boursorama', credentials: { login: '12345678', password: 'secret-Passw0rd' } });
 
-        fireEvent.change(code, { target: { value: '123456' } });
+        // As banks write it: the spaces are not part of the code (TGLA-407)
+        fireEvent.change(code, { target: { value: '123 456' } });
         fireEvent.click(screen.getByRole('button', { name: 'Validate' }));
         expect(await screen.findByText('2 accounts found. Choose where to record each one.')).toBeTruthy();
         expect(answer).toHaveBeenCalledWith('ch-1', '123456');

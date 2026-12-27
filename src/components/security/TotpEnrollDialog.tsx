@@ -7,6 +7,8 @@ import { mfaService, TotpEnrollmentDraft } from '../../services/security/mfaServ
 import { mapAuthErrorMessage } from '../../services/security/authErrorMapper';
 import { toTrustedQrHtml } from '../../services/security/trustedTypes';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { ONE_TIME_CODE_LENGTH } from '../../utils/oneTimeCode';
+import { OneTimeCodeField } from './OneTimeCodeField';
 import { PasswordManagerUsernameField } from './PasswordManagerUsernameField';
 import { deduplicateLabel } from '../../services/security/passkeyAaguid';
 import { IconSwap } from '../ui/IconSwap';
@@ -215,7 +217,7 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                 </div>
 
                 {error && (
-                    <div className="p-3 bg-error/10 border border-error/20 rounded-xl flex items-center gap-2 text-error text-xs">
+                    <div role="alert" className="p-3 bg-error/10 border border-error/20 rounded-xl flex items-center gap-2 text-error text-xs">
                         <AlertCircle size={16} className="shrink-0" />
                         <span>{error}</span>
                     </div>
@@ -323,32 +325,21 @@ export const TotpEnrollDialog: React.FC<TotpEnrollDialogProps> = ({
                         {/* 2. Verification Form */}
                         <form onSubmit={handleVerify} method="post" action="/settings" className="space-y-3 pt-2">
                             {userEmail && <PasswordManagerUsernameField username={userEmail} />}
-                            <div>
-                                <label htmlFor="totp-enroll-code" className="block text-xs font-medium text-secondary mb-1">
-                                    {t('security:totp.verifyTitle')}
-                                </label>
-                                <input
-                                    id="totp-enroll-code"
-                                    name="otp"
-                                    type="text"
-                                    inputMode="numeric"
-                                    autoComplete="one-time-code"
-                                    pattern="[0-9]*"
-                                    maxLength={6}
-                                    required
-                                    value={verificationCode}
-                                    onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))}
-                                    className="w-full bg-subtle border border-subtle text-primary text-center font-mono text-lg rounded-lg focus:ring-primary focus:border-primary p-2.5 placeholder-tertiary"
-                                    placeholder={t('security:totp.codePlaceholder')}
-                                    autoFocus
-                                />
-                            </div>
+                            <OneTimeCodeField
+                                id="totp-enroll-code"
+                                label={t('security:totp.verifyTitle')}
+                                placeholder={t('security:totp.codePlaceholder')}
+                                value={verificationCode}
+                                onChange={setVerificationCode}
+                                busy={isVerifying}
+                                autoFocus
+                            />
 
                             <Button
                                 type="submit"
                                 className="w-full"
                                 isLoading={isVerifying}
-                                disabled={verificationCode.length !== 6}
+                                disabled={verificationCode.length !== ONE_TIME_CODE_LENGTH}
                             >
                                 {t('security:totp.verifyButton')}
                             </Button>
