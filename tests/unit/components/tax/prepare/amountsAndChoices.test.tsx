@@ -141,7 +141,7 @@ describe('BestStep', () => {
 describe('SummaryStep', () => {
     it('says what is due, what is already paid and what is left, box by box', () => {
         const prepared = preparedDeclaration({ income: [salary(40000, { taxWithheld: 1000 })] });
-        render(<SummaryStep prepared={prepared} onChange={vi.fn()} goTo={vi.fn()} />);
+        render(<SummaryStep profile={{}} prepared={prepared} onChange={vi.fn()} goTo={vi.fn()} />);
         expect(screen.getByText('tax:prepare.tax.withheld')).toBeInTheDocument();
         expect(screen.getByText('tax:prepare.summary.toPay')).toBeInTheDocument();
         expect(screen.getByText('1AJ')).toBeInTheDocument();
@@ -149,13 +149,13 @@ describe('SummaryStep', () => {
     });
 
     it('leaves out the explanation of a line with nothing in it', () => {
-        render(<SummaryStep prepared={preparedDeclaration({ income: [salary(40000)] })} onChange={vi.fn()} goTo={vi.fn()} />);
+        render(<SummaryStep profile={{}} prepared={preparedDeclaration({ income: [salary(40000)] })} onChange={vi.fn()} goTo={vi.fn()} />);
         expect(screen.getByText('tax:report.steps.prepare.netIncome')).toBeInTheDocument();
         expect(screen.queryByText('tax:report.steps.prepare.taxableIncome')).not.toBeInTheDocument();
     });
 
     it('does not give a total while the income is unknown', () => {
-        render(<SummaryStep prepared={preparedDeclaration()} onChange={vi.fn()} goTo={vi.fn()} />);
+        render(<SummaryStep profile={{}} prepared={preparedDeclaration()} onChange={vi.fn()} goTo={vi.fn()} />);
         expect(screen.getByText('tax:prepare.summary.incomplete')).toBeInTheDocument();
         expect(screen.queryByText('tax:prepare.summary.toPay')).not.toBeInTheDocument();
     });

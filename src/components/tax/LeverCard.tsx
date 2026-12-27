@@ -5,9 +5,10 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    Building2, ChevronDown, ExternalLink, FileWarning, Gem, Gift, HandCoins, Landmark, PiggyBank, Scale, Shield, TrendingDown, Wallet,
+    Building2, CalendarClock, ChevronDown, ExternalLink, FileWarning, Gem, Gift, HandCoins, Landmark, PiggyBank, Scale, Shield, TrendingDown, Wallet,
 } from 'lucide-react';
 import type { LeverCategory, LeverStatus, TaxLever } from '../../services/tax/engine/levers';
+import { formatLocalizedDay } from '../../utils/date';
 import { useReportFormat } from './TaxReportView';
 
 const CATEGORY_ICONS: Record<LeverCategory, React.ReactNode> = {
@@ -36,7 +37,7 @@ export const LeverCard: React.FC<{ lever: TaxLever; currency: string; onSimulate
     const [open, setOpen] = useState(lever.status === 'act');
     const values = params(lever.params);
     const base = `tax:levers.${lever.id}`;
-    const showDetail = lever.status !== 'info' && i18n.exists(`${base}.detail`);
+    const detail = lever.detailKey ?? (lever.status !== 'info' && i18n.exists(`${base}.detail`) ? 'detail' : null);
     const steps = t(`${base}.how`, values).split('\n').filter(Boolean);
     const panelId = `lever-${lever.id}`;
 
@@ -53,9 +54,15 @@ export const LeverCard: React.FC<{ lever: TaxLever; currency: string; onSimulate
                                 {t('tax:optimization.saving', { amount: money(lever.saving) })}
                             </span>
                         )}
+                        {lever.when && lever.status !== 'info' && (
+                            <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-brand/10 text-brand">
+                                <CalendarClock size={14} aria-hidden="true" />
+                                {t(`tax:optimization.when.${lever.when.kind}`, { date: formatLocalizedDay(lever.when.date, i18n.language, 'long') })}
+                            </span>
+                        )}
                     </div>
                     <p className="text-xs text-secondary leading-relaxed">{t(`${base}.text`, values)}</p>
-                    {showDetail && <p className="text-xs text-primary leading-relaxed font-medium">{t(`${base}.detail`, values)}</p>}
+                    {detail && <p className="text-xs text-primary leading-relaxed font-medium">{t(`${base}.${detail}`, values)}</p>}
                 </div>
             </div>
 

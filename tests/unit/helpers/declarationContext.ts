@@ -6,6 +6,7 @@ import type { TaxLine, TaxReport } from '../../../src/services/tax/engine/report
 import type { HouseholdMember, HouseholdYear } from '../../../src/services/tax/household/household';
 import type { ReturnPlan } from '../../../src/services/tax/jurisdictions/types';
 import type { TaxDocument } from '../../../src/services/tax/documents/taxDocumentService';
+import { recordsToKeep } from '../../../src/services/tax/records/records';
 import type { RentalYear } from '../../../src/services/tax/rental/rentalYear';
 import { getJurisdiction, type JurisdictionId } from '../../../src/services/tax/jurisdictions';
 
@@ -78,6 +79,7 @@ export function preparedDeclaration(input: ContextInput = {}): PreparedDeclarati
         report: context.report,
         properties: context.properties,
         institutions: context.institutions,
+        records: recordsToKeep(getJurisdiction(input.jurisdiction ?? 'FR').declaration.records, declaration, context, []),
     };
 }
 

@@ -106,7 +106,7 @@ export const positions: Position[] = [
     accountName: 'PEA'
   },
   {
-    id: '5',
+    id: '8',
     instrument: 'USD Savings',
     symbol: 'USD',
     quantity: 10000,
@@ -535,6 +535,9 @@ export function buildDemoAlerts(now: Date = new Date()): Alert[] {
       category: 'security',
       title: 'Mapping Issues',
       message: 'Review and resolve mapping issues for 3 imported transactions.',
+      titleKey: 'notifications:demo.mappingTitle',
+      messageKey: 'notifications:demo.mapping',
+      params: { number: 3 },
       date: daysAgoISO(1, 9, 30, now),
       read: false,
       archived: false,
@@ -547,6 +550,9 @@ export function buildDemoAlerts(now: Date = new Date()): Alert[] {
       category: 'portfolio',
       title: 'Dividend Received',
       message: 'You received $45.20 in dividends from AAPL.',
+      titleKey: 'notifications:demo.dividendTitle',
+      messageKey: 'notifications:demo.dividend',
+      params: { symbol: 'AAPL', amount: 45.2, currency: 'USD' },
       date: daysAgoISO(3, 14, 15, now),
       read: false,
       archived: false,

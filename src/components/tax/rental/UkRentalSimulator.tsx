@@ -1,16 +1,21 @@
 /**
  * Letting simulator for the United Kingdom (Epic E55 — TGLA-364): actual expenses or the property allowance for a let
  * home, rent-a-room for a lodger, with finance costs as a basic-rate credit and replaced furniture listed item by
- * item. A replacement without a receipt is kept out. Nothing is saved: the figures stay in the page.
+ * item. A replacement without a receipt is kept out. The figures can start from a home of the user; they stay in the
+ * page until saved.
  */
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle, Plus, Trash2 } from 'lucide-react';
 import { compareUkRental, type ReplacementItem, type UkRentalOutcome } from '../../../services/tax/jurisdictions/uk/rental';
 import { StepList, useReportFormat } from '../TaxReportView';
+import { sumOf } from '../../../services/tax/rental/rentalYear';
+import type { RentalSource } from '../../../services/tax/rental/rentalPrefill';
 import { AmountField, FIELD_CLASS, ResultRow } from './fields';
+import { RentalSourceBar } from './RentalSource';
 
 type UkLettingKind = 'let' | 'lodger';
+const KINDS: readonly UkLettingKind[] = ['let', 'lodger'];
 
 interface Props {
     taxYear: string;
@@ -27,6 +32,16 @@ export const UkRentalSimulator: React.FC<Props> = ({ taxYear, otherIncome: initi
     const [losses, setLosses] = useState(0);
     const [otherIncome, setOtherIncome] = useState(initialIncome);
     const [replacements, setReplacements] = useState<ReplacementItem[]>([]);
+
+    const startFrom = (source: RentalSource | null): void => {
+        const amounts = source?.amounts ?? {};
+        if (source) setKind(source.kind as UkLettingKind);
+        setRents(amounts.rents ?? 0);
+        setExpenses(sumOf(amounts, ['management', 'insurance', 'repairs', 'condominium', 'otherCosts']));
+        setFinanceCosts(amounts.loanInterest ?? 0);
+        setLosses(amounts.earlierLosses ?? 0);
+    };
+    const figures = { kind, amounts: { rents, otherCosts: expenses, loanInterest: financeCosts, earlierLosses: losses } };
 
     const comparison = useMemo(() => {
         try {
@@ -58,6 +73,7 @@ export const UkRentalSimulator: React.FC<Props> = ({ taxYear, otherIncome: initi
 
     return (
         <div className="space-y-5">
+            <RentalSourceBar jurisdiction="UK" taxYear={taxYear} kinds={KINDS} onPick={startFrom} figures={figures} />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <label className="flex flex-col gap-1 text-xs text-secondary">
                     {t('tax:optimization.rental.kind')}

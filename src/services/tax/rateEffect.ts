@@ -20,7 +20,7 @@ export async function rateEffect(change: RateChange, profile: FiscalProfile | un
     // Accepting an official value removes what the user had written for it
     const replaced = ({ jurisdiction, taxYear, path }: RateChange): boolean => jurisdiction === change.jurisdiction && taxYear === change.taxYear && path === change.path;
     const total = async (rates: readonly RateChange[]): Promise<number> =>
-        (await declarationService.load(change.taxYear, profile, undefined, rates)).returns.reduce((sum, item) => sum + item.total, 0);
+        (await declarationService.load(change.taxYear, profile, undefined, { rates })).returns.reduce((sum, item) => sum + item.total, 0);
     return {
         without: await total(change.state === 'applied' ? others : appliedChanges()),
         with: await total([...others.filter(other => !replaced(other)), { ...change, state: 'applied' }]),

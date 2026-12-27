@@ -377,21 +377,6 @@
     },
     "realEstate": {
         "legend": "Caractéristiques du bien",
-        "propertyType": "Type de bien",
-        "propertyTypes": {
-            "main_residence": "Résidence principale",
-            "rental": "Bien locatif",
-            "secondary": "Résidence secondaire",
-            "land": "Terrain",
-            "parking": "Parking ou box",
-            "scpi": "Parts de SCPI"
-        },
-        "dwelling": "Type de logement",
-        "dwellingAny": "Non précisé",
-        "dwellings": {
-            "apartment": "Appartement",
-            "house": "Maison"
-        },
         "commune": "Commune",
         "postalCode": "Code postal",
         "surface": "Surface habitable (m²)",
@@ -403,10 +388,13 @@
             "invalid_property_type": "Choisissez un type de bien.",
             "invalid_surface": "La surface doit être positive.",
             "invalid_amount": "Les frais de notaire et les travaux doivent être positifs.",
-            "invalid_postal_code": "Le code postal compte 5 chiffres.",
+            "invalid_postal_code": "Ce code postal n'est ni français (5 chiffres) ni britannique (comme SW1A 1AA).",
             "invalid_insee_code": "Le code Insee de la commune n'est pas valide.",
             "invalid_dwelling": "Choisissez appartement ou maison.",
-            "invalid_letting": "Ce type de location n'existe pas."
+            "invalid_letting": "Ce type de location n'existe pas.",
+            "invalid_use": "Choisissez un usage dans la liste.",
+            "invalid_tenancy": "Vérifiez la location : montants positifs, jour de 1 à 31, fin du bail après le début.",
+            "invalid_scpi": "Vérifiez les chiffres de la SCPI : prix positifs, pourcentages de 0 à 100."
         },
         "estimate": {
             "title": "Estimation automatique",
@@ -447,6 +435,57 @@
             "unfurnished": "Loué vide",
             "furnished": "Loué meublé",
             "tourist": "Location de courte durée (tourisme)"
+        },
+        "nature": "Nature du bien",
+        "natures": {
+            "apartment": "Appartement",
+            "house": "Maison",
+            "dwelling": "Logement (type non précisé)",
+            "land": "Terrain",
+            "parking": "Parking ou box",
+            "scpi": "Parts de SCPI"
+        },
+        "use": "Usage",
+        "useAny": "Non précisé",
+        "uses": {
+            "main_residence": "Résidence principale",
+            "secondary": "Résidence secondaire",
+            "long_let": "Loué à l'année",
+            "short_let": "Loué à la nuit",
+            "vacant": "Vide, sans locataire"
+        },
+        "tenancy": {
+            "legend": "Location",
+            "monthlyRent": "Loyer mensuel hors charges ({{currency}})",
+            "monthlyCharges": "Charges payées par le locataire ({{currency}})",
+            "dueDay": "Jour du loyer",
+            "leaseStart": "Début du bail",
+            "leaseEnd": "Fin du bail",
+            "bankLabel": "Nom du locataire sur le relevé",
+            "bankLabelHint": "Les virements qui contiennent ces mots sont comptés comme les loyers de ce bien.",
+            "nightlyRate": "Prix moyen d'une nuit ({{currency}})",
+            "occupancyPercent": "Nuits louées (%)",
+            "wholeHint": "Montants pour le bien entier : votre part est calculée ensuite."
+        },
+        "scpi": {
+            "managementCompany": "Société de gestion",
+            "subscriptionPrice": "Prix de souscription d'une part ({{currency}})",
+            "withdrawalPrice": "Prix de retrait d'une part ({{currency}})",
+            "distributionRatePercent": "Taux de distribution (%)",
+            "foreignSharePercent": "Part des loyers venant de l'étranger (%)",
+            "entitlementMonths": "Délai avant le premier revenu (mois)",
+            "holding": "Mode de détention",
+            "holdingAny": "Non précisé",
+            "holdings": {
+                "direct": "En direct",
+                "life_insurance": "Dans une assurance vie",
+                "bare_ownership": "En nue-propriété"
+            },
+            "holdingHints": {
+                "direct": "Les revenus sont imposés comme des loyers (revenus fonciers), pas comme des dividendes.",
+                "life_insurance": "Rien à déclarer chaque année : l'impôt se calcule au retrait du contrat.",
+                "bare_ownership": "Aucun revenu, donc aucun impôt, tant que l'usufruit n'est pas revenu vers vous."
+            }
         }
     },
     "objects": {

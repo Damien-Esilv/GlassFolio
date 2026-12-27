@@ -17,7 +17,7 @@ import { PropertyEstimatePanel } from './PropertyEstimatePanel';
 import { PreciousSaleTaxPanel } from './PreciousSaleTaxPanel';
 import { WatchPricePanel } from './WatchPricePanel';
 import { AssetDetailsFields, useAssetDetailsForm } from './AssetDetailsForm';
-import { isDwelling } from '../../services/portfolio/realEstate';
+import { isDwelling, isFrenchPostalCode } from '../../services/portfolio/realEstate';
 import { availableValuationModes, defaultValuationMode, isMarketValued, valuationModeOf } from '../../services/portfolio/valuationMode';
 import { isValidInterval, reminderOf, reminderToStore, remindersApply } from '../../services/portfolio/revaluationReminders';
 import { RevaluationReminderField, reminderChoiceFrom, type ReminderChoice } from './RevaluationReminderField';
@@ -204,7 +204,7 @@ export const EditAssetModal: React.FC<EditAssetModalProps> = ({ position, onClos
 
                 {showHistory && instrument ? (
                     <>
-                        {builtDetails?.ok && builtDetails.details.kind === 'real_estate' && isDwelling(builtDetails.details.propertyType) && (
+                        {builtDetails?.ok && builtDetails.details.kind === 'real_estate' && isDwelling(builtDetails.details.nature) && (!builtDetails.details.postalCode || isFrenchPostalCode(builtDetails.details.postalCode)) && (
                             <PropertyEstimatePanel
                                 instrument={instrument}
                                 details={builtDetails.details}

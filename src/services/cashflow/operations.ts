@@ -98,6 +98,8 @@ export interface CashflowDataset {
     institutes: readonly Institute[];
     settings: CashflowSettings;
     rules: readonly CategorizationRule[];
+    /** Names that pay a rent of the portfolio, as typed on the properties */
+    rentPayers?: readonly string[];
     annotations: readonly CashflowAnnotation[];
     customCategories: readonly CustomCashflowCategory[];
     /** Rate to the base currency for each currency met (missing = 1) */
@@ -141,7 +143,8 @@ export function buildCashflowOperations(data: CashflowDataset): CashflowOperatio
         ...CASHFLOW_CATEGORIES.map(c => c.id),
         ...data.customCategories.map(c => c.id),
     ]);
-    const ctx = { annotations, rules: sortRules(data.rules), transfers, knownCategoryIds };
+    const rentPayers = (data.rentPayers ?? []).map(normalizeText).filter(Boolean);
+    const ctx = { annotations, rules: sortRules(data.rules), transfers, rentPayers, knownCategoryIds };
 
     const operations: CashflowOperation[] = [];
     for (const op of raw) {

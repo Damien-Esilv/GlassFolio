@@ -18,6 +18,8 @@ import type { UkParams } from '../../registry/schema';
 import { capitalGainsTax } from './capitalGainsTax';
 import { sharesAllowance, ukHousehold } from './household';
 import { computeUkBill, type MarriageAllowanceClaim, type UkBill, type UkYear } from './incomeTax';
+import { ukNotice } from './notice';
+import { ukRecords } from './records';
 import { ukRentalReturn, type UkRentalMethod } from './rentalReturn';
 
 type FieldRule = readonly [concept: string, step: DeclarationField['step'], kind?: DeclarationField['kind']];
@@ -85,8 +87,12 @@ export const ukDeclaration: DeclarationSpec = {
         { kind: 'uk_p45', concepts: [] },
         { kind: 'uk_rental_statement', concepts: [] },
         { kind: 'uk_mortgage_interest', concepts: [] },
+        { kind: 'uk_sa302', concepts: [] },
+        { kind: 'uk_p800', concepts: [] },
     ],
     officialUrls: { file: 'https://www.gov.uk/log-in-file-self-assessment-tax-return', firstTime: 'https://www.gov.uk/register-for-self-assessment' },
+    notice: ukNotice,
+    records: ukRecords,
     spotted: {},
 
     build(context) {

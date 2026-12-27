@@ -11,6 +11,7 @@
     "emptyDesc": "Rien de nouveau. Les alertes apparaîtront ici.",
     "allTab": "Toutes",
     "unreadTab": "Non lues",
+    "unread": "Non lue",
     "markAllAsRead": "Tout marquer comme lu",
     "viewAll": "Voir tout le centre de notifications",
     "deleteAlert": "Supprimer la notification",
@@ -114,19 +115,19 @@
     "plAbove": "La plus-value latente de {{symbol}} ({{percent, number(maximumFractionDigits: 1)}} %) dépasse {{threshold, number(maximumFractionDigits: 1)}} %.",
     "plBelow": "Le résultat latent de {{symbol}} ({{percent, number(maximumFractionDigits: 1)}} %) est sous le seuil de {{threshold, number(maximumFractionDigits: 1)}} %.",
     "dormantCashTitle": "Liquidités dormantes élevées",
-    "dormantCash": "{{percent, number(maximumFractionDigits: 1)}} % de votre patrimoine ({{amount}} {{currency}}) n'est pas investi. Pensez à le déployer selon votre allocation cible.",
+    "dormantCash": "{{percent, number(maximumFractionDigits: 1)}} % de votre patrimoine ({{amount}}) n'est pas investi. Pensez à le déployer selon votre allocation cible.",
     "taxFilingTitle": "Déclaration de revenus {{year}}",
     "taxFiling": "Elle est à faire en ligne au plus tard le {{deadline}}.",
     "goalReachedTitle": "Objectif atteint : {{goal}}",
-    "goalReached": "Vous avez atteint votre objectif de {{target}} {{currency}}.",
+    "goalReached": "Vous avez atteint votre objectif de {{target}}.",
     "questRewardTitle": "Récompense de quête disponible",
     "questReward": "Votre quête est terminée : réclamez vos +{{xp}} XP.",
     "budgetOverTitle": "Budget dépassé",
-    "budgetOver": "{{category}} : {{spent}} {{currency}} dépensés ce mois-ci, au-delà du plafond de {{limit}} {{currency}}.",
+    "budgetOver": "{{category}} : {{spent}} dépensés ce mois-ci, au-delà du plafond de {{limit}}.",
     "newSubscriptionTitle": "Nouvel abonnement détecté",
-    "newSubscription": "{{merchant}} revient régulièrement : {{amount}} {{currency}} à chaque fois.",
+    "newSubscription": "{{merchant}} revient régulièrement : {{amount}} à chaque fois.",
     "priceRiseTitle": "Hausse de prix",
-    "priceRise": "{{merchant}} a augmenté de {{percent}} % : {{amount}} {{currency}} désormais.",
+    "priceRise": "{{merchant}} a augmenté de {{percent}} % : {{amount}} désormais.",
     "revaluationTitle": "Une valeur à mettre à jour",
     "revaluation_one": "{{asset}} a été évalué il y a {{count}} mois.",
     "revaluation_other": "{{asset}} a été évalué il y a {{count}} mois.",
@@ -134,9 +135,11 @@
     "stonesValueTitle": "Des pierres sans valeur",
     "stonesValue": "{{asset}} ne compte que son métal : ajoutez la valeur de ses pierres.",
     "renegotiationTitle": "Renégociation à étudier",
-    "renegotiation": "{{loan}} : environ {{gain}} {{currency}} d'économie à {{rate}} %, frais déduits.",
+    "renegotiation": "{{loan}} : environ {{gain}} d'économie à {{rate, number(minimumFractionDigits: 2)}} %, frais déduits.",
     "taxOpeningTitle": "Déclaration de revenus {{year}} ouverte",
-    "taxOpening": "Vous pouvez la préparer dès maintenant et l'envoyer jusqu'au {{deadline}}."
+    "taxOpening": "Vous pouvez la préparer dès maintenant et l'envoyer jusqu'au {{deadline}}.",
+    "rentMissingTitle": "Loyer non reçu",
+    "rentMissing": "{{property}} : {{amount}} étaient attendus le {{deadline}}. Dites ce qui s'est passé."
   },
   "quickActions": {
     "revaluation_keep": "Garder la valeur",
@@ -215,6 +218,12 @@
       "message": "Votre compte a été ouvert depuis un appareil jamais vu auparavant."
     },
     "notMeAction": "Ce n’était pas moi ?"
+  },
+  "demo": {
+    "mappingTitle": "Titres à vérifier",
+    "mapping": "{{number}} opérations importées ne sont pas reliées à un titre. Vérifiez-les.",
+    "dividendTitle": "Dividende reçu",
+    "dividend": "{{symbol}} vous a versé {{amount}} de dividendes."
   },
   "release": {
     "title": "GlassFolio {{version}} est disponible",

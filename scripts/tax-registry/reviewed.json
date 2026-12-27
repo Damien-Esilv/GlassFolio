@@ -145,6 +145,16 @@
       "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.charges_deductibles.accueil_personne_agee.plafond",
       "officialCheckedUpTo": "2025-02-25",
       "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "furnishedLetting.longTermThreshold",
+      "registry": 83600,
+      "official": 77700,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bic.services.plafond",
+      "officialCheckedUpTo": "2025-11-14",
+      "reason": "OpenFisca still has the threshold of 2023 to 2025: Service-Public (F32744, checked on 15 April 2026) gives 83 600 € for receipts of 2026. The app never replaces a value with an older one."
     }
   ]
 }

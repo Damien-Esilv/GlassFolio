@@ -23,8 +23,10 @@ import { ICON_SIZE } from '../../constants/icons';
 import {
     debtCurve,
     paymentBreakdown,
-    debtRatio,
+    BANK_RENT_SHARE,
+    bankDebtRatio,
     monthlyPayments,
+    type CashflowIncome,
     type ToDisplay,
     liabilityService,
     repaidShare,
@@ -37,6 +39,7 @@ import {
     type NetWorthSummary,
 } from '../../services/liabilities/liabilityService';
 import { buildSchedule, nextPayment, paymentDate } from '../../services/liabilities/amortization';
+import { rentService } from '../../services/portfolio/rentService';
 import { cashflowService } from '../../services/cashflow/cashflowService';
 import type { PaymentStatus } from '../../services/liabilities/cashflowLink';
 import type { RecurringSeries } from '../../types/cashflow';
@@ -218,7 +221,9 @@ const Liabilities: React.FC = () => {
     const [netWorth, setNetWorth] = useState<NetWorthSummary | null>(null);
     /** Income typed by the user (overrides the cash flow), and the cash flow's own figure */
     const [typedIncome, setTypedIncome] = useState<number | null>(null);
-    const [cashflowIncome, setCashflowIncome] = useState<number | null>(null);
+    const [cashflowIncome, setCashflowIncome] = useState<CashflowIncome | null>(null);
+    /** Rents of the let properties (Epic E57), when the income is typed and the cash flow shows none */
+    const [leaseRents, setLeaseRents] = useState(0);
     const [incomeDraft, setIncomeDraft] = useState<string | null>(null);
     const [form, setForm] = useState<FormState | null>(null);
     const [formError, setFormError] = useState<LiabilityError | null>(null);
@@ -241,13 +246,17 @@ const Liabilities: React.FC = () => {
         void reload();
         void liabilityService.getMonthlyIncome().then(setTypedIncome);
         void liabilityService.getCashflowIncome(baseCurrency).then(setCashflowIncome);
+        void Promise.all([rentService.list(), liabilityService.getConverter(baseCurrency)]).then(([list, convert]) => setLeaseRents(list.reduce((sum, item) => sum + convert(item.balance.rent, item.currency), 0)));
         void liabilityService.getMarketRate().then(setMarket);
         void cashflowService.listCashAccounts().then(list => setAccounts(list.map(item => ({ id: item.id, name: item.instituteName ? `${item.instituteName} · ${item.name}` : item.name }))));
     }, [reload, baseCurrency]);
 
     const loans = useMemo(() => overviews ?? [], [overviews]);
-    const income = typedIncome ?? cashflowIncome;
-    const ratio = useMemo(() => (income ? debtRatio(loans, income, toDisplay) : null), [loans, income, toDisplay]);
+    const cashflowTotal = cashflowIncome && cashflowIncome.other + cashflowIncome.rents;
+    // An income typed by hand is without the rents: they are added from the cash flow, else from the leases
+    const rents = Math.round(cashflowIncome?.rents || (typedIncome !== null ? leaseRents : 0));
+    const income = typedIncome ?? cashflowTotal;
+    const ratio = useMemo(() => bankDebtRatio(loans, typedIncome ?? cashflowIncome?.other ?? 0, rents, toDisplay), [loans, typedIncome, cashflowIncome, rents, toDisplay]);
     // The capital-due card follows the selection (TGLA-337): one loan once it is opened, every loan otherwise.
     // Net worth and the debt ratio stay household-wide.
     const scoped = useMemo(() => {
@@ -604,6 +613,11 @@ const Liabilities: React.FC = () => {
                                                 ? t('liabilities:incomeSource.typed')
                                                 : cashflowIncome !== null ? t('liabilities:incomeSource.cashflow') : t('liabilities:incomeSource.none')}
                                         </p>
+                                        {rents > 0 && (
+                                            <p className="text-xs text-tertiary">
+                                                {t(typedIncome !== null ? 'liabilities:incomeSource.rentsAdded' : 'liabilities:incomeSource.rentsIncluded', { rents: money(rents), percent: Math.round(BANK_RENT_SHARE * 100) })}
+                                            </p>
+                                        )}
                                         <div className="flex flex-wrap gap-x-4 gap-y-1">
                                             {incomeDraft === null && (
                                                 <button type="button" className="text-xs font-semibold text-brand hover:underline" onClick={() => setIncomeDraft(income ? String(income) : '')}>
@@ -612,7 +626,7 @@ const Liabilities: React.FC = () => {
                                             )}
                                             {typedIncome !== null && cashflowIncome !== null && (
                                                 <button type="button" className="text-xs font-semibold text-brand hover:underline" onClick={() => void switchToCashflowIncome()}>
-                                                    {t('liabilities:incomeSource.useCashflow', { amount: money(cashflowIncome) })}
+                                                    {t('liabilities:incomeSource.useCashflow', { amount: money(cashflowTotal ?? 0) })}
                                                 </button>
                                             )}
                                         </div>
@@ -628,6 +642,7 @@ const Liabilities: React.FC = () => {
                             loan={selected.liability}
                             market={market}
                             accounts={accounts}
+                            assets={instruments}
                             money2={money2}
                             date={date}
                             onClose={() => setSelectedId(null)}
@@ -668,6 +683,8 @@ interface DetailProps {
     loan: Liability;
     market: MarketRate | null;
     accounts: Array<{ id: string; name: string }>;
+    /** Assets of the portfolio, by id and name */
+    assets: Array<[string, string]>;
     money2: (value: number, currency: string) => string;
     date: (day: string) => string;
     onClose: () => void;
@@ -676,7 +693,7 @@ interface DetailProps {
 
 type EventKind = 'rate' | 'early_repayment' | 'insurance';
 
-const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, date, onClose, onChanged }) => {
+const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, assets, money2, date, onClose, onChanged }) => {
     const { t } = useTranslation();
     const [showAll, setShowAll] = useState(false);
     const [eventKind, setEventKind] = useState<EventKind>('rate');
@@ -740,6 +757,11 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, dat
         await onChanged();
     };
 
+    const linkAsset = async (instrumentId: string): Promise<void> => {
+        await liabilityService.linkToAsset(loan.id, instrumentId || null);
+        await onChanged();
+    };
+
     const simulate = (): void => {
         const amount = num(simAmount);
         if (simMode !== 'full' && !(amount > 0)) return;
@@ -782,6 +804,15 @@ const LoanDetail: React.FC<DetailProps> = ({ loan, market, accounts, money2, dat
                     <button type="button" className={ghostButton} onClick={onClose} aria-label={t('liabilities:detail.close')}><X size={16} /></button>
                 </div>
             </header>
+
+            {assets.length > 0 && (
+                <label className="block max-w-sm"><span className={label}>{t('liabilities:form.linked')}</span>
+                    <select className={field} value={loan.linkedInstrumentId ?? ''} onChange={event => void linkAsset(event.target.value)}>
+                        <option value="">{t('liabilities:form.none')}</option>
+                        {assets.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                    </select>
+                </label>
+            )}
 
             {advice && (
                 <p className={`rounded-lg px-3 py-2 text-sm ${advice.worthwhile ? `${THEME_INTENT.positive.bgSubtle} ${THEME_INTENT.positive.text}` : 'bg-subtle text-secondary'}`} data-testid="renegotiation">

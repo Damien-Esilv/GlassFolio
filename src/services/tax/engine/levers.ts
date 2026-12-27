@@ -4,7 +4,9 @@
  * would save when that can be computed. Texts live under `tax:levers.<id>` (title, text, how); every amount and rate
  * in `params` comes from the registry or from the user's data.
  */
+import type { PropertyKind, ScpiHolding } from '../../../types/assetDetails';
 import type { HouseholdYear } from '../household/household';
+import type { PersonEarnedIncome } from './earnedIncome';
 import type { TaxReport } from './report';
 import type { TaxAssetClass } from './transactions';
 
@@ -43,11 +45,19 @@ export interface LeverHoldings {
 export const LEVER_GROUPS = ['personal', 'holdings', 'inPlace', 'discover'] as const;
 export type LeverGroup = typeof LEVER_GROUPS[number];
 
+export interface LeverDate {
+    kind: 'before' | 'from';
+    /** YYYY-MM-DD */
+    date: string;
+}
+
 export interface TaxLever {
     id: string;
     category: LeverCategory;
     status: LeverStatus;
     params?: Record<string, string | number>;
+    /** Text about the user's own figures to show whatever the status; `detail` otherwise, when there is something to do */
+    detailKey?: string;
     /** Tax that could be saved, in the report's currency, when it can be computed */
     saving?: number;
     legalRef?: string;
@@ -58,6 +68,8 @@ export interface TaxLever {
     concerns?: LeverConcerns;
     /** The user already uses it (an account open, a clock running): nothing to do but follow the dates */
     inPlace?: boolean;
+    /** The day it hangs on (TGLA-402): the last one to act, or the first one worth waiting for */
+    when?: LeverDate;
 }
 
 /** A position held today, valued in the report's currency */
@@ -82,6 +94,15 @@ export interface LeverAccount {
     paidInTotal: number;
 }
 
+/** A property held, with what is left to pay on the loans linked to it; amounts for the user's share. */
+export interface LeverProperty {
+    kind: PropertyKind;
+    value: number;
+    debt: number;
+    /** SCPI parts only */
+    holding?: ScpiHolding;
+}
+
 export interface LeverContext {
     report: TaxReport;
     profile: object;
@@ -93,8 +114,12 @@ export interface LeverContext {
     yearEnd: string;
     positions: readonly LeverPosition[];
     accounts: readonly LeverAccount[];
+    properties?: readonly LeverProperty[];
     /** The user's household that year, when it is filled in */
     household?: HouseholdYear | null;
+    /** Earned income of the year so far, person by person, and their dates of birth */
+    people?: readonly PersonEarnedIncome[];
+    birthDates?: Readonly<Record<string, string>>;
 }
 
 /** Levers to act on first, then the largest saving, then the rest in their catalogue order. */
@@ -106,6 +131,13 @@ export function sortLevers(levers: readonly TaxLever[]): TaxLever[] {
             || (right.lever.saving ?? 0) - (left.lever.saving ?? 0)
             || left.index - right.index)
         .map(item => item.lever);
+}
+
+/** What has a date and concerns the user: the nearest first, then the largest saving */
+export function datedLevers(levers: readonly TaxLever[]): TaxLever[] {
+    return levers
+        .filter(lever => lever.when && lever.status !== 'info')
+        .sort((left, right) => (left.when?.date ?? '').localeCompare(right.when?.date ?? '') || (right.saving ?? 0) - (left.saving ?? 0));
 }
 
 /** The lever is about something the user holds */
@@ -146,3 +178,15 @@ export function addMonths(day: string, months: number): string {
 
 /** Same day `years` later (29 February falls back to 28) */
 export const addYears = (day: string, years: number): string => addMonths(day, years * 12);
+
+export const dayAfter = (day: string): string => new Date(Date.parse(`${day.slice(0, 10)}T00:00:00Z`) + 24 * 3600 * 1000).toISOString().slice(0, 10);
+
+/** Months before the end of the tax year when it is worth asking whether to sell now or in the next one */
+const CLOSING_MONTHS = 2;
+/** Months ahead of a plan's maturity when waiting for it is worth a word */
+const MATURING_MONTHS = 12;
+
+export const yearIsClosing = ({ yearOpen, today, yearEnd }: LeverContext): boolean => yearOpen && today >= addMonths(yearEnd, -CLOSING_MONTHS);
+export const maturesSoon = (date: string, today: string): boolean => date > today && date <= addMonths(today, MATURING_MONTHS);
+/** `useful`: there is something to do before the tax year ends */
+export const beforeYearEnd = ({ yearOpen, yearEnd }: LeverContext, useful: boolean): Pick<TaxLever, 'when'> => (yearOpen && useful ? { when: { kind: 'before', date: yearEnd } } : {});

@@ -160,7 +160,13 @@
             "withoutInvoice_one": "{{count}} item without an invoice is left out of the real regime.",
             "withoutInvoice_other": "{{count}} items without an invoice are left out of the real regime.",
             "withoutReceipt_one": "{{count}} item without a receipt is left out.",
-            "withoutReceipt_other": "{{count}} items without a receipt are left out."
+            "withoutReceipt_other": "{{count}} items without a receipt are left out.",
+            "startFrom": "Start from",
+            "fromSheet": "Figures from your {{year}} rent record. Change them here to try things out: the record stays as it is.",
+            "fromApp": "Figures found in your accounts and your loan for {{year}}. Fill in what is missing.",
+            "saveSheet": "Save to my {{year}} rent",
+            "sheetSaved": "Saved to your {{year}} rent, without the list of items.",
+            "sheetFailed": "It could not be saved. Check the amounts."
         },
         "cashflowCredits": {
             "title": "Reductions and credits spotted in {{year}}",
@@ -198,6 +204,12 @@
                 "show_other": "Show the {{count}} levers",
                 "hide": "Hide"
             }
+        },
+        "datedTitle": "Through the year",
+        "datedSubtitle": "What hangs on a date: what is left to use, and what is worth waiting for. The nearest first.",
+        "when": {
+            "before": "Until {{date}}",
+            "from": "From {{date}}"
         }
     },
     "guide": {
@@ -577,7 +589,8 @@
                 "ukMarriageAllowance": "{{rate}} of {{transfer}}, received from your partner.",
                 "ukChildBenefitCharge": "Your adjusted income is {{income}}, above {{threshold}}.",
                 "ukCapitalGains": "Worked out on the year's sales.",
-                "socialNotCollected": "Under {{threshold}}, the social contributions are not collected."
+                "socialNotCollected": "Under {{threshold}}, the social contributions are not collected.",
+                "treatyCredit": "{{income}} of rents already taxed abroad: France cancels its tax on them, but counts them for the rate of the rest."
             }
         },
         "segments": {
@@ -869,7 +882,10 @@
                 "N": "Attached children with a family of their own",
                 "X": "Date of the marriage or Pacs",
                 "Y": "Date of the divorce, separation or end of the Pacs",
-                "Z": "Date of the death of the spouse"
+                "Z": "Date of the death of the spouse",
+                "4BK": "Of which foreign rents already taxed there (micro-foncier)",
+                "4BL": "Of which foreign rents already taxed there (actual-cost regime)",
+                "8TK": "Foreign income with a credit equal to the French tax"
             },
             "2042-C": {
                 "3AN": "Net gain on digital assets",
@@ -962,7 +978,7 @@
                 "12": "Tax taken off those pensions",
                 "15": "Jobseeker’s Allowance",
                 "19": "Tax taken off other income",
-                "TR 4 · 1": "Payments to pension schemes (relief at source)",
+                "TR 4 · 1": "Payments to pension schemes (relief at source), basic rate tax included",
                 "TR 4 · 5": "Gift Aid payments",
                 "TR 5 · 1": "Child Benefit received",
                 "TR 5 · 2": "Number of children (Child Benefit)"
@@ -1015,7 +1031,11 @@
                 "230": "Adjustment of last year's condominium charges",
                 "240": "Total costs",
                 "250": "Loan interest",
-                "263": "Result of the property"
+                "263": "Result of the property",
+                "111": "SCPI parts: gross income",
+                "112": "SCPI parts: costs",
+                "113": "SCPI parts: loan interest",
+                "114": "SCPI parts: result"
             },
             "SA102": {
                 "1": "Pay (from your P60 or P45)",
@@ -1258,7 +1278,9 @@
         "frWealthTaxThreshold": {
             "title": "Real estate wealth tax (IFI)",
             "text": "The IFI only applies to households whose net real estate is worth more than {{threshold}} on 1 January. Debts tied to the property (loans, works) are deducted, the main home has an allowance and business property is exempt.",
-            "how": "Value your property on 1 January and deduct the loans outstanding.\nAbove the threshold, declare the IFI with your income tax return (form 2042-IFI)."
+            "how": "Value your property on 1 January and deduct the loans outstanding.\nAbove the threshold, declare the IFI with your income tax return (form 2042-IFI).",
+            "due": "Your properties are worth {{net}} once {{debts}} of loans is deducted, and the {{allowanceRate}} allowance on the main residence: that is more than {{threshold}}. The property wealth tax would be about {{tax}}, with today's values.",
+            "below": "Your properties are worth {{net}} once {{debts}} of loans is deducted, and the {{allowanceRate}} allowance on the main residence. The property wealth tax only starts above {{threshold}} on 1 January: nothing to declare."
         },
         "frForeignTaxCredit": {
             "title": "Foreign tax withheld on your income",
@@ -1371,7 +1393,9 @@
             "title": "Student job, apprenticeship, internship: part of it is tax-free",
             "text": "Pay from a student job is exempt up to {{job}} a year, if you were {{age}} or under on 1 January. For an apprenticeship or an internship with an agreement, the limit is {{training}}. You only declare what is above. The pre-filled return often shows the full pay.",
             "how": "In “Prepare my return”, say what each pay is.\nCheck the pre-filled amount on impots.gouv.fr and replace it with the one the app gives.\nKeep your certificate of enrolment and your payslips.",
-            "detail": "“Student job” limit: all your employers of the year count together."
+            "detail": "“Student job” limit: all your employers of the year count together.",
+            "room": "Student job this year: {{earned}}. You can still earn {{room}} tax-free.",
+            "reached": "Student job this year: {{earned}}. The limit is reached: {{over}} is added to your taxable income."
         },
         "frFileWithoutIncome": {
             "title": "File a return even without income",
@@ -1412,6 +1436,29 @@
             "title": "Claim back tax you overpaid",
             "text": "Students pay tax like everyone else, but nothing is due under {{allowance}} of income a year. A summer or part-time job often leaves tax to claim back.",
             "how": "Look at the tax taken off on your P60 or P45.\nClaim the refund on GOV.UK.\nYou have four years after the end of the tax year."
+        },
+        "frPerAge": {
+            "title": "PER: no deduction from age {{age}}",
+            "text": "Since 1 January 2026, payments made from age {{age}} on no longer come off taxable income. Your PER stays open and its money is still yours.",
+            "how": "Look at life insurance or a savings account for the money you meant to pay in.\nIf you had set up automatic payments, ask yourself whether to stop them."
+        },
+        "frSellNextYear": {
+            "title": "Sell in December or wait for January",
+            "text": "A gain counts in the year of the sale. Sold in December {{year}}, it is declared in spring {{nextYear}}; sold in January {{nextYear}}, in spring {{declared}}. The tax is put off by a year, not reduced.",
+            "how": "If you meant to sell before the end of the year, ask yourself whether the sale can wait for January.\nFor cryptoassets, the yearly sales threshold also starts again on 1 January.\nThe price can fall in the meantime: tax should not be the only reason to wait.",
+            "detail": "Latent gains on your taxable accounts: {{gain}}."
+        },
+        "ukSellNextYear": {
+            "title": "Exempt amount used up: wait for 6 April to sell",
+            "text": "The annual exempt amount of {{exempt}} is used up for this tax year. A gain made from {{date}} counts in the next one, with a new exempt amount. The saving assumes the amount and the {{rate}} rate stay the same.",
+            "how": "If the sale can wait, make it from {{date}}.\nYou can also sell part now and part afterwards.\nThe price can fall in the meantime: tax should not be the only reason to wait.",
+            "detail": "Latent gains on your taxable accounts: {{gain}}."
+        },
+        "ukAllowanceRoom": {
+            "title": "What you can still earn without Income Tax",
+            "text": "Each tax year, the first {{allowance}} of income is not taxed. What is unused is not carried forward. National Insurance has its own thresholds, worked out on each pay.",
+            "how": "Compare this amount with the pay left until {{date}}.\nIf your employer still takes tax off, check your tax code on GOV.UK.\nTax taken off in excess can be claimed back after the end of the tax year.",
+            "detail": "Income known this year: {{earned}}. You have {{room}} left before any Income Tax."
         }
     },
     "guideTopics": {
@@ -1467,7 +1514,7 @@
         "frPer": {
             "title": "Retirement savings plan (PER)",
             "summary": "Contributions to a PER are deducted from taxable income up to a yearly cap; the money is taxed on the way out.",
-            "rules": "Each voluntary contribution lowers the year's taxable income, up to the « retirement savings » cap printed on your tax notice.\nUnused cap of the previous three years adds to it; a married or PACS couple can pool their caps.\nThe saving depends on your marginal rate: the higher it is, the more the deduction is worth.\nOn exit, the capital from deducted contributions is taxed on the scale, and the gains at the flat tax.\nThe money is locked until retirement, except to buy a main home and in hardship cases.\nYou can waive the deduction on the way in: the exit is then taxed less.",
+            "rules": "Each voluntary contribution lowers the year's taxable income, up to the « retirement savings » cap printed on your tax notice.\nUnused cap of the previous three years adds to it (five years from 2026 income on); a married or PACS couple can pool their caps.\nThe saving depends on your marginal rate: the higher it is, the more the deduction is worth.\nOn exit, the capital from deducted contributions is taxed on the scale, and the gains at the flat tax.\nThe money is locked until retirement, except to buy a main home and in hardship cases.\nYou can waive the deduction on the way in: the exit is then taxed less.",
             "declare": "Find your cap on the tax notice, section « plafond épargne retraite ».\nPay in before 31 December to deduct for the year.\nDeclare contributions in box 6NS (6NT for the spouse, 6NU for a dependant).\nTo pool the couple's caps, tick box 6QR.",
             "pitfalls": "Paying in above the cap: the excess is not deductible.\nDeducting when your marginal rate in retirement will be just as high: the benefit vanishes on exit.\nForgetting to declare the contributions: the deduction is not automatic."
         },
@@ -1907,7 +1954,7 @@
             "half": "Half of it goes on this return"
         },
         "intro": {
-            "FR": "One record per home you let. Count the rent received in the year, without the charges the tenant pays.",
+            "FR": "One record per home you let. Count the rent received in the year: without the charges the tenant pays for an unfurnished home, with them for a furnished one.",
             "UK": "One record per home you let. Count the rent of the tax year."
         },
         "add": "Add a home",
@@ -1925,7 +1972,8 @@
             "touristClassified": "Classified holiday let",
             "touristUnclassified": "Unclassified holiday let",
             "let": "Property let",
-            "lodger": "Room let in your home"
+            "lodger": "Room let in your home",
+            "scpi": "SCPI parts"
         },
         "holder": "Whose is it?",
         "fields": {
@@ -1939,8 +1987,9 @@
             "loanInterest": "Loan interest",
             "loanInsurance": "Loan insurance",
             "otherCosts": "Other costs",
-            "propertyPrice": "Price of the home, without the land",
-            "earlierLosses": "Losses from earlier years"
+            "propertyPrice": "Price of the property (notary fees included)",
+            "earlierLosses": "Losses from earlier years",
+            "foreignIncome": "Of which foreign rents already taxed there"
         },
         "fromBank": "Look in my bank operations",
         "fromLoan": "Interest of {{name}}",
@@ -1955,7 +2004,8 @@
             "invalid_kind": "Choose a type of letting.",
             "invalid_year": "This year cannot be saved.",
             "invalid_amount": "One of the amounts is not valid."
-        }
+        },
+        "prefilled": "Filled in with what the app already knows: rent from your bank, linked loan, purchase price. Check it before saving."
     },
     "documents": {
         "title": "Documents that concern you",
@@ -1972,14 +2022,17 @@
         "kinds": {
             "fr_payslip": "December payslip",
             "fr_prefilled": "Pre-filled return",
-            "fr_assessment": "Last year's tax notice",
+            "fr_assessment": "Tax notice",
             "fr_ifu": "Tax statement of a bank or broker (IFU)",
             "fr_rental_statement": "Letting agent's statement",
             "fr_loan_interest": "Loan interest certificate",
             "uk_p60": "P60",
             "uk_p45": "P45",
             "uk_rental_statement": "Letting agent's annual statement",
-            "uk_mortgage_interest": "Mortgage interest statement"
+            "uk_mortgage_interest": "Mortgage interest statement",
+            "fr_scpi_statement": "SCPI tax statement",
+            "uk_sa302": "SA302 (calculation of your return)",
+            "uk_p800": "P800 (tax calculation letter)"
         },
         "where": {
             "fr_payslip": "Last payslip of the year, with the taxable total.",
@@ -1991,7 +2044,10 @@
             "uk_p60": "Given by your employer by 31 May.",
             "uk_p45": "Given by the employer you left.",
             "uk_rental_statement": "Ask your letting agent for it.",
-            "uk_mortgage_interest": "In your account at your lender."
+            "uk_mortgage_interest": "In your account at your lender.",
+            "fr_scpi_statement": "Sent every spring by the management company.",
+            "uk_sa302": "On GOV.UK, in your Self Assessment account, 72 hours after filing.",
+            "uk_p800": "Sent by HMRC between June and the end of November, if you are employed or get a pension."
         },
         "copy": "Copy figures",
         "copyHint": "Copy the amounts from the document. Leave empty what is not there.",
@@ -2001,8 +2057,6 @@
         "otherInstitution": "Another institution",
         "issuer": "Name of the institution",
         "facts": {
-            "referenceIncome": "Reference tax income",
-            "shares": "Number of shares",
             "propertyDeficits": "Property losses carried forward",
             "retirementCap": "Your retirement savings limit",
             "retirementCapPartner": "Your partner's retirement savings limit",
@@ -2121,7 +2175,9 @@
             "ukChildBenefitPartner": "You have children and two high incomes: whichever of you earns more pays back the Child Benefit. By your figures, it is not you.",
             "attachedFamily": "Your parents write {{count}} in box N and deduct {{allowance}} from their income, instead of an extra share. Give them a signed request to be attached.",
             "windfallsToDeclare_one": "One sum received still has to be declared separately, on its own form.",
-            "windfallsToDeclare_other": "{{count}} sums received still have to be declared separately, each on its own form."
+            "windfallsToDeclare_other": "{{count}} sums received still have to be declared separately, each on its own form.",
+            "scpiNote": "Your only property income comes from SCPI parts ({{names}}): no form 2044. Attach a note with the name and address of each company, its income and your loan interest.",
+            "retirementAge": "From {{age}}, payments into a PER are no longer deductible: the app does not count them. Leave this box empty."
         },
         "choices": {
             "saving": "{{amount}} less",
@@ -2304,7 +2360,8 @@
             "ukMarriageAllowance": "Marriage Allowance",
             "ukChildBenefitCharge": "High Income Child Benefit Charge",
             "ukCapitalGains": "Capital Gains Tax",
-            "socialNotCollected": "Small contributions not collected"
+            "socialNotCollected": "Small contributions not collected",
+            "treatyCredit": "Rents already taxed abroad"
         },
         "levers": {
             "title": "Legal ways to pay less",
@@ -2347,7 +2404,7 @@
                 "UK": "Interest, dividends and gains in an ISA.\nPremium Bond prizes and lottery wins.\nStudent loans and scholarships for full-time studies.\nHousing Benefit and Universal Credit."
             },
             "scope": {
-                "FR": "The accounts of the self-employed: type the result.\nFarming income.\nOverseas investments (2042-IOM).\nThe veterans' half share and the year of a bereavement.",
+                "FR": "The accounts of the self-employed: type the result.\nFarming income.\nOverseas investments (2042-IOM).\nThe veterans' half share.",
                 "UK": "Pages SA103F, SA104, SA107 and SA109.\nStudent loan repayments.\nThe Blind Person's Allowance.\nThe Scottish bands."
             }
         },
@@ -2657,7 +2714,8 @@
                     },
                     "retirementSavings": {
                         "floor": "PER: guaranteed deduction",
-                        "ceiling": "PER: highest deduction"
+                        "ceiling": "PER: highest deduction",
+                        "noReliefFromAge": "PER: age from which payments are no longer deductible"
                     },
                     "divorceSettlement": {
                         "rate": "Divorce settlement",
@@ -2756,7 +2814,12 @@
                     "declaredAbove": "Loan to declare above"
                 },
                 "wealthTax": {
-                    "realEstateThreshold": "Net property from"
+                    "realEstateThreshold": "Net property from",
+                    "mainResidenceAllowance": "Allowance on the main residence",
+                    "brackets": "Scale",
+                    "reliefBase": "Relief near the limit: starting amount",
+                    "reliefRate": "Relief near the limit: share of the wealth taken off",
+                    "reliefBelow": "Relief up to"
                 },
                 "rentalIncome": {
                     "microThreshold": "Micro-foncier: highest rents",
@@ -2831,7 +2894,8 @@
                 },
                 "pension": {
                     "annualAllowance": "Annual allowance",
-                    "carryForwardYears": "Carried forward from earlier years"
+                    "carryForwardYears": "Carried forward from earlier years",
+                    "netWithoutEarnings": "Highest payment with relief without earnings"
                 },
                 "selfAssessment": {
                     "foreignIncomeOnMainReturn": "Foreign dividends on the main return up to",
@@ -2940,5 +3004,375 @@
             "years_other": "{{count}} years"
         },
         "followedCount": "{{followed}} values out of {{total}} are followed automatically. The others rarely change: they arrive with an update of the app, or you can correct them here with the pencil."
+    },
+    "whatIf": {
+        "title": "What if…",
+        "subtitle": "See what a marriage, a child or a retirement payment would change before you decide. The app works out {{year}} again as if it had already happened, with the income it knows. Nothing is saved.",
+        "compute": "Work it out",
+        "complete": "Complete my return",
+        "gain": "You are {{amount}} a year better off",
+        "cost": "It costs you {{amount}} a year",
+        "same": "It changes nothing in your tax",
+        "partnerIncome": "The other person's income over a year",
+        "children": "More children",
+        "payment": "Amount you pay in",
+        "kinds": {
+            "union": {
+                "label": "Marriage or civil partnership",
+                "hint": "Count pay before tax over the whole year. Type 0 if this person has no income.",
+                "before": "Tax of both, each on their own",
+                "after": "Tax of both, once united"
+            },
+            "child": {
+                "label": "A child",
+                "hint": "For a child you support all year, living with you.",
+                "before": "Tax today",
+                "after": "Tax with the child",
+                "received": "Benefit received over the year"
+            },
+            "retirement": {
+                "label": "Retirement savings",
+                "hint": "A payment of your own, on top of those already made in the year.",
+                "before": "Tax today",
+                "after": "Tax with this payment",
+                "received": "Added to your savings by the state"
+            }
+        },
+        "blocked": {
+            "noCountry": "First choose the country you pay tax in.",
+            "invalid": "Check the amount or the number entered.",
+            "incomeMissing": "Your income of the year is missing: without it, the app has nothing to compare.",
+            "householdMissing": "Your household is missing: first say who you live with and who you support.",
+            "partnerIncomeMissing": "Enter the other person's income, even if it is 0.",
+            "alreadyUnited": "You are already married or in a civil partnership that year.",
+            "attached": "You are on your parents' return: the calculation uses their income. First switch to a return of your own.",
+            "yearOfDeath": "The year of a death has two returns: choose another year."
+        },
+        "facts": {
+            "shares": "Your household goes from {{sharesBefore}} to {{sharesAfter}} shares. The more shares, the lower the tax.",
+            "nothingOwed": "You owe no income tax, before or after.",
+            "unionCosts": "Together, you would pay more. It is rare, and mostly happens when a relief or a tax credit is lost. In the year of the union, you can choose two separate returns.",
+            "unionYear": "Marriage and Pacs give the same income tax. In the year of the union one return is the rule, but two returns remain possible.",
+            "reportWithin60Days": "Report the change within 60 days on impots.gouv.fr, under « Gérer mon prélèvement à la source »: your rate will follow.",
+            "aidsNotCounted": "Benefits are not counted: in-work benefit, housing benefit, grants and family allowances also change with your household. Check on caf.fr.",
+            "halfShareCap": "The gain is limited to {{amount}} for each extra half share: you are at that limit.",
+            "childClaim": {
+                "own": "You file two returns: the cheapest is to put the child on yours.",
+                "partner": "You file two returns: the cheapest is to put the child on the other parent's.",
+                "shared": "You file two returns: the cheapest is to share the child between them."
+            },
+            "childCareCredit": "Childcare for a child under 6 also gives a tax credit, not counted here.",
+            "retirementAge": "From age {{age}}, a payment into a PER is no longer deductible.",
+            "netCost": "Once the tax goes down, this payment really costs you {{amount}}.",
+            "taxedOnExit": "You will be taxed on the way out. The gain is real if your rate in retirement is lower than today's {{rate}}.",
+            "aboveCap": "Above {{limit}}, nothing is deductible: {{excess}} of your payment does not lower the tax.",
+            "capUnknown": "Your limit is not known: the app uses the minimum, {{floor}}. Yours is on your tax notice.",
+            "moneyLocked": "The money is locked until retirement, except to buy your main home or in hardship.",
+            "marriageAllowance": "Marriage Allowance: the lower earner can give {{transfer}} of their allowance to the other, which takes {{saving}} off the tax.",
+            "marriageAllowanceUnused": "Marriage Allowance would bring you nothing: each of you already uses your allowance, or neither pays tax.",
+            "marriageAllowanceBand": "Marriage Allowance is only for couples where nobody pays above the basic rate.",
+            "separateReturns": "In the UK everyone keeps their own return, even married.",
+            "benefitsNotCounted": "Universal Credit and other benefits are not counted: they depend on the couple's income.",
+            "childBenefit": "Child Benefit: {{amount}} more over a full year.",
+            "childBenefitCharge": "Above {{threshold}} of income, part of it is taken back by tax: {{amount}} for you.",
+            "childBenefitChargePartner": "Above {{threshold}} of income, part of it is taken back by tax: {{amount}}, for the other parent to pay, as the higher earner.",
+            "childBenefitOptOut": "All of it is taken back. Claim anyway and opt out of the payments: the claim protects the State Pension of a parent who does not work.",
+            "childBenefitClaim": "Claim from 48 hours after registering the birth: it is only backdated 3 months.",
+            "topUp": "The provider adds {{amount}}: {{gross}} reach your pension.",
+            "aboveEarnings": "Tax relief stops at {{limit}} paid in the year for your earnings.",
+            "aboveAnnualAllowance": "You go over {{limit}} a year, employer payments included. Without allowance left from the last three years, the excess is taxed.",
+            "pensionLocked": "The money is locked until the minimum pension age. A quarter comes out tax-free, the rest is taxed."
+        }
+    },
+    "notice": {
+        "title": {
+            "FR": "Compare with your tax notice",
+            "UK": "Compare with HMRC's calculation"
+        },
+        "intro": {
+            "FR": "The notice arrives on impots.gouv.fr at the end of July. Add it here: the app shows the gaps and says where they come from. The PDF is read on your device and not kept.",
+            "UK": "Add your SA302 or your P800: the app shows the gaps and says where they come from. Leave out National Insurance and student loan. The PDF is read on your device and not kept."
+        },
+        "import": "Import the PDF",
+        "copyKind": "Copy: {{name}}",
+        "delete": "Forget this document",
+        "deleteWarning": "Its figures will no longer be compared.",
+        "notOne": "This document is not a tax calculation. Copy the figures if the app is wrong.",
+        "unreadable": "This PDF could not be read. Copy the figures.",
+        "otherYear": "This document is about {{year}}: choose that year at the top of the page.",
+        "columns": {
+            "figure": "Line",
+            "app": "The app",
+            "notice": "Official document"
+        },
+        "figures": {
+            "shares": "Number of shares",
+            "taxableIncome": "Taxable income",
+            "referenceIncome": "Reference tax income",
+            "incomeTax": "Net income tax",
+            "capitalGainsTax": "Capital Gains Tax",
+            "socialContributions": "Social contributions",
+            "withheld": "Tax already taken"
+        },
+        "verdicts": {
+            "none": "No line in common to compare. Add at least the tax and the taxable income.",
+            "same": "The figures agree: your document and the app give the same result.",
+            "more": "You are asked for {{amount}} more than the app works out.",
+            "less": "You are asked for {{amount}} less than the app works out.",
+            "other": "The tax is the same, but other lines differ."
+        },
+        "why": "Where the gap comes from",
+        "reasons": {
+            "shares": "The number of shares differs: {{sharesBefore}} in the app, {{sharesAfter}} on the document. Check your family situation and your dependants.",
+            "choice": "The document matches another choice exactly: \"{{choice}}\", option \"{{option}}\". A box was probably not ticked as in the app.",
+            "leftOut": "Without box {{box}} ({{label}}, {{amount}}), the app finds exactly the document. This amount is probably missing from the return you filed.",
+            "incomeMore": "The document counts {{amount}} more income. Some income may be missing in the app: another employer, interest, rents.",
+            "incomeLess": "The document counts {{amount}} less income. Some income in the app may not have been declared, or a deduction was added.",
+            "taxOnly": "The income is the same, but the tax differs by {{amount}}. Look at the reductions, the tax credits and the boxes to tick.",
+            "withheld": "The tax already taken differs: {{app}} in the app, {{notice}} on the document. Check the total on your last payslip.",
+            "estimates_one": "One amount in the app is an estimate: replace it with the one on your statement.",
+            "estimates_other": "{{count}} amounts in the app are estimates: replace them with those on your statements."
+        },
+        "whatToDo": "What to do",
+        "checkFirst": "First check the amounts in the app. It estimates; the official document stands until it is corrected.",
+        "remedies": {
+            "frCorrect": "If the return you filed is wrong, correct it online until {{date}}. You will get a new notice.",
+            "frClaim": "Online correction is closed. Make a claim from your messages on impots.gouv.fr, with your supporting documents, until {{date}}.",
+            "ukAmend": "If the return you filed is wrong, amend it on GOV.UK until {{date}}.",
+            "ukRelief": "The return can no longer be amended online. If you paid too much, write to HMRC to claim overpayment relief until {{date}}.",
+            "ukContact": "Contact HMRC: say which amounts are wrong and what they should be. HMRC will send a new calculation or explain why not.",
+            "tooLate": "The time limit to correct this year has passed."
+        }
+    },
+    "records": {
+        "title": "The papers to keep",
+        "intro": "You do not send them: you show them if you are asked. GlassFolio does not keep them, so put them in a folder for the year and tick them here.",
+        "progress": "{{done}} of {{total}} put away",
+        "from": "About: {{names}}",
+        "official": "Official periods",
+        "expired": "Period over since {{date}}: this paper is no longer needed for this year.",
+        "terms": {
+            "standard": "Keep until {{date}}",
+            "business": "Letting: keep until {{date}}",
+            "sale": "Keep while you hold the investment, then as the papers of the year of the sale",
+            "losses": "Keep until these losses are used, then as the papers of that year"
+        },
+        "items": {
+            "frNotice": {
+                "title": "Tax notice and receipt of the return",
+                "why": "The notice proves your income: banks, landlords, grants and benefits ask for it."
+            },
+            "frPayslips": {
+                "title": "Payslips and employment contract",
+                "why": "They prove the pay and the tax already taken. Keep them until you retire anyway, for your pension rights."
+            },
+            "frEnrolment": {
+                "title": "Certificate of enrolment or student card",
+                "why": "It proves that the student job is exempt."
+            },
+            "frTraining": {
+                "title": "Apprenticeship contract or internship agreement",
+                "why": "It proves that this pay is exempt up to the limit."
+            },
+            "frBenefits": {
+                "title": "Statements from France Travail and pension funds",
+                "why": "They give the taxable amount of the year."
+            },
+            "frExpenses": {
+                "title": "Proof of actual expenses",
+                "why": "Invoices, tickets and a log of your journeys: every euro deducted must be provable."
+            },
+            "frStatements": {
+                "title": "Yearly tax statements from banks and brokers (IFU)",
+                "why": "They give the dividends, the interest and the tax already withheld."
+            },
+            "frPurchases": {
+                "title": "Purchase confirmations of your securities",
+                "why": "They prove the price paid. Without them, the taxable gain may be worked out on the whole sale price."
+            },
+            "frCrypto": {
+                "title": "Full history from the crypto platforms",
+                "why": "Export it every year: a platform can close, and the calculation needs every purchase from the start."
+            },
+            "frForeignAccounts": {
+                "title": "Statements of foreign accounts and a copy of form 3916",
+                "why": "They prove that the accounts were declared."
+            },
+            "frLosses": {
+                "title": "Proof of the losses carried forward",
+                "why": "Earlier tax notices and statements: they prove the amount you have left."
+            },
+            "frRental": {
+                "title": "Unfurnished letting: lease, rents and invoices",
+                "why": "Lease, rent receipts, property tax, insurance, works and loan interest."
+            },
+            "frFurnished": {
+                "title": "Furnished letting: lease, rents, invoices and inventory",
+                "why": "With actual costs, also keep the accounts and the invoices for the furniture."
+            },
+            "frScpi": {
+                "title": "Yearly tax statement of the SCPI",
+                "why": "It gives your share of income, costs and interest."
+            },
+            "frDonations": {
+                "title": "Tax receipts from charities",
+                "why": "Without a receipt, the tax reduction can be refused."
+            },
+            "frHomeServices": {
+                "title": "Tax certificate for home services",
+                "why": "It comes from Urssaf, Cesu or the service company."
+            },
+            "frChildcare": {
+                "title": "Certificate from the nursery or childminder",
+                "why": "It gives the amounts paid, after benefits."
+            },
+            "frSchooling": {
+                "title": "Children's school certificates",
+                "why": "They prove the reduction for school costs."
+            },
+            "frRetirement": {
+                "title": "Certificate of payments to the PER",
+                "why": "It gives the amount to deduct."
+            },
+            "frSupport": {
+                "title": "Proof of the support paid",
+                "why": "Bank transfers, and the judgment or written agreement if there is one."
+            },
+            "frUnion": {
+                "title": "Trade union dues receipt",
+                "why": "It proves the tax credit."
+            },
+            "ukCalculation": {
+                "title": "The return you filed and HMRC's calculation (SA302 or P800)",
+                "why": "A bank may ask for them for a loan."
+            },
+            "ukP60": {
+                "title": "P60, P45 and P11D",
+                "why": "They prove the pay, the tax taken off and the benefits of the year."
+            },
+            "ukWorkExpenses": {
+                "title": "Proof of work expenses",
+                "why": "Receipts and a log of your journeys: HMRC can ask for them."
+            },
+            "ukPensions": {
+                "title": "Pension and benefit letters",
+                "why": "P60 from the pension provider and letter from DWP."
+            },
+            "ukInterest": {
+                "title": "Interest certificates from banks",
+                "why": "They give the interest of the year."
+            },
+            "ukDividends": {
+                "title": "Dividend vouchers",
+                "why": "They give each dividend and its date."
+            },
+            "ukShares": {
+                "title": "Contract notes for shares",
+                "why": "They prove the price paid, the date and the costs."
+            },
+            "ukCrypto": {
+                "title": "Full cryptoasset history",
+                "why": "Type, date, quantity and value in pounds of each transaction. Export it every year: a platform can close."
+            },
+            "ukOtherSales": {
+                "title": "Purchase and sale invoices of objects",
+                "why": "They prove the gain on valuable objects."
+            },
+            "ukLosses": {
+                "title": "Proof of the losses reported",
+                "why": "They prove the amount you have left to use."
+            },
+            "ukProperty": {
+                "title": "Letting: tenancy, rents and invoices",
+                "why": "Rents, repairs, insurance, agent's fees and loan interest."
+            },
+            "ukPensionPayments": {
+                "title": "Statement of pension payments",
+                "why": "It gives the gross amount to declare."
+            },
+            "ukGiftAid": {
+                "title": "List of your Gift Aid donations",
+                "why": "Name of the charity, date and amount of each donation."
+            },
+            "ukChildBenefit": {
+                "title": "Child Benefit award letter",
+                "why": "It proves the amounts received."
+            }
+        }
+    },
+    "reminders": {
+        "title": "To do",
+        "intro": "What has a date, from what you told GlassFolio.",
+        "by": "By {{date}}",
+        "late": "It was due by {{date}}: do it as soon as you can",
+        "done": "Done",
+        "doneNamed": "Done: {{title}}",
+        "open": "Open",
+        "official": "Official page",
+        "failed": "This reminder could not be saved. Try again.",
+        "items": {
+            "frUnion": {
+                "title": "Report your marriage or civil partnership",
+                "body": "You have 60 days after {{date}} to say so on impots.gouv.fr, in “Gérer mon prélèvement à la source”, then “Signaler un changement”. Your rate is then worked out again for the couple.",
+                "notification": "Union of {{date}}: tell the tax office by {{deadline}}, so that your rate is updated."
+            },
+            "frSeparation": {
+                "title": "Report your separation",
+                "body": "You have 60 days after {{date}} to say so on impots.gouv.fr, in “Gérer mon prélèvement à la source”, then “Signaler un changement”. Each of you then gets a rate of their own again.",
+                "notification": "Separation of {{date}}: tell the tax office by {{deadline}}, so that each of you gets a rate of their own."
+            },
+            "frDeath": {
+                "title": "Report the death to the tax office",
+                "body": "You have 60 days after {{date}} to say so on impots.gouv.fr, in “Gérer mon prélèvement à la source”, then “Signaler un changement”. Your rate is then worked out again.",
+                "notification": "Death of {{date}}: tell the tax office by {{deadline}}, so that your rate is updated."
+            },
+            "frBirth": {
+                "title": "Report a birth",
+                "body": "You have 60 days after {{date}} to say so on impots.gouv.fr, in “Gérer mon prélèvement à la source”, then “Signaler un changement”. Your rate can go down in the following months.",
+                "notification": "Birth of {{date}}: tell the tax office by {{deadline}}. Your rate can go down."
+            },
+            "frNoticeArrived": {
+                "title": "Compare your {{year}} tax notice",
+                "body": "Notices have been online since the end of July. Copy a few figures: GlassFolio compares them with its own and explains the difference.",
+                "notification": "Your notice for {{year}} income is online: compare it with GlassFolio's figures."
+            },
+            "ukSeparation": {
+                "title": "Tell HMRC about your separation",
+                "body": "If you had Marriage Allowance, you must cancel it. The change may go back to 6 April.",
+                "notification": "Separation of {{date}}: if you had Marriage Allowance, remember to cancel it."
+            },
+            "ukDeath": {
+                "title": "Tell the government about the death",
+                "body": "Tell Us Once informs HMRC and most government organisations in one go. The reference number given when the death is registered expires after 28 days.",
+                "notification": "Death of {{date}}: Tell Us Once informs HMRC and the other organisations in one go."
+            },
+            "ukBirth": {
+                "title": "Claim Child Benefit",
+                "body": "You can claim 48 hours after registering the birth. Only the 3 months before the claim are paid: after that, you lose weeks.",
+                "notification": "Birth of {{date}}: claim Child Benefit by {{deadline}} to lose nothing."
+            },
+            "ukRegister": {
+                "title": "Register for Self Assessment",
+                "body": "From your {{year}} figures, a return seems to be needed. If you never sent one, or not last year, tell HMRC by this date.",
+                "notification": "A {{year}} return seems to be needed: register by {{deadline}} if you did not send one last year."
+            },
+            "ukSecondPayment": {
+                "title": "Pay the second payment on account",
+                "body": "It is half of the tax worked out for {{year}}. Check the exact amount in your HMRC account.",
+                "notification": "The second payment on account is due by {{deadline}}."
+            },
+            "windfall": {
+                "title": "Declare the money or object received",
+                "body": "Received on {{date}}.",
+                "notification": "Received on {{date}}: declare it by {{deadline}}."
+            },
+            "yearTips": {
+                "title": "Advice before the tax year ends",
+                "body_one": "{{count}} piece of advice no longer works after this date.",
+                "body_other": "{{count}} pieces of advice no longer work after this date.",
+                "notification_one": "{{count}} piece of advice to look at before {{deadline}}.",
+                "notification_other": "{{count}} pieces of advice to look at before {{deadline}}."
+            }
+        }
     }
 }

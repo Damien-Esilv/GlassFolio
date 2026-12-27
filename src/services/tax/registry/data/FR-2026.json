@@ -128,6 +128,15 @@
       "retrievedVia": "manual"
     },
     {
+      "id": "lmnp-seuils",
+      "sourceName": "Service-Public.fr — Revenus d'une location meublée",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32744",
+      "officialReference": "CGI, art. 50-0",
+      "effectiveFrom": "2026-01-01",
+      "lastVerifiedAt": "2026-12-27",
+      "retrievedVia": "manual"
+    },
+    {
       "id": "lmnp-amortissement",
       "sourceName": "BOFiP — Amortissements et petits matériels (BOI-BIC-AMT-20-20, BOI-BIC-CHG-20-30-10)",
       "sourceUrl": "https://bofip.impots.gouv.fr/bofip/4010-PGP.html",
@@ -305,6 +314,15 @@
       "officialReference": "BOI-BNC-CHAMP-10-10-20-40",
       "effectiveFrom": "2023-06-28",
       "lastVerifiedAt": "2026-12-24",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "per-2026",
+      "sourceName": "Service-Public — Plan d'épargne retraite : ce qui change en 2026",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/actualites/A18841",
+      "officialReference": "Loi n° 2026-103 du 19 février 2026, art. 10",
+      "effectiveFrom": "2026-01-01",
+      "lastVerifiedAt": "2026-12-27",
       "retrievedVia": "manual"
     }
   ],
@@ -687,6 +705,12 @@
           "kind": "amount",
           "value": 37680,
           "sourceId": "charges"
+        },
+        "noReliefFromAge": {
+          "kind": "count",
+          "value": 70,
+          "unit": "years",
+          "sourceId": "per-2026"
         }
       },
       "divorceSettlement": {
@@ -1188,6 +1212,62 @@
         "kind": "amount",
         "value": 1300000,
         "sourceId": "ifi"
+      },
+      "mainResidenceAllowance": {
+        "kind": "rate",
+        "value": 0.3,
+        "sourceId": "ifi"
+      },
+      "brackets": {
+        "kind": "brackets",
+        "sourceId": "ifi",
+        "value": [
+          {
+            "from": 0,
+            "to": 800000,
+            "rate": 0
+          },
+          {
+            "from": 800000,
+            "to": 1300000,
+            "rate": 0.005
+          },
+          {
+            "from": 1300000,
+            "to": 2570000,
+            "rate": 0.007
+          },
+          {
+            "from": 2570000,
+            "to": 5000000,
+            "rate": 0.01
+          },
+          {
+            "from": 5000000,
+            "to": 10000000,
+            "rate": 0.0125
+          },
+          {
+            "from": 10000000,
+            "to": null,
+            "rate": 0.015
+          }
+        ]
+      },
+      "reliefBase": {
+        "kind": "amount",
+        "value": 17500,
+        "sourceId": "ifi"
+      },
+      "reliefRate": {
+        "kind": "rate",
+        "value": 0.0125,
+        "sourceId": "ifi"
+      },
+      "reliefBelow": {
+        "kind": "amount",
+        "value": 1400000,
+        "sourceId": "ifi"
       }
     },
     "rentalIncome": {
@@ -1226,8 +1306,8 @@
     "furnishedLetting": {
       "longTermThreshold": {
         "kind": "amount",
-        "value": 77700,
-        "sourceId": "lmnp"
+        "value": 83600,
+        "sourceId": "lmnp-seuils"
       },
       "longTermAllowance": {
         "kind": "rate",
@@ -1236,8 +1316,8 @@
       },
       "touristClassifiedThreshold": {
         "kind": "amount",
-        "value": 77700,
-        "sourceId": "lmnp"
+        "value": 83600,
+        "sourceId": "lmnp-seuils"
       },
       "touristClassifiedAllowance": {
         "kind": "rate",
@@ -1670,6 +1750,24 @@
     },
     {
       "formId": "2042",
+      "boxId": "4BK",
+      "concept": "foreign_micro_property_income",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "4BL",
+      "concept": "foreign_property_income",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
+      "boxId": "8TK",
+      "concept": "income_with_french_tax_credit",
+      "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2042",
       "boxId": "6DE",
       "concept": "deductible_csg",
       "sourceId": "brochure-ir"
@@ -2093,6 +2191,30 @@
       "boxId": "5OY",
       "concept": "furnished_real_deficit_spouse",
       "sourceId": "brochure-ir"
+    },
+    {
+      "formId": "2044",
+      "boxId": "111",
+      "concept": "company_gross_income",
+      "sourceId": "form-2044"
+    },
+    {
+      "formId": "2044",
+      "boxId": "112",
+      "concept": "company_costs",
+      "sourceId": "form-2044"
+    },
+    {
+      "formId": "2044",
+      "boxId": "113",
+      "concept": "company_loan_interest",
+      "sourceId": "form-2044"
+    },
+    {
+      "formId": "2044",
+      "boxId": "114",
+      "concept": "company_result",
+      "sourceId": "form-2044"
     },
     {
       "formId": "2044",

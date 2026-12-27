@@ -7,7 +7,7 @@ import type { EarlyRepaymentMode, InsuranceMode, Liability, LiabilityInsurance, 
 import { LIABILITY_KINDS } from '../../types/liabilities';
 import { db, delay } from '../db';
 import { currencyService } from '../currencyService';
-import type { RecurringSeries } from '../../types/cashflow';
+import type { CashflowMonth, RecurringSeries } from '../../types/cashflow';
 import { loanSuggestions, matchPayments, type PaymentStatus } from './cashflowLink';
 import { annualPercentageRate, buildSchedule, nextPayment, paymentDate, remainingAt } from './amortization';
 
@@ -184,11 +184,25 @@ export function monthlyPayments(overviews: LiabilityOverview[], toDisplay: ToDis
     return overviews.reduce((sum, item) => sum + toDisplay(item.monthlyPayment * item.liability.share, item.liability.currency), 0);
 }
 
+/** Average of a month of the cash flow */
+export interface CashflowIncome {
+    /** Everything but the rents */
+    other: number;
+    rents: number;
+}
+
 export function debtRatio(overviews: LiabilityOverview[], monthlyIncome: number, toDisplay: ToDisplay = sameCurrency): number | null {
     if (!finite(monthlyIncome) || monthlyIncome <= 0) return null;
     const payments = monthlyPayments(overviews, toDisplay);
     return Math.round((payments / monthlyIncome) * 1000) / 10;
 }
+
+/** Part of the rents French banks usually count as income: a habit of theirs, not a rule. */
+export const BANK_RENT_SHARE = 0.7;
+
+/** Loan payments over the income, rents apart and counted at `BANK_RENT_SHARE`. */
+export const bankDebtRatio = (overviews: LiabilityOverview[], otherIncome: number, rents: number, toDisplay: ToDisplay = sameCurrency): number | null =>
+    debtRatio(overviews, otherIncome + Math.max(0, rents) * BANK_RENT_SHARE, toDisplay);
 
 /** The user's share of the capital due at each month end, from `from` for `months` months (the debt curve). */
 export function debtCurve(liabilities: Liability[], from: string, months: number, toDisplay: ToDisplay = sameCurrency): Array<{ date: string; debt: number }> {
@@ -284,6 +298,12 @@ export const liabilityService = {
         if (error) return { success: false, error };
         db.saveLiabilities(db.getLiabilities().map(item => (item.id === id ? next : item)));
         return { success: true, value: next };
+    },
+
+    /** The asset a loan financed, chosen or changed after its creation, from the loan or from the asset; null for none. */
+    async linkToAsset(id: string, instrumentId: string | null): Promise<LiabilityResult<Liability>> {
+        if (instrumentId !== null && !db.getInstruments().some(item => item.id === instrumentId)) return { success: false, error: 'not_found' };
+        return this.update(id, { linkedInstrumentId: instrumentId ?? undefined });
     },
 
     /** A change from a date (rate, insurance, early repayment): the months before stay as they were. */
@@ -388,9 +408,9 @@ export const liabilityService = {
 
     /**
      * Net monthly income from the cash flow: the average of the last three complete months with income
-     * (null without bank operations). The debt ratio uses it unless the user typed an income.
+     * (null without bank operations), its rents apart. The debt ratio uses it unless the user typed an income.
      */
-    async getCashflowIncome(currency: string = 'EUR', on: string = today()): Promise<number | null> {
+    async getCashflowIncome(currency: string = 'EUR', on: string = today()): Promise<CashflowIncome | null> {
         const { cashflowService } = await import('../cashflow/cashflowService');
         const [year, month] = on.slice(0, 7).split('-').map(Number);
         const previous = month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`;
@@ -398,7 +418,8 @@ export const liabilityService = {
             const summary = await cashflowService.getSummary({ preset: '6m', month: previous, currency });
             const months = summary.months.filter(item => item.income > 0).slice(-3);
             if (!months.length) return null;
-            return Math.round(months.reduce((sum, item) => sum + item.income, 0) / months.length);
+            const average = (of: (item: CashflowMonth) => number): number => Math.round(months.reduce((sum, item) => sum + of(item), 0) / months.length);
+            return { other: average(({ income, rentalIncome }) => income - rentalIncome), rents: average(({ rentalIncome }) => rentalIncome) };
         } catch {
             return null;
         }

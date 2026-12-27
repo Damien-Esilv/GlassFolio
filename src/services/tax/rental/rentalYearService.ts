@@ -20,6 +20,10 @@ const store = yearStore<RentalYear>(RENTAL_YEARS_STORAGE_KEY, item => RENTAL_KIN
 export const rentalYearService = {
     ofYear: (jurisdiction: JurisdictionId, taxYear: string): RentalYear[] => store.ofYear(jurisdiction, taxYear),
 
+    /** The last year recorded for a property of the portfolio, in any country. */
+    latestOf: (instrumentId: string): RentalYear | undefined =>
+        store.read().filter(rental => rental.instrumentId === instrumentId).sort((a, b) => b.taxYear.localeCompare(a.taxYear))[0],
+
     async list(jurisdiction: JurisdictionId, taxYear: string): Promise<RentalYear[]> {
         await delay(100);
         return store.ofYear(jurisdiction, taxYear);

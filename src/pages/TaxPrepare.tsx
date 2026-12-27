@@ -181,7 +181,7 @@ const TaxPrepare: React.FC = () => {
                         )}
                         {step === 'checks' && <ChecksStep {...props} />}
                         {step === 'best' && <BestStep {...props} profile={profile} />}
-                        {step === 'summary' && <SummaryStep {...props} />}
+                        {step === 'summary' && <SummaryStep {...props} profile={profile} />}
 
                         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-subtle pt-4">
                             {index > 0 ? <Button variant="ghost" onClick={() => goTo(DECLARATION_STEPS[index - 1])}><ArrowLeft size={16} aria-hidden="true" />{t('common:buttons.back')}</Button> : <span />}

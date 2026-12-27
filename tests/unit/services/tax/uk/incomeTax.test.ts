@@ -32,9 +32,10 @@ describe('computeUkBill', () => {
         expect(charge(85_000)).toBe(2_251);
     });
 
-    it('extends the basic rate band by pension and Gift Aid payments, grossed up', () => {
-        // £8,000 paid is £10,000 with the relief: taxed at 20 % instead of 40 %
-        expect(bill({ nonSavings: 70_000 }).total - bill({ nonSavings: 70_000, reliefAtSource: 8_000 }).total).toBe(2_000);
+    it('extends the basic rate band by pension payments as box 1 asks for them, relief included, and by Gift Aid grossed up', () => {
+        // £8,000 paid is £10,000 in box 1: taxed at 20 % instead of 40 %
+        expect(bill({ nonSavings: 70_000 }).total - bill({ nonSavings: 70_000, reliefAtSource: 10_000 }).total).toBe(2_000);
+        expect(bill({ nonSavings: 70_000 }).total - bill({ nonSavings: 70_000, giftAid: 8_000 }).total).toBe(2_000);
     });
 
     it('gives the basic rate on finance costs, up to the profit', () => {

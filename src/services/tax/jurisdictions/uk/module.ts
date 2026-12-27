@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import type { UkTaxProfile } from '../../../../types';
+import { isLet } from '../../../portfolio/realEstate';
 import { listRegistryTaxYears } from '../../registry/loadRegistry';
 import { taxYearContaining, taxYearWindow, taxYearsUntil } from '../../core/taxYear';
 import type { Deadline, TaxJurisdictionModule } from '../types';
@@ -14,6 +15,8 @@ import { ukDeclaration } from './declaration';
 import { ukHousehold } from './household';
 import { buildUkLevers } from './levers';
 import { buildUkGuide } from './guide';
+import { ukWhatIf } from './whatIf';
+import { ukReminders } from './reminders';
 import { ukWindfalls } from './windfalls';
 
 export const UK_NATIONS = ['england', 'wales', 'northern_ireland', 'scotland'] as const;
@@ -79,8 +82,11 @@ export const ukJurisdiction: TaxJurisdictionModule<UkTaxProfile> = {
     household: ukHousehold,
     declaration: ukDeclaration,
     windfalls: ukWindfalls,
+    reminders: ukReminders,
+    whatIf: ukWhatIf,
     rentalKinds: ['let', 'lodger'],
-    rentalKindOf: () => 'let',
+    rentalKindOf: details => (isLet(details) ? 'let' : null),
+    rentalChargesApart: () => false,
     rentalFields: kind => (kind === 'lodger' ? ['rents'] : ['rents', 'management', 'insurance', 'repairs', 'condominium', 'otherCosts', 'loanInterest', 'earlierLosses']),
     wrappers: [
         { id: 'GIA', labelKey: 'tax:jurisdictions.wrappers.GIA', treatment: 'taxable' },

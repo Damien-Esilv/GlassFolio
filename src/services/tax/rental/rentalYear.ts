@@ -8,19 +8,19 @@ import { normalizeText } from '../../cashflow/text';
 import { buildSchedule } from '../../liabilities/amortization';
 import type { JurisdictionId } from '../jurisdictions/types';
 
-/** France: unfurnished, or furnished by kind. United Kingdom: a let property, or a room in the home. */
-export const RENTAL_KINDS = ['unfurnished', 'longTerm', 'touristClassified', 'touristUnclassified', 'let', 'lodger'] as const;
+/** France: unfurnished, furnished by kind, or SCPI parts. United Kingdom: a let property, or a room in the home. */
+export const RENTAL_KINDS = ['unfurnished', 'longTerm', 'touristClassified', 'touristUnclassified', 'scpi', 'let', 'lodger'] as const;
 export type RentalKind = typeof RENTAL_KINDS[number];
 
 /** What a property brings in and costs in the year, for the user's share of it. */
 export const RENTAL_FIELDS = [
     'rents', 'management', 'insurance', 'repairs', 'energyWorks', 'propertyTax', 'condominium', 'otherCosts',
-    'loanInterest', 'loanInsurance', 'earlierLosses', 'propertyPrice',
+    'loanInterest', 'loanInsurance', 'earlierLosses', 'propertyPrice', 'foreignIncome',
 ] as const;
 export type RentalField = typeof RENTAL_FIELDS[number];
 
 export type RentalAmounts = Partial<Record<RentalField, number>>;
-export type RentalOrigin = 'manual' | 'document' | 'cashflow' | 'loan';
+export type RentalOrigin = 'manual' | 'document' | 'cashflow' | 'loan' | 'portfolio';
 
 export interface RentalYear {
     id: string;
@@ -54,6 +54,10 @@ const DOCUMENT_FIELDS: Readonly<Record<string, RentalField>> = {
     condominium_provisions: 'condominium',
     loan_interest: 'loanInterest',
     loan_insurance: 'loanInsurance',
+    company_gross_income: 'rents',
+    company_costs: 'otherCosts',
+    company_loan_interest: 'loanInterest',
+    income_with_french_tax_credit: 'foreignIncome',
     property_income: 'rents',
     property_professional_fees: 'management',
     property_repairs: 'repairs',

@@ -13,6 +13,8 @@ import type { HouseholdMember, HouseholdYear, ReturnClaim, ReturnPeriod } from '
 import type { RentalKind, RentalYear } from '../rental/rentalYear';
 import type { WindfallView } from '../windfall/windfall';
 import type { JurisdictionId } from '../jurisdictions/types';
+import type { NoticeSpec } from '../notice/notice';
+import type { RecordsSpec } from '../records/records';
 
 export type AmountSource = 'manual' | 'document' | 'app' | 'estimate';
 
@@ -271,6 +273,10 @@ export interface DeclarationSpec {
     build(context: DeclarationContext): Declaration;
     /** Documents the page can read or let the user copy, with the boxes to type */
     documents: ReadonlyArray<{ kind: TaxDocumentKind; concepts: readonly string[] }>;
+    /** The administration's own calculation, compared with the app's (TGLA-401) */
+    notice: NoticeSpec;
+    /** The papers that prove a return, and how long to keep them (TGLA-403) */
+    records: RecordsSpec;
     /** Box of each charge the cash flow spots, where the country has one */
     spotted: Partial<Record<TaxItemKind, string>>;
     /** Where the return is filed, and how to do it the first time */

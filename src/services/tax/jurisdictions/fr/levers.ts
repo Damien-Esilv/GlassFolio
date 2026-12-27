@@ -8,7 +8,9 @@ import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { FrParams, RegistryEntry } from '../../registry/schema';
 import { ageOn } from '../../household/household';
 import { filesApart } from './household';
-import { addYears, reportFigure, type LeverContext, type TaxLever } from '../../engine/levers';
+import { frWealthTax } from './wealthTax';
+import { addYears, beforeYearEnd, dayAfter, maturesSoon, reportFigure, yearIsClosing, type LeverContext, type TaxLever } from '../../engine/levers';
+import { frStudentExemption } from './studentIncome';
 import { round2 } from '../../engine/report';
 
 /** Accounts outside any tax wrapper: their gains are taxed in the year of the sale */
@@ -50,15 +52,26 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
 
     // ---- Students (Epic E58 — TGLA-383) ----
     const youth = params.youth;
+    const worker = context.people?.find(person => person.byNature.student_job > 0);
+    const exempt = worker ? frStudentExemption(worker, youth, context.birthDates?.[worker.memberId], report.taxYear) : undefined;
+    const earned = worker?.byNature.student_job ?? 0;
+    // Too old: nothing is exempt, and there is no room left to announce
+    const jobRoom = exempt && exempt.studentJob > 0 ? round2(youth.studentJobExemption.value - exempt.studentJob) : 0;
     levers.push({
         id: 'frStudentExemption',
         category: 'income',
-        status: studying ? 'check' : 'info',
-        params: { job: youth.studentJobExemption.value, age: youth.studentMaximumAge.value, training: youth.apprenticeExemption.value },
+        status: studying || worker ? 'check' : 'info',
+        params: { job: youth.studentJobExemption.value, age: youth.studentMaximumAge.value, training: youth.apprenticeExemption.value, earned, room: jobRoom, over: round2(Math.max(0, earned - youth.studentJobExemption.value)) },
+        ...(exempt && exempt.studentJob > 0 ? { detailKey: jobRoom > 0 ? 'room' : 'reached' } : {}),
+        ...beforeYearEnd(context, jobRoom > 0),
         legalRef: 'CGI, art. 81, 36° ; art. 81 bis',
         officialUrl: sourceUrl(entry, 'jeunes'),
     });
     levers.push({ id: 'frFileWithoutIncome', category: 'compliance', status: studying && !attached && marginal === 0 ? 'check' : 'info', legalRef: 'CGI, art. 170', officialUrl: sourceUrl(entry, 'rattachement') });
+    // Gains that would be taxed if they were sold today
+    const latentGains = round2(context.positions
+        .filter(({ taxClass, wrapper, unrealized }) => (taxClass === 'securities' || taxClass === 'crypto') && TAXABLE_WRAPPERS.has(wrapper) && unrealized > 0)
+        .reduce((sum, { unrealized }) => sum + unrealized, 0));
     const firstTaxed = params.incomeTax.brackets.value.find(item => item.rate > 0)?.from ?? 0;
     const taxableHoldings = context.positions.some(position => position.taxClass !== 'cash' && position.value > 0 && TAXABLE_WRAPPERS.has(position.wrapper));
     levers.push({
@@ -66,6 +79,7 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
         category: 'regime',
         status: noTax && taxableHoldings ? 'check' : 'info',
         params: { rate: params.pfu.incomeTax.value, ceiling: firstTaxed },
+        ...beforeYearEnd(context, noTax && latentGains > 0),
         concerns: { taxClasses: ['securities', 'crypto'] },
         legalRef: 'CGI, art. 197 ; 200 A, 2 ; 200 C',
         officialUrl: sourceUrl(entry, 'brochure-ir'),
@@ -147,6 +161,7 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
         status: context.yearOpen && harvestable > 0 ? 'act' : 'info',
         saving: context.yearOpen && harvestable > 0 ? round2(harvestable * flatRate) : undefined,
         params: { gain: round2(taxedGain), losses: round2(latentLosses), harvestable: round2(harvestable), date: context.yearEnd },
+        ...beforeYearEnd(context, harvestable > 0),
         concerns: { taxClasses: ['securities'] },
         legalRef: 'CGI, art. 150-0 D, 11 ; LPF, art. L64',
         officialUrl: sourceUrl(entry, 'brochure-ir'),
@@ -156,6 +171,7 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
     const carried = report.carryforwards.filter(item => item.amount > 0);
     const carriedTotal = carried.reduce((sum, item) => sum + item.amount, 0);
     const firstExpiry = carried.map(item => item.expiresAfter).filter((year): year is string => Boolean(year)).sort()[0];
+    const lastYear = firstExpiry === report.taxYear;
     const expiringSoon = firstExpiry !== undefined && Number(firstExpiry) <= Number(context.today.slice(0, 4)) + 1;
     levers.push({
         id: 'frCarriedLosses',
@@ -167,8 +183,22 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
             year: firstExpiry ?? '',
             years: params.securities.lossCarryForward.value,
         },
+        ...beforeYearEnd(context, lastYear),
         concerns: { taxClasses: ['securities'] },
         legalRef: 'CGI, art. 150-0 D, 11',
+        officialUrl: sourceUrl(entry, 'brochure-ir'),
+    });
+
+    // ---- A gain cashed in January is declared, and taxed, a year later (TGLA-402) ----
+    const waiting = yearIsClosing(context) && latentGains > 0 && !noTax && !lastYear;
+    levers.push({
+        id: 'frSellNextYear',
+        category: 'losses',
+        status: waiting ? 'check' : 'info',
+        params: { gain: latentGains, year: report.taxYear, nextYear: String(Number(report.taxYear) + 1), declared: String(Number(report.taxYear) + 2) },
+        ...(waiting ? { when: { kind: 'from', date: dayAfter(context.yearEnd) } } : {}),
+        concerns: { taxClasses: ['securities', 'crypto'] },
+        legalRef: 'CGI, art. 12 ; 150-0 A',
         officialUrl: sourceUrl(entry, 'brochure-ir'),
     });
 
@@ -180,6 +210,7 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
         category: 'crypto',
         status: context.yearOpen && cryptoSales < threshold && context.positions.some(position => position.taxClass === 'crypto') ? 'check' : 'info',
         params: { threshold, sales: round2(cryptoSales), room: round2(Math.max(0, threshold - cryptoSales)), rate: flatRate },
+        ...beforeYearEnd(context, cryptoSales < threshold),
         concerns: { taxClasses: ['crypto'] },
         legalRef: 'CGI, art. 150 VH bis',
         officialUrl: sourceUrl(entry, 'crypto'),
@@ -191,6 +222,7 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
         category: 'crypto',
         status: context.yearOpen && cryptoNet > 0 && cryptoLatent < 0 ? 'check' : 'info',
         params: { gain: round2(Math.max(0, cryptoNet)), latent: round2(Math.max(0, -cryptoLatent)), date: context.yearEnd },
+        ...beforeYearEnd(context, true),
         concerns: { taxClasses: ['crypto'] },
         legalRef: 'CGI, art. 150 VH bis, VI',
         officialUrl: sourceUrl(entry, 'crypto'),
@@ -206,7 +238,8 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
     levers.push({
         id: peas.length === 0 ? 'frOpenPea' : peaMatures > context.today ? 'frPeaClock' : 'frPeaMature',
         category: 'wrappers',
-        status: peas.length === 0 && (taxableSecurities || studying) ? 'check' : 'info',
+        status: (peas.length === 0 && (taxableSecurities || studying)) || maturesSoon(peaMatures, context.today) ? 'check' : 'info',
+        ...(maturesSoon(peaMatures, context.today) ? { when: { kind: 'from', date: peaMatures } } : {}),
         params: {
             years: peaYears,
             date: peaMatures,
@@ -230,7 +263,8 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
     levers.push({
         id: contracts.length === 0 ? 'frOpenLifeInsurance' : avMatures && avMatures <= context.today ? 'frLifeInsuranceAllowance' : 'frLifeInsuranceClock',
         category: 'wrappers',
-        status: avMatures && avMatures <= context.today ? 'check' : 'info',
+        status: avMatures && (avMatures <= context.today || maturesSoon(avMatures, context.today)) ? 'check' : 'info',
+        ...(maturesSoon(avMatures, context.today) ? { when: { kind: 'from', date: avMatures } } : beforeYearEnd(context, avMatures !== '' && avMatures <= context.today)),
         params: {
             years: avYears,
             date: avMatures,
@@ -248,18 +282,23 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
 
     // ---- Retirement savings plan: deductible now, taxed on the way out. Paying in needs a plan: open one first ----
     const hasPer = context.accounts.some(account => account.wrapper === 'PER');
-    levers.push({
+    const reliefEnds = params.credits.retirementSavings.noReliefFromAge;
+    const pastRelief = reliefEnds !== undefined && age !== undefined && age >= reliefEnds.value;
+    if (pastRelief) {
+        levers.push({ id: 'frPerAge', category: 'retirement', status: 'info', params: { age: reliefEnds.value }, concerns: hasPer ? { wrappers: ['PER'] } : { earnedIncome: true }, inPlace: hasPer, legalRef: 'CGI, art. 163 quatervicies', officialUrl: sourceUrl(entry, 'per-2026') });
+    } else levers.push({
         id: hasPer ? 'frPerDeduction' : 'frOpenPer',
         category: 'retirement',
         status: marginal >= frSecondBracketRate(params) ? 'check' : 'info',
         params: { rate: marginal },
+        ...beforeYearEnd(context, true),
         concerns: hasPer ? { wrappers: ['PER'] } : { earnedIncome: true },
         inPlace: hasPer,
         legalRef: 'CGI, art. 163 quatervicies',
         officialUrl: sourceUrl(entry, 'brochure-ir'),
     });
 
-    if (noTax) {
+    if (noTax && !pastRelief) {
         levers.push({ id: 'frPerNoTax', category: 'retirement', status: 'info', concerns: { earnedIncome: true }, legalRef: 'CGI, art. 163 quatervicies', officialUrl: sourceUrl(entry, 'brochure-ir') });
     }
 
@@ -361,12 +400,15 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
         legalRef: 'CGI, art. 990 I ; 757 B',
         officialUrl: sourceUrl(entry, 'assurance-vie-deces'),
     });
+    const wealth = frWealthTax(context.properties ?? [], params);
     levers.push({
         id: 'frWealthTaxThreshold',
         category: 'estate',
-        status: 'info',
+        // Only the loans keep the household under the limit: worth a look every year
+        status: wealth.due ? 'act' : wealth.gross > params.wealthTax.realEstateThreshold.value ? 'check' : 'info',
         concerns: { taxClasses: ['realEstate'] },
-        params: { threshold: params.wealthTax.realEstateThreshold.value },
+        ...(wealth.gross > 0 ? { detailKey: wealth.due ? 'due' : 'below' } : {}),
+        params: { threshold: params.wealthTax.realEstateThreshold.value, net: wealth.net, debts: wealth.debts, tax: wealth.tax, allowanceRate: params.wealthTax.mainResidenceAllowance.value },
         legalRef: 'CGI, art. 964',
         officialUrl: sourceUrl(entry, 'ifi'),
     });

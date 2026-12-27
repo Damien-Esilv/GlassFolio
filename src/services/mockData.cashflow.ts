@@ -111,9 +111,15 @@ function seeded(seed: number): () => number {
     };
 }
 
+/** The rent of the studio that never came (TGLA-395): last month's, so that the app has something to ask about */
+export const DEMO_UNPAID_RENT_MONTHS_AGO = 1;
+/** A large transfer received once: the app asks where it comes from (TGLA-390) */
+const DEMO_GIFT_MONTHS_AGO = 3;
+
 interface DemoOperation {
     accountId: string;
     day: number;
+    /** 0: it was expected, and never came */
     amount: number;
     label: string;
     hints?: BankHints;
@@ -145,7 +151,7 @@ function monthOperations(monthIndex: number, monthsAgo: number, rand: () => numb
         { accountId: checking, day: 28, amount: -150, label: 'VIR VERS LIVRET A' },
         { accountId: DEMO_LIVRET_ACCOUNT_ID, day: 28, amount: 150, label: 'VIR DE COMPTE COURANT' },
         // The furnished studio (TGLA-391): the rent comes in, its loan goes out
-        { accountId: checking, day: 4, amount: 520, label: 'VIR SEPA RECU /DE LEA MARTIN /MOTIF LOYER STUDIO' },
+        { accountId: checking, day: 4, amount: monthsAgo === DEMO_UNPAID_RENT_MONTHS_AGO ? 0 : 520, label: 'VIR SEPA RECU /DE LEA MARTIN /MOTIF LOYER STUDIO' },
         { accountId: checking, day: 10, amount: -427.08, label: 'PRLV SEPA CREDIT AGRICOLE ECHEANCE PRET STUDIO' },
     ];
     if (monthIndex % 3 === 1) ops.push({ accountId: checking, day: 12, amount: -95, label: 'PRLV SEPA SYNDIC COPRO STUDIO VILLEURBANNE' });
@@ -203,6 +209,9 @@ function monthOperations(monthIndex: number, monthsAgo: number, rand: () => numb
     if (monthIndex === 0) {
         ops.push({ accountId: DEMO_LIVRET_ACCOUNT_ID, day: 2, amount: 68.4, label: 'INTERETS CREDITEURS LIVRET A', type: 'INCOME', subType: 'INTEREST' });
     }
+    // Last, so that the operations above keep their identifiers. SCPI parts pay every quarter (TGLA-396).
+    if (monthIndex % 3 === 0) ops.push({ accountId: checking, day: 25, amount: 96, label: 'VIR SEPA RECU /DE EXEMPLE PIERRE GESTION /MOTIF DISTRIBUTION TRIMESTRE' });
+    if (monthsAgo === DEMO_GIFT_MONTHS_AGO) ops.push({ accountId: checking, day: 17, amount: 3000, label: 'VIR SEPA RECU /DE MONIQUE DUPONT /MOTIF CADEAU' });
     return ops;
 }
 
@@ -248,6 +257,7 @@ export function buildDemoCashflowOperations(now: Date = new Date()): UnifiedTran
         const maxDay = new Date(Date.UTC(target.getUTCFullYear(), monthIndex + 1, 0)).getUTCDate();
         const ops = monthOperations(monthIndex, monthsAgo, rand);
         ops.forEach((op, index) => {
+            if (op.amount === 0) return;
             const day = Math.min(op.day, maxDay);
             const date = new Date(Date.UTC(target.getUTCFullYear(), monthIndex, day, 9 + (index % 9), (index * 7) % 60));
             // Before the import of the demo statement (an hour ago), never in the future

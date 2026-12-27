@@ -139,7 +139,10 @@
       "set_declaration_amount": "Changer un montant de votre déclaration",
       "confirm_declaration_item": "Valider un point de votre déclaration",
       "record_windfall": "Enregistrer de l'argent reçu une seule fois",
-      "set_tax_rate": "Changer un taux d'impôt"
+      "set_tax_rate": "Changer un taux d'impôt",
+      "set_property_rental": "Changer la location d'un bien",
+      "link_liability_to_asset": "Relier un emprunt à ce qu'il a payé",
+      "complete_tax_reminder": "Marquer un rappel fiscal comme fait"
     },
     "importPreview": {
       "account": "Compte cible",
@@ -288,7 +291,29 @@
       "rate": "Taux de la tranche",
       "periods": "Valeurs par date",
       "startsOn": "Depuis le",
-      "sourceUrl": "Page officielle"
+      "sourceUrl": "Page officielle",
+      "instrumentId": "Actif",
+      "use": "Usage",
+      "letting": "Type de location",
+      "monthlyRent": "Loyer mensuel hors charges",
+      "monthlyCharges": "Charges payées par le locataire",
+      "dueDay": "Jour du loyer",
+      "leaseStart": "Début du bail",
+      "leaseEnd": "Fin du bail",
+      "bankLabel": "Nom du locataire sur le relevé",
+      "nightlyRate": "Prix moyen d'une nuit",
+      "occupancyPercent": "Nuits louées (%)",
+      "scpi": "Parts de SCPI",
+      "managementCompany": "Société de gestion",
+      "subscriptionPrice": "Prix de souscription d'une part",
+      "withdrawalPrice": "Prix de retrait d'une part",
+      "distributionRatePercent": "Taux de distribution (%)",
+      "foreignSharePercent": "Loyers venant de l'étranger (%)",
+      "entitlementMonths": "Délai avant le premier revenu (mois)",
+      "holding": "Mode de détention",
+      "missedMonth": "Loyer non reçu",
+      "answer": "Réponse",
+      "reminderId": "Rappel"
     },
     "more_one": "et {{count}} autre",
     "more_other": "et {{count}} autres",
@@ -301,6 +326,9 @@
       "check_now": "Vérifier maintenant auprès des sources officielles",
       "automatic_on": "Vérifier tout seul, une fois par semaine",
       "automatic_off": "Ne plus vérifier tout seul"
+    },
+    "rentAnswers": {
+      "none": "Retirer la réponse"
     }
   },
   "settings": {

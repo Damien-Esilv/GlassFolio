@@ -12,7 +12,7 @@ vi.mock('../../../../src/services/currencyService', () => ({
 }));
 
 import { db } from '../../../../src/services/db';
-import { debtCurve, debtRatio, liabilityService, monthlyPayments, simulateEarlyRepayment, type LiabilityInput } from '../../../../src/services/liabilities/liabilityService';
+import { bankDebtRatio, debtCurve, debtRatio, liabilityService, monthlyPayments, simulateEarlyRepayment, type LiabilityInput } from '../../../../src/services/liabilities/liabilityService';
 import { createLiabilityTool, recordLiabilityEventTool, simulateEarlyRepaymentTool, listLiabilitiesTool } from '../../../../src/services/ai/tools/liabilityTools';
 
 const home: LiabilityInput = { name: 'Home', kind: 'amortizing', currency: 'EUR', principal: 200000, annualRate: 3, startDate: '2025-01-15', durationMonths: 240, share: 0.5, linkedInstrumentId: 'inst-flat' };
@@ -50,6 +50,37 @@ describe('liability service (TGLA-034, TGLA-289)', () => {
         expect(changed.success && changed.value.events).toHaveLength(1);
         expect((await liabilityService.remove(created.value.id)).success).toBe(true);
         expect(db.getLiabilities()).toHaveLength(0);
+    });
+
+    it('links an asset after its creation, and unlinks it; never to an asset that does not exist', async () => {
+        const created = await liabilityService.create({ ...home, linkedInstrumentId: undefined });
+        if (!created.success) throw new Error('create');
+        db.saveInstruments([{ id: 'inst-flat', name: 'Flat', type: 'real_estate' } as never]);
+        expect(await liabilityService.linkToAsset(created.value.id, 'inst-gone')).toEqual({ success: false, error: 'not_found' });
+        expect(await liabilityService.linkToAsset(created.value.id, 'inst-flat')).toMatchObject({ success: true, value: { linkedInstrumentId: 'inst-flat', principal: 200000 } });
+        expect((await liabilityService.getNetWorth('EUR', '2025-02-20')).linkedEquity).toHaveLength(1);
+        await liabilityService.linkToAsset(created.value.id, null);
+        expect((await liabilityService.getNetWorth('EUR', '2025-02-20')).linkedEquity).toEqual([]);
+    });
+
+    it('counts 70 % of the rents, as banks usually do, in the debt ratio', async () => {
+        await liabilityService.create({ ...home, share: 1 });
+        const loans = await liabilityService.list();
+        const paid = monthlyPayments(loans);
+        expect(bankDebtRatio(loans, 2_000, 1_000)).toBe(Math.round((paid / 2_700) * 1000) / 10);
+        expect(bankDebtRatio(loans, 2_000, 0)).toBe(debtRatio(loans, 2_000));
+        expect(bankDebtRatio(loans, 0, 0)).toBeNull();
+        expect(bankDebtRatio(loans, 0, 1_000)).toBe(Math.round((paid / 700) * 1000) / 10);
+    });
+
+    it('reads the income of the cash flow with its rents apart', async () => {
+        const month = (day: string, rentalIncome: number, income: number) => ({ month: day, income, rentalIncome });
+        const { cashflowService } = await import('../../../../src/services/cashflow/cashflowService');
+        const spy = vi.spyOn(cashflowService, 'getSummary').mockResolvedValue({ months: [month('2026-01', 0, 9_000), month('2026-02', 500, 2_500), month('2026-03', 500, 2_500), month('2026-04', 500, 2_800)] } as never);
+        expect(await liabilityService.getCashflowIncome('EUR', '2026-05-10')).toEqual({ other: 2100, rents: 500 });
+        spy.mockResolvedValue({ months: [] } as never);
+        expect(await liabilityService.getCashflowIncome('EUR', '2026-05-10')).toBeNull();
+        spy.mockRestore();
     });
 
     it('is reset with the account data', async () => {

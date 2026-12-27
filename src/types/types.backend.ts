@@ -1010,6 +1010,8 @@ export interface FiscalCalendarData {
         zone3: string; // 55 to 976 (incl. Paris, DOM)
     };
     taxNoticeDate: string;
+    /** Last day to correct the return online once the notice is there */
+    correctionEnd: string;
     yearEndDeadline: string;
     source: 'online' | 'computed';
     lastUpdated: string;

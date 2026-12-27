@@ -63,10 +63,12 @@ import {
     buildDemoManualPositions,
     buildDemoManualTransactions,
     buildDemoValuationPoints,
+    withNewDemoAssets,
 } from './mockData.assets';
 import { buildDemoLiabilities } from './mockData.liabilities';
 import type { Liability, LiabilitySettings } from '../types/liabilities';
 import { getDeploymentMode } from '../config/deployment';
+import { readBackupRecords } from './storage/backupRecords';
 import { CONNECTIONS_STORAGE_KEY, LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY, VAULT_HEADER_KEY } from './storage/storageKeys';
 
 const STORAGE_KEYS = {
@@ -217,8 +219,9 @@ class MockDB {
 
     getPositions(): Position[] {
         const stored = appStorage.getItem(STORAGE_KEYS.POSITIONS);
-        if (stored) return JSON.parse(stored);
-        return isRealUserVaultActive() ? [] : [...initialPositions, ...buildDemoManualPositions()];
+        if (!stored) return isRealUserVaultActive() ? [] : [...initialPositions, ...buildDemoManualPositions()];
+        const positions = JSON.parse(stored) as Position[];
+        return this.isUntouchedDemo() ? withNewDemoAssets(positions, buildDemoManualPositions()) : positions;
     }
 
     savePositions(data: Position[]) {
@@ -458,6 +461,11 @@ class MockDB {
         ];
     }
 
+    /** The demo, with the operations it came with: its stored prices may date from a version with fewer assets. */
+    private isUntouchedDemo(): boolean {
+        return !isRealUserVaultActive() && !this.hasStoredJournal();
+    }
+
     /** Whether the account has a journal of its own, rather than the one of the demo. */
     hasStoredJournal(): boolean {
         return appStorage.getItem(STORAGE_KEYS.UNIFIED_TRANSACTIONS) !== null || this.getSplitJournalKeys().length > 0;
@@ -666,7 +674,8 @@ class MockDB {
 
     /** Dated values of the assets not priced by the market (TGLA-276). */
     getValuationPoints(): ValuationPoint[] {
-        return this.readList<ValuationPoint>(STORAGE_KEYS.VALUATION_POINTS, () => buildDemoValuationPoints());
+        const points = this.readList<ValuationPoint>(STORAGE_KEYS.VALUATION_POINTS, () => buildDemoValuationPoints());
+        return this.isUntouchedDemo() ? withNewDemoAssets(points, buildDemoValuationPoints()) : points;
     }
 
     saveValuationPoints(data: ValuationPoint[]) {
@@ -893,6 +902,7 @@ class MockDB {
             cashflowBudgets: pick(() => this.getCashflowBudgets(), STORAGE_KEYS.CASHFLOW_BUDGETS),
             valuationPoints: pick(() => this.getValuationPoints(), STORAGE_KEYS.VALUATION_POINTS),
             liabilities: pick(() => this.getLiabilities(), STORAGE_KEYS.LIABILITIES),
+            savedRecords: readBackupRecords(),
             cashflowSettings: persistedOnly
                 ? this.readPersistedList(STORAGE_KEYS.CASHFLOW_SETTINGS)
                 : [this.getCashflowSettings()],
@@ -954,6 +964,8 @@ class MockDB {
         this.getSplitJournalKeys().forEach(key => appStorage.removeItem(key));
         appStorage.removeItem(STORAGE_KEYS.CASHFLOW_SETTINGS);
         appStorage.removeItem(STORAGE_KEYS.PROJECTION_SETTINGS);
+        // Answers about the rents of properties just wiped
+        appStorage.removeItem('glassfolio_rent_decisions');
         // Sync connections point to the accounts just wiped
         appStorage.removeItem(CONNECTIONS_STORAGE_KEY);
         appStorage.removeItem('glassfolio_price_cache');

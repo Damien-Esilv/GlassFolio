@@ -9,8 +9,9 @@ import { STAGGER_DELAY_MS } from '../constants/animations';
 import { TaxRegistryBadge } from '../components/tax/TaxRegistryBadge';
 import { TaxYearPicker } from '../components/tax/TaxYearPicker';
 import { LeverCard } from '../components/tax/LeverCard';
+import { WhatIfPanel } from '../components/tax/WhatIfPanel';
 import { HOUSEHOLD_PANELS, RENTAL_SIMULATORS } from '../components/tax/jurisdictionPanels';
-import { groupLevers, LEVER_CATEGORIES, type LeverCategory, type TaxLever } from '../services/tax/engine/levers';
+import { datedLevers, groupLevers, LEVER_CATEGORIES, type LeverCategory, type TaxLever } from '../services/tax/engine/levers';
 
 /** Levers under their category headings, in the catalogue's order of categories */
 const byCategory = (levers: readonly TaxLever[]): Array<{ category: LeverCategory; levers: TaxLever[] }> => LEVER_CATEGORIES
@@ -50,7 +51,9 @@ const TaxOptimization: React.FC = () => {
     const jurisdictionProfile = useMemo(() => (taxYear ? taxReportService.profileOf(profile, taxYear) : null) ?? {}, [profile, taxYear, report]); // eslint-disable-line react-hooks/exhaustive-deps -- the report changes with the household
     // For you this year, for what you hold, already in place, to discover (folded)
     const groups = useMemo(() => (result ? groupLevers(result.levers, result.holdings) : null), [result]);
-    const personal = groups?.personal ?? [];
+    // What hangs on a date comes first, and is not repeated below
+    const dated = useMemo(() => datedLevers(result?.levers ?? []), [result]);
+    const personal = (groups?.personal ?? []).filter(lever => !dated.includes(lever));
     const currency = report?.currency ?? 'EUR';
     const earnedTaxable = result?.report.summary.figures.find(figure => figure.key === 'earnedTaxable')?.amount ?? 0;
     // Without the year's earned income the tax band is unknown: the levers that depend on it say nothing
@@ -118,6 +121,16 @@ const TaxOptimization: React.FC = () => {
                         </div>
                     )}
 
+                    {dated.length > 0 && (
+                        <section className="space-y-3 animate-slide-in-left" style={{ animationDelay: `${STAGGER_DELAY_MS * 2}ms` }} aria-labelledby="levers-dated">
+                            <div>
+                                <h2 id="levers-dated" className="text-lg font-bold text-primary">{t('tax:optimization.datedTitle')}</h2>
+                                <p className="text-xs text-secondary">{t('tax:optimization.datedSubtitle')}</p>
+                            </div>
+                            <div className="space-y-3">{dated.map(card)}</div>
+                        </section>
+                    )}
+
                     <section className="space-y-3 animate-slide-in-left" style={{ animationDelay: `${STAGGER_DELAY_MS * 2}ms` }} aria-labelledby="levers-personal">
                         <div>
                             <h2 id="levers-personal" className="text-lg font-bold text-primary">{t('tax:optimization.personalTitle')}</h2>
@@ -142,6 +155,8 @@ const TaxOptimization: React.FC = () => {
                             <RentalSimulator taxYear={taxYear} profile={jurisdictionProfile} storedProfile={profile} currency={currency} earnedTaxable={earnedTaxable} />
                         </section>
                     )}
+
+                    {profile && <WhatIfPanel key={taxYear} taxYear={taxYear} profile={profile} />}
 
                     {HouseholdPanel && <HouseholdPanel taxYear={taxYear} profile={jurisdictionProfile} storedProfile={profile} currency={user?.preferences?.currency || currency} earnedTaxable={earnedTaxable} />}
 

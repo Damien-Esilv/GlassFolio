@@ -42,7 +42,7 @@ afterEach(() => {
 const addFlat = async () => {
   const result = await createManualAssetTool.execute({
     type: 'real_estate', name: 'Studio Nantes', accountId: ACCOUNT, purchaseDate: '2024-01-15', quantity: 0.5, unitPrice: 200_000,
-    details: { kind: 'real_estate', propertyType: 'rental', surfaceM2: 25 },
+    details: { kind: 'real_estate', nature: 'apartment', use: 'long_let', surfaceM2: 25 },
   });
   if (result.success === false) throw new Error(result.error);
   return result;
@@ -64,7 +64,7 @@ describe('manual asset AI tools', () => {
     expect(assets).toHaveLength(1);
     expect(assets[0]).toMatchObject({
       instrumentId: flat.instrumentId, type: 'real_estate', valuationMode: 'manual', quantity: 0.5, value: 100_000, costBasis: 100_000,
-      details: { kind: 'real_estate', propertyType: 'rental', surfaceM2: 25 },
+      details: { kind: 'real_estate', nature: 'apartment', use: 'long_let', surfaceM2: 25 },
       reminder: { applies: true, intervalMonths: 12, off: false, lastValueDay: '2024-01-15', dueDay: '2025-01-15', nextDueDay: '2026-01-15' },
     });
     expect((await listManualAssetsTool.execute({ type: 'vehicle' })).assets).toEqual([]);
@@ -87,12 +87,12 @@ describe('manual asset AI tools', () => {
   it('refuses details that do not fit the class and a share above the whole property', async () => {
     const wrong = await createManualAssetTool.execute({
       type: 'vehicle', name: 'Clio', accountId: ACCOUNT, purchaseDate: '2024-01-01', unitPrice: 15_000,
-      details: { kind: 'real_estate', propertyType: 'rental' },
+      details: { kind: 'real_estate', nature: 'apartment', use: 'long_let' },
     });
     expect(wrong).toMatchObject({ success: false, error: 'invalid_details' });
     const tooMuch = await createManualAssetTool.execute({
       type: 'real_estate', name: 'Maison', accountId: ACCOUNT, purchaseDate: '2024-01-01', quantity: 2, unitPrice: 300_000,
-      details: { kind: 'real_estate', propertyType: 'main_residence' },
+      details: { kind: 'real_estate', nature: 'apartment', use: 'main_residence' },
     });
     expect(tooMuch).toMatchObject({ success: false, error: 'invalid_share' });
     expect(db.getInstruments()).toEqual([]);

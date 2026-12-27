@@ -192,9 +192,9 @@ export const Notifications: React.FC = () => {
       {activeTab === 'inbox' && (
         <div className="space-y-4">
           {/* Action & Filter Toolbar */}
-          <div className="p-4 rounded-2xl bg-card border border-subtle flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div className="p-4 rounded-2xl bg-card border border-subtle flex flex-col md:flex-row md:flex-wrap gap-3 items-stretch md:items-center justify-between">
             {/* Search */}
-            <div className="relative flex-1">
+            <div className="relative flex-1 md:min-w-64">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-tertiary" />
               <input
                 type="text"
@@ -231,7 +231,7 @@ export const Notifications: React.FC = () => {
             </select>
 
             {/* Bulk Actions */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {unreadAlertsCount > 0 && (
                 <Button
                   size="sm"
@@ -300,7 +300,7 @@ export const Notifications: React.FC = () => {
                       )}
                       {!alert.read && (
                         <span className="px-1.5 py-0.5 text-xs font-bold rounded-full bg-primary/20 text-primary">
-                          {t('notifications:bell.unreadTab')}
+                          {t('notifications:bell.unread')}
                         </span>
                       )}
                     </div>
@@ -309,7 +309,7 @@ export const Notifications: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-tertiary">
                       <span className="flex items-center gap-1">
                         <Clock size={14} />
-                        {new Date(alert.date).toLocaleString()}
+                        {new Date(alert.date).toLocaleString(locale)}
                       </span>
 
                       {alert.actionUrl && (
@@ -530,7 +530,7 @@ export const Notifications: React.FC = () => {
                       {rule.lastTriggeredAt
                         ? `${t('notifications:rules.lastTriggered')} : ${new Date(
                             rule.lastTriggeredAt
-                          ).toLocaleDateString()}`
+                          ).toLocaleDateString(locale)}`
                         : t('notifications:rules.neverTriggered')}
                     </span>
 

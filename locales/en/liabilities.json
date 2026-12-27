@@ -7,7 +7,7 @@
         "netWorth": "Net worth",
         "monthly": "Monthly payments",
         "debtRatio": "Debt ratio",
-        "debtRatioHint": "Payments over net monthly income; banks usually cap it at 35 %.",
+        "debtRatioHint": "Payments over net monthly income; banks usually cap it at 35 %. They often count only 70 % of the rents: a habit, not a rule.",
         "repaid": "{{percent}} % repaid",
         "netWorthHint": "Your assets minus your share of the capital due.",
         "debtOf": "Capital due on {{name}}",
@@ -199,7 +199,9 @@
         "cashflow": "Average of the last 3 months of the cash flow",
         "none": "No income in the cash flow: enter it to get the debt ratio.",
         "edit": "Edit",
-        "useCashflow": "Use the cash flow ({{amount}})"
+        "useCashflow": "Use the cash flow ({{amount}})",
+        "rentsIncluded": "Including {{rents}} of rents, counted at {{percent}}% in the debt ratio.",
+        "rentsAdded": "Without the rents: {{percent}}% of your {{rents}} of rents is added in the debt ratio."
     },
     "breakdown": {
         "title": "What your monthly payments are made of",

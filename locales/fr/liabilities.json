@@ -7,7 +7,7 @@
         "netWorth": "Patrimoine net",
         "monthly": "Mensualités",
         "debtRatio": "Taux d'endettement",
-        "debtRatioHint": "Mensualités sur revenus nets mensuels ; les banques le limitent en général à 35 %.",
+        "debtRatioHint": "Mensualités sur revenus nets mensuels ; les banques le limitent en général à 35 %. Elles ne comptent souvent que 70 % des loyers : c'est une habitude, pas une règle.",
         "repaid": "{{percent}} % remboursé",
         "netWorthHint": "Vos actifs moins votre part du capital restant dû.",
         "debtOf": "Capital restant dû · {{name}}",
@@ -199,7 +199,9 @@
         "cashflow": "Moyenne des 3 derniers mois du cash flow",
         "none": "Aucun revenu dans le cash flow : saisissez-le pour calculer le taux d'endettement.",
         "edit": "Modifier",
-        "useCashflow": "Utiliser le cash flow ({{amount}})"
+        "useCashflow": "Utiliser le cash flow ({{amount}})",
+        "rentsIncluded": "Dont {{rents}} de loyers, comptés à {{percent}} % dans le taux d'endettement.",
+        "rentsAdded": "Sans les loyers : {{percent}} % de vos {{rents}} de loyers s'ajoutent dans le taux d'endettement."
     },
     "breakdown": {
         "title": "De quoi sont faites vos mensualités",

@@ -45,6 +45,12 @@ export const CASHFLOW_KEYWORDS: readonly CashflowKeywordEntry[] = [
             'PRIME D ACTIVITE', 'RSA', 'APL', 'REMBOURSEMENT', 'REMB', 'MUTUELLE', 'DGFIP', 'IMPOT', 'TRESOR PUBLIC',
         ],
     },
+    // After the refunds: a rent given back is not a rent received
+    {
+        categoryId: 'rental_income',
+        direction: 'in',
+        patterns: ['LOYER', 'LOYERS', 'REVENUS LOCATIFS', 'GERANCE', 'LOCATAIRE', 'SCPI', 'AIRBNB', 'ABRITEL', 'BOOKING COM', 'VRBO', 'RENT', 'TENANT'],
+    },
     // Built-in sub-categories the tax card reads (before their parent's keywords)
     {
         categoryId: 'home_services',
@@ -197,6 +203,7 @@ export const BANK_CATEGORY_MAP: readonly CashflowKeywordEntry[] = [
     { categoryId: 'savings_invested', direction: 'out', patterns: ['EPARGNE', 'PLACEMENT', 'PLACEMENTS', 'INVESTISSEMENT', 'INVESTISSEMENTS', 'SAVINGS', 'INVESTMENTS', 'BOURSE'] },
     { categoryId: 'salary', direction: 'in', patterns: ['SALAIRE', 'SALAIRES', 'SALARY', 'PAYROLL'] },
     { categoryId: 'investment_income', direction: 'in', patterns: ['DIVIDENDES', 'INTERETS', 'REVENUS FINANCIERS', 'REVENUS DU PATRIMOINE', 'INVESTMENT INCOME'] },
+    { categoryId: 'rental_income', direction: 'in', patterns: ['LOYER', 'LOYERS', 'REVENUS LOCATIFS', 'REVENUS FONCIERS', 'RENTAL INCOME'] },
     { categoryId: 'benefits_refunds', direction: 'in', patterns: ['REMBOURSEMENT', 'REMBOURSEMENTS', 'ALLOCATIONS', 'AIDES', 'PRESTATIONS SOCIALES', 'REFUND', 'REFUNDS'] },
     { categoryId: 'other_income', direction: 'in', patterns: ['REVENUS', 'AUTRES REVENUS', 'VIREMENTS RECUS', 'INCOME'] },
     { categoryId: 'home_services', direction: 'out', patterns: ['SERVICES A LA PERSONNE', 'EMPLOI A DOMICILE'] },

@@ -19,6 +19,7 @@ import {
     HeartHandshake,
     HeartPulse,
     House,
+    KeyRound,
     Landmark,
     type LucideIcon,
     Percent,
@@ -61,6 +62,7 @@ export const CASHFLOW_CATEGORIES: readonly CashflowCategoryConfig[] = [
     // Money in
     { id: 'salary', kind: 'income', i18nKey: 'salary', icon: Briefcase, tokens: inc(1) },
     { id: 'investment_income', kind: 'income', i18nKey: 'investment_income', icon: TrendingUp, tokens: inc(2) },
+    { id: 'rental_income', kind: 'income', i18nKey: 'rental_income', icon: KeyRound, tokens: inc(5) },
     { id: 'benefits_refunds', kind: 'income', i18nKey: 'benefits_refunds', icon: HandCoins, tokens: inc(3) },
     { id: 'other_income', kind: 'income', i18nKey: 'other_income', icon: Coins, tokens: inc(4) },
     // Money out

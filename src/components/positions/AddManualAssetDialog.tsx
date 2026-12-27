@@ -23,7 +23,7 @@ import {
 import { localDay } from '../../services/portfolio/valuationHistory';
 import { AssetDetailsFields, useAssetDetailsForm } from './AssetDetailsForm';
 import { isLentAmount, valuationBasisOf } from '../../services/portfolio/privateAssets';
-import { isSharedProperty, isValidShare, propertyPurchase } from '../../services/portfolio/realEstate';
+import { isValidShare, propertyPurchase } from '../../services/portfolio/realEstate';
 import { formatCurrency } from '../../utils/currency';
 
 interface AddManualAssetDialogProps {
@@ -98,7 +98,7 @@ export const AddManualAssetDialog: React.FC<AddManualAssetDialogProps> = ({ onCl
     const isProperty = type === 'real_estate';
     const builtProperty = builtDetails?.ok && builtDetails.details.kind === 'real_estate' ? builtDetails.details : null;
     // A property is bought by a share of the whole; SCPI parts by the unit
-    const shared = isProperty && isSharedProperty(property);
+    const shared = isProperty && property.nature !== 'scpi';
     const sharePercent = parseNumber(share);
     const isVehicle = type === 'vehicle';
     const isUnlisted = type === 'private_equity';

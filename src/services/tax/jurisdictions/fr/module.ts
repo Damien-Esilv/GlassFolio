@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import type { FrTaxProfile } from '../../../../types';
+import { isLet } from '../../../portfolio/realEstate';
 import { listRegistryTaxYears } from '../../registry/loadRegistry';
 import { taxYearContaining, taxYearWindow, taxYearsUntil } from '../../core/taxYear';
 import type { Deadline, TaxJurisdictionModule } from '../types';
@@ -16,6 +17,8 @@ import { frHousehold } from './household';
 import { buildFrLevers } from './levers';
 import { simulateFrGain } from './simulateGain';
 import { FRENCH_DEPARTMENTS, getTaxZoneForDepartment } from './subdivisions';
+import { frWhatIf } from './whatIf';
+import { frReminders } from './reminders';
 import { frWindfalls } from './windfalls';
 
 const FAMILY_STATUSES = ['single', 'married', 'pacs', 'divorced', 'widowed'] as const;
@@ -98,11 +101,20 @@ export const frenchJurisdiction: TaxJurisdictionModule<FrTaxProfile> = {
     household: frHousehold,
     declaration: frDeclaration,
     windfalls: frWindfalls,
-    rentalKinds: ['unfurnished', 'longTerm', 'touristClassified', 'touristUnclassified'],
+    reminders: frReminders,
+    whatIf: frWhatIf,
+    rentalKinds: ['unfurnished', 'longTerm', 'touristClassified', 'touristUnclassified', 'scpi'],
     // A holiday home is classified only once the town's tourist office says so
-    rentalKindOf: letting => (letting === 'furnished' ? 'longTerm' : letting === 'tourist' ? 'touristUnclassified' : 'unfurnished'),
+    rentalKindOf: details => {
+        // Income of parts held in life insurance or in bare ownership is not the holder's rent
+        if (details?.nature === 'scpi') return details.scpi?.holding === undefined || details.scpi.holding === 'direct' ? 'scpi' : null;
+        if (!isLet(details)) return null;
+        return details?.letting === 'furnished' ? 'longTerm' : details?.letting === 'tourist' ? 'touristUnclassified' : 'unfurnished';
+    },
+    // Charges paid back by the tenant are receipts of a furnished letting (BIC), not of a bare one
+    rentalChargesApart: kind => kind === 'unfurnished',
     // The price of a furnished property sets its yearly depreciation; losses of earlier years only follow a bare one
-    rentalFields: kind => ['rents', 'management', 'insurance', 'repairs', 'energyWorks', 'propertyTax', 'condominium', 'otherCosts', 'loanInterest', 'loanInsurance', kind === 'unfurnished' ? 'earlierLosses' : 'propertyPrice'],
+    rentalFields: kind => (kind === 'scpi' ? ['rents', 'otherCosts', 'loanInterest', 'loanInsurance', 'foreignIncome', 'earlierLosses'] : ['rents', 'management', 'insurance', 'repairs', 'energyWorks', 'propertyTax', 'condominium', 'otherCosts', 'loanInterest', 'loanInsurance', kind === 'unfurnished' ? 'earlierLosses' : 'propertyPrice']),
     wrappers: [
         { id: 'CTO', labelKey: 'tax:jurisdictions.wrappers.CTO', treatment: 'taxable' },
         { id: 'PEA', labelKey: 'tax:jurisdictions.wrappers.PEA', treatment: 'favoured' },

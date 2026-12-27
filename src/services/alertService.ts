@@ -2,8 +2,10 @@ import { Alert, AlertRule, AlertRuleMetric, NotificationCategory, UserPreference
 import { db, delay } from './db';
 import { cashflowAlertCandidates } from './cashflow/cashflowAlerts';
 import { upcomingFilingDeadline } from './tax/filingDeadline';
+import { taxReminderAlerts } from './tax/reminders/reminderService';
 import { revaluationAlertCandidates } from './portfolio/revaluationReminders';
 import { liabilityAlertCandidates } from './liabilities/liabilityAlerts';
+import { rentAlertCandidates } from './portfolio/rentAlerts';
 
 /** Days before the deadline of a tax return when it is first mentioned, then repeated as a warning */
 const FILING_REMINDER_DAYS = 30;
@@ -17,6 +19,8 @@ function generateId(prefix: string = 'alrt'): string {
   globalThis.crypto?.getRandomValues?.(bytes);
   return `${prefix}-${Date.now().toString(36)}-${Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')}`;
 }
+
+const dedupKeysOf = (alerts: readonly Alert[]): Set<string> => new Set(alerts.flatMap(({ dedupKey }) => (dedupKey ? [dedupKey] : [])));
 
 /** Dismissed alerts with a dedupKey stay as hidden tombstones, so the engine never re-creates them. */
 const MAX_TOMBSTONES = 500;
@@ -202,11 +206,6 @@ export const alertService = {
     const dormantCashThreshold = notifPrefs?.dormantCashThresholdPercent ?? 25;
     const baseCurrency = preferences?.currency || 'EUR';
 
-    const existingAlerts = db.getAlerts();
-    const existingDedupKeys = new Set(
-      existingAlerts.map((a) => a.dedupKey).filter((k): k is string => Boolean(k))
-    );
-
     const generatedCandidates: Alert[] = [];
     const nowIso = new Date().toISOString();
 
@@ -272,7 +271,8 @@ export const alertService = {
 
         if (isTriggered) {
           triggeredRuleIds.add(rule.id);
-          const dedupKey = `rule-${rule.id}-${rule.lastTriggeredAt ? rule.lastTriggeredAt.slice(0, 10) : nowIso.slice(0, 10)}`;
+          // Once a day: the date of the previous alert would let a second one through on the same day
+          const dedupKey = `rule-${rule.id}-${nowIso.slice(0, 10)}`;
           generatedCandidates.push({
             id: generateId('rule-alert'),
             type: rule.metric.includes('below') ? 'warning' : 'info',
@@ -362,6 +362,15 @@ export const alertService = {
       }
     }
 
+    // A change in the family to report, a gift to declare, the notice that arrived, advice that ends with the year (TGLA-404)
+    if (categoryFlags.fiscal) {
+      try {
+        generatedCandidates.push(...await taxReminderAlerts(preferences?.fiscalProfile, dedupKeysOf(db.getAlerts()), nowIso));
+      } catch {
+        // The reminders never block the other alerts
+      }
+    }
+
     // Values to update: assets valued by hand or estimated, and jewellery stones without a value (E34, TGLA-282)
     if (categoryFlags.portfolio) {
       try {
@@ -377,6 +386,15 @@ export const alertService = {
         generatedCandidates.push(...await cashflowAlertCandidates(baseCurrency, nowIso));
       } catch {
         // The cash flow alerts never block the others
+      }
+    }
+
+    // Rents that did not come (Epic E57)
+    if (categoryFlags.cashflow) {
+      try {
+        generatedCandidates.push(...await rentAlertCandidates(nowIso));
+      } catch {
+        // The rents never block the other alerts
       }
     }
 
@@ -436,6 +454,10 @@ export const alertService = {
         });
       }
     }
+
+    // Read only now: another check, or the user, may have changed the alerts while this one was working
+    const existingAlerts = db.getAlerts();
+    const existingDedupKeys = dedupKeysOf(existingAlerts);
 
     // Filter out candidates that already exist via dedupKey
     const trulyNewAlerts = generatedCandidates.filter(

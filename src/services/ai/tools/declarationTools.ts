@@ -10,6 +10,7 @@ import { accountManagementService, type ManagementResult } from '../../accountMa
 import { CONFIRMED_STEPS, declarationService, type ConfirmedStep, type PreparedDeclaration } from '../../tax/declaration/declarationService';
 import type { DeclarationField } from '../../tax/declaration/declaration';
 import { groupLevers } from '../../tax/engine/levers';
+import { leverWords } from './leverWords';
 import type { CalcStep } from '../../tax/engine/report';
 import { reportText, type ReportText, type ReportTranslate } from '../../tax/export/reportText';
 import {
@@ -242,19 +243,7 @@ export const getBestDeclarationTool: AIToolDefinition<{ taxYear?: string; return
           ...(tax.paymentsOnAccount !== undefined ? { paymentsOnAccount: tax.paymentsOnAccount } : {}),
         },
       } : {}),
-      waysToPayLess: groupLevers(optimization.levers, optimization.holdings).personal.map(lever => {
-        const base = `tax:levers.${lever.id}`;
-        const values = text.params(lever.params);
-        return {
-          title: t(`${base}.title`, values),
-          explanation: t(`${base}.text`, values),
-          ...(exists(`${base}.detail`) ? { forYou: t(`${base}.detail`, values) } : {}),
-          how: t(`${base}.how`, values).split('\n').filter(Boolean),
-          ...(lever.saving !== undefined ? { saving: lever.saving } : {}),
-          ...(lever.legalRef ? { legalRef: lever.legalRef } : {}),
-          ...(lever.officialUrl ? { officialUrl: lever.officialUrl } : {}),
-        };
-      }),
+      waysToPayLess: groupLevers(optimization.levers, optimization.holdings).personal.map(lever => leverWords(lever, t, text, exists)),
       disclaimer: t('tax:prepare.disclaimer'),
     };
   },
@@ -463,7 +452,7 @@ export const setAccountHolderTool: AIToolDefinition<{ accountId: string; holderI
 // ---- Rents, amounts, choices ----
 
 const RENTAL_FIELD_HELP: Record<RentalField, string> = {
-  rents: 'Rents received over the year, charges paid by the tenant left out',
+  rents: 'Rents received over the year. France: charges paid by the tenant left out for an unfurnished home, included for a furnished one',
   management: 'Fees of the letting agent',
   insurance: 'Insurance of the property and unpaid rent insurance',
   repairs: 'Repairs, upkeep and improvement works',
@@ -474,7 +463,8 @@ const RENTAL_FIELD_HELP: Record<RentalField, string> = {
   loanInterest: 'Loan interest of the year',
   loanInsurance: 'Loan insurance of the year',
   earlierLosses: 'Losses of earlier years still to use',
-  propertyPrice: 'Price of the property without the land, for its depreciation',
+  propertyPrice: 'Price paid for the property, notary fees included; the land is taken off by the calculation',
+  foreignIncome: 'SCPI parts only: net rents from abroad that were already taxed there',
 };
 
 export const setRentalYearTool: AIToolDefinition<

@@ -18,7 +18,7 @@ import { LocalAuthProvider } from '../../../../src/services/security/authService
 import { clearPriceCache, refreshPositionPrices } from '../../../../src/services/priceService';
 import { resetYahooPause } from '../../../../src/services/market/yahooClient';
 import {
-  PROPERTY_TYPES, buildRealEstateDetails, isSharedProperty, isValidShare, propertyPurchase, realEstateDetailsOf,
+  PROPERTY_NATURES, PROPERTY_USES, buildRealEstateDetails, isSharedProperty, isValidShare, propertyPurchase, realEstateDetailsOf,
 } from '../../../../src/services/portfolio/realEstate';
 import { createManualAsset, manualAssetSymbol } from '../../../../src/services/portfolio/manualAssetService';
 import { applyInstrumentPatch } from '../../../../src/services/instrumentService';
@@ -28,7 +28,7 @@ import type { Instrument, RealEstateDetails } from '../../../../src/types';
 const ACCOUNT = 'acc-home';
 
 const flat = (overrides: Partial<RealEstateDetails> = {}): RealEstateDetails => {
-  const built = buildRealEstateDetails({ propertyType: 'main_residence', commune: 'Lyon', postalCode: '69003', surfaceM2: 62, notaryFees: 24_000, worksCost: 6_000, ...overrides });
+  const built = buildRealEstateDetails({ nature: 'apartment', use: 'main_residence', commune: 'Lyon', postalCode: '69003', surfaceM2: 62, notaryFees: 24_000, worksCost: 6_000, ...overrides });
   if (built.ok === false) throw new Error(built.error);
   return built.details;
 };
@@ -53,15 +53,15 @@ afterEach(() => {
 describe('property details', () => {
   it('keeps the facts of a property and drops what a SCPI part does not have', () => {
     expect(flat()).toEqual({
-      kind: 'real_estate', propertyType: 'main_residence', commune: 'Lyon', postalCode: '69003', surfaceM2: 62, notaryFees: 24_000, worksCost: 6_000,
+      kind: 'real_estate', nature: 'apartment', use: 'main_residence', commune: 'Lyon', postalCode: '69003', surfaceM2: 62, notaryFees: 24_000, worksCost: 6_000,
     });
     const scpi = buildRealEstateDetails({ propertyType: 'scpi', commune: 'Paris', surfaceM2: 10, notaryFees: 100 });
-    expect(scpi).toEqual({ ok: true, details: { kind: 'real_estate', propertyType: 'scpi' } });
+    expect(scpi).toEqual({ ok: true, details: { kind: 'real_estate', nature: 'scpi' } });
   });
 
   it('says how a rented property is let, and nothing about the others (TGLA-391)', () => {
     const furnished = buildRealEstateDetails({ propertyType: 'rental', letting: 'furnished' });
-    expect(furnished).toMatchObject({ ok: true, details: { propertyType: 'rental', letting: 'furnished' } });
+    expect(furnished).toMatchObject({ ok: true, details: { use: 'long_let', letting: 'furnished' } });
     const home = buildRealEstateDetails({ propertyType: 'main_residence', letting: 'furnished' });
     expect(home.ok && 'letting' in home.details).toBe(false);
     expect(buildRealEstateDetails({ propertyType: 'rental', letting: 'castle' as 'furnished' })).toEqual({ ok: false, error: 'invalid_letting' });
@@ -81,7 +81,7 @@ describe('property details', () => {
     expect(realEstateDetailsOf({ details: { kind: 'precious_metal', metal: 'gold', form: 'coin', fineness: 900, fineWeightGrams: 5.8 } })).toBeNull();
     expect(realEstateDetailsOf(undefined)).toBeNull();
     expect(isSharedProperty(flat())).toBe(true);
-    expect(isSharedProperty({ propertyType: 'scpi' })).toBe(false);
+    expect(isSharedProperty({ nature: 'scpi' })).toBe(false);
   });
 
   it('accepts a share from just above 0 up to 100 %', () => {
@@ -98,7 +98,7 @@ describe('the purchase of a property', () => {
   });
 
   it('records SCPI parts by the unit', () => {
-    expect(propertyPurchase({ details: { propertyType: 'scpi' }, price: 250, parts: 40, fees: 0 })).toEqual({ quantity: 40, unitPrice: 250, fees: 0 });
+    expect(propertyPurchase({ details: { nature: 'scpi' }, price: 250, parts: 40, fees: 0 })).toEqual({ quantity: 40, unitPrice: 250, fees: 0 });
   });
 });
 
@@ -134,7 +134,7 @@ describe('creating a property', () => {
   });
 
   it('names SCPI parts apart from a property', () => {
-    expect(manualAssetSymbol('real_estate', { kind: 'real_estate', propertyType: 'scpi' })).toMatch(/^SCPI-/);
+    expect(manualAssetSymbol('real_estate', { kind: 'real_estate', nature: 'scpi' })).toMatch(/^SCPI-/);
     expect(manualAssetSymbol('real_estate', flat())).toMatch(/^PROPERTY-/);
   });
 
@@ -150,9 +150,9 @@ describe('creating a property', () => {
 
 describe('texts', () => {
   it('names every kind of property in English and French', () => {
-    for (const kind of PROPERTY_TYPES) {
-      expect(enPortfolio.realEstate.propertyTypes[kind]).toBeTruthy();
-      expect(frPortfolio.realEstate.propertyTypes[kind]).toBeTruthy();
+    for (const texts of [enPortfolio.realEstate, frPortfolio.realEstate]) {
+      for (const nature of PROPERTY_NATURES) expect(texts.natures[nature]).toBeTruthy();
+      for (const use of PROPERTY_USES) expect(texts.uses[use]).toBeTruthy();
     }
   });
 });

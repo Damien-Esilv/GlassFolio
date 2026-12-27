@@ -46,7 +46,7 @@ afterEach(() => {
 const addFlat = async (purchaseDate = '2024-01-15'): Promise<string> => {
   const result = await createManualAsset({
     type: 'real_estate', name: 'Studio Nantes', accountId: ACCOUNT, purchaseDate, quantity: 1, unitPrice: 150_000,
-    details: { kind: 'real_estate', propertyType: 'rental' },
+    details: { kind: 'real_estate', nature: 'apartment', use: 'long_let' },
   });
   if (result.success === false) throw new Error(result.error);
   return result.instrument.id;

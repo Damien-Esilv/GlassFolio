@@ -90,6 +90,59 @@ test.describe('Critical Journey 10 — Preparing the tax return', () => {
     await expect(page.getByText('To receive')).toBeVisible();
     await expect(page.getByText(/^Return prepared on/)).toBeVisible();
     await downloadPdf(page);
+
+    // The papers to keep (TGLA-403): a tick stays after leaving the page
+    const payslips = page.getByRole('checkbox', { name: /^Payslips and employment contract/ });
+    await payslips.check();
+    await expect(page.getByText(/^1 of \d+ put away$/)).toBeVisible();
+    await navigateSpa(page, '/tax');
+    await navigateSpa(page, '/tax/prepare?year=2025');
+    await onStep(page, 'Summary');
+    await expect(payslips).toBeChecked();
+
+    // The tax notice (TGLA-401): the pre-filled €9,000 went through uncorrected, and the app says which box it is
+    await page.getByRole('button', { name: /^Copy/ }).click();
+    await page.getByLabel('Taxable income').fill('8100');
+    await page.getByLabel('Net income tax').fill('0');
+    await page.getByRole('button', { name: 'Save the document' }).click();
+    const notice = page.locator('section[aria-labelledby="prepare-notice"]');
+    await expect(notice.getByRole('row', { name: /Taxable income/ })).toContainText('€8,100');
+    await expect(notice.getByText('The tax is the same, but other lines differ.')).toBeVisible();
+    await expectAccessible(page);
+
+    // « What if… » (TGLA-400) answers from the same year, and keeps nothing
+    await navigateSpa(page, '/tax/optimization?year=2025');
+    await page.getByRole('button', { name: 'Marriage or civil partnership' }).click();
+    await page.getByLabel("The other person's income over a year").fill('42000');
+    await page.getByRole('button', { name: 'Work it out' }).click();
+    await expect(page.getByText(/^You are €[\d,]+ a year better off$/)).toBeVisible();
+    await expect(page.locator('main')).not.toContainText(/NaN|undefined|\{\{/);
+    await expectAccessible(page);
+  });
+
+  test('France, a wedding of the year: a reminder with its last day, ticked once done', async ({ page }) => {
+    // 60 days after a wedding of 1 July: the date of the test never changes the answer
+    await page.clock.setSystemTime(new Date('2026-07-20T10:00:00'));
+    await setTaxResidence(page, 'France', { label: 'Department of residence', value: '31' });
+    await navigateSpa(page, '/tax/prepare?year=2026');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await page.getByLabel('Status').selectOption({ label: 'Married' });
+    await page.getByLabel("Your partner's first name").fill('Alex');
+    await page.getByLabel('Date of marriage or Pacs').fill('2026-07-01');
+    await page.getByRole('button', { name: 'Save and continue' }).click();
+    await onStep(page, 'Documents');
+
+    await navigateSpa(page, '/tax');
+    await expect(page.getByRole('heading', { name: 'To do' })).toBeVisible();
+    await expect(page.getByText('Report your marriage or civil partnership')).toBeVisible();
+    await expect(page.getByText('By August 30, 2026')).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Done: Report your marriage or civil partnership' }).click();
+    await expect(page.getByText('Report your marriage or civil partnership')).toHaveCount(0);
+    await navigateSpa(page, '/tax/optimization');
+    await navigateSpa(page, '/tax');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText('Report your marriage or civil partnership')).toHaveCount(0);
   });
 
   test("France, a couple with a let flat: the agent's statement and the loan make a real cost regime cheaper", async ({ page }) => {

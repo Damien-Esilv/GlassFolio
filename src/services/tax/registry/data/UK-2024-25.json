@@ -137,6 +137,15 @@
             "retrievedVia": "govuk-content"
         },
         {
+            "id": "govuk-pension-tax-relief",
+            "sourceName": "GOV.UK — Tax on your private pension: tax relief",
+            "sourceUrl": "https://www.gov.uk/tax-on-your-private-pension/pension-tax-relief",
+            "officialReference": "Finance Act 2004, ss. 188–192",
+            "effectiveFrom": "2024-04-06",
+            "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
             "id": "hmrc-sa108-notes",
             "sourceName": "HMRC — Capital Gains summary notes (SA108 Notes 2025)",
             "sourceUrl": "https://assets.publishing.service.gov.uk/media/67e1612564220b68ed6a7009/SA108-Notes-2025.pdf",
@@ -457,6 +466,11 @@
                 "value": 3,
                 "unit": "years",
                 "sourceId": "govuk-pension-annual-allowance"
+            },
+            "netWithoutEarnings": {
+                "kind": "amount",
+                "value": 2880,
+                "sourceId": "govuk-pension-tax-relief"
             }
         },
         "selfAssessment": {

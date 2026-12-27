@@ -36,6 +36,10 @@ const VALUE_KEYS: Readonly<Record<string, readonly string[]>> = {
   nature: ['tax:earnedIncome.natures.', 'tax:earnedIncome.pensionNatures.'],
   source: ['tax:earnedIncome.sources.'],
   step: ['tax:prepare.steps.'],
+  use: ['portfolio:realEstate.uses.'],
+  letting: ['portfolio:realEstate.lettings.'],
+  holding: ['portfolio:realEstate.scpi.holdings.'],
+  answer: ['cashflow:rents.question.', 'ai:actionCard.rentAnswers.'],
 };
 /** Answers whose words can name the partner */
 const PARTNER_WORDS: Readonly<Record<string, string>> = { returnId: 'tax:prepare.returns.', childOf: 'tax:household.parentsOf.', claimedBy: 'tax:household.claims.' };
@@ -83,6 +87,12 @@ export function declarationPreview(params: Record<string, unknown>, context?: AI
     }
     return undefined;
   };
+  /** An id is the text's key, then the year or the day it is about */
+  const reminder = (id: string): string | undefined => {
+    const [key, about] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
+    const title = `tax:reminders.items.${key}.title`;
+    return key === 'windfall' ? windfall(about) : word(title) && String(i18n.t(title, { lng, year: about }));
+  };
   const property = (id: string): string | undefined => {
     for (const { id: country, taxYear } of listAvailableJurisdictions()) {
       for (const year of taxYear.supported(new Date().toISOString().slice(0, 10))) {
@@ -103,9 +113,11 @@ export function declarationPreview(params: Record<string, unknown>, context?: AI
     if (PERSON_KEYS.has(key)) return person(value);
     if (key === 'concept') return box(value);
     if (key === 'accountId') return db.getAccounts().find(account => account.id === value)?.name;
-    if (key === 'propertyId') return db.getInstruments().find(instrument => instrument.id === value)?.name;
+    if (key === 'liabilityId') return db.getLiabilities().find(liability => liability.id === value)?.name;
+    if (key === 'propertyId' || key === 'instrumentId') return db.getInstruments().find(instrument => instrument.id === value)?.name;
     if (key === 'property') return property(value);
     if (key === 'windfallId') return windfall(value);
+    if (key === 'reminderId') return reminder(value);
     if (key === 'path') return rate(value)?.name;
     if (PARTNER_WORDS[key]) {
       const partner = params.partner as { name?: unknown } | undefined;

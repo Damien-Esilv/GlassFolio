@@ -14,7 +14,7 @@ import { computeTaxItems, type TaxItem } from './taxItems';
 import { calculateTMI, getHouseholdCreditRules } from '../fiscal/taxRules';
 import type { FiscalProfile } from '../../types/types.backend';
 import { VALID_FIAT_CURRENCIES } from '../../types/types.backend';
-import { holderShare } from '../tax/household/household';
+import { ageOn, holderShare, SELF_ID } from '../tax/household/household';
 import { householdService } from '../tax/household/householdService';
 import { frHousehold } from '../tax/jurisdictions/fr/household';
 import { earnedIncomeService } from '../tax/income/earnedIncomeService';
@@ -167,16 +167,21 @@ export const cashflowPlanningService = {
         };
         const perAccounts = new Set(db.getAccounts().filter(account => account.wrapperType === 'PER').map(account => account.id));
         const fiat = new Set<string>(VALID_FIAT_CURRENCIES as readonly string[]);
+        // From the age the law sets (since 2026), a payment into a PER is no longer deductible
+        const entry = resolveRegistryEntry('FR', year)?.entry;
+        const birthDates = householdService.birthDates('FR', year);
+        const reliefEnds = entry?.params.credits.retirementSavings.noReliefFromAge?.value;
+        const pastRetirementRelief = (holder: string, day: string): boolean => reliefEnds !== undefined && birthDates[holder] !== undefined && ageOn(birthDates[holder], day) >= reliefEnds;
         const perContributions = db.getUnifiedTransactions()
             .filter(tx => perAccounts.has(tx.accountId) && tx.type === 'DEPOSIT' && !tx.isSynthetic
                 && tx.transactionDate.slice(0, 4) === year && fiat.has((tx.assetSymbol ?? '').toUpperCase()))
+            .filter(tx => !pastRetirementRelief(holders.get(tx.accountId) ?? SELF_ID, tx.transactionDate.slice(0, 10)))
             .map(tx => ({ id: tx.id, amount: Math.abs(Number(tx.amountPrimary) || 0) * shareOf(tx.accountId, tx.transactionDate) }))
             .filter(item => item.amount > 0);
         // The year's earned income when the user keeps it (TGLA-374), else the profile's former single figure
         const household = householdService.yearOf('FR', year);
         const earned = earnedIncomeService.yearSummary('FR', year, household && frHousehold.returnMembers(household));
-        const entry = resolveRegistryEntry('FR', year)?.entry;
-        const income = earned.known && entry ? frEarnedIncome(earned, entry.params.earnedIncome, { youth: entry.params.youth, taxYear: year, birthDates: householdService.birthDates('FR', year) }).taxable : profile.otherTaxableIncome;
+        const income = earned.known && entry ? frEarnedIncome(earned, entry.params.earnedIncome, { youth: entry.params.youth, taxYear: year, birthDates }).taxable : profile.otherTaxableIncome;
         let marginalRate: number | undefined;
         if (typeof profile.estimatedTMI === 'number' && profile.estimatedTMI > 0) {
             marginalRate = profile.estimatedTMI > 1 ? profile.estimatedTMI / 100 : profile.estimatedTMI;

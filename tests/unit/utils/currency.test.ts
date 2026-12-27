@@ -5,6 +5,7 @@
 
 import { describe, it, expect } from 'vitest';
 import {
+  formatShortCurrency,
   SUPPORTED_CURRENCIES,
   CURRENCY_SYMBOLS,
   formatCurrency,
@@ -135,6 +136,14 @@ describe('formatCurrency', () => {
 // ══════════════════════════════════════════════════════════════════════════════
 // roundCurrency
 // ══════════════════════════════════════════════════════════════════════════════
+describe('formatShortCurrency', () => {
+  it('drops the cents of a whole amount only', () => {
+    expect(formatShortCurrency(520, 'EUR', 'en')).toBe('€520');
+    expect(formatShortCurrency(15.9, 'EUR', 'en')).toBe('€15.90');
+    expect(formatShortCurrency(1134, 'EUR', 'fr').replace(/\s/g, ' ')).toBe('1 134 €');
+  });
+});
+
 describe('roundCurrency', () => {
   it('rounds numbers to 2 decimal places by default', () => {
     expect(roundCurrency(123.456)).toBe(123.46);

@@ -54,6 +54,7 @@ const CashflowBudgets = React.lazy(() => import('./pages/cashflow/CashflowBudget
 const CashflowFlows = React.lazy(() => import('./pages/cashflow/CashflowFlows'));
 const CashflowCategories = React.lazy(() => import('./pages/cashflow/CashflowCategories'));
 const CashflowDistribution = React.lazy(() => import('./pages/cashflow/CashflowDistribution'));
+const CashflowRents = React.lazy(() => import('./pages/cashflow/CashflowRents'));
 const CashflowOperations = React.lazy(() => import('./pages/cashflow/CashflowOperations'));
 const Liabilities = React.lazy(() => import('./pages/liabilities/Liabilities'));
 const Projection = React.lazy(() => import('./pages/projection/Projection'));
@@ -238,6 +239,7 @@ const App: React.FC = () => {
                 <Route path="distribution" element={<CashflowDistribution />} />
                 <Route path="recurring" element={<CashflowRecurring />} />
                 <Route path="budgets" element={<CashflowBudgets />} />
+                <Route path="rents" element={<CashflowRents />} />
                 <Route path="operations" element={<CashflowOperations />} />
               </Route>
               <Route path="/liabilities" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><Liabilities /></React.Suspense></ProtectedRoute>} />

@@ -5,10 +5,11 @@
  *  1. the user's correction on the operation (annotation),
  *  2. transfers between the user's own accounts (internal transfer, or savings when the money goes to an investment account),
  *  3. the user's rules, the most specific first,
- *  4. the journal type (dividends and interest),
- *  5. the bank's own category, then the bank operation type,
- *  6. French market keywords in the label,
- *  7. "other income" / "other expense" by direction.
+ *  4. money from a payer named on a let property (its tenant) or from an SCPI (Epic E57),
+ *  5. the journal type (dividends and interest),
+ *  6. the bank's own category, then the bank operation type,
+ *  7. French market keywords in the label,
+ *  8. "other income" / "other expense" by direction.
  */
 import {
     BANK_CATEGORY_MAP,
@@ -52,6 +53,8 @@ export interface CategorizerContext {
     annotations: ReadonlyMap<string, CashflowAnnotation>;
     rules: readonly CategorizationRule[];
     transfers: ReadonlyMap<string, TransferKind>;
+    /** Normalised names that pay a rent of the portfolio: tenants, SCPI management companies */
+    rentPayers?: readonly string[];
     /** Category ids that exist (built-in and custom): a rule or correction pointing elsewhere is ignored */
     knownCategoryIds: ReadonlySet<string>;
 }
@@ -127,6 +130,10 @@ export function categorizeOperation(op: RawCashflowOperation, ctx: CategorizerCo
         if (ctx.knownCategoryIds.has(rule.categoryId) && ruleMatches(rule, op)) {
             return { categoryId: rule.categoryId, source: 'rule' };
         }
+    }
+
+    if (op.direction === 'in' && ctx.rentPayers?.some(payer => containsWords(op.normalizedLabel, payer))) {
+        return { categoryId: 'rental_income', source: 'property' };
     }
 
     if (op.type === 'INCOME' && (op.subType === 'DIVIDEND' || op.subType === 'INTEREST') && op.direction === 'in') {

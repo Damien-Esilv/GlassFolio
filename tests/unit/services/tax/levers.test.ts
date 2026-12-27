@@ -231,6 +231,7 @@ describe('lever texts', () => {
             accounts: [account('PEA', { openedAt: '2015-03-01' }), account('ASSURANCE_VIE', { openedAt: '2010-01-10' }), account('PER', { openedAt: '2020-01-10' })],
         }),
         context(report('FR', '2026', {}), { positions: [position('CTO', 1000, 10)] }),
+        context(report('FR', '2026', {}), { household: { status: 'single', filing: 'own', birthDate: '1950-05-05', dependants: [] } }),
     ];
     const uk = [
         context(report('UK', '2026-27', { ukAnnualExemptUsed: 1000, ukTaxableGains: 500, ukNetGains: 500 }), {
@@ -238,6 +239,7 @@ describe('lever texts', () => {
             positions: [position('GIA', 5000, 500), position('GIA', 2000, -300)],
         }),
         context(report('UK', '2026-27', { ukNetGains: -800 }), { profile: { otherTaxableIncome: 30000 } }),
+        context(report('UK', '2026-27', { ukAnnualExemptUsed: 3000 }), { today: '2027-03-01', profile: { otherTaxableIncome: 9000 }, positions: [position('GIA', 5000, 500)] }),
     ];
     const levers = [...fr.flatMap(buildFrLevers), ...uk.flatMap(buildUkLevers)];
     const locales = { fr: frTax.levers as Record<string, Record<string, string>>, en: enTax.levers as Record<string, Record<string, string>> };
@@ -304,6 +306,14 @@ describe('lever groups (TGLA-364)', () => {
         expect(byId(withPer, 'frPerDeduction')).toMatchObject({ status: 'check', inPlace: true });
         const low = buildFrLevers(context(report('FR', '2026', {}), { profile: { fiscalShares: 1, otherTaxableIncome: 0 }, accounts: [account('PER')] }));
         expect(groupLevers(low, none).inPlace.map(lever => lever.id)).toContain('frPerDeduction');
+    });
+
+    it('no longer advises a PER once the law gives no deduction for it', () => {
+        const older = { status: 'single', filing: 'own', birthDate: '1950-05-05', dependants: [] } as HouseholdYear;
+        const levers = buildFrLevers(context(report('FR', '2026', {}), { profile: { fiscalShares: 1, otherTaxableIncome: 90_000 }, household: older }));
+        expect(byId(levers, 'frPerAge')).toMatchObject({ status: 'info', params: { age: 70 } });
+        expect([byId(levers, 'frOpenPer'), byId(levers, 'frPerDeduction')]).toEqual([undefined, undefined]);
+        expect(byId(buildFrLevers(context(report('FR', '2025', {}), { profile: { fiscalShares: 1, otherTaxableIncome: 90_000 }, household: older })), 'frPerAge')).toBeUndefined();
     });
 
     it('marks the British wrappers already used', () => {

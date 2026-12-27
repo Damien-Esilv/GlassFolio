@@ -19,7 +19,7 @@ export interface UkYear {
     financeCosts?: number;
     savings: number;
     dividends: number;
-    /** Pension payments with relief at source, as paid */
+    /** Pension payments with relief at source, the tax relief the provider adds included: what box 1 of the SA100 asks for */
     reliefAtSource?: number;
     /** Gift Aid donations, as paid */
     giftAid?: number;
@@ -46,8 +46,7 @@ export interface UkBill {
 export function computeUkBill(year: UkYear, params: UkParams): UkBill {
     const basicRate = params.incomeTax.basicRate.value;
     const property = Math.max(0, year.propertyProfit ?? 0);
-    const paidNet = Math.max(0, year.reliefAtSource ?? 0) + Math.max(0, year.giftAid ?? 0);
-    const extension = paidNet / (1 - basicRate);
+    const extension = Math.max(0, year.reliefAtSource ?? 0) + Math.max(0, year.giftAid ?? 0) / (1 - basicRate);
     const transfer = params.marriageAllowance.transfer.value;
     const base = { otherIncome: year.nonSavings + property, miscIncome: 0, savings: year.savings, dividends: year.dividends, bandExtension: extension };
     const own = computeUkIncomeTax(base, params);

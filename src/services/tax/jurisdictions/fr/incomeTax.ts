@@ -25,6 +25,8 @@ export interface FrReturn {
     familiesHelped?: readonly boolean[];
     /** People over 65 or holding a disability card among the user and their partner */
     seniors?: number;
+    /** The user, then their partner: past the age from which retirement savings are no longer deductible (2026) */
+    retirementReliefEnded?: readonly [boolean, boolean];
 }
 
 /** One line of the calculation: `tax:prepare.tax.<key>`, with the steps behind it. */
@@ -149,8 +151,9 @@ function charges(ret: FrReturn, params: FrParams): { total: number; retirement: 
     const support = Math.min(of('support_adult_child_1'), capOf(0)) + Math.min(of('support_adult_child_2'), capOf(1)) + of('support_other');
     // Without the notice's limit, the floor everyone has: never more than what is certain
     const limitOf = (who: string): number => ret.amounts[`retirement_savings_cap${who}`] ?? params.credits.retirementSavings.floor.value;
-    const own = of('retirement_savings');
-    const partner = ret.couple ? of('retirement_savings_spouse') : 0;
+    const [ownEnded, partnerEnded] = ret.retirementReliefEnded ?? [false, false];
+    const own = ownEnded ? 0 : of('retirement_savings');
+    const partner = ret.couple && !partnerEnded ? of('retirement_savings_spouse') : 0;
     const retirement = ret.couple && of('retirement_savings_shared_cap') > 0
         ? Math.min(own + partner, limitOf('') + limitOf('_spouse'))
         : Math.min(own, limitOf('')) + Math.min(partner, limitOf('_spouse'));
@@ -274,6 +277,13 @@ export function computeFrIncomeTax(ret: FrReturn, params: FrParams): FrTaxResult
         tax -= reduced;
         add('reductions', -reduced);
     }
+    // Income taxed abroad whose treaty gives a credit equal to the French tax: the average rate, never the money back
+    const treaty = Math.min(of('income_with_french_tax_credit'), income.total);
+    const relieved = treaty > 0 && taxableIncome > 0 ? Math.min(tax, euro(quotient.tax * Math.min(1, treaty / taxableIncome))) : 0;
+    if (relieved > 0) {
+        tax -= relieved;
+        add('treatyCredit', -relieved, { income: euro(treaty) });
+    }
     const flatTax = euro(income.flatTaxed * params.pfu.incomeTax.value);
     if (flatTax > 0) {
         tax += flatTax;
@@ -303,10 +313,12 @@ export function computeFrIncomeTax(ret: FrReturn, params: FrParams): FrTaxResult
     const toLevy = Math.max(0, income.dividends + income.interest + income.insurance - of('income_already_taxed_social_deductible_csg'));
     // Asked for by the notice, investment income follows the rate of gains, not the one the bank applied during the year
     const wealth = toLevy + income.annuities + income.gains + income.crypto + income.furnished;
+    // The credit of a treaty covers the social contributions of the rents too
+    const property = Math.max(0, income.property - treaty);
     // The notice rounds each contribution on its own
     const dueContributions = euro(wealth * (social.csgCapitalGains.value + social.crds.value))
-        + euro(income.property * (social.csgReducedCategories.value + social.crds.value))
-        + euro((wealth + income.property) * social.solidarityLevy.value);
+        + euro(property * (social.csgReducedCategories.value + social.crds.value))
+        + euro((wealth + property) * social.solidarityLevy.value);
     if (dueContributions > 0) add('socialContributions', dueContributions);
     const smallContributions = dueContributions > 0 && dueContributions < discount.collectionThreshold.value;
     if (smallContributions) add('socialNotCollected', -dueContributions, { threshold: discount.collectionThreshold.value });
