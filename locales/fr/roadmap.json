@@ -12,25 +12,9 @@
     "later": "Plus tard"
   },
   "items": {
-    "assetClasses": {
-      "title": "Nouvelles classes d'actifs",
-      "body": "Métaux précieux, non coté et objets de collection, valorisés automatiquement lorsqu'un cours de marché existe ou manuellement à votre rythme."
-    },
-    "manualEntry": {
-      "title": "Saisie manuelle des transactions",
-      "body": "Enregistrez un achat, une vente ou un dividende directement dans l'application, en complément de l'import CSV."
-    },
-    "liabilities": {
-      "title": "Emprunts et passif",
-      "body": "Suivez vos crédits immobiliers et prêts à la consommation pour visualiser votre patrimoine net réel déduction faite des dettes."
-    },
-    "wealthProjection": {
-      "title": "Projection patrimoniale pluriannuelle",
-      "body": "Simulez la trajectoire future de votre patrimoine et vos objectifs de retraite selon plusieurs scénarios d'épargne et d'intérêts composés."
-    },
     "jurisdictions": {
-      "title": "Nouvelles juridictions fiscales",
-      "body": "Étendez le moteur fiscal modulaire au-delà de la France, en commençant par les pays les plus demandés."
+      "title": "D’autres pays pour les impôts",
+      "body": "Après la France et le Royaume-Uni, ajouter les pays les plus demandés."
     },
     "bankHistory": {
       "title": "Historique d’achats de vos PEA et comptes-titres",

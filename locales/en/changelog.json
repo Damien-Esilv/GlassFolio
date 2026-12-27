@@ -8,6 +8,27 @@
   },
   "roadmapLink": "See what's coming next",
   "entries": {
+    "v1-2": {
+      "title": "GlassFolio 1.2 — Tax returns, real estate, loans and net worth",
+      "highlights": {
+        "declaration": "Prepare my tax return, for France and the United Kingdom: eight guided steps, your documents read on your device, the cheapest way to file worked out, and the amounts to copy box by box. GlassFolio sends nothing to the tax office.",
+        "everyHousehold": "Every household: students, couples, separations, blended families, and money received once such as a gift or an inheritance.",
+        "selfEmployed": "Self-employed people: micro-entreprise, actual costs, sole trader or partner, with the schemes compared for you.",
+        "taxAllYear": "Taxes all year round: “What if…” simulations, your tax notice compared with the app’s figures, dated advice, papers to keep and reminders.",
+        "assetClasses": "New asset classes: real estate, SCPI shares, precious metals, collectibles, vehicles and unlisted companies, quoted or estimated.",
+        "loans": "Loans and net worth: repayment schedules, early repayment simulations, and your wealth once debts are taken off.",
+        "rents": "Rents month by month: see what came in, what is missing, and whether a property pays for itself.",
+        "manualEntry": "Manual entry: record a purchase, a sale or a dividend in the app, and undo it like an import.",
+        "projection": "Wealth projection over 5 to 30 years, with several scenarios side by side.",
+        "themes": "Ten colour themes to unlock, with the logo and the app icon in the same colour.",
+        "themeColours": "Every colour theme has its own shades for gains, losses and charts. With “Full immersion”, alerts take them too.",
+        "accessibility": "Accessibility mode: larger text, stronger contrast, colour-blind safe colours, buttons that are easier to tap, and better keyboard and screen reader support.",
+        "signInAlerts": "Account activity in the notification centre: sign-ins from a new device, and a button to sign out your other devices.",
+        "emailCodes": "Emailed codes are easier to use: visible in the subject, pasted in one go and sent on their own.",
+        "fasterPages": "A calmer design and pages that open at once, with animations you can turn down.",
+        "backups": "Backups now hold your tax and rent data too: make a new one after updating."
+      }
+    },
     "v1-1": {
       "title": "GlassFolio 1.1 — Cash flow, automatic sync, French banks and desktop app",
       "highlights": {
