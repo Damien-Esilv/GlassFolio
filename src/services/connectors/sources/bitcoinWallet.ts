@@ -1,18 +1,20 @@
 /**
- * Watch-only Bitcoin wallet source (TGLA-221): public addresses or extended public keys
- * (xpub / ypub / zpub), balances from Blockstream Esplora (free, no key, CORS open). Addresses of an
- * extended key are derived here, in the browser (BIP32/44/49/84), and the key never leaves it.
- * Nothing secret is involved: these keys only let anyone read balances, never spend.
+ * Watch-only Bitcoin wallet source (TGLA-221, TGLA-359): public addresses or extended public keys
+ * (xpub / ypub / zpub), balances and transactions from Blockstream Esplora (free, no key, CORS open).
+ * Addresses of an extended key are derived here, in the browser (BIP32/44/49/84), and the key never
+ * leaves it. Nothing secret is involved: these keys only let anyone read balances, never spend.
  */
-import type { ExternalAccount, NormalizedHolding } from '../../../types/connections';
+import type { ConnectionCursor, ExternalAccount, NormalizedHolding } from '../../../types/connections';
 import { EsploraAddressSchema } from '../../contracts/externalSchemas';
-import { ConnectorError, errorCodeForStatus, type AdapterContext, type SourceAdapter } from '../types';
+import { ConnectorError, errorCodeForStatus, keepPlace, type AdapterContext, type SourceAdapter, type WalletRead } from '../types';
+import { bitcoinTransaction, readTransactions, type EsploraTransaction } from './bitcoinHistory';
+import { ESPLORA_ORIGIN } from './esplora';
+import { BTC } from './walletAssets';
 
-export const ESPLORA_ORIGIN = 'https://blockstream.info';
 /** The whole wallet is one external account: its addresses are summed, never reconciled one by one. */
 export const WALLET_ACCOUNT_ID = 'wallet';
 const SATS_PER_BTC = 100_000_000;
-const MAX_ENTRIES = 50;
+export const MAX_BITCOIN_ENTRIES = 50;
 /** BIP44 gap limit: scanning stops after this many unused addresses in a row. */
 export const GAP_LIMIT = 20;
 const MAX_DERIVED_PER_CHAIN = 200;
@@ -95,15 +97,15 @@ export async function deriveAddress(extendedKey: string, chain: 0 | 1, index: nu
 
 const entriesOf = (ctx: AdapterContext): string[] => {
     const entries = [...new Set((ctx.publicParams.addresses ?? []).map(entry => entry.trim()).filter(Boolean))];
-    if (entries.length === 0 || entries.length > MAX_ENTRIES || !entries.every(isBitcoinWalletEntry)) {
+    if (entries.length === 0 || entries.length > MAX_BITCOIN_ENTRIES || !entries.every(isBitcoinWalletEntry)) {
         throw new ConnectorError('invalid_response', 'Invalid Bitcoin address list');
     }
     return entries;
 };
 
-interface AddressStats { sats: number; used: boolean }
+interface AddressStats { sats: number; used: boolean; transactions: number }
 
-/** Confirmed balance of one address, in satoshis, and whether it ever received anything. */
+/** Confirmed balance of one address, in satoshis, and how many confirmed transactions it has. */
 async function addressStats(address: string): Promise<AddressStats> {
     let response: Response;
     try {
@@ -118,23 +120,38 @@ async function addressStats(address: string): Promise<AddressStats> {
     const parsed = EsploraAddressSchema.safeParse(await response.json().catch(() => null));
     if (!parsed.success) throw new ConnectorError('invalid_response');
     const { funded_txo_sum, spent_txo_sum, tx_count } = parsed.data.chain_stats;
-    return { sats: funded_txo_sum - spent_txo_sum, used: tx_count > 0 || funded_txo_sum > 0 };
+    return { sats: funded_txo_sum - spent_txo_sum, used: tx_count > 0 || funded_txo_sum > 0, transactions: tx_count };
 }
 
-/** Balance of every used address of one chain of an extended key, until GAP_LIMIT unused in a row. */
-async function scanChain(extendedKey: string, chain: 0 | 1): Promise<number> {
-    let total = 0;
+/** The addresses of one chain of an extended key, until GAP_LIMIT unused in a row. */
+async function scanChain(extendedKey: string, chain: 0 | 1): Promise<Map<string, AddressStats>> {
+    const found = new Map<string, AddressStats>();
     let unusedInARow = 0;
     for (let start = 0; start < MAX_DERIVED_PER_CHAIN && unusedInARow < GAP_LIMIT; start += LOOKUP_CONCURRENCY) {
         const indexes = Array.from({ length: LOOKUP_CONCURRENCY }, (_, offset) => start + offset);
-        const stats = await Promise.all(indexes.map(async index => addressStats(await deriveAddress(extendedKey, chain, index))));
-        for (const stat of stats) {
-            total += stat.sats;
+        const stats = await Promise.all(indexes.map(async index => {
+            const address = await deriveAddress(extendedKey, chain, index);
+            return [address, await addressStats(address)] as const;
+        }));
+        for (const [address, stat] of stats) {
+            found.set(address, stat);
             unusedInARow = stat.used ? 0 : unusedInARow + 1;
             if (unusedInARow >= GAP_LIMIT) break;
         }
     }
-    return total;
+    return found;
+}
+
+/** Every address of the wallet, the ones of its extended keys derived. */
+async function scanWallet(ctx: AdapterContext): Promise<Map<string, AddressStats>> {
+    const addresses = new Map<string, AddressStats>();
+    for (const entry of entriesOf(ctx)) {
+        const found = isExtendedPublicKey(entry)
+            ? [...await scanChain(entry, 0), ...await scanChain(entry, 1)]
+            : [[entry, await addressStats(entry)] as const];
+        for (const [address, stats] of found) addresses.set(address, stats);
+    }
+    return addresses;
 }
 
 /** Exact decimal string of a satoshi amount (no floating-point rounding). */
@@ -144,10 +161,23 @@ export const satsToBtc = (sats: number): string => {
     return fraction ? `${whole}.${fraction}` : String(whole);
 };
 
+/** The balance of the whole wallet. A confirmed zero is an answer too: the engine closes a position emptied on-chain. */
+const holdingOf = (addresses: ReadonlyMap<string, AddressStats>, externalAccountId: string): NormalizedHolding => ({
+    externalAccountId,
+    symbol: BTC.symbol,
+    name: BTC.name,
+    instrumentType: 'crypto',
+    network: 'bitcoin',
+    coingeckoId: BTC.coingeckoId,
+    decimals: BTC.decimals,
+    quantity: satsToBtc([...addresses.values()].reduce((total, stats) => total + stats.sats, 0)),
+    currency: 'USD',
+});
+
 export const bitcoinWalletSource: SourceAdapter = {
     id: 'wallet_btc',
     transport: 'direct',
-    capabilities: { holdings: true, history: false },
+    capabilities: { holdings: true, history: true },
     credentialFields: [],
     ownsAsset: (symbol?: string) => symbol?.toUpperCase() === 'BTC',
 
@@ -158,22 +188,36 @@ export const bitcoinWalletSource: SourceAdapter = {
     },
 
     async fetchHoldings(ctx: AdapterContext, externalAccountId: string): Promise<NormalizedHolding[]> {
-        let total = 0;
-        for (const entry of entriesOf(ctx)) {
-            total += isExtendedPublicKey(entry)
-                ? await scanChain(entry, 0) + await scanChain(entry, 1)
-                : (await addressStats(entry)).sats;
+        return [holdingOf(await scanWallet(ctx), externalAccountId)];
+    },
+
+    /** Only the addresses with new transactions since the last read are asked for them. */
+    async fetchWallet(ctx: AdapterContext, externalAccountId: string, cursor?: ConnectionCursor): Promise<WalletRead> {
+        const addresses = await scanWallet(ctx);
+        const holdings = [holdingOf(addresses, externalAccountId)];
+        const previous = cursor?.chains?.bitcoin;
+        const since = ctx.historyFrom ? Date.parse(ctx.historyFrom) / 1000 : undefined;
+        const counts: Record<string, number> = { ...previous?.counts };
+        const found = new Map<string, EsploraTransaction>();
+        const warnings = new Set<string>();
+        try {
+            for (const [address, stats] of addresses) {
+                const missing = stats.transactions - (counts[address] ?? 0);
+                if (missing <= 0) continue;
+                const read = await readTransactions(address, missing, since);
+                for (const transaction of read.transactions) found.set(transaction.txid, transaction);
+                if (read.truncated) warnings.add('history_truncated');
+                counts[address] = stats.transactions;
+            }
+        } catch {
+            return { holdings, transactions: [], chains: { bitcoin: keepPlace(previous, 'failed') }, warnings: ['history_failed'] };
         }
-        // A confirmed zero is an answer too: the engine closes a position emptied on-chain
-        return [{
-            externalAccountId,
-            symbol: 'BTC',
-            name: 'Bitcoin',
-            instrumentType: 'crypto',
-            network: 'bitcoin',
-            coingeckoId: 'bitcoin',
-            quantity: satsToBtc(total),
-            currency: 'USD',
-        }];
+        const mine = new Set(addresses.keys());
+        return {
+            holdings,
+            transactions: [...found.values()].map(transaction => bitcoinTransaction(transaction, mine)).sort((a, b) => a.date.localeCompare(b.date)),
+            chains: { bitcoin: { counts } },
+            warnings: [...warnings],
+        };
     },
 };

@@ -12,9 +12,10 @@ vi.mock('../../../../src/services/db', async importOriginal => {
 import { db } from '../../../../src/services/db';
 import { vaultService } from '../../../../src/services/security/vaultService';
 import { LocalAuthProvider } from '../../../../src/services/security/authService';
-import { buildRGPDArchiveFiles, buildTransactionsCSV, exportTransactionsCSV, generateBackupData, objectsToCSV, CSV_BOM } from '../../../../src/services/exportService';
+import { buildRGPDArchiveFiles, buildTransactionsCSV, exportTransactionsCSV, generateBackupData, objectsToCSV } from '../../../../src/services/exportService';
+import { CSV_BOM } from '../../../../src/services/files/csv';
 import { appStorage } from '../../../../src/services/storage/appStorage';
-import { validateBackupContent, validateBackup, restoreBackupReset, mergeBackupData, mergeTransactionsOnly, pickTransactionEntities, parseFile } from '../../../../src/services/import/importManager';
+import { validateBackupContent, validateBackup, restoreBackupReset, mergeBackupData, mergeTransactionsOnly, pickTransactionEntities, commitBatch, parseFile } from '../../../../src/services/import/importManager';
 import type { Transaction } from '../../../../src/types/domain';
 
 const tx = (id: string, symbol: string, amount: number): Transaction => ({
@@ -132,6 +133,37 @@ describe('unified ledger (E28) export and re-import', () => {
 
     expect(parsed.detectedPreset).toBe('GlassFolio');
     expect(parsed.candidates.map(c => c.parsed.type)).toEqual(['BUY', 'INCOME', 'SWAP', 'ADJUSTMENT']);
+  });
+
+  it('gives back an exchange its two sides, and an income its nature', async () => {
+    const crypto = { id: 'acc-1', ownerId: 'u', instituteId: 'inst-1', name: 'Spot', type: 'crypto_spot', defaultCurrency: 'EUR', isActive: true };
+    const coin = (id: string, symbol: string) => ({ id, name: symbol, type: 'crypto', denominationCurrency: 'EUR', marketIdentifier: { symbol } });
+    const setAccount = (): void => {
+      db.saveInstitutes([{ id: 'inst-1', ownerId: 'u', name: 'Exchange', type: 'exchange' } as never]);
+      db.saveAccounts([crypto as never]);
+      db.saveInstruments([coin('eth', 'ETH'), coin('sol', 'SOL')] as never);
+    };
+    const row = (id: string, over: Record<string, unknown>) => ({ ...(unifiedTx(id, 'BUY', 'ETH', '2', '2000') as Record<string, unknown>), instrumentId: 'eth', feeAmount: undefined, priceUnit: '1000', ...over }) as never;
+    setAccount();
+    db.saveUnifiedTransactions([
+      row('x1', { transactionDate: '2026-04-01T00:00:00.000Z' }),
+      row('x2', { type: 'SWAP', quantity: '-1', amountPrimary: '0', priceUnit: undefined, metadata: { swapId: 'batch-1:row-2' } }),
+      row('x3', { type: 'SWAP', quantity: '10', amountPrimary: '0', priceUnit: undefined, assetSymbol: 'SOL', instrumentId: 'sol', metadata: { swapId: 'batch-1:row-2' } }),
+      row('x4', { type: 'INCOME', subType: 'STAKING_REWARD', quantity: '0.5', amountPrimary: '0', priceUnit: undefined, assetSymbol: 'SOL', instrumentId: 'sol', transactionDate: '2026-04-03T00:00:00.000Z' }),
+    ]);
+    const csv = buildTransactionsCSV();
+
+    await seedRealAccount();
+    setAccount();
+    const parsed = await parseFile(csv, { accountId: 'acc-1', mode: 'history' });
+    expect(parsed.candidates.map(c => [c.parsed.type, c.parsed.subType, c.parsed.quantity])).toEqual([['BUY', undefined, '2'], ['SWAP', undefined, '-1'], ['SWAP', undefined, '10'], ['INCOME', 'STAKING_REWARD', '0.5']]);
+    expect((await commitBatch(parsed.candidates, 'acc-1', 'history', 'export.csv', parsed.fileHash, 'u')).success).toBe(true);
+
+    const held = (symbol: string) => db.getPositions().find(position => position.symbol === symbol);
+    expect(held('ETH')).toMatchObject({ quantity: 1, avgCost: 1000 });
+    // What the ether given had cost, for 10.5 coins
+    expect(held('SOL')?.quantity).toBe(10.5);
+    expect((held('SOL')?.quantity ?? 0) * (held('SOL')?.avgCost ?? 0)).toBeCloseTo(1000);
   });
 
   it('puts a UTF-8 BOM only on the downloaded CSV', async () => {

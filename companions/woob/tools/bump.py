@@ -1,6 +1,7 @@
 """Weekly Woob bump helper (TGLA-241), run by .github/workflows/woob-bump.yml. Standard library + packaging.
 
-    python bump.py pin <woob-source.json> <sha>          points the pin at a commit (date from the GitLab API)
+    python bump.py pin <woob-source.json> <sha> [woob.Dockerfile]
+        points the pin at a commit (date from the GitLab API), and the Docker image's WOOB_COMMIT with it
     python bump.py check <woob source tree> <requirements.in> <requirements.lock>
         fails when Woob or one of its bank modules needs a package, or a version, the lock does not provide
 """
@@ -28,7 +29,22 @@ def normalize(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def pin(source_file: str, sha: str) -> None:
+DOCKER_ARG = re.compile(r"^ARG WOOB_COMMIT=[0-9a-f]{40}$", re.M)
+
+
+def pin_dockerfile(dockerfile: str, sha: str) -> None:
+    """Points the Woob image's WOOB_COMMIT at the same commit as woob-source.json (TGLA-306)."""
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise SystemExit(f"not a commit: {sha}")
+    path = Path(dockerfile)
+    text = path.read_text(encoding="utf-8")
+    if len(DOCKER_ARG.findall(text)) != 1:
+        raise SystemExit(f"{dockerfile}: expected one 'ARG WOOB_COMMIT=<sha>' line")
+    path.write_text(DOCKER_ARG.sub(f"ARG WOOB_COMMIT={sha}", text), encoding="utf-8")
+    print(f"{dockerfile}: WOOB_COMMIT={sha}")
+
+
+def pin(source_file: str, sha: str, dockerfile: str | None = None) -> None:
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise SystemExit(f"not a commit: {sha}")
     with urllib.request.urlopen(COMMIT_API.format(sha=sha), timeout=30) as response:  # noqa: S310 - fixed https URL
@@ -38,6 +54,8 @@ def pin(source_file: str, sha: str) -> None:
     data["commit"], data["date"] = sha, date
     path.write_text(json.dumps(data, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Woob pinned to {sha} ({date})")
+    if dockerfile:
+        pin_dockerfile(dockerfile, sha)
 
 
 def requirements_of(source: Path) -> list[str]:
@@ -79,8 +97,8 @@ def check(source_dir: str, requirements_in: str, lock_file: str) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "pin":
-        pin(sys.argv[2], sys.argv[3])
+    if len(sys.argv) in (4, 5) and sys.argv[1] == "pin":
+        pin(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) == 5 else None)
     elif len(sys.argv) == 5 and sys.argv[1] == "check":
         check(sys.argv[2], sys.argv[3], sys.argv[4])
     else:

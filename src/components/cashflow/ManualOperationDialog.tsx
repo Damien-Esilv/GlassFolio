@@ -97,7 +97,7 @@ export const ManualOperationDialog: React.FC<{
                 aria-modal="true"
                 aria-label={t('cashflow:manual.title')}
                 onSubmit={submit}
-                className="bg-card border border-subtle rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4"
+                className="bg-card border border-subtle rounded-[20px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-float"
             >
                 <div className="flex items-center justify-between border-b border-subtle pb-3">
                     <h3 className="text-lg font-bold text-primary">{t('cashflow:manual.title')}</h3>
@@ -116,7 +116,7 @@ export const ManualOperationDialog: React.FC<{
                                     type="button"
                                     aria-pressed={direction === option}
                                     onClick={() => setDirection(option)}
-                                    className={`flex-1 h-9 px-3 rounded-lg text-sm font-bold ${direction === option ? 'bg-card text-brand shadow-sm border border-subtle' : 'text-secondary'}`}
+                                    className={`flex-1 h-9 px-3 rounded-lg text-sm font-bold ${direction === option ? 'bg-card text-brand border border-subtle' : 'text-secondary'}`}
                                 >
                                     {t(`cashflow:manual.direction.${option}`)}
                                 </button>
@@ -163,7 +163,7 @@ export const ManualOperationDialog: React.FC<{
                             <span>{t('cashflow:manual.note')}</span>
                             <textarea value={note} maxLength={500} rows={2} onChange={e => setNote(e.target.value)} className={CASHFLOW_TEXTAREA} />
                         </label>
-                        {error && <p className="text-sm text-negative" role="alert">{t(`cashflow:manual.errors.${error}`)}</p>}
+                        {error && <p className="text-sm text-error" role="alert">{t(`cashflow:manual.errors.${error}`)}</p>}
                     </>
                 )}
                 <div className="flex justify-end gap-2 pt-2">

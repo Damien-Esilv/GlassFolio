@@ -68,7 +68,7 @@
         "id": "data",
         "title": "4. Données Personnelles",
         "paragraphs": [
-          "Le traitement de vos données personnelles est détaillé dans la Politique de confidentialité. Vous pouvez exercer vos droits à tout moment à l'adresse {{email}} ou directement depuis Paramètres > Données."
+          "Le traitement de vos données personnelles est détaillé dans la Politique de confidentialité. Vous pouvez exercer vos droits à tout moment à l'adresse {{email}} ou directement depuis Paramètres > Données et sauvegardes."
         ]
       },
       {
@@ -113,6 +113,7 @@
           "Identité de compte : adresse email, nom affiché, identifiant technique, méthode de connexion (email ou Google).",
           "Données de sécurité : facteurs d'authentification à deux facteurs (TOTP, passkeys) et journaux d'authentification tenus par Supabase (dates de connexion, adresse IP, navigateur).",
           "Coffre chiffré : en-tête de coffre (sel, paramètres de dérivation) et enveloppes chiffrées contenant vos données financières, illisibles côté serveur.",
+          "Préparation de votre déclaration (facultatif) : votre foyer, c'est-à-dire vous, votre conjoint, vos enfants et les personnes à votre charge (prénoms, dates de naissance, études, invalidité, garde), leurs revenus, vos loyers et les montants de vos documents fiscaux. Ces informations servent uniquement à calculer l'impôt et restent dans votre coffre chiffré. Un document PDF est lu sur votre appareil et n'est jamais conservé ni envoyé : seuls restent ses montants, son type, son année et le nom du fichier. N'indiquez que ce que le calcul demande, et prévenez les personnes concernées.",
           "Préférences d'interface (thème, langue) enregistrées localement dans votre navigateur.",
           "Mode local (application de bureau ou Docker) : aucune de ces données ne quitte votre machine.",
           "Banques françaises (mode local uniquement, facultatif) : quand vous reliez une banque, votre ordinateur se connecte lui-même au site de la banque avec Woob, une bibliothèque publiée sous licence LGPL. Vos identifiants bancaires restent chiffrés dans votre coffre ; la session bancaire (cookies) est conservée dans le dossier de données de l'application, sur votre machine, et supprimée quand vous retirez la banque. Rien ne passe par l'éditeur.",
@@ -151,11 +152,15 @@
         "id": "external",
         "title": "6. Flux Réseau Externes & Données de Marché",
         "paragraphs": [
-          "Afin de fournir des valorisations de portefeuille en direct et des capacités d'IA, votre navigateur peut établir des connexions réseau directes vers les points de terminaison suivants :"
+          "Pour valoriser votre portefeuille, le synchroniser et faire fonctionner l'assistant IA, votre navigateur peut se connecter directement aux services suivants. Ceux qui refusent les appels d'un navigateur (Yahoo Finance, OpenFIGI, SnapTrade, Solana) passent par un relais de GlassFolio, qui ne garde ni ne journalise rien :"
         ],
         "items": [
-          "Yahoo Finance & CoinGecko : Requêtes HTTP depuis votre navigateur (ou via le proxy local) pour les cours de marché en temps réel et les taux de change (mis en cache locale avec un TTL de 15 minutes). Ces services reçoivent votre adresse IP et les symboles boursiers (tickers) consultés, sans aucune information sur vos montants, soldes ou transactions.",
-          "Fournisseurs d'IA configurés par l'utilisateur : Si vous configurez une clé d'API personnelle (OpenAI, Anthropic, Groq, OpenRouter), les requêtes sont envoyées directement depuis votre navigateur au fournisseur sélectionné, selon ses propres conditions. Alternativement, vous pouvez utiliser Ollama en local pour une assistance IA 100 % hors-ligne, sans aucune fuite de données.",
+          "Yahoo Finance, CoinGecko et DefiLlama : cours de marché du moment (gardés 15 minutes en cache local), cours anciens dont le calcul de l'impôt a besoin, et taux de change. La Banque centrale européenne (BCE) donne aussi des taux de change et d'emprunt, et OpenFIGI retrouve le symbole d'un titre à partir de son code ISIN. Ces services reçoivent votre adresse IP, les symboles ou codes consultés et les dates demandées, sans aucune information sur vos montants, soldes ou transactions.",
+          "Wallets crypto en lecture seule (facultatif) : les adresses publiques que vous saisissez sont envoyées à des services qui lisent la blockchain, pour connaître leur solde et leurs opérations. Il s'agit de Blockstream (Bitcoin), de PublicNode, de Blockscout et de l'explorateur d'Optimism (Ethereum et réseaux compatibles), de Routescan (Avalanche), de Liquify (THORChain), des serveurs publics de Solana, et d'Etherscan seulement si vous avez enregistré votre propre clé. Ces services peuvent rapprocher ces adresses entre elles et de votre adresse IP. Une clé publique étendue (xpub) ne quitte jamais votre appareil : seules les adresses qu'elle produit sont envoyées.",
+          "Courtiers reliés par SnapTrade (facultatif) : GlassFolio demande à SnapTrade vos positions et vos opérations, avec votre propre clé. Cette clé reste chiffrée dans votre coffre : seule une signature est envoyée avec chaque demande.",
+          "Estimation d'un bien immobilier (facultatif) : geo.api.gouv.fr, data.gouv.fr et l'Insee reçoivent la commune ou la zone du bien, jamais son adresse complète ni sa valeur. Cote d'une montre (facultatif) : WatchCharts reçoit la marque et la référence, avec votre propre clé.",
+          "Taux d'impôt : une fois par semaine au plus, l'app demande elle-même les taux officiels à OpenFisca France (api.fr.openfisca.org) ou à GOV.UK, selon votre pays. Ces services reçoivent votre adresse IP et le nom des taux demandés, jamais vos montants, vos revenus ni votre situation. Vous pouvez couper cette vérification dans Aide Fiscale, page « Taux utilisés » : l'app garde alors les derniers taux connus.",
+          "Fournisseurs d'IA configurés par l'utilisateur : Si vous configurez une clé d'API personnelle (OpenAI, Anthropic, Google Gemini, Groq, OpenRouter), les requêtes sont envoyées directement depuis votre navigateur au fournisseur sélectionné, selon ses propres conditions. Alternativement, vous pouvez utiliser Ollama en local pour une assistance IA 100 % hors-ligne, sans aucune fuite de données.",
           "Ressources statiques : Tailwind CSS et l'ensemble des dépendances sont compilés au build et servis directement par GlassFolio ('self'). Aucun CDN tiers n'est appelé pour le CSS. La police Inter est hébergée localement et n'appelle aucun service Google."
         ]
       },
@@ -245,9 +250,24 @@
         "location": "États-Unis"
       },
       "marketData": {
-        "name": "Yahoo Finance, CoinGecko",
+        "name": "Yahoo Finance, CoinGecko, DefiLlama, BCE, OpenFIGI",
         "purpose": "Cours de marché et taux de change (appels depuis votre navigateur)",
         "location": "États-Unis / mondial"
+      },
+      "walletData": {
+        "name": "Blockstream, PublicNode, Blockscout, Routescan, Liquify, Solana, Etherscan",
+        "purpose": "Soldes et opérations des wallets crypto que vous suivez, à partir de leurs adresses publiques",
+        "location": "Selon le réseau, y compris hors UE"
+      },
+      "snaptrade": {
+        "name": "SnapTrade (Passiv Inc.)",
+        "purpose": "Positions et opérations de vos courtiers, uniquement avec votre propre clé",
+        "location": "Canada"
+      },
+      "publicData": {
+        "name": "geo.api.gouv.fr, data.gouv.fr, Insee, OpenFisca France, GOV.UK",
+        "purpose": "Estimation d'un bien immobilier, à partir de sa commune ; vérification des taux d'impôt",
+        "location": "UE (France) et Royaume-Uni"
       },
       "aiProviders": {
         "name": "Fournisseurs d'IA (BYOK)",
@@ -296,7 +316,7 @@
         "id": "disclaimer",
         "title": "5. Avertissement Légal : Absence de Conseil Financier et Fiscal (AMF / DGFiP)",
         "paragraphs": [
-          "Les simulations fiscales (PFU vs Barème Progressif Case 2OP, cases Cerfa 2042 / 2074 / 3916) et les projections d'érosion des frais ETF sont calculées à partir des données saisies par l'utilisateur et des barèmes légaux connus. L'utilisateur demeure seul responsable de la vérification de ses déclarations officielles auprès de la DGFiP ou d'un professionnel qualifié (expert-comptable, avocat fiscaliste)."
+          "Les simulations fiscales (PFU vs Barème Progressif Case 2OP, formulaires français 2042 / 2042-C / 2042-C-PRO / 2042-RICI / 2044 / 2086 / 3916, britanniques SA100 / SA102 / SA105 / SA108), le calcul de l'impôt total du foyer, les comparaisons entre façons de déclarer et les projections d'érosion des frais ETF sont calculées à partir des données saisies par l'utilisateur et des barèmes légaux connus. L'utilisateur demeure seul responsable de la vérification de ses déclarations officielles auprès de l'administration fiscale (DGFiP en France, HMRC au Royaume-Uni) ou d'un professionnel qualifié (expert-comptable, avocat fiscaliste)."
         ],
         "callout": {
           "tone": "warning",
@@ -431,6 +451,12 @@
         "purpose": "Mémorise le domaine (RP ID) auquel vos passkeys sont liées afin de déverrouiller le coffre quand il est verrouillé. Métadonnée publique de déploiement, aucune donnée personnelle.",
         "lifespan": "Jusqu'à la suppression du compte ou l'effacement du cache"
       },
+      "deviceId": {
+        "key": "gf_device_id",
+        "category": "Strictement Nécessaire (Sécurité)",
+        "purpose": "Identifiant aléatoire de ce navigateur pour les comptes en ligne. Seule une empreinte propre à chaque compte (SHA-256) est envoyée au serveur, pour vous prévenir par e-mail quand votre compte est ouvert sur un appareil jamais vu. Ni adresse IP ni localisation.",
+        "lifespan": "Jusqu'à l'effacement du cache"
+      },
       "chunkReload": {
         "key": "gf_chunk_reload_at",
         "category": "Strictement nécessaire (session)",
@@ -443,11 +469,47 @@
         "purpose": "Mémorise sur cet appareil si vous avez autorisé les clients IA, l’adresse du pont MCP sur cet ordinateur et son jeton. Il reste dans ce navigateur.",
         "lifespan": "Persistant jusqu’à la désactivation ou l’effacement des données du site"
       },
+      "updateCheck": {
+        "key": "gf_update_check",
+        "category": "Strictement nécessaire (Préférences)",
+        "purpose": "Docker ou auto-hébergé uniquement : mémorise la dernière version de GlassFolio publiée sur GitHub et la date de vérification, pour n’interroger GitHub qu’au plus toutes les 6 heures. Aucune donnée personnelle ; rien n’est envoyé à GitHub hormis la requête elle-même.",
+        "lifespan": "Persistant jusqu’à la vérification suivante ou l’effacement des données du site"
+      },
       "aiModelsCache": {
         "key": "gf_ai_openrouter_models_cache",
         "category": "Strictement nécessaire (Cache public)",
         "purpose": "Mémorise temporairement la liste publique des capacités multimodales des modèles OpenRouter (images, PDF) pour éviter des requêtes répétées.",
         "lifespan": "24 heures, puis renouvelé"
+      },
+      "motion": {
+        "key": "gf_motion",
+        "category": "Strictement Nécessaire (Préférences)",
+        "purpose": "Mémorise votre choix d’animations sur cet appareil (Complètes, Aucune ou Personnalisées, et les types d’animation gardés), pour qu’il s’applique avant la connexion. Ne contient aucune donnée personnelle ni financière.",
+        "lifespan": "Jusqu’à ce que vous le changiez"
+      },
+      "logoColor": {
+        "key": "gf_logo_color",
+        "category": "Strictement Nécessaire (Préférences)",
+        "purpose": "Mémorise si le logo prend la couleur principale du thème sur cet appareil, pour qu’il s’affiche ainsi dès le chargement. Ne contient aucune donnée personnelle ni financière.",
+        "lifespan": "Jusqu’à ce que vous le changiez"
+      },
+      "themeCheat": {
+        "key": "gf_theme_cheat",
+        "category": "Strictement Nécessaire (Préférences)",
+        "purpose": "Mémorise si le cheat code des thèmes est activé sur cet appareil. N’est écrit que si vous l’avez utilisé. Ne contient aucune donnée personnelle ni financière.",
+        "lifespan": "Jusqu’à ce que vous le changiez"
+      },
+      "accessibility": {
+        "key": "gf_accessibility",
+        "category": "Strictement Nécessaire (Préférences)",
+        "purpose": "Mémorise vos réglages d’accessibilité sur cet appareil (taille du texte, contraste, couleurs, boutons, repères, espacement), pour qu’ils s’appliquent avant la connexion. N’est écrit que si vous les avez réglés. Ne contient aucune donnée financière et reste sur cet appareil.",
+        "lifespan": "Jusqu’à ce que vous le changiez"
+      },
+      "immersive": {
+        "key": "gf_immersive",
+        "category": "Strictement Nécessaire (Préférences)",
+        "purpose": "Mémorise sur cet appareil que vous avez activé l’immersion totale des couleurs, pour l’appliquer avant la connexion. N’est écrit que si vous l’activez. Ne contient aucune donnée financière.",
+        "lifespan": "Jusqu’à ce que vous la désactiviez"
       }
     },
     "managerTitle": "Gestionnaire Interactif du Consentement",
@@ -464,14 +526,15 @@
   },
   "accessibility": {
     "title": "Déclaration d'Accessibilité (RGAA 4.1)",
-    "lastUpdated": "Dernière mise à jour : Octobre 2026",
+    "lastUpdated": "Dernière mise à jour : Décembre 2026",
     "statusTitle": "1. État de Conformité",
     "statusText": "GlassFolio s'efforce de rendre son interface accessible selon le Référentiel Général d'Amélioration de l'Accessibilité (RGAA version 4.1 / WCAG 2.1 niveau AA). Cette déclaration est établie à titre volontaire. L'application est actuellement PARTIELLEMENT CONFORME, dans l'attente d'un audit formel externe.",
     "standardsTitle": "2. Fonctionnalités d'Accessibilité Mises en Œuvre",
     "featAria": "Balises Sémantiques & ARIA : Structure HTML5 conforme (header, nav, main, section, footer), libellés descriptifs (aria-label sur tous les boutons à icône seule) et gestion des accordéons (aria-expanded, aria-controls).",
-    "featContrast": "Contraste des Couleurs WCAG AA : Système de design tokens sémantiques garantissant un ratio de contraste supérieur à 4,5:1 sur les 3 thèmes (Clair, Sombre, Midnight).",
+    "featContrast": "Contraste des Couleurs WCAG AA : Système de design tokens sémantiques garantissant un ratio de contraste supérieur à 4,5:1 dans tous les thèmes.",
     "featKeyboard": "Navigation au Clavier : Focus visible et ordre de tabulation logique sur l'intégralité des composants interactifs, formulaires et fenêtres modales.",
     "featMotion": "Animations Réduites : Prise en compte automatique de la préférence système prefers-reduced-motion désactivant les transitions décoratives.",
+    "featMode": "Mode accessibilité : dans Paramètres > Préférences, un réglage agrandit le texte, renforce les contrastes, remplace le vert et le rouge par du bleu et de l’orange, agrandit les boutons et rend visibles le focus du clavier et les liens. Il est enregistré sur l’appareil.",
     "feedbackTitle": "3. Voie de Recours & Contact",
     "feedbackText": "Si vous constatez un défaut d'accessibilité vous empêchant d'accéder à un contenu ou une fonctionnalité, écrivez à {{email}} ou ouvrez un ticket via https://github.com/Damien-Esilv."
   }

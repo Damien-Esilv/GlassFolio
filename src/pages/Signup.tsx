@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { isDemoAccount } from '../services/security/demoAccount';
 import Button from '../components/Button';
-import { Hexagon, Mail, Lock, User, AlertCircle, ArrowLeft, Key, Info, Eye, EyeOff, Copy, Check } from 'lucide-react';
+import { Mail, Lock, User, AlertCircle, ArrowLeft, Key, Info, Eye, EyeOff, Copy, Check } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 import { createLegalAcceptance, LEGAL_DOCUMENTS_VERSION } from '../config/legal';
 import { PasswordStrengthMeter } from '../components/security/PasswordStrengthMeter';
@@ -14,11 +14,16 @@ import { isShowcaseAvailable, buildShowcaseDestinationUrl, getShowcaseUrl, getDe
 import { usePublicThemeLang } from '../hooks/usePublicThemeLang';
 import { authService } from '../services/security/authService';
 import { AntiBotShield, AntiBotShieldHandle } from '../components/security/AntiBotShield';
+import { CodeByEmailHelp } from '../components/security/CodeByEmailHelp';
+import { OneTimeCodeField } from '../components/security/OneTimeCodeField';
+import { ONE_TIME_CODE_LENGTH } from '../utils/oneTimeCode';
 import { captchaTokenForResend, CaptchaRequiredError } from '../services/security/captchaResend';
 import { GoogleDrivePrivacyTooltip } from '../components/security/GoogleDrivePrivacyTooltip';
 import { mapAuthErrorMessage } from '../services/security/authErrorMapper';
 import { persistPasswordCredential } from '../services/security/accountIdentity';
 import { LegalLink } from '../components/ui/LegalLink';
+import { BrandMark } from '../components/brand/BrandMark';
+import { IconSwap } from '../components/ui/IconSwap';
 
 const Signup: React.FC = () => {
    const { t } = useTranslation();
@@ -120,6 +125,8 @@ const Signup: React.FC = () => {
       try {
          const captchaToken = captchaTokenForResend(antiBotRef.current?.getPayload().captchaToken);
          await authService.resendEmailVerification?.(email, { captchaToken });
+         // The code typed belongs to the previous email
+         setOtp('');
          setInfo(t('auth:verification.emailSent'));
          setResendCooldown(30);
       } catch (err: unknown) {
@@ -274,7 +281,7 @@ const Signup: React.FC = () => {
                isExternalShowcase ? (
                   <a
                      href={showcaseDestination}
-                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-sm"
+                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle"
                   >
                      <ArrowLeft size={14} />
                      <span className="hidden sm:inline">{t('navigation:brandName')}</span>
@@ -282,7 +289,7 @@ const Signup: React.FC = () => {
                ) : (
                   <Link
                      to="/welcome"
-                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle shadow-sm"
+                     className="inline-flex items-center gap-2 text-xs font-semibold text-secondary hover:text-primary transition-colors py-1.5 px-3 rounded-lg bg-card border border-subtle"
                   >
                      <ArrowLeft size={14} />
                      <span className="hidden sm:inline">{t('navigation:brandName')}</span>
@@ -296,19 +303,9 @@ const Signup: React.FC = () => {
             </div>
          </div>
 
-         {/* Background Elements */}
-         <div className="fixed inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute -bottom-[20%] -right-[10%] w-[50%] h-[50%] rounded-full bg-brand/10 blur-[100px]"></div>
-            <div className="absolute top-[20%] -left-[10%] w-[40%] h-[40%] rounded-full bg-brand/10 blur-[100px]"></div>
-         </div>
-
-         <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-8 shadow-2xl">
+         <div className="relative w-full max-w-md bg-card border border-subtle rounded-[20px] p-8 shadow-float">
             <div className="flex flex-col items-center mb-8 text-center">
-               <div className="w-12 h-12 bg-brand-static rounded-xl flex items-center justify-center transform rotate-45 mb-4 shadow-lg shadow-brand/20">
-                  <div className="transform -rotate-45 text-white font-bold text-xl">
-                     <Hexagon size={24} fill="currentColor" />
-                  </div>
-               </div>
+               <BrandMark size="lg" className="mb-4" />
                <h1 className="text-2xl font-bold text-primary">
                   {isLocal ? t('auth:signup.localInitTitle') : t('auth:signup.title')}
                </h1>
@@ -318,14 +315,14 @@ const Signup: React.FC = () => {
             </div>
 
             {error && (
-               <div className="mb-4 p-3 bg-error/10 border border-error/20 rounded-lg flex items-center gap-2 text-error text-sm">
+               <div role="alert" className="mb-4 p-3 bg-error/10 border border-error/20 rounded-lg flex items-center gap-2 text-error text-sm">
                   <AlertCircle size={16} className="shrink-0" />
                   <span>{error}</span>
                </div>
             )}
 
             {info && (
-               <div className="mb-4 p-3 bg-subtle border border-subtle rounded-lg flex items-center gap-2 text-secondary text-sm">
+               <div role="status" className="mb-4 p-3 bg-subtle border border-subtle rounded-lg flex items-center gap-2 text-secondary text-sm">
                   <Info size={16} className="shrink-0 text-brand" />
                   <span>{info}</span>
                </div>
@@ -414,7 +411,7 @@ const Signup: React.FC = () => {
                               aria-label={passwordCopied ? t('auth:signup.passwordCopied') : t('auth:signup.copyPassword')}
                               className="p-1.5 text-tertiary hover:text-primary rounded-md transition-colors"
                            >
-                              {passwordCopied ? <Check size={15} className="text-positive" /> : <Copy size={15} />}
+                              <IconSwap swapped={passwordCopied} from={<Copy size={16} />} to={<Check size={16} className="text-positive" />} />
                            </button>
                         )}
                         <button
@@ -424,7 +421,7 @@ const Signup: React.FC = () => {
                            aria-label={showPassword ? t('auth:signup.hidePassword') : t('auth:signup.showPassword')}
                            className="p-1.5 text-tertiary hover:text-primary rounded-md transition-colors"
                         >
-                           {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                           <IconSwap swapped={showPassword} from={<Eye size={16} />} to={<EyeOff size={16} />} />
                         </button>
                      </div>
                   </div>
@@ -441,7 +438,7 @@ const Signup: React.FC = () => {
                         required
                         checked={acceptedLegal}
                         onChange={(e) => setAcceptedLegal(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
                      />
                      <span>
                         <Trans
@@ -481,21 +478,9 @@ const Signup: React.FC = () => {
             ) : (
                <form onSubmit={handleOtpVerification} className="space-y-4">
                   <p className="text-sm text-secondary">{t('auth:verification.subtitle')} <span className="font-medium text-primary">{email}</span></p>
-                  <div>
-                     <label htmlFor="signup-otp" className="block text-xs font-medium text-secondary mb-1.5">{t('auth:verification.otpLabel')}</label>
-                     <input
-                        id="signup-otp"
-                        name="otp"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        required
-                        value={otp}
-                        onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 8))}
-                        className="w-full bg-subtle border border-subtle text-primary font-mono text-center tracking-[0.5em] text-lg rounded-lg focus:ring-primary focus:border-primary p-2.5"
-                     />
-                  </div>
-                  <Button type="submit" className="w-full" isLoading={isLoading} disabled={otp.length < 6}>{t('auth:verification.confirmButton')}</Button>
+                  <OneTimeCodeField id="signup-otp" label={t('auth:verification.otpLabel')} value={otp} onChange={setOtp} busy={isLoading} paste autoFocus />
+                  <CodeByEmailHelp email={email} />
+                  <Button type="submit" className="w-full" isLoading={isLoading} disabled={otp.length !== ONE_TIME_CODE_LENGTH}>{t('auth:verification.confirmButton')}</Button>
                   <div className="flex flex-col items-center gap-2 pt-1 text-xs">
                      <button type="button" onClick={handleVerifiedViaLink} disabled={isLoading} className="text-brand hover:text-brand/80 font-medium">
                         {t('auth:verification.verifiedViaLinkButton')}

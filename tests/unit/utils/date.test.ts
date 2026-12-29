@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { formatDate, formatChartDate, getRolling12MonthsLabels, getISOWeekNumber, getStartOfCurrentWeek } from '../../../src/utils/date';
+import { formatDate, formatLocalizedDate, formatLocalizedDay, formatChartDate, getRolling12MonthsLabels, getISOWeekNumber, getStartOfCurrentWeek } from '../../../src/utils/date';
 
 // ══════════════════════════════════════════════════════════════════════════════
 // formatDate
@@ -160,5 +160,57 @@ describe('getStartOfCurrentWeek', () => {
     expect(monday.getDay()).toBe(1); // Monday
     expect(monday.getDate()).toBe(19);
     expect(monday.getHours()).toBe(0);
+  });
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// formatLocalizedDate
+// ══════════════════════════════════════════════════════════════════════════════
+describe('formatLocalizedDate', () => {
+  const morning = '2026-12-02T09:05:00';
+
+  it('writes the day in words, in the given language', () => {
+    expect(formatLocalizedDate(morning, 'fr-FR')).toBe('2 déc. 2026');
+    expect(formatLocalizedDate(morning, 'en-GB')).toBe('2 Dec 2026');
+  });
+
+  it('adds the time, as the language writes it or on two digits', () => {
+    const plain = (text: string): string => text.replace(/\s/g, ' ');
+    expect(plain(formatLocalizedDate(morning, 'en', { time: 'short' }))).toBe('Dec 2, 2026, 9:05 AM');
+    expect(plain(formatLocalizedDate(morning, 'en', { time: 'padded' }))).toBe('Dec 2, 2026, 09:05 AM');
+  });
+
+  it('shows the fallback without a readable date', () => {
+    expect(formatLocalizedDate(null, 'fr', { fallback: '—' })).toBe('—');
+    expect(formatLocalizedDate('not a date', 'fr', { fallback: '—' })).toBe('—');
+    expect(formatLocalizedDate(undefined, 'fr')).toBe('');
+  });
+});
+
+describe('formatLocalizedDay', () => {
+  it('writes a day in words, in the given language', () => {
+    expect(formatLocalizedDay('2026-04-06', 'fr')).toBe('6 avr. 2026');
+    expect(formatLocalizedDay('2026-04-06', 'en')).toBe('Apr 6, 2026');
+    expect(formatLocalizedDay('2026-04-06', 'fr', 'long')).toBe('6 avril 2026');
+  });
+
+  it('writes the first of the month as French does', () => {
+    expect(formatLocalizedDay('2027-01-01', 'fr', 'long')).toBe('1er janvier 2027');
+    expect(formatLocalizedDay('2027-01-01', 'fr-FR')).toBe('1er janv. 2027');
+    expect(formatLocalizedDay('2027-01-11', 'fr', 'long')).toBe('11 janvier 2027');
+    expect(formatLocalizedDay('2027-01-01', 'en', 'long')).toBe('January 1, 2027');
+  });
+
+  it('names the same day in every time zone', () => {
+    const zone = process.env.TZ;
+    try {
+      for (const other of ['America/Los_Angeles', 'Europe/Paris', 'Pacific/Auckland']) {
+        process.env.TZ = other;
+        expect(formatLocalizedDay('2026-04-06', 'en'), other).toBe('Apr 6, 2026');
+      }
+    } finally {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    }
   });
 });

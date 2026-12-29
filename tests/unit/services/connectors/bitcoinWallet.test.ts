@@ -12,7 +12,8 @@ vi.mock('../../../../src/services/db', async importOriginal => {
 import { db } from '../../../../src/services/db';
 import { vaultService } from '../../../../src/services/security/vaultService';
 import { LocalAuthProvider } from '../../../../src/services/security/authService';
-import { connectionService, syncEngine, isBitcoinAddress, WALLET_ACCOUNT_ID } from '../../../../src/services/connectors';
+import { connectionService, syncEngine, WALLET_ACCOUNT_ID } from '../../../../src/services/connectors';
+import { isBitcoinAddress } from '../../../../src/services/connectors/sources/bitcoinWallet';
 import { bitcoinWalletSource, satsToBtc } from '../../../../src/services/connectors/sources/bitcoinWallet';
 import { mergeHoldings } from '../../../../src/services/connectors/syncEngine';
 
@@ -64,7 +65,7 @@ describe('bitcoin wallet source', () => {
   });
 });
 
-describe('bitcoin wallet sync', () => {
+describe('bitcoin wallet read by its balance alone', () => {
   beforeEach(async () => {
     localStorage.clear();
     await vaultService.resetVault();
@@ -78,7 +79,7 @@ describe('bitcoin wallet sync', () => {
 
   it('tracks the balance, then closes the position when the wallet is emptied', async () => {
     const connection = await connectionService.createConnection({
-      sourceId: 'wallet_btc', label: 'Ledger', publicParams: { addresses: [ADDRESS_A] }, accountMap: { [WALLET_ACCOUNT_ID]: 'acc-l' },
+      sourceId: 'wallet_btc', label: 'Ledger', publicParams: { addresses: [ADDRESS_A] }, accountMap: { [WALLET_ACCOUNT_ID]: 'acc-l' }, mode: 'holdings',
     });
     vi.stubGlobal('fetch', esplora({ [ADDRESS_A]: 20_000_000 }));
     expect((await syncEngine.runSync(connection.id)).status).toBe('ok');
@@ -95,7 +96,7 @@ describe('bitcoin wallet sync', () => {
 
   it('an empty wallet that never held bitcoin commits nothing', async () => {
     const connection = await connectionService.createConnection({
-      sourceId: 'wallet_btc', label: 'Empty', publicParams: { addresses: [ADDRESS_A] }, accountMap: { [WALLET_ACCOUNT_ID]: 'acc-l' },
+      sourceId: 'wallet_btc', label: 'Empty', publicParams: { addresses: [ADDRESS_A] }, accountMap: { [WALLET_ACCOUNT_ID]: 'acc-l' }, mode: 'holdings',
     });
     vi.stubGlobal('fetch', esplora({}));
     const report = await syncEngine.runSync(connection.id);

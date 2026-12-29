@@ -19,6 +19,10 @@ export const AI_AND_MARKET_ORIGINS = Object.freeze([
   'https://openrouter.ai',
   'https://generativelanguage.googleapis.com',
   'https://api.coingecko.com',
+  // DefiLlama, keyless and public: prices of coins by their id, the whole history (TGLA-358)
+  'https://coins.llama.fi',
+  // ECB data portal, keyless and public: French mortgage rates for the loans rate watch (TGLA-037)
+  'https://data-api.ecb.europa.eu',
 ]);
 
 /**
@@ -32,8 +36,52 @@ export const CONNECTOR_DIRECT_ORIGINS = Object.freeze([
   'https://base-rpc.publicnode.com',
   'https://optimism-rpc.publicnode.com',
   'https://polygon-bor-rpc.publicnode.com',
+  'https://avalanche-c-chain-rpc.publicnode.com',
   'https://solana-rpc.publicnode.com',
+  // Public indexers, no key: the transactions of a wallet (TGLA-359)
+  'https://eth.blockscout.com',
+  'https://arbitrum.blockscout.com',
+  'https://base.blockscout.com',
+  'https://polygon.blockscout.com',
+  'https://explorer.optimism.io',
+  'https://api.routescan.io',
+  // THORChain balances and actions (TGLA-359)
+  'https://gateway.liquify.com',
 ]);
+
+/**
+ * French public data the browser reads directly for the property estimate (TGLA-279), CORS open and no key:
+ * commune lookup, DVF sale statistics (data.gouv.fr tabular API), Notaires-Insee price index (Insee BDM).
+ */
+export const PUBLIC_DATA_ORIGINS = Object.freeze([
+  'https://geo.api.gouv.fr',
+  'https://tabular-api.data.gouv.fr',
+  'https://bdm.insee.fr',
+]);
+
+/**
+ * Official tax rates the app checks itself, at most once a week (TGLA-393), CORS open and no key: the parameters of
+ * OpenFisca France and the guidance pages of GOV.UK. Nothing about the user is sent.
+ */
+export const TAX_RATE_ORIGINS = Object.freeze([
+  'https://api.fr.openfisca.org',
+  'https://www.gov.uk',
+]);
+
+/**
+ * Services the user reaches with their own API key, kept in the vault: the WatchCharts watch price API (TGLA-287, paid,
+ * `x-api-key` header) and Etherscan (TGLA-359, free or paid, wallet transactions). Nothing is called without a key.
+ */
+export const USER_KEY_ORIGINS = Object.freeze([
+  'https://api.watchcharts.com',
+  'https://api.etherscan.io',
+]);
+
+/**
+ * Latest GlassFolio release (Epic E44): a self-hosted installation asks GitHub's public API whether a newer version
+ * exists (src/services/updates/updateCheckService.ts). Local profile only: the hosted app updates itself.
+ */
+export const RELEASE_CHECK_ORIGINS = Object.freeze(['https://api.github.com']);
 
 /**
  * Trusted Types policies the client registers (src/services/security/trustedTypes.ts). Any other
@@ -52,7 +100,7 @@ export const CSP_PROFILES = Object.freeze({
   /** Self-hosted Docker image / `npm run dev`: market data goes through the same-origin /yf proxy. */
   local: Object.freeze({
     scriptSrc: Object.freeze(["'self'"]),
-    connectSrc: Object.freeze(["'self'", ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...LOCAL_AI_ORIGINS]),
+    connectSrc: Object.freeze(["'self'", ...AI_AND_MARKET_ORIGINS, ...CONNECTOR_DIRECT_ORIGINS, ...PUBLIC_DATA_ORIGINS, ...TAX_RATE_ORIGINS, ...USER_KEY_ORIGINS, ...RELEASE_CHECK_ORIGINS, ...LOCAL_AI_ORIGINS]),
     imgSrc: Object.freeze(["'self'", 'data:', 'blob:']),
     frameSrc: Object.freeze(["'none'"]),
   }),
@@ -67,6 +115,9 @@ export const CSP_PROFILES = Object.freeze({
       'https://www.googleapis.com',
       ...AI_AND_MARKET_ORIGINS,
       ...CONNECTOR_DIRECT_ORIGINS,
+      ...PUBLIC_DATA_ORIGINS,
+      ...TAX_RATE_ORIGINS,
+      ...USER_KEY_ORIGINS,
       ...LOCAL_AI_ORIGINS,
     ]),
     // Google OAuth profile pictures

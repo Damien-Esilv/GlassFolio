@@ -36,7 +36,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
     if (!isOpen) return null;
 
     const describeValidationError = (res: BackupValidationResult): string =>
-        res.error ? t(`settings:backupWizard.errors.${res.error}`, res.errorParams) : t('settings:backupWizard.invalidJson');
+        res.error ? t(`settings:backupWizard.errors.${res.error}`, res.errorParams ?? {}) : t('settings:backupWizard.invalidJson');
 
     const loadBackupText = async (file: File): Promise<string> => {
         if (!file.name.toLowerCase().endsWith('.zip')) return file.text();
@@ -154,14 +154,14 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
     const availableEntityKeys = Object.keys(stagedEntities).filter(k => stagedEntities[k]?.length > 0);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-            <div className="bg-card border border-border rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+            <div className="bg-card border border-border rounded-[20px] max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-float">
                 
                 {/* Header */}
                 <div className="px-6 py-4 border-b border-border flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="p-2 rounded-xl bg-primary/10 text-primary">
-                            <Upload size={22} />
+                            <Upload size={20} />
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-primary">{t('settings:backupWizard.title')}</h2>
@@ -180,7 +180,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                     {!backupData ? (
                         <div 
                             onClick={() => fileInputRef.current?.click()}
-                            className="border-2 border-dashed border-border hover:border-primary/50 rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer transition-all bg-subtle/50 hover:bg-subtle"
+                            className="border-2 border-dashed border-border hover:border-primary/50 rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer transition-colors bg-subtle/50 hover:bg-subtle"
                         >
                             <input 
                                 type="file" 
@@ -189,7 +189,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                 onChange={handleFileSelect} 
                                 className="hidden" 
                             />
-                            <Upload size={40} className="text-tertiary mb-3 animate-bounce" />
+                            <Upload size={32} className="text-tertiary mb-3" />
                             <p className="text-sm font-semibold text-primary">{t('settings:backupWizard.uploadHint')}</p>
                             <p className="text-xs text-tertiary mt-1">{t('settings:backupWizard.uploadSubhint')}</p>
                             {fileName && <p className="text-xs text-primary font-medium mt-3 bg-card px-3 py-1.5 rounded-lg border border-border">{fileName}</p>}
@@ -210,7 +210,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                     )}
 
                     {validationError && (
-                        <div className="p-4 bg-negative-subtle border border-negative/30 rounded-xl flex items-center gap-3 text-negative text-sm">
+                        <div className="p-4 bg-error-subtle border border-error/30 rounded-xl flex items-center gap-3 text-error text-sm">
                             <AlertTriangle size={18} className="shrink-0" />
                             <span>{validationError}</span>
                         </div>
@@ -219,16 +219,16 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                     {/* Mode Choice */}
                     {backupData && (
                         <div className="space-y-4">
-                            <label className="block text-xs font-semibold uppercase tracking-wider text-secondary">
+                            <label className="block text-xs font-semibold text-secondary">
                                 {t('settings:backupWizard.strategyLabel')}
                             </label>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <button
                                     onClick={() => setMode('merge')}
-                                    className={`p-4 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                                    className={`p-4 rounded-xl border text-left transition-colors flex items-start gap-3 ${
                                         mode === 'merge' 
-                                            ? 'bg-primary/10 border-primary text-primary shadow-md' 
+                                            ? 'bg-primary/10 border-primary text-primary' 
                                             : 'bg-subtle border-transparent text-secondary hover:border-border'
                                     }`}
                                 >
@@ -241,9 +241,9 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
 
                                 <button
                                     onClick={() => setMode('reset')}
-                                    className={`p-4 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                                    className={`p-4 rounded-xl border text-left transition-colors flex items-start gap-3 ${
                                         mode === 'reset' 
-                                            ? 'bg-negative-subtle border-negative text-negative shadow-md' 
+                                            ? 'bg-error-subtle border-error text-error' 
                                             : 'bg-subtle border-transparent text-secondary hover:border-border'
                                     }`}
                                 >
@@ -268,9 +268,9 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                             <button
                                                 key={key}
                                                 onClick={() => setActiveEntityTab(key)}
-                                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all ${
+                                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors ${
                                                     activeEntityTab === key 
-                                                        ? 'bg-primary text-white shadow' 
+                                                        ? 'bg-primary text-on-primary' 
                                                         : 'bg-subtle text-secondary hover:bg-card-hover'
                                                 }`}
                                             >
@@ -303,7 +303,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                                                     type="checkbox" 
                                                                     checked={row._selected ?? true} 
                                                                     onChange={() => handleToggleRowSelect(activeEntityTab, idx)}
-                                                                    className="rounded text-primary focus:ring-primary"
+                                                                    className="rounded-sm text-primary focus:ring-primary"
                                                                 />
                                                             </td>
                                                             {Object.keys(row)
@@ -314,15 +314,17 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                                                                         <input 
                                                                             type="text" 
                                                                             value={typeof row[field] === 'object' ? JSON.stringify(row[field]) : (row[field] ?? '')} 
+                                                                            // A nested value typed as text would come back as text: it is shown, not edited
+                                                                            readOnly={typeof row[field] === 'object' && row[field] !== null}
                                                                             onChange={(e) => handleCellChange(activeEntityTab, idx, field, e.target.value)}
-                                                                            className="w-full bg-subtle/80 border border-border/60 rounded p-1 text-xs text-primary focus:ring-1 focus:ring-primary"
+                                                                            className="w-full bg-subtle/80 border border-border/60 rounded-sm p-1 text-xs text-primary focus:ring-1 focus:ring-primary"
                                                                         />
                                                                     </td>
                                                                 ))}
                                                             <td className="p-2.5 text-right">
                                                                 <button 
                                                                     onClick={() => handleDeleteRow(activeEntityTab, idx)}
-                                                                    className="p-1 rounded hover:bg-negative-subtle text-negative"
+                                                                    className="p-1 rounded-sm hover:bg-error-subtle text-error"
                                                                     title={t('common:buttons.delete')}
                                                                 >
                                                                     <Trash2 size={14} />
@@ -348,7 +350,7 @@ export const BackupMergeWizard: React.FC<BackupMergeWizardProps> = ({ isOpen, on
                         disabled={!backupData} 
                         isLoading={isImporting} 
                         onClick={handleExecuteImport}
-                        className={mode === 'reset' ? 'bg-negative hover:bg-negative/90 text-white' : 'bg-primary text-white'}
+                        className={mode === 'reset' ? 'bg-error hover:bg-error/90 text-on-error' : 'bg-primary text-on-primary'}
                     >
                         {mode === 'reset' ? t('settings:backupWizard.executeReset') : t('settings:backupWizard.executeMerge')}
                     </Button>

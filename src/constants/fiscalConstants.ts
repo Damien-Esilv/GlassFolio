@@ -39,6 +39,10 @@ export const TAX_FORMS = {
     FORM_2086: '2086',
     FORM_3916: '3916',
     FORM_3916_BIS: '3916-bis',
+    /** Taxe forfaitaire sur les métaux précieux, bijoux, objets d'art, de collection et d'antiquité */
+    FORM_2091: '2091',
+    /** Plus-value sur la cession de biens meubles (option pour le régime des plus-values) */
+    FORM_2092: '2092',
 } as const;
 
 // ============================================================================
@@ -84,6 +88,9 @@ export const CGI_ARTICLES = {
     ART_1649_BIS_C: 'Article 1649 bis C du CGI',
     // Penalties
     ART_1736: 'Article 1736 du CGI',
+    // Precious metals, jewellery, art, collection and antiques (taxe forfaitaire); other movables
+    ART_150_VI: 'Article 150 VI du CGI',
+    ART_150_UA: 'Article 150 UA du CGI',
 } as const;
 
 // ============================================================================
@@ -94,6 +101,8 @@ export const BOFIP_REFS = {
     PV_VALEURS_MOBILIERES: 'BOI-RPPM-PVBMI',
     REVENUS_CAPITAUX_MOBILIERS: 'BOI-RPPM-RCM',
     PEA: 'BOI-RPPM-RCM-40-50',
+    TAXE_METAUX_OBJETS: 'BOI-RPPM-PVBMC-20-10',
+    OPTION_PLUS_VALUES_METAUX_OBJETS: 'BOI-RPPM-PVBMC-20-20',
 } as const;
 
 // ============================================================================

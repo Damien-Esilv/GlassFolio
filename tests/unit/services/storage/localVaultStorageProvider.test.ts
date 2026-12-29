@@ -294,6 +294,32 @@ describe('LocalVaultStorageProvider (E33 — TGLA-139)', () => {
             warn.mockRestore();
         });
 
+        it('exports the other vault as stored, then discards only its vault keys', async () => {
+            browser.setItem('gf_vault_header', '{"version":1,"salt":"OTHER"}');
+            browser.setItem('glassfolio_user', 'old-browser-user');
+            browser.setItem('glassfolio_theme_device', 'dark');
+            browser.setItem('i18nextLng', 'fr');
+            const client = makeClient({ gf_vault_header: HEADER, glassfolio_user: 'server-user' });
+            const provider = create(client);
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+            await provider.connect();
+
+            const exported = JSON.parse(provider.exportBrowserCopy() ?? '{}') as { entries: Record<string, string> };
+            expect(exported.entries.gf_vault_header).toBe('{"version":1,"salt":"OTHER"}');
+            expect(exported.entries.glassfolio_user).toBe('old-browser-user');
+            expect(exported.entries.i18nextLng).toBeUndefined();
+
+            const removed = provider.discardBrowserCopy();
+            expect(removed).toBeGreaterThanOrEqual(2);
+            expect(browser.getItem('glassfolio_user')).toBeNull();
+            expect(browser.getItem('gf_vault_header')).toBeNull();
+            expect(browser.getItem('i18nextLng')).toBe('fr');
+            expect(provider.getItem('glassfolio_user')).toBe('server-user');
+            expect(provider.getStatus().legacyBrowserVaultIgnored).toBe(false);
+            expect(provider.exportBrowserCopy()).toBeNull();
+            warn.mockRestore();
+        });
+
         it('keeps the browser copy when the upload is not confirmed', async () => {
             browser.setItem('gf_vault_header', HEADER);
             browser.setItem('glassfolio_user', 'cipher');

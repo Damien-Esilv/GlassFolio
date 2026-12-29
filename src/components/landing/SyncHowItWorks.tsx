@@ -66,7 +66,7 @@ export const SyncHowItWorks: React.FC = () => {
                     }}
                   />
                 )}
-                <div className="relative z-10 shrink-0 w-12 h-12 rounded-2xl bg-canvas border border-strong flex items-center justify-center text-brand shadow-md">
+                <div className="relative z-10 shrink-0 w-12 h-12 rounded-2xl bg-canvas border border-strong flex items-center justify-center text-brand shadow-float">
                   <Icon size={20} aria-hidden="true" />
                 </div>
                 <div className="pt-1">
@@ -81,7 +81,7 @@ export const SyncHowItWorks: React.FC = () => {
           </m.ol>
 
           <Reveal delay={LANDING_STAGGER_S}>
-            <BrowserFrame address={t('landing:story.addressBar')} className="w-full shadow-2xl">
+            <BrowserFrame address={t('landing:story.addressBar')} className="w-full">
               <div style={{ aspectRatio: `${SCREENSHOT_WIDTH} / ${SCREENSHOT_HEIGHT}` }}>
                 <img
                   src={`/screenshots/${lang}/connections.webp`}

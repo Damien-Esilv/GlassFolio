@@ -11,14 +11,14 @@ import {
 import { CASHFLOW_CATEGORIES, getCashflowCategoryTokens } from '../../../src/constants/cashflowCategories';
 
 /**
- * Cash flow palette contract (TGLA-247): every `--color-cashflow-*` variable exists in the 5 themes,
+ * Cash flow palette contract (TGLA-247): every `--color-cashflow-*` variable exists in the 13 themes,
  * stays readable as a chart colour on the cards (WCAG 1.4.11, 3:1), neighbouring slots stay apart,
  * and the ramp goes one way in lightness.
  */
 
 const css = fs.readFileSync(path.resolve(__dirname, '../../../src/index.css'), 'utf-8');
 
-const THEMES = ['light', 'dark', 'night', 'emerald', 'cyber'] as const;
+const THEMES = ['light', 'dark', 'night', 'coral', 'azure', 'salmon', 'forest', 'vermilion-night', 'crimson', 'latte', 'vermilion', 'sakura', 'amethyst'] as const;
 
 function themeBlocks(): Record<string, Record<string, string>> {
     const bodies: Record<string, string> = {};
@@ -78,14 +78,14 @@ const ALL_TOKENS: ReadonlyArray<{ id: string; cssVar: string }> = [...CLASS_TOKE
 describe('Cash flow palette (TGLA-247)', () => {
     const blocks = themeBlocks();
 
-    it('parses the 5 theme blocks', () => {
+    it('parses the 13 theme blocks', () => {
         expect(Object.keys(blocks).sort()).toEqual([...THEMES].sort());
     });
 
-    it('has 7 roles, 16 categories, 4 income shades and a 7-step ramp', () => {
+    it('has 7 roles, 16 categories, 5 income shades and a 7-step ramp', () => {
         expect(Object.keys(CASHFLOW_ROLE_TOKENS)).toHaveLength(7);
         expect(CASHFLOW_CATEGORY_PALETTE).toHaveLength(16);
-        expect(CASHFLOW_INCOME_PALETTE).toHaveLength(4);
+        expect(CASHFLOW_INCOME_PALETTE).toHaveLength(5);
         expect(CASHFLOW_RAMP).toHaveLength(7);
     });
 
@@ -105,7 +105,19 @@ describe('Cash flow palette (TGLA-247)', () => {
         }
     });
 
-    it.each(THEMES)('keeps every colour at 3:1 or more on the cards of the %s theme', theme => {
+    // Light, Dark and Night keep one look for cash flow charts (TGLA-334); every other theme has its own hues (TGLA-427).
+    it('uses the dark theme colours in the light theme, except the amount ramp', () => {
+        for (const token of ALL_TOKENS) {
+            const name = varName(token.cssVar);
+            if (name.startsWith('--color-cashflow-ramp-')) {
+                expect(contrast(blocks.light[name], blocks.light['--bg-card']), name).toBeGreaterThanOrEqual(3);
+            } else {
+                expect(blocks.light[name], name).toBe(blocks.dark[name]);
+            }
+        }
+    });
+
+    it.each(THEMES.filter(theme => theme !== 'light'))('keeps every colour at 3:1 or more on the cards of the %s theme', theme => {
         const card = blocks[theme]['--bg-card'];
         for (const token of ALL_TOKENS) {
             const value = blocks[theme][varName(token.cssVar)];

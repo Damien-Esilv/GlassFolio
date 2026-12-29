@@ -23,8 +23,12 @@ const drafts = new Map<string, Instrument>();
 /** Draft id -> id of the instrument it was merged into. */
 const aliases = new Map<string, string>();
 
-export function stageInstrument(instrument: Instrument): void {
+/** Keeps a new asset as a draft; when the file already brought it under another description, that draft is the one. */
+export function stageInstrument(instrument: Instrument): Instrument {
+    const twin = findDuplicateInstruments(instrument, [...drafts.values()])[0];
+    if (twin) return twin;
     drafts.set(instrument.id, instrument);
+    return instrument;
 }
 
 export function clearStagedInstruments(): void {

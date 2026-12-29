@@ -4,6 +4,7 @@
  * rise, transfers to the PEA and to the Livret A, donations, home help), dated relative to now.
  * Amounts come from a seeded generator, so the demo looks the same on every load.
  */
+import { ENGINE_VERSION } from '../types/types.backend';
 import type { Account, ImportBatch, UnifiedTransaction } from '../types/types.backend';
 import type { BankHints, CashflowBudget, CategorizationRule } from '../types/cashflow';
 import { hoursAgoISO, monthsAgoISO } from '../utils/demoDates';
@@ -60,7 +61,7 @@ export function buildDemoCashflowBatch(now: Date = new Date()): ImportBatch {
         importedAt: hoursAgoISO(1, now),
         importedBy: 'default-user',
         status: 'completed',
-        engineVersion: '3.0.0',
+        engineVersion: ENGINE_VERSION,
     };
 }
 
@@ -110,9 +111,15 @@ function seeded(seed: number): () => number {
     };
 }
 
+/** The rent of the studio that never came (TGLA-395): last month's, so that the app has something to ask about */
+export const DEMO_UNPAID_RENT_MONTHS_AGO = 1;
+/** A large transfer received once: the app asks where it comes from (TGLA-390) */
+const DEMO_GIFT_MONTHS_AGO = 3;
+
 interface DemoOperation {
     accountId: string;
     day: number;
+    /** 0: it was expected, and never came */
     amount: number;
     label: string;
     hints?: BankHints;
@@ -143,7 +150,12 @@ function monthOperations(monthIndex: number, monthsAgo: number, rand: () => numb
         { accountId: checking, day: 28, amount: -600, label: 'VIR PERMANENT VERS PEA BOURSOBANK' },
         { accountId: checking, day: 28, amount: -150, label: 'VIR VERS LIVRET A' },
         { accountId: DEMO_LIVRET_ACCOUNT_ID, day: 28, amount: 150, label: 'VIR DE COMPTE COURANT' },
+        // The furnished studio (TGLA-391): the rent comes in, its loan goes out
+        { accountId: checking, day: 4, amount: monthsAgo === DEMO_UNPAID_RENT_MONTHS_AGO ? 0 : 520, label: 'VIR SEPA RECU /DE LEA MARTIN /MOTIF LOYER STUDIO' },
+        { accountId: checking, day: 10, amount: -427.08, label: 'PRLV SEPA CREDIT AGRICOLE ECHEANCE PRET STUDIO' },
     ];
+    if (monthIndex % 3 === 1) ops.push({ accountId: checking, day: 12, amount: -95, label: 'PRLV SEPA SYNDIC COPRO STUDIO VILLEURBANNE' });
+    if (monthIndex === 0) ops.push({ accountId: checking, day: 8, amount: -110, label: 'PRLV SEPA MACIF ASSURANCE PNO STUDIO' });
     const groceries = ['CARREFOUR CITY', 'MONOPRIX', 'LIDL', 'PICARD', 'BIOCOOP', 'FRANPRIX'];
     for (let i = 0, n = 5 + Math.floor(rand() * 3); i < n; i++) {
         const day = 1 + Math.floor(rand() * 28);
@@ -185,7 +197,10 @@ function monthOperations(monthIndex: number, monthsAgo: number, rand: () => numb
         ops.push({ accountId: checking, day: 18, amount: -100, label: 'CARTE DON RESTOS DU COEUR' });
         ops.push({ accountId: checking, day: 20, amount: 1500, label: 'VIR SEPA RECU /DE ACME SAS /MOTIF PRIME ANNUELLE SALAIRE' });
     }
-    if (monthIndex === 9) ops.push({ accountId: checking, day: 16, amount: -890, label: 'PRLV SEPA DGFIP TAXE FONCIERE' });
+    if (monthIndex === 9) {
+        ops.push({ accountId: checking, day: 16, amount: -890, label: 'PRLV SEPA DGFIP TAXE FONCIERE' });
+        ops.push({ accountId: checking, day: 16, amount: -480, label: 'PRLV SEPA DGFIP TAXE FONCIERE STUDIO' });
+    }
     if (monthIndex === 6) {
         ops.push({ accountId: checking, day: 9, amount: -620, label: `CARTE ${dd(9)} AIRBNB LISBOA` });
         ops.push({ accountId: checking, day: 9, amount: -312.4, label: `CARTE ${dd(9)} AIR FRANCE` });
@@ -194,6 +209,9 @@ function monthOperations(monthIndex: number, monthsAgo: number, rand: () => numb
     if (monthIndex === 0) {
         ops.push({ accountId: DEMO_LIVRET_ACCOUNT_ID, day: 2, amount: 68.4, label: 'INTERETS CREDITEURS LIVRET A', type: 'INCOME', subType: 'INTEREST' });
     }
+    // Last, so that the operations above keep their identifiers. SCPI parts pay every quarter (TGLA-396).
+    if (monthIndex % 3 === 0) ops.push({ accountId: checking, day: 25, amount: 96, label: 'VIR SEPA RECU /DE EXEMPLE PIERRE GESTION /MOTIF DISTRIBUTION TRIMESTRE' });
+    if (monthsAgo === DEMO_GIFT_MONTHS_AGO) ops.push({ accountId: checking, day: 17, amount: 3000, label: 'VIR SEPA RECU /DE MONIQUE DUPONT /MOTIF CADEAU' });
     return ops;
 }
 
@@ -239,6 +257,7 @@ export function buildDemoCashflowOperations(now: Date = new Date()): UnifiedTran
         const maxDay = new Date(Date.UTC(target.getUTCFullYear(), monthIndex + 1, 0)).getUTCDate();
         const ops = monthOperations(monthIndex, monthsAgo, rand);
         ops.forEach((op, index) => {
+            if (op.amount === 0) return;
             const day = Math.min(op.day, maxDay);
             const date = new Date(Date.UTC(target.getUTCFullYear(), monthIndex, day, 9 + (index % 9), (index * 7) % 60));
             // Before the import of the demo statement (an hour ago), never in the future

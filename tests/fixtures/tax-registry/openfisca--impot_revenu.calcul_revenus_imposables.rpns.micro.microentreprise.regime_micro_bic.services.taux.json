@@ -1,0 +1,10 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bic.services.taux",
+  "values": {
+    "1979-01-01": null,
+    "1991-01-01": 0.5,
+    "2002-01-01": 0.52,
+    "2006-01-01": 0.5
+  },
+  "lastValueStillValidOn": "2025-11-14"
+}

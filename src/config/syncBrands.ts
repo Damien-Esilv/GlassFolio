@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { Mountain, Zap, type LucideIcon } from 'lucide-react';
 import { siBinance, siBitcoin, siClaude, siCoinbase, siCursor, siEthereum, siOllama, siOptimism, siPolygon, siSolana, type SimpleIcon } from 'simple-icons';
 import type { AIProviderType } from '../services/ai/types';
 
@@ -39,7 +39,10 @@ export const SNAPTRADE_BROKERS: readonly SyncBrand[] = [
   { id: 'coinbase', name: 'Coinbase', icon: { simple: siCoinbase } },
 ];
 
-/** Networks the watch-only wallets read (bitcoinWallet.ts, evmWallet.ts, solanaWallet.ts). */
+/**
+ * Networks the watch-only wallets read (bitcoinWallet.ts, evmWallet.ts, solanaWallet.ts, thorchainWallet.ts).
+ * Avalanche and THORChain are not in Simple Icons: they show a neutral glyph.
+ */
 export const WALLET_NETWORKS: readonly SyncBrand[] = [
   { id: 'bitcoin', name: 'Bitcoin', icon: { simple: siBitcoin } },
   { id: 'ethereum', name: 'Ethereum', icon: { simple: siEthereum } },
@@ -47,7 +50,9 @@ export const WALLET_NETWORKS: readonly SyncBrand[] = [
   { id: 'base', name: 'Base', icon: { file: 'base.webp' } },
   { id: 'optimism', name: 'Optimism', icon: { simple: siOptimism } },
   { id: 'polygon', name: 'Polygon', icon: { simple: siPolygon } },
+  { id: 'avalanche', name: 'Avalanche', icon: { glyph: Mountain } },
   { id: 'solana', name: 'Solana', icon: { simple: siSolana } },
+  { id: 'thorchain', name: 'THORChain', icon: { glyph: Zap } },
 ];
 
 /**

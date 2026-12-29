@@ -68,12 +68,12 @@ const SankeyNodeShape: React.FC<Partial<NodeProps> & ShapeExtras & { offsets: re
             <rect x={x} y={y} width={width} height={Math.max(height, 2)} rx={3} fill={color} />
             {tall ? (
                 <>
-                    <text x={textX} y={midY - 3} textAnchor={anchor} fontSize={12} fontWeight={700} fill="var(--text-primary)" {...HALO}>{name}</text>
-                    <text x={textX} y={midY + 12} textAnchor={anchor} fontSize={11} fill="var(--text-secondary)" className="tabular-nums" {...HALO}>{labels.money(node.value)}</text>
+                    <text x={textX} y={midY - 3} textAnchor={anchor} fontSize={12} fontWeight={500} fill="var(--text-primary)" {...HALO}>{name}</text>
+                    <text x={textX} y={midY + 12} textAnchor={anchor} fontSize={12} fill="var(--text-secondary)" className="tabular-nums" {...HALO}>{labels.money(node.value)}</text>
                 </>
             ) : (
-                <text x={textX} y={midY + 4} textAnchor={anchor} fontSize={11} fill="var(--text-secondary)" {...HALO}>
-                    <tspan fontWeight={700} fill="var(--text-primary)">{name}</tspan>
+                <text x={textX} y={midY + 4} textAnchor={anchor} fontSize={12} fill="var(--text-secondary)" {...HALO}>
+                    <tspan fontWeight={500} fill="var(--text-primary)">{name}</tspan>
                     {` ${labels.money(node.value)}`}
                 </text>
             )}
@@ -124,7 +124,7 @@ const SankeyTooltip: React.FC<{ payload?: ReadonlyArray<{ payload?: unknown }>; 
         ? t('cashflow:sankey.tooltip', { from: labels.nodeName(item.source), to: labels.nodeName(item.target) })
         : labels.nodeName(item as SankeyPayload);
     return (
-        <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs">
+        <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs">
             <p className="font-bold text-primary">{title}</p>
             <p className="text-secondary tabular-nums">{labels.money(item.value ?? 0)}</p>
         </div>

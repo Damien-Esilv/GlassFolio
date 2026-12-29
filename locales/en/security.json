@@ -80,7 +80,7 @@
         "scanQrSubtitle": "Scan this QR code with your authenticator app (Google Authenticator, Authy, 1Password)",
         "manualSecretTitle": "Or enter this secret key manually:",
         "copySecret": "Copy Secret",
-        "secretCopied": "Secret Copied!",
+        "secretCopied": "Key copied",
         "verifyTitle": "2. Verify 6-digit Code",
         "verifySubtitle": "Enter the 6-digit verification code displayed in your authenticator app",
         "codePlaceholder": "000000",
@@ -89,7 +89,7 @@
         "backupTitle": "3. Emergency Backup Codes",
         "backupSubtitle": "Save these 10 one-time emergency codes. Each code can be used once if you lose access to your device.",
         "copyBackupCodes": "Copy All Codes",
-        "codesCopied": "Codes Copied!",
+        "codesCopied": "Codes copied",
         "downloadBackupCodes": "Download .txt",
         "confirmBackupCheckbox": "I have saved these backup codes in a safe location",
         "finishEnrollment": "Complete 2FA Setup",
@@ -203,6 +203,40 @@
             "info": "Info",
             "warning": "Warning",
             "critical": "Critical"
+        },
+        "events": {
+            "auth_login": "Signed in",
+            "vault_unlocked": "Vault unlocked",
+            "vault_locked": "Vault locked",
+            "vault_created": "Vault created",
+            "vault_migrated": "Vault migrated",
+            "password_changed": "Password changed",
+            "dek_rotated": "Encryption key renewed",
+            "vault_reset": "Vault reset",
+            "totp_enabled": "Two-factor authentication on",
+            "totp_disabled": "Two-factor authentication off",
+            "passkey_registered": "Passkey added",
+            "passkey_deleted": "Passkey removed",
+            "secret_created": "Secret saved",
+            "secret_deleted": "Secret deleted",
+            "login_failed": "Failed sign-in",
+            "lockout_triggered": "Sign-in locked",
+            "oauth_google_login": "Signed in with Google",
+            "email_verified": "Email verified",
+            "email_change_requested": "Email change requested",
+            "email_change_completed": "Email changed",
+            "recovery_key_used": "Recovery key used",
+            "recovery_key_rotated": "New recovery key",
+            "password_reset_requested": "Password reset requested",
+            "account_conflict_blocked": "Other account blocked",
+            "antibot_blocked": "Automated attempt blocked",
+            "totp_verified": "Two-factor code accepted",
+            "passkey_authenticated": "Signed in with a passkey",
+            "connection_created": "Connection added",
+            "connection_deleted": "Connection removed",
+            "data_exported": "Data exported",
+            "sessions_revoked": "Other devices signed out",
+            "new_device_sign_in": "Sign-in from a new device"
         }
     },
     "localPersistence": {
@@ -224,7 +258,11 @@
             },
             "legacyIgnored": {
                 "title": "A different vault was found in this browser",
-                "description": "This browser still holds another vault than the one on the local server. The server vault is used and the browser copy was left untouched. Export it from the old setup if you need it."
+                "description": "This browser still holds a different vault from the local server's. The server vault is used and the browser copy was left untouched. Download it if you want to keep it, then delete it to clear this message.",
+                "download": "Download this copy",
+                "discard": "Delete the browser copy",
+                "discardWarning": "The vault left in this browser will be erased for good. The local server's vault and your preferences (theme, language) do not change.",
+                "discardConfirm": "Delete for good"
             }
         },
         "settings": {
@@ -244,7 +282,7 @@
     "vaultIntegrity": {
         "corrupted": {
             "title": "Part of your data could not be decrypted",
-            "description": "It is kept exactly as stored, and changes to it are blocked so it is never overwritten. Sign out and back in; if this message stays, restore a backup from Settings > Preferences."
+            "description": "It is kept exactly as stored, and changes to it are blocked so it is never overwritten. Sign out and back in; if this message stays, restore a backup from Settings > Data & Backups."
         },
         "writeFailed": {
             "title": "Your latest changes are not saved yet",
@@ -290,5 +328,37 @@
                 "quotaExceeded": "Quota reached"
             }
         }
+    },
+    "sessions": {
+        "signOutOthersTitle": "Other devices",
+        "signOutOthersDesc": "End every session of your account on other browsers, phones and the desktop app. This device stays signed in.",
+        "signOutOthers": "Sign out other devices",
+        "signOutOthersConfirm": "Every other device will have to sign in again.",
+        "signOutOthersConfirmButton": "Sign them out",
+        "signOutOthersDone": "Other devices are signed out.",
+        "signOutOthersFailed": "The other devices could not be signed out. Try again."
+    },
+    "devices": {
+        "title": "Known devices",
+        "subtitle": "Browsers and apps your account was opened from. A sign-in from any other device sends you an email.",
+        "empty": "No device recorded yet.",
+        "unknownLabel": "Unknown device",
+        "thisDevice": "This device",
+        "seen": "First seen {{first}} · last seen {{last}}",
+        "forget": "Forget",
+        "forgetConfirm": "Its next sign-in will be reported again.",
+        "forgetConfirmButton": "Forget it",
+        "loadFailed": "The known devices could not be loaded.",
+        "forgetFailed": "The device could not be forgotten. Try again."
+    },
+    "notMe": {
+        "title": "It wasn’t me",
+        "subtitle": "Someone else may have opened your account. Two steps protect it.",
+        "step1Title": "1. Sign out the other devices",
+        "step1Body": "Every session except this one ends at once: browsers, phones and the desktop app will have to sign in again.",
+        "step2Title": "2. Change your password",
+        "step2Body": "Without your new password, nobody can sign in again. Turn on two-factor authentication too if it is off.",
+        "localVault": "This vault stays on this computer: there is no other session to end.",
+        "changePassword": "Change my password"
     }
 }

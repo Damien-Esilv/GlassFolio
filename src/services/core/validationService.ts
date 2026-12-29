@@ -14,6 +14,7 @@ import {
     VALID_CRYPTO_SYMBOLS,
     ISIN_REGEX
 } from '../../types/types.backend';
+import { instrumentTypeConfig } from '../../constants/instrumentTypes';
 
 // Define locally to avoid circular import issues
 export interface FieldError {
@@ -122,7 +123,7 @@ export function validateQuantity(
                 severity: 'error',
                 code: 'QTY_INVALID'
             });
-        } else if (qty < 0) {
+        } else if (qty < 0 && type !== 'SWAP') { // The coin given in an exchange has a negative quantity
             errors.push({
                 field: fieldName,
                 message: 'Quantity cannot be negative',
@@ -266,8 +267,8 @@ export function validateCurrency(
     } else {
         // Permissive mode: accept known currencies and crypto, warn on unknown
         if (!VALID_CURRENCIES.includes(normalized as typeof VALID_CURRENCIES[number])) {
-            // Check if it looks like a stock ticker (2-5 uppercase letters)
-            if (!/^[A-Z]{1,5}$/.test(normalized) && !/^[A-Z]{2,10}\d*$/.test(normalized)) {
+            // Check if it looks like a stock ticker (2-5 uppercase letters), or a Yahoo ticker with its market suffix (AIR.PA, VOD.L)
+            if (!/^[A-Z]{1,5}$/.test(normalized) && !/^[A-Z]{2,10}\d*$/.test(normalized) && !/^[A-Z0-9]{1,10}\.[A-Z]{1,3}$/.test(normalized)) {
                 errors.push({
                     field: fieldName,
                     message: `Unknown currency/asset code: ${normalized}`,
@@ -444,9 +445,9 @@ export function validateInstrumentIdentification(
     const errors: FieldError[] = [];
 
     // For actions/etfs/funds, we require symbol OR ISIN
-    const isClassic = ['stock', 'etf', 'fund'].includes(instrumentType || '');
+    const identifiers = instrumentTypeConfig(instrumentType)?.identifiers;
 
-    if (isClassic) {
+    if (identifiers === 'security') {
         if ((!symbol || symbol.trim() === '') && (!opts?.isin || opts.isin.trim() === '')) {
             errors.push({
                 field: 'assetSymbol',
@@ -474,10 +475,8 @@ export function validateInstrumentIdentification(
         return errors;
     }
 
-    switch (instrumentType) {
-        case 'stock':
-        case 'etf':
-        case 'fund': {
+    switch (identifiers) {
+        case 'security': {
             const hasIsin = opts?.isin && ISIN_REGEX.test(opts.isin.toUpperCase());
             const hasSymbolAndExchange = symbol && opts?.exchange;
             if (!hasIsin && !hasSymbolAndExchange) {
@@ -519,7 +518,7 @@ export function validateInstrumentIdentification(
             }
             break;
         }
-        // bond, other — best-effort, no hard errors
+        // Other rules (best_effort, none): no hard errors
     }
 
     return errors;

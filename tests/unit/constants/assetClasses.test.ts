@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   ASSET_CLASSES_CONFIG,
   ASSET_CLASSES,
@@ -20,7 +22,7 @@ describe('Asset Classes & Allocation Configuration', () => {
   });
 
   it('correctly maps variations of other/autre to canonical Other', () => {
-    const variations = ['Other', 'other', 'Autre', 'autre', 'Divers', 'divers', 'RealEstate', 'Bond'];
+    const variations = ['Other', 'other', 'Autre', 'autre', 'Divers', 'divers', 'Commodity'];
     variations.forEach(type => {
       expect(getCanonicalAssetClass(type)).toBe('Other');
       expect(isAssetClassMatch(type, 'Other')).toBe(true);
@@ -83,5 +85,32 @@ describe('Asset Classes & Allocation Configuration', () => {
     expect(otherEntry).toBeDefined();
     expect(otherEntry?.color).toBe('var(--color-accent-cyan)');
     expect(otherEntry?.percentage).toBeGreaterThan(0);
+  });
+
+  it('gives real estate, bonds and the other E34 classes their own entry, label and accent token (TGLA-275)', () => {
+    const expected: Record<string, string> = {
+      Bonds: 'bonds', PreciousMetals: 'preciousMetals', RealEstate: 'realEstate',
+      Collectibles: 'collectibles', Vehicles: 'vehicles', PrivateEquity: 'privateEquity',
+    };
+    for (const [id, key] of Object.entries(expected)) {
+      const config = ASSET_CLASSES_CONFIG.find(c => c.id === id);
+      expect(config?.i18nKey).toBe(key);
+      expect(config?.hex).toMatch(/^var\(--color-accent-[a-z]+\)$/);
+    }
+    expect(getCanonicalAssetClass('RealEstate')).toBe('RealEstate');
+    expect(getCanonicalAssetClass('Immobilier')).toBe('RealEstate');
+    expect(getCanonicalAssetClass('Bond')).toBe('Bonds');
+    // Other stays the last entry, so the filters list it after the named classes
+    expect(ASSET_CLASSES[ASSET_CLASSES.length - 1]).toBe('Other');
+  });
+
+  it('declares every accent token the classes use in each theme of index.css', () => {
+    const css = readFileSync(resolve(__dirname, '../../../src/index.css'), 'utf8');
+    const themes = css.split(/\n(?=:root|\[data-theme=)/).filter(block => /--color-accent-blue/.test(block));
+    expect(themes.length).toBeGreaterThanOrEqual(5);
+    for (const config of ASSET_CLASSES_CONFIG) {
+      const token = config.hex.match(/--color-accent-[a-z]+/)?.[0] as string;
+      for (const block of themes) expect(block).toContain(`${token}:`);
+    }
   });
 });

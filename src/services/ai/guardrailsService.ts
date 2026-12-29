@@ -1,4 +1,4 @@
-import { PendingActionProposal, PendingActionType, AIExecutionContext } from './types';
+import { AIParameterSummary, PendingActionProposal, PendingActionType, AIExecutionContext } from './types';
 import { aiToolRegistry } from './aiToolRegistry';
 import { vaultService } from '../security/vaultService';
 import { connectionService } from '../connectors/connectionService';
@@ -29,17 +29,28 @@ class GuardrailsService {
     previewData: Record<string, unknown>
   ): PendingActionProposal {
     const id = `act_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
+    const summary = this.summarize(toolName, params);
     const proposal: PendingActionProposal = {
       id,
       toolName,
       type,
       params,
       previewData,
+      ...(summary ? { summary } : {}),
       status: 'pending',
       createdAt: new Date().toISOString(),
     };
     this.pendingActions.set(id, proposal);
     return proposal;
+  }
+
+  /** The parameters in the words of the tool; the card shows them as they came when it has none or cannot tell. */
+  private summarize(toolName: string, params: Record<string, unknown>): AIParameterSummary[] | undefined {
+    try {
+      return aiToolRegistry.getTool(toolName)?.preview?.(params);
+    } catch {
+      return undefined;
+    }
   }
 
   /**

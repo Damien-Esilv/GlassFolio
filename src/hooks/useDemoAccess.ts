@@ -37,7 +37,7 @@ export function useDemoAccess(): UseDemoAccessResult {
       try {
         const appTarget = getAppTarget();
         const appUrl = getAppUrl();
-        const theme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY) || 'night';
+        const theme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY) || 'light';
         const lang = appStorage.getItem(PUBLIC_LANG_STORAGE_KEY) || 'en';
 
         // 1. Cross-subdomain redirection (production apex -> app subdomain)

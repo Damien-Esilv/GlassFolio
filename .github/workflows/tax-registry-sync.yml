@@ -1,0 +1,88 @@
+name: Tax registry weekly check
+
+# Every Monday (Epic E55 — TGLA-353): compare the tax registry (src/services/tax/registry/data) with OpenFisca France
+# and the GOV.UK guidance pages. When a value differs from its source, or a GOV.UK page changed since the last
+# review, push a branch `chore/tax-registry-<findings>` that records them in scripts/tax-registry/reviewed.json and
+# open a pull request to develop with the table of findings and their sources. Nothing is merged here and no rate is
+# changed by this job: a person checks each finding against the law and updates the registry, or writes why it stays.
+# Pushes made with GITHUB_TOKEN do not start other workflows: the PR's full CI starts once it gets a new commit.
+# When the repository does not let Actions open pull requests, an issue with the one-click link is opened instead.
+# The script needs no package: only Node's own modules. The repository is public: nothing here prints a secret.
+
+on:
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: tax-registry-sync
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Compare the tax registry with its official sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout develop
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Compare with OpenFisca France and GOV.UK
+        id: sync
+        run: node scripts/tax-registry/sync.mjs --write --report "$RUNNER_TEMP/tax-registry-report.md"
+
+      - name: Summary
+        run: cat "$RUNNER_TEMP/tax-registry-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Is this already proposed?
+        id: branch
+        if: steps.sync.outputs.changed == 'true'
+        shell: bash
+        env:
+          FINDINGS: ${{ steps.sync.outputs.findings }}
+        run: |
+          branch="chore/tax-registry-${FINDINGS}"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code origin "refs/heads/$branch" > /dev/null; then
+            echo "open=false" >> "$GITHUB_OUTPUT"
+            echo "A branch already proposes these findings: $branch." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "open=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push the branch and open the pull request
+        if: steps.sync.outputs.changed == 'true' && steps.branch.outputs.open == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.branch.outputs.branch }}
+          REPO: ${{ github.repository }}
+        run: |
+          today="$(date -u +%Y-%m-%d)"
+          title="chore(tax): official tax sources changed (${today})"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add scripts/tax-registry/reviewed.json
+          git commit -q -m "$title" -m "Weekly check of the tax registry against OpenFisca France and GOV.UK: findings to review."
+          git push -q origin "$BRANCH"
+          body="$(cat "$RUNNER_TEMP/tax-registry-report.md")"
+          if ! gh pr create --repo "$REPO" --base develop --head "$BRANCH" --title "$title" --body "$body"; then
+            link="https://github.com/${REPO}/compare/develop...${BRANCH}?expand=1"
+            echo "::warning::Actions may not open pull requests in this repository: an issue links to the change instead."
+            gh issue create --repo "$REPO" --title "$title" --body "${body}
+
+          Open the pull request: ${link}"
+          fi

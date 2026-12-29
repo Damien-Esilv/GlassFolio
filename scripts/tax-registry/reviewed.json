@@ -1,0 +1,195 @@
+{
+  "govukFingerprints": {
+    "apply-tax-free-interest-on-savings": "e6368b7c1955b6645fa33f4c808b3d49101337fa01de1f4f2f19c1bbeddd8330",
+    "blind-persons-allowance": "05636e6039722827ed65756f6ad603ee25767475de1b66353b2546296d06523d",
+    "capital-gains-tax": "648d36383f8f0e89b1ac60529f5ea2e1a3e785e76cfad3102c720b7e43a93dc5",
+    "capital-gains-tax-personal-possessions": "034c9034694d217b89d47a598c739eb0c483826305a394aa5a450de12910f70a",
+    "child-benefit": "7608991e4b283b2572b6e73d57cabb3bf213a9bb0ab76d4d13f4720f3d9c72d1",
+    "child-benefit-tax-charge": "fe6a52844c76a3a2e69c69838333316fa2e229fd127e61e230a08e144982c943",
+    "income-tax-rates": "97530f8226d4da9cb051ae7bb8f344d32025efa87d5265752963d310268e5a2c",
+    "individual-savings-accounts": "7a59de8a3229498d00be12c4bbbf7dff45b7567c9e6b35b5290ab297ffa5513b",
+    "lifetime-isa": "d432804ba3c960267ef3a70e06a51d3397dd46b16d0727d94d4da2a2e1f995d7",
+    "marriage-allowance": "00f9a06ada99fe8c18cca0df8c5aefda38d91c72d6cf75ad8ed325af537fc94a",
+    "repaying-your-student-loan": "7b364de2c2102278ace85bbf829a944c13d5b25bbcbc9093993b0ce885d62f0a",
+    "scottish-income-tax": "6d439e1749488afcd9e78536bf568e62586da0db46ead85794490e2210af0b18",
+    "self-employed-national-insurance-rates": "710f74142647561c66b9022e09fdf462de04497bfd63647f52540a14ba089bbd",
+    "tax-on-dividends": "a20db509c136d123dfb1f1ccdac2ca6943a2b047d5042d19368230761be1c909",
+    "work-out-capital-allowances": "059f214b10bcedf8dc3e8483481dbd3580f2a4c97850340cbd893b8a55c00423"
+  },
+  "differences": [
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "socialContributions.csgCapitalGains",
+      "registry": 0.106,
+      "official": 0.092,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/taxation_capital.prelevements_sociaux.csg.taux_global.produits_de_placement",
+      "officialCheckedUpTo": "2026-03-30",
+      "reason": "LFSS 2026 (loi n° 2025-1403, art. 12) raises the CSG to 10.6 % on capital gains realised from 1 January 2025; OpenFisca dates the raise at 2026-01-01, the date it applies to dividends and interest."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "earnedIncome.salaryDeductionMinimum",
+      "registry": 509,
+      "official": 504,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpro.min",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "earnedIncome.salaryDeductionMaximum",
+      "registry": 14555,
+      "official": 14426,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpro.max",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "earnedIncome.pensionAllowanceMinimum",
+      "registry": 454,
+      "official": 450,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpen.min",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "earnedIncome.pensionAllowanceMaximum",
+      "registry": 4439,
+      "official": 4399,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpen.max",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "familySupport.hostedChildFlat",
+      "registry": 4075,
+      "official": 4039,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.charges_deductibles.accueil_personne_agee.plafond",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2025",
+      "path": "credits.donations.aidCap",
+      "registry": [
+        {
+          "from": "2025-01-01",
+          "amount": 1000
+        },
+        {
+          "from": "2025-10-14",
+          "amount": 2000
+        }
+      ],
+      "official": [
+        {
+          "from": "2025-01-01",
+          "amount": 2000
+        }
+      ],
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_reductions_impots.dons.dons_coluche.plafond",
+      "officialCheckedUpTo": "2025-08-22",
+      "reason": "OpenFisca dates the 2,000 € cap from 1 January 2025; the finance law for 2026 applies it to donations made from 14 October 2025."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "earnedIncome.salaryDeductionMinimum",
+      "registry": 509,
+      "official": 504,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpro.min",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "earnedIncome.salaryDeductionMaximum",
+      "registry": 14555,
+      "official": 14426,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpro.max",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "earnedIncome.pensionAllowanceMinimum",
+      "registry": 454,
+      "official": 450,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpen.min",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "earnedIncome.pensionAllowanceMaximum",
+      "registry": 4439,
+      "official": 4399,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.deductions.abatpen.max",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "familySupport.hostedChildFlat",
+      "registry": 4075,
+      "official": 4039,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.charges_deductibles.accueil_personne_agee.plafond",
+      "officialCheckedUpTo": "2025-02-25",
+      "reason": "OpenFisca still has the amounts of 2024: the registry has those of the 2026 official simulator (income of 2025). The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "furnishedLetting.longTermThreshold",
+      "registry": 83600,
+      "official": 77700,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bic.services.plafond",
+      "officialCheckedUpTo": "2025-11-14",
+      "reason": "OpenFisca still has the threshold of 2023 to 2025: Service-Public (F32744, checked on 15 April 2026) gives 83 600 € for receipts of 2026. The app never replaces a value with an older one."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "microBusiness.salesThreshold",
+      "registry": 203100,
+      "official": 188700,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bic.marchandises.plafond",
+      "officialCheckedUpTo": "2025-11-14",
+      "reason": "The limits of the micro regimes went up for 2026 to 2028 (BOFiP, BOI-BIC-DECLA-10-10-20); OpenFisca still has those of 2023 to 2025."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "microBusiness.servicesThreshold",
+      "registry": 83600,
+      "official": 77700,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_bnc.plafond",
+      "officialCheckedUpTo": "2025-08-22",
+      "reason": "The limits of the micro regimes went up for 2026 to 2028 (BOFiP, BOI-BIC-DECLA-10-10-20); OpenFisca still has those of 2023 to 2025."
+    },
+    {
+      "country": "FR",
+      "taxYear": "2026",
+      "path": "farm.microThreshold",
+      "registry": 129200,
+      "official": 120000,
+      "officialSource": "https://api.fr.openfisca.org/latest/parameter/impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_ba.plafond_recettes",
+      "officialCheckedUpTo": "2025-08-22",
+      "reason": "The limits of the micro regimes went up for 2026 to 2028 (BOFiP, BOI-BIC-DECLA-10-10-20); OpenFisca still has those of 2023 to 2025."
+    }
+  ]
+}

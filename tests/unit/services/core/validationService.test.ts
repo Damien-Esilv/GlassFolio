@@ -117,6 +117,11 @@ describe('validateQuantity', () => {
     expect(errors.some(e => e.code === 'QTY_NEGATIVE')).toBe(true);
   });
 
+  it('accepts the coin given in an exchange, whose quantity is negative', () => {
+    expect(validateQuantity('-0.5', 'SWAP')).toHaveLength(0);
+    expect(validateQuantity('0', 'SWAP').some(e => e.code === 'QTY_ZERO')).toBe(true);
+  });
+
   it('returns error for zero quantity on BUY', () => {
     const errors = validateQuantity('0', 'BUY');
     expect(errors.some(e => e.code === 'QTY_ZERO')).toBe(true);

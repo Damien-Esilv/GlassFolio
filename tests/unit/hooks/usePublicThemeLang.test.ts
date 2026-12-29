@@ -31,9 +31,9 @@ describe('usePublicThemeLang hook (TGLA-057 / TGLA-058)', () => {
     appStorage.removeItem(PUBLIC_LANG_STORAGE_KEY);
   });
 
-  it('provides default fallback preferences (night / en)', () => {
+  it('provides default fallback preferences (light / en)', () => {
     const initial = getInitialPublicPreferences();
-    expect(initial.theme).toBe('night');
+    expect(initial.theme).toBe('light');
     expect(initial.language).toBe('en');
   });
 

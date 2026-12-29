@@ -91,7 +91,7 @@ export const McpBridgeHost: React.FC = () => {
 
   if (approvals.length === 0) return null;
   return (
-    <div role="region" aria-live="polite" aria-label={t('ai:mcpBridge.approval.title')} className="fixed bottom-4 left-4 z-[70] w-[min(28rem,calc(100vw-2rem))] space-y-3">
+    <div role="region" aria-live="polite" aria-label={t('ai:mcpBridge.approval.title')} className="fixed bottom-4 left-4 z-70 w-[min(28rem,calc(100vw-2rem))] space-y-3">
       {approvals.map((proposal) => (
         <div key={proposal.id} className="space-y-2">
           {proposal.status === 'pending' && (

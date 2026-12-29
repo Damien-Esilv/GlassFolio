@@ -1,19 +1,15 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
-import { Building2,
-    User, Lock, Upload, Globe, Moon, Bell, Sun, Laptop, Languages, RotateCcw, Calendar, Scale, Check, Palette,
-    TrendingUp, Trophy, ShieldAlert, SlidersHorizontal, ExternalLink, Download, FileText, Database, Sparkles,
-    Info, AlertCircle, FileSpreadsheet, UserX, AlertTriangle, Link2, Wallet } from 'lucide-react';
+import { Building2, User, Lock, Upload, Globe, Moon, Bell, Sun, Laptop, Languages, RotateCcw, Calendar, Scale, Check, Palette, TrendingUp, Trophy, ShieldAlert, SlidersHorizontal, ExternalLink, Download, FileText, Database, Info, AlertCircle, FileSpreadsheet, UserX, AlertTriangle, Link2, Wallet, MessageSquareText } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { UserPreferences, NotificationCategoryPreferences } from '../types';
+import { UserPreferences, NotificationCategoryPreferences, FiscalProfile } from '../types';
 import ImportBatchList from '../components/ImportBatchList';
 import { useData } from '../context/DataContext';
 import { canExportAccountData, exportBackupJSON, exportRGPDZip, exportTransactionsCSV } from '../services/exportService';
 import { BackupMergeWizard } from '../components/BackupMergeWizard';
-import { FRENCH_DEPARTMENTS, getTaxZoneForDepartment } from '../services/fiscal/taxCalendarService';
 import { SUPPORTED_CURRENCIES } from '../utils/currency';
 import { AISettingsTab } from '../components/ai/AISettingsTab';
 import { SecuritySettingsTab } from '../components/security/SecuritySettingsTab';
@@ -22,12 +18,21 @@ import { AccountsTab } from '../components/accounts/AccountsTab';
 import { UserAvatar } from '../components/ui/UserAvatar';
 import { openConsentPreferences } from '../services/consentService';
 import { LEGAL_CONTACT_EMAIL, LEGAL_DOCUMENTS_VERSION } from '../config/legal';
-import { THEME_CATALOG, isThemeUnlocked, ThemeKey } from '../constants/themeCatalog';
+import { THEME_CATALOG, ThemeKey } from '../constants/themeCatalog';
 import { authService } from '../services/security/authService';
 import { StepUpAuthModal } from '../components/security/StepUpAuthModal';
 import { LocalStorageStatusCard } from '../components/security/LocalStorageStatusCard';
 import { CloudStorageStatusCard } from '../components/security/CloudStorageStatusCard';
+import { ThemeCheatSetting } from '../components/settings/ThemeCheatSetting';
+import { canUseTheme, createTapDetector, getThemeCheat, setThemeCheat, subscribeThemeCheat } from '../services/preferences/themeCheat';
+import { LogoColorSetting } from '../components/settings/LogoColorSetting';
+import { ImmersiveColoursSetting } from '../components/settings/ImmersiveColoursSetting';
+import { AccessibilitySetting } from '../components/settings/AccessibilitySetting';
 import { AssetLookupToggle } from '../components/settings/AssetLookupToggle';
+import { MotionPreferenceSetting } from '../components/settings/MotionPreferenceSetting';
+import { useSuccessFeedback } from '../hooks/useSuccessFeedback';
+import { PerformerClassesSetting } from '../components/settings/PerformerClassesSetting';
+import { FiscalProfileSettings } from '../components/settings/FiscalProfileSettings';
 import { DesktopAboutCard } from '../components/settings/DesktopAboutCard';
 import { getAuthCapabilities } from '../services/security/authCapabilities';
 import { isShowcaseAvailable } from '../config/deployment';
@@ -40,8 +45,8 @@ const Settings: React.FC = () => {
     const { resetAccountDataToZero } = useData();
     const [searchParams] = useSearchParams();
     const initialTab = searchParams.get('tab');
-    const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'fiscal' | 'ai' | 'security' | 'connections' | 'accounts'>(() => {
-        if (initialTab === 'fiscal' || initialTab === 'ai' || initialTab === 'security' || initialTab === 'preferences' || initialTab === 'connections' || initialTab === 'accounts') {
+    const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'fiscal' | 'ai' | 'security' | 'connections' | 'accounts' | 'data'>(() => {
+        if (initialTab === 'fiscal' || initialTab === 'ai' || initialTab === 'security' || initialTab === 'preferences' || initialTab === 'connections' || initialTab === 'accounts' || initialTab === 'data') {
             return initialTab;
         }
         return 'profile';
@@ -132,6 +137,7 @@ const Settings: React.FC = () => {
         else if (tab === 'security') setActiveTab('security');
         else if (tab === 'connections') setActiveTab('connections');
         else if (tab === 'accounts') setActiveTab('accounts');
+        else if (tab === 'data') setActiveTab('data');
     }, [searchParams]);
 
     // Profile Form State
@@ -144,22 +150,21 @@ const Settings: React.FC = () => {
     const [prefData, setPrefData] = useState<UserPreferences>({
         ...user?.preferences,
         currency: user?.preferences?.currency || 'EUR',
-        theme: user?.preferences?.theme || 'night',
+        theme: user?.preferences?.theme || 'light',
         notifications: user?.preferences?.notifications ?? true,
         language: user?.preferences?.language || 'en',
         dateFormat: user?.preferences?.dateFormat || 'DD/MM/YYYY'
     });
 
-    // Fiscal Profile State
-    const [fiscalData, setFiscalData] = useState({
-        familyStatus: user?.preferences?.fiscalProfile?.familyStatus || '',
-        fiscalShares: user?.preferences?.fiscalProfile?.fiscalShares || 1,
-        otherTaxableIncome: user?.preferences?.fiscalProfile?.otherTaxableIncome || 0,
-        hasOpted2OP: user?.preferences?.fiscalProfile?.hasOpted2OP || false,
-        taxResidenceCountries: user?.preferences?.fiscalProfile?.taxResidenceCountries || [],
-        department: user?.preferences?.fiscalProfile?.department || '',
-        taxZone: user?.preferences?.fiscalProfile?.taxZone || '',
-    });
+    // Redraws the theme cards when the cheat code changes what is unlocked (TGLA-371)
+    useSyncExternalStore(subscribeThemeCheat, getThemeCheat, getThemeCheat);
+    const themeTap = useRef(createTapDetector());
+
+    // The theme can change outside this page (cheat code turned off)
+    const savedTheme = user?.preferences?.theme;
+    useEffect(() => {
+        if (savedTheme) setPrefData(prev => ({ ...prev, theme: savedTheme }));
+    }, [savedTheme]);
 
     const [isSaving, setIsSaving] = useState(false);
     const [successMsg, setSuccessMsg] = useState('');
@@ -201,6 +206,9 @@ const Settings: React.FC = () => {
         fileInputRef.current?.click();
     };
 
+    // One pulse and a check on the save button once the profile is saved (TGLA-349)
+    const profileSaved = useSuccessFeedback();
+
     const handleSaveProfile = async (e: React.FormEvent) => {
         e.preventDefault();
         if (emailManagedHere && profileData.email !== user?.email) {
@@ -215,6 +223,7 @@ const Settings: React.FC = () => {
         setIsSaving(true);
         try {
             await updateProfile(emailManagedHere ? profileData : { name: profileData.name });
+            profileSaved.trigger();
             setSuccessMsg(t('settings:profile.profileUpdated'));
             setTimeout(() => setSuccessMsg(''), 3000);
         } catch (error) {
@@ -289,21 +298,21 @@ const Settings: React.FC = () => {
         await savePreferences({ notificationPreferences: updatedNotif });
     };
 
-    const handleFiscalChange = async (updates: Partial<typeof fiscalData>) => {
-        const newFiscal = { ...fiscalData, ...updates };
-        setFiscalData(newFiscal);
-        try {
-            await updateProfile({ preferences: { fiscalProfile: newFiscal } });
-            setSuccessMsg(t('tax:settings.autoSaved'));
-            setTimeout(() => setSuccessMsg(''), 2500);
-        } catch (err) {
-            console.error('Failed to auto-save fiscal profile', err);
-        }
+    const handleFiscalSave = async (fiscalProfile: FiscalProfile): Promise<void> => {
+        await updateProfile({ preferences: { fiscalProfile } });
+        setSuccessMsg(t('tax:settings.autoSaved'));
+        setTimeout(() => setSuccessMsg(''), 2500);
     };
 
     if (!user) return null;
 
-    const cardStyle = "bg-card rounded-xl p-6 shadow-lg border border-border";
+    const cardStyle = "bg-card rounded-2xl p-6 border border-border";
+    const savedNote = successMsg && (
+        <p role="status" className="text-xs font-semibold text-positive flex items-center gap-1.5">
+            <Check size={14} aria-hidden="true" />
+            {successMsg}
+        </p>
+    );
 
     return (
         <div className="max-w-5xl mx-auto pb-12">
@@ -316,52 +325,59 @@ const Settings: React.FC = () => {
                 <div className="w-full md:w-60 lg:w-64 shrink-0 space-y-2">
                     <button
                         onClick={() => setActiveTab('profile')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all whitespace-nowrap ${activeTab === 'profile' ? 'bg-primary text-white shadow-lg' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'profile' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <User size={18} className="shrink-0" />
                         <span>{t('settings:tabs.profile')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('preferences')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all whitespace-nowrap ${activeTab === 'preferences' ? 'bg-primary text-white shadow-lg' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'preferences' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Globe size={18} className="shrink-0" />
                         <span>{t('settings:tabs.preferences')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('security')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all whitespace-nowrap ${activeTab === 'security' ? 'bg-primary text-white shadow-lg' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'security' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Lock size={18} className="shrink-0" />
                         <span>{t('settings:tabs.security')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('connections')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all whitespace-nowrap ${activeTab === 'connections' ? 'bg-primary text-white shadow-lg' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'connections' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Link2 size={18} className="shrink-0" />
                         <span>{t('settings:tabs.connections')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('accounts')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all whitespace-nowrap ${activeTab === 'accounts' ? 'bg-primary text-white shadow-lg' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'accounts' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Building2 size={18} className="shrink-0" />
                         <span>{t('settings:tabs.accounts')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('fiscal')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all whitespace-nowrap ${activeTab === 'fiscal' ? 'bg-primary text-white shadow-lg' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'fiscal' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Scale size={18} className="shrink-0" />
                         <span>{t('tax:settings.title')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('ai')}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all whitespace-nowrap ${activeTab === 'ai' ? 'bg-primary text-white shadow-lg' : 'text-secondary hover:bg-card-hover'}`}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'ai' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
-                        <Sparkles size={18} className="shrink-0" />
+                        <MessageSquareText size={18} className="shrink-0" />
                         <span>{t('ai:settings.tab')}</span>
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('data')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'data' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
+                    >
+                        <Database size={18} className="shrink-0" />
+                        <span>{t('settings:tabs.data')}</span>
                     </button>
                 </div>
 
@@ -375,7 +391,7 @@ const Settings: React.FC = () => {
                                 <h2 className="text-xl font-semibold text-primary mb-6">{t('settings:profile.publicProfile')}</h2>
 
                                 {/* Avatar Section */}
-                                <div className="flex items-center gap-6 mb-8 pb-8 border-b border-border">
+                                <div className="flex flex-wrap items-center gap-6 mb-8 pb-8 border-b border-border">
                                     <UserAvatar
                                         name={user?.name}
                                         email={user?.email}
@@ -387,7 +403,7 @@ const Settings: React.FC = () => {
                                     <div>
                                         <h3 className="text-lg font-medium text-primary">{t('settings:profile.profilePicture')}</h3>
                                         <p className="text-sm text-tertiary mb-3">{t('settings:profile.profilePictureInfo')}</p>
-                                        <div className="flex gap-3">
+                                        <div className="flex flex-wrap gap-3">
                                             <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleAvatarUpload} />
                                             <Button size="sm" variant="secondary" onClick={triggerFileInput}>
                                                 <Upload size={14} className="mr-2" />
@@ -397,7 +413,7 @@ const Settings: React.FC = () => {
                                                 {t('common:buttons.remove')}
                                             </Button>
                                         </div>
-                                        {avatarError && <p role="alert" className="text-xs text-negative mt-2">{avatarError}</p>}
+                                        {avatarError && <p role="alert" className="text-xs text-error mt-2">{avatarError}</p>}
                                     </div>
                                 </div>
 
@@ -420,8 +436,8 @@ const Settings: React.FC = () => {
                                             <div className="flex items-center justify-between mb-1.5">
                                                 <label htmlFor="settings-profile-email" className="block text-xs font-medium text-secondary">{t('settings:profile.emailAddress')}</label>
                                                 {user?.authProvider === 'google' && (
-                                                    <span className="text-[10px] text-subtle flex items-center gap-1 font-medium bg-subtle px-2 py-0.5 rounded border border-subtle">
-                                                        <Lock size={10} className="text-brand" />
+                                                    <span className="text-xs text-subtle flex items-center gap-1 font-medium bg-subtle px-2 py-0.5 rounded-sm border border-subtle">
+                                                        <Lock size={14} className="text-brand" />
                                                         {t('settings:profile.managedByGoogle', 'Managed by Google')}
                                                     </span>
                                                 )}
@@ -437,7 +453,7 @@ const Settings: React.FC = () => {
                                             />
                                             {user?.pendingEmail && (
                                                 <p className="text-xs text-warning mt-1.5 flex items-center gap-1">
-                                                    <Info size={12} />
+                                                    <Info size={14} />
                                                     {t('settings:profile.pendingEmailConfirmation', { email: user.pendingEmail, defaultValue: `Pending confirmation on ${user.pendingEmail}` })}
                                                 </p>
                                             )}
@@ -445,8 +461,9 @@ const Settings: React.FC = () => {
                                         )}
                                     </div>
 
-                                    <div className="flex justify-end">
-                                        <Button type="submit" isLoading={isSaving} className="bg-primary text-white hover:bg-primary/90">{t('common:buttons.saveProfile')}</Button>
+                                    <div className="flex flex-wrap items-center justify-end gap-3">
+                                        {savedNote}
+                                        <Button type="submit" isLoading={isSaving} success={profileSaved.success}>{t('common:buttons.saveProfile')}</Button>
                                     </div>
                                 </form>
                             </div>
@@ -470,6 +487,7 @@ const Settings: React.FC = () => {
                                             </div>
                                         </div>
                                         <select
+                                            aria-label={t('settings:preferences.baseCurrency')}
                                             value={prefData.currency}
                                             onChange={(e) => updatePreference('currency', e.target.value)}
                                             className="bg-subtle border border-border text-primary text-sm rounded-lg p-2 min-w-[100px]"
@@ -492,8 +510,9 @@ const Settings: React.FC = () => {
                                             </div>
                                         </div>
                                         <select
+                                            aria-label={t('settings:preferences.language')}
                                             value={prefData.language}
-                                            onChange={(e) => updatePreference('language', e.target.value)}
+                                            onChange={(e) => updatePreference('language', e.target.value as UserPreferences['language'])}
                                             className="bg-subtle border border-border text-primary text-sm rounded-lg p-2 min-w-[120px]"
                                         >
                                             <option value="en">{t('settings:preferences.english')}</option>
@@ -511,6 +530,7 @@ const Settings: React.FC = () => {
                                             </div>
                                         </div>
                                         <select
+                                            aria-label={t('settings:preferences.dateFormat')}
                                             value={prefData.dateFormat || 'DD/MM/YYYY'}
                                             onChange={(e) => updatePreference('dateFormat', e.target.value as any)}
                                             className="bg-subtle border border-border text-primary text-sm rounded-lg p-2 min-w-[160px]"
@@ -523,6 +543,8 @@ const Settings: React.FC = () => {
 
                                     <AssetLookupToggle />
 
+                                    <PerformerClassesSetting />
+
                                     {/* Appearance & Themes Section */}
                                     <div className="border-t border-border pt-6 space-y-5">
                                         <div className="flex items-center gap-3">
@@ -534,7 +556,7 @@ const Settings: React.FC = () => {
                                         </div>
 
                                         {/* 1. Automatic Mode Card */}
-                                        <div className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${prefData.theme === 'system' ? 'border-primary bg-primary/5 shadow-sm' : 'border-subtle bg-subtle/40'}`}>
+                                        <div className={`p-4 rounded-xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${prefData.theme === 'system' ? 'border-primary bg-primary/5' : 'border-subtle bg-subtle/40'}`}>
                                             <div className="flex items-start gap-3.5">
                                                 <div className="p-2.5 rounded-xl bg-card border border-subtle text-primary shrink-0 mt-0.5">
                                                     <Laptop size={18} />
@@ -543,7 +565,7 @@ const Settings: React.FC = () => {
                                                     <div className="flex items-center gap-2">
                                                         <h3 className="text-sm font-semibold text-primary">{t('settings:preferences.autoThemeTitle')}</h3>
                                                         {prefData.theme === 'system' && (
-                                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand/15 text-brand border border-brand/30">
+                                                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-brand/15 text-brand border border-brand/30">
                                                                 {t('gamification:themes.active')}
                                                             </span>
                                                         )}
@@ -567,18 +589,19 @@ const Settings: React.FC = () => {
 
                                         {/* 2. Color Themes Grid */}
                                         <div className="space-y-3 pt-2">
-                                            <div>
-                                                <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">
+                                            {/* Quick taps here are the cheat code on a phone (TGLA-371) */}
+                                            <div onClick={() => { if (themeTap.current(Date.now())) setThemeCheat(true); }}>
+                                                <h3 className="text-xs font-bold text-secondary">
                                                     {t('settings:preferences.colorThemesTitle')}
                                                 </h3>
-                                                <p className="text-[11px] text-tertiary mt-0.5">
+                                                <p className="text-xs text-tertiary mt-0.5">
                                                     {t('settings:preferences.colorThemesDesc')}
                                                 </p>
                                             </div>
 
                                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                                 {THEME_CATALOG.map((themeItem) => {
-                                                    const isUnlocked = isThemeUnlocked(themeItem.key, user?.level || 1) || prefData.theme === themeItem.key;
+                                                    const isUnlocked = canUseTheme(themeItem.key, user?.level || 1) || prefData.theme === themeItem.key;
                                                     const isSelected = prefData.theme === themeItem.key;
 
                                                     return (
@@ -588,9 +611,9 @@ const Settings: React.FC = () => {
                                                             disabled={!isUnlocked}
                                                             onClick={() => isUnlocked && updatePreference('theme', themeItem.key)}
                                                             title={!isUnlocked ? t('settings:preferences.lockedThemeTooltip', { level: themeItem.requiredLevel }) : undefined}
-                                                            className={`p-3.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-all ${
+                                                            className={`p-3.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
                                                                 isSelected
-                                                                    ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary/40'
+                                                                    ? 'border-primary bg-primary/10 ring-1 ring-primary/40'
                                                                     : isUnlocked
                                                                         ? 'border-subtle bg-card hover:bg-card-hover hover:border-strong cursor-pointer'
                                                                         : 'border-subtle bg-subtle/30 opacity-60 cursor-not-allowed'
@@ -600,7 +623,7 @@ const Settings: React.FC = () => {
                                                                 {/* Dynamic Mini Color Dot applying exact theme variables */}
                                                                 <div
                                                                     data-theme={themeItem.key}
-                                                                    className="w-7 h-7 rounded-full bg-canvas border border-subtle flex items-center justify-center shrink-0 shadow-sm"
+                                                                    className="w-7 h-7 rounded-full bg-canvas border border-subtle flex items-center justify-center shrink-0"
                                                                 >
                                                                     <div className="w-3 h-3 rounded-full bg-brand" />
                                                                 </div>
@@ -610,12 +633,12 @@ const Settings: React.FC = () => {
                                                                         {t(themeItem.nameKey, { defaultValue: themeItem.key })}
                                                                     </p>
                                                                     {!isUnlocked ? (
-                                                                        <span className="text-[10px] text-tertiary inline-flex items-center gap-1 mt-0.5">
-                                                                            <Lock size={10} className="shrink-0" />
+                                                                        <span className="text-xs text-tertiary inline-flex items-center gap-1 mt-0.5">
+                                                                            <Lock size={14} className="shrink-0" />
                                                                             {t('settings:preferences.requiredLevelBadge', { level: themeItem.requiredLevel })}
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="text-[10px] text-secondary">
+                                                                        <span className="text-xs text-secondary">
                                                                             {themeItem.requiredLevel <= 1 ? t('gamification:unlocked') : t('gamification:level') + ` ${themeItem.requiredLevel}+`}
                                                                         </span>
                                                                     )}
@@ -624,12 +647,12 @@ const Settings: React.FC = () => {
 
                                                             <div className="shrink-0">
                                                                 {isSelected ? (
-                                                                    <div className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center shadow-sm">
-                                                                        <Check size={12} strokeWidth={3} />
+                                                                    <div className="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center">
+                                                                        <Check size={14} strokeWidth={3} />
                                                                     </div>
                                                                 ) : !isUnlocked ? (
                                                                     <div className="p-1 rounded-full bg-subtle text-tertiary">
-                                                                        <Lock size={12} />
+                                                                        <Lock size={14} />
                                                                     </div>
                                                                 ) : null}
                                                             </div>
@@ -638,6 +661,20 @@ const Settings: React.FC = () => {
                                                 })}
                                             </div>
                                         </div>
+
+                                        <ThemeCheatSetting level={user.level || 1} />
+
+                                        {/* Full immersive colours (TGLA-428) */}
+                                        <ImmersiveColoursSetting />
+
+                                        {/* 3. Logo colour (TGLA-369) */}
+                                        <LogoColorSetting />
+
+                                        {/* 4. Animations (TGLA-348) */}
+                                        <MotionPreferenceSetting />
+
+                                        {/* 5. Accessibility mode (TGLA-423) */}
+                                        <AccessibilitySetting />
                                     </div>
 
                                     {/* Granular Notifications Section */}
@@ -652,8 +689,10 @@ const Settings: React.FC = () => {
                                             </div>
                                             <button
                                                 type="button"
+                                                role="switch"
+                                                aria-checked={prefData.notifications}
                                                 onClick={handleToggleMasterNotifications}
-                                                className={`w-12 h-6 rounded-full transition-colors relative ${prefData.notifications ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
+                                                className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${prefData.notifications ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
                                                 aria-label={t('notifications:settings.master')}
                                             >
                                                 <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${prefData.notifications ? 'left-7' : 'left-1'}`} />
@@ -670,8 +709,10 @@ const Settings: React.FC = () => {
                                                     </div>
                                                     <button
                                                         type="button"
+                                                        role="switch"
+                                                        aria-checked={notifPrefs.inAppToasts}
                                                         onClick={handleToggleToasts}
-                                                        className={`w-10 h-5 rounded-full transition-colors relative p-0.5 inline-flex items-center ${notifPrefs.inAppToasts ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
+                                                        className={`w-10 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${notifPrefs.inAppToasts ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
                                                         aria-label={t('notifications:settings.toasts')}
                                                     >
                                                         <div className={`w-4 h-4 bg-white rounded-full transition-transform ${notifPrefs.inAppToasts ? 'translate-x-[20px]' : 'translate-x-0'}`} />
@@ -680,7 +721,7 @@ const Settings: React.FC = () => {
 
                                                 {/* Category Toggles */}
                                                 <div className="pt-1">
-                                                    <p className="text-xs font-semibold text-secondary uppercase tracking-wider mb-3">
+                                                    <p className="text-xs font-semibold text-secondary mb-3">
                                                         {t('notifications:settings.categoriesTitle')}
                                                     </p>
                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -690,11 +731,13 @@ const Settings: React.FC = () => {
                                                                 <TrendingUp size={16} className="text-positive shrink-0" />
                                                                 <div>
                                                                     <p className="text-xs font-medium text-primary">{t('notifications:settings.categoryPortfolio')}</p>
-                                                                    <p className="text-[10px] text-tertiary line-clamp-1">{t('notifications:settings.categoryPortfolioDesc')}</p>
+                                                                    <p className="text-xs text-tertiary line-clamp-1">{t('notifications:settings.categoryPortfolioDesc')}</p>
                                                                 </div>
                                                             </div>
                                                             <button
                                                                 type="button"
+                                                                role="switch"
+                                                                aria-checked={notifPrefs.categories.portfolio}
                                                                 onClick={() => handleToggleCategory('portfolio')}
                                                                 className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${notifPrefs.categories.portfolio ? 'bg-primary' : 'bg-card border border-subtle'}`}
                                                                 aria-label={t('notifications:settings.categoryPortfolio')}
@@ -709,11 +752,13 @@ const Settings: React.FC = () => {
                                                                 <Scale size={16} className="text-brand shrink-0" />
                                                                 <div>
                                                                     <p className="text-xs font-medium text-primary">{t('notifications:settings.categoryFiscal')}</p>
-                                                                    <p className="text-[10px] text-tertiary line-clamp-1">{t('notifications:settings.categoryFiscalDesc')}</p>
+                                                                    <p className="text-xs text-tertiary line-clamp-1">{t('notifications:settings.categoryFiscalDesc')}</p>
                                                                 </div>
                                                             </div>
                                                             <button
                                                                 type="button"
+                                                                role="switch"
+                                                                aria-checked={notifPrefs.categories.fiscal}
                                                                 onClick={() => handleToggleCategory('fiscal')}
                                                                 className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${notifPrefs.categories.fiscal ? 'bg-primary' : 'bg-card border border-subtle'}`}
                                                                 aria-label={t('notifications:settings.categoryFiscal')}
@@ -728,11 +773,13 @@ const Settings: React.FC = () => {
                                                                 <Trophy size={16} className="text-warning shrink-0" />
                                                                 <div>
                                                                     <p className="text-xs font-medium text-primary">{t('notifications:settings.categoryGoals')}</p>
-                                                                    <p className="text-[10px] text-tertiary line-clamp-1">{t('notifications:settings.categoryGoalsDesc')}</p>
+                                                                    <p className="text-xs text-tertiary line-clamp-1">{t('notifications:settings.categoryGoalsDesc')}</p>
                                                                 </div>
                                                             </div>
                                                             <button
                                                                 type="button"
+                                                                role="switch"
+                                                                aria-checked={notifPrefs.categories.goals}
                                                                 onClick={() => handleToggleCategory('goals')}
                                                                 className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${notifPrefs.categories.goals ? 'bg-primary' : 'bg-card border border-subtle'}`}
                                                                 aria-label={t('notifications:settings.categoryGoals')}
@@ -744,14 +791,16 @@ const Settings: React.FC = () => {
                                                         {/* Security */}
                                                         <div className="flex items-center justify-between p-3 rounded-xl bg-subtle border border-subtle">
                                                             <div className="flex items-center gap-2.5 mr-2">
-                                                                <ShieldAlert size={16} className="text-negative shrink-0" />
+                                                                <ShieldAlert size={16} className="text-error shrink-0" />
                                                                 <div>
                                                                     <p className="text-xs font-medium text-primary">{t('notifications:settings.categorySecurity')}</p>
-                                                                    <p className="text-[10px] text-tertiary line-clamp-1">{t('notifications:settings.categorySecurityDesc')}</p>
+                                                                    <p className="text-xs text-tertiary line-clamp-1">{t('notifications:settings.categorySecurityDesc')}</p>
                                                                 </div>
                                                             </div>
                                                             <button
                                                                 type="button"
+                                                                role="switch"
+                                                                aria-checked={notifPrefs.categories.security}
                                                                 onClick={() => handleToggleCategory('security')}
                                                                 className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${notifPrefs.categories.security ? 'bg-primary' : 'bg-card border border-subtle'}`}
                                                                 aria-label={t('notifications:settings.categorySecurity')}
@@ -766,11 +815,13 @@ const Settings: React.FC = () => {
                                                                 <Wallet size={16} className="text-brand shrink-0" />
                                                                 <div>
                                                                     <p className="text-xs font-medium text-primary">{t('notifications:settings.categoryCashflow')}</p>
-                                                                    <p className="text-[10px] text-tertiary line-clamp-1">{t('notifications:settings.categoryCashflowDesc')}</p>
+                                                                    <p className="text-xs text-tertiary line-clamp-1">{t('notifications:settings.categoryCashflowDesc')}</p>
                                                                 </div>
                                                             </div>
                                                             <button
                                                                 type="button"
+                                                                role="switch"
+                                                                aria-checked={notifPrefs.categories.cashflow ?? true}
                                                                 onClick={() => handleToggleCategory('cashflow')}
                                                                 className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 inline-flex items-center ${(notifPrefs.categories.cashflow ?? true) ? 'bg-primary' : 'bg-card border border-subtle'}`}
                                                                 aria-label={t('notifications:settings.categoryCashflow')}
@@ -794,17 +845,18 @@ const Settings: React.FC = () => {
                                                     </div>
                                                     <input
                                                         type="range"
+                                                        aria-label={t('notifications:settings.dormantCashTitle')}
                                                         min={5}
                                                         max={50}
                                                         step={1}
                                                         value={notifPrefs.dormantCashThresholdPercent}
                                                         onChange={(e) => handleDormantCashChange(parseInt(e.target.value, 10))}
-                                                        className="w-full appearance-none h-2 rounded-lg cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
+                                                        className="w-full appearance-none h-2 rounded-lg cursor-pointer focus:outline-hidden focus:ring-1 focus:ring-primary"
                                                         style={{
                                                             background: `linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) ${Math.min(100, Math.max(0, ((notifPrefs.dormantCashThresholdPercent - 5) / (50 - 5)) * 100))}%, var(--bg-subtle) ${Math.min(100, Math.max(0, ((notifPrefs.dormantCashThresholdPercent - 5) / (50 - 5)) * 100))}%, var(--bg-subtle) 100%)`
                                                         }}
                                                     />
-                                                    <div className="relative text-[10px] text-tertiary mt-1 h-3.5">
+                                                    <div className="relative text-xs text-tertiary mt-1 h-3.5">
                                                         <span className="absolute left-0">5%</span>
                                                         <span className="absolute -translate-x-1/2" style={{ left: '44.44%' }}>25%</span>
                                                         <span className="absolute right-0">50%</span>
@@ -819,7 +871,7 @@ const Settings: React.FC = () => {
                                                     >
                                                         <SlidersHorizontal size={14} />
                                                         <span>{t('notifications:settings.manageRules')}</span>
-                                                        <ExternalLink size={12} />
+                                                        <ExternalLink size={14} />
                                                     </Link>
                                                 </div>
                                             </div>
@@ -828,6 +880,14 @@ const Settings: React.FC = () => {
                                 </div>
                             </div>
 
+                            {/* Desktop app only: version and update controls */}
+                            <DesktopAboutCard />
+                        </div>
+                    )}
+
+                    {/* ================= DATA & BACKUPS TAB (TGLA-372) ================= */}
+                    {activeTab === 'data' && (
+                        <div className="space-y-6">
                             <LocalStorageStatusCard />
                             <CloudStorageStatusCard />
 
@@ -839,6 +899,7 @@ const Settings: React.FC = () => {
                                 <p className="text-xs text-tertiary mb-6">
                                     {t('settings:dataAndBackup.subtitle')}
                                 </p>
+                                {savedNote && <div className="-mt-3 mb-6">{savedNote}</div>}
                                 {!exportAllowed && (
                                     <p className="text-xs text-warning bg-warning-subtle border border-warning/30 rounded-lg p-3 mb-4" role="note">
                                         {t('settings:dataAndBackup.exportUnavailableDemo')}
@@ -850,9 +911,9 @@ const Settings: React.FC = () => {
                                         onClick={protectExport(exportTransactionsCSV)}
                                         disabled={!exportAllowed}
                                         title={exportAllowed ? undefined : t('settings:dataAndBackup.exportUnavailableDemo')}
-                                        className={`p-4 rounded-xl border border-border bg-subtle hover:bg-card-hover text-left flex flex-col justify-between gap-3 transition-all group ${exportButtonState}`}
+                                        className={`p-4 rounded-2xl border border-border bg-subtle hover:bg-card-hover text-left flex flex-col justify-between gap-3 transition-colors group ${exportButtonState}`}
                                     >
-                                        <div className="p-2 rounded-lg bg-primary/10 text-primary w-fit group-hover:scale-110 transition-transform">
+                                        <div className="p-2 rounded-lg bg-subtle border border-subtle text-secondary group-hover:text-primary w-fit transition-colors">
                                             <FileSpreadsheet size={20} />
                                         </div>
                                         <div>
@@ -865,9 +926,9 @@ const Settings: React.FC = () => {
                                         onClick={protectExport(exportBackupJSON)}
                                         disabled={!exportAllowed}
                                         title={exportAllowed ? undefined : t('settings:dataAndBackup.exportUnavailableDemo')}
-                                        className={`p-4 rounded-xl border border-border bg-subtle hover:bg-card-hover text-left flex flex-col justify-between gap-3 transition-all group ${exportButtonState}`}
+                                        className={`p-4 rounded-2xl border border-border bg-subtle hover:bg-card-hover text-left flex flex-col justify-between gap-3 transition-colors group ${exportButtonState}`}
                                     >
-                                        <div className="p-2 rounded-lg bg-brand/10 text-brand w-fit group-hover:scale-110 transition-transform">
+                                        <div className="p-2 rounded-lg bg-subtle border border-subtle text-secondary group-hover:text-primary w-fit transition-colors">
                                             <Download size={20} />
                                         </div>
                                         <div>
@@ -880,9 +941,9 @@ const Settings: React.FC = () => {
                                         onClick={protectExport(exportRGPDZip)}
                                         disabled={!exportAllowed}
                                         title={exportAllowed ? undefined : t('settings:dataAndBackup.exportUnavailableDemo')}
-                                        className={`p-4 rounded-xl border border-border bg-subtle hover:bg-card-hover text-left flex flex-col justify-between gap-3 transition-all group ${exportButtonState}`}
+                                        className={`p-4 rounded-2xl border border-border bg-subtle hover:bg-card-hover text-left flex flex-col justify-between gap-3 transition-colors group ${exportButtonState}`}
                                     >
-                                        <div className="p-2 rounded-lg bg-positive-subtle text-positive w-fit group-hover:scale-110 transition-transform">
+                                        <div className="p-2 rounded-lg bg-subtle border border-subtle text-secondary group-hover:text-primary w-fit transition-colors">
                                             <FileText size={20} />
                                         </div>
                                         <div>
@@ -893,9 +954,9 @@ const Settings: React.FC = () => {
 
                                     <button
                                         onClick={() => setShowBackupWizard(true)}
-                                        className="p-4 rounded-xl border border-primary/30 bg-primary/5 hover:bg-primary/10 text-left flex flex-col justify-between gap-3 transition-all group"
+                                        className="p-4 rounded-xl border border-primary/30 bg-primary/5 hover:bg-primary/10 text-left flex flex-col justify-between gap-3 transition-colors group"
                                     >
-                                        <div className="p-2 rounded-lg bg-primary text-white w-fit group-hover:scale-110 transition-transform">
+                                        <div className="p-2 rounded-lg bg-subtle border border-subtle text-secondary group-hover:text-primary w-fit transition-colors">
                                             <Database size={20} />
                                         </div>
                                         <div>
@@ -911,11 +972,50 @@ const Settings: React.FC = () => {
                                 <ImportBatchList compact limit={5} showTitle />
                             </div>
 
+                            {/* Legal & Privacy (E15) — shown only when showcase legal documents are available */}
+                            {isShowcaseAvailable() && (
+                                <div className={cardStyle}>
+                                    <div className="flex items-start gap-3 mb-4">
+                                        <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+                                            <Scale size={18} />
+                                        </div>
+                                        <div>
+                                            <h3 className="text-base font-semibold text-primary">{t('settings:legal.title')}</h3>
+                                            <p className="text-xs text-tertiary mt-0.5 leading-relaxed">
+                                                {t('settings:legal.subtitle', { version: LEGAL_DOCUMENTS_VERSION })}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        {(['legal', 'privacy', 'terms', 'cookies', 'accessibility'] as const).map((doc) => (
+                                            <LegalLink
+                                                key={doc}
+                                                path={`/${doc}`}
+                                                newTab
+                                                className="px-3 py-2 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-secondary hover:text-primary transition-colors"
+                                            >
+                                                {t(`legal:center.tabs.${doc}`)}
+                                            </LegalLink>
+                                        ))}
+                                        <button
+                                            type="button"
+                                            onClick={openConsentPreferences}
+                                            className="px-3 py-2 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-secondary hover:text-primary transition-colors"
+                                        >
+                                            {t('settings:legal.cookiePreferences')}
+                                        </button>
+                                    </div>
+                                    <p className="text-xs text-tertiary mt-4 leading-relaxed">
+                                        {t('settings:legal.rightsHint', { email: LEGAL_CONTACT_EMAIL })}
+                                    </p>
+                                </div>
+                            )}
+
                             {/* Reset Account Data */}
-                            <div className="p-4 rounded-xl border border-negative/30 bg-negative-subtle">
+                            <div className="p-4 rounded-xl border border-error/30 bg-error-subtle">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div className="flex items-start gap-3">
-                                        <div className="p-2 rounded-lg bg-negative-subtle text-negative shrink-0 mt-0.5">
+                                        <div className="p-2 rounded-lg bg-error-subtle text-error shrink-0 mt-0.5">
                                             <RotateCcw size={18} />
                                         </div>
                                         <div>
@@ -997,53 +1097,11 @@ const Settings: React.FC = () => {
                                 </div>
                             </div>
 
-                            {/* Desktop app only: version and update controls */}
-                            <DesktopAboutCard />
-
-                            {/* Legal & Privacy (E15) — shown only when showcase legal documents are available */}
-                            {isShowcaseAvailable() && (
-                                <div className={cardStyle}>
-                                    <div className="flex items-start gap-3 mb-4">
-                                        <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
-                                            <Scale size={18} />
-                                        </div>
-                                        <div>
-                                            <h3 className="text-base font-semibold text-primary">{t('settings:legal.title')}</h3>
-                                            <p className="text-xs text-tertiary mt-0.5 leading-relaxed">
-                                                {t('settings:legal.subtitle', { version: LEGAL_DOCUMENTS_VERSION })}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {(['legal', 'privacy', 'terms', 'cookies', 'accessibility'] as const).map((doc) => (
-                                            <LegalLink
-                                                key={doc}
-                                                path={`/${doc}`}
-                                                newTab
-                                                className="px-3 py-2 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-secondary hover:text-primary transition-colors"
-                                            >
-                                                {t(`legal:center.tabs.${doc}`)}
-                                            </LegalLink>
-                                        ))}
-                                        <button
-                                            type="button"
-                                            onClick={openConsentPreferences}
-                                            className="px-3 py-2 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-secondary hover:text-primary transition-colors"
-                                        >
-                                            {t('settings:legal.cookiePreferences')}
-                                        </button>
-                                    </div>
-                                    <p className="text-xs text-tertiary mt-4 leading-relaxed">
-                                        {t('settings:legal.rightsHint', { email: LEGAL_CONTACT_EMAIL })}
-                                    </p>
-                                </div>
-                            )}
-
                             {/* Delete Account (GDPR) */}
-                            <div className="p-4 rounded-xl border border-negative/40 bg-negative-subtle">
+                            <div className="p-4 rounded-xl border border-error/40 bg-error-subtle">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div className="flex items-start gap-3">
-                                        <div className="p-2 rounded-lg bg-negative-subtle text-negative shrink-0 mt-0.5">
+                                        <div className="p-2 rounded-lg bg-error-subtle text-error shrink-0 mt-0.5">
                                             <UserX size={18} />
                                         </div>
                                         <div>
@@ -1061,17 +1119,17 @@ const Settings: React.FC = () => {
 
                     {/* Delete Account GDPR Confirmation Modal (Portal) */}
                     {showDeleteAccountModal && typeof document !== 'undefined' && createPortal(
-                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-                            <div className="bg-card border border-border rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-5">
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+                            <div className="bg-card border border-border rounded-[20px] max-w-md w-full p-6 relative space-y-5 shadow-float">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-negative-subtle text-negative flex items-center justify-center shrink-0">
+                                    <div className="w-10 h-10 rounded-xl bg-error-subtle text-error flex items-center justify-center shrink-0">
                                         <AlertTriangle size={20} />
                                     </div>
                                     <div>
                                         <h3 className="text-base font-semibold text-primary">
                                             {t('settings:dataAndBackup.deleteModalTitle')}
                                         </h3>
-                                        <p className="text-xs text-negative font-medium mt-0.5">
+                                        <p className="text-xs text-error font-medium mt-0.5">
                                             {t('settings:dataAndBackup.deleteModalWarning')}
                                         </p>
                                     </div>
@@ -1111,9 +1169,9 @@ const Settings: React.FC = () => {
                                                 value={deleteConfirmText}
                                                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                                                 placeholder={t('settings:dataAndBackup.confirmGooglePlaceholder')}
-                                                className="w-full px-3 py-2 text-sm bg-subtle text-primary border border-subtle rounded-xl focus:ring-1 focus:ring-negative focus:border-negative"
+                                                className="w-full px-3 py-2 text-sm bg-subtle text-primary border border-subtle rounded-xl focus:ring-1 focus:ring-error focus:border-error"
                                             />
-                                            <p className="text-[11px] text-tertiary mt-1.5 leading-relaxed">
+                                            <p className="text-xs text-tertiary mt-1.5 leading-relaxed">
                                                 {t('settings:dataAndBackup.deleteGoogleDriveNote')}
                                             </p>
                                         </div>
@@ -1156,159 +1214,11 @@ const Settings: React.FC = () => {
 
                     {/* ================= FISCAL TAB ================= */}
                     {activeTab === 'fiscal' && (
-                        <div>
-                            <div className={cardStyle}>
-                                <div className="flex items-center justify-between mb-2">
-                                    <div className="flex items-center gap-2">
-                                        <Scale size={20} className="text-brand" />
-                                        <h2 className="text-xl font-semibold text-primary">{t('tax:settings.title')}</h2>
-                                    </div>
-                                    {successMsg && (
-                                        <span className="text-success text-xs font-medium flex items-center gap-1">
-                                            <Check size={14} />
-                                            {successMsg}
-                                        </span>
-                                    )}
-                                </div>
-                                <p className="text-xs text-tertiary mb-6">{t('tax:settings.subtitle')}</p>
-
-                                <div className="space-y-5">
-                                    <div className="text-xs font-semibold text-brand uppercase tracking-wide">{t('tax:settings.requiredFields')}</div>
-
-                                    {/* 1. Tax Residence Country */}
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                        <div>
-                                            <p className="text-sm font-medium text-primary mb-0.5">{t('tax:settings.taxResidence')}</p>
-                                            <p className="text-xs text-tertiary">{t('tax:settings.taxResidenceInfo')}</p>
-                                        </div>
-                                        <select
-                                            value={fiscalData.taxResidenceCountries[0] || ''}
-                                            onChange={e => {
-                                                const val = e.target.value;
-                                                const newCountries = val ? [val] : [];
-                                                handleFiscalChange({
-                                                    taxResidenceCountries: newCountries,
-                                                    department: val === 'FR' ? fiscalData.department : '',
-                                                    taxZone: val === 'FR' ? fiscalData.taxZone : '',
-                                                });
-                                            }}
-                                            className="bg-subtle border border-subtle text-primary text-sm rounded-lg p-2 min-w-[200px] focus:ring-primary focus:border-primary"
-                                        >
-                                            <option value="">{t('tax:settings.noneOrUnspecified')}</option>
-                                            <option value="FR">{t('tax:settings.france')}</option>
-                                        </select>
-                                    </div>
-
-                                    {/* 2. French Department & Zone Selector (Conditional on FR) */}
-                                    {fiscalData.taxResidenceCountries.includes('FR') && (
-                                        <div className="border-t border-border pt-5">
-                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                                <div>
-                                                    <p className="text-sm font-medium text-primary mb-0.5">{t('tax:settings.department')}</p>
-                                                    <p className="text-xs text-tertiary">{t('tax:settings.departmentInfo')}</p>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <select
-                                                        value={fiscalData.department}
-                                                        onChange={e => {
-                                                            const dept = e.target.value;
-                                                            const zone = dept ? getTaxZoneForDepartment(dept) : '';
-                                                            handleFiscalChange({ department: dept, taxZone: zone });
-                                                        }}
-                                                        className="bg-subtle border border-border text-primary text-sm rounded-lg p-2 min-w-[200px]"
-                                                    >
-                                                        <option value="">{t('tax:settings.selectDepartment')}</option>
-                                                        {FRENCH_DEPARTMENTS.map(d => (
-                                                            <option key={d.code} value={d.code}>
-                                                                {d.code} - {d.name}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                    {fiscalData.taxZone && (
-                                                        <span className="px-2.5 py-1 rounded-lg bg-brand/10 text-brand text-xs font-bold uppercase shrink-0">
-                                                            {fiscalData.taxZone.replace('_', ' ')}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* 3. Family Status */}
-                                    <div className="flex items-center justify-between border-t border-border pt-5">
-                                        <div>
-                                            <p className="text-sm font-medium text-primary">{t('tax:settings.familyStatus')}</p>
-                                            <p className="text-xs text-tertiary">{t('tax:settings.familyStatusInfo')}</p>
-                                        </div>
-                                        <select
-                                            value={fiscalData.familyStatus}
-                                            onChange={e => handleFiscalChange({ familyStatus: e.target.value as any })}
-                                            className="bg-subtle border border-subtle text-primary text-sm rounded-lg p-2 min-w-[180px] focus:ring-primary focus:border-primary"
-                                        >
-                                            <option value="">—</option>
-                                            {(['single', 'married', 'pacs', 'divorced', 'widowed'] as const).map(s => (
-                                                <option key={s} value={s}>{t(`tax:settings.familyStatusOptions.${s}`)}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    {/* 4. Fiscal Shares */}
-                                    <div className="flex items-center justify-between border-t border-border pt-5">
-                                        <div>
-                                            <p className="text-sm font-medium text-primary">{t('tax:settings.fiscalShares')}</p>
-                                            <p className="text-xs text-tertiary">{t('tax:settings.fiscalSharesInfo')}</p>
-                                        </div>
-                                        <select
-                                            value={fiscalData.fiscalShares}
-                                            onChange={e => handleFiscalChange({ fiscalShares: parseFloat(e.target.value) })}
-                                            className="bg-subtle border border-subtle text-primary text-sm rounded-lg p-2 min-w-[80px] focus:ring-primary focus:border-primary"
-                                        >
-                                            {[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(n => (
-                                                <option key={n} value={n}>{n}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    {/* Optional fields separator */}
-                                    <div className="border-t border-border pt-5">
-                                        <div className="text-xs font-semibold text-secondary uppercase tracking-wide mb-4">{t('tax:settings.optionalFields')}</div>
-                                    </div>
-
-                                    {/* 5. Other Taxable Income */}
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <p className="text-sm font-medium text-primary">{t('tax:settings.otherIncome')}</p>
-                                            <p className="text-xs text-tertiary">{t('tax:settings.otherIncomeInfo')}</p>
-                                        </div>
-                                        <div className="relative">
-                                            <input
-                                                type="number"
-                                                min={0}
-                                                step={1000}
-                                                value={fiscalData.otherTaxableIncome}
-                                                onChange={e => handleFiscalChange({ otherTaxableIncome: parseFloat(e.target.value) || 0 })}
-                                                className="bg-subtle border border-subtle text-primary text-sm rounded-lg p-2 pr-8 w-36 focus:ring-primary focus:border-primary text-right"
-                                            />
-                                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary text-sm">€</span>
-                                        </div>
-                                    </div>
-
-                                    {/* 6. 2OP Option */}
-                                    <div className="flex items-center justify-between border-t border-border pt-5">
-                                        <div>
-                                            <p className="text-sm font-medium text-primary">{t('tax:settings.hasOpted2OP')}</p>
-                                            <p className="text-xs text-tertiary">{t('tax:settings.hasOpted2OPInfo')}</p>
-                                        </div>
-                                        <button
-                                            onClick={() => handleFiscalChange({ hasOpted2OP: !fiscalData.hasOpted2OP })}
-                                            className={`w-12 h-6 rounded-full transition-colors relative ${fiscalData.hasOpted2OP ? 'bg-brand' : 'bg-black/20 dark:bg-white/20'}`}
-                                        >
-                                            <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${fiscalData.hasOpted2OP ? 'left-7' : 'left-1'}`} />
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <FiscalProfileSettings
+                            fiscalProfile={user.preferences?.fiscalProfile}
+                            onSave={handleFiscalSave}
+                            savedMessage={successMsg}
+                        />
                     )}
 
                     {/* ================= AI & MCP TAB ================= */}

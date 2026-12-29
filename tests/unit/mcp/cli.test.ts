@@ -110,6 +110,45 @@ describe('glassfolio-mcp command line', () => {
     tab.close();
   });
 
+  it('sends its last answer in full to a client that closes its side right after asking', async () => {
+    const ask = `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' })}\n`;
+    const env = { ...process.env, GLASSFOLIO_MCP_HOME: home(), GLASSFOLIO_MCP_TOKEN: TOKEN };
+    const once = (extra: Record<string, string>) => new Promise<string>((resolve) => {
+      const child = spawn('node', [script], { env: { ...env, ...extra } });
+      children.push(child);
+      let out = '';
+      child.stdout.on('data', (chunk) => (out += chunk));
+      child.on('close', () => resolve(out));
+      child.stdin.end(ask);
+    });
+
+    // Its own bridge: the catalog is larger than what a pipe takes at once (64 KB)
+    const own = await once({ GLASSFOLIO_MCP_PORT: String(await freePort()) });
+    expect(own.length).toBeGreaterThan(65_536);
+    expect(JSON.parse(own).result.tools).toHaveLength(catalog.tools.length);
+
+    // A bridge that already runs: the answer comes back over HTTP, after the client closed its side
+    bridge = await startBridge({ callTimeoutMs: 2000 });
+    const forwarded = await once({ GLASSFOLIO_MCP_URL: `${bridge.base}/mcp` });
+    expect(JSON.parse(forwarded).result.tools).toHaveLength(catalog.tools.length);
+  });
+
+  it('leaves at once when its client goes away while a call still waits for the tab', async () => {
+    const port = await freePort();
+    const client = startStdio({ GLASSFOLIO_MCP_HOME: home(), GLASSFOLIO_MCP_TOKEN: TOKEN, GLASSFOLIO_MCP_PORT: String(port) });
+    await client.ready();
+    const tab = await connectTab(`http://127.0.0.1:${port}`);
+    client.send({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_portfolio_summary', arguments: {} } });
+    await tab.next('call');
+    const left = new Promise<number | null>((resolve) => client.child.on('close', resolve));
+    const since = Date.now();
+    client.child.stdin.end();
+    expect(await left).toBe(0);
+    expect(Date.now() - since).toBeLessThan(2500);
+    expect((await client.reply(1)).result.isError).toBe(true);
+    tab.close();
+  });
+
   it('writes nothing but protocol messages on stdout', async () => {
     const client = startStdio({ GLASSFOLIO_MCP_HOME: home(), GLASSFOLIO_MCP_TOKEN: TOKEN, GLASSFOLIO_MCP_PORT: String(await freePort()) });
     await client.ready();

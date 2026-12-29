@@ -7,12 +7,15 @@
  * two-factor code: when the bank wants one, it ends in `reauth_required` and the user reconnects.
  *
  * Checking and savings accounts (TGLA-254): with the connection's `cashHistory`, the same bank read also brings
- * their operations and the coming ones, for the cash flow.
+ * their operations and the coming ones, for the cash flow. Securities accounts and PEA (TGLA-360): their purchases,
+ * sales, dividends and payments, read by `bankMarketOperations.ts`.
  */
 import type { ExternalAccount, NormalizedActivity, NormalizedHolding } from '../../../types/connections';
 import type { AccountType, WrapperType } from '../../../types/types.backend';
-import { getManualPriceHistory, recordProviderQuotes, saveManualPrice } from '../../priceService';
-import { ConnectorError, type AdapterContext, type CashOperationsRead, type SourceAdapter } from '../types';
+import { recordProviderQuotes } from '../../priceService';
+import { ensureUnitValueBySymbol } from '../../portfolio/valuationHistory';
+import { ConnectorError, type AdapterContext, type CashOperationsRead, type MarketOperationsRead, type SourceAdapter } from '../types';
+import { isEtfName, readMarketOperations } from './bankMarketOperations';
 import {
     woobClient,
     type WoobAccount,
@@ -43,7 +46,12 @@ function bankAccounts(ctx: AdapterContext): Promise<WoobAccountHoldings[]> {
     const key = cacheKey(ctx);
     const cached = runCache.get(key);
     if (cached && Date.now() - cached.at < RUN_CACHE_MS) return cached.accounts;
-    const accounts = woobClient.holdings(sessionRequest(ctx), ctx.operationsSince ? { since: ctx.operationsSince } : undefined);
+    const read = woobClient.holdingsAndLoans(sessionRequest(ctx), ctx.operationsSince ? { since: ctx.operationsSince } : undefined);
+    const accounts = read.then(result => result.accounts);
+    // Loans and credits read in the same bank session update the loans section (TGLA-288); never fails the sync
+    void read.then(result => (result.loans.length
+        ? import('../../liabilities/bankLoans').then(module => module.applyBankLoans(ctx.connectionId, result.loans))
+        : undefined)).catch(() => undefined);
     runCache.set(key, { at: Date.now(), accounts });
     accounts.catch(() => runCache.delete(key));
     return accounts;
@@ -61,7 +69,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
  */
 export function toCashActivity(operation: WoobOperation, externalAccountId: string, currency: string, card = false): NormalizedActivity | null {
     const amount = Number(operation.amount);
-    if (!ISO_DAY.test(operation.date) || !Number.isFinite(amount) || amount === 0 || !operation.id) return null;
+    if (operation.amount === null || !ISO_DAY.test(operation.date) || !Number.isFinite(amount) || amount === 0 || !operation.id) return null;
     const incoming = amount > 0;
     const label = (operation.label || operation.raw || '').trim();
     return {
@@ -94,19 +102,10 @@ export function euroFundSymbol(code: string | null, name: string): string {
     return `FDE-${slug}`.slice(0, 24);
 }
 
-/** A euro fund is priced by hand at 1: recorded once, not at every sync. */
-function ensureUnitPrice(symbol: string): void {
-    const history = getManualPriceHistory(symbol);
-    if (history[history.length - 1]?.price !== 1) saveManualPrice(symbol, 1);
+/** A euro fund is valued by hand at 1 per unit: recorded once in its valuation history, not at every sync. */
+function ensureUnitPrice(symbol: string, currency: string): void {
+    ensureUnitValueBySymbol(symbol, 1, currency);
 }
-
-/**
- * Words a bank puts in the name of an exchange-traded fund ("ISHARES MSCI WORLD SWAP PEA UCITS ETF"). Woob gives
- * no asset class: without this, an ETF waits for a market lookup and becomes a stock when it fails (TGLA-242).
- */
-const ETF_NAME = /\b(ETF|UCITS|ETN|ETC|TRACKER)\b/i;
-
-export const isEtfName = (name: string): boolean => ETF_NAME.test(name);
 
 /** The bank's last quote of each line, kept as the price fallback when the market source refuses (TGLA-242). */
 export function recordBankQuotes(holdings: WoobHolding[]): void {
@@ -126,7 +125,7 @@ export function toNormalizedHolding(holding: WoobHolding, externalAccountId: str
             };
         case 'euro_fund': {
             const symbol = euroFundSymbol(holding.code, holding.name);
-            ensureUnitPrice(symbol);
+            ensureUnitPrice(symbol, holding.currency);
             return {
                 externalAccountId, symbol, name: holding.name, instrumentType: 'other',
                 quantity: holding.quantity, avgCost: '1', currency: holding.currency,
@@ -200,6 +199,19 @@ export const woobSource: SourceAdapter = {
                 : null,
             upcoming: toActivities(account.coming, externalAccountId, account.currency),
             warnings,
+        };
+    },
+
+    async fetchMarketOperations(ctx: AdapterContext, externalAccountId: string): Promise<MarketOperationsRead> {
+        if (!ctx.operationsSince) return { operations: null, warnings: [] };
+        const account = (await bankAccounts(ctx)).find(item => item.id === externalAccountId);
+        if (!account) throw new ConnectorError('account_missing');
+        const known = account.holdings.flatMap(holding => toNormalizedHolding(holding, externalAccountId) ?? [])
+            .filter(holding => holding.instrumentType !== 'cash');
+        return {
+            operations: Array.isArray(account.transactions) ? readMarketOperations(account.transactions, { externalAccountId, currency: account.currency, known }) : null,
+            // Not given at all is not the same as not given this time
+            warnings: (account.historyWarnings ?? []).map(code => (code === 'history_unavailable' ? 'market_history_unavailable' : code)),
         };
     },
 

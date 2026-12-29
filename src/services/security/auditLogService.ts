@@ -3,9 +3,16 @@
  *
  * Implements an append-only rolling security event log (max 500 entries)
  * persisted in encrypted appStorage (`glassfolio_security_audit_log`).
+ *
+ * Events that happen while the vault is locked (failed sign-ins, lockouts) cannot be written to the encrypted
+ * store: they wait in memory, never in clear text, and are written at the first event recorded after unlocking.
+ * The security events listed in securityAlerts.ts also become notifications (Epic E27, TGLA-307).
  */
 
 import { appStorage } from '../storage/appStorage';
+import { userRepository } from '../repositories';
+import { VaultLockedError } from './vaultTypes';
+import { notifySecurityEvents } from './securityAlerts';
 
 const AUDIT_STORAGE_KEY = 'glassfolio_security_audit_log';
 const MAX_AUDIT_ENTRIES = 500;
@@ -41,7 +48,10 @@ export type AuditEventType =
     | 'totp_verified'
     | 'passkey_authenticated'
     | 'connection_created'
-    | 'connection_deleted';
+    | 'connection_deleted'
+    | 'data_exported'
+    | 'sessions_revoked'
+    | 'new_device_sign_in';
 
 export interface AuditLogEntry {
     id: string;
@@ -49,6 +59,30 @@ export interface AuditLogEntry {
     event: AuditEventType;
     details?: string;
     severity: AuditSeverity;
+}
+
+/** Entries recorded while the vault was locked, oldest last (memory only, capped). */
+const MAX_PENDING_ENTRIES = 50;
+let pendingWhileLocked: AuditLogEntry[] = [];
+
+function readEntries(): AuditLogEntry[] {
+    const raw = appStorage.getItem(AUDIT_STORAGE_KEY);
+    if (!raw) return [];
+    try {
+        const parsed: unknown = JSON.parse(raw);
+        return Array.isArray(parsed) ? (parsed as AuditLogEntry[]) : [];
+    } catch {
+        return [];
+    }
+}
+
+async function notify(entries: AuditLogEntry[]): Promise<void> {
+    try {
+        const user = await userRepository.getUser();
+        notifySecurityEvents(entries, user?.preferences);
+    } catch {
+        // a notification never blocks the security event itself
+    }
 }
 
 export const auditLogService = {
@@ -79,27 +113,28 @@ export const auditLogService = {
             severity,
         };
 
-        const raw = appStorage.getItem(AUDIT_STORAGE_KEY);
-        let entries: AuditLogEntry[] = [];
-        if (raw) {
-            try {
-                entries = JSON.parse(raw);
-            } catch {
-                entries = [];
-            }
+        // Newest first: this entry, then the ones that waited for the vault to open
+        const fresh = [entry, ...pendingWhileLocked];
+        const entries = [...fresh, ...readEntries()].slice(0, MAX_AUDIT_ENTRIES);
+        try {
+            appStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(entries));
+        } catch (err) {
+            if (!(err instanceof VaultLockedError)) throw err;
+            pendingWhileLocked = fresh.slice(0, MAX_PENDING_ENTRIES);
+            return entry;
         }
-
-        // Prepend newest first and cap at MAX_AUDIT_ENTRIES
-        entries.unshift(entry);
-        if (entries.length > MAX_AUDIT_ENTRIES) {
-            entries = entries.slice(0, MAX_AUDIT_ENTRIES);
-        }
-
-        appStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(entries));
+        pendingWhileLocked = [];
+        await notify(fresh);
         return entry;
     },
 
+    /** Number of events waiting for the vault to open (tests and diagnostics). */
+    pendingCount(): number {
+        return pendingWhileLocked.length;
+    },
+
     async clear(): Promise<void> {
+        pendingWhileLocked = [];
         appStorage.removeItem(AUDIT_STORAGE_KEY);
     },
 };

@@ -251,7 +251,7 @@ const Portfolio: React.FC = () => {
                     </div>
 
                     <Link to="/import">
-                        <Button className="flex items-center gap-2 bg-primary text-white hover:bg-primary/90">
+                        <Button className="flex items-center gap-2 bg-primary text-on-primary hover:bg-primary/90">
                             <Download size={16} />
                             {t('common:buttons.import')}
                         </Button>
@@ -268,9 +268,9 @@ const Portfolio: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="w-full text-sm">
+                <div className="w-full text-sm wide-when-enlarged">
                     {/* Header */}
-                    <div className="grid grid-cols-12 px-6 py-3 bg-subtle border-b border-border text-xs text-secondary uppercase font-medium">
+                    <div className="grid grid-cols-12 px-6 py-3 bg-subtle border-b border-border text-xs text-secondary font-medium">
                         <div className="col-span-5">{t('table.category')}</div>
                         <div className="col-span-2 text-right">{t('table.allocation')}</div>
                         <div className="col-span-3 text-right">{t('table.value')}</div>
@@ -291,7 +291,7 @@ const Portfolio: React.FC = () => {
                                         <button className="text-secondary hover:text-primary">
                                             {expandedCategories.has(category.id) ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                                         </button>
-                                        <div className={`w-3 h-3 rounded-full ${category.bgClass}`} />
+                                        <div aria-hidden="true" className="w-3 h-3 rounded-full" style={{ backgroundColor: `var(--color-${category.color})` }} />
                                         <category.icon className="text-secondary" size={18} />
                                         <span className="font-semibold text-primary">{category.name}</span>
                                     </div>
@@ -320,7 +320,7 @@ const Portfolio: React.FC = () => {
                                                 <button className="text-secondary hover:text-primary">
                                                     {expandedAccounts.has(account.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                                                 </button>
-                                                <div className="w-8 h-8 rounded bg-card shadow-sm flex items-center justify-center text-secondary border border-border">
+                                                <div className="w-8 h-8 rounded-sm bg-card flex items-center justify-center text-secondary border border-border">
                                                     {/* Attempt to show logo or initial */}
                                                     <span className="text-xs font-bold">{account.institution.slice(0, 2).toUpperCase()}</span>
                                                 </div>
@@ -352,7 +352,7 @@ const Portfolio: React.FC = () => {
                                             return (
                                                 <div key={pos.id} className="grid grid-cols-12 px-6 py-2 bg-subtle/50 items-center text-xs border-b border-border last:border-0 relative animate-fade-in">
                                                     <div className="col-span-5 flex items-center gap-3 pl-20">
-                                                        <div className="w-6 h-6 rounded-full bg-border flex items-center justify-center text-[10px] font-bold text-secondary">
+                                                        <div className="w-6 h-6 rounded-full bg-border flex items-center justify-center text-xs font-bold text-secondary">
                                                             {pos.symbol.slice(0, 2)}
                                                         </div>
                                                         <div className="overflow-hidden">
@@ -360,7 +360,7 @@ const Portfolio: React.FC = () => {
                                                             <div className="text-secondary flex items-center gap-1.5">
                                                                 <span>{pos.quantity.toLocaleString(locale, { maximumFractionDigits: 8 })} {pos.symbol}</span>
                                                                 {isForeign && (
-                                                                    <span className="text-[10px] px-1 py-0.2 rounded bg-subtle border border-border text-tertiary">
+                                                                    <span className="text-xs px-1 py-0.2 rounded-sm bg-subtle border border-border text-tertiary">
                                                                         {posCurr}
                                                                     </span>
                                                                 )}
@@ -369,7 +369,7 @@ const Portfolio: React.FC = () => {
                                                     </div>
                                                     <div className="col-span-2 text-right text-secondary">
                                                         {pos.quantity > 0 && (
-                                                            <span className="bg-card px-1.5 py-0.5 rounded text-[10px] border border-border">
+                                                            <span className="bg-card px-1.5 py-0.5 rounded-sm text-xs border border-border">
                                                                 {typeLabels[pos.type] ?? pos.type}
                                                             </span>
                                                         )}

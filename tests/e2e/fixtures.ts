@@ -128,6 +128,28 @@ export const test = base.extend<IsolatedServerFixture>({
   },
 });
 
+/** Passphrase of the throwaway vault each test creates. */
+export const TEST_PASSPHRASE = 'Trader-Vault-Passphrase-2026!';
+
+/** Creates a local vault with a passphrase and confirms the recovery key, leaving the app unlocked. */
+export async function onboardQuickLocalVault(page: Page): Promise<void> {
+  await page.goto('/signup');
+  await page.locator('#signup-name').fill('Portfolio Trader');
+  await page.locator('#signup-password').fill(TEST_PASSPHRASE);
+  await page.locator('form button[type="submit"]').click();
+
+  const recoveryKeyBox = page.getByTestId('recovery-key');
+  await expect(recoveryKeyBox).toBeVisible({ timeout: 15_000 });
+  const recoveryKey = (await recoveryKeyBox.innerText()).trim();
+  const last4 = recoveryKey.replace(/-/g, '').slice(-4).toUpperCase();
+
+  await page.locator('input[type="checkbox"]').check();
+  await page.locator('#recovery-key-confirmation').fill(last4);
+  const continueBtn = page.locator('#recovery-key-confirmation').locator('..').locator('..').locator('button').last();
+  await continueBtn.click();
+  await expect(page.locator('header button svg.lucide-lock').locator('..')).toBeVisible({ timeout: 15_000 });
+}
+
 /**
  * Client-side SPA navigation helper so React Router transitions without a full page reload
  * (preserving the zero-knowledge VaultKeyManager RAM key across routes).
@@ -176,7 +198,7 @@ export async function expectAccessible(
 
   const bodyText = await page.evaluate(() => document.body.innerText || '');
   expect(bodyText).not.toMatch(
-    /\b(common|dashboard|portfolio|transactions|settings|security|auth|ai|gamification):[a-zA-Z0-9_.]+\b/
+    /\b(common|dashboard|portfolio|transactions|settings|security|auth|ai|gamification|tax|legal|liabilities|cashflow):[a-zA-Z0-9_.]+\b/
   );
 }
 

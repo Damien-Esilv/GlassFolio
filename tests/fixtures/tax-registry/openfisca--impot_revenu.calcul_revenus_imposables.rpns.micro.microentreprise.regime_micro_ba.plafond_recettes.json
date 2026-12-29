@@ -1,0 +1,11 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.rpns.micro.microentreprise.regime_micro_ba.plafond_recettes",
+  "values": {
+    "2016-01-01": 82200,
+    "2017-01-01": 82800,
+    "2020-01-01": 85800,
+    "2023-01-01": 91900,
+    "2024-01-01": 120000
+  },
+  "lastValueStillValidOn": "2025-08-22"
+}

@@ -1,21 +1,39 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { SkeletonTableRows } from '../components/ui/skeleton/Skeleton';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import Button from '../components/Button';
-import { Download, Search, Edit2, X, AlertTriangle } from 'lucide-react';
+import Pager from '../components/ui/Pager';
+import { Download, Search, Edit2, Copy, AlertTriangle } from 'lucide-react';
 import { transactionService } from '../services/transactionService';
-import { Transaction } from '../types';
+import { Transaction, TRANSACTION_TYPES } from '../types';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { formatCurrency, SUPPORTED_CURRENCIES } from '../utils/currency';
-import { db } from '../services/db';
+import { formatCurrency } from '../utils/currency';
 import { ASSET_CLASSES_CONFIG } from '../constants/assetClasses';
-import { STAGGER_DELAY_MS } from '../constants/animations';
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import { staggerDelayMs } from '../constants/animations';
+import ManualEntryDialog from '../components/import/ManualEntryDialog';
+import type { ManualEntryInput } from '../services/import/manualEntryService';
+import { getEditableOperation } from '../services/import/operationEditService';
+
+/** Operations per page: a wallet or a broker followed for years holds thousands of them */
+const PAGE_SIZE = 50;
+
+/** Label of each type of operation, in the badge and in the filter */
+const TYPE_LABELS: Record<Transaction['type'], string> = {
+   Buy: 'buy',
+   Sell: 'sell',
+   Deposit: 'deposit',
+   Withdrawal: 'withdrawal',
+   Income: 'income',
+   Fee: 'fee',
+   Transfer: 'transfer',
+   Adjustment: 'adjustment',
+};
 
 const Transactions: React.FC = () => {
     const { t } = useTranslation();
-    const { transactions: globalTransactions, refreshData } = useData();
+    const { transactions: globalTransactions } = useData();
     const { user } = useAuth();
     const locale = user?.preferences?.language === 'fr' ? 'fr-FR' : 'en-US';
 
@@ -28,47 +46,38 @@ const Transactions: React.FC = () => {
    const [showBankOperations, setShowBankOperations] = useState(false);
 
    const [filteredTransactions, setFilteredTransactions] = useState<Transaction[]>([]);
+   // The page belongs to one set of filters: another set starts again from its first page
+   const filterKey = JSON.stringify([searchQuery, dateRange, assetClass, side, source, currency, showBankOperations]);
+   const [chosenPage, setChosenPage] = useState({ filterKey, page: 0 });
+   const pageCount = Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
+   const page = chosenPage.filterKey === filterKey ? Math.min(chosenPage.page, pageCount - 1) : 0;
+   const pageStart = page * PAGE_SIZE;
+   const pageTransactions = filteredTransactions.slice(pageStart, pageStart + PAGE_SIZE);
+   const tableRef = useRef<HTMLDivElement>(null);
    const [isLoading, setIsLoading] = useState(true);
    // Local trigger to force re-fetch after edits (independent of global state timing)
    const [refetchTrigger, setRefetchTrigger] = useState(0);
 
-   // Transaction editing state
-   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
-   const [editForm, setEditForm] = useState<Partial<Transaction>>({})
-   const [isSaving, setIsSaving] = useState(false);
-   useEscapeKey(() => { if (!isSaving) setEditingTx(null); }, editingTx !== null);
+   // Editing or duplicating one operation in the entry dialog (TGLA-271, TGLA-273)
+   const [editingId, setEditingId] = useState<string | null>(null);
+   const [duplicateOf, setDuplicateOf] = useState<ManualEntryInput | null>(null);
+   const today = new Date().toISOString().slice(0, 10);
 
-   // Derive institutes & accounts for dependent dropdowns
-   const allInstitutes = useMemo(() => db.getInstitutes(), []);
-   const allAccounts = useMemo(() => db.getAccounts(), []);
+   /** Opens the form prefilled with an operation, dated today; one the form cannot express opens in edit mode */
+   const duplicate = (id: string) => {
+      const input = getEditableOperation(id)?.input;
+      if (input) setDuplicateOf({ ...input, date: today });
+      else setEditingId(id);
+   };
 
-   const availableAccountsForBroker = useMemo(() => {
-      const selectedBroker = editForm.source;
-      if (!selectedBroker) return allAccounts.map(a => a.name);
+   const typeLabel = (type: Transaction['type']): string => t(`transactions:filters.${TYPE_LABELS[type]}`);
+   /** An amount in the operation's currency, or a dash when the journal does not know it */
+   const money = (tx: Transaction, value: number): string => (tx.unpriced ? '—' : formatCurrency(value, tx.currency, locale));
 
-      const matchingInst = allInstitutes.find(i => 
-         i.name.toLowerCase() === selectedBroker.toLowerCase() || 
-         selectedBroker.toLowerCase().includes(i.name.toLowerCase())
-      );
-
-      if (matchingInst) {
-         const matched = allAccounts.filter(a => a.instituteId === matchingInst.id);
-         if (matched.length > 0) return matched.map(a => a.name);
-      }
-
-      // Filter accounts whose name contains the broker name
-      const textMatched = allAccounts.filter(a => a.name.toLowerCase().includes(selectedBroker.toLowerCase()));
-      if (textMatched.length > 0) return textMatched.map(a => a.name);
-
-      return [t('transactions:filters.defaultAccountName', { broker: selectedBroker })];
-   }, [editForm.source, allInstitutes, allAccounts, t]);
-
-   const typeLabels = useMemo(() => ({
-      Buy: t('transactions:filters.buy'),
-      Sell: t('transactions:filters.sell'),
-      Deposit: t('transactions:filters.deposit'),
-      Withdrawal: t('transactions:filters.withdrawal')
-   }), [t]);
+   const showPage = (next: number): void => {
+      setChosenPage({ filterKey, page: next });
+      tableRef.current?.scrollIntoView({ block: 'start' });
+   };
 
    // Derive unique values for dropdowns (still from global list is fine, or hardcode)
    const sources = useMemo(() => ['All', ...Array.from(new Set(globalTransactions.map(t => t.source).filter(Boolean)))], [globalTransactions]);
@@ -101,14 +110,14 @@ const Transactions: React.FC = () => {
 
    }, [searchQuery, dateRange, assetClass, side, source, currency, showBankOperations, globalTransactions, refetchTrigger]); // Re-run if filters, global data, or manual trigger changes
 
-   const cardStyle = "rounded-xl bg-card shadow-lg border border-subtle";
+   const cardStyle = "rounded-xl bg-card border border-subtle";
 
    return (
       <div className="space-y-6">
          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-subtle">
             <h1 className="text-3xl font-bold text-primary">{t('transactions:title')}</h1>
             <Link to="/import">
-               <Button className="flex items-center gap-2 bg-primary text-white hover:bg-primary/90">
+               <Button className="flex items-center gap-2 bg-primary text-on-primary hover:bg-primary/90">
                   <Download size={16} />
                   {t('transactions:importButton')}
                </Button>
@@ -162,10 +171,7 @@ const Transactions: React.FC = () => {
                      className="w-full bg-subtle border border-subtle text-primary text-xs rounded-lg focus:ring-primary focus:border-primary p-2"
                   >
                      <option value="All">{t('transactions:filters.all')}</option>
-                     <option value="Buy">{t('transactions:filters.buy')}</option>
-                     <option value="Sell">{t('transactions:filters.sell')}</option>
-                     <option value="Deposit">{t('transactions:filters.deposit')}</option>
-                     <option value="Withdrawal">{t('transactions:filters.withdrawal')}</option>
+                     {TRANSACTION_TYPES.map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}
                   </select>
                </div>
 
@@ -221,7 +227,7 @@ const Transactions: React.FC = () => {
                      type="checkbox"
                      checked={showBankOperations}
                      onChange={(e) => setShowBankOperations(e.target.checked)}
-                     className="rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
+                     className="rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
                   />
                   {t('transactions:filters.showBankOperations')}
                </label>
@@ -243,32 +249,28 @@ const Transactions: React.FC = () => {
          </div>
 
          {/* Data Table */}
-         <div className={`${cardStyle} overflow-hidden`}>
+         <div ref={tableRef} className={`${cardStyle} overflow-hidden scroll-mt-4`}>
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('transactions:title')}>
                <table className="w-full text-sm text-left text-secondary">
-                  <thead className="text-xs text-tertiary uppercase bg-subtle border-b border-subtle">
+                  <thead className="text-xs text-tertiary bg-subtle border-b border-subtle">
                      <tr>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.dateUtc')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.source')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.action')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.instrument')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.symbol')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('transactions:table.qty')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('transactions:table.price')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('transactions:table.gross')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('transactions:table.fee')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider">{t('transactions:table.feeCurrency')}</th>
-                        <th scope="col" className="px-6 py-4 font-medium tracking-wider text-right">{t('transactions:table.actions')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.dateUtc')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.source')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.action')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.instrument')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.symbol')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium text-right">{t('transactions:table.qty')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium text-right">{t('transactions:table.price')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium text-right">{t('transactions:table.gross')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium text-right">{t('transactions:table.fee')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium">{t('transactions:table.feeCurrency')}</th>
+                        <th scope="col" className="px-4 py-3 font-medium text-right">{t('transactions:table.actions')}</th>
                      </tr>
                   </thead>
                   <tbody className="divide-y divide-subtle">
                      {isLoading ? (
-                        <tr>
-                           <td colSpan={11} className="px-6 py-8 text-center text-tertiary">
-                              {t('transactions:loading')}
-                           </td>
-                        </tr>
-                     ) : filteredTransactions.map((tx, idx) => {
+                        <SkeletonTableRows columns={11} label={t('transactions:loading')} />
+                     ) : pageTransactions.map((tx, idx) => {
                          const isStandardTicker = /^[A-Za-z0-9.-]+$/.test(tx.symbol.trim());
                          const isUntracked = tx.assetClass !== 'Cash' && (!isStandardTicker || tx.symbol.startsWith('UNTRACKED') || tx.symbol.includes('MANUAL'));
 
@@ -276,49 +278,59 @@ const Transactions: React.FC = () => {
                             <tr
                                key={tx.id}
                                className="hover:bg-subtle transition-colors animate-row-in"
-                               style={{ animationDelay: `${idx * STAGGER_DELAY_MS}ms`, animationFillMode: 'both' }}
+                               style={{ animationDelay: `${staggerDelayMs(idx)}ms`, animationFillMode: 'both' }}
                             >
-                               <td className="px-6 py-4 whitespace-nowrap">{tx.date}</td>
-                               <td className="px-6 py-4">{tx.source}</td>
-                               <td className="px-6 py-4">
+                               <td className="px-4 py-3 whitespace-nowrap">{tx.date}</td>
+                               <td className="px-4 py-3">{tx.source}</td>
+                               <td className="px-4 py-3">
                                   <span className={`px-2 py-1 rounded text-xs font-semibold ${tx.type === 'Buy' ? 'bg-positive-subtle text-positive border border-positive/20' :
                                      tx.type === 'Sell' ? 'bg-negative-subtle text-negative border border-negative/20' :
-                                        'bg-primary/10 text-primary'
+                                        'bg-subtle text-primary border border-subtle'
                                      }`}>
-                                     {typeLabels[tx.type] ?? tx.type}
+                                     {typeLabel(tx.type)}
                                   </span>
                                </td>
-                               <td className="px-6 py-4 text-primary font-medium">
+                               <td className="px-4 py-3 text-primary font-medium">
                                   <div className="flex items-center gap-2">
                                      <span className="truncate">{tx.instrument}</span>
                                      {isUntracked && (
                                         <div 
-                                           className="inline-flex items-center gap-1 bg-warning-subtle text-warning text-[10px] font-semibold px-2 py-0.5 rounded-full border border-warning/20 whitespace-nowrap shrink-0"
+                                           className="inline-flex items-center gap-1 bg-warning-subtle text-warning text-xs font-semibold px-2 py-0.5 rounded-full border border-warning/20 whitespace-nowrap shrink-0"
                                            title={t('transactions:untrackedTooltip')}
                                         >
-                                           <AlertTriangle size={12} className="shrink-0" />
+                                           <AlertTriangle size={14} className="shrink-0" />
                                            <span className="whitespace-nowrap">{t('transactions:untrackedBadge')}</span>
                                         </div>
                                      )}
                                   </div>
                                </td>
-                               <td className="px-6 py-4 font-mono text-xs">{tx.symbol}</td>
-                               <td className="px-6 py-4 text-right font-mono">{tx.amount.toLocaleString()}</td>
-                               <td className="px-6 py-4 text-right font-mono">{formatCurrency(tx.price, tx.currency, locale)}</td>
-                               <td className="px-6 py-4 text-right font-mono text-primary">{formatCurrency(tx.total, tx.currency, locale)}</td>
-                               <td className="px-6 py-4 text-right font-mono text-tertiary">{formatCurrency(tx.fees, tx.currency, locale)}</td>
-                               <td className="px-6 py-4 font-mono">{tx.currency}</td>
-                               <td className="px-6 py-4 text-right">
-                                  <button 
-                                     onClick={() => {
-                                        setEditingTx(tx);
-                                        setEditForm(tx);
-                                     }}
-                                     className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors"
-                                     title={t('common:buttons.edit')}
-                                  >
-                                     <Edit2 size={16} />
-                                  </button>
+                               <td className="px-4 py-3 font-mono text-xs">{tx.symbol}</td>
+                               <td className="px-4 py-3 text-right font-mono">{tx.amount.toLocaleString(locale, { maximumFractionDigits: 8 })}</td>
+                               <td className="px-4 py-3 text-right font-mono">{money(tx, tx.price)}</td>
+                               <td className="px-4 py-3 text-right font-mono text-primary">{money(tx, tx.total)}</td>
+                               <td className="px-4 py-3 text-right font-mono text-tertiary">{formatCurrency(tx.fees, tx.currency, locale)}</td>
+                               <td className="px-4 py-3 font-mono">{tx.currency}</td>
+                               <td className="px-4 py-3 text-right">
+                                  <div className="inline-flex items-center gap-1">
+                                     <button
+                                        type="button"
+                                        onClick={() => duplicate(tx.id)}
+                                        className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors"
+                                        title={t('transactions:operationDialog.duplicateAction')}
+                                        aria-label={t('transactions:operationDialog.duplicateAction')}
+                                     >
+                                        <Copy size={16} />
+                                     </button>
+                                     <button
+                                        type="button"
+                                        onClick={() => setEditingId(tx.id)}
+                                        className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors"
+                                        title={t('common:buttons.edit')}
+                                        aria-label={t('common:buttons.edit')}
+                                     >
+                                        <Edit2 size={16} />
+                                     </button>
+                                  </div>
                                </td>
                             </tr>
                          );
@@ -331,180 +343,39 @@ const Transactions: React.FC = () => {
                   {t('transactions:noResults')}
                </div>
             )}
-            {!isLoading && filteredTransactions.length > 0 && (
+            {!isLoading && filteredTransactions.length > 0 && pageCount === 1 && (
                <div className="px-6 py-4 border-t border-subtle text-xs text-tertiary">
                   {t('transactions:summary.showing')} {filteredTransactions.length} {t('transactions:summary.transactions')}
                </div>
             )}
+            {!isLoading && (
+               <Pager
+                  page={page}
+                  pageCount={pageCount}
+                  range={t('transactions:pagination.range', { from: pageStart + 1, to: pageStart + pageTransactions.length, total: filteredTransactions.length })}
+                  previousLabel={t('transactions:pagination.previous')}
+                  nextLabel={t('transactions:pagination.next')}
+                  onChange={showPage}
+                  className="border-t border-subtle px-6 py-4"
+               />
+            )}
          </div>
 
-         {/* Edit Transaction Modal */}
-         {editingTx && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-               <div className="bg-card border border-subtle rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-                  <div className="flex items-center justify-between border-b border-subtle pb-3">
-                     <div>
-                        <h3 className="text-lg font-bold text-primary">{t('transactions:editModal.title')}</h3>
-                        <p className="text-xs text-tertiary">{t('transactions:editModal.id')}: {editingTx.id}</p>
-                     </div>
-                     <button onClick={() => setEditingTx(null)} className="p-1 rounded-lg hover:bg-subtle text-secondary">
-                        <X size={18} />
-                     </button>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.instrument')}</label>
-                        <input 
-                           type="text" 
-                           value={editForm.instrument || ''} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, instrument: e.target.value }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary"
-                        />
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.symbol')}</label>
-                        <input 
-                           type="text" 
-                           value={editForm.symbol || ''} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, symbol: e.target.value }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary font-mono"
-                        />
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.type')}</label>
-                        <select 
-                           value={editForm.type || 'Buy'} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, type: e.target.value as any }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary"
-                        >
-                           <option value="Buy">{t('transactions:editModal.buy')}</option>
-                           <option value="Sell">{t('transactions:editModal.sell')}</option>
-                           <option value="Deposit">{t('transactions:editModal.deposit')}</option>
-                           <option value="Withdrawal">{t('transactions:editModal.withdrawal')}</option>
-                        </select>
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.broker')}</label>
-                        <select 
-                           value={editForm.source || ''} 
-                           onChange={(e) => {
-                              const newBroker = e.target.value;
-                              const matchingInst = allInstitutes.find(i => i.name.toLowerCase() === newBroker.toLowerCase() || newBroker.toLowerCase().includes(i.name.toLowerCase()));
-                              const instAccounts = matchingInst ? allAccounts.filter(a => a.instituteId === matchingInst.id) : [];
-                              const defaultAcc = instAccounts[0]?.name || (allAccounts.find(a => a.name.toLowerCase().includes(newBroker.toLowerCase()))?.name) || `${newBroker} Compte Principal`;
-
-                              setEditForm(prev => ({
-                                 ...prev,
-                                 source: newBroker,
-                                 accountName: defaultAcc
-                              }));
-                           }}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary"
-                        >
-                           {allInstitutes.map(i => (
-                              <option key={i.id} value={i.name}>{i.name}</option>
-                           ))}
-                        </select>
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.account')}</label>
-                        <select 
-                           value={editForm.accountName || availableAccountsForBroker[0] || ''} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, accountName: e.target.value }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary"
-                        >
-                           {availableAccountsForBroker.map(accName => (
-                              <option key={accName} value={accName}>{accName}</option>
-                           ))}
-                        </select>
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.quantity')}</label>
-                        <input 
-                           type="number" 
-                           step="any"
-                           min="0"
-                           value={editForm.amount ?? 0} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, amount: parseFloat(e.target.value) || 0 }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary font-mono"
-                        />
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.price')}</label>
-                        <input 
-                           type="number" 
-                           step="any"
-                           min="0"
-                           value={editForm.price ?? 0} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, price: parseFloat(e.target.value) || 0 }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary font-mono"
-                        />
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.fees')}</label>
-                        <input 
-                           type="number" 
-                           step="any"
-                           min="0"
-                           value={editForm.fees ?? 0} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, fees: parseFloat(e.target.value) || 0 }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary font-mono"
-                        />
-                     </div>
-                     <div>
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.currency')}</label>
-                        <select 
-                           value={editForm.currency || 'EUR'} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, currency: e.target.value }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary"
-                        >
-                           {SUPPORTED_CURRENCIES.map(curr => (
-                              <option key={curr.code} value={curr.code}>{curr.label}</option>
-                           ))}
-                        </select>
-                     </div>
-                     <div className="col-span-2">
-                        <label className="block text-secondary font-medium mb-1">{t('transactions:editModal.date')}</label>
-                        <input 
-                           type="text" 
-                           value={editForm.date || ''} 
-                           onChange={(e) => setEditForm(prev => ({ ...prev, date: e.target.value }))}
-                           className="w-full bg-subtle border border-subtle text-primary rounded-lg p-2.5 focus:ring-primary focus:border-primary font-mono"
-                        />
-                     </div>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-subtle">
-                     <Button variant="ghost" size="sm" onClick={() => setEditingTx(null)} disabled={isSaving}>{t('transactions:editModal.cancel')}</Button>
-                     <Button 
-                        size="sm" 
-                        className="bg-primary text-white hover:bg-primary/90"
-                        disabled={isSaving}
-                        onClick={async () => {
-                           setIsSaving(true);
-                           try {
-                              const updatedTx = { ...editingTx, ...editForm, total: (editForm.amount || 0) * (editForm.price || 0) } as Transaction;
-                              
-                              // Save via service to update unified store & recalculate portfolio
-                              await transactionService.updateTransaction(updatedTx);
-
-                              // Close modal first for UX, then trigger double refresh:
-                              // 1) local trigger forces immediate re-read from DB
-                              // 2) global context refresh propagates to other pages
-                              setEditingTx(null);
-                              setRefetchTrigger(prev => prev + 1);
-                              await refreshData();
-                           } finally {
-                              setIsSaving(false);
-                           }
-                        }}
-                     >
-                        {isSaving ? '...' : t('transactions:editModal.save')}
-                     </Button>
-                  </div>
-               </div>
-            </div>
+         {editingId && (
+            <ManualEntryDialog
+               mode="edit"
+               operationId={editingId}
+               onClose={() => setEditingId(null)}
+               onChanged={() => setRefetchTrigger(prev => prev + 1)}
+            />
+         )}
+         {duplicateOf && (
+            <ManualEntryDialog
+               mode="duplicate"
+               initial={duplicateOf}
+               onClose={() => setDuplicateOf(null)}
+               onChanged={() => setRefetchTrigger(prev => prev + 1)}
+            />
          )}
       </div>
    );

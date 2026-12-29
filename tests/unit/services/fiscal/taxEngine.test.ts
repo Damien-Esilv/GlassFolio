@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { calculateCryptoGains, buildTaxSummary, generateFormMappings, detectForeignAccounts, comparePFUvsBareme, EnrichedTransaction } from '../../../../src/services/fiscal/taxEngine';
+import { buildTaxSummary, generateFormMappings, comparePFUvsBareme, EnrichedTransaction } from '../../../../src/services/fiscal/taxEngine';
+import { frCryptoGains } from '../../../../src/services/tax/jurisdictions/fr/cryptoGains';
 import { getFiscalRulesOrThrow } from '../../../../src/services/fiscal/taxRules';
 import { CGI_ARTICLES } from '../../../../src/constants/fiscalConstants';
 import { UnifiedTransaction, Account, Institute, Instrument } from '../../../../src/types/types.backend';
@@ -45,11 +46,9 @@ function createMockCryptoTx(overrides: Partial<EnrichedTransaction> = {}): Enric
   };
 }
 
-describe('calculateCryptoGains', () => {
-  const rules2024 = getFiscalRulesOrThrow('2024', 'FR');
-
+describe('frCryptoGains', () => {
   it('returns empty array when no transactions are provided', () => {
-    const events = calculateCryptoGains([], '2024', rules2024);
+    const events = frCryptoGains([], '2024').events;
     expect(events).toEqual([]);
   });
 
@@ -70,7 +69,7 @@ describe('calculateCryptoGains', () => {
       amountPrimary: '500',
     });
 
-    const events = calculateCryptoGains([nonCryptoTx], '2024', rules2024);
+    const events = frCryptoGains([nonCryptoTx], '2024').events;
     expect(events).toEqual([]);
   });
 
@@ -81,7 +80,7 @@ describe('calculateCryptoGains', () => {
       amountPrimary: '500',
     });
 
-    const events = calculateCryptoGains([nonFiscalTx], '2024', rules2024);
+    const events = frCryptoGains([nonFiscalTx], '2024').events;
     expect(events).toEqual([]);
   });
 
@@ -108,7 +107,7 @@ describe('calculateCryptoGains', () => {
       assetSymbol: 'BTC',
     });
 
-    const events = calculateCryptoGains([buyTx, sellTx], '2024', rules2024);
+    const events = frCryptoGains([buyTx, sellTx], '2024').events;
 
     expect(events).toHaveLength(1);
     const event = events[0];
@@ -129,8 +128,9 @@ describe('calculateCryptoGains', () => {
     expect(event.taxableAmount).toBeCloseTo(9945, 2);
     expect(event.fees).toBe(50);
     expect(event.currency).toBe('EUR');
-    expect(event.confidence).toBe('estimated');
-    expect(event.missingData).toEqual(['portfolio_valuation_approximated']);
+    // The only coin held is worth its own sale price: nothing is approximated
+    expect(event.confidence).toBe('determined');
+    expect(event.missingData).toBeUndefined();
     expect(event.legalReference).toBe(CGI_ARTICLES.ART_150_VH_BIS);
   });
 
@@ -179,7 +179,7 @@ describe('calculateCryptoGains', () => {
       },
     });
 
-    const events = calculateCryptoGains([buyTx, sellTx], '2024', rules2024);
+    const events = frCryptoGains([buyTx, sellTx], '2024').events;
 
     expect(events).toHaveLength(1);
     const event = events[0];
@@ -214,7 +214,7 @@ describe('calculateCryptoGains', () => {
       assetSymbol: 'SOL',
     });
 
-    const events = calculateCryptoGains([depositTx, sellTx], '2024', rules2024);
+    const events = frCryptoGains([depositTx, sellTx], '2024').events;
 
     expect(events).toHaveLength(1);
     const event = events[0];
@@ -270,7 +270,7 @@ describe('calculateCryptoGains', () => {
       assetSymbol: 'BTC',
     });
 
-    const events = calculateCryptoGains([buy2023, sell2023, buy2024, sell2024], '2024', rules2024);
+    const events = frCryptoGains([buy2023, sell2023, buy2024, sell2024], '2024').events;
 
     expect(events).toHaveLength(1);
     const event = events[0];
@@ -307,7 +307,7 @@ describe('calculateCryptoGains', () => {
       priceUnit: '2000',
     });
 
-    const events = calculateCryptoGains([buyTx, futureSellTx], '2024', rules2024);
+    const events = frCryptoGains([buyTx, futureSellTx], '2024').events;
     expect(events).toEqual([]);
   });
 
@@ -329,14 +329,14 @@ describe('calculateCryptoGains', () => {
       priceUnit: '0',
     });
 
-    const events = calculateCryptoGains([buyTx, sellTx], '2024', rules2024);
+    const events = frCryptoGains([buyTx, sellTx], '2024').events;
 
     expect(events).toHaveLength(1);
     const event = events[0];
 
     // 1500 / 1 = 1500 per coin: the whole holding is sold, so the whole acquisition price is used
-    expect(event.confidence).toBe('estimated');
-    expect(event.missingData).toEqual(['portfolio_valuation_approximated']);
+    expect(event.confidence).toBe('determined');
+    expect(event.missingData).toBeUndefined();
     expect(event.acquisitionCost).toBe(1000);
     expect(event.taxableAmount).toBe(500);
   });
@@ -351,11 +351,11 @@ describe('calculateCryptoGains', () => {
       priceUnit: '1500',
     });
 
-    const events = calculateCryptoGains([sellTx], '2024', rules2024);
+    const events = frCryptoGains([sellTx], '2024').events;
 
     expect(events).toHaveLength(1);
     expect(events[0].confidence).toBe('insufficient_data');
-    expect(events[0].missingData).toBeUndefined();
+    expect(events[0].missingData).toEqual(['quantity_exceeds_holdings']);
     expect(events[0].acquisitionCost).toBe(0);
     expect(events[0].taxableAmount).toBe(1500);
   });
@@ -382,7 +382,7 @@ describe('calculateCryptoGains', () => {
       },
     });
 
-    const events = calculateCryptoGains([txWithoutAssetSymbol], '2024', rules2024);
+    const events = frCryptoGains([txWithoutAssetSymbol], '2024').events;
 
     expect(events).toHaveLength(1);
     expect(events[0].symbol).toBe('ADA');
@@ -411,7 +411,7 @@ describe('calculateCryptoGains', () => {
       },
     });
 
-    const events = calculateCryptoGains([txWithoutInstrumentName], '2024', rules2024);
+    const events = frCryptoGains([txWithoutInstrumentName], '2024').events;
 
     expect(events).toHaveLength(1);
     expect(events[0].instrumentName).toBe('DOT');
@@ -612,18 +612,6 @@ describe('taxEngine O(1) Lookups & Date Parsing Robustness (Jules Hardening)', (
     const summary = buildTaxSummary([], [], [], [], '2024', profile);
     // 2013 expired (2024 - 10 = 2014 is the oldest usable year); a loss of 2024 itself is not "prior"
     expect(summary.cto.lossCarryforward).toBe(500);
-  });
-
-  it('declares a foreign account closed during the year, never one opened after it (TGLA-188)', () => {
-    const institutes = [{ id: 'ib', ownerId: 'u', name: 'Interactive Brokers', type: 'broker', country: 'IE' }] as never[];
-    const accounts = [
-      { id: 'closed', ownerId: 'u', instituteId: 'ib', name: 'Closed in 2024', type: 'investment', defaultCurrency: 'EUR', isActive: false },
-      { id: 'old-closed', ownerId: 'u', instituteId: 'ib', name: 'Closed long ago', type: 'investment', defaultCurrency: 'EUR', isActive: false },
-      { id: 'later', ownerId: 'u', instituteId: 'ib', name: 'Opened 2025', type: 'investment', defaultCurrency: 'EUR', isActive: true, openedAt: '2025-03-01' },
-    ] as never[];
-
-    const [obligation] = detectForeignAccounts(institutes, accounts, { fiscalYear: '2024', accountsUsedInYear: new Set(['closed']) });
-    expect(obligation.accountIds).toEqual(['closed']);
   });
 
   describe('PFU vs barème (TGLA-188)', () => {

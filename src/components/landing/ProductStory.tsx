@@ -87,7 +87,7 @@ export const ProductStory: React.FC = () => {
                     isActive ? 'lg:opacity-100' : 'lg:opacity-40'
                   }`}
                 >
-                  <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center mb-4">
                     <Icon size={20} />
                   </div>
                   <h3 className="text-xl sm:text-2xl font-bold text-primary tracking-tight mb-3">{label(step.key)}</h3>
@@ -152,7 +152,7 @@ export const ProductStory: React.FC = () => {
                     onClick={() => goTo(index)}
                     aria-label={label(step.key)}
                     aria-current={index === active ? 'step' : undefined}
-                    className={`relative z-10 w-3 h-3 rounded-full border-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    className={`relative z-10 w-3 h-3 rounded-full border-2 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${
                       index <= active ? 'bg-brand border-brand' : 'bg-card border-strong'
                     }`}
                   />

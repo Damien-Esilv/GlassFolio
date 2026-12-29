@@ -45,7 +45,7 @@ describe('AI answers in the interface language', () => {
 
   it('keeps answering in French for a French interface', async () => {
     const messages = await aiService.sendMessage('Fais-moi un résumé de mon patrimoine', { language: 'fr', currency: 'EUR' });
-    expect(messages[messages.length - 1].content).toContain('Synthèse de votre Portefeuille');
+    expect(messages[messages.length - 1].content).toContain('Synthèse de votre portefeuille');
   });
 
   it('sends the LLM a system prompt in the interface language', async () => {
@@ -65,6 +65,25 @@ describe('AI answers in the interface language', () => {
     aiService.rejectAction(proposal!.id, { language: 'en' });
     const last = aiService.getMessages()[aiService.getMessages().length - 1];
     expect(last.content).toBe(i18n.t('ai:service.actionRejected', { lng: 'en' }));
-    expect(last.content).toContain('declined');
+    expect(last.content).toContain('Declined');
+  });
+});
+
+describe('the demo assistant on taxes', () => {
+  const answer = (result: unknown, language: 'en' | 'fr' = 'en') =>
+    new MockProvider(false).sendMessage([{ id: '1', role: 'tool', toolName: 'get_tax_summary', content: JSON.stringify(result), timestamp: '' }], [], '', language);
+
+  it('repeats the figures of the report and says when some are incomplete', async () => {
+    const { content } = await answer({
+      success: true, taxYear: '2025-26', currency: 'GBP', calculation: [{ label: 'Estimated tax', amount: 360 }], pointsToCheck: { blocking: 1, warning: 0, info: 2 }, disclaimer: 'Not advice.',
+    });
+    expect(content).toContain('Tax of 2025-26');
+    expect(content).toContain('- **Estimated tax:** 360 GBP');
+    expect(content).toContain('1 point must be settled');
+    expect(content).toContain('Not advice.');
+  });
+
+  it('asks for the tax country when none is chosen', async () => {
+    expect((await answer({ success: false, error: 'profile_missing' }, 'fr')).content).toContain('dans quel pays vous payez vos impôts');
   });
 });

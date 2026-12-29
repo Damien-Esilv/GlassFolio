@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Achievement } from '../types';
 import { useEntranceAnimation } from '../hooks/useEntranceAnimation';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
+import { badgeColorClasses } from '../constants/namedColors';
 import { 
     Trophy, 
     Wallet, 
@@ -69,17 +70,7 @@ const AchievementBadgeComponent: React.FC<AchievementBadgeProps> = ({
 
     const Icon = getIcon();
 
-    let colorClass = 'text-secondary bg-subtle';
-    let progressColor = 'bg-brand/50';
-
-    if (ach.unlocked) {
-        if (ach.color === 'indigo') { colorClass = 'text-accent-indigo bg-accent-indigo/10'; progressColor = 'bg-accent-indigo'; }
-        else if (ach.color === 'blue') { colorClass = 'text-accent-blue bg-accent-blue/10'; progressColor = 'bg-accent-blue'; }
-        else if (ach.color === 'emerald') { colorClass = 'text-positive bg-positive-subtle'; progressColor = 'bg-positive'; }
-        else if (ach.color === 'orange') { colorClass = 'text-accent-amber bg-accent-amber/10'; progressColor = 'bg-accent-amber'; }
-        else if (ach.color === 'rose') { colorClass = 'text-accent-rose bg-accent-rose/10'; progressColor = 'bg-accent-rose'; }
-        else { colorClass = 'text-brand bg-brand/10'; progressColor = 'bg-brand'; }
-    }
+    const { solid: progressColor, tint: colorClass } = badgeColorClasses(ach.color, ach.unlocked);
 
     const badgeTitle = ach.badgeKey 
         ? t(`gamification:badges.${ach.badgeKey}.title`, { defaultValue: ach.title })
@@ -88,13 +79,13 @@ const AchievementBadgeComponent: React.FC<AchievementBadgeProps> = ({
     return (
         <div className="relative group w-full">
             <div
-                className={`relative flex flex-col items-center justify-between p-4 rounded-xl border transition-all duration-300 text-left w-full ${
+                className={`relative flex flex-col items-center justify-between p-4 rounded-xl border transition-colors duration-300 text-left w-full ${
                     compact ? 'min-h-[140px]' : 'p-6'
                 } ${
                     ach.unlocked 
-                        ? 'bg-card border-border hover:border-strong shadow-sm' 
+                        ? 'bg-card border-border hover:border-strong' 
                         : 'bg-subtle/40 border-subtle opacity-70 hover:opacity-100'
-                } ${onClick ? 'hover:scale-[1.02] cursor-pointer' : ''}`}
+                } ${onClick ? 'cursor-pointer' : ''}`}
                 onClick={onClick}
                 role={onClick ? 'button' : undefined}
                 tabIndex={onClick ? 0 : undefined}
@@ -114,13 +105,13 @@ const AchievementBadgeComponent: React.FC<AchievementBadgeProps> = ({
                             onTogglePin(e);
                         }}
                         title={isPinned ? t('gamification:unpinBadge') : t('gamification:pinBadge')}
-                        className={`absolute top-3 right-3 p-1.5 rounded-lg transition-all ${
+                        className={`absolute top-3 right-3 p-1.5 rounded-lg transition-colors ${
                             isPinned 
                                 ? 'text-brand bg-brand/10 opacity-100' 
                                 : 'text-tertiary hover:text-primary opacity-0 group-hover:opacity-100 hover:bg-subtle'
                         }`}
                     >
-                        <Pin size={13} className={isPinned ? 'fill-current' : ''} />
+                        <Pin size={14} className={isPinned ? 'fill-current' : ''} />
                     </button>
                 )}
 
@@ -133,7 +124,7 @@ const AchievementBadgeComponent: React.FC<AchievementBadgeProps> = ({
                     <h3 className="font-bold text-primary text-xs leading-tight truncate w-full" title={badgeTitle}>
                         {badgeTitle}
                     </h3>
-                    <p className="text-[10px] text-tertiary mt-0.5 font-medium">
+                    <p className="text-xs text-tertiary mt-0.5 font-medium">
                         {t('gamification:level')} {ach.currentLevel}
                     </p>
                 </div>
@@ -141,7 +132,7 @@ const AchievementBadgeComponent: React.FC<AchievementBadgeProps> = ({
                 {/* Progress Bar */}
                 <div className="w-full bg-subtle h-1.5 rounded-full overflow-hidden mt-3 shrink-0">
                     <div 
-                        className={`h-full transition-all ${progressColor}`} 
+                        className={`h-full transition-[width,height] ${progressColor}`} 
                         style={{ width: `${entered ? progressPercent : 0}%`, transitionDuration: `${ANIMATION_DURATION_MS}ms`, transitionTimingFunction: ANIMATION_EASING }} 
                     />
                 </div>

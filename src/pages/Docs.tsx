@@ -14,8 +14,8 @@ const sectionTitle = 'text-2xl font-bold tracking-tight text-primary mb-3';
 const subTitle = 'text-lg font-bold text-primary mb-2';
 const paragraph = 'text-base text-secondary leading-relaxed';
 const linkButton =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary';
-const badge = 'shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full border';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold px-5 py-3 rounded-xl transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary';
+const badge = 'shrink-0 text-xs font-medium px-2 py-0.5 rounded-full border';
 
 const NEEDS = ['a', 'b', 'c', 'd'] as const;
 const LIMITS = ['a', 'b', 'c'] as const;
@@ -36,8 +36,8 @@ const Docs: React.FC = () => {
       intro={t('docs:intro')}
       actions={
         <>
-          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={`${linkButton} bg-primary hover:bg-primary-hover text-white shadow-lg`}>
-            <Github size={17} />
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={`${linkButton} bg-primary hover:bg-primary-hover text-on-primary`}>
+            <Github size={16} />
             <span>{t('about:links.repo')}</span>
           </a>
           <Link to={buildPublicPagePath('/self-host')} className={`${linkButton} bg-subtle hover:bg-card-hover border border-subtle text-primary`}>
@@ -125,7 +125,7 @@ const Docs: React.FC = () => {
           {MCP_TOOLS.map((tool) => (
             <li key={tool.name} className="px-4 py-3 sm:flex sm:items-baseline sm:gap-4">
               <code className="block sm:w-72 shrink-0 font-mono text-[13px] font-semibold text-brand break-all">{tool.name}</code>
-              <span className="block flex-1 text-sm text-secondary leading-relaxed">{tool.description}</span>
+              <span className="block flex-1 min-w-0 wrap-anywhere text-sm text-secondary leading-relaxed">{tool.description}</span>
               <span className={`${badge} mt-2 sm:mt-0 inline-block ${tool.needsApproval ? 'bg-warning/15 text-warning border-warning/30' : 'bg-subtle text-secondary border-subtle'}`}>
                 {t(tool.needsApproval ? 'docs:tools.needsApproval' : 'docs:tools.readOnly')}
               </span>

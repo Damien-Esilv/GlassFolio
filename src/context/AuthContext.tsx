@@ -1,7 +1,7 @@
 import { languageFromPath } from '../config/publicRoutes';
 import { getSyncedPublicLanguage } from '../services/storage/publicPreferencesSync';
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
-import { User, UserPreferences } from '../types';
+import type { FiscalProfile, User, UserPreferences } from '../types';
 import { userRepository } from '../services/repositories';
 import { vaultService } from '../services/security/vaultService';
 import { authService } from '../services/security/authService';
@@ -13,13 +13,14 @@ import {
   getSyncedPublicTheme,
   setSyncedPublicTheme,
   setSyncedPublicLanguage,
-  applyPublicDomTheme,
+  applyDomTheme,
 } from '../services/storage/publicPreferencesSync';
 
 import { consumeUrlBootstrapParams } from '../config/urlBootstrap';
 import { demoAvailability } from '../services/demoAvailability';
 import { getLocalVaultProvider } from '../services/storage/storageFactory';
 import { isDemoAccount } from '../services/security/demoAccount';
+import { FISCAL_PROFILE_CHANGED_EVENT } from '../services/tax/fiscalProfileEvent';
 
 interface AuthContextType {
   user: User | null;
@@ -97,6 +98,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     userRef.current = user;
   }, [user]);
 
+  // An AI tool the user approved changed the tax profile: the pages must not keep the former one (TGLA-366)
+  useEffect(() => {
+    const onFiscalProfileChanged = (event: Event): void => {
+      const { detail: fiscalProfile } = event as CustomEvent<FiscalProfile>;
+      setUser(current => (current ? { ...current, preferences: { ...current.preferences, fiscalProfile } as User['preferences'] } : current));
+    };
+    window.addEventListener(FISCAL_PROFILE_CHANGED_EVENT, onFiscalProfileChanged);
+    return () => window.removeEventListener(FISCAL_PROFILE_CHANGED_EVENT, onFiscalProfileChanged);
+  }, []);
+
   /** Signs the user in only once nothing is pending (second factor, signup completion). */
   const applyAuthResult = (res: AuthResult): AuthResult => {
     if (res.requiresTwoFactor) {
@@ -121,7 +132,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const parsedUser = { ...storedUser };
         // Ensure preferences exist (for legacy data)
         if (!parsedUser.preferences) {
-          parsedUser.preferences = { theme: 'night', currency: 'EUR', notifications: true, language: 'fr', dateFormat: 'DD/MM/YYYY' };
+          parsedUser.preferences = { theme: 'light', currency: 'EUR', notifications: true, language: 'fr', dateFormat: 'DD/MM/YYYY' };
         }
         if (!parsedUser.preferences.language) {
           parsedUser.preferences.language = 'en';
@@ -171,7 +182,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (bootstrappedTheme || bootstrappedLang) {
               storedUser.preferences = {
                 ...storedUser.preferences,
-                theme: bootstrappedTheme || storedUser.preferences?.theme || 'night',
+                theme: bootstrappedTheme || storedUser.preferences?.theme || 'light',
                 language: bootstrappedLang || storedUser.preferences?.language || 'fr',
                 currency: storedUser.preferences?.currency || 'EUR',
                 notifications: storedUser.preferences?.notifications ?? true,
@@ -190,7 +201,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (storedUser) {
               storedUser.preferences = {
                 ...storedUser.preferences,
-                theme: bootstrappedTheme || storedUser.preferences?.theme || 'night',
+                theme: bootstrappedTheme || storedUser.preferences?.theme || 'light',
                 language: bootstrappedLang || storedUser.preferences?.language || 'fr',
                 currency: storedUser.preferences?.currency || 'EUR',
                 notifications: storedUser.preferences?.notifications ?? true,
@@ -212,7 +223,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Theme Effect
   useEffect(() => {
-    const root = document.documentElement;
     const fallbackTheme = getSyncedPublicTheme();
 
     // Determine theme preference
@@ -224,24 +234,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       theme = systemDark ? 'night' : 'light';
     }
 
-    // Apply Data Attribute for CSS Variables
-    root.setAttribute('data-theme', theme);
-
-    // Toggle 'dark' class for Tailwind utilities
-    if (theme === 'light') {
-      root.classList.remove('dark');
-    } else {
-      root.classList.add('dark');
-    }
+    // data-theme (CSS variables) and the 'dark' class (Tailwind utilities)
+    applyDomTheme(theme);
 
     // System listener for auto-switching
     if (user?.preferences?.theme === 'system') {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
       const handleChange = (e: MediaQueryListEvent) => {
-        const newTheme = e.matches ? 'night' : 'light';
-        root.setAttribute('data-theme', newTheme);
-        if (newTheme === 'light') root.classList.remove('dark');
-        else root.classList.add('dark');
+        applyDomTheme(e.matches ? 'night' : 'light');
       };
       mediaQuery.addEventListener('change', handleChange);
       return () => mediaQuery.removeEventListener('change', handleChange);
@@ -384,7 +384,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     authService.signOut().catch(err => console.error('Error locking vault on logout', err));
     // Apply synced public base theme
     const storedPublicTheme = getSyncedPublicTheme();
-    applyPublicDomTheme(storedPublicTheme);
+    applyDomTheme(storedPublicTheme);
   }, []);
 
   const lockVault = async () => {
@@ -424,7 +424,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       updatedUser.preferences = {
         ...(base.preferences || {}),
         ...preferences,
-        theme: preferences.theme ?? base.preferences?.theme ?? 'night',
+        theme: preferences.theme ?? base.preferences?.theme ?? 'light',
         currency: preferences.currency ?? base.preferences?.currency ?? 'EUR',
         notifications: preferences.notifications ?? base.preferences?.notifications ?? true,
         language: preferences.language ?? base.preferences?.language ?? 'en',

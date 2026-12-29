@@ -40,7 +40,7 @@ const settle = async (ms = ENTRANCE_DELAY_MS + MAX_STAGGER_STEPS * STAGGER_DELAY
 
 /** The cards of a tab: elements that fade and grow in with the common clock. */
 const revealed = (root: HTMLElement): HTMLElement[] =>
-  Array.from(root.querySelectorAll<HTMLElement>('div.transition-all')).filter(el => el.style.transitionDuration === `${ANIMATION_DURATION_MS}ms` && el.style.opacity !== '');
+  Array.from(root.querySelectorAll<HTMLElement>('div.transition-\[width\,height\]')).filter(el => el.style.transitionDuration === `${ANIMATION_DURATION_MS}ms` && el.style.opacity !== '');
 
 const renderTab = (tab: string) =>
   render(<MemoryRouter initialEntries={[`/progress?tab=${tab}`]}><Progress /></MemoryRouter>);
@@ -77,7 +77,7 @@ describe('Progress tabs all animate with the common clock', () => {
 
   it('the quests, which were not animated, count their progress and grow their bar', async () => {
     const { container } = renderTab('quests');
-    const bar = () => container.querySelector<HTMLElement>('div.h-full.transition-all[style*="width"]')!;
+    const bar = () => container.querySelector<HTMLElement>('div.h-full[style*="width"]')!;
     expect(bar().style.width).toBe('0%');
     await settle();
     expect(bar().style.width).toBe('40%'); // 2 of 5
@@ -86,14 +86,14 @@ describe('Progress tabs all animate with the common clock', () => {
 
   it('goal modal opens instantly without fade-in animation', async () => {
     render(<MemoryRouter initialEntries={['/progress?tab=goals&action=new']}><Progress /></MemoryRouter>);
-    const backdrop = document.querySelector('.fixed.inset-0.z-\\[100000\\]');
+    const backdrop = document.querySelector('.fixed.inset-0.z-100000');
     expect(backdrop).not.toBeNull();
     expect(backdrop?.classList.contains('animate-fade-in')).toBe(false);
   });
 
   it('achievement modal opens instantly without fade-in animation', async () => {
     render(<MemoryRouter initialEntries={['/progress?tab=achievements&openId=a1']}><Progress /></MemoryRouter>);
-    const backdrop = document.querySelector('.fixed.inset-0.z-\\[100000\\]');
+    const backdrop = document.querySelector('.fixed.inset-0.z-100000');
     expect(backdrop).not.toBeNull();
     expect(backdrop?.classList.contains('animate-fade-in')).toBe(false);
   });

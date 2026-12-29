@@ -34,12 +34,12 @@ const Roadmap: React.FC = () => {
           >
             <span
               aria-hidden="true"
-              className={`absolute -left-[7px] top-1.5 w-3.5 h-3.5 rounded-full border-2 ${
+              className={`absolute left-[-7px] top-1.5 w-3.5 h-3.5 rounded-full border-2 ${
                 item.status === 'inProgress' ? 'bg-brand border-brand' : 'bg-card border-strong'
               }`}
             />
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${STATUS_STYLE[item.status]}`}>
+              <span className={`px-2.5 py-0.5 rounded-full border text-xs font-semibold ${STATUS_STYLE[item.status]}`}>
                 {t(`roadmap:status.${item.status}`)}
               </span>
               <span className="text-xs font-semibold text-tertiary">{t(`roadmap:horizon.${item.horizon}`)}</span>

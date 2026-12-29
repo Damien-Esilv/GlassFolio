@@ -8,9 +8,10 @@
   "bell": {
     "ariaLabel": "Notifications",
     "empty": "Aucune notification",
-    "emptyDesc": "Vous êtes à jour ! Vos alertes intelligentes apparaîtront ici.",
+    "emptyDesc": "Rien de nouveau. Les alertes apparaîtront ici.",
     "allTab": "Toutes",
     "unreadTab": "Non lues",
+    "unread": "Non lue",
     "markAllAsRead": "Tout marquer comme lu",
     "viewAll": "Voir tout le centre de notifications",
     "deleteAlert": "Supprimer la notification",
@@ -37,14 +38,16 @@
     "statusAll": "Toutes",
     "statusUnread": "Non lues uniquement",
     "clearRead": "Nettoyer les lues",
-    "clearReadConfirm": "Supprimer toutes les notifications lues ?"
+    "clearReadConfirm": "Supprimer toutes les notifications lues ?",
+    "cashflow": "Cash flow"
   },
   "categories": {
     "portfolio": "Patrimoine",
     "fiscal": "Fiscalité",
     "goals": "Objectifs",
     "security": "Sécurité",
-    "system": "Système"
+    "system": "Système",
+    "cashflow": "Cash flow"
   },
   "rules": {
     "title": "Règles d'alertes personnalisées",
@@ -112,19 +115,120 @@
     "plAbove": "La plus-value latente de {{symbol}} ({{percent, number(maximumFractionDigits: 1)}} %) dépasse {{threshold, number(maximumFractionDigits: 1)}} %.",
     "plBelow": "Le résultat latent de {{symbol}} ({{percent, number(maximumFractionDigits: 1)}} %) est sous le seuil de {{threshold, number(maximumFractionDigits: 1)}} %.",
     "dormantCashTitle": "Liquidités dormantes élevées",
-    "dormantCash": "{{percent, number(maximumFractionDigits: 1)}} % de votre patrimoine ({{amount}} {{currency}}) n'est pas investi. Pensez à le déployer selon votre allocation cible.",
-    "fiscalDeadlineTitle": "Échéance fiscale : {{department}}",
-    "fiscalDeadline_one": "Date limite de télédéclaration le {{deadline}} (dans {{count}} jour).",
-    "fiscalDeadline_other": "Date limite de télédéclaration le {{deadline}} (dans {{count}} jours).",
+    "dormantCash": "{{percent, number(maximumFractionDigits: 1)}} % de votre patrimoine ({{amount}}) n'est pas investi. Pensez à le déployer selon votre allocation cible.",
+    "taxFilingTitle": "Déclaration de revenus {{year}}",
+    "taxFiling": "Elle est à faire en ligne au plus tard le {{deadline}}.",
     "goalReachedTitle": "Objectif atteint : {{goal}}",
-    "goalReached": "Félicitations ! Vous avez atteint votre objectif de {{target}} {{currency}}.",
+    "goalReached": "Vous avez atteint votre objectif de {{target}}.",
     "questRewardTitle": "Récompense de quête disponible",
-    "questReward": "Votre quête est complétée ! Réclamez vos +{{xp}} XP.",
+    "questReward": "Votre quête est terminée : réclamez vos +{{xp}} XP.",
     "budgetOverTitle": "Budget dépassé",
-    "budgetOver": "{{category}} : {{spent}} {{currency}} dépensés ce mois-ci, au-delà du plafond de {{limit}} {{currency}}.",
+    "budgetOver": "{{category}} : {{spent}} dépensés ce mois-ci, au-delà du plafond de {{limit}}.",
     "newSubscriptionTitle": "Nouvel abonnement détecté",
-    "newSubscription": "{{merchant}} revient régulièrement : {{amount}} {{currency}} à chaque fois.",
+    "newSubscription": "{{merchant}} revient régulièrement : {{amount}} à chaque fois.",
     "priceRiseTitle": "Hausse de prix",
-    "priceRise": "{{merchant}} a augmenté de {{percent}} % : {{amount}} {{currency}} désormais."
+    "priceRise": "{{merchant}} a augmenté de {{percent}} % : {{amount}} désormais.",
+    "revaluationTitle": "Une valeur à mettre à jour",
+    "revaluation_one": "{{asset}} a été évalué il y a {{count}} mois.",
+    "revaluation_other": "{{asset}} a été évalué il y a {{count}} mois.",
+    "revaluationUpdate": "Mettre à jour",
+    "stonesValueTitle": "Des pierres sans valeur",
+    "stonesValue": "{{asset}} ne compte que son métal : ajoutez la valeur de ses pierres.",
+    "renegotiationTitle": "Renégociation à étudier",
+    "renegotiation": "{{loan}} : environ {{gain}} d'économie à {{rate, number(minimumFractionDigits: 2)}} %, frais déduits.",
+    "taxOpeningTitle": "Déclaration de revenus {{year}} ouverte",
+    "taxOpening": "Vous pouvez la préparer dès maintenant et l'envoyer jusqu'au {{deadline}}.",
+    "rentMissingTitle": "Loyer non reçu",
+    "rentMissing": "{{property}} : {{amount}} étaient attendus le {{deadline}}. Dites ce qui s'est passé."
+  },
+  "quickActions": {
+    "revaluation_keep": "Garder la valeur",
+    "revaluation_off": "Ne plus me rappeler",
+    "failed": "L'action n'a pas abouti. Ouvrez l'actif pour le mettre à jour."
+  },
+  "security": {
+    "action": "Voir la sécurité",
+    "login_failed": {
+      "title": "Échecs de connexion",
+      "message_one": "{{count}} tentative échouée d’ouverture de votre compte. Si ce n’était pas vous, changez votre mot de passe.",
+      "message_other": "{{count}} tentatives échouées d’ouverture de votre compte. Si ce n’était pas vous, changez votre mot de passe."
+    },
+    "lockout_triggered": {
+      "title": "Connexion bloquée",
+      "message": "Trop d’essais erronés : la connexion a été suspendue un moment."
+    },
+    "password_changed": {
+      "title": "Mot de passe modifié",
+      "message": "Votre mot de passe a été modifié. Si ce n’était pas vous, utilisez tout de suite votre clé de secours."
+    },
+    "password_reset_requested": {
+      "title": "Réinitialisation demandée",
+      "message": "Un lien de réinitialisation du mot de passe a été demandé pour votre compte."
+    },
+    "totp_enabled": {
+      "title": "Double authentification activée",
+      "message": "Un code de votre application d’authentification est désormais demandé à la connexion."
+    },
+    "totp_disabled": {
+      "title": "Double authentification désactivée",
+      "message": "Une application d’authentification a été retirée de votre compte."
+    },
+    "passkey_registered": {
+      "title": "Clé d’accès ajoutée",
+      "message": "Une nouvelle clé d’accès peut désormais ouvrir votre compte."
+    },
+    "passkey_deleted": {
+      "title": "Clé d’accès supprimée",
+      "message": "Une clé d’accès a été retirée de votre compte."
+    },
+    "recovery_key_used": {
+      "title": "Clé de secours utilisée",
+      "message": "Votre clé de secours a servi à réinitialiser votre mot de passe."
+    },
+    "recovery_key_rotated": {
+      "title": "Nouvelle clé de secours",
+      "message": "Une nouvelle clé de secours a été créée ; l’ancienne ne fonctionne plus."
+    },
+    "email_change_requested": {
+      "title": "Changement d’e-mail demandé",
+      "message": "Un changement de l’adresse e-mail du compte attend sa confirmation."
+    },
+    "email_change_completed": {
+      "title": "Adresse e-mail modifiée",
+      "message": "Votre compte utilise désormais une nouvelle adresse e-mail."
+    },
+    "dek_rotated": {
+      "title": "Clé de chiffrement renouvelée",
+      "message": "Vos données ont été chiffrées à nouveau avec une nouvelle clé."
+    },
+    "account_conflict_blocked": {
+      "title": "Autre compte bloqué",
+      "message": "Une connexion à un autre compte a été arrêtée sur cet appareil."
+    },
+    "data_exported": {
+      "title": "Données exportées",
+      "message": "Une copie de vos données a été téléchargée depuis cet appareil."
+    },
+    "sessions_revoked": {
+      "title": "Autres appareils déconnectés",
+      "message": "Toutes les autres sessions de votre compte ont été fermées."
+    },
+    "new_device_sign_in": {
+      "title": "Connexion depuis un nouvel appareil",
+      "message": "Votre compte a été ouvert depuis un appareil jamais vu auparavant."
+    },
+    "notMeAction": "Ce n’était pas moi ?"
+  },
+  "demo": {
+    "mappingTitle": "Titres à vérifier",
+    "mapping": "{{number}} opérations importées ne sont pas reliées à un titre. Vérifiez-les.",
+    "dividendTitle": "Dividende reçu",
+    "dividend": "{{symbol}} vous a versé {{amount}} de dividendes."
+  },
+  "release": {
+    "title": "GlassFolio {{version}} est disponible",
+    "message_one": "{{count}} nouveauté dans cette version : découvrez-la.",
+    "message_other": "{{count}} nouveautés dans cette version : découvrez-les.",
+    "action": "Voir les nouveautés"
   }
 }

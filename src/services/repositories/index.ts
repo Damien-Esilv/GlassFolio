@@ -1,3 +1,4 @@
+import { normalizeThemeKey } from '../../constants/themeCatalog';
 import { Transaction, Position, FinancialGoal, AssetGroup, User } from '../../types/domain';
 import { ITransactionRepository } from './contracts/ITransactionRepository';
 import { IPortfolioRepository } from './contracts/IPortfolioRepository';
@@ -58,7 +59,7 @@ export const transactionRepository = {
 export const portfolioRepository = {
   getPositions: (): Promise<Position[]> => activeRepositories.portfolio.getPositions(),
   savePositions: (positions: Position[]): Promise<void> => activeRepositories.portfolio.savePositions(positions),
-  updatePosition: (id: string, updates: Partial<Position>): Promise<Position> => activeRepositories.portfolio.updatePosition(id, updates),
+  updatePosition: (id: string, updates: Partial<Position>): Promise<Position | null> => activeRepositories.portfolio.updatePosition(id, updates),
 };
 
 export const goalRepository = {
@@ -70,7 +71,13 @@ export const goalRepository = {
 };
 
 export const userRepository = {
-  getUser: (): Promise<User | null> => activeRepositories.user.getUser(),
+  /** A profile saved with a theme that no longer exists comes back with its replacement (TGLA-369). */
+  getUser: async (): Promise<User | null> => {
+    const user = await activeRepositories.user.getUser();
+    if (!user?.preferences?.theme) return user;
+    const theme = normalizeThemeKey(user.preferences.theme);
+    return theme === user.preferences.theme ? user : { ...user, preferences: { ...user.preferences, theme } };
+  },
   saveUser: (user: User): Promise<void> => activeRepositories.user.saveUser(user),
   clearUser: (): Promise<void> => activeRepositories.user.clearUser(),
 };

@@ -7,7 +7,7 @@
  *   - evaluateSmartAlerts (multi-domain smart engine: portfolio rules, dormant cash, fiscal deadlines, goal achievement, unclaimed quests, and deduplication)
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Alert, AlertRule, Position, FinancialGoal, GamificationQuest } from '../../../src/types';
 
 vi.mock('../../../src/services/db', () => {
@@ -33,16 +33,6 @@ vi.mock('../../../src/services/db', () => {
     delay: vi.fn().mockResolvedValue(undefined),
   };
 });
-
-vi.mock('../../../src/services/fiscal/taxCalendarService', () => ({
-  getEffectiveCalendar: vi.fn().mockReturnValue({}),
-  getUserFiscalDeadline: vi.fn().mockReturnValue({
-    departmentName: 'Paris (75)',
-    userDeadline: '05/06/2026',
-    daysRemaining: 14,
-    userZone: 'zone_3',
-  }),
-}));
 
 import { alertService } from '../../../src/services/alertService';
 import { db } from '../../../src/services/db';
@@ -253,6 +243,25 @@ describe('alertService', () => {
       expect(res.newAlerts.some((a) => a.title === 'BTC Target Reached')).toBe(true);
     });
 
+    it('warns once a day for a rule that fired on another day, however many times it is checked', async () => {
+      const rule: AlertRule = { id: 'rule-btc', name: 'BTC Target Reached', metric: 'price_above', symbol: 'BTC', threshold: 60000, enabled: true, createdAt: '2026-05-01T00:00:00.000Z', lastTriggeredAt: '2026-05-02T08:00:00.000Z' };
+      mockDb.__setMockState([], [rule]);
+      const check = async (): Promise<number> => (await alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000 })).newAlerts.filter((a) => a.title === 'BTC Target Reached').length;
+
+      expect(await check()).toBe(1);
+      expect(await check()).toBe(0);
+    });
+
+    it('does not repeat an alert when two checks run at the same time', async () => {
+      mockDb.__setMockState([], []);
+      const check = () => alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000 });
+      const [first, second] = await Promise.all([check(), check()]);
+
+      const dormant = [...first.newAlerts, ...second.newAlerts].filter((a) => a.messageKey === 'notifications:engine.dormantCash');
+      expect(dormant).toHaveLength(1);
+      expect((await alertService.getAlerts()).filter((a) => a.messageKey === 'notifications:engine.dormantCash')).toHaveLength(1);
+    });
+
     it('triggers dormant cash alert when cash ratio exceeds threshold', async () => {
       // 35,000 cash out of 100,000 = 35% > default 25%
       mockDb.__setMockState([], []);
@@ -267,17 +276,38 @@ describe('alertService', () => {
       expect(cashAlert?.params?.percent).toBeCloseTo(35);
     });
 
-    it('triggers fiscal deadline alert when within 30 days', async () => {
-      mockDb.__setMockState([], []);
+    describe('tax return deadline', () => {
+      const taxAlerts = async (day: string, fiscalProfile: Record<string, unknown> | undefined) => {
+        vi.useFakeTimers({ now: new Date(`${day}T10:00:00Z`), toFake: ['Date'] });
+        const res = await alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000, preferences: { fiscalProfile } as never });
+        return res.newAlerts.filter((a) => a.category === 'fiscal');
+      };
+      beforeEach(() => { mockDb.__setMockState([], []); });
+      afterEach(() => { vi.useRealTimers(); });
 
-      const res = await alertService.evaluateSmartAlerts({
-        positions: mockPositions,
-        totalPortfolioValue: 100000,
+      it('warns a month before, then again in the last week', async () => {
+        const france = { jurisdiction: 'FR', subdivisionId: '75' };
+        expect(await taxAlerts('2026-03-20', france)).toEqual([]);
+        expect(await taxAlerts('2026-05-10', france)).toEqual([
+          expect.objectContaining({ type: 'info', titleKey: 'notifications:engine.taxFilingTitle', messageKey: 'notifications:engine.taxFiling', params: { year: '2025', deadline: '2026-06-04' }, actionUrl: '/tax/prepare?year=2025' }),
+        ]);
+        expect(await taxAlerts('2026-05-12', france)).toEqual([]);
+        expect(await taxAlerts('2026-05-30', france)).toEqual([expect.objectContaining({ type: 'warning' })]);
       });
 
-      const fiscalAlert = res.newAlerts.find((a) => a.category === 'fiscal');
-      expect(Boolean(fiscalAlert)).toBe(true);
-      expect(fiscalAlert?.titleKey).toBe('notifications:engine.fiscalDeadlineTitle');
+      it('says when the online return opens, once', async () => {
+        const france = { jurisdiction: 'FR', subdivisionId: '75' };
+        expect(await taxAlerts('2026-04-20', france)).toEqual([
+          expect.objectContaining({ type: 'info', titleKey: 'notifications:engine.taxOpeningTitle', messageKey: 'notifications:engine.taxOpening', params: { year: '2025', deadline: '2026-06-04' }, actionUrl: '/tax/prepare?year=2025' }),
+        ]);
+        expect(await taxAlerts('2026-04-25', france)).toEqual([]);
+      });
+
+      it('follows the calendar of the tax country, and guesses none', async () => {
+        expect(await taxAlerts('2026-05-10', { jurisdiction: 'UK' })).toEqual([]);
+        expect(await taxAlerts('2027-01-10', { jurisdiction: 'UK' })).toEqual([expect.objectContaining({ params: { year: '2025-26', deadline: '2027-01-31' } })]);
+        expect(await taxAlerts('2026-05-10', undefined)).toEqual([]);
+      });
     });
 
     it('triggers goal completion alert when goal reaches 100%', async () => {

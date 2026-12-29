@@ -52,7 +52,7 @@ describe('<LegalCenter /> Suite', () => {
 
     expect(screen.getByRole('heading', { name: /Privacy Policy \(GDPR\)/i })).toBeTruthy();
     expect(screen.getByText(/Client-Side End-to-End Encrypted \(E2EE\) Architecture/i)).toBeTruthy();
-    expect(screen.getByText(/Yahoo Finance & CoinGecko/i)).toBeTruthy();
+    expect(screen.getByText(/Yahoo Finance, CoinGecko and DefiLlama/i)).toBeTruthy();
     expect(screen.getByText(/Commission Nationale de l'Informatique et des Libertés/i)).toBeTruthy();
   });
 

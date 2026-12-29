@@ -14,6 +14,7 @@ import {
   exportRGPDZip
 } from '../../../src/services/exportService';
 import { appStorage } from '../../../src/services/storage/appStorage';
+import { auditLogService } from '../../../src/services/security/auditLogService';
 import { VAULT_HEADER_KEY } from '../../../src/services/storage/storageKeys';
 
 describe('exportService - objectsToCSV', () => {
@@ -149,12 +150,14 @@ describe('exportService - generateBackupData', () => {
     vi.spyOn(vaultService, 'isUnlocked').mockReturnValue(true);
     // Mock document.createElement & click for downloadFile helper
     const clickMock = vi.fn();
-    const linkMock = { href: '', download: '', click: clickMock };
+    // The shared save helper (saveBlob) hides the link and removes it after the click
+    const linkMock = { href: '', download: '', rel: '', style: {}, click: clickMock, remove: vi.fn() };
     vi.spyOn(document, 'createElement').mockReturnValue(linkMock as any);
     vi.spyOn(document.body, 'appendChild').mockImplementation(() => linkMock as any);
     vi.spyOn(document.body, 'removeChild').mockImplementation(() => linkMock as any);
     global.URL.createObjectURL = vi.fn().mockReturnValue('blob:mock-url');
     global.URL.revokeObjectURL = vi.fn();
+    const recordSpy = vi.spyOn(auditLogService, 'record');
 
     await exportTransactionsCSV();
     expect(clickMock).toHaveBeenCalled();
@@ -176,6 +179,10 @@ describe('exportService - generateBackupData', () => {
     await exportRGPDZip();
     expect(clickMock).toHaveBeenCalled();
     expect(linkMock.download).toContain('glassfolio-data-export-');
+
+    // Each download is logged for the security log and its notification (E27, TGLA-308)
+    const exported = recordSpy.mock.calls.filter(([event]) => event === 'data_exported').map(([, details]) => details);
+    expect(exported).toEqual(['Export: transactions_csv', 'Export: transactions_json', 'Export: backup_json', 'Export: gdpr_archive']);
   });
 
   it('refuses to export a locked vault, which would read as an empty account (TGLA-188)', async () => {

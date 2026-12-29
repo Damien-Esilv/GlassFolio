@@ -6,7 +6,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Bot, Search, Sparkles } from 'lucide-react';
+import { Bot, Search, Tag } from 'lucide-react';
 import { askAssistant } from '../../services/ai/assistantRequests';
 import { cashflowService } from '../../services/cashflow/cashflowService';
 import { cashflowCategoryService } from '../../services/cashflow/cashflowCategoryService';
@@ -22,7 +22,7 @@ import { CASHFLOW_ROLE_TOKENS } from '../../constants/cashflowPalette';
 import { staggerDelayMs } from '../../constants/animations';
 import { useCashflow } from './CashflowLayout';
 
-const card = 'rounded-2xl bg-card shadow-lg border border-border';
+const card = 'rounded-2xl bg-card border border-border';
 const field = 'h-10 px-3 rounded-xl bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary text-sm';
 
 interface PendingRule {
@@ -116,7 +116,7 @@ const CashflowOperations: React.FC = () => {
                         ['out', <CountUpMoney key="out" value={totals.out} labels={labels} />, CASHFLOW_ROLE_TOKENS.expense.cssVar],
                     ] as const).map(([key, value, cssVar]) => (
                         <div key={key} className="rounded-xl bg-subtle border border-subtle px-4 py-3">
-                            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-tertiary">
+                            <p className="flex items-center gap-2 text-xs font-bold text-tertiary">
                                 {cssVar && <ColorDot cssVar={cssVar} />}{t(`cashflow:operations.totals.${key}`)}
                             </p>
                             <p className="text-lg font-bold text-primary tabular-nums">{value}</p>
@@ -124,7 +124,7 @@ const CashflowOperations: React.FC = () => {
                     ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <label className="relative flex-1 min-w-[12rem]">
+                    <label className="relative flex-1 min-w-48">
                         <span className="sr-only">{t('cashflow:operations.search')}</span>
                         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-tertiary" aria-hidden="true" />
                         <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('cashflow:operations.search')} className={`${field} w-full pl-9`} />
@@ -158,9 +158,9 @@ const CashflowOperations: React.FC = () => {
                                 : toSort > 0 ? 'bg-warning/15 text-warning border-warning' : 'bg-subtle text-secondary border-subtle'
                         }`}
                     >
-                        <Sparkles size={14} /> {t('cashflow:operations.uncategorizedOnly')}
+                        <Tag size={14} /> {t('cashflow:operations.uncategorizedOnly')}
                         {toSort > 0 && !uncategorizedOnly && (
-                            <span className="min-w-5 h-5 px-1.5 rounded-full bg-warning text-white text-[11px] font-bold flex items-center justify-center tabular-nums">{toSort}</span>
+                            <span className="min-w-5 h-5 px-1.5 rounded-full bg-warning text-white text-xs font-bold flex items-center justify-center tabular-nums">{toSort}</span>
                         )}
                     </button>
                 </div>
@@ -168,14 +168,14 @@ const CashflowOperations: React.FC = () => {
                 {uncategorizedOnly && (
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-subtle border border-subtle px-4 py-3">
                         <p className="flex items-center gap-2 text-sm text-primary font-semibold">
-                            <Sparkles size={16} className="text-brand" aria-hidden="true" />
+                            <Tag size={16} className="text-brand" aria-hidden="true" />
                             {visible.length > 0 ? t('cashflow:operations.toCategoriseCount', { count: visible.length }) : t('cashflow:operations.allCategorised')}
                         </p>
                         {visible.length > 0 && (
                             <button
                                 type="button"
                                 onClick={() => askAssistant(t('cashflow:ai.categorizePrompt'))}
-                                className="flex items-center gap-2 h-9 px-3 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white"
+                                className="flex items-center gap-2 h-9 px-3 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-on-primary"
                             >
                                 <Bot size={14} aria-hidden="true" /> {t('cashflow:actions.categorizeAi')}
                             </button>
@@ -192,7 +192,7 @@ const CashflowOperations: React.FC = () => {
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="text-left text-[11px] uppercase tracking-wider text-tertiary border-b border-subtle">
+                            <tr className="text-left text-xs text-tertiary border-b border-subtle">
                                 <th className="px-4 py-3 font-bold">{t('cashflow:operations.columns.date')}</th>
                                 <th className="px-4 py-3 font-bold">{t('cashflow:operations.columns.label')}</th>
                                 <th className="px-4 py-3 font-bold">{t('cashflow:operations.columns.category')}</th>
@@ -215,7 +215,7 @@ const CashflowOperations: React.FC = () => {
                                             <span className="min-w-0">
                                                 <span className="block font-semibold text-primary truncate max-w-[16rem]">{op.label}</span>
                                                 {op.note && <span className="block text-xs text-tertiary truncate max-w-[16rem]">{op.note}</span>}
-                                                {op.excluded && <span className="text-[10px] font-bold uppercase text-tertiary">{t('cashflow:operations.excludedBadge')}</span>}
+                                                {op.excluded && <span className="text-xs font-bold text-tertiary">{t('cashflow:operations.excludedBadge')}</span>}
                                             </span>
                                         </button>
                                     </td>
@@ -243,7 +243,7 @@ const CashflowOperations: React.FC = () => {
             )}
 
             {pendingRule && (
-                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[min(92vw,32rem)] bg-card border border-border rounded-2xl shadow-2xl p-4 space-y-3" role="dialog" aria-label={t('cashflow:operations.applySimilarTitle')}>
+                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[min(92vw,32rem)] bg-card border border-border rounded-2xl shadow-float p-4 space-y-3" role="dialog" aria-label={t('cashflow:operations.applySimilarTitle')}>
                     <p className="text-sm font-bold text-primary">{t('cashflow:operations.applySimilarTitle')}</p>
                     <p className="text-xs text-secondary">
                         {t('cashflow:operations.applySimilarBody', { merchant: pendingRule.operation.label, category: labels.categoryName(pendingRule.categoryId) })}
@@ -252,7 +252,7 @@ const CashflowOperations: React.FC = () => {
                         <button type="button" onClick={() => setPendingRule(null)} className="px-3 py-2 rounded-xl text-sm font-semibold text-secondary hover:bg-subtle">
                             {t('cashflow:operations.applySimilarNo')}
                         </button>
-                        <button type="button" onClick={() => void confirmRule()} className="px-3 py-2 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary/90">
+                        <button type="button" onClick={() => void confirmRule()} className="px-3 py-2 rounded-xl text-sm font-semibold bg-primary text-on-primary hover:bg-primary/90">
                             {t('cashflow:operations.applySimilarYes')}
                         </button>
                     </div>

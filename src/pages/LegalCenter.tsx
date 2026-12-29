@@ -53,9 +53,18 @@ const COOKIE_ROW_KEYS = [
   'oauthVerifier',
   'marketCaches',
   'assetLookup',
+  'motion',
+  'logoColor',
+  'themeCheat',
+  'accessibility',
+  'immersive',
   'uiState',
   'passkeyRpId',
+  'deviceId',
   'chunkReload',
+  'mcpBridge',
+  'updateCheck',
+  'aiModelsCache',
 ] as const;
 
 type LegalDocKey = 'legalNotice' | 'privacy' | 'terms';
@@ -109,7 +118,7 @@ const LegalDocument: React.FC<{ docKey: LegalDocKey }> = ({ docKey }) => {
           {section.table === 'subprocessors' && (
             <div className="overflow-x-auto rounded-xl border border-subtle">
               <table className="w-full text-xs text-left">
-                <thead className="bg-subtle text-secondary font-bold uppercase tracking-wider">
+                <thead className="bg-subtle text-secondary font-bold">
                   <tr>
                     <th className="py-3 px-4">{t('legal:privacy.subprocessors.headerName')}</th>
                     <th className="py-3 px-4">{t('legal:privacy.subprocessors.headerPurpose')}</th>
@@ -227,9 +236,9 @@ const LegalCenter: React.FC = () => {
                 aria-selected={isActive}
                 type="button"
                 onClick={() => handleTabChange(id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'bg-primary text-white shadow-md shadow-brand/20'
+                    ? 'bg-primary text-on-primary'
                     : 'bg-subtle hover:bg-card-hover text-secondary hover:text-primary border border-subtle'
                 }`}
               >
@@ -241,7 +250,7 @@ const LegalCenter: React.FC = () => {
         </div>
 
         {/* Tab Contents */}
-        <div className="bg-card border border-subtle rounded-2xl p-6 sm:p-10 shadow-xl leading-relaxed text-sm">
+        <div className="bg-card border border-subtle rounded-2xl p-6 sm:p-10 leading-relaxed text-sm">
           {/* TAB 1-3: Mentions légales, Privacy Policy (RGPD), Terms of Use (CGU) */}
           {activeTab === 'legal' && <LegalDocument docKey="legalNotice" />}
           {activeTab === 'privacy' && <LegalDocument docKey="privacy" />}
@@ -266,7 +275,7 @@ const LegalCenter: React.FC = () => {
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-subtle">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-subtle text-secondary font-bold uppercase tracking-wider">
+                    <thead className="bg-subtle text-secondary font-bold">
                       <tr>
                         <th className="py-3 px-4">{t('legal:cookies.tableKey')}</th>
                         <th className="py-3 px-4">{t('legal:cookies.tableCategory')}</th>
@@ -352,7 +361,7 @@ const LegalCenter: React.FC = () => {
                 <button
                   type="button"
                   onClick={resetConsent}
-                  className="px-4 py-2 rounded-xl bg-subtle hover:bg-card-hover text-tertiary hover:text-secondary border border-subtle text-xs font-medium transition-all"
+                  className="px-4 py-2 rounded-xl bg-subtle hover:bg-card-hover text-tertiary hover:text-secondary border border-subtle text-xs font-medium transition-colors"
                 >
                   {t('legal:cookies.resetConsentBtn')}
                 </button>
@@ -397,6 +406,10 @@ const LegalCenter: React.FC = () => {
                   <li className="flex items-start gap-2">
                     <CheckCircle2 size={16} className="text-positive mt-0.5 shrink-0" />
                     <span>{t('legal:accessibility.featMotion')}</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 size={16} className="text-positive mt-0.5 shrink-0" />
+                    <span>{t('legal:accessibility.featMode')}</span>
                   </li>
                 </ul>
               </section>

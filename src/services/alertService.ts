@@ -1,7 +1,15 @@
 import { Alert, AlertRule, AlertRuleMetric, NotificationCategory, UserPreferences, Position, FinancialGoal, GamificationQuest } from '../types/domain';
 import { db, delay } from './db';
-import { getEffectiveCalendar, getUserFiscalDeadline } from './fiscal/taxCalendarService';
 import { cashflowAlertCandidates } from './cashflow/cashflowAlerts';
+import { upcomingFilingDeadline } from './tax/filingDeadline';
+import { taxReminderAlerts } from './tax/reminders/reminderService';
+import { revaluationAlertCandidates } from './portfolio/revaluationReminders';
+import { liabilityAlertCandidates } from './liabilities/liabilityAlerts';
+import { rentAlertCandidates } from './portfolio/rentAlerts';
+
+/** Days before the deadline of a tax return when it is first mentioned, then repeated as a warning */
+const FILING_REMINDER_DAYS = 30;
+const FILING_LAST_DAYS = 7;
 
 function generateId(prefix: string = 'alrt'): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -11,6 +19,8 @@ function generateId(prefix: string = 'alrt'): string {
   globalThis.crypto?.getRandomValues?.(bytes);
   return `${prefix}-${Date.now().toString(36)}-${Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')}`;
 }
+
+const dedupKeysOf = (alerts: readonly Alert[]): Set<string> => new Set(alerts.flatMap(({ dedupKey }) => (dedupKey ? [dedupKey] : [])));
 
 /** Dismissed alerts with a dedupKey stay as hidden tombstones, so the engine never re-creates them. */
 const MAX_TOMBSTONES = 500;
@@ -34,7 +44,6 @@ function dismissAlerts(alerts: Alert[], shouldDismiss: (a: Alert) => boolean): A
 export interface EvaluateAlertsParams {
   positions: Position[];
   totalPortfolioValue: number;
-  taxZone?: string;
   preferences?: UserPreferences;
   goals?: FinancialGoal[];
   quests?: GamificationQuest[];
@@ -197,11 +206,6 @@ export const alertService = {
     const dormantCashThreshold = notifPrefs?.dormantCashThresholdPercent ?? 25;
     const baseCurrency = preferences?.currency || 'EUR';
 
-    const existingAlerts = db.getAlerts();
-    const existingDedupKeys = new Set(
-      existingAlerts.map((a) => a.dedupKey).filter((k): k is string => Boolean(k))
-    );
-
     const generatedCandidates: Alert[] = [];
     const nowIso = new Date().toISOString();
 
@@ -267,7 +271,8 @@ export const alertService = {
 
         if (isTriggered) {
           triggeredRuleIds.add(rule.id);
-          const dedupKey = `rule-${rule.id}-${rule.lastTriggeredAt ? rule.lastTriggeredAt.slice(0, 10) : nowIso.slice(0, 10)}`;
+          // Once a day: the date of the previous alert would let a second one through on the same day
+          const dedupKey = `rule-${rule.id}-${nowIso.slice(0, 10)}`;
           generatedCandidates.push({
             id: generateId('rule-alert'),
             type: rule.metric.includes('below') ? 'warning' : 'info',
@@ -314,30 +319,64 @@ export const alertService = {
       }
     }
 
-    // 2. Fiscal Smart Deadlines Check
+    // 2. The tax return to file, in the user's tax country: when it opens, a month before, then again in the last week
     if (categoryFlags.fiscal) {
-      const currentYear = new Date().getFullYear().toString();
-      const calendar = getEffectiveCalendar(currentYear);
-      const userDept = preferences?.fiscalProfile?.department || '75';
-      const deadlineInfo = getUserFiscalDeadline(calendar, userDept);
+      try {
+        const filing = upcomingFilingDeadline(preferences?.fiscalProfile, nowIso.slice(0, 10));
+        if (filing && filing.daysLeft <= FILING_REMINDER_DAYS) {
+          const lastWeek = filing.daysLeft <= FILING_LAST_DAYS;
+          generatedCandidates.push({
+            id: generateId('fiscal-alert'),
+            type: lastWeek ? 'warning' : 'info',
+            category: 'fiscal',
+            title: `Tax return ${filing.taxYear}`,
+            message: `It must be filed online by ${filing.date}.`,
+            titleKey: 'notifications:engine.taxFilingTitle',
+            messageKey: 'notifications:engine.taxFiling',
+            params: { year: filing.taxYear, deadline: filing.date },
+            date: nowIso,
+            read: false,
+            dedupKey: `smart-tax-filing-${filing.jurisdiction}-${filing.taxYear}-${lastWeek ? 'last-week' : 'month'}`,
+            actionUrl: `/tax/prepare?year=${filing.taxYear}`,
+            actionLabelKey: 'tax:deadlines.prepare',
+          });
+        } else if (filing?.opening && filing.opening <= nowIso.slice(0, 10)) {
+          generatedCandidates.push({
+            id: generateId('fiscal-alert'),
+            type: 'info',
+            category: 'fiscal',
+            title: `Tax return ${filing.taxYear}`,
+            message: `The online return is open until ${filing.date}.`,
+            titleKey: 'notifications:engine.taxOpeningTitle',
+            messageKey: 'notifications:engine.taxOpening',
+            params: { year: filing.taxYear, deadline: filing.date },
+            date: nowIso,
+            read: false,
+            dedupKey: `smart-tax-filing-${filing.jurisdiction}-${filing.taxYear}-opening`,
+            actionUrl: `/tax/prepare?year=${filing.taxYear}`,
+            actionLabelKey: 'tax:deadlines.prepare',
+          });
+        }
+      } catch {
+        // The tax reminder never blocks the other alerts
+      }
+    }
 
-      if (deadlineInfo.daysRemaining >= 0 && deadlineInfo.daysRemaining <= 30) {
-        const urgency = deadlineInfo.daysRemaining <= 7 ? 'warning' : 'info';
-        generatedCandidates.push({
-          id: generateId('fiscal-alert'),
-          type: urgency,
-          category: 'fiscal',
-          title: `Tax deadline: ${deadlineInfo.departmentName}`,
-          message: `Online filing deadline ${deadlineInfo.userDeadline} (in ${deadlineInfo.daysRemaining} days).`,
-          titleKey: 'notifications:engine.fiscalDeadlineTitle',
-          messageKey: 'notifications:engine.fiscalDeadline',
-          params: { department: deadlineInfo.departmentName, deadline: deadlineInfo.userDeadline, count: deadlineInfo.daysRemaining },
-          date: nowIso,
-          read: false,
-          dedupKey: `smart-fiscal-${currentYear}-${deadlineInfo.userZone}`,
-          actionUrl: '/tax/declaration',
-          actionLabelKey: 'tax:deadlines.prepare',
-        });
+    // A change in the family to report, a gift to declare, the notice that arrived, advice that ends with the year (TGLA-404)
+    if (categoryFlags.fiscal) {
+      try {
+        generatedCandidates.push(...await taxReminderAlerts(preferences?.fiscalProfile, dedupKeysOf(db.getAlerts()), nowIso));
+      } catch {
+        // The reminders never block the other alerts
+      }
+    }
+
+    // Values to update: assets valued by hand or estimated, and jewellery stones without a value (E34, TGLA-282)
+    if (categoryFlags.portfolio) {
+      try {
+        generatedCandidates.push(...revaluationAlertCandidates(nowIso));
+      } catch {
+        // The reminders never block the other alerts
       }
     }
 
@@ -347,6 +386,24 @@ export const alertService = {
         generatedCandidates.push(...await cashflowAlertCandidates(baseCurrency, nowIso));
       } catch {
         // The cash flow alerts never block the others
+      }
+    }
+
+    // Rents that did not come (Epic E57)
+    if (categoryFlags.cashflow) {
+      try {
+        generatedCandidates.push(...await rentAlertCandidates(nowIso));
+      } catch {
+        // The rents never block the other alerts
+      }
+    }
+
+    // Loans: renegotiation worth a look at the market rate (Epic E09)
+    if (categoryFlags.portfolio) {
+      try {
+        generatedCandidates.push(...liabilityAlertCandidates(nowIso));
+      } catch {
+        // The loan alerts never block the others
       }
     }
 
@@ -397,6 +454,10 @@ export const alertService = {
         });
       }
     }
+
+    // Read only now: another check, or the user, may have changed the alerts while this one was working
+    const existingAlerts = db.getAlerts();
+    const existingDedupKeys = dedupKeysOf(existingAlerts);
 
     // Filter out candidates that already exist via dedupKey
     const trulyNewAlerts = generatedCandidates.filter(

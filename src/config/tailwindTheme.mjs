@@ -7,9 +7,9 @@
  *   --text-<name>    ->  <name>   in `textColor`        (text-<name>)
  *   --bg-<name>      ->  <name>   in `backgroundColor`  (bg-<name>)
  *   --border-<name>  ->  <name>   in `borderColor`      (border-<name>)
- * Each entry resolves to `color-mix(in srgb, var(--...) calc(<alpha-value> * 100%), transparent)`: the single
- * parent variable decides the color (active theme via data-theme) and Tailwind fills `<alpha-value>`, so opacity
- * modifiers (`bg-brand/10`, `border-subtle/60`) work. Without a modifier Tailwind substitutes 1 (100% = the exact variable).
+ * Each entry resolves to `var(--...)`: the single parent variable decides the color (active theme via data-theme).
+ * Tailwind 4 applies opacity modifiers (`bg-brand/10`, `border-subtle/60`) itself with color-mix(), so no
+ * `<alpha-value>` placeholder is needed any more.
  * Pure functions on a string: no file access here (tailwind.config.ts reads the file).
  */
 
@@ -20,7 +20,7 @@ export const BORDER_COLOR_ALIASES = Object.freeze({
 
 /** @param {string} variable e.g. '--color-brand' */
 export function colorValue(variable) {
-  return `color-mix(in srgb, var(${variable}) calc(<alpha-value> * 100%), transparent)`;
+  return `var(${variable})`;
 }
 
 const GROUPS = Object.freeze({

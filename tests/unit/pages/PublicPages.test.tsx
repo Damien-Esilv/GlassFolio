@@ -7,6 +7,7 @@ import Roadmap from '../../../src/pages/Roadmap';
 import Changelog from '../../../src/pages/Changelog';
 import * as deploymentModule from '../../../src/config/deployment';
 import { GITHUB_PROFILE_URL, GITHUB_REPO_URL } from '../../../src/config/project';
+import roadmapEn from '../../../locales/en/roadmap.json';
 import { ROADMAP_ITEMS } from '../../../src/constants/roadmap';
 import { CHANGELOG } from '../../../src/constants/changelog';
 import i18n from '../../../src/i18n';
@@ -56,8 +57,11 @@ describe('Public pages', () => {
     renderAt('/roadmap');
     expect(screen.getByRole('heading', { level: 1, name: 'Roadmap' })).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(ROADMAP_ITEMS.length);
-    expect(screen.getByText('New tax jurisdictions')).toBeTruthy();
-    expect(screen.getAllByText('In progress').length).toBeGreaterThan(0);
+    for (const item of ROADMAP_ITEMS) {
+      expect(screen.getByRole('heading', { level: 2, name: roadmapEn.items[item.key as keyof typeof roadmapEn.items].title })).toBeTruthy();
+      expect(screen.getAllByText(roadmapEn.status[item.status]).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(roadmapEn.horizon[item.horizon]).length).toBeGreaterThan(0);
+    }
   });
 
   it('Changelog shows every version, newest first, with an anchor per version', () => {

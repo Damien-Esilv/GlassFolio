@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import '../../../../src/i18n';
 import { DesktopUpdatePrompt } from '../../../../src/components/desktop/DesktopUpdatePrompt';
+import { UpdatePill } from '../../../../src/components/updates/UpdatePill';
 import { DesktopAboutCard } from '../../../../src/components/settings/DesktopAboutCard';
 import type { DesktopUpdateState, GlassfolioDesktopApi } from '../../../../src/services/desktop/desktopService';
 
@@ -30,9 +31,11 @@ const installApi = (initial: DesktopUpdateState): void => {
 describe('desktop update UI', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     });
     afterEach(() => {
         delete window.glassfolioDesktop;
+        vi.unstubAllGlobals();
     });
 
     it('renders nothing outside the desktop app', () => {
@@ -40,45 +43,59 @@ describe('desktop update UI', () => {
             <>
                 <DesktopUpdatePrompt />
                 <DesktopAboutCard />
+                <UpdatePill />
             </>,
         );
         expect(container.innerHTML).toBe('');
         expect(document.body.querySelector('[role="dialog"]')).toBeNull();
     });
 
-    it('offers a new version and installs it only after a click', async () => {
+    it('offers a new version with the round Update button and installs it only after a click', async () => {
         installApi({ ...baseState, status: 'available', version: '1.1.0' });
-        render(<DesktopUpdatePrompt />);
+        render(<><UpdatePill /><DesktopUpdatePrompt /></>);
 
-        expect(await screen.findByRole('dialog', { name: /1\.1\.0/ })).toBeTruthy();
+        const pill = await screen.findByRole('button', { name: /install glassfolio 1\.1\.0/i });
+        expect(pill).toHaveTextContent('Update');
+        expect(screen.queryByRole('dialog')).toBeNull();
         expect(api.installUpdate).not.toHaveBeenCalled();
 
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: /update now/i }));
+            fireEvent.click(pill);
         });
         expect(api.installUpdate).toHaveBeenCalledTimes(1);
+        await act(async () => pushState({ ...baseState, status: 'downloading', version: '1.1.0', progress: 0.5 }));
         expect(await screen.findByRole('progressbar')).toBeTruthy();
+        expect(screen.getByRole('dialog', { name: /1\.1\.0/ })).toBeTruthy();
     });
 
-    it('hides for the session on "Later" and comes back for a newer version', async () => {
-        installApi({ ...baseState, status: 'available', version: '1.1.0' });
-        render(<DesktopUpdatePrompt />);
-        fireEvent.click(await screen.findByRole('button', { name: /later/i }));
-        expect(screen.queryByRole('dialog')).toBeNull();
-
-        await act(async () => pushState({ ...baseState, status: 'available', version: '1.2.0' }));
-        expect(await screen.findByRole('dialog', { name: /1\.2\.0/ })).toBeTruthy();
-    });
-
-    it('shows the manual flow and opens the release page for a deb or read-only install', async () => {
-        installApi({ ...baseState, strategy: 'manual', status: 'available', version: '1.1.0' });
-        render(<DesktopUpdatePrompt />);
-        const button = await screen.findByRole('button', { name: /open the download page/i });
+    it('reads "Restart to update" once the new version is downloaded, and installs on click', async () => {
+        installApi({ ...baseState, status: 'ready', version: '1.2.0', progress: 1 });
+        render(<><UpdatePill /><DesktopUpdatePrompt /></>);
+        const pill = await screen.findByRole('button', { name: /1\.2\.0 is downloaded/i });
+        expect(pill).toHaveTextContent('Restart to update');
         await act(async () => {
-            fireEvent.click(button);
+            fireEvent.click(pill);
         });
-        // The shell opens the release page itself for a manual install
-        expect(api.installUpdate).toHaveBeenCalled();
+        expect(api.installUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays quiet while up to date, and offers the release page when the install fails', async () => {
+        installApi({ ...baseState, status: 'upToDate' });
+        render(<><UpdatePill /><DesktopUpdatePrompt /></>);
+        await act(async () => undefined);
+        expect(screen.queryByTestId('update-pill')).toBeNull();
+
+        await act(async () => pushState({ ...baseState, status: 'downloading', version: '1.2.0', progress: 0.1 }));
+        await act(async () => pushState({ ...baseState, status: 'error', version: '1.2.0', errorCode: 'checksum' }));
+        fireEvent.click(await screen.findByRole('button', { name: /open the download page/i }));
+        expect(api.openReleasePage).toHaveBeenCalled();
+    });
+
+    it('never opens the dialog for a background check that failed', async () => {
+        installApi({ ...baseState, status: 'error', version: '1.1.0', errorCode: 'network' });
+        render(<DesktopUpdatePrompt />);
+        await act(async () => undefined);
+        expect(screen.queryByRole('dialog')).toBeNull();
     });
 
     it('shows the version, checks on demand and stores the automatic-check choice through the shell', async () => {

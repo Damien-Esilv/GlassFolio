@@ -121,8 +121,8 @@ export const AuthConfirm: React.FC = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center p-4 bg-canvas">
-            <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-card border border-subtle shadow-2xl space-y-6 text-center">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand">
+            <div className="w-full max-w-md p-6 sm:p-8 rounded-[20px] bg-card border border-subtle space-y-6 text-center shadow-float">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-subtle border border-subtle flex items-center justify-center text-secondary">
                     {status === 'verifying' && <AppThinkingOrb state="searching" size={32} label={t('common:labels.loading')} />}
                     {(status === 'handedOff' || status === 'signInToFinish' || status === 'emailChangeSuccess') && (
                         <CheckCircle2 size={32} />
@@ -157,7 +157,7 @@ export const AuthConfirm: React.FC = () => {
                         <p className="text-sm text-subtle">{t('confirm.recoverySubtitle')}</p>
                         <Link
                             to="/reset-password?mode=recover"
-                            className="inline-block px-5 py-2.5 rounded-xl bg-primary text-inverted font-semibold text-sm hover:opacity-90 transition-opacity"
+                            className="inline-block px-5 py-2.5 rounded-xl bg-primary text-on-primary font-semibold text-sm hover:opacity-90 transition-opacity"
                         >
                             {t('confirm.proceedToReset')}
                         </Link>
@@ -196,7 +196,7 @@ export const AuthConfirm: React.FC = () => {
                         <p className="text-sm text-subtle">{t('confirm.inviteSubtitle')}</p>
                         <Link
                             to="/reset-password?mode=recover"
-                            className="inline-block px-5 py-2.5 rounded-xl bg-primary text-inverted font-semibold text-sm hover:opacity-90 transition-opacity"
+                            className="inline-block px-5 py-2.5 rounded-xl bg-primary text-on-primary font-semibold text-sm hover:opacity-90 transition-opacity"
                         >
                             {t('confirm.inviteButton')}
                         </Link>
@@ -205,7 +205,7 @@ export const AuthConfirm: React.FC = () => {
 
                 {status === 'error' && (
                     <>
-                        <div className="flex items-center space-x-2 p-3 text-xs rounded-xl bg-negative/10 border border-negative/20 text-negative text-left">
+                        <div className="flex items-center space-x-2 p-3 text-xs rounded-xl bg-error/10 border border-error/20 text-error text-left">
                             <AlertCircle size={16} className="shrink-0" />
                             <span>{errorMessage}</span>
                         </div>

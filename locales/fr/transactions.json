@@ -5,7 +5,6 @@
         "dateRange": "Plage de dates",
         "all": "Tout",
         "last30Days": "30 derniers jours",
-        "defaultAccountName": "Compte principal {{broker}}",
         "last90Days": "90 derniers jours",
         "ytd": "Année en cours",
         "class": "Classe",
@@ -18,6 +17,10 @@
         "sell": "Vente",
         "deposit": "Dépôt",
         "withdrawal": "Retrait",
+        "income": "Revenu",
+        "fee": "Frais",
+        "transfer": "Transfert",
+        "adjustment": "Ajustement",
         "source": "Source",
         "currency": "Devise",
         "allSources": "Toutes les sources",
@@ -48,30 +51,15 @@
         "feeCurrency": "Devise des frais",
         "actions": "Actions"
     },
-    "editModal": {
-        "title": "Modifier la transaction",
-        "id": "ID",
-        "instrument": "Instrument",
-        "symbol": "Symbole / Ticker",
-        "type": "Type d'action",
-        "broker": "Établissement / Broker",
-        "account": "Compte",
-        "quantity": "Quantité",
-        "price": "Prix unitaire",
-        "fees": "Frais",
-        "currency": "Devise",
-        "date": "Date (AAAA-MM-JJ)",
-        "cancel": "Annuler",
-        "save": "Enregistrer les modifications",
-        "buy": "Achat (Buy)",
-        "sell": "Vente (Sell)",
-        "deposit": "Dépôt (Deposit)",
-        "withdrawal": "Retrait (Withdrawal)"
-    },
     "summary": {
         "showing": "Affichage de",
         "of": "sur",
         "transactions": "transactions"
+    },
+    "pagination": {
+        "range": "Opérations {{from}}–{{to}} sur {{total}}",
+        "previous": "Précédent",
+        "next": "Suivant"
     },
     "noResults": "Aucune transaction trouvée",
     "loading": "Chargement des transactions...",
@@ -85,7 +73,7 @@
             "mappingSnapshot": "Configurer l'import snapshot",
             "mappingHistory": "Associer les colonnes aux champs",
             "review": "Revoir et valider les données",
-            "complete": "Import terminé !"
+            "complete": "Import terminé"
         },
         "steps": {
             "context": "Contexte",
@@ -119,9 +107,16 @@
             "accountKinds": {
                 "CTO": "Compte-titres (CTO)",
                 "PEA": "Plan d’épargne en actions (PEA)",
+                "AV": "Assurance vie",
+                "PER": "Plan d’épargne retraite (PER)",
+                "GIA": "Compte-titres britannique (GIA)",
+                "ISA": "ISA en actions",
+                "LISA": "Lifetime ISA (LISA)",
+                "SIPP": "Retraite individuelle (SIPP)",
                 "CRYPTO": "Crypto",
                 "CASH": "Compte courant",
-                "SAVINGS": "Livret d’épargne",
+                "LIVRET": "Livret réglementé (Livret A, LDDS, LEP)",
+                "SAVINGS": "Épargne imposable (compte sur livret, compte à terme, PEL)",
                 "OTHER": "Autre (prix saisi à la main)"
             },
             "countries": {
@@ -137,8 +132,19 @@
                 "CY": "Chypre (CY)",
                 "SC": "Seychelles (SC)",
                 "SG": "Singapour (SG)",
-                "OTHER": "Autre pays étranger"
-            }
+                "OTHER": "Autre pays étranger",
+                "AT": "Autriche (AT)",
+                "BE": "Belgique (BE)",
+                "EE": "Estonie (EE)",
+                "ES": "Espagne (ES)",
+                "IT": "Italie (IT)",
+                "LT": "Lituanie (LT)",
+                "PL": "Pologne (PL)",
+                "PT": "Portugal (PT)"
+            },
+            "institutionName": "Nom de l'établissement",
+            "institutionType": "Type d'établissement",
+            "accountName": "Nom du compte"
         },
         "mode": {
             "title": "3. Mode d'import",
@@ -148,7 +154,9 @@
             "snapshotDescription": "Importer les positions actuelles avec prix moyens",
             "snapshotWarning": "Le mode snapshot crée des transactions BUY synthétiques basées sur Quantité × Prix moyen",
             "history": "Historique",
-            "snapshot": "Snapshot"
+            "snapshot": "Snapshot",
+            "manualTitle": "Saisie manuelle",
+            "manualDescription": "Ajouter une opération à la main, sans fichier"
         },
         "upload": {
             "importingTo": "Importation vers :",
@@ -240,7 +248,10 @@
             "category": "Catégorie de la banque",
             "categoryParent": "Catégorie parente de la banque",
             "counterparty": "Marchand / tiers",
-            "bankTxType": "Type d'opération bancaire"
+            "bankTxType": "Type d'opération bancaire",
+            "operationId": "Référence de l'opération (commune à ses lignes)",
+            "also": "Bouge aussi",
+            "subType": "Nature exacte (export GlassFolio)"
         },
         "staging": {
             "stats": {
@@ -279,7 +290,9 @@
                 "range": "Lignes {{from}}–{{to}} sur {{total}}",
                 "previous": "Précédent",
                 "next": "Suivant"
-            }
+            },
+            "readTogether": "Les lignes d'une même opération sont lues ensemble : la crypto échangée, ce qui l'a payée et les frais.",
+            "fee": "Frais : {{change}}"
         },
         "common": {
             "emptyValue": "—"
@@ -289,7 +302,7 @@
             "importTransactions": "Importer {{count}} transactions"
         },
         "complete": {
-            "title": "Import terminé !",
+            "title": "Import terminé",
             "success": "Import réussi de {{count}} transactions",
             "summaryTitle": "Résumé de l'import",
             "batchId": "ID du lot",
@@ -377,6 +390,101 @@
                 "short": "Ordres et positions",
                 "body": "Compte d’investissement : ordres, dividendes et positions (actions, ETF, crypto). Un relevé de compte courant va dans un compte courant."
             }
+        },
+        "manualEntry": {
+            "title": "Ajouter une opération",
+            "intro": "L'opération est enregistrée sur {{account}}. Vous pourrez l'annuler depuis l'historique des imports.",
+            "kindLabel": "Type d'opération",
+            "kinds": {
+                "buy": "Achat",
+                "sell": "Vente",
+                "dividend": "Dividende",
+                "interest": "Intérêts",
+                "fee": "Frais",
+                "deposit": "Dépôt",
+                "withdrawal": "Retrait"
+            },
+            "moved": {
+                "label": "Ce que l'opération déplace",
+                "money": "De l'argent",
+                "asset": "Un actif (cryptos, titres)"
+            },
+            "date": "Date",
+            "currency": "Devise",
+            "account": "Compte",
+            "symbol": "Symbole ou ISIN",
+            "symbolPlaceholder": "AIR.PA, AAPL, FR0000120073…",
+            "symbolHint": "Un actif absent du portefeuille est créé à l'enregistrement.",
+            "name": "Nom de l'actif (facultatif)",
+            "namePlaceholder": "Airbus",
+            "quantity": "Quantité",
+            "price": "Prix unitaire",
+            "priceIfKnown": "Prix unitaire ce jour-là (facultatif)",
+            "depositPriceHint": "Sans prix, ces unités entrent dans le portefeuille avec un coût de zéro.",
+            "dayPriceHint": "Sans prix, GlassFolio retient la valeur de ce jour-là ({{price}} l'unité). Pour les impôts, c'est une estimation : indiquez le prix payé si vous le connaissez.",
+            "fees": "Frais",
+            "amount": "Montant",
+            "grossAmount": "Montant brut",
+            "tax": "Impôt retenu à la source",
+            "note": "Libellé (facultatif)",
+            "notePlaceholder": "Ex. renforcement mensuel",
+            "totalLabel": {
+                "buy": "Total payé, frais compris",
+                "sell": "Total reçu, frais déduits",
+                "dividend": "Net reçu",
+                "interest": "Montant reçu",
+                "fee": "Montant payé",
+                "deposit": "Montant déposé",
+                "withdrawal": "Montant retiré",
+                "value": "Valeur de l'opération"
+            },
+            "unknownValue": "Inconnue",
+            "newAsset": "Nouvel actif : il sera ajouté au portefeuille.",
+            "duplicateHint": "La même opération existe déjà sur ce compte (même date, montant, actif et frais).",
+            "duplicateConfirm": "Cette opération est déjà enregistrée. Si elle a vraiment eu lieu deux fois, enregistrez-la quand même.",
+            "save": "Enregistrer l'opération",
+            "saveChanges": "Enregistrer les modifications",
+            "saveAnyway": "Enregistrer quand même",
+            "saved": "Opération enregistrée : {{kind}}.",
+            "seeTransactions": "Voir les transactions",
+            "undoHint": "Annuler depuis l'historique des imports",
+            "errors": {
+                "account_not_found": "Ce compte n'existe plus.",
+                "invalid_kind": "Type d'opération inconnu.",
+                "invalid_date": "La date n'est pas valide.",
+                "future_date": "La date ne peut pas être dans le futur.",
+                "missing_asset": "Indiquez le symbole ou l'ISIN de l'actif.",
+                "invalid_quantity": "La quantité doit être un nombre positif.",
+                "invalid_price": "Le prix doit être un nombre positif ou zéro.",
+                "invalid_amount": "Le montant doit être un nombre positif.",
+                "invalid_fees": "Les frais doivent être un nombre positif.",
+                "invalid_tax": "L'impôt doit être un nombre positif.",
+                "invalid_currency": "Devise non reconnue.",
+                "invalid_row": "L'opération n'est pas valide.",
+                "duplicate": "Cette opération est déjà enregistrée.",
+                "commit_failed": "L'enregistrement a échoué. Réessayez.",
+                "not_found": "Cette opération n'existe plus.",
+                "not_editable": "Cette opération (virement, ajustement…) ne se modifie pas avec le formulaire. Vous pouvez la supprimer."
+            },
+            "search": {
+                "held": "Détenu",
+                "searching": "Recherche en ligne…",
+                "noMatch": "Aucun actif trouvé en ligne pour « {{symbol}} ». Il sera créé sans cours automatique : vérifiez le ticker (AIR.PA pour Euronext Paris, BTC-USD pour le bitcoin).",
+                "pickHint": "Choisissez une suggestion pour que l'actif ait un cours automatique.",
+                "offline": "Hors ligne : seuls vos actifs détenus sont proposés.",
+                "types": {
+                    "stock": "Action",
+                    "etf": "ETF",
+                    "crypto": "Crypto",
+                    "index": "Indice"
+                },
+                "unavailable": "La recherche en ligne ne répond pas pour le moment. Vous pouvez enregistrer quand même : vérifiez le ticker (AIR.PA pour Euronext Paris, BTC-USD pour le bitcoin)."
+            }
+        },
+        "tabs": {
+            "label": "Que voulez-vous ajouter ?",
+            "flow": "Importer un fichier ou saisir une opération",
+            "asset": "Ajouter un bien hors marché"
         }
     },
     "cashWizard": {
@@ -441,7 +549,26 @@
         "rollbackError": "Échec de l'annulation de l'import. Veuillez réessayer.",
         "viewAll": "Voir tout l'historique",
         "unknown": "Inconnu",
-        "syncBadge": "Synchro auto"
+        "syncBadge": "Synchro auto",
+        "manualBadge": "Saisie manuelle",
+        "group": {
+            "since": "depuis le {{date}}",
+            "moreAccounts_one": "et {{count}} autre compte",
+            "moreAccounts_other": "et {{count}} autres comptes",
+            "entries_one": "{{count}} saisie",
+            "entries_other": "{{count}} saisies",
+            "open": "Voir le détail",
+            "title": "Saisies manuelles",
+            "span": "Du {{from}} au {{to}}",
+            "trade": "{{quantity}} {{symbol}} à {{price}}",
+            "amountOn": "{{amount}} · {{symbol}}",
+            "operationDate": "Opération du {{date}}",
+            "recordedAt": "saisie le {{date}}",
+            "undoneEntry": "Saisie annulée",
+            "undoAll": "Annuler les {{count}} saisies",
+            "undoAllConfirm": "Supprimer ces {{count}} opérations ?"
+        },
+        "readInPart": "Une version précédente n'a lu qu'une partie de ce fichier : il peut manquer des échanges, des frais ou des intérêts en crypto. Annulez cet import, puis importez de nouveau le fichier."
     },
     "snapshotWizard": {
         "title": "Import snapshot",
@@ -547,7 +674,7 @@
             "replaceHint": "Le compte correspondra exactement à ce snapshot ; réimporter le même fichier ne change rien."
         },
         "complete": {
-            "title": "Import snapshot terminé !",
+            "title": "Relevé de positions importé",
             "success": "{{count}} positions importées avec succès",
             "summaryTitle": "Résumé de l'import",
             "batchId": "ID du lot",
@@ -613,5 +740,32 @@
         "cancelRename": "Annuler le renommage",
         "namePlaceholder": "Nom du profil (ex. Bourso PEA)",
         "save": "Enregistrer le profil"
+    },
+    "operationDialog": {
+        "titles": {
+            "edit": "Modifier l'opération",
+            "duplicate": "Dupliquer l'opération",
+            "buy": "Acheter",
+            "sell": "Vendre",
+            "distribution": "Enregistrer une distribution"
+        },
+        "intros": {
+            "edit": "Les modifications passent par les mêmes contrôles qu'une saisie : doublon, survente, total avec frais.",
+            "duplicate": "Une nouvelle opération préremplie, datée d'aujourd'hui. Ajustez-la puis enregistrez.",
+            "buy": "Renforcer cette position : l'actif, le compte et la devise sont préremplis.",
+            "sell": "Vendre tout ou partie de cette position : la quantité détenue est proposée.",
+            "distribution": "Distribution, dividende ou intérêts versés par ce placement non coté : ils comptent dans le P&L réalisé."
+        },
+        "delete": "Supprimer l'opération",
+        "deleteConfirm": "Supprimer définitivement cette opération ?",
+        "deleteSynced": "Elle ne reviendra pas à la prochaine synchronisation.",
+        "deleteYes": "Supprimer",
+        "deleting": "Suppression…",
+        "deleteFailed": "La suppression a échoué. Réessayez.",
+        "duplicateAction": "Dupliquer",
+        "buyAction": "Acheter",
+        "sellAction": "Vendre",
+        "noAccount": "Aucun compte d'investissement : créez-en un depuis la page Import.",
+        "distributionAction": "Distribution"
     }
 }

@@ -330,7 +330,8 @@ export const useSnapshotImport = (
     // STEP 4: COMMIT
     // =========================================================================
 
-    const commitImport = useCallback(async () => {
+    /** Writes the snapshot; true once it is done. */
+    const commitImport = useCallback(async (): Promise<boolean> => {
         updateState({ isLoading: true, error: null });
 
         try {
@@ -354,7 +355,7 @@ export const useSnapshotImport = (
 
             if (!result.success || !result.batch) {
                 updateState({ error: result.error || i18n.t('transactions:snapshotWizard.errors.commitFailed'), isLoading: false });
-                return;
+                return false;
             }
             const batch = result.batch;
 
@@ -363,8 +364,10 @@ export const useSnapshotImport = (
                 step: 'complete',
                 isLoading: false
             });
+            return true;
         } catch (err) {
             updateState({ error: i18n.t('transactions:snapshotWizard.errors.failedToCommitImport'), isLoading: false });
+            return false;
         }
     }, [
         accountId,

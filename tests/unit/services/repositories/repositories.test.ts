@@ -6,6 +6,7 @@ import {
   transactionRepository,
   portfolioRepository,
   goalRepository,
+  userRepository,
   setRepositoryBackend,
 } from '../../../../src/services/repositories';
 import {
@@ -14,7 +15,28 @@ import {
   safeParsePosition,
 } from '../../../../src/types/schemas';
 import { db } from '../../../../src/services/db';
-import { Transaction, Position, FinancialGoal } from '../../../../src/types/domain';
+import { Transaction, Position, FinancialGoal, User } from '../../../../src/types/domain';
+
+describe('userRepository', () => {
+  const withTheme = (theme: string): User => ({
+    id: 'usr-theme',
+    name: 'Theme User',
+    email: 'theme@example.com',
+    avatar: '',
+    level: 6,
+    xp: 2500,
+    preferences: { theme: theme as NonNullable<User['preferences']>['theme'], currency: 'EUR', notifications: true, language: 'fr', dateFormat: 'DD/MM/YYYY' },
+  });
+
+  it.each([['emerald', 'coral'], ['cyber', 'amethyst'], ['vermilion-night', 'vermilion-night'], ['system', 'system']])(
+    'reads a profile saved with the "%s" theme as "%s" and keeps its other preferences (TGLA-369)',
+    async (stored, expected) => {
+      await userRepository.saveUser(withTheme(stored));
+      const user = await userRepository.getUser();
+      expect(user?.preferences).toEqual({ ...withTheme(stored).preferences, theme: expected });
+    }
+  );
+});
 
 describe('LocalStorageTransactionRepository', () => {
   const repo = new LocalStorageTransactionRepository();

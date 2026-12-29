@@ -6,7 +6,7 @@ import {
   setSyncedPublicTheme,
   getSyncedPublicLanguage,
   setSyncedPublicLanguage,
-  applyPublicDomTheme,
+  applyDomTheme,
   isPublicBaseTheme,
   type PublicBaseTheme,
   type SupportedLanguage,
@@ -60,10 +60,6 @@ function resolveInitialTheme(userTheme?: string): ShowcaseTheme {
   return getSyncedPublicTheme();
 }
 
-function applyDomTheme(theme: ShowcaseTheme): void {
-  applyPublicDomTheme(theme);
-}
-
 /** Every hook instance (header, footer, app links) follows a theme picked in any of them. */
 const PUBLIC_THEME_EVENT = 'gf:public-theme-changed';
 
@@ -78,7 +74,7 @@ export function usePublicThemeLang() {
   const currentLang: ShowcaseLanguage =
     i18n.language && i18n.language.toLowerCase().startsWith('fr') ? 'fr' : 'en';
 
-  // A signed-in user's own theme (emerald, cyber, system) is the app's: a public page must not
+  // A signed-in user's own theme (coral, vermilion, system) is the app's: a public page must not
   // repaint it with the public base theme (nothing would put it back).
   const keepsOwnTheme = Boolean(user) && !isPublicBaseTheme(user?.preferences?.theme);
   useEffect(() => {

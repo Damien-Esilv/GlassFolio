@@ -222,7 +222,10 @@ export function createLocalVaultStore({ dataDir, logger = console } = {}) {
 
     stats: () => ({ records: Object.keys(state.records).length, revision: state.revision, writable, activeVaultId, profilesCount: profiles.length }),
 
-    /** Applies a validated batch atomically; throws (leaving state untouched) if the disk write fails. */
+    /**
+     * Applies a validated batch atomically; throws (leaving state untouched) if the disk write fails.
+     * @param {{ set?: Record<string, string>, remove?: string[], clear?: boolean }} batch
+     */
     apply({ set = {}, remove = [], clear = false }) {
       const records = clear ? {} : { ...state.records };
       for (const key of remove) delete records[key];

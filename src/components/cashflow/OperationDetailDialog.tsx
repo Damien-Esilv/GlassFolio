@@ -74,7 +74,7 @@ export const OperationDetailDialog: React.FC<{
     if (typeof document === 'undefined') return null;
     return createPortal(
         <div className={CASHFLOW_DIALOG_BACKDROP}>
-            <form role="dialog" aria-modal="true" aria-label={t('cashflow:operations.detail.title')} onSubmit={save} className="bg-card border border-subtle rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+            <form role="dialog" aria-modal="true" aria-label={t('cashflow:operations.detail.title')} onSubmit={save} className="bg-card border border-subtle rounded-[20px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-float">
                 <div className="flex items-start justify-between gap-3 border-b border-subtle pb-3">
                     <div className="min-w-0">
                         <h3 className="text-lg font-bold text-primary truncate">{operation.label}</h3>
@@ -87,7 +87,7 @@ export const OperationDetailDialog: React.FC<{
 
                 <dl className="grid grid-cols-3 gap-2 text-xs">
                     <dt className="text-tertiary">{t('cashflow:operations.detail.rawLabel')}</dt>
-                    <dd className="col-span-2 text-primary break-words">{operation.rawLabel}</dd>
+                    <dd className="col-span-2 text-primary wrap-break-word">{operation.rawLabel}</dd>
                     <dt className="text-tertiary">{t('cashflow:operations.detail.source')}</dt>
                     <dd className="col-span-2 text-primary">{t(`cashflow:operations.source.${operation.categorySource}`)}</dd>
                 </dl>
@@ -129,19 +129,19 @@ export const OperationDetailDialog: React.FC<{
                     <textarea value={note} maxLength={500} rows={2} onChange={e => setNote(e.target.value)} className={CASHFLOW_TEXTAREA} />
                 </label>
                 <label className="flex items-start gap-3 text-sm text-primary cursor-pointer">
-                    <input type="checkbox" checked={excluded} onChange={e => setExcluded(e.target.checked)} className="mt-0.5 rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary" />
+                    <input type="checkbox" checked={excluded} onChange={e => setExcluded(e.target.checked)} className="mt-0.5 rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary" />
                     <span>
                         <span className="block font-semibold">{t('cashflow:operations.detail.excluded')}</span>
                         <span className="block text-xs text-tertiary">{t('cashflow:operations.detail.excludedHint')}</span>
                     </span>
                 </label>
 
-                {error && <p className="text-sm text-negative" role="alert">{t(`cashflow:manual.errors.${error}`)}</p>}
+                {error && <p className="text-sm text-error" role="alert">{t(`cashflow:manual.errors.${error}`)}</p>}
 
                 {confirmingDelete ? (
                     // Confirmed in place, as everywhere in the app (never the browser's own dialog)
                     <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
-                        <p className="flex items-start gap-1.5 text-xs text-negative flex-1 min-w-[12rem]" role="alert">
+                        <p className="flex items-start gap-1.5 text-xs text-error flex-1 min-w-48" role="alert">
                             <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                             {t('cashflow:operations.detail.deleteConfirm')}
                         </p>

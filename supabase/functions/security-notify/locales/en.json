@@ -10,5 +10,12 @@
     "body": "The biometric or security passkey <strong>\"{{passkeyName}}\"</strong> was removed from your account (<code>{{email}}</code>)."
   },
   "alertNote": "If you did not perform this action, your account may be compromised. Go immediately to Settings > Security to lock your vault and change your master password.",
-  "footerText": "Automated security notification • GlassFolio • End-to-End Encryption (E2EE)"
+  "footerText": "Automated security notification • GlassFolio • End-to-End Encryption (E2EE)",
+  "device_sign_in": {
+    "subject": "New sign-in to your GlassFolio account",
+    "heading": "Sign-in from a new device",
+    "body": "Your GlassFolio account (<code>{{email}}</code>) was opened on <strong>{{device}}</strong> on {{date}}. GlassFolio had not seen this device before.",
+    "cta": "It wasn't me",
+    "alertNote": "If it was you, there is nothing to do. If not, open the link above: it signs every other device out, then change your password."
+  }
 }

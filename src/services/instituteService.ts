@@ -51,7 +51,8 @@ export const instituteService = {
             ownerId: currentUser?.id || 'default-user',
             name: data.name,
             type: data.type,
-            country: data.country || 'FR',
+            // No default: an institution whose country is unknown must not pass for French (3916 / 3916-bis)
+            country: data.country,
             isCustom: data.isCustom ?? true, // User-created by default
             logoUrl: data.logoUrl,
             createdAt: now,
@@ -151,6 +152,8 @@ export const accountService = {
         defaultCurrency: string;
         isActive?: boolean;
         wrapperType?: WrapperType;
+        openedAt?: string;
+        numberEnding?: string;
     }): Promise<Account> => {
         await delay(200);
 
@@ -165,6 +168,8 @@ export const accountService = {
             defaultCurrency: data.defaultCurrency,
             isActive: data.isActive ?? true,
             wrapperType: data.wrapperType,
+            ...(data.openedAt ? { openedAt: data.openedAt } : {}),
+            ...(data.numberEnding ? { numberEnding: data.numberEnding } : {}),
             createdAt: now,
             updatedAt: now
         };

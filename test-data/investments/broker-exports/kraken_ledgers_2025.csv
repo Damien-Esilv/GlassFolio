@@ -1,0 +1,16 @@
+"txid","refid","time","type","subtype","aclass","asset","wallet","amount","fee","balance"
+"","QCCEXM-000001-AAAAAA","2025-01-05 09:58:12","deposit","","currency","ZEUR","spot / main",1000.0000,0.0000,""
+"LEXMPL-00001-AAAAAA","QCCEXM-000001-AAAAAA","2025-01-05 10:00:00","deposit","","currency","ZEUR","spot / main",1000.0000,0.0000,1000.0000
+"LEXMPL-00002-AAAAAA","TEXMPL-00001-AAAAAA","2025-01-06 11:00:00","trade","tradespot","currency","ZEUR","spot / main",-500.0000,1.2500,498.7500
+"LEXMPL-00003-AAAAAA","TEXMPL-00001-AAAAAA","2025-01-06 11:00:00","trade","tradespot","currency","XXBT","spot / main",0.0055000000,0.0000000000,0.0055000000
+"LEXMPL-00004-AAAAAA","SEXMPL-00001-AAAAAA","2025-02-01 09:00:00","spend","","currency","XXBT","spot / main",-0.0010000000,0.0000100000,0.0044900000
+"LEXMPL-00005-AAAAAA","SEXMPL-00001-AAAAAA","2025-02-01 09:00:00","receive","","currency","XETH","spot / main",0.0300000000,0.0000000000,0.0300000000
+"LEXMPL-00006-AAAAAA","BEXMPL-00001-AAAAAA","2025-02-05 08:00:00","transfer","spottostaking","currency","XETH","spot / main",-0.0200000000,0.0000000000,0.0100000000
+"LEXMPL-00007-AAAAAA","BEXMPL-00001-AAAAAA","2025-02-05 08:00:01","transfer","stakingfromspot","currency","ETH2.S","spot / main",0.0200000000,0.0000000000,0.0200000000
+"LEXMPL-00008-AAAAAA","STEXMP-00001-AAAAAA","2025-02-20 03:00:00","staking","","currency","ETH2.S","spot / main",0.0001000000,0.0000000000,0.0201000000
+"LEXMPL-00009-AAAAAA","ELEXMP-00001-AAAAAA","2025-03-03 03:00:00","earn","reward","currency","ZEUR","earn / flexible",0.2000,0.0200,498.9300
+"LEXMPL-00010-AAAAAA","ELEXMP-00002-AAAAAA","2025-03-04 03:00:00","earn","allocation","currency","XXBT","spot / main",-0.0020000000,0.0000000000,0.0024900000
+"LEXMPL-00011-AAAAAA","TEXMPL-00002-AAAAAA","2025-04-10 15:00:00","trade","tradespot","currency","XXBT","spot / main",-0.0010000000,0.0000000000,0.0014900000
+"LEXMPL-00012-AAAAAA","TEXMPL-00002-AAAAAA","2025-04-10 15:00:00","trade","tradespot","currency","ZEUR","spot / main",80.0000,0.2000,578.7300
+"LEXMPL-00013-AAAAAA","AEXMPL-00001-AAAAAA","2025-05-01 12:00:00","withdrawal","","currency","XXBT","spot / main",-0.0010000000,0.0000200000,0.0004700000
+"LEXMPL-00014-AAAAAA","AEXMPL-00002-AAAAAA","2025-05-02 12:00:00","withdrawal","","currency","ZEUR","spot / main",-100.0000,0.0900,478.6400

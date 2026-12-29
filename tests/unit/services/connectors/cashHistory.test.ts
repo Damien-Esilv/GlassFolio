@@ -48,6 +48,16 @@ describe('what a sync reads', () => {
         const recent = operationsWindow({ now: NOW, historyStartDate: '2026-11-20T00:00:00.000Z' });
         expect(recent).toMatchObject({ since: '2026-11-20', liveStart: '2026-11-20' });
     });
+
+    it('goes back to the last read when the app stayed closed for longer than the live window (TGLA-360)', () => {
+        const window = (readTo: string, historyStartDate?: string) => operationsWindow({ now: NOW, operationsFrom: '2025-01-10', readTo, historyStartDate });
+        // Ten days before it: an operation may be listed a few days after its date
+        expect(window('2026-07-20')).toEqual({ since: '2026-07-10', liveStart: LIVE_START, deep: false });
+        expect(window('2026-11-24').since).toBe(LIVE_START);
+        // Never further than a first read
+        expect(window('2025-02-01').since).toBe('2025-11-25');
+        expect(window('2025-02-01', '2025-01-01').since).toBe('2025-01-22');
+    });
 });
 
 describe('matching the bank with the journal', () => {

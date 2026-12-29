@@ -13,13 +13,16 @@
         "pl": "Realized vs Unrealized P&L",
         "fees": "Fee Analysis",
         "cashflow": "Cash flow",
+        "liabilities": "Loans",
+        "projection": "Projection",
         "reports": "Analytics",
         "fiscalite": "Tax Assistant",
         "fiscaliteHub": "Tax Assistant Overview",
         "declaration": "Declaration Assistant",
         "optimization": "Tax Optimization",
         "taxGuide": "Tax Guide",
-        "settings": "Settings"
+        "settings": "Settings",
+        "taxPrepare": "My return"
     },
     "header": {
         "proPlan": "Pro Plan",
@@ -27,9 +30,11 @@
         "preferences": "Settings",
         "localVaultBadge": "Local Encrypted Vault"
     },
-    "brandName": "Glassfolio",
+    "brandName": "GlassFolio",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
+    "mainMenu": "Main menu",
+    "skipToContent": "Skip to content",
     "resizeSidebar": "Resize sidebar",
     "toggleMenu": "Open or close the {{menu}} menu"
 }

@@ -14,8 +14,11 @@ import type { CashflowLabels } from '../../components/cashflow/useCashflowLabels
 import { ColorDot } from '../../components/cashflow/CategoryBadge';
 import { CountUpMoney, CountUpNumber } from '../../components/cashflow/CountUp';
 import { useCashflow } from './CashflowLayout';
+import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
+import { CHART_AXIS_TICK, CHART_GRID } from '../../constants/charts';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 
 /** "< 5 €", "10–50 €", "> 1 000 €" in the user's currency. */
 export function bucketLabel(bucket: AmountBucket, labels: CashflowLabels, t: TFunction): string {
@@ -50,7 +53,7 @@ const CashflowDistribution: React.FC = () => {
                         <div className="relative h-[260px]">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
-                                    <Pie data={rows} dataKey="count" nameKey="label" innerRadius="70%" outerRadius="94%" paddingAngle={1.5} stroke="var(--bg-card)" strokeWidth={2} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
+                                    <Pie data={rows} dataKey="count" nameKey="label" innerRadius="70%" outerRadius="94%" paddingAngle={0} stroke="var(--bg-card)" strokeWidth={rows.length > 1 ? 3 : 0} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
                                         {rows.map(row => <Cell key={row.index} fill={getCashflowRampTokens(row.index).cssVar} />)}
                                     </Pie>
                                     <Tooltip
@@ -58,7 +61,7 @@ const CashflowDistribution: React.FC = () => {
                                             const row = active ? (payload?.[0]?.payload as (typeof rows)[number] | undefined) : undefined;
                                             if (!row) return null;
                                             return (
-                                                <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs">
+                                                <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs">
                                                     <p className="font-bold text-primary">{row.label}</p>
                                                     <p className="text-secondary tabular-nums">{t('cashflow:distribution.operations', { count: row.count })} · {labels.money(row.total)}</p>
                                                 </div>
@@ -89,32 +92,24 @@ const CashflowDistribution: React.FC = () => {
                     <div className="h-[280px]">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={rows} margin={{ top: 16, right: 0, left: 0, bottom: 0 }}>
-                                <defs>
-                                    {rows.map(row => (
-                                        <linearGradient key={row.index} id={`cashflow-bucket-${row.index}`} x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stopColor={getCashflowRampTokens(row.index).cssVar} stopOpacity={1} />
-                                            <stop offset="100%" stopColor={getCashflowRampTokens(row.index).cssVar} stopOpacity={0.35} />
-                                        </linearGradient>
-                                    ))}
-                                </defs>
-                                <CartesianGrid vertical={false} stroke="var(--border-subtle)" strokeDasharray="3 6" />
-                                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-tertiary)', fontSize: 10, fontWeight: 600 }} interval={0} angle={-30} textAnchor="end" height={50} />
-                                <YAxis axisLine={false} tickLine={false} allowDecimals={false} width={32} tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} />
+                                <CartesianGrid {...CHART_GRID} />
+                                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={CHART_AXIS_TICK} interval={0} angle={-30} textAnchor="end" height={50} />
+                                <YAxis axisLine={false} tickLine={false} allowDecimals={false} width={32} tick={CHART_AXIS_TICK} />
                                 <Tooltip
-                                    cursor={{ fill: 'var(--bg-subtle)', opacity: 0.4 }}
+                                    cursor={CHART_BAR_CURSOR}
                                     content={({ active, payload }) => {
                                         const row = active ? (payload?.[0]?.payload as (typeof rows)[number] | undefined) : undefined;
                                         if (!row) return null;
                                         return (
-                                            <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs">
+                                            <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs">
                                                 <p className="font-bold text-primary">{row.label}</p>
                                                 <p className="text-secondary tabular-nums">{t('cashflow:distribution.operations', { count: row.count })}</p>
                                             </div>
                                         );
                                     }}
                                 />
-                                <Bar dataKey="count" radius={[8, 8, 2, 2]} barSize={34} animationDuration={ANIMATION_DURATION_MS} label={{ position: 'top', fill: 'var(--text-secondary)', fontSize: 11, fontWeight: 700 }}>
-                                    {rows.map(row => <Cell key={row.index} fill={`url(#cashflow-bucket-${row.index})`} />)}
+                                <Bar dataKey="count" radius={[8, 8, 2, 2]} barSize={34} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} label={{ position: 'top', fill: 'var(--text-secondary)', fontSize: 12, fontWeight: 500 }}>
+                                    {rows.map(row => <Cell key={row.index} fill={getCashflowRampTokens(row.index).cssVar} />)}
                                 </Bar>
                             </BarChart>
                         </ResponsiveContainer>
@@ -130,21 +125,21 @@ const CashflowDistribution: React.FC = () => {
                 <div className="h-[220px]">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={weekdays} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
-                            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 600 }} />
+                            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={CHART_AXIS_TICK} />
                             <Tooltip
-                                cursor={{ fill: 'var(--bg-subtle)', opacity: 0.4 }}
+                                cursor={CHART_BAR_CURSOR}
                                 content={({ active, payload }) => {
                                     const row = active ? (payload?.[0]?.payload as { day: string; value: number } | undefined) : undefined;
                                     if (!row) return null;
                                     return (
-                                        <div className="bg-card border border-border px-3 py-2 rounded-xl shadow-xl text-xs">
+                                        <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs">
                                             <p className="font-bold text-primary">{row.day}</p>
                                             <p className="text-secondary tabular-nums">{labels.money(row.value)}</p>
                                         </div>
                                     );
                                 }}
                             />
-                            <Bar dataKey="value" fill={CASHFLOW_ROLE_TOKENS.expense.cssVar} radius={[8, 8, 2, 2]} barSize={28} animationDuration={ANIMATION_DURATION_MS} />
+                            <Bar dataKey="value" fill={CASHFLOW_ROLE_TOKENS.expense.cssVar} radius={[8, 8, 2, 2]} barSize={28} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>

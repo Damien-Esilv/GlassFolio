@@ -128,7 +128,9 @@ export const HISTORY_COLUMN_SPECS: ColumnSpec<HistoryField>[] = [
     { field: 'currency', synonyms: ['currency', 'devise', 'ccy', 'monnaie', 'wahrung', 'moneda', 'valuta'], exclude: ['fee', 'frais', 'commission'] },
     { field: 'rawLabel', synonyms: ['libelle', 'label', 'description', 'remark', 'note', 'notes', 'memo', 'commentaire', 'details', 'libelle operation', 'buchungstext', 'verwendungszweck', 'concepto', 'descrizione'] },
     { field: 'balanceAfter', synonyms: ['solde', 'balance', 'account balance'] },
-    { field: 'externalId', synonyms: ['txid', 'transaction id', 'order id', 'reference', 'id'] }
+    { field: 'operationId', synonyms: ['refid', 'ref id'] },
+    { field: 'subType', synonyms: ['subtype', 'sub type', 'sous type', 'sous-type'] },
+    { field: 'externalId', synonyms: ['txid', 'transaction hash', 'tx hash', 'txhash', 'operation hash', 'transaction id', 'order id', 'hash', 'reference', 'id'] }
 ];
 
 export const SNAPSHOT_COLUMN_SPECS: ColumnSpec<keyof SnapshotFieldMappings>[] = [

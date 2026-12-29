@@ -25,7 +25,7 @@
     },
     "fees": "Fees",
     "close": "Close",
-    "copied": "Copied!",
+    "copied": "Copied",
     "error": "An error occurred",
     "actions": {
         "title": "Actions",
@@ -59,7 +59,7 @@
         "appCrashTitle": "Something went wrong",
         "appCrashDescription": "This page could not be displayed, often because GlassFolio was just updated. Reload to get the latest version; your data is safe.",
         "appCrashReload": "Reload",
-        "passwordsDoNotMatch": "New passwords do not match!",
+        "passwordsDoNotMatch": "The new passwords do not match",
         "required": "This field is required",
         "auth": {
             "invalidMasterPassword": "Incorrect master password.",
@@ -167,5 +167,38 @@
         "all": "All",
         "week": "Week",
         "lvl": "Lvl"
+    },
+    "update": {
+        "pill": "Update",
+        "desktopLabel": "Install GlassFolio {{version}} now",
+        "selfHostedLabel": "GlassFolio {{version}} is available: how to update",
+        "selfHostedTitle": "GlassFolio {{version}} is available",
+        "selfHostedBody": "Run this next to your compose file: Docker downloads the new images and restarts GlassFolio. Your data stays in its volume.",
+        "copy": "Copy the command",
+        "releaseNotes": "What’s new",
+        "restart": "Restart to update",
+        "desktopReadyLabel": "GlassFolio {{version}} is downloaded: restart to install it"
+    },
+    "multiSelect": {
+        "all": "All",
+        "selected_one": "{{count}} selected",
+        "selected_other": "{{count}} selected"
+    },
+    "stepper": {
+        "increase": "Increase {{label}}",
+        "decrease": "Decrease {{label}}",
+        "about": "About {{label}}"
+    },
+    "wrapperCodes": {
+        "PEA": "PEA",
+        "PEA_PME": "PEA-PME",
+        "CTO": "CTO",
+        "ASSURANCE_VIE": "Life ins.",
+        "PER": "PER",
+        "LIVRET": "Livret",
+        "GIA": "GIA",
+        "ISA": "ISA",
+        "LISA": "LISA",
+        "SIPP": "SIPP"
     }
 }

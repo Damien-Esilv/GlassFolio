@@ -75,30 +75,30 @@ describe('GamificationService', () => {
       const lightTheme = themesLvl1.find(t => t.themeKey === 'light');
       const nightTheme = themesLvl1.find(t => t.themeKey === 'night');
       const darkTheme = themesLvl1.find(t => t.themeKey === 'dark');
-      const emeraldTheme = themesLvl1.find(t => t.themeKey === 'emerald');
+      const coralTheme = themesLvl1.find(t => t.themeKey === 'coral');
 
       expect(lightTheme?.unlocked).toBe(true);
       expect(nightTheme?.unlocked).toBe(true);
       expect(darkTheme?.unlocked).toBe(false);
-      expect(emeraldTheme?.unlocked).toBe(false);
+      expect(coralTheme?.unlocked).toBe(false);
     });
 
     it('unlocks dark theme at level 2+', async () => {
       const themesLvl2 = await gamificationService.getThemeRewards(2);
       expect(themesLvl2.find(t => t.themeKey === 'dark')?.unlocked).toBe(true);
-      expect(themesLvl2.find(t => t.themeKey === 'emerald')?.unlocked).toBe(false);
+      expect(themesLvl2.find(t => t.themeKey === 'coral')?.unlocked).toBe(false);
     });
 
-    it('unlocks Emerald Prestige at level 6+ and Cyber Neon at level 15+', async () => {
+    it('unlocks Coral at level 6+ and Amethyst at level 15+', async () => {
       const themesLvl6 = await gamificationService.getThemeRewards(6);
-      expect(themesLvl6.find(t => t.themeKey === 'emerald')?.unlocked).toBe(true);
-      expect(themesLvl6.find(t => t.themeKey === 'cyber')?.unlocked).toBe(false);
+      expect(themesLvl6.find(t => t.themeKey === 'coral')?.unlocked).toBe(true);
+      expect(themesLvl6.find(t => t.themeKey === 'amethyst')?.unlocked).toBe(false);
 
       const themesLvl15 = await gamificationService.getThemeRewards(15);
-      expect(themesLvl15.find(t => t.themeKey === 'cyber')?.unlocked).toBe(true);
+      expect(themesLvl15.find(t => t.themeKey === 'amethyst')?.unlocked).toBe(true);
     });
 
-    it('allows demo user to reach level 6 and unlock emerald theme upon claiming 2 quests', async () => {
+    it('allows demo user to reach level 6 and unlock the coral theme upon claiming 2 quests', async () => {
       const initialDemoXp = 2150;
       const initialLevel = gamificationService.calculateLevel(initialDemoXp);
       expect(initialLevel).toBe(5);
@@ -114,7 +114,7 @@ describe('GamificationService', () => {
       expect(newLevel).toBe(6);
 
       const themesAfterClaim = await gamificationService.getThemeRewards(newLevel);
-      expect(themesAfterClaim.find(t => t.themeKey === 'emerald')?.unlocked).toBe(true);
+      expect(themesAfterClaim.find(t => t.themeKey === 'coral')?.unlocked).toBe(true);
     });
   });
 

@@ -94,9 +94,9 @@ describe('<ProductStory />', () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   });
 
-  it('presents the tax engine as modular', () => {
+  it('presents the tax engine as made for each country', () => {
     renderStory();
-    expect(screen.getByRole('heading', { name: 'A modular tax engine' })).toBeTruthy();
-    expect(screen.getByText(/designed to welcome new jurisdictions/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'A tax engine per country' })).toBeTruthy();
+    expect(screen.getByText(/French and British rules are built in/)).toBeTruthy();
   });
 });

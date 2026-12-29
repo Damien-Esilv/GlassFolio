@@ -17,13 +17,13 @@ import {
   ShieldAlert,
   Info,
   Clock,
-  Sparkles,
   Wallet,
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { Alert, AlertRule, AlertRuleMetric, NotificationCategory } from '../types';
 import Button from '../components/Button';
 import { alertText } from '../utils/alertText';
+import { AlertQuickActions } from '../components/notifications/AlertQuickActions';
 import { ANIMATION_DURATION_MS, STAGGER_DELAY_MS, MAX_STAGGER_STEPS } from '../constants/animations';
 import { AnimatedNumber } from '../components/ui/AnimatedNumber';
 
@@ -36,7 +36,7 @@ function getCategoryIcon(category?: NotificationCategory, type?: string) {
     case 'goals':
       return <Trophy size={16} className="text-warning" />;
     case 'security':
-      return <ShieldAlert size={16} className={type === 'warning' ? 'text-warning' : 'text-negative'} />;
+      return <ShieldAlert size={16} className={type === 'error' ? 'text-error' : type === 'warning' ? 'text-warning' : 'text-brand'} />;
     case 'cashflow':
       return <Wallet size={16} className={type === 'warning' ? 'text-warning' : 'text-brand'} />;
     default:
@@ -132,13 +132,13 @@ export const Notifications: React.FC = () => {
         <h1 className="text-3xl font-bold text-primary">{t('notifications:title')}</h1>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-1 p-1 bg-subtle border border-subtle rounded-xl self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-subtle border border-subtle rounded-xl self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setSearchParams({ tab: 'inbox' })}
-            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+            className={`px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap transition-colors ${
               activeTab === 'inbox'
-                ? 'bg-card text-primary shadow-sm'
+                ? 'bg-card text-primary'
                 : 'text-secondary hover:text-primary'
             }`}
           >
@@ -147,9 +147,9 @@ export const Notifications: React.FC = () => {
           <button
             type="button"
             onClick={() => setSearchParams({ tab: 'rules' })}
-            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+            className={`px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap transition-colors ${
               activeTab === 'rules'
-                ? 'bg-card text-primary shadow-sm'
+                ? 'bg-card text-primary'
                 : 'text-secondary hover:text-primary'
             }`}
           >
@@ -161,7 +161,7 @@ export const Notifications: React.FC = () => {
       {/* KPI Stats Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-4 rounded-2xl bg-card border border-subtle">
-          <p className="text-[11px] font-bold text-tertiary uppercase tracking-wider">
+          <p className="text-xs font-bold text-tertiary">
             {t('notifications:stats.total')}
           </p>
           <p className="text-2xl font-black text-primary mt-1">
@@ -170,7 +170,7 @@ export const Notifications: React.FC = () => {
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-subtle">
-          <p className="text-[11px] font-bold text-tertiary uppercase tracking-wider">
+          <p className="text-xs font-bold text-tertiary">
             {t('notifications:stats.unread')}
           </p>
           <p className={`text-2xl font-black mt-1 ${unreadAlertsCount > 0 ? 'text-primary font-bold' : 'text-secondary'}`}>
@@ -179,7 +179,7 @@ export const Notifications: React.FC = () => {
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-subtle">
-          <p className="text-[11px] font-bold text-tertiary uppercase tracking-wider">
+          <p className="text-xs font-bold text-tertiary">
             {t('notifications:stats.activeRules')}
           </p>
           <p className="text-2xl font-black text-primary mt-1">
@@ -192,9 +192,9 @@ export const Notifications: React.FC = () => {
       {activeTab === 'inbox' && (
         <div className="space-y-4">
           {/* Action & Filter Toolbar */}
-          <div className="p-4 rounded-2xl bg-card border border-subtle flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div className="p-4 rounded-2xl bg-card border border-subtle flex flex-col md:flex-row md:flex-wrap gap-3 items-stretch md:items-center justify-between">
             {/* Search */}
-            <div className="relative flex-1">
+            <div className="relative flex-1 md:min-w-64">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-tertiary" />
               <input
                 type="text"
@@ -216,6 +216,8 @@ export const Notifications: React.FC = () => {
               <option value="fiscal">{t('notifications:filters.fiscal')}</option>
               <option value="goals">{t('notifications:filters.goals')}</option>
               <option value="security">{t('notifications:filters.security')}</option>
+              <option value="cashflow">{t('notifications:filters.cashflow')}</option>
+              <option value="system">{t('notifications:filters.system')}</option>
             </select>
 
             {/* Status Select */}
@@ -229,7 +231,7 @@ export const Notifications: React.FC = () => {
             </select>
 
             {/* Bulk Actions */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {unreadAlertsCount > 0 && (
                 <Button
                   size="sm"
@@ -247,7 +249,7 @@ export const Notifications: React.FC = () => {
                 onClick={() => {
                   if (window.confirm(t('notifications:filters.clearReadConfirm'))) void clearReadAlerts();
                 }}
-                className="text-xs shrink-0 text-secondary hover:text-negative"
+                className="text-xs shrink-0 text-secondary hover:text-error"
               >
                 <Trash2 size={14} className="mr-1" />
                 <span>{t('notifications:filters.clearRead')}</span>
@@ -259,7 +261,7 @@ export const Notifications: React.FC = () => {
           <div className="bg-card border border-subtle rounded-2xl overflow-hidden divide-y divide-subtle">
             {filteredAlerts.length === 0 ? (
               <div className="py-16 text-center px-4">
-                <Bell size={36} className="mx-auto text-tertiary mb-3 opacity-30" />
+                <Bell size={32} className="mx-auto text-tertiary mb-3 opacity-30" />
                 <p className="text-sm font-bold text-primary">{t('notifications:bell.empty')}</p>
                 <p className="text-xs text-tertiary mt-1 max-w-sm mx-auto">
                   {t('notifications:bell.emptyDesc')}
@@ -297,17 +299,17 @@ export const Notifications: React.FC = () => {
                         <span className="text-xs font-bold text-primary">{alertText(alert, t).title}</span>
                       )}
                       {!alert.read && (
-                        <span className="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-primary/20 text-primary">
-                          {t('notifications:bell.unreadTab')}
+                        <span className="px-1.5 py-0.5 text-xs font-bold rounded-full bg-primary/20 text-primary">
+                          {t('notifications:bell.unread')}
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-secondary mt-1">{alertText(alert, t).message}</p>
 
-                    <div className="flex flex-wrap items-center gap-4 mt-2 text-[11px] text-tertiary">
+                    <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-tertiary">
                       <span className="flex items-center gap-1">
-                        <Clock size={12} />
-                        {new Date(alert.date).toLocaleString()}
+                        <Clock size={14} />
+                        {new Date(alert.date).toLocaleString(locale)}
                       </span>
 
                       {alert.actionUrl && (
@@ -319,9 +321,10 @@ export const Notifications: React.FC = () => {
                           className="flex items-center gap-1 text-primary hover:underline font-semibold"
                         >
                           <span>{alert.actionLabelKey ? t(alert.actionLabelKey) : t('notifications:toast.viewAction')}</span>
-                          <ExternalLink size={12} />
+                          <ExternalLink size={14} />
                         </Link>
                       )}
+                      <AlertQuickActions alert={alert} size="sm" />
                     </div>
                   </div>
 
@@ -341,7 +344,7 @@ export const Notifications: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => deleteAlert(alert.id)}
-                      className="p-1.5 text-secondary hover:text-negative hover:bg-subtle rounded-lg transition-colors"
+                      className="p-1.5 text-secondary hover:text-error hover:bg-subtle rounded-lg transition-colors"
                       title={t('notifications:bell.deleteAlert')}
                       aria-label={t('notifications:bell.deleteAlert')}
                     >
@@ -377,7 +380,7 @@ export const Notifications: React.FC = () => {
           {isCreatingRule && (
             <form
               onSubmit={handleCreateRuleSubmit}
-              className="p-5 rounded-2xl bg-card border border-primary/30 shadow-lg space-y-4"
+              className="p-5 rounded-2xl bg-card border border-primary/30 space-y-4"
             >
               <h4 className="text-sm font-bold text-primary flex items-center gap-2">
                 <SlidersHorizontal size={16} className="text-primary" />
@@ -473,7 +476,7 @@ export const Notifications: React.FC = () => {
           <div className="bg-card border border-subtle rounded-2xl overflow-hidden divide-y divide-subtle">
             {alertRules.length === 0 ? (
               <div className="py-12 text-center px-4">
-                <SlidersHorizontal size={36} className="mx-auto text-tertiary mb-3 opacity-30" />
+                <SlidersHorizontal size={32} className="mx-auto text-tertiary mb-3 opacity-30" />
                 <p className="text-sm font-bold text-primary">{t('notifications:rules.noRules')}</p>
                 <p className="text-xs text-tertiary mt-1 max-w-sm mx-auto">
                   {t('notifications:rules.noRulesDesc')}
@@ -492,11 +495,14 @@ export const Notifications: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
+                      role="switch"
+                      aria-checked={rule.enabled}
                       onClick={() => toggleAlertRule(rule.id)}
-                      className={`w-10 h-6 rounded-full transition-colors relative ${
+                      className={`w-10 h-6 rounded-full transition-colors relative shrink-0 ${
                         rule.enabled ? 'bg-primary' : 'bg-black/20 dark:bg-white/20'
                       }`}
-                      aria-label={rule.enabled ? t('notifications:rules.enabled') : t('notifications:rules.disabled')}
+                      aria-label={rule.name}
+                      title={rule.enabled ? t('notifications:rules.enabled') : t('notifications:rules.disabled')}
                     >
                       <div
                         className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${
@@ -509,12 +515,12 @@ export const Notifications: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-primary">{rule.name}</span>
                         {rule.symbol && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-subtle text-primary border border-subtle">
+                          <span className="px-1.5 py-0.5 text-xs font-bold rounded-sm bg-subtle text-primary border border-subtle">
                             {rule.symbol}
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-tertiary mt-0.5">
+                      <p className="text-xs text-tertiary mt-0.5">
                         {t(`notifications:rules.metrics.${rule.metric}`)} :{' '}
                         <span className="font-semibold text-primary">{rule.threshold}</span>
                       </p>
@@ -522,12 +528,12 @@ export const Notifications: React.FC = () => {
                   </div>
 
                   {/* Actions & Timestamps */}
-                  <div className="flex items-center gap-4 text-[11px] text-tertiary">
+                  <div className="flex items-center gap-4 text-xs text-tertiary">
                     <span className="hidden sm:inline">
                       {rule.lastTriggeredAt
                         ? `${t('notifications:rules.lastTriggered')} : ${new Date(
                             rule.lastTriggeredAt
-                          ).toLocaleDateString()}`
+                          ).toLocaleDateString(locale)}`
                         : t('notifications:rules.neverTriggered')}
                     </span>
 
@@ -538,7 +544,7 @@ export const Notifications: React.FC = () => {
                           deleteAlertRule(rule.id);
                         }
                       }}
-                      className="p-1.5 text-secondary hover:text-negative hover:bg-subtle rounded-lg transition-colors"
+                      className="p-1.5 text-secondary hover:text-error hover:bg-subtle rounded-lg transition-colors"
                       title={t('notifications:rules.deleteConfirm')}
                       aria-label={t('notifications:rules.deleteConfirm')}
                     >

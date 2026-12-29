@@ -7,12 +7,15 @@
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Area, Bar, CartesianGrid, Cell, ComposedChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, Bar, CartesianGrid, Cell, ComposedChart, Rectangle, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps } from 'recharts';
 import { CASHFLOW_ROLE_TOKENS } from '../../constants/cashflowPalette';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../../constants/animations';
 import type { CashflowMonth } from '../../types/cashflow';
 import type { CashflowLabels } from './useCashflowLabels';
 import { ColorDot } from './CategoryBadge';
+import { CHART_BAR_CURSOR } from '../../constants/themeTokens';
+import { CHART_AXIS_TICK, CHART_FONT_MONO, CHART_GRID } from '../../constants/charts';
+import { chartAnimationActive } from '../../services/preferences/motionPreferences';
 
 interface TrendRow {
     month: string;
@@ -39,8 +42,8 @@ const TrendTooltip: React.FC<{ row?: TrendRow; labels: CashflowLabels }> = ({ ro
     const { t } = useTranslation();
     if (!row) return null;
     return (
-        <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[200px]">
-            <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider capitalize">{labels.monthName(row.month)}</p>
+        <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[200px]">
+            <p className="text-xs text-tertiary font-bold capitalize">{labels.monthName(row.month)}</p>
             {SERIES.map(series => (
                 <div key={series.key} className="flex items-center justify-between gap-4">
                     <span className="flex items-center gap-2 text-secondary"><ColorDot cssVar={series.cssVar} />{t(`cashflow:overview.legend.${series.legend}`)}</span>
@@ -75,7 +78,7 @@ const MonthTick: React.FC<{ x?: number; y?: number; payload?: { value: string };
     const month = payload?.value ?? '';
     const chosen = month >= firstMonth && month <= lastMonth;
     return (
-        <text x={x} y={y} dy={16} textAnchor="middle" fontSize={11} fontWeight={chosen ? 800 : 600} fill={chosen ? 'var(--text-primary)' : 'var(--text-tertiary)'} opacity={chosen ? 1 : 0.6}>
+        <text x={x} y={y} dy={16} textAnchor="middle" fontSize={12} fontFamily={CHART_FONT_MONO} fontWeight={chosen ? 500 : 400} fill={chosen ? 'var(--text-primary)' : 'var(--text-tertiary)'}>
             {labels.monthName(month, 'short')}
         </text>
     );
@@ -101,6 +104,18 @@ export const MonthTrendChart: React.FC<{
         // The line stays readable: a month with almost no income would push it far off the chart
         savingsRate: Math.max(-100, Math.min(100, Math.round(m.savingsRate * 1000) / 10)),
     }));
+    // The rounded ends go on the lowest and highest parts a month actually has: a month with nothing left
+    // available would otherwise end on a square top (TGLA-334)
+    const STACK = ['fixed', 'variable', 'savings', 'available'] as const;
+    const radiusOf = (row: TrendRow, key: typeof STACK[number]): [number, number, number, number] => {
+        const present = STACK.filter(part => row[part] > 0);
+        const top = present[present.length - 1] === key ? 5 : 0;
+        const bottom = present[0] === key ? 5 : 0;
+        return [top, top, bottom, bottom];
+    };
+    const stackShape = (key: typeof STACK[number]) => (props: BarShapeProps): React.ReactElement => (
+        <Rectangle {...props} radius={radiusOf(props.payload as TrendRow, key)} />
+    );
     const opacity = (row: TrendRow): number => (row.month >= firstMonth && row.month <= lastMonth ? 1 : 0.25);
     // The band covers the chosen months that the chart shows
     const shown = rows.map(row => row.month);
@@ -142,12 +157,12 @@ export const MonthTrendChart: React.FC<{
                                 shape={periodBand}
                             />
                         )}
-                        <CartesianGrid vertical={false} stroke="var(--border-subtle)" strokeDasharray="3 6" />
+                        <CartesianGrid {...CHART_GRID} />
                         <XAxis dataKey="month" axisLine={false} tickLine={false} interval={0} tick={<MonthTick firstMonth={firstMonth} lastMonth={lastMonth} labels={labels} />} />
-                        <YAxis yAxisId="amount" axisLine={false} tickLine={false} width={48} tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} tickFormatter={value => compact.format(Number(value))} />
+                        <YAxis yAxisId="amount" axisLine={false} tickLine={false} width={48} tick={CHART_AXIS_TICK} tickFormatter={value => compact.format(Number(value))} />
                         <YAxis yAxisId="rate" orientation="right" hide domain={[-100, 100]} allowDataOverflow />
                         <Tooltip
-                            cursor={{ fill: 'var(--bg-subtle)', opacity: 0.4 }}
+                            cursor={CHART_BAR_CURSOR}
                             content={({ active, payload }) => (active && payload?.length ? <TrendTooltip row={payload[0].payload as TrendRow} labels={labels} /> : null)}
                         />
                         <Area
@@ -160,22 +175,22 @@ export const MonthTrendChart: React.FC<{
                             fill="url(#cashflow-rate-fill)"
                             dot={{ r: 3, fill: 'var(--bg-card)', stroke: ROLES.savings.cssVar, strokeWidth: 2 }}
                             activeDot={{ r: 5 }}
-                            animationDuration={ANIMATION_DURATION_MS}
+                            isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}
                             animationEasing={ANIMATION_EASING}
                         />
-                        <Bar yAxisId="amount" dataKey="income" barSize={9} radius={[5, 5, 5, 5]} fill={ROLES.income.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="income" barSize={9} radius={[5, 5, 5, 5]} fill={ROLES.income.cssVar} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="fixed" stackId="out" barSize={9} radius={[0, 0, 5, 5]} fill={ROLES.expenseFixed.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="fixed" stackId="out" barSize={9} shape={stackShape('fixed')} fill={ROLES.expenseFixed.cssVar} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="variable" stackId="out" barSize={9} fill={ROLES.expense.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="variable" stackId="out" barSize={9} shape={stackShape('variable')} fill={ROLES.expense.cssVar} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="savings" stackId="out" barSize={9} fill={ROLES.savings.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="savings" stackId="out" barSize={9} shape={stackShape('savings')} fill={ROLES.savings.cssVar} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
-                        <Bar yAxisId="amount" dataKey="available" stackId="out" barSize={9} radius={[5, 5, 0, 0]} fill={ROLES.available.cssVar} animationDuration={ANIMATION_DURATION_MS}>
+                        <Bar yAxisId="amount" dataKey="available" stackId="out" barSize={9} shape={stackShape('available')} fill={ROLES.available.cssVar} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS}>
                             {rows.map(row => <Cell key={row.month} fillOpacity={opacity(row)} className="cursor-pointer" />)}
                         </Bar>
                     </ComposedChart>
@@ -186,7 +201,7 @@ export const MonthTrendChart: React.FC<{
                 {SERIES.map(series => (
                     <span key={series.key} className="flex items-center gap-1.5"><ColorDot cssVar={series.cssVar} />{t(`cashflow:overview.legend.${series.legend}`)}</span>
                 ))}
-                <span className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block w-4 h-0.5 rounded" style={{ backgroundColor: ROLES.savings.cssVar }} />{t('cashflow:overview.legend.savingsRate')}</span>
+                <span className="flex items-center gap-1.5"><span aria-hidden="true" className="inline-block w-4 h-0.5 rounded-sm" style={{ backgroundColor: ROLES.savings.cssVar }} />{t('cashflow:overview.legend.savingsRate')}</span>
             </div>
         </div>
     );

@@ -8,6 +8,27 @@
   },
   "roadmapLink": "Voir ce qui arrive",
   "entries": {
+    "v1-2": {
+      "title": "GlassFolio 1.2 — Déclaration d’impôts, immobilier, emprunts et patrimoine net",
+      "highlights": {
+        "declaration": "Préparer ma déclaration, en France et au Royaume-Uni : huit étapes guidées, vos documents lus sur votre appareil, la façon la moins chère de déclarer et les montants à recopier case par case. GlassFolio n’envoie rien aux impôts.",
+        "everyHousehold": "Tous les foyers : étudiants, couples, séparations, familles recomposées, et l’argent reçu une seule fois, comme un don ou un héritage.",
+        "selfEmployed": "Indépendants : micro-entreprise, régime réel, sole trader ou associé, avec les régimes comparés pour vous.",
+        "taxAllYear": "Les impôts toute l’année : simulations « Et si… », avis d’impôt comparé aux chiffres de l’app, conseils datés, papiers à garder et rappels.",
+        "assetClasses": "Nouvelles classes d’actifs : immobilier, SCPI, métaux précieux, objets de collection, véhicules et non coté, avec un cours ou une estimation.",
+        "loans": "Emprunts et patrimoine net : échéanciers, simulation de remboursement anticipé et patrimoine une fois les dettes déduites.",
+        "rents": "Loyers mois par mois : ce qui est arrivé, ce qui manque, et si un bien se finance tout seul.",
+        "manualEntry": "Saisie manuelle : enregistrez un achat, une vente ou un dividende dans l’app, et annulez-le comme un import.",
+        "projection": "Projection de votre patrimoine sur 5 à 30 ans, avec plusieurs scénarios côte à côte.",
+        "themes": "Dix thèmes de couleur à débloquer, avec le logo et l’icône de l’app dans la même couleur.",
+        "themeColours": "Chaque thème de couleur a ses propres teintes pour les gains, les pertes et les graphiques. Avec « Immersion totale », les alertes les prennent aussi.",
+        "accessibility": "Mode accessibilité : texte plus grand, contraste renforcé, couleurs pour daltoniens, boutons plus faciles à toucher, et une meilleure navigation au clavier et au lecteur d’écran.",
+        "signInAlerts": "Activité du compte dans le centre de notifications : connexions depuis un nouvel appareil, et un bouton pour déconnecter les autres.",
+        "emailCodes": "Codes reçus par e-mail plus simples : visibles dans l’objet, collés en une fois et envoyés tout seuls.",
+        "fasterPages": "Une interface plus sobre et des pages qui s’ouvrent tout de suite, avec des animations réglables.",
+        "backups": "Les sauvegardes contiennent aussi vos données d’impôts et de loyers : refaites-en une après la mise à jour."
+      }
+    },
     "v1-1": {
       "title": "GlassFolio 1.1 — Trésorerie, synchro automatique, banques françaises et app de bureau",
       "highlights": {

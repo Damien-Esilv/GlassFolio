@@ -261,7 +261,7 @@ describe('Woob bridge token file (Docker)', () => {
       const auth = (init?.headers as Record<string, string>).Authorization;
       return new Response(JSON.stringify({ ok: auth === 'Bearer second' }), { status: auth === 'Bearer second' ? 200 : 401 });
     });
-    const worker = createHttpWorker({ url: 'http://woob:47832', tokenFile: '/run/glassfolio-token/token', fetchImpl, readFile });
+    const worker = createHttpWorker({ url: 'http://woob:47832', tokenFile: '/run/glassfolio-token/token', fetchImpl: fetchImpl as unknown as typeof fetch, readFile });
 
     await expect(worker.request('status', {}, 1_000)).rejects.toThrow('no token yet');
     content = 'first';

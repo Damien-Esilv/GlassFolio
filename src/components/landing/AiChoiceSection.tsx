@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
 import { Cpu, Cloud, PlugZap, ShieldCheck, EyeOff, CheckCircle2, Wrench, ArrowRight } from 'lucide-react';
 import { BrowserFrame, SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH } from './BrowserFrame';
-import { TiltCard } from './motion/TiltCard';
 import { Reveal } from './motion/Reveal';
 import { AI_TOOL_COUNT } from '../../constants/productFacts';
 import { LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S, LANDING_STAGGER_S } from '../../constants/animations';
@@ -48,7 +47,7 @@ export const AiChoiceSection: React.FC = () => {
           transition={{ duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
           className="w-full max-w-5xl mx-auto mb-14"
         >
-          <BrowserFrame address={t('landing:story.addressBar')} className="w-full shadow-2xl">
+          <BrowserFrame address={t('landing:story.addressBar')} className="w-full">
             <div style={{ aspectRatio: `${SCREENSHOT_WIDTH} / ${SCREENSHOT_HEIGHT}` }}>
               <img
                 src={`/screenshots/${lang}/ai-assistant.webp`}
@@ -73,10 +72,10 @@ export const AiChoiceSection: React.FC = () => {
               transition={{ delay: index * LANDING_STAGGER_S, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
               className="h-full flex"
             >
-              <TiltCard maxTilt={4} className="h-full w-full rounded-2xl border border-subtle bg-card p-6 hover:border-brand/40 transition-colors flex flex-col justify-between">
+              <div className="h-full w-full rounded-2xl border border-subtle bg-card p-6 hover:border-strong transition-colors flex flex-col justify-between">
                 <div>
-                  <div className="w-11 h-11 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-4">
-                    <Icon size={21} />
+                  <div className="w-11 h-11 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center mb-4">
+                    <Icon size={20} />
                   </div>
                   <p className="text-base font-bold text-primary mb-2">{t(`landing:aiChoice.runtimes.${key}.title`)}</p>
                   <p className="text-sm text-secondary leading-relaxed mb-4">{t(`landing:aiChoice.runtimes.${key}.body`)}</p>
@@ -84,7 +83,7 @@ export const AiChoiceSection: React.FC = () => {
                 <div className="pt-3 border-t border-subtle/60 mt-auto">
                   <p className="text-xs font-semibold text-tertiary">{t(`landing:aiChoice.runtimes.${key}.examples`)}</p>
                 </div>
-              </TiltCard>
+              </div>
             </m.li>
           ))}
         </ul>
@@ -135,7 +134,7 @@ export const AiChoiceSection: React.FC = () => {
         </Reveal>
 
         {/* Legal & Trademark Disclaimer */}
-        <p className="text-[11px] text-tertiary text-center mt-6 leading-relaxed max-w-4xl mx-auto">
+        <p className="text-xs text-tertiary text-center mt-6 leading-relaxed max-w-4xl mx-auto">
           {t('landing:aiChoice.trademarkNotice')}
         </p>
       </div>

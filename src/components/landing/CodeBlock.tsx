@@ -21,7 +21,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ lines, label, prompt = tru
     <div className="landing-terminal relative rounded-xl border border-subtle my-4 group">
       <pre className="px-4 py-3.5 pr-24 overflow-x-auto font-mono text-[13px] leading-6 text-primary">
         {lines.map((line, index) => (
-          <code key={`${index}-${line}`} className={`block ${wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'}`}>
+          <code key={`${index}-${line}`} className={`block ${wrap ? 'whitespace-pre-wrap wrap-break-word' : 'whitespace-pre'}`}>
             {prompt && <span className="text-positive select-none">$ </span>}
             {line}
           </code>

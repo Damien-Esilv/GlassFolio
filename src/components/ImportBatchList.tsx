@@ -8,13 +8,18 @@ import {
     XCircle,
     AlertTriangle,
     ChevronRight,
-    AlertCircle
+    AlertCircle,
+    PenLine
 } from 'lucide-react';
 import { ImportBatch, Account, Institute } from '../types';
 import { importService } from '../services/importService';
 import { instituteService, accountService } from '../services/instituteService';
 import { useTranslation } from 'react-i18next';
 import { useData } from '../context/DataContext';
+import { groupImportHistory, type ManualEntryGroup } from '../services/import/importHistoryGroups';
+import { getBatchesReadInPart } from '../services/import/readInPart';
+import ManualEntryGroupDialog from './import/ManualEntryGroupDialog';
+import { formatLocalizedDate } from '../utils/date';
 
 interface ImportBatchListProps {
     compact?: boolean;
@@ -53,22 +58,27 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
     const [batches, setBatches] = useState<ImportBatch[]>([]);
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [institutes, setInstitutes] = useState<Institute[]>([]);
+    const [readInPart, setReadInPart] = useState<ReadonlySet<string>>(new Set());
     const [isLoading, setIsLoading] = useState(true);
     const [rollbackId, setRollbackId] = useState<string | null>(null);
     const [confirmRollback, setConfirmRollback] = useState<string | null>(null);
     const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [openGroupId, setOpenGroupId] = useState<string | null>(null);
+    const [undoingGroup, setUndoingGroup] = useState(false);
 
     const loadData = async () => {
         setIsLoading(true);
         try {
-            const [batchData, accountData, instituteData] = await Promise.all([
+            const [batchData, accountData, instituteData, partial] = await Promise.all([
                 importService.getImportHistory(),
                 accountService.getAccounts(),
-                instituteService.getInstitutes()
+                instituteService.getInstitutes(),
+                getBatchesReadInPart()
             ]);
             setBatches(batchData);
             setAccounts(accountData);
             setInstitutes(instituteData);
+            setReadInPart(partial);
         } catch (err) {
             console.error('Failed to load import history', err);
         } finally {
@@ -122,22 +132,38 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
         }
     };
 
-    const formatDate = (isoDate: string) => {
-        try {
-            const date = new Date(isoDate);
-            return date.toLocaleDateString(i18n.language || undefined, {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch {
-            return isoDate;
+    const formatDate = (isoDate: string): string =>
+        formatLocalizedDate(isoDate, i18n.language || undefined, { time: 'padded', fallback: isoDate });
+
+    /** Undoes several manual entries one after the other, then reloads once. */
+    const handleUndoEntries = async (batchIds: string[]) => {
+        setUndoingGroup(true);
+        setFeedbackMessage(null);
+        let deleted = 0;
+        let failed = false;
+        for (const batchId of batchIds) {
+            try {
+                const result = await importService.rollbackBatch(batchId);
+                if (result.success) deleted += result.deleted || 1;
+                else failed = true;
+            } catch (err) {
+                console.error('Rollback failed', err);
+                failed = true;
+            }
         }
+        setFeedbackMessage(failed
+            ? { type: 'error', message: t('importHistory.rollbackError') }
+            : { type: 'success', message: t('importHistory.rollbackSuccess', { count: deleted }) });
+        await loadData();
+        await refreshData();
+        setUndoingGroup(false);
     };
 
-    const displayedBatches = limit ? batches.slice(0, limit) : batches;
+    const accountLabel = (accountId: string) => getAccountInfo(accountId).accountName;
+
+    const items = groupImportHistory(batches);
+    const displayedItems = limit ? items.slice(0, limit) : items;
+    const openGroup = items.find((item): item is ManualEntryGroup => item.kind === 'manual_group' && item.id === openGroupId);
 
     return (
         <div className="space-y-4">
@@ -175,7 +201,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
             ) : batches.length === 0 ? (
                 /* Empty State */
                 <div className="text-center py-12 bg-card rounded-xl border border-subtle">
-                    <History className="mx-auto text-tertiary mb-3" size={40} />
+                    <History className="mx-auto text-tertiary mb-3" size={32} />
                     <h4 className="text-base font-semibold text-primary mb-1">{t('importHistory.emptyTitle')}</h4>
                     <p className="text-secondary text-sm mb-4">{t('importHistory.emptySubtitle')}</p>
                     <Link to="/import">
@@ -186,7 +212,7 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                 /* Table */
                 <div className="bg-card border border-subtle rounded-xl overflow-hidden">
                     <table className="w-full text-left">
-                        <thead className="bg-subtle text-xs uppercase text-secondary font-bold">
+                        <thead className="bg-subtle text-xs text-secondary font-bold">
                             <tr>
                                 <th className="px-4 py-3">{t('importHistory.table.date')}</th>
                                 <th className="px-4 py-3">{t('importHistory.table.account')}</th>
@@ -198,7 +224,64 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-subtle">
-                            {displayedBatches.map(batch => {
+                            {displayedItems.map(item => {
+                                if (item.kind === 'manual_group') {
+                                    const [firstAccount, ...otherAccounts] = item.accountIds.map(id => getAccountInfo(id));
+                                    const groupStatus: ImportBatch['status'] = item.activeCount > 0 ? 'completed' : 'rolled_back';
+                                    return (
+                                        <tr
+                                            key={`group-${item.id}`}
+                                            className="hover:bg-card-hover text-sm cursor-pointer"
+                                            onClick={() => setOpenGroupId(item.id)}
+                                        >
+                                            <td className="px-4 py-3 whitespace-nowrap">
+                                                <div className="flex flex-col">
+                                                    <span className="text-primary">{formatDate(item.lastAt)}</span>
+                                                    {item.batches.length > 1 && (
+                                                        <span className="text-secondary text-xs">{t('importHistory.group.since', { date: formatDate(item.firstAt) })}</span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <div className="flex flex-col">
+                                                    <span className="text-primary font-medium">
+                                                        {firstAccount.accountName}
+                                                        {otherAccounts.length > 0 && <span className="text-secondary font-normal">{' '}{t('importHistory.group.moreAccounts', { count: otherAccounts.length })}</span>}
+                                                    </span>
+                                                    {otherAccounts.length === 0 && <span className="text-secondary text-xs">{firstAccount.instituteName}</span>}
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3 max-w-[220px]">
+                                                <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-sm bg-brand/20 text-brand">
+                                                    <PenLine size={14} />
+                                                    {t('importHistory.manualBadge')}
+                                                </span>
+                                                <span className="block text-secondary text-xs mt-1">{t('importHistory.group.entries', { count: item.batches.length })}</span>
+                                            </td>
+                                            {!compact && (
+                                                <td className="px-4 py-3 text-center whitespace-nowrap">
+                                                    <span className="text-xs font-medium px-2 py-1 rounded-sm bg-accent-purple/20 text-accent-purple">
+                                                        {t('importHistory.mode.history')}
+                                                    </span>
+                                                </td>
+                                            )}
+                                            <td className="px-4 py-3 text-center font-bold text-primary">{item.activeCount}</td>
+                                            <td className="px-4 py-3 text-center">
+                                                <StatusBadge status={groupStatus} />
+                                            </td>
+                                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                                                <button
+                                                    type="button"
+                                                    onClick={event => { event.stopPropagation(); setOpenGroupId(item.id); }}
+                                                    className="inline-flex items-center gap-1 text-brand hover:underline text-xs font-medium"
+                                                >
+                                                    {t('importHistory.group.open')} <ChevronRight size={14} />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                }
+                                const { batch } = item;
                                 const { accountName, instituteName } = getAccountInfo(batch.accountId);
                                 const isRollingBack = rollbackId === batch.id;
                                 const showConfirm = confirmRollback === batch.id;
@@ -214,13 +297,18 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                                 <span className="text-secondary text-xs">{instituteName}</span>
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3 max-w-[200px] truncate">
-                                            {batch.metadata?.sourceId && (
-                                                <span className="text-xs font-medium px-2 py-0.5 rounded bg-brand/20 text-brand mr-2">
-                                                    {t('importHistory.syncBadge')}
-                                                </span>
+                                        <td className="px-4 py-3 max-w-[220px]">
+                                            <span className="block truncate">
+                                                {batch.metadata?.sourceId && (
+                                                    <span className="text-xs font-medium px-2 py-0.5 rounded-sm bg-brand/20 text-brand mr-2">
+                                                        {t('importHistory.syncBadge')}
+                                                    </span>
+                                                )}
+                                                <span className="text-secondary font-mono text-xs">{batch.fileName}</span>
+                                            </span>
+                                            {readInPart.has(batch.id) && (
+                                                <span className="block text-warning text-xs mt-1">{t('importHistory.readInPart')}</span>
                                             )}
-                                            <span className="text-secondary font-mono text-xs">{batch.fileName}</span>
                                         </td>
                                         {!compact && (
                                             <td className="px-4 py-3 text-center whitespace-nowrap">
@@ -260,14 +348,14 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                                                     </span>
                                                     <button
                                                         onClick={() => handleRollback(batch.id, batch.transactionCount)}
-                                                        className="px-2 py-1 bg-error text-white text-xs rounded hover:bg-error/80 disabled:opacity-50"
+                                                        className="px-2 py-1 bg-error text-on-error text-xs rounded-sm hover:bg-error/80 disabled:opacity-50"
                                                         disabled={isRollingBack}
                                                     >
                                                         {isRollingBack ? t('importHistory.rollingBack') : t('importHistory.confirm')}
                                                     </button>
                                                     <button
                                                         onClick={() => setConfirmRollback(null)}
-                                                        className="px-2 py-1 bg-subtle text-secondary text-xs rounded hover:bg-card-hover"
+                                                        className="px-2 py-1 bg-subtle text-secondary text-xs rounded-sm hover:bg-card-hover"
                                                     >
                                                         {t('common:buttons.cancel')}
                                                     </button>
@@ -284,6 +372,17 @@ const ImportBatchList: React.FC<ImportBatchListProps> = ({
                         </tbody>
                     </table>
                 </div>
+            )}
+
+            {openGroup && (
+                <ManualEntryGroupDialog
+                    group={openGroup}
+                    accountName={accountLabel}
+                    formatDate={formatDate}
+                    onUndo={handleUndoEntries}
+                    busy={undoingGroup}
+                    onClose={() => setOpenGroupId(null)}
+                />
             )}
         </div>
     );

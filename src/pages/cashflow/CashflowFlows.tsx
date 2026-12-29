@@ -10,7 +10,7 @@ import { ColorDot } from '../../components/cashflow/CategoryBadge';
 import { CountUpMoney } from '../../components/cashflow/CountUp';
 import { useCashflow } from './CashflowLayout';
 
-const card = 'rounded-2xl bg-card p-6 shadow-lg border border-border';
+const card = 'rounded-2xl bg-card p-6 border border-border';
 
 const CashflowFlows: React.FC = () => {
     const { t } = useTranslation();
@@ -33,7 +33,7 @@ const CashflowFlows: React.FC = () => {
                 <div className="flex flex-wrap gap-4">
                     {totals.map(total => (
                         <div key={total.key}>
-                            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-tertiary"><ColorDot cssVar={total.cssVar} />{t(`cashflow:kpi.${total.key}`)}</p>
+                            <p className="flex items-center gap-2 text-xs font-bold text-tertiary"><ColorDot cssVar={total.cssVar} />{t(`cashflow:kpi.${total.key}`)}</p>
                             <p className="text-lg font-bold text-primary tabular-nums"><CountUpMoney value={total.value} labels={labels} /></p>
                         </div>
                     ))}

@@ -8,6 +8,9 @@
  * Use a library like decimal.js or bignumber.js for arithmetic operations.
  */
 
+import type { InstrumentType } from '../constants/instrumentTypes';
+import type { AssetDetails, PropertyEstimate, WatchPrice } from './assetDetails';
+
 // ============================================================================
 // ENUMS & CONSTANTS
 // ============================================================================
@@ -33,21 +36,27 @@ export type TransactionType =
  * Transaction sub-type for more granular classification (especially crypto)
  * Aligns with CoinStats import taxonomy.
  */
-export type TransactionSubType =
-    | 'DIVIDEND'
-    | 'INTEREST'
-    | 'STAKING_REWARD'
-    | 'AIRDROP'
-    | 'MINING_REWARD'
-    | 'CASHBACK'
-    | 'TRANSFER_IN'
-    | 'TRANSFER_OUT'
-    | 'DUST_CONVERSION'      // Small assets exchange
-    | 'FIAT_DEPOSIT'
-    | 'FIAT_WITHDRAWAL'
-    | 'CRYPTO_PURCHASE'
-    | 'CRYPTO_SALE'
-    | 'OTHER';
+export const TRANSACTION_SUB_TYPES = [
+    'DIVIDEND',
+    'INTEREST',
+    'STAKING_REWARD',
+    'AIRDROP',
+    'MINING_REWARD',
+    'CASHBACK',
+    'TRANSFER_IN',
+    'TRANSFER_OUT',
+    'DUST_CONVERSION',      // Small assets exchange
+    'FIAT_DEPOSIT',
+    'FIAT_WITHDRAWAL',
+    'CRYPTO_PURCHASE',
+    'CRYPTO_SALE',
+    'NETWORK_FEE',          // Blockchain fee paid in the coin itself (EXPENSE): the coin leaves the position
+    'SPLIT',                // Shares divided or grouped (BALANCE_ADJUSTMENT): their number changes, what they cost does not
+    'WITHHOLDING_TAX',      // Tax withheld on a dividend or an interest (EXPENSE), when the broker writes it on its own line
+    'OTHER',
+] as const;
+
+export type TransactionSubType = typeof TRANSACTION_SUB_TYPES[number];
 
 /**
  * Origin of the transaction data
@@ -74,6 +83,10 @@ export type WrapperType =
     | 'ASSURANCE_VIE'   // Life insurance contract
     | 'PER'             // Plan d'Épargne Retraite
     | 'LIVRET'          // Regulated savings (Livret A, LDDS, etc.)
+    | 'GIA'             // United Kingdom: General Investment Account (taxable)
+    | 'ISA'             // United Kingdom: Individual Savings Account (exempt)
+    | 'LISA'            // United Kingdom: Lifetime ISA (exempt)
+    | 'SIPP'            // United Kingdom: Self-Invested Personal Pension (exempt until drawn)
     | 'OTHER';          // Unclassified
 
 /**
@@ -81,16 +94,25 @@ export type WrapperType =
  */
 export type InstituteType = 'bank' | 'exchange' | 'wallet' | 'broker' | 'other';
 
+/** What an asset is: derived from the registry of instrument types (src/constants/instrumentTypes.ts). */
+export type { InstrumentType };
+
 /**
- * Asset type classification — determines which market identifiers are required.
- *
- * Rules:
- *   stock/etf/fund  → ISIN OR (symbol + exchange) mandatory
- *   crypto          → symbol + (exchange OR network OR contractAddress) mandatory
- *   cash            → currencyCode ISO 4217 mandatory
- *   bond/other      → best-effort identification
+ * How an instrument gets its value (E34, TGLA-275), independent of what it is:
+ *   market    → quoted price from a market data provider (Yahoo Finance, CoinGecko)
+ *   reference → quantity × a reference price (e.g. fine weight × gold price), TGLA-277
+ *   estimate  → automatic estimate the user can correct (property index, vehicle depreciation), TGLA-279/280
+ *   manual    → a value entered by hand at a date
  */
-export type InstrumentType = 'stock' | 'etf' | 'fund' | 'crypto' | 'cash' | 'bond' | 'other';
+export type ValuationMode = 'market' | 'reference' | 'estimate' | 'manual';
+
+/** The reminder to update a value (E34, TGLA-282): every N months from the last value, or never. */
+export interface RevaluationReminder {
+    /** 1 to 60; absent: the default of the asset class */
+    intervalMonths?: number;
+    /** "Don't remind me again": switched back on from the asset's form */
+    off?: boolean;
+}
 
 /**
  * Market identifier structure for price resolution.
@@ -170,6 +192,15 @@ export interface Institute {
      */
     country?: string;
 
+    /** Registered name of the company, as its contract writes it; forms ask for it when the account is abroad */
+    legalName?: string;
+
+    /** Postal address of the company, without the country */
+    address?: string;
+
+    /** Its website (https://…): asked for a crypto platform abroad */
+    website?: string;
+
     /** ISO DateTime - when created */
     createdAt: string;
 
@@ -198,6 +229,22 @@ export interface Instrument {
 
     /** Instrument classification — drives validation rules */
     type: InstrumentType;
+
+    /**
+     * How the instrument is valued, when the user chose it. Absent: the default of its type
+     * (`valuationModeOf` in src/services/portfolio/valuationMode.ts), so stored instruments need no migration.
+     */
+    valuationMode?: ValuationMode;
+
+    /** Facts the value is worked out from (metal weight, property, vehicle…), by asset class (E34) */
+    details?: AssetDetails;
+
+    /** When to remind the user to update a value entered by hand or estimated (E34, TGLA-282); absent: the class default */
+    revaluationReminder?: RevaluationReminder;
+    /** Last automatic estimate of a property (E34, TGLA-279), shown again without network */
+    propertyEstimate?: PropertyEstimate;
+    /** Last WatchCharts price of a watch, read with the user's key (TGLA-287) */
+    watchPrice?: WatchPrice;
 
     /** Market identifiers for price resolution */
     marketIdentifier: MarketIdentifier;
@@ -263,6 +310,15 @@ export interface Account {
      * For PEA: determines the 5-year threshold for tax exemption.
      */
     openedAt?: string;
+
+    /** Day it was closed (YYYY-MM-DD): a closed account abroad is still declared for that year */
+    closedAt?: string;
+
+    /** Last characters of its number, to recognise it on a form; the whole number is never kept */
+    numberEnding?: string;
+
+    /** Household member it belongs to, or `joint` (Epic E58); the user when absent */
+    holderId?: string;
 
     /**
      * Cost basis method used to value positions and realized P&L.
@@ -692,7 +748,7 @@ export interface RowValidationResult {
 // ============================================================================
 
 /** Current engine version for audit trail */
-export const ENGINE_VERSION = '3.0.0';
+export const ENGINE_VERSION = '3.1.0';
 
 /** Valid ISO 4217 fiat currency codes */
 export const VALID_FIAT_CURRENCIES = [
@@ -817,6 +873,10 @@ export interface TaxSummaryResult {
         exceedsThreshold: boolean;
         thresholdAmount: number;
         events: TaxableEvent[];
+        /** The rows behind each doubt of the cessions, by `missingData` key */
+        causes: Record<string, string[]>;
+        /** Prices no source gave on a day where the calculation needed one */
+        missingPrices: Array<{ symbol: string; day: string }>;
     };
     /** PEA events */
     pea: {
@@ -825,8 +885,6 @@ export interface TaxSummaryResult {
         incomeTax: number;
         socialContributions: number;
     };
-    /** Foreign account obligations */
-    foreignAccounts: ForeignAccountObligation[];
     /** Form/case mappings */
     formMappings: FormCaseMapping[];
     /** Data quality indicators */
@@ -838,25 +896,6 @@ export interface TaxSummaryResult {
         complexCount: number;
         missingDataSummary: string[];
     };
-}
-
-/**
- * Foreign account declaration obligation.
- */
-export interface ForeignAccountObligation {
-    instituteId: string;
-    instituteName: string;
-    country: string;
-    accountIds: string[];
-    accountNames: string[];
-    /** Applicable form (3916 or 3916-bis) */
-    form: '3916' | '3916-bis';
-    /** Reason for the obligation (French, for the assistant) */
-    reason: string;
-    /** The same reason for the UI: key under `tax:declaration.foreign.reasons` */
-    reasonKey?: 'bankAccount' | 'cryptoAccount';
-    /** Whether the obligation is certain or potential */
-    certainty: 'certain' | 'probable' | 'to_verify';
 }
 
 /**
@@ -904,6 +943,8 @@ export interface FiscalProfile {
     hasOpted2OP?: boolean;
     /** Capital loss carryforward from previous years, by year */
     lossCarryforwards?: Record<string, number>;
+    /** Income year of the tax notice the carried losses come from */
+    lossCarryforwardsAsOf?: string;
 
     /**
      * French department of residence (e.g. '75', '13', '69', '2A', or 'non_resident')
@@ -915,6 +956,54 @@ export interface FiscalProfile {
      * Resolved French tax zone based on department
      */
     taxZone?: 'zone_1' | 'zone_2' | 'zone_3' | 'non_resident';
+
+    /**
+     * Jurisdiction whose rules apply (Epic E55 — TGLA-352). Supersedes `taxResidenceCountries[0]`; the flat French
+     * fields above are still written alongside, for the pages that read them until the new engine replaces them.
+     */
+    jurisdiction?: TaxJurisdictionId;
+    /** Department (France) or nation (United Kingdom) */
+    subdivisionId?: string;
+    /** Answers of each jurisdiction's profile, kept when the user switches */
+    byJurisdiction?: { FR?: FrTaxProfile; UK?: UkTaxProfile };
+}
+
+/** Jurisdictions the tax module knows (Epic E55). */
+export type TaxJurisdictionId = 'FR' | 'UK';
+
+/** French household, for the barème and the PFU / barème comparison. */
+export interface FrTaxProfile {
+    familyStatus?: 'single' | 'married' | 'pacs' | 'divorced' | 'widowed';
+    fiscalShares: number;
+    /** Household taxable income other than investment income */
+    otherTaxableIncome: number;
+    /** Option for the barème (box 2OP) */
+    hasOpted2OP: boolean;
+    /** Net securities losses of earlier years still to use, by the year they arose (usable for 10 years) */
+    lossCarryforwards?: Record<string, number>;
+    /** Income year of the tax notice these amounts come from; later years are read from the journal */
+    lossCarryforwardsAsOf?: string;
+}
+
+/** Where the user lived for tax, when it was not in the country all year: away, arrived or left on a day. */
+export interface ResidenceYear {
+    status?: 'abroad' | 'arrived' | 'left';
+    /** First day of residence after an arrival, last one before a departure */
+    date?: string;
+    /** Lives abroad and keeps the personal allowances */
+    allowances?: boolean;
+    /** In the first years after a long time abroad: a country may leave their foreign income alone */
+    newcomer?: boolean;
+}
+
+/** UK taxpayer, for the income tax band that sets the CGT, dividend and savings rates. */
+export interface UkTaxProfile {
+    /** Taxable income other than savings, dividends and gains (salary, pension, rent), before the personal allowance */
+    otherTaxableIncome: number;
+    /** Capital losses of earlier years still to use */
+    capitalLossesBroughtForward: number;
+    /** From the household of the year, never stored here */
+    residence?: ResidenceYear;
 }
 
 /**
@@ -934,6 +1023,8 @@ export interface FiscalCalendarData {
         zone3: string; // 55 to 976 (incl. Paris, DOM)
     };
     taxNoticeDate: string;
+    /** Last day to correct the return online once the notice is there */
+    correctionEnd: string;
     yearEndDeadline: string;
     source: 'online' | 'computed';
     lastUpdated: string;

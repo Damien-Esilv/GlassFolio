@@ -25,22 +25,25 @@ import { DataProvider } from './context/DataContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import './i18n'; // Initialize i18n
+import './services/tax/taxI18n';
 
 import { VaultGate } from './components/security/VaultGate';
 import { CloudMisconfiguredScreen } from './components/security/CloudMisconfiguredScreen';
 import { getAuthCapabilities } from './services/security/authCapabilities';
 import { getAppTarget } from './config/deployment';
 import { LoadingScreen } from './components/ui/LoadingScreen';
+import { AppShellSkeleton, PageSkeleton } from './components/ui/skeleton/Skeleton';
 import { ScrollToTop } from './components/ui/ScrollToTop';
 import { LegacyHashRedirect } from './components/ui/LegacyHashRedirect';
 import { ConsentGatedAnalytics } from './components/ConsentGatedAnalytics';
 
 // Lazy-loaded showcase & legal pages to preserve core bundle budget
-// @ts-expect-error import.meta.env is injected by Vite at compile time
 const isShowcaseExcluded = import.meta.env.VITE_APP_TARGET === 'app';
 // Import tooling is only needed on /import: keep it out of the main bundle
 // Only used on the return from Google sign-in: keep it (and the recovery-key modal) out of the main bundle.
 const GoogleAuthCallback = React.lazy(() => import('./pages/GoogleAuthCallback').then((m) => ({ default: m.GoogleAuthCallback })));
+const TaxPrepare = React.lazy(() => import('./pages/TaxPrepare'));
+const TaxRates = React.lazy(() => import('./pages/TaxRates'));
 const ImportWizard = React.lazy(() => import('./pages/ImportWizard'));
 const ImportHistory = React.lazy(() => import('./pages/ImportHistory'));
 // Cash flow (Epic E52): charts stay out of the main bundle
@@ -51,7 +54,10 @@ const CashflowBudgets = React.lazy(() => import('./pages/cashflow/CashflowBudget
 const CashflowFlows = React.lazy(() => import('./pages/cashflow/CashflowFlows'));
 const CashflowCategories = React.lazy(() => import('./pages/cashflow/CashflowCategories'));
 const CashflowDistribution = React.lazy(() => import('./pages/cashflow/CashflowDistribution'));
+const CashflowRents = React.lazy(() => import('./pages/cashflow/CashflowRents'));
 const CashflowOperations = React.lazy(() => import('./pages/cashflow/CashflowOperations'));
+const Liabilities = React.lazy(() => import('./pages/liabilities/Liabilities'));
+const Projection = React.lazy(() => import('./pages/projection/Projection'));
 
 const Landing = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/Landing'));
 const LegalCenter = isShowcaseExcluded ? () => null : React.lazy(() => import('./pages/LegalCenter'));
@@ -75,7 +81,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   const location = useLocation();
 
   if (isLoading) {
-    return <LoadingScreen />;
+    return <AppShellSkeleton />;
   }
 
   if (!user) {
@@ -91,7 +97,8 @@ const RootRoute: React.FC = () => {
   const target = getAppTarget();
 
   if (isLoading) {
-    return <LoadingScreen />;
+    // On the app host the root is the dashboard: lay the shell out; a public visitor may land here, so keep the plain screen there
+    return isShowcaseExcluded || target === 'app' ? <AppShellSkeleton /> : <LoadingScreen />;
   }
 
   if (user) {
@@ -224,7 +231,7 @@ const App: React.FC = () => {
               <Route path="/analytics/performance" element={<ProtectedRoute><PortfolioPerformance /></ProtectedRoute>} />
               <Route path="/analytics/pl" element={<ProtectedRoute><RealizedUnrealizedPL /></ProtectedRoute>} />
               <Route path="/analytics/fees" element={<ProtectedRoute><FeeAnalysis /></ProtectedRoute>} />
-              <Route path="/cashflow" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><CashflowLayout /></React.Suspense></ProtectedRoute>}>
+              <Route path="/cashflow" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><CashflowLayout /></React.Suspense></ProtectedRoute>}>
                 <Route index element={<CashflowOverview />} />
                 <Route path="overview" element={<Navigate to="/cashflow" replace />} />
                 <Route path="flows" element={<CashflowFlows />} />
@@ -232,15 +239,20 @@ const App: React.FC = () => {
                 <Route path="distribution" element={<CashflowDistribution />} />
                 <Route path="recurring" element={<CashflowRecurring />} />
                 <Route path="budgets" element={<CashflowBudgets />} />
+                <Route path="rents" element={<CashflowRents />} />
                 <Route path="operations" element={<CashflowOperations />} />
               </Route>
+              <Route path="/liabilities" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><Liabilities /></React.Suspense></ProtectedRoute>} />
+              <Route path="/analytics/projection" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><Projection /></React.Suspense></ProtectedRoute>} />
               {/* /analytics/tax → redirect to the new fiscal module */}
               <Route path="/analytics/tax" element={<Navigate to="/tax" replace />} />
 
               {/* Fiscalité Module */}
               <Route path="/tax" element={<ProtectedRoute><TaxHub /></ProtectedRoute>} />
+              <Route path="/tax/prepare" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><TaxPrepare /></React.Suspense></ProtectedRoute>} />
               <Route path="/tax/declaration" element={<ProtectedRoute><DeclarationAssistant /></ProtectedRoute>} />
               <Route path="/tax/optimization" element={<ProtectedRoute><TaxOptimization /></ProtectedRoute>} />
+              <Route path="/tax/rates" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><TaxRates /></React.Suspense></ProtectedRoute>} />
               <Route path="/tax/guide" element={<ProtectedRoute><TaxGuide /></ProtectedRoute>} />
               
               {/* Legacy route redirects */}
@@ -252,8 +264,8 @@ const App: React.FC = () => {
               <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
-              <Route path="/import" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><ImportWizard /></React.Suspense></ProtectedRoute>} />
-              <Route path="/import-history" element={<ProtectedRoute><React.Suspense fallback={<LoadingScreen />}><ImportHistory /></React.Suspense></ProtectedRoute>} />
+              <Route path="/import" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><ImportWizard /></React.Suspense></ProtectedRoute>} />
+              <Route path="/import-history" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><ImportHistory /></React.Suspense></ProtectedRoute>} />
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

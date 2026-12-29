@@ -20,6 +20,14 @@ Follow `AGENTS.md` and `AI_CODING_STANDARDS.md`, then make sure these pass local
 npm run check:types && npm run lint && npm run check:i18n && npm run check:standards && npm run test:security && npm test
 ```
 
+Then open the pull request against `develop` (never `main`) and fill in the template:
+
+- Squash your branch into one commit whose title follows Conventional Commits, e.g. `fix(cashflow): keep the category after an edit`.
+- The pull request title is that commit title.
+- Pull requests are merged with "Create a merge commit" once CI is green, so the commit reaches `develop`, then `main`, unchanged.
+
+Questions and rough ideas go to [Discussions](https://github.com/Damien-Esilv/GlassFolio/discussions); issues are for confirmed bugs and scoped features.
+
 ## Reporting a security issue or a privacy request
 
 Write to privacy@glassfolio.dev instead of opening a public issue.

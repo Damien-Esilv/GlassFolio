@@ -1,23 +1,12 @@
 import React, { useState } from 'react';
-import {
-  Sparkles,
-  Server,
-  Key,
-  Shield,
-  Check,
-  Eye,
-  EyeOff,
-  RefreshCw,
-  Brain,
-  Cloud,
-  Info,
-} from 'lucide-react';
+import { Server, Key, Shield, Check, Eye, EyeOff, RefreshCw, Brain, Cloud, Info, MessageSquareText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { aiSettingsService } from '../../services/ai/aiSettingsService';
 import { AIProviderType, AIExecutionMode, AISettings } from '../../services/ai/types';
 import Button from '../Button';
 import { McpBridgeSettings } from '../settings/McpBridgeSettings';
 import { ExecutionModeSelector } from './ExecutionModeSelector';
+import { IconSwap } from '../ui/IconSwap';
 
 type AICategory = 'ollama' | 'cloud' | 'mock';
 
@@ -194,7 +183,7 @@ export const AISettingsTab: React.FC = () => {
       id: 'mock',
       titleKey: 'ai:settings.categories.mock.name',
       descKey: 'ai:settings.categories.mock.description',
-      icon: <Sparkles size={20} className="text-primary" />,
+      icon: <MessageSquareText size={20} className="text-primary" />,
     },
     {
       id: 'ollama',
@@ -215,8 +204,8 @@ export const AISettingsTab: React.FC = () => {
       {/* 1. Header Banner */}
       <div className="p-6 rounded-2xl bg-card border border-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-            <Sparkles size={24} />
+          <div className="w-12 h-12 rounded-2xl bg-subtle border border-subtle flex items-center justify-center text-secondary">
+            <MessageSquareText size={24} />
           </div>
           <div>
             <h2 className="text-lg font-bold text-primary">{t('ai:settings.title')}</h2>
@@ -226,7 +215,7 @@ export const AISettingsTab: React.FC = () => {
 
         <div className="flex items-center gap-2 shrink-0">
           {saveSuccess && (
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-success/10 text-success border border-success/30 text-xs font-medium animate-fade-in">
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-success/10 text-success border border-success/30 text-xs font-medium animate-success-pulse" role="status">
               <Check size={14} />
               {t('ai:settings.saved')}
             </span>
@@ -248,9 +237,9 @@ export const AISettingsTab: React.FC = () => {
               <div
                 key={c.id}
                 onClick={() => handleCategorySelect(c.id)}
-                className={`cursor-pointer p-4 rounded-xl border transition-all text-left space-y-2 ${
+                className={`cursor-pointer p-4 rounded-xl border transition-colors text-left space-y-2 ${
                   isSelected
-                    ? 'bg-primary/10 border-primary shadow-sm'
+                    ? 'bg-primary/10 border-primary'
                     : 'bg-subtle/50 hover:bg-subtle border-subtle'
                 }`}
               >
@@ -261,7 +250,7 @@ export const AISettingsTab: React.FC = () => {
                   </div>
                   {isSelected && <Check size={16} className="text-primary" />}
                 </div>
-                <p className="text-[11px] text-tertiary leading-relaxed">{t(c.descKey)}</p>
+                <p className="text-xs text-tertiary leading-relaxed">{t(c.descKey)}</p>
               </div>
             );
           })}
@@ -285,7 +274,7 @@ export const AISettingsTab: React.FC = () => {
               <h4 className="text-xs font-semibold text-primary">
                 {t('ai:settings.ollama.onlineNoticeTitle')}
               </h4>
-              <p className="text-[11px] text-secondary leading-relaxed">
+              <p className="text-xs text-secondary leading-relaxed">
                 {t('ai:settings.ollama.onlineNoticeBody')}
               </p>
             </div>
@@ -308,7 +297,7 @@ export const AISettingsTab: React.FC = () => {
                   disabled={isTestingOllama}
                   className="whitespace-nowrap shrink-0 px-3.5 py-2 rounded-xl bg-subtle border border-subtle hover:bg-card text-xs font-medium text-primary transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
                 >
-                  <RefreshCw size={13} className={`shrink-0 ${isTestingOllama ? 'animate-spin' : ''}`} />
+                  <RefreshCw size={14} className={`shrink-0 ${isTestingOllama ? 'animate-spin' : ''}`} />
                   <span className="whitespace-nowrap">{isTestingOllama ? t('ai:settings.ollama.testing') : t('ai:settings.ollama.testConnection')}</span>
                 </button>
               </div>
@@ -405,7 +394,7 @@ export const AISettingsTab: React.FC = () => {
                   onClick={() => setShowApiKey(!showApiKey)}
                   className="absolute right-2.5 top-2 text-secondary hover:text-primary transition-colors"
                 >
-                  {showApiKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                  <IconSwap swapped={showApiKey} from={<Eye size={14} />} to={<EyeOff size={14} />} />
                 </button>
               </div>
               <button
@@ -414,7 +403,7 @@ export const AISettingsTab: React.FC = () => {
                 disabled={isTestingCloud || !settings.apiKey?.trim()}
                 className="whitespace-nowrap shrink-0 px-3 py-2 rounded-xl bg-subtle border border-subtle hover:bg-card text-xs font-medium text-primary transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
-                <RefreshCw size={13} className={`shrink-0 ${isTestingCloud ? 'animate-spin' : ''}`} />
+                <RefreshCw size={14} className={`shrink-0 ${isTestingCloud ? 'animate-spin' : ''}`} />
                 <span>{isTestingCloud ? t('ai:settings.cloud.testing') : t('ai:settings.cloud.testConnection')}</span>
               </button>
             </div>
@@ -425,7 +414,7 @@ export const AISettingsTab: React.FC = () => {
             <div className="flex items-center justify-between">
               <label className="text-xs font-medium text-secondary">{t('ai:settings.cloud.model')}</label>
               {!settings.cloudModel?.trim() && (
-                <span className="text-[10px] text-warning font-medium">
+                <span className="text-xs text-warning font-medium">
                   {t('ai:settings.cloud.modelRequiredNotice')}
                 </span>
               )}
@@ -444,7 +433,7 @@ export const AISettingsTab: React.FC = () => {
               placeholder={currentCloudOption.modelPlaceholder || t('ai:settings.cloud.modelPlaceholder')}
               className="w-full bg-subtle text-primary border border-subtle focus:ring-1 focus:ring-primary focus:border-primary rounded-xl px-3 py-2 text-xs"
             />
-            <p className="text-[11px] text-tertiary">
+            <p className="text-xs text-tertiary">
               {t('ai:settings.cloud.modelHelp')}
             </p>
           </div>
@@ -471,7 +460,7 @@ export const AISettingsTab: React.FC = () => {
       {currentCategory === 'mock' && (
         <div className="p-6 rounded-2xl bg-card border border-subtle space-y-2">
           <div className="flex items-center gap-2">
-            <Sparkles size={18} className="text-primary" />
+            <MessageSquareText size={18} className="text-primary" />
             <h3 className="text-sm font-semibold text-primary">{t('ai:settings.providers.mock.name')}</h3>
           </div>
           <p className="text-xs text-secondary leading-relaxed">
@@ -488,7 +477,7 @@ export const AISettingsTab: React.FC = () => {
             <h3 className="text-sm font-semibold text-primary">{t('ai:settings.thinkingMode.title')}</h3>
           </div>
           <span
-            className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${
+            className={`text-xs font-medium px-2 py-0.5 rounded-full border ${
               settings.enableThinking
                 ? 'bg-primary/10 text-primary border-primary/25'
                 : 'bg-subtle text-tertiary border-subtle'
@@ -511,7 +500,7 @@ export const AISettingsTab: React.FC = () => {
                 ? t('ai:settings.thinkingMode.enabled')
                 : t('ai:settings.thinkingMode.disabled')}
             </span>
-            <p className="text-[11px] text-tertiary">
+            <p className="text-xs text-tertiary">
               {t('ai:settings.thinkingMode.description')}
             </p>
           </div>
@@ -522,7 +511,7 @@ export const AISettingsTab: React.FC = () => {
               onChange={(e) => updateAISettings({ ...settings, enableThinking: e.target.checked })}
               className="sr-only peer"
             />
-            <div className="w-9 h-5 bg-card border border-subtle peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-secondary after:border-subtle after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary peer-checked:after:bg-white" />
+            <div className="w-9 h-5 bg-card border border-subtle peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-secondary after:border-subtle after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,opacity,transform] peer-checked:bg-primary peer-checked:after:bg-white" />
           </label>
         </div>
       </div>

@@ -1,0 +1,9 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.rvcm.revenus_capitaux_mobiliers_dividendes.taux_abattement",
+  "values": {
+    "1978-01-01": null,
+    "1979-01-01": 0.5,
+    "2006-01-01": 0.4
+  },
+  "lastValueStillValidOn": "2025-02-25"
+}

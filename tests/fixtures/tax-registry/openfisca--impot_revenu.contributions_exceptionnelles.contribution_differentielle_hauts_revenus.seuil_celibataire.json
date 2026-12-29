@@ -1,0 +1,7 @@
+{
+  "id": "impot_revenu.contributions_exceptionnelles.contribution_differentielle_hauts_revenus.seuil_celibataire",
+  "values": {
+    "2025-01-01": 250000
+  },
+  "lastValueStillValidOn": "2026-02-23"
+}

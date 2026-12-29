@@ -7,7 +7,7 @@
  * in importManager.parseFile, which is also what the wizard preview can call.
  */
 
-import { ISIN_REGEX, VALID_FIAT_CURRENCIES } from '../../types/types.backend';
+import { ISIN_REGEX, TRANSACTION_SUB_TYPES, VALID_FIAT_CURRENCIES } from '../../types/types.backend';
 import type { ImportMode, TransactionType, UnifiedTransaction } from '../../types/types.backend';
 import type { FieldMappings } from './importManager';
 import type { FieldError } from './types';
@@ -21,13 +21,32 @@ import {
     inferTransactionSubType
 } from './typeNormalizer';
 import type { DecimalSeparator } from './typeNormalizer';
-import { extractTrailingAssetUnit, isPairHeader, normalizeTradingPair } from './assetPairNormalizer';
+import { extractTrailingAssetUnit, isPairHeader, isStablecoinPair, krakenAsset, normalizeTradingPair } from './assetPairNormalizer';
+import { conversionRows, paymentCoinIn, tradeRows, type RowDraft, type TradeRows } from './exchangeTrades';
 import { withBankHints } from '../cashflow/bankHints';
 
 /** Rows read to infer file-wide conventions (decimal separator, amount signs) */
 const SAMPLE_ROW_LIMIT = 1000;
 
 type Mapping = string | number | undefined;
+
+/** A file that gives coin units only: neither a cost nor proceeds can be read in it */
+export const COST_UNKNOWN: FieldError = {
+    field: 'amountPrimary',
+    message: 'No price or cash amount in the file: cost basis or proceeds are unknown (set to 0)',
+    severity: 'warning',
+    code: 'COST_UNKNOWN'
+};
+
+/** A statement of a crypto exchange, one line per coin moved: the columns that say how its lines go together (TGLA-360) */
+export interface CoinStatement {
+    /** Ledger of Kraken: fees on top of the amounts, its own names for assets, lines without an id while they are not final */
+    kraken: boolean;
+    id?: number;
+    operation?: number;
+    subtype?: number;
+    wallet?: number;
+}
 
 export interface RowContext {
     mappings: FieldMappings;
@@ -40,6 +59,8 @@ export interface RowContext {
     amountSigned: boolean;
     /** Amount and quantity are the same column (Binance statements: "Change" in coin units) */
     amountIsQuantity: boolean;
+    /** The file is a statement of a crypto exchange: its lines are read together (see coinStatement) */
+    statement?: CoinStatement;
     referenceDate?: string;
     /** Currency of the target account: a row currency equal to it is not "original" */
     accountCurrency?: string;
@@ -47,6 +68,10 @@ export interface RowContext {
     cashAccount: boolean;
     /** The file has separate Debit / Credit columns */
     debitCredit: boolean;
+    /** Target is held at a crypto exchange or in a wallet */
+    cryptoAccount: boolean;
+    /** The coin the header of the amount column names ("Total_USDT") */
+    paymentCoin?: string;
 }
 
 export interface RowContextOptions {
@@ -57,10 +82,14 @@ export interface RowContextOptions {
     accountCurrency?: string;
     /** Type of the target account (checking, savings, investment…) */
     accountType?: string;
+    /** The target account is held at a crypto exchange or in a wallet */
+    cryptoAccount?: boolean;
 }
 
 export interface NormalizedRow {
     parsed: Partial<UnifiedTransaction>;
+    /** What the same line also moves: the other coin of an exchange, the coins of a fee (TGLA-360) */
+    also?: RowDraft[];
     /** Text of the date cell, for the "unreadable date" message */
     rawDate: string;
     /** Problems found while reading the row (type guessing, unsupported corporate action, unknown cost) */
@@ -80,6 +109,8 @@ export interface NormalizedRow {
     currencyCode?: string;
     /** The row is about a currency (bank statement line), not a security */
     isCashAsset: boolean;
+    /** The asset is traded in pairs on an exchange: a coin, even when a share has the same symbol */
+    isCoin: boolean;
     /** Raw instrument hints for the instrument lookup */
     instrumentHints: { exchange?: string; network?: string; contractAddress?: string; assetName?: string };
 }
@@ -139,6 +170,18 @@ export function buildRowContext(
     const dateHint = options.dateFormat
         || detectDateFormat(rows.map(row => cell(row, mappings.transactionDate, { columnIndex }) || ''));
     const debitCredit = Boolean(mappings.debitAmount || mappings.creditAmount);
+    const cashAccount = options.accountType === 'checking' || options.accountType === 'savings';
+    const columnOf = (mapping: Mapping): number | undefined => (typeof mapping === 'string' ? columnIndex.get(mapping) : mapping);
+    const columnNamed = (name: string): number | undefined => columnOf(headers.find(header => header.trim().toLowerCase() === name));
+    const statement: CoinStatement | undefined = amountIsQuantity && options.mode === 'history' && !cashAccount
+        ? {
+            kraken: columnNamed('refid') !== undefined && columnNamed('aclass') !== undefined,
+            id: columnOf(mappings.externalId),
+            operation: columnOf(mappings.operationId),
+            subtype: columnNamed('subtype'),
+            wallet: columnNamed('account')
+        }
+        : undefined;
     const decimalHint = detectDecimalSeparator([
         ...samples(mappings.quantity),
         ...samples(mappings.priceUnit),
@@ -155,11 +198,14 @@ export function buildRowContext(
         dateHint,
         decimalHint,
         amountIsQuantity,
+        ...(statement ? { statement } : {}),
         amountSigned: debitCredit || (!amountIsQuantity && detectAmountSignConvention(samples(mappings.amountPrimary)) === 'signed'),
         referenceDate: options.referenceDate,
         accountCurrency: options.accountCurrency?.toUpperCase(),
-        cashAccount: options.accountType === 'checking' || options.accountType === 'savings',
-        debitCredit
+        cashAccount,
+        debitCredit,
+        cryptoAccount: options.cryptoAccount === true,
+        paymentCoin: typeof mappings.amountPrimary === 'string' ? paymentCoinIn(mappings.amountPrimary) : undefined
     };
 }
 
@@ -197,15 +243,23 @@ export function normalizeRow(row: string[], ctx: RowContext): NormalizedRow {
     }
     let amountValue = cashAmount || derivedAmount;
 
+    const signs = { rawType, quantity: quantitySigned, amount: ctx.amountIsQuantity ? null : amountParsed, amountSigned: ctx.amountSigned };
+    // What the row does to an asset, currencies included: a pair can start with one (EURUSDT)
+    const trade = resolveTransactionType({ ...signs, isCashAsset: false });
+    const isTrade = ctx.mode === 'history' && !ctx.amountIsQuantity && !trade.corporateAction && (trade.type === 'BUY' || trade.type === 'SELL');
+
     // Identity
     let assetIsin = get(mappings.assetIsin)?.trim().toUpperCase() || undefined;
     const currencyRaw = get(mappings.currency)?.trim().toUpperCase();
     let currencyCode = currencyRaw && /^[A-Z]{3}$/.test(currencyRaw) ? currencyRaw : undefined;
-    let assetSymbol = rawSymbol.toUpperCase().trim() || undefined;
+    const assetName = (code: string): string => (ctx.statement?.kraken ? krakenAsset(code) : code.toUpperCase().trim());
+    let assetSymbol = assetName(rawSymbol) || undefined;
 
-    if (assetSymbol && isPairHeader(mappings.assetSymbol)) {
+    let quote: string | undefined;
+    if (assetSymbol && (isPairHeader(mappings.assetSymbol) || (isTrade && isStablecoinPair(assetSymbol)))) {
         const pair = normalizeTradingPair(assetSymbol);
         assetSymbol = pair.base || undefined;
+        quote = pair.quote;
         if (!currencyCode && pair.quote && isFiat(pair.quote)) currencyCode = pair.quote;
     }
 
@@ -237,13 +291,7 @@ export function normalizeRow(row: string[], ctx: RowContext): NormalizedRow {
     }
     const isCashAsset = !assetIsin && isFiat(assetSymbol);
 
-    const resolution = resolveTransactionType({
-        rawType,
-        quantity: quantitySigned,
-        amount: ctx.amountIsQuantity ? null : amountParsed,
-        amountSigned: ctx.amountSigned,
-        isCashAsset
-    });
+    const resolution = resolveTransactionType({ ...signs, isCashAsset });
     let type = resolution.type;
     let bankSubType: UnifiedTransaction['subType'];
     // A checking or savings account: the sign of the amount says money in or out. A type column only
@@ -286,7 +334,7 @@ export function normalizeRow(row: string[], ctx: RowContext): NormalizedRow {
     const parsed: Partial<UnifiedTransaction> = {
         transactionDate,
         type,
-        subType: bankSubType ?? inferTransactionSubType(rawType),
+        subType: bankSubType ?? TRANSACTION_SUB_TYPES.find(known => known === get(mappings.subType)?.trim().toUpperCase()) ?? inferTransactionSubType(rawType),
         rawType: rawType || 'Unknown',
         assetSymbol,
         sourceOrigin: 'FILE',
@@ -318,6 +366,12 @@ export function normalizeRow(row: string[], ctx: RowContext): NormalizedRow {
 
     // Quantity and fees are magnitudes: the type says the direction
     if (quantitySigned) parsed.quantity = absString(quantitySigned);
+    // Except for an exchange that names its other side: only the sign tells the coin given from the one received
+    const exchangeId = type === 'SWAP' && !ctx.statement ? get(mappings.operationId)?.trim() : undefined;
+    if (exchangeId && quantitySigned) {
+        parsed.quantity = quantitySigned;
+        parsed.metadata = { ...parsed.metadata, swapId: exchangeId };
+    }
     // No quantity column but amount and unit price: quantity = |amount| / price
     if (!parsed.quantity && amountValue && parsed.priceUnit && parseFloat(parsed.priceUnit) > 0) {
         parsed.quantity = (Math.abs(parseFloat(amountValue)) / parseFloat(parsed.priceUnit)).toString();
@@ -330,18 +384,17 @@ export function normalizeRow(row: string[], ctx: RowContext): NormalizedRow {
         const pricedType = !isCashAsset && (type === 'BUY' || type === 'DEPOSIT' || type === 'SELL');
         if (pricedType && parsed.quantity) {
             parsed.metadata = { ...parsed.metadata, costBasisUnknown: true };
-            issues.push({
-                field: 'amountPrimary',
-                message: 'No price or cash amount in the file: cost basis or proceeds are unknown (set to 0)',
-                severity: 'warning',
-                code: 'COST_UNKNOWN'
-            });
+            issues.push({ ...COST_UNKNOWN });
         }
     }
     if (amountValue) parsed.amountPrimary = amountValue;
+    // There are no dividends on coins: what an exchange pays or takes is in the coin itself
+    if (ctx.cryptoAccount && !isCashAsset && !assetIsin && parsed.quantity && (type === 'INCOME' || type === 'EXPENSE')) {
+        parsed.metadata = { ...parsed.metadata, inKind: true };
+    }
 
     const feeAssetRaw = get(mappings.feeAsset)?.trim() || extractTrailingAssetUnit(rawFees);
-    if (feeAssetRaw) parsed.feeAsset = feeAssetRaw.toUpperCase();
+    if (feeAssetRaw) parsed.feeAsset = assetName(feeAssetRaw);
 
     const taxAmount = get(mappings.taxAmount);
     if (taxAmount) parsed.taxAmount = parseDecimal(taxAmount, decimalHint) || undefined;
@@ -365,8 +418,27 @@ export function normalizeRow(row: string[], ctx: RowContext): NormalizedRow {
         }
     }
 
+    // The coin a trade is paid in: named by the pair, else by the currency column, the amount or its header
+    const payment = quote ?? paymentCoinIn(currencyRaw) ?? (currencyCode ? undefined : paymentCoinIn(extractTrailingAssetUnit(rawAmount)) ?? ctx.paymentCoin);
+    const isConversion = ctx.mode === 'history' && !ctx.amountIsQuantity && type === 'SWAP' && /^convert$/i.test(rawType.trim());
+    const rows: TradeRows | undefined = isConversion ? conversionRows(parsed, ctx.accountCurrency) : isTrade && !signedCash
+        ? tradeRows({
+            parsed,
+            side: trade.type === 'SELL' ? 'SELL' : 'BUY',
+            payment,
+            amount: amountParsed === null ? null : parseFloat(amountParsed),
+            cryptoAccount: ctx.cryptoAccount,
+            accountCurrency: ctx.accountCurrency
+        })
+        : undefined;
+    const line = rows?.parsed ?? parsed;
+    const isExchange = rows !== undefined && line.type === 'SWAP';
+    // A pair that starts with a currency is a trade of the other coin, priced in that currency
+    const tradesOther = line.assetSymbol !== parsed.assetSymbol;
+
     return {
-        parsed,
+        parsed: line,
+        ...(rows && (isExchange || rows.also.length > 0) ? { also: rows.also } : {}),
         rawDate,
         issues,
         hashParts: {
@@ -377,13 +449,14 @@ export function normalizeRow(row: string[], ctx: RowContext): NormalizedRow {
             fee: feeSigned ?? undefined,
             ...(!rawSymbol && parsed.assetIsin ? { legacySymbol: '' } : {})
         },
-        currencyCode,
-        isCashAsset,
+        currencyCode: isExchange ? undefined : tradesOther ? parsed.assetSymbol : currencyCode,
+        isCashAsset: isCashAsset && !tradesOther,
+        isCoin: isExchange || tradesOther || (quote !== undefined && !isCashAsset),
         instrumentHints: {
             exchange: get(mappings.exchange)?.trim(),
             network: get(mappings.network)?.trim(),
             contractAddress: get(mappings.contractAddress)?.trim(),
-            assetName: get(mappings.assetName)?.trim()
+            assetName: tradesOther ? undefined : get(mappings.assetName)?.trim()
         }
     };
 }

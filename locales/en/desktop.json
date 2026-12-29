@@ -12,7 +12,8 @@
     "errors": {
       "verification": "The downloaded file did not pass its integrity check, so nothing was installed. You can get the new version from the download page.",
       "generic": "The update could not be installed. You can get the new version from the download page."
-    }
+    },
+    "restartNow": "Restart to update"
   },
   "about": {
     "title": "Desktop app",
@@ -32,7 +33,8 @@
       "restarting": "Restarting GlassFolio…",
       "error": "The check failed. Make sure you are online and try again.",
       "errorSignature": "The update information could not be verified, so it was ignored.",
-      "disabled": "Updates are not available in this build."
+      "disabled": "Updates are not available in this build.",
+      "ready": "GlassFolio {{version}} is downloaded and ready to install."
     },
     "autoCheck": {
       "label": "Check for updates automatically",

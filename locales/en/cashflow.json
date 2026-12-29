@@ -63,7 +63,7 @@
         "uncategorized_one": "{{count}} operation is not categorised yet",
         "uncategorized_other": "{{count}} operations are not categorised yet",
         "review": "Review",
-        "passiveHint": "Dividends and interest compared with your spending of the period."
+        "passiveHint": "Dividends, interest and rents compared with your spending of the period."
     },
     "flows": {
         "title": "Where your money goes",
@@ -165,6 +165,7 @@
             "override": "Your choice",
             "transfer": "Transfer between your accounts",
             "rule": "One of your rules",
+            "property": "Payer of a let property",
             "type": "Operation type",
             "bank": "Category given by the bank",
             "keyword": "Recognised merchant",
@@ -280,6 +281,7 @@
     "categories": {
         "salary": "Salary & work income",
         "investment_income": "Investment income",
+        "rental_income": "Rents & rental income",
         "benefits_refunds": "Benefits & refunds",
         "other_income": "Other income",
         "housing": "Housing",
@@ -324,6 +326,9 @@
         },
         "recurring": {
             "title": "Recurring"
+        },
+        "rents": {
+            "title": "Rents"
         },
         "operations": {
             "title": "Operations"
@@ -438,5 +443,80 @@
         "manageBudgets": "Manage",
         "moreBudgets_one": "+{{count}} more",
         "moreBudgets_other": "+{{count}} more"
+    },
+    "rents": {
+        "intro": "What your let properties and SCPI shares bring in, month by month, from your bank.",
+        "origin": {
+            "bank": "From your bank",
+            "estimate": "Estimated",
+            "none": "Nothing to show yet"
+        },
+        "originHint": {
+            "bank": "Average of the payments found on your accounts.",
+            "estimate": "Worked out from the lease, the nights or the distribution rate: no payment found so far."
+        },
+        "phrase": {
+            "pays": "This property pays for itself: you keep {{amount}} a month.",
+            "even": "This property pays for itself, with nothing left over.",
+            "adds": "You add {{amount}} a month for this property.",
+            "noCosts": "It brings you {{amount}} a month. Link its loan and enter its costs to know what you keep.",
+            "scpi": "Your parts bring you {{amount}} a month. The costs of the company are already taken off.",
+            "kept": "This income of {{amount}} a month stays in the contract: it never reaches your account.",
+            "bare": "With bare ownership, the income goes to the usufructuary: you receive nothing for now.",
+            "unknown": "Enter the rent, or the price and rate of the SCPI, to follow this property."
+        },
+        "figures": {
+            "rent": "Rent a month",
+            "income": "Income a month",
+            "loan": "Loan",
+            "costs": "Costs",
+            "left": "You keep",
+            "effort": "You add",
+            "selfFinancing": "Rent over loan"
+        },
+        "costsHint": "Costs of your {{year}} tax return, divided by 12. Works are left out.",
+        "costsMissing": "Costs unknown: they come from the rental form of your tax return.",
+        "months": "Month by month",
+        "expectedOf": "{{received}} of {{expected}}",
+        "status": {
+            "received": "Received",
+            "partial": "Partly received",
+            "expected": "Expected",
+            "missing": "Not received",
+            "late": "Late",
+            "tenant_left": "Tenant gone",
+            "ignored": "Ignored"
+        },
+        "question": {
+            "title": "The rent for {{month}} has not come.",
+            "body": "{{amount}} was due on {{date}}. What happened?",
+            "late": "It is late",
+            "tenant_left": "The tenant has left",
+            "ignored": "Ignore this month"
+        },
+        "undo": "Take back my answer for {{month}}",
+        "left": {
+            "title": "The tenant has left.",
+            "body": "Until you change it, the property is still shown as let.",
+            "action": "Mark the property as empty"
+        },
+        "noMatch": "No rent recognised on your accounts. Write the tenant's name, as your statement shows it, in the property's details.",
+        "edit": "Edit the letting",
+        "editParts": "Edit the parts",
+        "loans": {
+            "title": "Loan of this property",
+            "none": "No loan linked.",
+            "link": "Link a loan",
+            "choose": "Choose a loan",
+            "unlink": "Unlink {{name}}",
+            "payment": "{{amount}} a month",
+            "remaining": "{{amount}} left"
+        },
+        "empty": {
+            "title": "No let property yet",
+            "body": "Add a let home or SCPI shares, or choose \"Let all year\" in the details of a property.",
+            "action": "Open my assets"
+        },
+        "error": "The rents could not be loaded."
     }
 }

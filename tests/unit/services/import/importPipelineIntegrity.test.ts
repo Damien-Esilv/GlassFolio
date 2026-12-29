@@ -65,6 +65,19 @@ describe('import pipeline integrity', () => {
     expect(positions.every(p => p.avgCost !== p.quantity)).toBe(true);
   });
 
+  it('keeps apart a dividend and the tax the broker writes on the next line (TGLA-360)', async () => {
+    const parsed = await importAll([
+      'Date,Type,Product,ISIN,Amount,Currency',
+      '2025-03-14,Dividend,Apple Inc.,US0378331005,2.40,EUR',
+      '2025-03-14,Dividend Tax,Apple Inc.,US0378331005,-0.36,EUR',
+    ].join('\n'));
+
+    expect(parsed.stats.errors + parsed.stats.warnings).toBe(0);
+    const [dividend, tax] = db.getUnifiedTransactions();
+    expect(dividend).toMatchObject({ type: 'INCOME', subType: 'DIVIDEND', amountPrimary: '2.4' });
+    expect(tax).toMatchObject({ type: 'EXPENSE', subType: 'WITHHOLDING_TAX', amountPrimary: '-0.36', instrumentId: dividend.instrumentId });
+  });
+
   it('reads a bank statement without type column as cash deposits and withdrawals', async () => {
     const parsed = await importAll(sample('bourso_transactions_h2_2024.csv'));
 

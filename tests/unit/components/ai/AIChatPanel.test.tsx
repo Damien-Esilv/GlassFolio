@@ -35,7 +35,6 @@ describe('<AIChatPanel /> (E37 + E50)', () => {
           isOpen
           onClose={onClose}
           width={420}
-          onToggleWidthPreset={vi.fn()}
           resizeHandleProps={{
             role: 'separator',
             'aria-orientation': 'vertical',

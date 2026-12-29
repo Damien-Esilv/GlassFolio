@@ -61,12 +61,13 @@ export const CASHFLOW_CATEGORY_PALETTE: readonly CashflowColorTokens[] = [
     { id: 'cat-16', cssVar: 'var(--color-cashflow-cat-16)', text: 'text-cashflow-cat-16', bgSubtle: 'bg-cashflow-cat-16/10' },
 ];
 
-/** 4 shades for income categories (salary, investment income, benefits, other). */
+/** 5 shades for income categories (salary, investment income, benefits, other, rents). */
 export const CASHFLOW_INCOME_PALETTE: readonly CashflowColorTokens[] = [
     { id: 'income-1', cssVar: 'var(--color-cashflow-income-1)', text: 'text-cashflow-income-1', bgSubtle: 'bg-cashflow-income-1/10' },
     { id: 'income-2', cssVar: 'var(--color-cashflow-income-2)', text: 'text-cashflow-income-2', bgSubtle: 'bg-cashflow-income-2/10' },
     { id: 'income-3', cssVar: 'var(--color-cashflow-income-3)', text: 'text-cashflow-income-3', bgSubtle: 'bg-cashflow-income-3/10' },
     { id: 'income-4', cssVar: 'var(--color-cashflow-income-4)', text: 'text-cashflow-income-4', bgSubtle: 'bg-cashflow-income-4/10' },
+    { id: 'income-5', cssVar: 'var(--color-cashflow-income-5)', text: 'text-cashflow-income-5', bgSubtle: 'bg-cashflow-income-5/10' },
 ];
 
 /** Sequential ramp, small amounts (1) to large amounts (7): amount buckets of the distribution. */

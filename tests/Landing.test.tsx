@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Landing from '../src/pages/Landing';
 import Login from '../src/pages/Login';
 import Signup from '../src/pages/Signup';
@@ -9,6 +9,7 @@ import * as deploymentModule from '../src/config/deployment';
 import { demoAvailability } from '../src/services/demoAvailability';
 import { SHOWCASE_NAV_PAGES } from '../src/config/publicNav';
 import '../src/i18n';
+import { AI_TOOL_COUNT } from '../src/constants/productFacts';
 
 // Mock contexts
 const mockLogin = vi.fn().mockResolvedValue(undefined);
@@ -58,7 +59,7 @@ describe('<Landing /> & Dual-Mode Access Suite', () => {
     const cardLinks = within(overview).getAllByRole('link').map((link) => link.getAttribute('href'));
     // Every page of the main menu but the FAQ, which has its own block below
     expect(cardLinks).toEqual(SHOWCASE_NAV_PAGES.filter((page) => page.key !== 'faq').map((page) => `/welcome${page.path}`));
-    expect(within(overview).getByText('60 tools on your own data')).toBeTruthy();
+    expect(within(overview).getByText(`${AI_TOOL_COUNT} tools on your own data`)).toBeTruthy();
     // The subjects themselves now live on their pages
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'And also' })).toBeNull();
@@ -136,6 +137,20 @@ describe('<Landing /> & Dual-Mode Access Suite', () => {
     );
     expect(mockLogout).toHaveBeenCalled();
     expect(screen.queryByText('Dashboard page')).toBeNull();
+  });
+
+  it('comes back after sign-in to the exact page asked for, its tab and its year included', () => {
+    mockUser = { id: 'real-user', email: 'real@example.test', name: 'Real', xp: 0, level: 1 };
+    const Where: React.FC = () => { const { pathname, search, hash } = useLocation(); return <p>{`${pathname}${search}${hash}`}</p>; };
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: { pathname: '/settings', search: '?tab=fiscal', hash: '#rates' } } }]}>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    expect(screen.getByText('/settings?tab=fiscal#rates')).toBeTruthy();
   });
 
   it('still redirects a real account away from /login', () => {
@@ -279,36 +294,29 @@ describe('<Landing /> & Dual-Mode Access Suite', () => {
     expect(screen.queryByRole('button', { name: /Google/i })).toBeNull();
   });
 
-  it('opens extensible language and theme dropdowns and allows selecting preferences', () => {
+  it('changes language and theme from the bottom line of the footer (TGLA-295)', () => {
     render(
       <MemoryRouter initialEntries={['/welcome']}>
         <Landing />
       </MemoryRouter>
     );
 
-    // 1. Language Dropdown
-    const langTrigger = screen.getAllByRole('button', { name: /Language|Langue/i })[0];
-    expect(langTrigger).toBeTruthy();
+    // 1. Language: a quiet button opening a short menu of native names
+    const langTrigger = screen.getByRole('button', { name: /Language|Langue/i });
     fireEvent.click(langTrigger);
+    expect(langTrigger.getAttribute('aria-expanded')).toBe('true');
+    const langMenu = screen.getByRole('menu', { name: /Language|Langue/i });
+    expect(langMenu).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Français' }));
+    expect(screen.queryByRole('menu', { name: /Language|Langue/i })).toBeNull();
 
-    const langListbox = screen.getByRole('listbox', { name: /Language|Langue/i });
-    expect(langListbox).toBeTruthy();
-
-    const frOption = screen.getByRole('option', { name: /Français|FR/i });
-    expect(frOption).toBeTruthy();
-    fireEvent.click(frOption);
-
-    // 2. Theme Dropdown
-    const themeTrigger = screen.getAllByRole('button', { name: /Appearance|Apparence/i })[0];
-    expect(themeTrigger).toBeTruthy();
-    fireEvent.click(themeTrigger);
-
-    const themeListbox = screen.getByRole('listbox', { name: /Appearance|Apparence/i });
-    expect(themeListbox).toBeTruthy();
-
-    const lightOption = screen.getByRole('option', { name: /Light|Clair/i });
-    expect(lightOption).toBeTruthy();
-    fireEvent.click(lightOption);
+    // 2. Appearance: three icons in one radio group
+    const themeGroup = screen.getByRole('radiogroup', { name: /Appearance|Apparence/i });
+    const radios = within(themeGroup).getAllByRole('radio');
+    expect(radios).toHaveLength(3);
+    const light = within(themeGroup).getByRole('radio', { name: /Light|Clair/i });
+    fireEvent.click(light);
+    expect(light.getAttribute('aria-checked')).toBe('true');
   });
 
   it('renders theme and language switcher on /login and /signup', () => {

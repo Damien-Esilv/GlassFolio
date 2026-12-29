@@ -19,6 +19,7 @@ import { evaluatePassword } from './passwordValidator';
 import { vaultService } from './vaultService';
 import { totpService } from './totpService';
 import { passkeyService } from './passkeyService';
+import { deviceRecognitionService, type KnownDevice } from './deviceRecognitionService';
 import { auditLogService } from './auditLogService';
 import { ExistingVaultError } from './vaultTypes';
 import { appStorage } from '../storage/appStorage';
@@ -37,11 +38,13 @@ import {
     SupabaseUserData,
 } from '../supabase/supabaseClient';
 
-function getInitialAuthPreferences(): User['preferences'] {
+function getInitialAuthPreferences(): NonNullable<User['preferences']> {
     const storedTheme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY);
+    const domTheme = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') : null;
+    // Light unless a dark theme was chosen (stored, or already applied to the page)
     const validTheme = storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'night'
         ? storedTheme
-        : (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'night');
+        : (domTheme === 'dark' || domTheme === 'night' ? domTheme : 'light');
 
     const storedLang = appStorage.getItem(PUBLIC_LANG_STORAGE_KEY);
     const validLang = storedLang === 'fr' || storedLang === 'en'
@@ -122,10 +125,15 @@ export class LocalAuthProvider implements IAuthProvider {
 
     protected registerFailure(): void {
         this.failedAttempts++;
+        // Logged and notified (E27, TGLA-308); while the vault is locked the entry waits for the next unlock
+        void auditLogService.record('login_failed', `Failed attempt ${this.failedAttempts}`, 'warning').catch(() => undefined);
         if (this.failedAttempts >= this.maxAttempts) {
             const multiplier = Math.pow(2, this.failedAttempts - this.maxAttempts);
             const lockoutDurationSec = BASE_LOCKOUT_SECONDS * multiplier;
             this.lockoutUntil = Date.now() + lockoutDurationSec * 1000;
+            void auditLogService
+                .record('lockout_triggered', `Locked for ${lockoutDurationSec} s after ${this.failedAttempts} failed attempts`, 'critical')
+                .catch(() => undefined);
         }
     }
 
@@ -430,8 +438,8 @@ export class LocalAuthProvider implements IAuthProvider {
             }
 
             const existingDemo = await userRepository.getUser();
-            const storedTheme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY) as User['preferences']['theme'];
-            const storedLang = appStorage.getItem(PUBLIC_LANG_STORAGE_KEY) as User['preferences']['language'];
+            const storedTheme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY) as NonNullable<User['preferences']>['theme'];
+            const storedLang = appStorage.getItem(PUBLIC_LANG_STORAGE_KEY) as NonNullable<User['preferences']>['language'];
 
             const demoUser: User = {
                 id: 'demo-123',
@@ -444,7 +452,7 @@ export class LocalAuthProvider implements IAuthProvider {
                     dateFormat: 'DD/MM/YYYY',
                     notifications: true,
                     ...(existingDemo?.preferences || {}),
-                    theme: storedTheme || existingDemo?.preferences?.theme || 'night',
+                    theme: storedTheme || existingDemo?.preferences?.theme || 'light',
                     language: storedLang || existingDemo?.preferences?.language || 'fr',
                     fiscalProfile: {
                         familyStatus: 'married',
@@ -901,7 +909,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         if (vaultService.isGoogleDriveVault()) return vaultService.unlockWithDeviceKey(session.user.id);
         if (vaultService.isLegacyIdentityGoogleVault() && session.user.email) {
             try {
-                await vaultService.unlockOAuthVault(`gf-oauth-e2ee-v1:${session.user.id}:${session.user.email.trim().toLowerCase()}`);
+                await vaultService.unlockOAuthVault(`gf-oauth-e2ee-v1:${session.user.id}:${(session.user.email ?? '').trim().toLowerCase()}`);
                 return true;
             } catch {
                 return false;
@@ -948,6 +956,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         getSyncedStorageProvider()?.enableReplication(session.user.id);
         this.resetFailures();
         await auditLogService.record('passkey_authenticated', `Passkey sign-in for ${user.email}`);
+        this.reportDeviceSignIn();
         return { user, session: createSessionRecord(user.id) };
     }
 
@@ -1129,7 +1138,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
                     callbackResult.accessToken,
                     session.user.id
                 );
-                const legacyOAuthSecret = `gf-oauth-e2ee-v1:${session.user.id}:${session.user.email.trim().toLowerCase()}`;
+                const legacyOAuthSecret = `gf-oauth-e2ee-v1:${session.user.id}:${(session.user.email ?? '').trim().toLowerCase()}`;
                 const migrateRes = await vaultService.migrateLegacyGoogleVault(
                     legacyOAuthSecret,
                     driveKey.driveSecret,
@@ -1198,20 +1207,20 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         const metadata = (session.user.user_metadata || {}) as Record<string, unknown>;
         const googleName = (typeof metadata.full_name === 'string' && metadata.full_name)
             || (typeof metadata.name === 'string' && metadata.name)
-            || session.user.email.split('@')[0]
+            || (session.user.email ?? '').split('@')[0]
             || 'Investor';
         const googleAvatar = (typeof metadata.avatar_url === 'string' && metadata.avatar_url)
             || (typeof metadata.picture === 'string' && metadata.picture)
             || '';
 
-        if (user && (user.id === 'u1' || user.email.toLowerCase() === 'demo@glassfolio.com' || (user.id !== session.user.id && user.email.toLowerCase() !== session.user.email.toLowerCase()))) {
+        if (user && (user.id === 'u1' || user.email.toLowerCase() === 'demo@glassfolio.com' || (user.id !== session.user.id && user.email.toLowerCase() !== (session.user.email ?? '').toLowerCase()))) {
             user = null;
         }
 
         if (!user) {
             user = {
                 id: session.user.id,
-                email: session.user.email,
+                email: session.user.email ?? '',
                 name: googleName,
                 avatar: googleAvatar,
                 authProvider: 'google',
@@ -1225,6 +1234,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
 
         const authSession = createSessionRecord(session.user.id);
         this.currentSession = authSession;
+        this.reportDeviceSignIn(); // new Google account: its first device
 
         return {
             user,
@@ -1323,6 +1333,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
 
         this.resetFailures();
         await auditLogService.record('oauth_google_login', `Google OAuth login succeeded for ${oauthEmail}`);
+        this.reportDeviceSignIn();
 
         return {
             user,
@@ -1368,7 +1379,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
             ...options,
             locale: getInitialAuthPreferences().language,
         });
-        if (session.accessToken && session.user.email_confirmed_at !== null) this.pendingSignupSession = session;
+        if (session.accessToken && session.user && session.user.email_confirmed_at !== null) this.pendingSignupSession = session;
         this.signupDraft = { email: email.trim().toLowerCase(), password, name: name.trim() };
         return { email: email.trim().toLowerCase(), name: name.trim() || 'Investor' };
     }
@@ -1452,6 +1463,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         this.signupDraft = null;
         this.resetFailures();
         await auditLogService.record('auth_login', `Supabase signup completed for ${user.email}`);
+        this.reportDeviceSignIn(); // the account's first device: recorded, never reported
         return {
             user,
             session: createSessionRecord(user.id),
@@ -1525,6 +1537,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         getSyncedStorageProvider()?.enableReplication(session.user.id);
         this.resetFailures();
         await auditLogService.record('auth_login', `Supabase signin for ${user.email}`);
+        this.reportDeviceSignIn();
 
         return {
             user,
@@ -1635,7 +1648,9 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
                 );
             }
             // Revoke other active sessions on password change
-            await supabaseClient.signOut(active.accessToken, 'others').catch(() => undefined);
+            await supabaseClient.signOut(active.accessToken, 'others')
+                .then(() => auditLogService.record('sessions_revoked', 'Other sessions signed out after a password change', 'warning'))
+                .catch(() => undefined);
         } catch (err) {
             // Back to the old password everywhere: the re-wrapped header may already be stored locally
             // and replicated, and it would no longer open with the password the account has again.
@@ -1726,7 +1741,9 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
             await restorePreviousHeader();
             throw err;
         }
-        await supabaseClient.signOut(active.accessToken, 'others').catch(() => undefined);
+        await supabaseClient.signOut(active.accessToken, 'others')
+            .then(() => auditLogService.record('sessions_revoked', 'Other sessions signed out after a recovery', 'warning'))
+            .catch(() => undefined);
 
         this.resetFailures();
         await auditLogService.record('recovery_key_used', 'Emergency recovery key used to unlock vault', 'warning');
@@ -1924,6 +1941,40 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         const challenge = await supabaseClient.challengeMfaFactor(active.accessToken, factorId);
         const upgradedSession = await supabaseClient.verifyMfaFactor(active.accessToken, factorId, challenge.id, code);
         this.persistSession(upgradedSession);
+    }
+
+    /**
+     * Reports the device of a completed sign-in (E36, TGLA-315): the server remembers it and emails the
+     * account when it is new. Runs in the background; a failure never touches the sign-in.
+     */
+    protected reportDeviceSignIn(): void {
+        void (async () => {
+            const active = await this.getActiveSession();
+            if (!active) return;
+            await deviceRecognitionService.checkSignIn(active.accessToken, active.user.id, getInitialAuthPreferences().language);
+        })().catch(() => undefined);
+    }
+
+    /** Devices this account was opened from (Settings > Security). */
+    public async listKnownDevices(): Promise<KnownDevice[]> {
+        const active = await this.getActiveSession();
+        if (!active) throw new Error('Active session required to list devices.');
+        return deviceRecognitionService.listKnownDevices(active.accessToken, active.user.id);
+    }
+
+    /** Forgets a device: its next sign-in is reported as new again. */
+    public async forgetKnownDevice(deviceHash: string): Promise<void> {
+        const active = await this.getActiveSession();
+        if (!active) throw new Error('Active session required to forget a device.');
+        await deviceRecognitionService.forgetKnownDevice(active.accessToken, deviceHash);
+    }
+
+    /** Ends every other session of the account (other browsers, phones, the desktop app); this one stays open. */
+    public async signOutOtherSessions(): Promise<void> {
+        const active = await this.getActiveSession();
+        if (!active) throw new Error('Active session required to sign out other devices.');
+        await supabaseClient.signOut(active.accessToken, 'others');
+        await auditLogService.record('sessions_revoked', 'Other sessions signed out from this device', 'warning');
     }
 
     public async unenrollMfa(factorId: string): Promise<void> {

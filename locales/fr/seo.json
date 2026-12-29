@@ -1,11 +1,11 @@
 {
   "home": {
     "title": "GlassFolio : suivi de patrimoine chiffré, auto-hébergé ou cloud",
-    "description": "Suivez PEA, CTO, crypto et assurance-vie dans un coffre chiffré, avec la fiscalité française intégrée. Application de bureau, Docker ou cloud : à vous de choisir."
+    "description": "Suivez PEA, CTO, crypto et assurance-vie dans un coffre chiffré, avec la fiscalité française et britannique. Appli de bureau, Docker ou cloud : à vous de choisir."
   },
   "features": {
     "title": "Fonctionnalités GlassFolio : portefeuille, trésorerie, fiscalité, import",
-    "description": "Découvrez GlassFolio écran par écran : tableau de bord, positions, performance et frais, trésorerie et budgets, fiscalité française, import CSV et progression."
+    "description": "Découvrez GlassFolio écran par écran : tableau de bord, positions, performance et frais, trésorerie et budgets, fiscalité, import CSV et progression."
   },
   "sync": {
     "title": "Synchronisation automatique : courtiers, wallets et banques | GlassFolio",

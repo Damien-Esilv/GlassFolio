@@ -156,6 +156,25 @@ describe('Woob bank operations (TGLA-254)', () => {
         expect(db.getCashflowUpcoming()).toEqual([]);
     });
 
+    it('after a long absence, reads from the last read on: no operation is lost in between', async () => {
+        const sent: Sent[] = [];
+        let transactions = [SALARY, GROCERIES];
+        vi.stubGlobal('fetch', bank(sent, () => [checking('2500.00', transactions), PEA]));
+        const connection = await connect();
+        await syncEngine.runSync(connection.id, { deepHistory: true });
+        const cursor = (await connectionService.getConnection(connection.id))?.cursor['cc-1'];
+        expect(cursor?.operationsTo).toBe(TODAY);
+
+        // As if that read had been made 100 days ago
+        await connectionService.updateConnection(connection.id, { cursor: { 'cc-1': { ...cursor, operationsTo: day(-100) } } });
+        transactions = [op('h-between', -80, '-12.00', 'CARTE LIBRAIRIE'), SALARY, GROCERIES];
+        clearWoobRunCache();
+        await syncEngine.runSync(connection.id);
+        expect(sent.at(-1)?.body.history).toEqual({ since: day(-110) });
+        expect(rows().some(row => row.externalId === 'h-between')).toBe(true);
+        expect((await connectionService.getConnection(connection.id))?.cursor['cc-1'].operationsTo).toBe(TODAY);
+    });
+
     it('an operation the user deleted does not come back', async () => {
         vi.stubGlobal('fetch', bank([], () => [checking('2500.00', [SALARY, RENT, GROCERIES, COFFEE, NETFLIX]), PEA]));
         const connection = await connect();

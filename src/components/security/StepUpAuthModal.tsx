@@ -143,13 +143,13 @@ export const StepUpAuthModal: React.FC<StepUpAuthModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in">
-      <div className="relative w-full max-w-md bg-card border border-subtle rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-menu-in">
+      <div className="relative w-full max-w-md bg-card border border-subtle rounded-[20px] p-6 sm:p-8 space-y-5 shadow-float">
         <div className="flex items-center gap-3">
           <div
             className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border ${
               actionVariant === 'danger'
-                ? 'bg-negative/15 border-negative/30 text-negative'
+                ? 'bg-error/15 border-error/30 text-error'
                 : 'bg-brand/15 border-brand/30 text-brand'
             }`}
           >
@@ -166,7 +166,7 @@ export const StepUpAuthModal: React.FC<StepUpAuthModalProps> = ({
         </div>
 
         {error && (
-          <div className="p-3 bg-negative/10 border border-negative/20 rounded-xl flex items-center gap-2 text-negative text-xs">
+          <div className="p-3 bg-error/10 border border-error/20 rounded-xl flex items-center gap-2 text-error text-xs">
             <AlertCircle size={16} className="shrink-0" />
             <span>{error}</span>
           </div>
@@ -257,7 +257,7 @@ export const StepUpAuthModal: React.FC<StepUpAuthModalProps> = ({
                       disabled={isLoading}
                       className="text-xs text-brand hover:underline inline-flex items-center gap-1 font-medium"
                     >
-                      <Fingerprint size={12} />
+                      <Fingerprint size={14} />
                       <span>{t('security:stepUp.usePasskeyButton')}</span>
                     </button>
                   )}
@@ -275,7 +275,7 @@ export const StepUpAuthModal: React.FC<StepUpAuthModalProps> = ({
                     autoComplete="one-time-code"
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value.replace(/[^0-9A-Za-z-]/g, '').slice(0, 9))}
-                    className="w-full pl-9 bg-subtle border border-subtle text-primary text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 placeholder-tertiary font-mono tracking-wider"
+                    className="w-full pl-9 bg-subtle border border-subtle text-primary text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 placeholder-tertiary font-mono"
                     placeholder={t('security:stepUp.totpPlaceholder')}
                   />
                 </div>

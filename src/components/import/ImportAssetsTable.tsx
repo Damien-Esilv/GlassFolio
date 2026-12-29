@@ -4,12 +4,13 @@ import { AlertTriangle, Check, Info, Pencil } from 'lucide-react';
 import Button from '../Button';
 import type { Instrument, InstrumentType } from '../../types';
 import type { ImportInstrumentSummary } from '../../services/import/importManager';
+import { INSTRUMENT_TYPES, instrumentTypeLabelKey } from '../../constants/instrumentTypes';
 import {
-    INSTRUMENT_TYPES,
     InstrumentIssue,
     InstrumentPatch,
     InstrumentValidationError,
 } from '../../services/instrumentService';
+import { isMarketValued, valuationModeOf } from '../../services/portfolio/valuationMode';
 
 interface ImportAssetsTableProps {
     instruments: ImportInstrumentSummary[];
@@ -95,7 +96,7 @@ const AssetEditor: React.FC<{
                     {issues.map((issue, idx) => (
                         <li key={`${issue.code}-${idx}`} className={`flex items-start gap-2 text-xs ${issue.severity === 'error' ? 'text-error' : issue.severity === 'warning' ? 'text-warning' : 'text-tertiary'}`}>
                             {issue.severity === 'info' ? <Info size={14} className="shrink-0 mt-0.5" /> : <AlertTriangle size={14} className="shrink-0 mt-0.5" />}
-                            <span>{t(`portfolio:positions.editAsset.issues.${issue.code}`, issue.params)}</span>
+                            <span>{t(`portfolio:positions.editAsset.issues.${issue.code}`, issue.params ?? {})}</span>
                         </li>
                     ))}
                 </ul>
@@ -132,14 +133,14 @@ export const ImportAssetsTable: React.FC<ImportAssetsTableProps> = ({ instrument
     };
 
     return (
-        <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-sm" data-testid="import-assets">
+        <div className="bg-card border border-subtle rounded-xl overflow-hidden" data-testid="import-assets">
             <div className="px-4 py-3 border-b border-subtle">
                 <h3 className="text-sm font-semibold text-primary">{t('transactions:importWizard.assets.title')}</h3>
                 <p className="text-xs text-tertiary mt-0.5">{t('transactions:importWizard.assets.subtitle')}</p>
             </div>
             <div className="max-h-[360px] overflow-y-auto">
                 <table className="w-full text-left text-sm">
-                    <thead className="bg-subtle text-xs uppercase text-secondary sticky top-0 z-10">
+                    <thead className="bg-subtle text-xs text-secondary sticky top-0 z-10">
                         <tr>
                             <th className="px-4 py-2">{t('transactions:importWizard.assets.columns.asset')}</th>
                             <th className="px-4 py-2">{t('transactions:importWizard.assets.columns.type')}</th>
@@ -153,7 +154,7 @@ export const ImportAssetsTable: React.FC<ImportAssetsTableProps> = ({ instrument
                         {instruments.map(summary => {
                             const { instrument } = summary;
                             const id = instrument.marketIdentifier;
-                            const manualPrice = instrument.type === 'other' || !instrument.isMarketReady;
+                            const manualPrice = !isMarketValued(valuationModeOf(instrument)) || !instrument.isMarketReady;
                             return (
                                 <React.Fragment key={instrument.id}>
                                     <tr>
@@ -172,7 +173,7 @@ export const ImportAssetsTable: React.FC<ImportAssetsTableProps> = ({ instrument
                                                 className="bg-subtle text-primary border border-subtle text-xs rounded-lg p-1.5 focus:ring-primary focus:border-primary"
                                             >
                                                 {INSTRUMENT_TYPES.map(type => (
-                                                    <option key={type} value={type}>{t(`portfolio:positions.editAsset.types.${type}`)}</option>
+                                                    <option key={type} value={type}>{t(instrumentTypeLabelKey(type))}</option>
                                                 ))}
                                             </select>
                                         </td>
@@ -181,7 +182,7 @@ export const ImportAssetsTable: React.FC<ImportAssetsTableProps> = ({ instrument
                                         </td>
                                         <td className="px-4 py-2.5 text-xs">
                                             <span className={`inline-flex items-center gap-1 ${manualPrice ? 'text-warning' : 'text-positive'}`}>
-                                                {manualPrice ? <AlertTriangle size={12} /> : <Check size={12} />}
+                                                {manualPrice ? <AlertTriangle size={14} /> : <Check size={14} />}
                                                 {manualPrice ? t('transactions:importWizard.assets.priceManual') : t('transactions:importWizard.assets.priceAuto')}
                                             </span>
                                         </td>

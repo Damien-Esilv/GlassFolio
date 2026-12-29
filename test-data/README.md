@@ -9,6 +9,7 @@ read them by file name (`tests/fixtures/testData.ts`), so moving a file between 
 | `investments/snapshots/` | Holdings at one date (asset, quantity, unit cost) | An investment or crypto account, **Snapshot** mode |
 | `investments/broker-exports/` | Exports in each provider's own format, recognised automatically | The matching account, **History** mode |
 | `bank/` | Bank statements for the cash flow | A **checking** or **savings** account (below) |
+| `tax/` | Tax documents as PDF: pre-filled return, tax notice, bank's yearly statement, payslip, letting agent and loan statements, P60 | **Taxes** → **Prepare my return**, step **Your documents** or **Your income** (rent) |
 
 ## Bank statements (`bank/`)
 
@@ -26,3 +27,13 @@ read them by file name (`tests/fixtures/testData.ts`), so moving a file between 
 To try one: **Import** (or **Import a statement** in Cash flow) → choose the bank → choose or create the checking or
 savings account → drop the file. The same files can be given to the assistant, which imports them with
 `preview_transaction_import` then `import_transactions` (with your confirmation).
+
+## Tax documents (`tax/`)
+
+Written by `node scripts/generate-tax-samples.mjs`: change a line there, then run it again. Three sets go together:
+
+- **A student** (tax year 2025): `fr_payslip_student_2025.pdf` and `fr_prefilled_student_2025.pdf`. The administration
+  knows 9 000 € of pay; for a student of 25 or younger, the app says to write 3 595 €.
+- **A household with a let flat** (tax year 2025): `fr_assessment_2024.pdf` (losses and deficits to carry over),
+  `fr_ifu_2025.pdf`, `fr_rental_statement_2025.pdf` and `fr_loan_interest_2025.pdf`.
+- **United Kingdom** (2025-26): `uk_p60_2025-26.pdf` and `uk_landlord_statement_2025-26.pdf`.

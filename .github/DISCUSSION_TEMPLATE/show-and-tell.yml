@@ -1,0 +1,16 @@
+title: "[Setup] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Show your setup: a self-hosted install, an MCP workflow, a dashboard layout. Hide personal amounts in screenshots.
+  - type: textarea
+    id: setup
+    attributes:
+      label: What you built or how you use GlassFolio
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details, configuration or screenshots

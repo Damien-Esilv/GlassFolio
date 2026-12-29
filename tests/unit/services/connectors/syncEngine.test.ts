@@ -19,6 +19,8 @@ import { syncEngine } from '../../../../src/services/connectors/syncEngine';
 import { ConnectorError, type SourceAdapter } from '../../../../src/services/connectors/types';
 import { guardrailsService } from '../../../../src/services/ai/guardrailsService';
 import type { NormalizedActivity, NormalizedHolding } from '../../../../src/types/connections';
+import { holdingStatements } from '../../../../src/services/connectors/holdingStatements';
+import { accountCoverage } from '../../../../src/services/connectors/historyCoverage';
 
 const activities: NormalizedActivity[] = [
   {
@@ -35,6 +37,8 @@ const activities: NormalizedActivity[] = [
 
 let holdings: NormalizedHolding[] = [];
 let failure: ConnectorError | null = null;
+/** `since` asked at each read of the broker's history */
+let asked: Array<string | undefined> = [];
 
 const fakeBroker: SourceAdapter = {
   id: 'snaptrade',
@@ -48,6 +52,7 @@ const fakeBroker: SourceAdapter = {
   },
   fetchActivities: async (_ctx, _account, since) => {
     if (failure) throw failure;
+    asked.push(since);
     return activities.filter(a => !since || a.date >= since);
   },
 };
@@ -90,6 +95,7 @@ describe('sync engine — history mode', () => {
     sourceRegistry.register(fakeWallet);
     holdings = [];
     failure = null;
+    asked = [];
     await seed();
   });
 
@@ -185,10 +191,13 @@ describe('sync engine — holdings mode', () => {
     await seed();
   });
 
-  const walletConnection = () =>
+  const walletConnection = (label = 'Ledger') =>
     connectionService.createConnection({
-      sourceId: 'wallet_btc', label: 'Ledger', publicParams: { addresses: ['bc1-demo'] }, accountMap: { 'bc1-demo': 'acc-2' },
+      sourceId: 'wallet_btc', label, publicParams: { addresses: ['bc1-demo'] }, accountMap: { 'bc1-demo': 'acc-2' }, mode: 'holdings',
     });
+  const bitcoin = (quantity: string, avgCost?: string): NormalizedHolding[] =>
+    [{ externalAccountId: 'bc1-demo', symbol: 'BTC', name: 'Bitcoin', instrumentType: 'crypto', network: 'bitcoin', quantity, currency: 'EUR', ...(avgCost ? { avgCost } : {}) }];
+  const position = () => db.getPositions().find(item => item.accountId === 'acc-2' && item.symbol === 'BTC');
 
   it('reconciles the wallet balance as a snapshot, then commits nothing while it does not change', async () => {
     const connection = await walletConnection();
@@ -238,6 +247,60 @@ describe('sync engine — holdings mode', () => {
     expect(db.getUnifiedTransactionsByAccount('acc-2').map(row => row.id)).toEqual(['manual-2']);
   });
 
+  it('adds up two wallets that hold the same coin in one account', async () => {
+    const first = await walletConnection('First');
+    const second = await walletConnection('Second');
+    holdings = bitcoin('0.5');
+    await syncEngine.runSync(first.id);
+    holdings = bitcoin('0.2');
+    await syncEngine.runSync(second.id);
+    expect(position()?.quantity).toBeCloseTo(0.7, 9);
+
+    // Each one read again finds its own balance and leaves the other's alone
+    holdings = bitcoin('0.4');
+    await syncEngine.runSync(first.id);
+    expect(position()?.quantity).toBeCloseTo(0.6, 9);
+    holdings = bitcoin('0.2');
+    expect((await syncEngine.runSync(second.id)).accounts[0].imported).toBe(0);
+    expect(position()?.quantity).toBeCloseTo(0.6, 9);
+
+    // What the statement of a wallet keeps is what that wallet holds
+    expect(holdingStatements.latest('acc-2').map(statement => statement.lines[0].quantity).sort()).toEqual(['0.2', '0.4']);
+  });
+
+  it('brings a coin this wallet no longer has down to what the other wallet holds', async () => {
+    const first = await walletConnection('First');
+    const second = await walletConnection('Second');
+    holdings = bitcoin('0.5');
+    await syncEngine.runSync(first.id);
+    holdings = [...bitcoin('0.2'), { ...bitcoin('3')[0], symbol: 'ETH', name: 'Ethereum', network: 'ethereum' }];
+    await syncEngine.runSync(second.id);
+
+    // The second wallet sent its bitcoin away: its source does not even list it any more
+    holdings = [{ ...bitcoin('3')[0], symbol: 'ETH', name: 'Ethereum', network: 'ethereum' }];
+    await syncEngine.runSync(second.id);
+    expect(position()?.quantity).toBeCloseTo(0.5, 9);
+
+    // Read again, the first one does not close what only the second holds
+    holdings = bitcoin('0.5');
+    expect((await syncEngine.runSync(first.id)).accounts[0].imported).toBe(0);
+    expect(db.getPositions().find(item => item.accountId === 'acc-2' && item.symbol === 'ETH')?.quantity).toBeCloseTo(3, 9);
+  });
+
+  it('keeps the cost of a position when the source gives none', async () => {
+    const connection = await walletConnection();
+    holdings = bitcoin('0.5', '40000');
+    await syncEngine.runSync(connection.id);
+    expect(position()?.avgCost).toBeCloseTo(40000, 6);
+
+    holdings = bitcoin('0.5');
+    expect((await syncEngine.runSync(connection.id)).accounts[0].imported).toBe(0);
+    holdings = bitcoin('0.6');
+    await syncEngine.runSync(connection.id);
+    expect(position()?.quantity).toBeCloseTo(0.6, 9);
+    expect(position()?.avgCost).toBeCloseTo(40000, 6);
+  });
+
   it('never closes positions on an empty answer', async () => {
     const connection = await walletConnection();
     await syncEngine.runSync(connection.id);
@@ -280,5 +343,133 @@ describe('connection store', () => {
     expect(syncEngine.isDue({ lastStatus: 'never_synced', syncIntervalHours: 24 }, now)).toBe(true);
     expect(syncEngine.isDue({ lastStatus: 'ok', syncIntervalHours: 24, lastSyncAt: '2026-05-02T00:00:00.000Z' }, now)).toBe(false);
     expect(syncEngine.isDue({ lastStatus: 'ok', syncIntervalHours: 24, lastSyncAt: '2026-05-01T11:00:00.000Z' }, now)).toBe(true);
+  });
+
+  it('a wallet whose history is still being read is due again a minute later, unless it failed', () => {
+    const now = Date.parse('2026-05-02T12:00:00.000Z');
+    const reading = { syncIntervalHours: 24, cursor: { wallet: { chains: { solana: { signatures: {}, pending: true } } } } };
+    expect(syncEngine.isDue({ ...reading, lastStatus: 'ok', lastSyncAt: '2026-05-02T11:59:30.000Z' }, now)).toBe(false);
+    expect(syncEngine.isDue({ ...reading, lastStatus: 'ok', lastSyncAt: '2026-05-02T11:59:00.000Z' }, now)).toBe(true);
+    // A provider that is down is not asked every minute, but the history does not wait a day either
+    expect(syncEngine.isDue({ ...reading, lastStatus: 'error', lastSyncAt: '2026-05-02T11:59:00.000Z' }, now)).toBe(false);
+    expect(syncEngine.isDue({ ...reading, lastStatus: 'error', lastSyncAt: '2026-05-02T11:30:00.000Z' }, now)).toBe(true);
+    // Nor is it read again and again for a vault that has no room for it
+    const full = { ...reading, lastStatus: 'error', lastErrorCode: 'storage_full' } as const;
+    expect(syncEngine.isDue({ ...full, lastSyncAt: '2026-05-02T10:00:00.000Z' }, now)).toBe(false);
+    expect(syncEngine.isDue({ ...full, lastSyncAt: '2026-05-01T11:00:00.000Z' }, now)).toBe(true);
+    const read = { syncIntervalHours: 24, cursor: { wallet: { chains: { solana: { signatures: {} } } } } };
+    expect(syncEngine.isDue({ ...read, lastStatus: 'ok', lastSyncAt: '2026-05-02T11:59:00.000Z' }, now)).toBe(false);
+  });
+
+  it('a wallet one network of which did not answer is due again half an hour later', () => {
+    const now = Date.parse('2026-05-02T12:00:00.000Z');
+    const wallet = { lastStatus: 'ok', syncIntervalHours: 24, cursor: { wallet: { chains: { ethereum: { block: 9 }, base: { failed: true } } } } } as const;
+    expect(syncEngine.isDue({ ...wallet, lastSyncAt: '2026-05-02T11:40:00.000Z' }, now)).toBe(false);
+    expect(syncEngine.isDue({ ...wallet, lastSyncAt: '2026-05-02T11:30:00.000Z' }, now)).toBe(true);
+    // The rest of a long history does not wait for the network that is down
+    const both = { ...wallet, cursor: { wallet: { chains: { base: { failed: true }, polygon: { pending: true } } } } };
+    expect(syncEngine.isDue({ ...both, lastSyncAt: '2026-05-02T11:59:00.000Z' }, now)).toBe(true);
+  });
+
+  it('reads the history of a new wallet, and only the balances of a bank', async () => {
+    const wallet = await connectionService.createConnection({ sourceId: 'wallet_btc', label: 'Ledger', publicParams: { addresses: ['bc1-demo'] }, accountMap: {} });
+    const bank = await connectionService.createConnection({ sourceId: 'woob', label: 'Bank', accountMap: {} });
+    expect([wallet.mode, bank.mode]).toEqual(['history', 'holdings']);
+  });
+});
+
+describe('sync engine — durable history (TGLA-368)', () => {
+  const msciWorld = (quantity: string): NormalizedHolding => ({
+    externalAccountId: 'ext-1', isin: 'IE00B4L5Y983', symbol: 'IWDA.AS', name: 'iShares Core MSCI World', instrumentType: 'etf', quantity, currency: 'EUR',
+  });
+
+  beforeEach(async () => {
+    sourceRegistry.clear();
+    sourceRegistry.register(fakeBroker);
+    sourceRegistry.register(fakeWallet);
+    holdings = [];
+    failure = null;
+    asked = [];
+    await seed();
+  });
+
+  it('reads the whole history first, then the last days again, and never moves the cursor back', async () => {
+    const connection = await brokerConnection();
+    await syncEngine.runSync(connection.id);
+    // An operation the broker books late, dated before the last one already read
+    const late: NormalizedActivity = {
+      externalAccountId: 'ext-1', externalId: 'act-late', date: '2026-03-28T09:00:00.000Z', type: 'INCOME', rawType: 'DIVIDEND',
+      isin: 'IE00B4L5Y983', symbol: 'IWDA.AS', name: 'iShares Core MSCI World', instrumentType: 'etf',
+      quantity: '0', price: '0', amount: '12', fee: '0', currency: 'EUR',
+    };
+    activities.push(late);
+    try {
+      const second = await syncEngine.runSync(connection.id);
+      expect(asked).toEqual([undefined, '2026-03-23']);
+      expect(second.accounts[0].imported).toBe(1);
+      expect(db.getUnifiedTransactionsByAccount('acc-1').some(row => row.externalId === 'act-late')).toBe(true);
+      const stored = await connectionService.getConnection(connection.id);
+      expect(stored?.cursor['ext-1']?.lastActivityDate).toBe('2026-04-02T10:00:00.000Z');
+    } finally {
+      activities.pop();
+    }
+  });
+
+  it('keeps a dated statement of what the broker said, with the quantities its operations do not explain', async () => {
+    const connection = await brokerConnection();
+    holdings = [msciWorld('15')];
+    await syncEngine.runSync(connection.id);
+    const today = new Date().toISOString().slice(0, 10);
+    expect(holdingStatements.of('acc-1')).toEqual([
+      { connectionId: connection.id, from: today, to: today, lines: [{ asset: 'IE00B4L5Y983', symbol: 'IWDA.AS', isin: 'IE00B4L5Y983', quantity: '15' }], drift: [] },
+    ]);
+    expect(accountCoverage('acc-1')).toEqual({ accountId: 'acc-1', operations: 2, firstDay: '2026-03-02', lastDay: '2026-04-02', statementsFrom: today, statementsTo: today, gaps: [] });
+
+    holdings = [msciWorld('20')];
+    await syncEngine.runSync(connection.id);
+    const statements = holdingStatements.of('acc-1');
+    expect(statements).toHaveLength(1);
+    expect(statements[0].drift).toEqual([{ asset: 'IE00B4L5Y983', providerQuantity: '20', journalQuantity: '15' }]);
+    expect(accountCoverage('acc-1').gaps).toEqual(['IE00B4L5Y983']);
+  });
+
+  it('does not take what a wallet of the same account holds for a gap in the broker history', async () => {
+    const wallet = await connectionService.createConnection({
+      sourceId: 'wallet_btc', label: 'Ledger', publicParams: { addresses: ['bc1-demo'] }, accountMap: { 'bc1-demo': 'acc-1' }, mode: 'holdings',
+    });
+    const broker = await brokerConnection();
+    holdings = [msciWorld('15')];
+    await syncEngine.runSync(broker.id);
+    // The same fund held on both sides, to keep the fixtures small: 15 at the broker, 4 elsewhere
+    holdings = [msciWorld('4')];
+    await syncEngine.runSync(wallet.id);
+    expect(db.getPositions().find(item => item.accountId === 'acc-1')?.quantity).toBeCloseTo(19, 9);
+
+    holdings = [msciWorld('15')];
+    expect((await syncEngine.runSync(broker.id)).accounts[0].drift).toEqual([]);
+  });
+
+  it('a wallet read by its balances alone shows its assets as known without their purchases', async () => {
+    const connection = await connectionService.createConnection({
+      sourceId: 'wallet_btc', label: 'Ledger', publicParams: { addresses: ['bc1-demo'] }, accountMap: { 'bc1-demo': 'acc-2' }, mode: 'holdings',
+    });
+    holdings = [{ externalAccountId: 'bc1-demo', symbol: 'BTC', name: 'Bitcoin', instrumentType: 'crypto', network: 'bitcoin', quantity: '0.5', currency: 'EUR' }];
+    await syncEngine.runSync(connection.id);
+    const coverage = accountCoverage('acc-2');
+    expect(coverage.operations).toBe(0);
+    expect(coverage.statementsFrom).toBeDefined();
+    expect(coverage.gaps).toEqual(['BTC']);
+
+    await syncEngine.removeConnection(connection.id, { keepHistory: true });
+    expect(holdingStatements.of('acc-2')).toHaveLength(1);
+    expect(db.getUnifiedTransactionsByAccount('acc-2').length).toBeGreaterThan(0);
+  });
+
+  it('removing a connection with everything it recorded forgets its statements', async () => {
+    const connection = await brokerConnection();
+    holdings = [msciWorld('15')];
+    await syncEngine.runSync(connection.id);
+    await syncEngine.removeConnection(connection.id);
+    expect(holdingStatements.of('acc-1')).toEqual([]);
   });
 });

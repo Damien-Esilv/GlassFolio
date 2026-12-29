@@ -28,7 +28,7 @@ export const DeleteInPlace: React.FC<{
     }
     return (
         <div className="flex flex-wrap items-center justify-end gap-2 basis-full">
-            <p className="flex items-start gap-1.5 text-xs text-negative flex-1 min-w-0" role="alert">
+            <p className="flex items-start gap-1.5 text-xs text-error flex-1 min-w-0" role="alert">
                 <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                 {warning}
             </p>

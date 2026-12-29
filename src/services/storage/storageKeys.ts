@@ -18,8 +18,12 @@ export const MANUAL_PRICE_HISTORY_KEY = 'glassfolio_manual_price_history';
 export const LEGACY_MANUAL_PRICE_HISTORY_KEY = 'gf_manual_price_history';
 /** Automatic sync connections, credentials included (encrypted sensitive user data, never exported). */
 export const CONNECTIONS_STORAGE_KEY = 'glassfolio_connections';
+/** Device cache of the last GitHub release check (Docker, `npm run dev`): public data, never synced. */
+export const UPDATE_CHECK_STORAGE_KEY = 'gf_update_check';
 /** RP ID of the server passkeys (cloud mode). Public deployment metadata, read while locked. */
 export const PASSKEY_RP_ID_STORAGE_KEY = 'gf_passkey_rp_id';
+/** Random id of this browser (Epic E36). Only SHA-256(user id ‖ device id) leaves the device. */
+export const DEVICE_ID_STORAGE_KEY = 'gf_device_id';
 
 const SENSITIVE_PREFIX = 'glassfolio_';
 

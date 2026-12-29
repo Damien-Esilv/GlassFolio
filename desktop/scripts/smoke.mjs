@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* global window, crypto -- these run inside the Electron page (page.evaluate), not in Node */
+/* global window, document, crypto -- these run inside the Electron page (page.evaluate), not in Node */
 /**
  * Smoke test of the desktop shell: starts the real Electron app (throwaway profile), then checks from inside
  * its window that the local server, the CSP, the vault API, the MCP bridge config and the preload API all work.
@@ -84,6 +84,19 @@ try {
 
   const state = await page.evaluate(() => window.glassfolioDesktop.getUpdateState());
   check('update state is readable', typeof state?.status === 'string', state?.strategy);
+
+  // Logo in the theme colour (TGLA-369): the shell takes a small PNG and nothing else
+  const appIcon = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    canvas.getContext('2d').fillRect(0, 0, 64, 64);
+    return {
+      png: await window.glassfolioDesktop.setAppIcon(canvas.toDataURL('image/png')),
+      address: await window.glassfolioDesktop.setAppIcon('https://example.com/icon.png'),
+    };
+  });
+  check('app icon accepts a PNG and refuses an address', appIcon.png === true && appIcon.address === false);
 
   const externalBlocked = await app.evaluate(({ BrowserWindow }) => {
     const [win] = BrowserWindow.getAllWindows();

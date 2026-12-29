@@ -2,7 +2,7 @@
   "tools": [
     {
       "name": "add_watch_only_wallet",
-      "description": "Track a wallet from its public addresses (read-only: an address can never move funds): Bitcoin (addresses or xpub/ypub/zpub), Ethereum & EVM chains (0x addresses; ETH and main tokens on Ethereum, Arbitrum, Base, Optimism, Polygon) or Solana. Creates a crypto account named after the wallet unless accountId is given, then syncs its balances. Requires explicit human confirmation.",
+      "description": "Track a wallet from its public addresses (read-only: an address can never move funds): Bitcoin (addresses or xpub/ypub/zpub), Ethereum & EVM chains (0x addresses; ETH, AVAX, POL and main tokens on Ethereum, Arbitrum, Avalanche, Base, Optimism, Polygon), Solana or THORChain (thor1 addresses). Creates a crypto account named after the wallet unless accountId is given, then reads its balances and its operations (deposits, withdrawals, exchanges, staking, network fees) for cost prices and taxes. Requires explicit human confirmation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -20,12 +20,21 @@
             "enum": [
               "bitcoin",
               "evm",
-              "solana"
+              "solana",
+              "thorchain"
             ]
           },
           "accountId": {
             "type": "string",
-            "description": "Existing crypto account to record the balance in (optional)"
+            "description": "Existing crypto account to record it in (optional)"
+          },
+          "readHistory": {
+            "type": "boolean",
+            "description": "Read its operations too (default true); false only follows its balance"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "First day to read, YYYY-MM-DD (default: its first operation). For an account that already has operations on these coins, from a file for example, the day after the last one, so nothing counts twice"
           }
         },
         "required": [
@@ -35,6 +44,218 @@
       },
       "annotations": {
         "title": "add_watch_only_wallet",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "check_for_update",
+      "description": "Whether a newer GlassFolio version exists for this installation and how to get it. Hosted app: always up to date (new versions are live at the next page load). Desktop app: the new version downloads in the background, then the round \"Restart to update\" button in the header installs it. Docker: compares with the latest GitHub release; the update is the command `docker compose pull && docker compose up -d` next to the compose file. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "check_for_update",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compare_projection_scenarios",
+      "description": "Compare the scenarios of the Projection page over the same amounts: typical bank offers (livret_a, fonds_euros, bank_cautious, bank_balanced, bank_dynamic) the user's own allocation (my_allocation), and three low-cost risk profiles (profile_cautious: 20 % equities, 50 % fonds euros, 30 % money market; profile_balanced: 50 % equities, 35 % bonds, 15 % fonds euros; profile_dynamic: 85 % equities, 10 % bonds, 5 % crypto), each compared with the bank managed portfolio of the same risk. Uses the assumptions saved on the page unless given. Returns for each scenario its wrapper, return and fees, its net value at each horizon and the gap with the bank offer it improves on. Read-only. Ids: my_allocation, livret_a, fonds_euros, bank_cautious, bank_balanced, bank_dynamic, profile_cautious, profile_balanced, profile_dynamic.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scenarioIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Scenario id"
+            },
+            "description": "Scenarios to compare. Default: those chosen on the page."
+          },
+          "initial": {
+            "type": "number",
+            "description": "Starting amount. Default: the page's, else the current portfolio value."
+          },
+          "monthlyContribution": {
+            "type": "number",
+            "description": "Paid in each month. Default: the page's."
+          },
+          "years": {
+            "type": "number",
+            "description": "Length in years, 5 to 30. Default: the page's."
+          }
+        }
+      },
+      "annotations": {
+        "title": "compare_projection_scenarios",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compare_tax_notice",
+      "description": "Compare the official tax calculation the user received (avis d'impôt in France, SA302 or P800 in the UK) with the app's own: each line side by side, what explains a gap, and what can still be corrected, until when. Figures given here are only compared, never saved; without any, the notice saved in GlassFolio is used. Copy the figures from the document, never guess them. The app estimates: the official document stands until it is corrected. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction. \"notice_missing\" means no figure was given and no notice is saved; \"income_missing\" means the year's income is not in the app yet.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "incomeTax": {
+            "type": "number",
+            "description": "Income tax of the year, after reductions and credits, before what was already withheld"
+          },
+          "taxableIncome": {
+            "type": "number",
+            "description": "Taxable income"
+          },
+          "referenceIncome": {
+            "type": "number",
+            "description": "France: revenu fiscal de référence"
+          },
+          "shares": {
+            "type": "number",
+            "description": "France: number of shares (nombre de parts)"
+          },
+          "socialContributions": {
+            "type": "number",
+            "description": "France: social contributions (prélèvements sociaux)"
+          },
+          "capitalGainsTax": {
+            "type": "number",
+            "description": "UK: Capital Gains Tax"
+          },
+          "withheld": {
+            "type": "number",
+            "description": "Tax already withheld or paid in the year"
+          },
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year."
+          }
+        }
+      },
+      "annotations": {
+        "title": "compare_tax_notice",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "complete_tax_reminder",
+      "description": "Mark a tax reminder as done, so that it is no longer shown. Only when the user says that they did the step, or that it does not concern them: it reports nothing to the tax office. Get reminderId from list_tax_reminders.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reminderId": {
+            "type": "string",
+            "description": "Id of the reminder, from list_tax_reminders."
+          }
+        },
+        "required": [
+          "reminderId"
+        ]
+      },
+      "annotations": {
+        "title": "complete_tax_reminder",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compute_tax_report",
+      "description": "The whole tax report of a year in the user's tax country: the summary of get_tax_summary, then each part (securities, crypto, income, tax wrappers, precious metals and objects, property) with its figures and number of lines, the official forms to fill, the points to check, how sure each line is, the losses left for later years and the vintage of the official rates used. Read the lines with list_tax_disposals, a form with get_tax_form_sheet. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          }
+        }
+      },
+      "annotations": {
+        "title": "compute_tax_report",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "confirm_asset_value",
+      "description": "Keep the current value of an asset valued by hand: it is confirmed as of today, so its value no longer shows as old and its next reminder comes one interval later. An asset never valued since its purchase keeps its purchase price. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Id of the asset (from list_manual_assets)"
+          }
+        },
+        "required": [
+          "instrumentId"
+        ]
+      },
+      "annotations": {
+        "title": "confirm_asset_value",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "confirm_declaration_item",
+      "description": "Record a decision of the user on their return: either a step they checked (step, with confirmed false to open it again), or the option they take for a choice (choice and option from get_best_declaration; option \"cheapest\" goes back to the cheapest). A confirmed step opens again by itself when its figures change. Confirm a step only when the user says they have checked it. Some options bind for several years or cannot be changed later: give the warning of the choice first. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "returnId": {
+            "type": "string",
+            "enum": [
+              "own",
+              "partner",
+              "before",
+              "after"
+            ],
+            "description": "Which return, when the year has two (returns of get_declaration_progress): own and partner for a couple who files apart, before and after the death of a spouse in France. The first one by default"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "household",
+              "documents",
+              "income",
+              "charges",
+              "checks",
+              "best"
+            ],
+            "description": "Step the user checked"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "false opens the step again; true by default"
+          },
+          "choice": {
+            "type": "string",
+            "description": "Choice from get_best_declaration"
+          },
+          "option": {
+            "type": "string",
+            "description": "Option of that choice, or cheapest"
+          }
+        }
+      },
+      "annotations": {
+        "title": "confirm_declaration_item",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
@@ -190,6 +411,313 @@
       }
     },
     {
+      "name": "create_liability",
+      "description": "Add a loan (amortizing by default; consumer for a short purchase credit) so net worth counts it: capital, annual rate in percent, start date, duration in months, the user's share (0.5 for two borrowers) and optional borrower insurance, from the lender or from another insurer and then possibly debited apart. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name, e.g. Home loan"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "amortizing",
+              "in_fine",
+              "zero_rate",
+              "step",
+              "bridge",
+              "consumer",
+              "auto",
+              "family",
+              "revolving"
+            ],
+            "description": "Kind of loan"
+          },
+          "principal": {
+            "type": "number",
+            "description": "Capital borrowed"
+          },
+          "annualRate": {
+            "type": "number",
+            "description": "Nominal annual rate in percent, e.g. 3.2"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Date the funds were released, YYYY-MM-DD"
+          },
+          "durationMonths": {
+            "type": "number",
+            "description": "Number of monthly payments"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency, default EUR"
+          },
+          "share": {
+            "type": "number",
+            "description": "Share borne by the user, 0 to 1 (default 1)"
+          },
+          "insuranceMode": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "remaining",
+              "fixed"
+            ],
+            "description": "Borrower insurance premium: annual percent of the capital borrowed (initial), of the capital still due (remaining), or a fixed monthly amount (fixed). Default initial, or fixed when only insuranceMonthly is given"
+          },
+          "insuranceRate": {
+            "type": "number",
+            "description": "Insurance, annual percent (initial and remaining modes)"
+          },
+          "insuranceMonthly": {
+            "type": "number",
+            "description": "Insurance, monthly premium (fixed mode)"
+          },
+          "insurer": {
+            "type": "string",
+            "description": "Insurer, when the cover is not the lender's own (délégation d'assurance)"
+          },
+          "insurancePaidSeparately": {
+            "type": "boolean",
+            "description": "True when the premium is debited apart from the loan installment"
+          },
+          "insuranceAccountId": {
+            "type": "string",
+            "description": "Account the separate premium is debited from (default the loan's account)"
+          },
+          "fees": {
+            "type": "number",
+            "description": "Application fees"
+          },
+          "lender": {
+            "type": "string",
+            "description": "Bank or lender"
+          }
+        },
+        "required": [
+          "name",
+          "principal",
+          "annualRate",
+          "startDate",
+          "durationMonths"
+        ]
+      },
+      "annotations": {
+        "title": "create_liability",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_manual_asset",
+      "description": "Add an asset held outside the market: physical gold or silver, a property or SCPI parts, a watch, a painting, wine, a car, shares of a start-up, a crowdfunding investment… It creates the asset with its class and details and records its purchase as one undoable entry. Quantity is the number of coins, bars or parts; for a property it is the share held (0.5 for half, at most 1). A metal with its weight follows the metal price; a vehicle loses value along its depreciation curve; the others are valued by the values entered (currentValue now, then record_valuation). Without accountId the asset goes to the \"physical assets\" account, created when missing. Details by type (the \"kind\" must match the type): precious_metal {kind:\"precious_metal\", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: napoleon_20f, napoleon_10f, vreneli_20f, sovereign, half_sovereign, krugerrand_1oz, maple_leaf_gold_1oz, philharmonic_gold_1oz, american_eagle_gold_1oz, britannia_gold_1oz, mexican_50_pesos, us_20_dollars, maple_leaf_silver_1oz, philharmonic_silver_1oz, american_eagle_silver_1oz, britannia_silver_1oz, hercule_50f, hercule_10f, semeuse_5f, maple_leaf_platinum_1oz, gold_bar_1000g, gold_bar_500g, gold_bar_250g, gold_bar_100g, gold_bar_50g, gold_bar_20g, gold_bar_10g, gold_bar_5g, gold_bar_1oz, silver_bar_1000g, silver_bar_500g, silver_bar_100g, platinum_bar_1oz; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; real_estate {kind:\"real_estate\", nature: apartment|house|land|parking|scpi, use? (not for land or SCPI unless let): main_residence|secondary|long_let|short_let|vacant (vacant only when the user says so), letting? (let property only): unfurnished|furnished|tourist, tenancy? (let property only): {monthlyRent?, monthlyCharges?, dueDay? (1-31), leaseStart?, leaseEnd?, bankLabel? (words of the bank statement that name the tenant), nightlyRate?, occupancyPercent?}, scpi? (SCPI parts only): {managementCompany?, subscriptionPrice?, withdrawalPrice?, distributionRatePercent?, foreignSharePercent?, entitlementMonths?, holding?: direct|life_insurance|bare_ownership}, commune?, postalCode? (French or British), inseeCode?, surfaceM2?, notaryFees?, worksCost?}; collectible {kind:\"collectible\", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; vehicle {kind:\"vehicle\", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; private_equity {kind:\"private_equity\", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "precious_metal",
+              "real_estate",
+              "collectible",
+              "vehicle",
+              "private_equity",
+              "other"
+            ],
+            "description": "Class of the asset"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name shown in the portfolio (at most 120 characters)"
+          },
+          "purchaseDate": {
+            "type": "string",
+            "description": "Day of purchase (YYYY-MM-DD), not in the future"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Units bought, or the share of a property held; 1 when absent"
+          },
+          "unitPrice": {
+            "type": "number",
+            "description": "Price paid for one unit (the whole property for real estate)"
+          },
+          "fees": {
+            "type": "number",
+            "description": "Fees paid on the purchase"
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 code; the account currency when absent"
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Account holding the asset (see list_institutions); the physical assets account when absent"
+          },
+          "valuationMode": {
+            "type": "string",
+            "enum": [
+              "market",
+              "reference",
+              "estimate",
+              "manual"
+            ],
+            "description": "How the asset is valued; the class default when absent"
+          },
+          "details": {
+            "type": "object",
+            "description": "Details by type (the \"kind\" must match the type): precious_metal {kind:\"precious_metal\", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: napoleon_20f, napoleon_10f, vreneli_20f, sovereign, half_sovereign, krugerrand_1oz, maple_leaf_gold_1oz, philharmonic_gold_1oz, american_eagle_gold_1oz, britannia_gold_1oz, mexican_50_pesos, us_20_dollars, maple_leaf_silver_1oz, philharmonic_silver_1oz, american_eagle_silver_1oz, britannia_silver_1oz, hercule_50f, hercule_10f, semeuse_5f, maple_leaf_platinum_1oz, gold_bar_1000g, gold_bar_500g, gold_bar_250g, gold_bar_100g, gold_bar_50g, gold_bar_20g, gold_bar_10g, gold_bar_5g, gold_bar_1oz, silver_bar_1000g, silver_bar_500g, silver_bar_100g, platinum_bar_1oz; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; real_estate {kind:\"real_estate\", nature: apartment|house|land|parking|scpi, use? (not for land or SCPI unless let): main_residence|secondary|long_let|short_let|vacant (vacant only when the user says so), letting? (let property only): unfurnished|furnished|tourist, tenancy? (let property only): {monthlyRent?, monthlyCharges?, dueDay? (1-31), leaseStart?, leaseEnd?, bankLabel? (words of the bank statement that name the tenant), nightlyRate?, occupancyPercent?}, scpi? (SCPI parts only): {managementCompany?, subscriptionPrice?, withdrawalPrice?, distributionRatePercent?, foreignSharePercent?, entitlementMonths?, holding?: direct|life_insurance|bare_ownership}, commune?, postalCode? (French or British), inseeCode?, surfaceM2?, notaryFees?, worksCost?}; collectible {kind:\"collectible\", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; vehicle {kind:\"vehicle\", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; private_equity {kind:\"private_equity\", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}.",
+            "additionalProperties": true
+          },
+          "currentValue": {
+            "type": "number",
+            "description": "Value of one unit today (or at currentValueDate), when it differs from the price paid"
+          },
+          "currentValueDate": {
+            "type": "string",
+            "description": "Day of currentValue (YYYY-MM-DD)"
+          },
+          "note": {
+            "type": "string",
+            "description": "Note kept on the purchase"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "purchaseDate",
+          "unitPrice"
+        ]
+      },
+      "annotations": {
+        "title": "create_manual_asset",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_transaction",
+      "description": "Delete one operation of an investment account (id from list_transactions). It cannot be undone; positions are recalculated. An operation that came from a bank or broker sync is remembered, so the next sync does not bring it back. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "description": "Operation id from list_transactions"
+          }
+        },
+        "required": [
+          "transactionId"
+        ]
+      },
+      "annotations": {
+        "title": "delete_transaction",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_valuation",
+      "description": "Delete one dated value of an asset (its id comes from list_valuation_history). The asset is then valued with its previous value. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pointId": {
+            "type": "string",
+            "description": "Id of the value to delete (from list_valuation_history)"
+          }
+        },
+        "required": [
+          "pointId"
+        ]
+      },
+      "annotations": {
+        "title": "delete_valuation",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "estimate_property_value",
+      "description": "Estimate a flat or a house held (real_estate asset, main residence, rental or secondary home) from French public data: the local median price per m² of the sales of the last five years (DVF, data.gouv.fr; arrondissement, commune, or department when too few sold) times its area, and the price paid moved along the Notaires-Insee index of older dwellings since the purchase quarter. Values are in euros for the whole property (the position counts the share held). Nothing is recorded: to keep one, use record_valuation. Only the postal code and the commune code leave the device.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Id of the property (from list_manual_assets)"
+          }
+        },
+        "required": [
+          "instrumentId"
+        ]
+      },
+      "annotations": {
+        "title": "estimate_property_value",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "estimate_retirement_age",
+      "description": "Estimate the age at which the user could retire: for each scenario of the Projection page, the first age at which the savings (after exit tax, in today's money, monthly contributions continuing) pay the wanted monthly income with a yearly withdrawal rate. The pension only counts from pensionAge. Capital needed = (income - pension) x 12 / withdrawal rate. Uses the inputs saved on the page unless given. Returns age (null when not before 75), years to go, capital needed and reached. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "currentAge": {
+            "type": "number",
+            "description": "Age today. Default: the page's."
+          },
+          "monthlyIncome": {
+            "type": "number",
+            "description": "Income wanted once retired, per month, in today's money. Default: the page's."
+          },
+          "monthlyPension": {
+            "type": "number",
+            "description": "Expected state pension per month, in today's money. Default: the page's."
+          },
+          "pensionAge": {
+            "type": "number",
+            "description": "Age the pension starts. Default: the page's."
+          },
+          "withdrawalRatePct": {
+            "type": "number",
+            "description": "Share of the savings withdrawn each year, 2 to 6 %. Default: the page's (4)."
+          },
+          "scenarioIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Scenario id"
+            },
+            "description": "Scenarios. Default: those chosen on the page."
+          },
+          "initial": {
+            "type": "number",
+            "description": "Starting amount. Default: the page's, else the current portfolio value."
+          },
+          "monthlyContribution": {
+            "type": "number",
+            "description": "Paid in each month until retirement. Default: the page's."
+          }
+        }
+      },
+      "annotations": {
+        "title": "estimate_retirement_age",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "export_gdpr_archive",
       "description": "Download the GDPR access / portability archive (profile, consent, JSON backup and CSV files) of the current real account in the browser. Not available for the demo account. Requires explicit user confirmation. The archive content is never returned to the assistant.",
       "inputSchema": {
@@ -204,14 +732,98 @@
       }
     },
     {
+      "name": "forget_known_device",
+      "description": "Forget one known device of the cloud account (its id comes from list_known_devices): its next sign-in will be reported as a new device again. It does not sign that device out; use sign_out_other_sessions for that. The current device cannot be forgotten. Always requires the user's explicit confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "description": "The id of the device, from list_known_devices."
+          }
+        },
+        "required": [
+          "deviceId"
+        ]
+      },
+      "annotations": {
+        "title": "forget_known_device",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_accessibility_preference",
+      "description": "The accessibility mode of this device (Settings → Appearance → Accessibility mode): on or off, text size, options and what applies now. Options: contrast (stronger text and lines), colorSafe (gains in blue and losses in orange, for colour blindness), targets (larger buttons and fields), markers (thick keyboard focus and underlined links), spacing (more space between letters and lines). Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_accessibility_preference",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_amortization_schedule",
+      "description": "Amortization schedule of one loan (id from list_liabilities): monthly payment, interest, capital, insurance and capital due, from a date (default today).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liabilityId": {
+            "type": "string",
+            "description": "Loan id"
+          },
+          "from": {
+            "type": "string",
+            "description": "First date, YYYY-MM-DD (default today)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Number of months (default 12, at most 600)"
+          }
+        },
+        "required": [
+          "liabilityId"
+        ]
+      },
+      "annotations": {
+        "title": "get_amortization_schedule",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_animation_preference",
+      "description": "The animation preference of this device (Settings → Appearance → Animations): mode full, none or custom, the custom switches and what plays now. Kinds: counters (figures counting up, progress bars filling), charts (lines and bars drawing in), entrances (cards and rows fading in), feedback (pulse on a successful save, icons fading into one another). Until a choice is made, the system's reduced-motion setting decides. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_animation_preference",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_asset_allocation",
-      "description": "Get the asset allocation breakdown by asset class (Equity, Crypto, Cash, ETF, Real Estate) with values and percentages.",
+      "description": "Get the allocation of the wealth by asset class (Equities, ETFs, Crypto, Cash, Bonds, PreciousMetals, RealEstate, Collectibles, Vehicles, PrivateEquity, Other), converted to one currency, with the financial wealth (assets with a market price), the estimated wealth (values entered by hand or estimated) and the liquidity (days, weeks, months to sell). Set includeUnquoted to false to leave the estimated assets out of the allocation.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "currency": {
             "type": "string",
             "description": "Base currency, e.g. EUR, USD."
+          },
+          "includeUnquoted": {
+            "type": "boolean",
+            "description": "Include assets valued by hand or estimated in the allocation (default true)."
           }
         }
       },
@@ -224,13 +836,42 @@
     },
     {
       "name": "get_bank_sync_status",
-      "description": "French banks (BoursoBank, Fortuneo, Crédit Agricole… every bank Woob supports) read on the user's computer by Woob: whether this GlassFolio can reach banks (desktop app or self-hosted only, never the online app), which banks are supported, and which linked banks need the user to reconnect. Read-only; bank credentials and two-factor codes are only entered by the user in Settings → Connections.",
+      "description": "French banks (BoursoBank, Fortuneo, Crédit Agricole… every bank Woob supports) read on the user's computer by Woob: whether this GlassFolio can reach banks (desktop app or self-hosted only, never the online app), which banks are supported (positions, operations of cash, PEA and securities accounts), and which linked banks need the user to reconnect. Read-only; bank credentials and two-factor codes are only entered by the user in Settings → Connections.",
       "inputSchema": {
         "type": "object",
         "properties": {}
       },
       "annotations": {
         "title": "get_bank_sync_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_best_declaration",
+      "description": "Give the cheapest legal way to file the return of a year: every choice the law leaves (flat tax or income tax scale, actual or flat costs, rental scheme, alone or with the parents, one return or two…), what the whole return costs with each option, the option kept and what it saves; then the tax worked out line by line, what is already paid and what is left, and the legal ways to pay less that concern the user. A choice marked advisory depends on someone else: explain it, never decide it. When complete is false the income of the year is unknown: no tax is announced, ask for the income. An estimate, not tax advice. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "returnId": {
+            "type": "string",
+            "enum": [
+              "own",
+              "partner",
+              "before",
+              "after"
+            ],
+            "description": "Which return, when the year has two (returns of get_declaration_progress): own and partner for a couple who files apart, before and after the death of a spouse in France. The first one by default"
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_best_declaration",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -359,6 +1000,39 @@
       }
     },
     {
+      "name": "get_declaration_progress",
+      "description": "Say how far the user is in preparing the tax return of a year: whether they must file, the household and its shares, every amount with its box and where it comes from (manual, document, app, estimate), the documents expected and received, the let properties, the money received once (gifts, estates, winnings) and the transfers nothing explains yet, the points to check, and which steps are confirmed. When the year has two returns, returns lists them and returnId reads one. Call it before any set_ tool of the return: it gives the concepts of the boxes, the ids of the people and those of the let properties. search also lists the boxes still empty whose wording or number matches, to fill one with set_declaration_amount. Read-only: the app never files a return. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "returnId": {
+            "type": "string",
+            "enum": [
+              "own",
+              "partner",
+              "before",
+              "after"
+            ],
+            "description": "Which return, when the year has two (returns of get_declaration_progress): own and partner for a couple who files apart, before and after the death of a spouse in France. The first one by default"
+          },
+          "search": {
+            "type": "string",
+            "description": "Words or box number of an empty box to look for, for example \"donation\" or \"7UF\""
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_declaration_progress",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_email_verification_status",
       "description": "Check whether the email address of the current GlassFolio account is verified (email/password accounts receive a verification code and link by email).",
       "inputSchema": {
@@ -381,6 +1055,53 @@
       },
       "annotations": {
         "title": "get_gamification_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_immersive_colors",
+      "description": "Whether full immersive colours are on for this device (Settings → Appearance → Full immersion): warnings and errors then take the theme's colours instead of orange and red. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_immersive_colors",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_logo_color",
+      "description": "Whether the GlassFolio logo takes the main colour of the theme on this device (Settings → Appearance → Logo), or stays blue, the default. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_logo_color",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_net_worth",
+      "description": "Net worth: total assets minus the user's share of the capital due on loans, with the net equity of each asset a loan is linked to.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Base currency (default the user's)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_net_worth",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -434,6 +1155,67 @@
       }
     },
     {
+      "name": "get_property_income",
+      "description": "List the let properties and SCPI parts held with what they bring in: average monthly income and whether it was seen on the bank account (\"bank\") or is only expected from the lease or the distribution rate (\"estimate\"), each month of rent (received, partial, expected, missing, late, tenant_left, ignored), the monthly payment of the linked loans, the recurring costs of the last recorded year, the monthly effort (negative = money left) and the share of the loan the rent pays. paidOut is false when the income does not reach the user (life insurance, bare ownership). Amounts are the user's share, in the asset currency. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Only this property (id from list_manual_assets)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_property_income",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_rate_watch",
+      "description": "Rate watch: the market rate for house purchase loans in France (latest monthly ECB figure, or the rate the user entered) and, for each loan, whether renegotiating is worth it (gap of 0.7 point or more, 70 000 or more due, under half the loan elapsed, net gain after penalty and estimated new loan costs). A marketRate parameter tests another rate without saving it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "refresh": {
+            "type": "boolean",
+            "description": "Read the ECB figure again"
+          },
+          "marketRate": {
+            "type": "number",
+            "description": "A rate to test instead, annual percent (not saved)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_rate_watch",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_release_notes",
+      "description": "What changed in GlassFolio, newest version first: version, date, title and each highlight (new or improved), in the language of the interface. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "Number of versions, newest first. Default 3."
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_release_notes",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_security_status",
       "description": "Inspect the current E2EE security posture of GlassFolio (vault lock state, encryption algorithm, 2FA/TOTP status, registered passkeys count, and recent security audit events with sanitized details).",
       "inputSchema": {
@@ -467,19 +1249,145 @@
       }
     },
     {
-      "name": "get_tax_summary",
-      "description": "Calculate and return capital gains, tax estimates, and tax comparison (PFU flat tax vs barème progressif) for a given fiscal year in France.",
+      "name": "get_tax_form_sheet",
+      "description": "What to write in an official tax form of the user's country, box by box: number, label, value, how it was reached and how sure it is, then the repeated blocks (one per sale on the French 2086, one per account abroad on the 3916), paged. Without formId, lists the forms the year needs. The user copies the values themselves: nothing is sent to a tax authority. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "fiscalYear": {
+          "taxYear": {
             "type": "string",
-            "description": "Fiscal year (e.g. \"2024\", \"2025\"). Defaults to previous year or current year."
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "formId": {
+            "type": "string",
+            "description": "Form number, for example \"2042\", \"2074\", \"2086\", \"3916\" (France), \"SA108\" (United Kingdom)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Repeated blocks per page, 50 by default, 200 at most"
+          },
+          "offset": {
+            "type": "number",
+            "description": "First repeated block of the page, 0 by default"
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_tax_form_sheet",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_tax_rate_status",
+      "description": "Say whether the tax rates of the app are up to date: when the official sources (OpenFisca France, GOV.UK) were last asked, by this device itself, and every value that changed since this version of the app, with the value before and now, its source, its state (in_force, waiting_for_the_user, refused) and what it does to the user's tax of that year (for the first 12). now is absent when GOV.UK changed a page and the user must read the new figure on it. A rate that is not listed is the app's own: get_tax_registry_info gives them all. An entirely new rule cannot be picked up this way. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_tax_rate_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_tax_registry_info",
+      "description": "The official tax rates, thresholds, allowances and brackets GlassFolio uses for a year (France or United Kingdom), each with its official source, and when they were last checked. Rates are fractions (0.128 is 12.8 %), amounts are in the currency of the country. carriedOver means the year is not published yet and the rates of ratesOfYear are used. Values corrected since this version of the app, by an official source or by the user, are included (get_tax_rate_status says which). Quote these figures instead of remembering them. Read-only; works before a tax country is chosen when jurisdiction is given.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "FR",
+              "UK"
+            ],
+            "description": "Country, the user's own by default"
+          },
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "search": {
+            "type": "string",
+            "description": "Only the rates whose path contains this text, for example \"pfu\", \"dividend\", \"capitalGains\""
+          }
+        }
+      },
+      "annotations": {
+        "title": "get_tax_registry_info",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_tax_summary",
+      "description": "Tax of a year on the user's investments, in their tax country (France or United Kingdom): gains, losses, taxable income, estimated tax, how it is reached (losses used, allowances, flat tax against the progressive scale in France) and how many points are left to check. The tax on salaries is not counted. When pointsToCheck.blocking is above 0 the figures are incomplete: say so and call list_tax_anomalies. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
           }
         }
       },
       "annotations": {
         "title": "get_tax_summary",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_theme_cheat",
+      "description": "Whether the theme cheat code is on for this device: every theme unlocked whatever the level. The code is at the bottom of the README. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_theme_cheat",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_watch_market_price",
+      "description": "Read the current market price of a watch held (collectible of category watch, brand and reference in its model field) from WatchCharts, with the user's own WatchCharts API key stored in the vault (provider watchcharts, paid plan). Returns the market (private party) price of a used watch with box and papers, the dealer price when given, the currency and the day; it is kept on the asset but not recorded as a value (use record_valuation for that). Each call spends the user's WatchCharts credits, so it requires explicit human confirmation. Errors: no_key, missing_reference, not_found, no_price, unauthorized, rate_limited, network, not_a_watch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Id of the watch (from list_manual_assets)"
+          }
+        },
+        "required": [
+          "instrumentId"
+        ]
+      },
+      "annotations": {
+        "title": "get_watch_market_price",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_year_tax_tips",
+      "description": "List what the user can still do for their tax in the tax year that is running, each with its date: tax-free student pay left, allowances lost at the end of the year, losses about to expire, a plan about to mature, a sale worth putting off to the next tax year. timing \"before\" is the last day to act, \"from\" the first day worth waiting for. Rules of the law applied to the user's figures, not investment advice: never tell the user to buy or sell because of tax alone. An empty list means nothing depends on a date now. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "get_year_tax_tips",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -627,6 +1535,32 @@
       }
     },
     {
+      "name": "link_liability_to_asset",
+      "description": "Say which asset a loan paid for (a property, SCPI parts, a car), or take the link back when instrumentId is absent. The rents page then compares the rent with the loan payment, and the tax pages count its interest for that property. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liabilityId": {
+            "type": "string",
+            "description": "Loan id (from list_liabilities)"
+          },
+          "instrumentId": {
+            "type": "string",
+            "description": "Asset id (from list_manual_assets); leave out to unlink"
+          }
+        },
+        "required": [
+          "liabilityId"
+        ]
+      },
+      "annotations": {
+        "title": "link_liability_to_asset",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "list_alert_rules",
       "description": "List all custom user-defined alert rules (price threshold, P&L %, cash ratio) with their trigger history and enabled state.",
       "inputSchema": {
@@ -735,13 +1669,32 @@
     },
     {
       "name": "list_connections",
-      "description": "List the automatic sync sources (SnapTrade, French banks, watch-only wallets…) with their status, last sync time and the GlassFolio accounts they feed. Credentials are never returned.",
+      "description": "List the automatic sync sources (SnapTrade, French banks, watch-only wallets…) with their status, last sync time, the GlassFolio accounts they feed and how far back each account's history goes: operations recorded, dated statements kept, and the assets the operations do not explain (their cost price, so a taxable gain, may be wrong). A wallet in \"holdings\" mode only has its balance followed: sync_connection with fullHistory reads its operations. Credentials are never returned.",
       "inputSchema": {
         "type": "object",
         "properties": {}
       },
       "annotations": {
         "title": "list_connections",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_earned_income",
+      "description": "List the earned income of a tax year in the user's tax country: salaries, unemployment or taxable benefits, pensions and other income, one line per payer, each with its source (payslip, manual, cashflow estimate). France: amounts are net taxable (net imposable) before the flat 10 % deduction, which the report applies; United Kingdom: gross pay. nature tells a student job, an apprenticeship or an internship apart (France: part of it is exempt); memberId is the person of the household whose income it is, the user when absent; notOnReturn marks someone whose income goes on another return (a former partner, a couple filing apart), left out of the total. Also returns the actual professional costs claimed (France), the years that have lines, and the salaries seen in the cash flow of the year as an estimate. A year without lines is unknown: the tax report then shows no tax band and no PFU/scale recommendation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France, \"2025-26\" in the United Kingdom. Defaults to the last complete year."
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_earned_income",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -763,7 +1716,7 @@
     },
     {
       "name": "list_institutions",
-      "description": "List the institutions (banks, brokers, wallets) and their accounts: id, name, type, currency, number of operations, and the automatic sync that feeds each account (null when it is fed by imports and manual entries).",
+      "description": "List the institutions (banks, brokers, wallets) and their accounts: id, name, type, country (ISO code, absent when unknown), registered name, address and website when recorded, currency, tax wrapper, opening and closing dates, last characters of the account number, number of operations, known (registered name, address, country and official page of the company the app recognised, already used on the return when nothing else is recorded), and the automatic sync that feeds each account (null when it is fed by imports and manual entries).",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -777,7 +1730,7 @@
     },
     {
       "name": "list_instruments",
-      "description": "List the assets (instruments) known to the portfolio with their id, symbol, type (stock, etf, fund, crypto, cash, bond, other), ISIN and market identifiers. Use it to find the id before editing an asset.",
+      "description": "List the assets (instruments) known to the portfolio with their id, symbol, type (stock, etf, fund, crypto, cash, bond, precious_metal, real_estate, collectible, vehicle, private_equity, other), ISIN, market identifiers and valuation mode (market: automatic price; manual: value entered by hand), with the modes the asset can switch to. Use it to find the id before editing an asset.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -795,8 +1748,67 @@
       }
     },
     {
+      "name": "list_known_devices",
+      "description": "List the devices this cloud account was opened from (browser and system only, no IP address or location), with when each was first and last seen and which one is the current device. A sign-in from any other device emails the user. Local vaults have no device list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "list_known_devices",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_liabilities",
+      "description": "List the user's loans and debts: kind, capital borrowed, rate, capital due today (whole loan and the user's share), next monthly payment (and apart its installment and insurance premium), borrower insurance, the asset it paid for (linkedInstrumentId), end date, APR (TAEG) and total cost.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "list_liabilities",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_manual_assets",
+      "description": "List the assets held outside the market (precious metals, real estate, collectibles, vehicles, private equity, anything valued by hand) with their quantity, value, cost, the day their value dates from, their details and their revaluation reminder (interval in months, off, last value day, next reminder day). Sold assets are left out unless includeSold is true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "precious_metal",
+              "real_estate",
+              "collectible",
+              "vehicle",
+              "private_equity",
+              "other"
+            ],
+            "description": "Only this class"
+          },
+          "includeSold": {
+            "type": "boolean",
+            "description": "Also list the assets no longer held"
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_manual_assets",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "list_notifications",
-      "description": "List all notifications and alerts with optional category filter (portfolio, fiscal, goals, security, system), read filter, and limit.",
+      "description": "List all notifications and alerts with optional category filter (portfolio, fiscal, goals, security, system, cashflow), read filter, and limit.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -807,7 +1819,8 @@
               "fiscal",
               "goals",
               "security",
-              "system"
+              "system",
+              "cashflow"
             ],
             "description": "Optional category to filter notifications by."
           },
@@ -893,8 +1906,156 @@
       }
     },
     {
+      "name": "list_security_events",
+      "description": "List the security audit log of this account, newest first: sign-ins, failed attempts and lockouts, changes of password, two-factor authentication, passkeys, recovery key or email, data exports and signed-out devices. Optional filters: severity (info, warning, critical), one event type, and how many entries (default 20, at most 100). Email addresses in the details are masked.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "description": "Only entries of this severity."
+          },
+          "event": {
+            "type": "string",
+            "description": "Only entries of this event type, e.g. login_failed, password_changed, data_exported."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum entries to return (1 to 100, default 20)."
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_security_events",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_tax_anomalies",
+      "description": "List what makes the tax report of a year incomplete or estimated, the most serious first (blocking: the tax is wrong until it is settled; warning: part of it is an estimate; info: good to know), with the operations concerned, the market prices no source gives, and fixWith, the tools that complete the data. A point cannot be dismissed: it goes once the data is right. Never invent a price, a date or a cost: ask the user. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocking",
+              "warning",
+              "info"
+            ],
+            "description": "Only the points of this severity"
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_tax_anomalies",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_tax_disposals",
+      "description": "List the taxable events of a year one by one, as the tax report counts them: date, asset, sale price, allowable cost, fees, gain or loss, how it was calculated (moving average or portfolio method in France, same day / 30 days / Section 104 pool in the United Kingdom), how sure it is and what is missing. Lists disposals by default; kind gives income, withdrawals from a wrapper, exempt lines or all. Paged: call again with nextOffset for the rest. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "securities",
+              "crypto",
+              "income",
+              "wrappers",
+              "movables",
+              "chattels",
+              "realEstate"
+            ],
+            "description": "Only this part of the report"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "disposal",
+              "income",
+              "withdrawal",
+              "exempt",
+              "all"
+            ],
+            "description": "Kind of line, disposal by default"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Only this asset, by its symbol"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Lines per page, 50 by default, 200 at most"
+          },
+          "offset": {
+            "type": "number",
+            "description": "First line of the page, 0 by default"
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_tax_disposals",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_tax_records",
+      "description": "List the papers the user must keep for a tax year, from what their return declares: what each one proves, who gives it, how long it can be asked for (keepUntil; absent while an investment is still held or a loss is not used), and whether the user ticked it as put away. GlassFolio does not store the papers themselves: never say that it has them. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year."
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_tax_records",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_tax_reminders",
+      "description": "List what the user has to do for their taxes by a date, from what they recorded: a marriage, separation, death or birth to report, a gift or estate to declare, a tax notice to compare, registering for or paying Self Assessment, advice that ends with the tax year. Each has its last day (by, absent when the law sets none), whether it is late, and the official page. The user does these steps on the official site: never say that GlassFolio did them. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "list_tax_reminders",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "list_transactions",
-      "description": "List recent financial transactions with optional filtering by asset ticker or operation type (Buy, Sell, Deposit, Withdrawal).",
+      "description": "List recent financial transactions with optional filtering by asset ticker or operation type. An exchange of coins is a Sell and a Buy. A null price means nobody knows it, not that it is zero. Each id can be passed to update_transaction or delete_transaction.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -908,7 +2069,11 @@
               "Buy",
               "Sell",
               "Deposit",
-              "Withdrawal"
+              "Withdrawal",
+              "Income",
+              "Fee",
+              "Transfer",
+              "Adjustment"
             ],
             "description": "Filter by transaction type"
           },
@@ -939,6 +2104,29 @@
       },
       "annotations": {
         "title": "list_upcoming_operations",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_valuation_history",
+      "description": "List the dated values of an asset that is not priced by the market (real estate, precious metal, collectible, vehicle, private equity, delisted share…): each point is the value of one unit at a date, entered by hand, estimated or confirmed. The latest point is the current value. Identify the asset with instrumentId (see list_instruments) or its symbol.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Id of the asset (from list_instruments)"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Symbol of the asset, when the id is not known"
+          }
+        }
+      },
+      "annotations": {
+        "title": "list_valuation_history",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -1172,6 +2360,59 @@
       }
     },
     {
+      "name": "project_portfolio",
+      "description": "Project wealth over 5 to 30 years from a starting amount (by default the current portfolio value) and a monthly contribution, with a yearly return before fees, yearly fees and a tax wrapper (pea, cto, life_insurance, savings_account). Returns, at 5, 10, 20, 30 years and at the end: paid in, value after fees, what the fees cost, the exit tax if everything were withdrawn, the net value and the net value in today's money. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "initial": {
+            "type": "number",
+            "description": "Starting amount. Default: current portfolio value."
+          },
+          "monthlyContribution": {
+            "type": "number",
+            "description": "Paid in at the end of every month. Default 0."
+          },
+          "years": {
+            "type": "number",
+            "description": "Length in years, 5 to 30. Default 20."
+          },
+          "grossReturnPct": {
+            "type": "number",
+            "description": "Yearly return before fees, in %. Default 6."
+          },
+          "annualFeesPct": {
+            "type": "number",
+            "description": "Yearly fees, in % of the value. Default 0.2."
+          },
+          "wrapper": {
+            "type": "string",
+            "enum": [
+              "pea",
+              "cto",
+              "life_insurance",
+              "savings_account"
+            ],
+            "description": "Tax wrapper. Default pea."
+          },
+          "inflationPct": {
+            "type": "number",
+            "description": "Yearly inflation in %, for the value in today's money. Default 2."
+          },
+          "wrapperAgeYears": {
+            "type": "number",
+            "description": "Age of the PEA or life insurance contract today, in years. Default 0."
+          }
+        }
+      },
+      "annotations": {
+        "title": "project_portfolio",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "propose_csv_mapping",
       "description": "Read-only. Propose which GlassFolio field each column of any broker/bank CSV should feed, from its header and its cells (works on unknown layouts and foreign languages). Every column is reported as matched, ambiguous (a weak or contested guess) or unmatched, with example values and alternatives, so the user only has to decide the doubtful ones. Nothing is saved.",
       "inputSchema": {
@@ -1247,8 +2488,95 @@
       }
     },
     {
+      "name": "record_liability_event",
+      "description": "Record a change on a loan from a date, leaving the months before untouched: a new rate (renegotiation), an early repayment (with mode, and the penalty actually charged if known) or a new insurance contract (a change of insurer carries the whole new contract; no premium ends the insurance). Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liabilityId": {
+            "type": "string",
+            "description": "Loan id"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date it takes effect, YYYY-MM-DD"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rate",
+              "early_repayment",
+              "insurance"
+            ],
+            "description": "Kind of change"
+          },
+          "annualRate": {
+            "type": "number",
+            "description": "New rate in percent (rate)"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount repaid (early_repayment)"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "reduce_payment",
+              "reduce_duration",
+              "full"
+            ],
+            "description": "Effect of the early repayment"
+          },
+          "penalty": {
+            "type": "number",
+            "description": "Penalty actually charged (early_repayment); omit for the legal maximum of the loan kind, 0 when the contract waives it"
+          },
+          "insuranceMode": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "remaining",
+              "fixed"
+            ],
+            "description": "Borrower insurance premium: annual percent of the capital borrowed (initial), of the capital still due (remaining), or a fixed monthly amount (fixed). Default initial, or fixed when only insuranceMonthly is given"
+          },
+          "insuranceRate": {
+            "type": "number",
+            "description": "Insurance, annual percent (initial and remaining modes)"
+          },
+          "insuranceMonthly": {
+            "type": "number",
+            "description": "Insurance, monthly premium (fixed mode)"
+          },
+          "insurer": {
+            "type": "string",
+            "description": "Insurer, when the cover is not the lender's own (délégation d'assurance)"
+          },
+          "insurancePaidSeparately": {
+            "type": "boolean",
+            "description": "True when the premium is debited apart from the loan installment"
+          },
+          "insuranceAccountId": {
+            "type": "string",
+            "description": "Account the separate premium is debited from (default the loan's account)"
+          }
+        },
+        "required": [
+          "liabilityId",
+          "date",
+          "type"
+        ]
+      },
+      "annotations": {
+        "title": "record_liability_event",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "record_transaction",
-      "description": "Record a new financial transaction (Buy, Sell, Deposit, Withdrawal). Requires explicit human confirmation before execution.",
+      "description": "Record a new operation on an investment account: Buy, Sell, Dividend, Interest, Fee, Deposit or Withdrawal. For Buy and Sell, amount is the quantity and price the unit price; for the others, amount is the cash amount. A dividend names its asset. A Deposit, Withdrawal, Fee or Interest made of an asset (coins received or sent, a network fee) names it with symbol: amount is then the quantity and price the unit price that day, left out when unknown. It is saved as its own import batch, so the user can undo it from the import history. Refuses an exact duplicate unless allow_duplicate is true. Requires explicit human confirmation before execution.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1258,13 +2586,16 @@
           },
           "symbol": {
             "type": "string",
-            "description": "Asset ticker symbol, e.g. AAPL, BTC"
+            "description": "Asset ticker symbol, e.g. AAPL, BTC. Leave it out when money moves"
           },
           "type": {
             "type": "string",
             "enum": [
               "Buy",
               "Sell",
+              "Dividend",
+              "Interest",
+              "Fee",
               "Deposit",
               "Withdrawal"
             ],
@@ -1272,11 +2603,11 @@
           },
           "amount": {
             "type": "number",
-            "description": "Quantity bought or sold"
+            "description": "Quantity when the operation is a trade or names an asset it moves, otherwise the cash amount"
           },
           "price": {
             "type": "number",
-            "description": "Unit price of the asset"
+            "description": "Unit price of the asset; never 0 or 1 to say that it is unknown"
           },
           "currency": {
             "type": "string",
@@ -1290,21 +2621,186 @@
             "type": "number",
             "description": "Transaction fees if any (defaults to 0)"
           },
+          "tax": {
+            "type": "number",
+            "description": "Tax withheld on a dividend, if any"
+          },
           "account": {
             "type": "string",
             "description": "Name of the account it belongs to (defaults to an account in that currency, else the first one)"
+          },
+          "allow_duplicate": {
+            "type": "boolean",
+            "description": "Record it even if the same operation is already on the account (only after the user confirms it happened twice)"
           }
         },
         "required": [
-          "instrument",
-          "symbol",
           "type",
-          "amount",
-          "price"
+          "amount"
         ]
       },
       "annotations": {
         "title": "record_transaction",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "record_valuation",
+      "description": "Record the value of one unit of an asset not priced by the market at a date (today when no date is given), for example the estimated value of a flat or of a gold coin. A value already recorded on that date is replaced. The date cannot be in the future. Positions are valued with the latest value. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Id of the asset (from list_instruments)"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Symbol of the asset, when the id is not known"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date of the value (YYYY-MM-DD); today when absent"
+          },
+          "value": {
+            "type": "number",
+            "description": "Value of one unit, greater than zero"
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency code; the asset currency when absent"
+          },
+          "note": {
+            "type": "string",
+            "description": "Where the value comes from (appraisal, ad, notary…)"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "annotations": {
+        "title": "record_valuation",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "record_windfall",
+      "description": "Record money, or an object, received once: a gift, an estate, life insurance after a death, winnings, the sale of a belonging, a loan paid back or received. Answers whether it is taxed, what to declare, where and by when, with the official page, and counts the allowances of earlier gifts of the same person. Never call it income. With an id from get_declaration_progress (moneyReceivedOnce) only what is given changes, and remove deletes it. For a transfer of moneyToExplain, pass its operationId with its date and amount once the user has said where it comes from; nothingToDeclare true sets it aside for good. The date decides the tax year. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id of a sum already recorded; leave out to add one"
+          },
+          "remove": {
+            "type": "boolean",
+            "description": "true: delete the sum with that id"
+          },
+          "operationId": {
+            "type": "string",
+            "description": "Bank operation it comes from, from moneyToExplain"
+          },
+          "nothingToDeclare": {
+            "type": "boolean",
+            "description": "true: that operation is nothing of the kind, and is not asked about again"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cash_gift",
+              "goods_gift",
+              "inheritance",
+              "life_insurance",
+              "gambling",
+              "sale",
+              "loan_repaid",
+              "loan_received"
+            ],
+            "description": "What it is"
+          },
+          "date": {
+            "type": "string",
+            "description": "Day it was received, YYYY-MM-DD"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount or value in the country's currency; the user's part for an estate"
+          },
+          "memberId": {
+            "type": "string",
+            "description": "Who received it: self by default, partner, or the id of a person of the household"
+          },
+          "from": {
+            "type": "string",
+            "description": "First name of who gave it: allowances count for each person"
+          },
+          "tie": {
+            "type": "string",
+            "enum": [
+              "parent",
+              "grandparent",
+              "great_grandparent",
+              "child",
+              "spouse",
+              "sibling",
+              "uncle_aunt",
+              "relative",
+              "unrelated"
+            ],
+            "description": "What the person who gives, or who died, is to the one who receives"
+          },
+          "occasion": {
+            "type": "boolean",
+            "description": "A present for a birthday, a wedding, an exam, of a reasonable value"
+          },
+          "giverAged": {
+            "type": "boolean",
+            "description": "France: the giver had reached the age that closes the exemption for family gifts"
+          },
+          "giverHasChildren": {
+            "type": "boolean",
+            "description": "France: the uncle or aunt who gives has children"
+          },
+          "lateContributions": {
+            "type": "boolean",
+            "description": "France, life insurance: contributions paid after the age where the rules change"
+          },
+          "professional": {
+            "type": "boolean",
+            "description": "Gambling is the user's regular activity, not luck"
+          },
+          "goods": {
+            "type": "string",
+            "enum": [
+              "everyday",
+              "metal",
+              "precious",
+              "other"
+            ],
+            "description": "What was sold: everyday (furniture, car), metal (gold), precious (jewel, art, collectible), other"
+          },
+          "interest": {
+            "type": "number",
+            "description": "Interest received on top of the money lent"
+          },
+          "deathDate": {
+            "type": "string",
+            "description": "Date of the death, YYYY-MM-DD, for an estate or life insurance"
+          },
+          "declared": {
+            "type": "boolean",
+            "description": "The user did what the advice asked for"
+          }
+        }
+      },
+      "annotations": {
+        "title": "record_windfall",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
@@ -1375,6 +2871,213 @@
       }
     },
     {
+      "name": "set_accessibility_preference",
+      "description": "Turns the accessibility mode of this device on or off, and sets its text size and options: contrast (stronger text and lines), colorSafe (gains in blue and losses in orange, for colour blindness), targets (larger buttons and fields), markers (thick keyboard focus and underlined links), spacing (more space between letters and lines). What is not given keeps its value. A display preference of this device only, applied at once; no financial data changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "true: turn the mode on. false: back to the usual display."
+          },
+          "textSize": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "large",
+              "larger"
+            ],
+            "description": "standard, large (+12.5 %) or larger (+25 %)."
+          },
+          "options": {
+            "type": "object",
+            "description": "true to turn an option on, false to turn it off.",
+            "properties": {
+              "contrast": {
+                "type": "boolean",
+                "description": "The contrast option."
+              },
+              "colorSafe": {
+                "type": "boolean",
+                "description": "The colorSafe option."
+              },
+              "targets": {
+                "type": "boolean",
+                "description": "The targets option."
+              },
+              "markers": {
+                "type": "boolean",
+                "description": "The markers option."
+              },
+              "spacing": {
+                "type": "boolean",
+                "description": "The spacing option."
+              }
+            }
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "annotations": {
+        "title": "set_accessibility_preference",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_account_details",
+      "description": "Record when an account was opened and closed, and the end of its number. The opening date gives the age of a PEA or a life insurance contract; both dates go on the return for accounts held abroad. A closed account keeps its operations and is no longer offered for new ones. Only the details given change; an empty text removes one. Never send the whole account number: only its last 4 characters are kept. Requires explicit human confirmation. Use list_institutions to find the id and what is already known.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account id from list_institutions"
+          },
+          "openedAt": {
+            "type": "string",
+            "description": "Opening date (YYYY-MM-DD), today at the latest"
+          },
+          "closedAt": {
+            "type": "string",
+            "description": "Closing date (YYYY-MM-DD), today at the latest; empty when the account is open again"
+          },
+          "numberEnding": {
+            "type": "string",
+            "description": "Last 4 characters of the account number"
+          }
+        },
+        "required": [
+          "accountId"
+        ]
+      },
+      "annotations": {
+        "title": "set_account_details",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_account_holder",
+      "description": "Say who an account belongs to: self (the user), partner, joint (both partners), or the id of someone of the household from get_declaration_progress. The return only counts the accounts of the people on it, and half of a joint account when the partners file apart. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Use list_institutions to find the account id, and set_household first when the person is not known yet.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account id from list_institutions"
+          },
+          "holderId": {
+            "type": "string",
+            "description": "self, partner, joint, or the id of a person of the household"
+          }
+        },
+        "required": [
+          "accountId",
+          "holderId"
+        ]
+      },
+      "annotations": {
+        "title": "set_account_holder",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_account_wrapper",
+      "description": "Set the tax wrapper of an investment account: CTO (ordinary French brokerage account), PEA, PEA_PME, ASSURANCE_VIE, PER, LIVRET, or GIA (ordinary UK account), ISA, LISA, SIPP; OTHER when none applies. The tax report reads it to decide what is taxed, exempt or deferred, so a wrong one makes the tax wrong. Requires explicit human confirmation. Never guess it: ask the user. Use list_institutions to find the id and the current wrapper.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account id from list_institutions"
+          },
+          "wrapper": {
+            "type": "string",
+            "enum": [
+              "CTO",
+              "PEA",
+              "PEA_PME",
+              "ASSURANCE_VIE",
+              "PER",
+              "LIVRET",
+              "GIA",
+              "ISA",
+              "LISA",
+              "SIPP",
+              "OTHER"
+            ],
+            "description": "Tax wrapper of the account"
+          }
+        },
+        "required": [
+          "accountId",
+          "wrapper"
+        ]
+      },
+      "annotations": {
+        "title": "set_account_wrapper",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_animation_preference",
+      "description": "Sets the animation preference of this device: mode \"full\" (every animation), \"none\" (no animation) or \"custom\" with switches per kind (counters (figures counting up, progress bars filling), charts (lines and bars drawing in), entrances (cards and rows fading in), feedback (pulse on a successful save, icons fading into one another)). Switches not given keep their value. A display preference of this device only, applied at once; no financial data changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "none",
+              "custom"
+            ],
+            "description": "full, none or custom."
+          },
+          "toggles": {
+            "type": "object",
+            "description": "For custom: true to keep a kind of animation, false to turn it off.",
+            "properties": {
+              "counters": {
+                "type": "boolean",
+                "description": "Keep the counters animations."
+              },
+              "charts": {
+                "type": "boolean",
+                "description": "Keep the charts animations."
+              },
+              "entrances": {
+                "type": "boolean",
+                "description": "Keep the entrances animations."
+              },
+              "feedback": {
+                "type": "boolean",
+                "description": "Keep the feedback animations."
+              }
+            }
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "annotations": {
+        "title": "set_animation_preference",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "set_budget",
       "description": "Set the monthly spending cap of a top-level expense category (ids from list_cashflow_categories, kind expense, without parentId), or remove it with monthlyLimit null or 0. The user is notified when the category goes over its cap. Requires explicit human confirmation before execution.",
       "inputSchema": {
@@ -1402,8 +3105,230 @@
       }
     },
     {
+      "name": "set_business_year",
+      "description": "Record what a self-employed activity brought in and cost over a tax year, from the user's own figures or a document they gave. The app then works out the boxes, compares the schemes and warns about the limits. With an id from get_declaration_progress only what is given changes; without one an activity is added, with its name and kind. kind in France: micro (micro-entreprise, auto-entrepreneur: receipts only, no costs), commercial (BIC with accounts), liberal (BNC with accounts), microFarm, farm; in the United Kingdom: trade (sole trader), partnership (the user's share). flags replaces the whole list: flatTax (France, versement libératoire chosen with Urssaf), occasional, noContributions (France, Urssaf takes nothing on it), accruals, voluntaryClass2, class4Exempt (United Kingdom). It never works out Urssaf contributions. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of an activity already recorded for the year; leave out to add one"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the activity"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "micro",
+              "commercial",
+              "liberal",
+              "microFarm",
+              "farm",
+              "trade",
+              "partnership"
+            ],
+            "description": "What it is"
+          },
+          "holderId": {
+            "type": "string",
+            "description": "Whose it is: self by default, partner, or the id of a person of the household"
+          },
+          "amounts": {
+            "type": "object",
+            "description": "Yearly figures in the country's currency, 0 or more; a refused figure returns the ones the kind accepts",
+            "properties": {
+              "sales": {
+                "type": "number",
+                "description": "micro: sales of goods, meals or lodging, as received from customers"
+              },
+              "services": {
+                "type": "number",
+                "description": "micro: commercial or craft services, as received"
+              },
+              "liberal": {
+                "type": "number",
+                "description": "micro: receipts of a profession (BNC)"
+              },
+              "turnover": {
+                "type": "number",
+                "description": "Turnover"
+              },
+              "otherIncome": {
+                "type": "number",
+                "description": "Other business income"
+              },
+              "receipts": {
+                "type": "number",
+                "description": "microFarm: farm receipts of the year, before VAT"
+              },
+              "receiptsLastYear": {
+                "type": "number",
+                "description": "microFarm: receipts of the year before"
+              },
+              "receiptsTwoYearsAgo": {
+                "type": "number",
+                "description": "microFarm: receipts two years before"
+              },
+              "timber": {
+                "type": "number",
+                "description": "Farms: cadastral income of the woodland"
+              },
+              "share": {
+                "type": "number",
+                "description": "partnership: the user's share of the profit"
+              },
+              "shareLoss": {
+                "type": "number",
+                "description": "partnership: the user's share of the loss"
+              },
+              "partnershipInterest": {
+                "type": "number",
+                "description": "partnership: the user's share of untaxed interest"
+              },
+              "goods": {
+                "type": "number",
+                "description": "Goods and materials"
+              },
+              "subcontractors": {
+                "type": "number",
+                "description": "Subcontractors"
+              },
+              "staff": {
+                "type": "number",
+                "description": "Wages and staff costs"
+              },
+              "vehicle": {
+                "type": "number",
+                "description": "Vehicle and travel"
+              },
+              "premises": {
+                "type": "number",
+                "description": "Rent, energy and insurance"
+              },
+              "repairs": {
+                "type": "number",
+                "description": "Repairs and upkeep"
+              },
+              "office": {
+                "type": "number",
+                "description": "Phone, internet and office costs"
+              },
+              "advertising": {
+                "type": "number",
+                "description": "Advertising"
+              },
+              "fees": {
+                "type": "number",
+                "description": "Accountant and other fees"
+              },
+              "interest": {
+                "type": "number",
+                "description": "Loan interest"
+              },
+              "bankCharges": {
+                "type": "number",
+                "description": "Bank charges"
+              },
+              "badDebts": {
+                "type": "number",
+                "description": "Invoices never paid"
+              },
+              "contributions": {
+                "type": "number",
+                "description": "Social contributions (France)"
+              },
+              "taxes": {
+                "type": "number",
+                "description": "Taxes of the business (France)"
+              },
+              "otherCosts": {
+                "type": "number",
+                "description": "Other costs, or the total when there is no detail"
+              },
+              "depreciation": {
+                "type": "number",
+                "description": "Depreciation of the year (France)"
+              },
+              "equipment": {
+                "type": "number",
+                "description": "Equipment bought, cars left out (United Kingdom)"
+              },
+              "zeroEmissionCars": {
+                "type": "number",
+                "description": "New zero-emission cars bought (United Kingdom)"
+              },
+              "mainPool": {
+                "type": "number",
+                "description": "Main pool brought forward (United Kingdom)"
+              },
+              "specialPool": {
+                "type": "number",
+                "description": "Special rate pool brought forward (United Kingdom)"
+              },
+              "equipmentSold": {
+                "type": "number",
+                "description": "Equipment sold (United Kingdom)"
+              },
+              "ownUse": {
+                "type": "number",
+                "description": "Goods taken for own use"
+              },
+              "earlierLosses": {
+                "type": "number",
+                "description": "Losses of earlier years still to use"
+              },
+              "taxWithheld": {
+                "type": "number",
+                "description": "Tax taken by contractors (CIS)"
+              },
+              "otherTaxWithheld": {
+                "type": "number",
+                "description": "Other tax withheld"
+              }
+            }
+          },
+          "flags": {
+            "type": "array",
+            "description": "Answers that change the tax; an empty list removes them all",
+            "items": {
+              "type": "string",
+              "enum": [
+                "flatTax",
+                "occasional",
+                "noContributions",
+                "accruals",
+                "voluntaryClass2",
+                "class4Exempt"
+              ],
+              "description": "Answer"
+            }
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Only when it began within the year, YYYY-MM-DD; an empty text removes it"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Only when it stopped within the year, YYYY-MM-DD; an empty text removes it"
+          }
+        }
+      },
+      "annotations": {
+        "title": "set_business_year",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "set_cash_account_kind",
-      "description": "Make a checking account a savings account (Livret…) or the other way round: a checking account takes bank operations, a savings account its operations or its balance. Only between these two types; investment accounts keep theirs. Requires explicit human confirmation. Use list_institutions to find the id.",
+      "description": "Switch a cash account between a checking account, a regulated tax-free livret (France: Livret A, LDDS, LEP, livret jeune) and a taxed savings account (compte sur livret, term deposit, PEL, any UK savings account). A checking account takes bank operations, a savings account its operations or its balance; the interest of a taxed savings account is reported in the tax report. Only between these kinds; investment accounts keep theirs. Requires explicit human confirmation. Use list_institutions to find the id.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1413,9 +3338,10 @@
           },
           "kind": {
             "type": "string",
-            "description": "The new type",
+            "description": "The new kind",
             "enum": [
               "checking",
+              "livret",
               "savings"
             ]
           }
@@ -1464,6 +3390,668 @@
       }
     },
     {
+      "name": "set_declaration_amount",
+      "description": "Type the amount of one box of the return, by its concept from get_declaration_progress (amounts, or emptyBoxes with search). A typed amount wins over the documents and over what the app worked out; useAppFigure true removes it. Prefer the tool that fixes the source when there is one: set_earned_income for salaries and pensions, set_rental_year for rents, set_business_year for a self-employed activity. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "returnId": {
+            "type": "string",
+            "enum": [
+              "own",
+              "partner",
+              "before",
+              "after"
+            ],
+            "description": "Which return, when the year has two (returns of get_declaration_progress): own and partner for a couple who files apart, before and after the death of a spouse in France. The first one by default"
+          },
+          "concept": {
+            "type": "string",
+            "description": "Concept of the box, from get_declaration_progress"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount for the year in the country's currency, 0 or more"
+          },
+          "useAppFigure": {
+            "type": "boolean",
+            "description": "true: forget the typed amount and go back to the documents and the app"
+          }
+        },
+        "required": [
+          "concept"
+        ]
+      },
+      "annotations": {
+        "title": "set_declaration_amount",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_earned_income",
+      "description": "Set the earned income of a tax year in the user's tax country, one line per payer (employer, benefit, pension). mode \"replace\" replaces every line of the year, mode \"add\" adds the lines to the existing ones. Use source \"payslip\" for figures read on a payslip, P60 or P45 the user shared, \"manual\" for figures the user gave, \"cashflow\" for an estimate from list_earned_income's cashflowEstimate. France: give the net taxable amount (net imposable, the yearly total of the December or last payslip), never net pay; United Kingdom: gross pay. actualExpenses (France) replaces the flat 10 % deduction by actual professional costs, 0 goes back to the flat deduction; memberId says whose costs they are. France: set the nature of a student job, an apprenticeship or an internship, part of which is exempt, and give the whole taxable amount: the app removes the exempt part. Mode \"replace\" also replaces the lines of the other people of the household: send them all. Requires explicit human confirmation. Call list_earned_income first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France, \"2025-26\" in the United Kingdom"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "replace",
+              "add"
+            ],
+            "description": "replace: the lines become the whole year; add: added to the existing lines"
+          },
+          "lines": {
+            "type": "array",
+            "description": "Income lines of the year",
+            "items": {
+              "type": "object",
+              "description": "One payer",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "salary",
+                    "unemployment",
+                    "pension",
+                    "other"
+                  ],
+                  "description": "salary, unemployment (and other taxable benefits), pension or other"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Employer, pension fund or benefit name"
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "Yearly amount in the country's currency (France: net taxable; United Kingdom: gross pay)"
+                },
+                "nature": {
+                  "type": "string",
+                  "enum": [
+                    "ordinary",
+                    "student_job",
+                    "apprenticeship",
+                    "internship",
+                    "disability",
+                    "support"
+                  ],
+                  "description": "France: student_job, apprenticeship or internship for a salary; disability or support for a pension; ordinary otherwise"
+                },
+                "memberId": {
+                  "type": "string",
+                  "description": "Person of the household who earned it, from get_declaration_progress; the user when absent"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "payslip",
+                    "manual",
+                    "cashflow"
+                  ],
+                  "description": "Where the figure comes from; manual by default"
+                },
+                "taxWithheld": {
+                  "type": "number",
+                  "description": "Income tax withheld at source on it (prélèvement à la source, PAYE), optional"
+                },
+                "periodStart": {
+                  "type": "string",
+                  "description": "First day of the period paid, YYYY-MM-DD, optional"
+                },
+                "periodEnd": {
+                  "type": "string",
+                  "description": "Last day of the period paid, YYYY-MM-DD, optional"
+                }
+              },
+              "required": [
+                "kind",
+                "label",
+                "amount"
+              ]
+            }
+          },
+          "actualExpenses": {
+            "type": "number",
+            "description": "France only: actual professional costs of the year instead of the flat deduction; 0 to remove"
+          },
+          "memberId": {
+            "type": "string",
+            "description": "Person whose actual costs are given; the user when absent"
+          }
+        },
+        "required": [
+          "taxYear",
+          "mode",
+          "lines"
+        ]
+      },
+      "annotations": {
+        "title": "set_earned_income",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_household",
+      "description": "Fill the user's household for a tax year: their own situation (birth date, studies, living alone, disability, attached to their parents' return or not), the partner, whether married, in a civil partnership or living together unmarried (cohabiting), a separation or a death within the year, the children and the other people they support. The shares, the student exemption and the choices of the return follow from it. Only the facts given change; false, or an empty text, removes one. people adds someone, or changes the person whose id is given (ids come from get_declaration_progress); notDependants takes people out of this year's return without forgetting them. care: full (in the user's charge), shared (shared custody), attached (adult child on the user's return), attached_family (with a partner or children of their own), supported (adult who files alone and receives support), other_parent (child living with their other parent). Two unmarried people, a separation or a death mean two returns, or one each: returns says which ones the app prepares. A new partner after another one is added with partner.someoneNew: never rename the former one. parents, optional, lets the app compare filing alone with being on the parents' return. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "single",
+              "married",
+              "civil_partnership",
+              "divorced",
+              "widowed"
+            ],
+            "description": "Legal status at the end of the year. Living together unmarried is not one: keep the user's own status and set cohabiting"
+          },
+          "unionDate": {
+            "type": "string",
+            "description": "Date of the marriage or civil partnership when it took place in the year, YYYY-MM-DD"
+          },
+          "separationDate": {
+            "type": "string",
+            "description": "Date of the separation or divorce when it took place in the year, YYYY-MM-DD; with status divorced"
+          },
+          "deathDate": {
+            "type": "string",
+            "description": "Date the partner died when it was in the year, YYYY-MM-DD; with status widowed"
+          },
+          "lastUnion": {
+            "type": "string",
+            "enum": [
+              "married",
+              "civil_partnership"
+            ],
+            "description": "The union that death ended"
+          },
+          "cohabiting": {
+            "type": "boolean",
+            "description": "Lives as a couple without a marriage or a civil partnership"
+          },
+          "partnerStatus": {
+            "type": "string",
+            "enum": [
+              "single",
+              "divorced",
+              "widowed"
+            ],
+            "description": "With cohabiting: legal status of the partner"
+          },
+          "separateReturns": {
+            "type": "boolean",
+            "description": "Year of the union: two returns instead of one (France)"
+          },
+          "birthDate": {
+            "type": "string",
+            "description": "The user's birth date, YYYY-MM-DD"
+          },
+          "studying": {
+            "type": "boolean",
+            "description": "The user was a student on 1 January or 31 December of the year"
+          },
+          "livesAlone": {
+            "type": "boolean",
+            "description": "No partner at home on 1 January of the year"
+          },
+          "raisedChildAlone": {
+            "type": "boolean",
+            "description": "Raised a child alone for at least five years (France, box L)"
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "The user holds a disability card, or an equivalent pension"
+          },
+          "blind": {
+            "type": "boolean",
+            "description": "United Kingdom: registered blind or severely sight impaired"
+          },
+          "veteran": {
+            "type": "boolean",
+            "description": "France: holds a veteran's card or a war pension, or is the surviving spouse of someone who did"
+          },
+          "warWidow": {
+            "type": "boolean",
+            "description": "France: receives a war widow's or widower's pension"
+          },
+          "studentLoan": {
+            "type": "object",
+            "description": "United Kingdom: a student loan being repaid; an empty plan and postgraduate false remove it",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "description": "plan1, plan2, plan4 (Scotland) or plan5, from the payslips or the loan account"
+              },
+              "postgraduate": {
+                "type": "boolean",
+                "description": "Also repays a Postgraduate Loan"
+              }
+            }
+          },
+          "residence": {
+            "type": "object",
+            "description": "United Kingdom: only when the user did not live there all year; an empty status means all year",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "abroad",
+                  "arrived",
+                  "left",
+                  ""
+                ],
+                "description": "abroad all year, arrived or left within the year"
+              },
+              "date": {
+                "type": "string",
+                "description": "First day of residence after an arrival, last one before a departure, YYYY-MM-DD"
+              },
+              "allowances": {
+                "type": "boolean",
+                "description": "Lives abroad and claims the British allowances"
+              },
+              "newcomer": {
+                "type": "boolean",
+                "description": "In the first four tax years of residence after ten years abroad"
+              }
+            }
+          },
+          "filing": {
+            "type": "string",
+            "enum": [
+              "own",
+              "attached"
+            ],
+            "description": "own: files a return; attached: on their parents' return"
+          },
+          "parents": {
+            "type": "object",
+            "description": "What the user knows of their parents' return",
+            "properties": {
+              "taxableIncome": {
+                "type": "number",
+                "description": "The parents' taxable income"
+              },
+              "shares": {
+                "type": "number",
+                "description": "The parents' number of shares, without the user"
+              },
+              "couple": {
+                "type": "boolean",
+                "description": "The parents file together"
+              }
+            },
+            "required": [
+              "taxableIncome",
+              "shares"
+            ]
+          },
+          "partner": {
+            "type": "object",
+            "description": "The spouse, civil partner or person the user lives with; only when the year has one",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Id of a partner already known, to take them for this year"
+              },
+              "someoneNew": {
+                "type": "boolean",
+                "description": "true: a different person from the partner of earlier years"
+              },
+              "name": {
+                "type": "string",
+                "description": "First name"
+              },
+              "birthDate": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "disabled": {
+                "type": "boolean",
+                "description": "Holds a disability card, or an equivalent pension"
+              },
+              "studying": {
+                "type": "boolean",
+                "description": "A student on 1 January or 31 December of the year"
+              },
+              "blind": {
+                "type": "boolean",
+                "description": "United Kingdom: registered blind or severely sight impaired"
+              },
+              "veteran": {
+                "type": "boolean",
+                "description": "France: holds a veteran's card or a war pension"
+              }
+            }
+          },
+          "people": {
+            "type": "array",
+            "description": "Children and other people to add, or to change when an id is given",
+            "items": {
+              "type": "object",
+              "description": "One person",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Id of someone already known; leave out to add someone"
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "child",
+                    "other"
+                  ],
+                  "description": "child, or another person living with the user"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "First name"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "care": {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "shared",
+                    "attached",
+                    "attached_family",
+                    "supported",
+                    "other_parent"
+                  ],
+                  "description": "How they count in the return"
+                },
+                "studying": {
+                  "type": "boolean",
+                  "description": "A student that year"
+                },
+                "disabled": {
+                  "type": "boolean",
+                  "description": "Holds a disability card"
+                },
+                "schooling": {
+                  "type": "string",
+                  "enum": [
+                    "lower_secondary",
+                    "upper_secondary",
+                    "higher"
+                  ],
+                  "description": "Level on 31 December (France, tax reduction)"
+                },
+                "supportPaid": {
+                  "type": "number",
+                  "description": "Support paid over the year to an adult who files alone, or to a child's other parent"
+                },
+                "supportsFamily": {
+                  "type": "boolean",
+                  "description": "That adult is married or has children, and the user alone supports them"
+                },
+                "livesWithUs": {
+                  "type": "boolean",
+                  "description": "That adult lives in the user's home"
+                },
+                "familySize": {
+                  "type": "number",
+                  "description": "Attached with a family: number of people, themselves included"
+                },
+                "childOf": {
+                  "type": "string",
+                  "enum": [
+                    "both",
+                    "self",
+                    "partner"
+                  ],
+                  "description": "Whose child, when the couple files two returns: both, self (the user's, by default) or partner"
+                },
+                "claimedBy": {
+                  "type": "string",
+                  "enum": [
+                    "self",
+                    "partner",
+                    "shared"
+                  ],
+                  "description": "Which of the two returns counts the child: self, partner, or shared between both"
+                }
+              }
+            }
+          },
+          "notDependants": {
+            "type": "array",
+            "description": "Ids of the people no longer on the return this year",
+            "items": {
+              "type": "string",
+              "description": "Person id"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "set_household",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_immersive_colors",
+      "description": "Turns full immersive colours on or off: warnings and errors take the theme's colours, or stay orange and red (the default). Gains, losses and charts follow the theme either way. A display preference of this device only; no financial data changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "true: warnings and errors take the theme's colours."
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "annotations": {
+        "title": "set_immersive_colors",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_institution_country",
+      "description": "Set the country a bank, broker or exchange is in, as a two-letter ISO code (FR, DE, US, GB…) or OTHER for another foreign country. The tax report needs it to know which accounts are held abroad (France: forms 3916 / 3916-bis) and flags every institution without one. Requires explicit human confirmation. Use list_institutions to find the id and the current country.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "institutionId": {
+            "type": "string",
+            "description": "Institution id from list_institutions"
+          },
+          "country": {
+            "type": "string",
+            "description": "Two-letter ISO 3166-1 code, or OTHER"
+          }
+        },
+        "required": [
+          "institutionId",
+          "country"
+        ]
+      },
+      "annotations": {
+        "title": "set_institution_country",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_institution_details",
+      "description": "Record the registered name, postal address and website of a bank, broker or exchange, which the return for accounts held abroad asks for (France: form 3916 / 3916-bis). Only the details given change; an empty text removes one. Not needed when list_institutions gives known, unless the user has a contract with another company. Take them from the user or from a document they gave, never from memory. Requires explicit human confirmation. Use list_institutions to find the id and what is already known.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "institutionId": {
+            "type": "string",
+            "description": "Institution id from list_institutions"
+          },
+          "legalName": {
+            "type": "string",
+            "description": "Registered name of the company, as written on its contract"
+          },
+          "address": {
+            "type": "string",
+            "description": "Postal address: number, street and town"
+          },
+          "website": {
+            "type": "string",
+            "description": "Address of its website"
+          }
+        },
+        "required": [
+          "institutionId"
+        ]
+      },
+      "annotations": {
+        "title": "set_institution_details",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_logo_color",
+      "description": "Sets the logo colour on this device: followsTheme true for the main colour of the theme, false for GlassFolio blue. A display preference of this device only, applied at once; no financial data changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "followsTheme": {
+            "type": "boolean",
+            "description": "true: main colour of the theme. false: GlassFolio blue."
+          }
+        },
+        "required": [
+          "followsTheme"
+        ]
+      },
+      "annotations": {
+        "title": "set_logo_color",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_property_rental",
+      "description": "Say how a property held is used and let: its use, unfurnished, furnished or by the night, the rent, the charges, the day it is due, the lease, the words of the bank statement that name the tenant or the agent. For SCPI parts, give scpi. Only what is given changes. Also records the answer about a rent that did not come (missedMonth with answer). Set use to vacant only when the user says nobody rents the property any more. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Id of the property or SCPI (from list_manual_assets)"
+          },
+          "use": {
+            "type": "string",
+            "enum": [
+              "main_residence",
+              "secondary",
+              "long_let",
+              "short_let",
+              "vacant"
+            ],
+            "description": "What the property is used for"
+          },
+          "letting": {
+            "type": "string",
+            "enum": [
+              "unfurnished",
+              "furnished",
+              "tourist"
+            ],
+            "description": "How it is let"
+          },
+          "monthlyRent": {
+            "type": "number",
+            "description": "Rent of a month for the whole property, without the charges"
+          },
+          "monthlyCharges": {
+            "type": "number",
+            "description": "Charges the tenant pays with the rent"
+          },
+          "dueDay": {
+            "type": "number",
+            "description": "Day of the month the rent is due, 1 to 31"
+          },
+          "leaseStart": {
+            "type": "string",
+            "description": "First day of the lease, YYYY-MM-DD"
+          },
+          "leaseEnd": {
+            "type": "string",
+            "description": "Last day of the lease, YYYY-MM-DD"
+          },
+          "bankLabel": {
+            "type": "string",
+            "description": "Words of the bank statement that name the tenant or the agent"
+          },
+          "nightlyRate": {
+            "type": "number",
+            "description": "By the night: average price of a night"
+          },
+          "occupancyPercent": {
+            "type": "number",
+            "description": "By the night: share of the nights booked, 0 to 100"
+          },
+          "scpi": {
+            "type": "object",
+            "description": "SCPI parts only: {managementCompany?, subscriptionPrice?, withdrawalPrice?, distributionRatePercent?, foreignSharePercent?, entitlementMonths?, holding?: direct|life_insurance|bare_ownership}; prices for one part",
+            "additionalProperties": true
+          },
+          "missedMonth": {
+            "type": "string",
+            "description": "Month whose rent did not come, YYYY-MM (with answer)"
+          },
+          "answer": {
+            "type": "string",
+            "enum": [
+              "late",
+              "tenant_left",
+              "ignored",
+              "none"
+            ],
+            "description": "What the user says about missedMonth: late, tenant_left, ignored, or none to take the answer back"
+          }
+        },
+        "required": [
+          "instrumentId"
+        ]
+      },
+      "annotations": {
+        "title": "set_property_rental",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "set_recurring_status",
       "description": "Confirm a detected recurring series (confirmed), set it aside because it is not a recurring payment (ignored: its operations then count as day-to-day spending), or forget the decision (detected). Keys come from list_recurring_expenses. Requires explicit human confirmation before execution.",
       "inputSchema": {
@@ -1491,6 +4079,329 @@
       "annotations": {
         "title": "set_recurring_status",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_rental_year",
+      "description": "Record what a let property brought in and cost over a tax year, for the user's share: from the letting agent's yearly statement, the loan's interest certificate, bank operations (list_cashflow_transactions) or the user's own figures. The app then works out the boxes and compares the schemes. With an id from get_declaration_progress only the facts and figures given change; without one a property is added, with its name and kind. kind in France: unfurnished, longTerm (furnished, lived in all year), touristClassified, touristUnclassified; in the United Kingdom: let, lodger (a room in the user's home). Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year, the one to declare."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of a property already recorded for the year; leave out to add one"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the property"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "unfurnished",
+              "longTerm",
+              "touristClassified",
+              "touristUnclassified",
+              "scpi",
+              "let",
+              "lodger"
+            ],
+            "description": "How it is let"
+          },
+          "holderId": {
+            "type": "string",
+            "description": "Who owns it: self by default, partner, joint, or the id of a person of the household"
+          },
+          "propertyId": {
+            "type": "string",
+            "description": "Id of the property in the portfolio, from list_instruments, optional"
+          },
+          "amounts": {
+            "type": "object",
+            "description": "Yearly figures in the country's currency, for the user's share",
+            "properties": {
+              "rents": {
+                "type": "number",
+                "description": "Rents received over the year. France: charges paid by the tenant left out for an unfurnished home, included for a furnished one"
+              },
+              "management": {
+                "type": "number",
+                "description": "Fees of the letting agent"
+              },
+              "insurance": {
+                "type": "number",
+                "description": "Insurance of the property and unpaid rent insurance"
+              },
+              "repairs": {
+                "type": "number",
+                "description": "Repairs, upkeep and improvement works"
+              },
+              "energyWorks": {
+                "type": "number",
+                "description": "Part of the works that improves the energy rating"
+              },
+              "propertyTax": {
+                "type": "number",
+                "description": "Property tax, without the waste collection charged to the tenant"
+              },
+              "condominium": {
+                "type": "number",
+                "description": "Provisions paid to the building manager"
+              },
+              "otherCosts": {
+                "type": "number",
+                "description": "Other deductible costs"
+              },
+              "loanInterest": {
+                "type": "number",
+                "description": "Loan interest of the year"
+              },
+              "loanInsurance": {
+                "type": "number",
+                "description": "Loan insurance of the year"
+              },
+              "earlierLosses": {
+                "type": "number",
+                "description": "Losses of earlier years still to use"
+              },
+              "propertyPrice": {
+                "type": "number",
+                "description": "Price paid for the property, notary fees included; the land is taken off by the calculation"
+              },
+              "foreignIncome": {
+                "type": "number",
+                "description": "SCPI parts only: net rents from abroad that were already taxed there"
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "set_rental_year",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_revaluation_reminder",
+      "description": "Set how often an asset valued by hand or estimated asks for a fresh value: every intervalMonths months (1 to 60; 6 by default for private equity, 12 for the rest), or off:true to stop its reminders (off:false switches them back on). Assets priced by the market or by a metal price have no reminders. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Id of the asset (from list_manual_assets)"
+          },
+          "intervalMonths": {
+            "type": "number",
+            "description": "Months between two reminders, 1 to 60"
+          },
+          "off": {
+            "type": "boolean",
+            "description": "true to stop the reminders of this asset, false to switch them back on"
+          }
+        },
+        "required": [
+          "instrumentId"
+        ]
+      },
+      "annotations": {
+        "title": "set_revaluation_reminder",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_tax_jurisdiction",
+      "description": "Choose the country the user pays tax in: it decides the rules, the tax year, the currency and the forms of every tax page. subdivisionId is the department in France (\"75\", it sets the online deadline) or the nation in the United Kingdom (england, wales, northern_ireland, scotland). The answers already given for each country are kept. Requires explicit human confirmation. Never guess it from the language or the currency: ask the user.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "FR",
+              "UK"
+            ],
+            "description": "FR for France, UK for the United Kingdom"
+          },
+          "subdivisionId": {
+            "type": "string",
+            "description": "Department code (France) or nation (United Kingdom), optional"
+          }
+        },
+        "required": [
+          "jurisdiction"
+        ]
+      },
+      "annotations": {
+        "title": "set_tax_jurisdiction",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_tax_prices",
+      "description": "Enter the market price of a cryptoasset on a day no source quotes it, for the tax report: use the symbols and days of missingPrices in list_tax_anomalies. Prices are for one unit, in the currency of the tax country, and only answer when no market price exists; 0 removes one entered before. Requires explicit human confirmation. Never invent a price: it must come from the user or from a document they gave.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prices": {
+            "type": "array",
+            "description": "Prices to enter",
+            "items": {
+              "type": "object",
+              "description": "One asset on one day",
+              "properties": {
+                "symbol": {
+                  "type": "string",
+                  "description": "Symbol of the asset, as list_tax_anomalies gives it"
+                },
+                "day": {
+                  "type": "string",
+                  "description": "Day of the price, YYYY-MM-DD"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "Price of one unit that day, in the currency of the tax country"
+                }
+              },
+              "required": [
+                "symbol",
+                "day",
+                "price"
+              ]
+            }
+          }
+        },
+        "required": [
+          "prices"
+        ]
+      },
+      "annotations": {
+        "title": "set_tax_prices",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_tax_rate",
+      "description": "Change a tax rate, threshold or scale the app computes with, for one tax year. action: use_official accepts the value an official source gives (from get_tax_rate_status); correct writes a value by hand, with the official page it is on; undo goes back to the value of the app; check_now asks the official sources again; automatic_on and automatic_off turn the weekly check on or off. The path of a rate comes from get_tax_registry_info or get_tax_rate_status. Rates are fractions (0.128 is 12.8 %). Give value for a single figure, bands for a scale (every band, the first one from 0), periods for a value that changes within the year. A wrong rate makes every tax of the year wrong: read the figure on the official page, never from memory. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "use_official",
+              "correct",
+              "undo",
+              "check_now",
+              "automatic_on",
+              "automatic_off"
+            ],
+            "description": "What to do"
+          },
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year"
+          },
+          "path": {
+            "type": "string",
+            "description": "Rate to change, for example \"crypto.exemptionThreshold\""
+          },
+          "value": {
+            "type": "number",
+            "description": "With correct: the new figure; a fraction for a rate"
+          },
+          "bands": {
+            "type": "array",
+            "description": "With correct, for a scale: every band, in order",
+            "items": {
+              "type": "object",
+              "description": "One band",
+              "properties": {
+                "startsAt": {
+                  "type": "number",
+                  "description": "Amount the band starts at"
+                },
+                "rate": {
+                  "type": "number",
+                  "description": "Rate of the band, a fraction"
+                }
+              },
+              "required": [
+                "startsAt",
+                "rate"
+              ]
+            }
+          },
+          "periods": {
+            "type": "array",
+            "description": "With correct, for a value that changes within the year: every value, in order",
+            "items": {
+              "type": "object",
+              "description": "One value and its first day",
+              "properties": {
+                "startsOn": {
+                  "type": "string",
+                  "description": "First day, YYYY-MM-DD"
+                },
+                "value": {
+                  "type": "number",
+                  "description": "The figure from that day; a fraction for a rate"
+                }
+              },
+              "required": [
+                "startsOn",
+                "value"
+              ]
+            }
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "With correct: address of the official page, https"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "annotations": {
+        "title": "set_tax_rate",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_theme_cheat",
+      "description": "Turns the theme cheat code on (every theme unlocked) or off (back to the themes of the real level; a theme above it is replaced by a base theme). A display preference of this device only: the level, the XP and the financial data do not change.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "true: unlock every theme. false: back to the real level."
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "annotations": {
+        "title": "set_theme_cheat",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }
@@ -1531,14 +4442,163 @@
       }
     },
     {
+      "name": "sign_out_other_sessions",
+      "description": "Sign out every other device of this cloud account (other browsers, phones, the desktop app); the current one stays signed in. Use it when the user suspects someone else uses the account. Local vaults have no remote session. Always requires the user's explicit confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "sign_out_other_sessions",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "simulate_early_repayment",
+      "description": "Simulate an early repayment on a loan without saving it: penalty, new payment or end date, and interest saved. The penalty defaults to the French legal maximum for the loan kind: property loans 6 months of interest capped at 3 % of the capital due; consumer and car credit 1 % (0.5 % with a year or less left), none up to 10 000 repaid over 12 months, never above the interest still to come; none for revolving, zero-rate and family loans. Pass penalty to use the amount the lender actually charges (0 when the contract waives it).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liabilityId": {
+            "type": "string",
+            "description": "Loan id"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount repaid early"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date, YYYY-MM-DD (default today)"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "reduce_payment",
+              "reduce_duration",
+              "full"
+            ],
+            "description": "Lower the monthly payment, shorten the loan, or repay it all"
+          },
+          "penalty": {
+            "type": "number",
+            "description": "Penalty actually charged, if known (0 when waived); default the legal maximum"
+          }
+        },
+        "required": [
+          "liabilityId",
+          "amount"
+        ]
+      },
+      "annotations": {
+        "title": "simulate_early_repayment",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "simulate_life_event",
+      "description": "Work out what an event would change in the user's income tax before it happens: a marriage or civil partnership (union), more children (child), or a payment into a retirement plan, PER in France or pension in the UK (retirement). The year is computed again as if it had already happened, with the income the app knows; nothing is saved. Benefits other than UK Child Benefit are not counted: say so. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction. Any other failure gives a message to pass on, for example an income or a household still missing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "union",
+              "child",
+              "retirement"
+            ],
+            "description": "What would happen"
+          },
+          "partnerIncome": {
+            "type": "number",
+            "description": "union: the other person's income over a year, before tax; 0 for none. Left out when the app already knows it. Never guess it"
+          },
+          "children": {
+            "type": "number",
+            "description": "child: how many more children, 1 by default"
+          },
+          "payment": {
+            "type": "number",
+            "description": "retirement: what leaves the user's account"
+          },
+          "taxYear": {
+            "type": "string",
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the last complete year."
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "annotations": {
+        "title": "simulate_life_event",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "simulate_precious_sale",
+      "description": "French tax on selling precious metals (coins, bars) or precious objects (jewellery, loose stones, watches, art, collection items, antiques) or other movables (wine): the flat tax on the sale price (metals 11 % + 0.5 % CRDS on any sale; objects 6 % + 0.5 % above 5 000 € per object, exempt at or below) against the capital gains regime (income tax 19 % + social levies on the gain, 5 % abatement per full year held beyond the 2nd, nothing after 22 years), which metals and objects may choose only with an invoice or certificate. Returns both, the cheaper one (best), the tax, what the seller keeps and the form (2091 or 2092, within the month). Give instrumentId (from list_manual_assets) to sell a whole position held at its current value, or category and salePrice for a hypothetical sale. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instrumentId": {
+            "type": "string",
+            "description": "Asset held (from list_manual_assets): its value, cost, purchase day and invoice are used"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "metal",
+              "object",
+              "movable"
+            ],
+            "description": "Without instrumentId: metal = gold/silver/platinum coins or bars; object = jewellery, stones, watches, art, collection, antiques; movable = wine and other goods"
+          },
+          "salePrice": {
+            "type": "number",
+            "description": "Sale price in EUR (without instrumentId, or to override the current value)"
+          },
+          "acquisitionPrice": {
+            "type": "number",
+            "description": "Price paid in EUR, fees included"
+          },
+          "acquisitionDate": {
+            "type": "string",
+            "description": "Purchase day, YYYY-MM-DD"
+          },
+          "hasProof": {
+            "type": "boolean",
+            "description": "An invoice or certificate proves the purchase date and price"
+          },
+          "saleDate": {
+            "type": "string",
+            "description": "Sale day, YYYY-MM-DD; today by default. Its year picks the rates"
+          }
+        }
+      },
+      "annotations": {
+        "title": "simulate_precious_sale",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "simulate_tax_impact",
-      "description": "Simulate French flat-tax (PFU: income tax + social contributions, at the rates of the fiscal year) impact for a hypothetical capital gain.",
+      "description": "What one more capital gain would cost this year, on top of the user's own report: losses still to use, allowance left and tax band are theirs. France: flat tax or progressive scale as chosen in the profile (taxWithOtherOption compares when the income of the year is known), yearly threshold of crypto sales. United Kingdom: annual exempt amount, basic and higher rates. For an asset sold outside any tax wrapper (no PEA, no ISA). An estimate, not advice. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "grossGain": {
             "type": "number",
-            "description": "Gross capital gain in EUR to simulate tax on"
+            "description": "Gain before tax, in the currency of the tax country (EUR in France, GBP in the United Kingdom)"
           },
           "assetType": {
             "type": "string",
@@ -1546,11 +4606,19 @@
               "stock",
               "crypto"
             ],
-            "description": "Asset type, defaults to stock"
+            "description": "stock (shares, funds, bonds) by default"
           },
-          "fiscalYear": {
+          "taxYear": {
             "type": "string",
-            "description": "Fiscal year whose rates apply, defaults to the current year"
+            "description": "Tax year: \"2025\" in France (calendar year), \"2025-26\" in the United Kingdom (6 April to 5 April). Defaults to the year in progress."
+          },
+          "saleAmount": {
+            "type": "number",
+            "description": "Amount of the sale, optional: the French crypto threshold depends on it"
+          },
+          "saleDate": {
+            "type": "string",
+            "description": "Day of the sale (YYYY-MM-DD), optional: UK rates changed during 2024-25"
           }
         },
         "required": [
@@ -1580,13 +4648,21 @@
     },
     {
       "name": "sync_connection",
-      "description": "Sync one source now: new activities or holdings are recorded in its accounts (a re-sync never duplicates; the batch can be rolled back from the import history). A French bank is never asked for a two-factor code here: if it wants one, the result is reauth_required and the user reconnects it in Settings → Connections. Requires explicit human confirmation. Use list_connections to find the id.",
+      "description": "Sync one source now: new activities or holdings are recorded in its accounts (a re-sync never duplicates; the batch can be rolled back from the import history). For a watch-only wallet, fullHistory reads its operations again from the first one, or from startDate, and from now on if only its balance was followed; a long history is read a part per sync (stillReading). A French bank is never asked for a two-factor code here: if it wants one, the result is reauth_required and the user reconnects it in Settings → Connections; its warnings say which operations it did not give (market_history_unavailable: import the file exported from the bank; trades_without_quantity: trades left out, to be entered by hand). Requires explicit human confirmation. Use list_connections to find the id.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "connectionId": {
             "type": "string",
             "description": "Connection id from list_connections"
+          },
+          "fullHistory": {
+            "type": "boolean",
+            "description": "Watch-only wallet: read its operations again from the start (default false)"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "With fullHistory: first day to read, YYYY-MM-DD. Without it, the day already chosen, or the one after the last operation an import gave to the account"
           }
         },
         "required": [
@@ -1636,7 +4712,7 @@
     },
     {
       "name": "update_instrument",
-      "description": "Edit the metadata of an asset (name, symbol, type, ISIN, exchange, network, contract address, currency), for example to move a token from stocks to crypto. Positions and tax figures are recomputed. Identify the asset with instrumentId (see list_instruments) or its current symbol. Requires explicit human confirmation before execution.",
+      "description": "Edit the metadata of an asset (name, symbol, type, ISIN, exchange, network, contract address, currency, valuation mode, details), for example to move a token from stocks to crypto, or to value a delisted share by hand, or to add the stones of a jewel and their value (details replace the old ones whole: send them all). Only the valuation modes listed by list_instruments for the asset are accepted. Positions and tax figures are recomputed. Identify the asset with instrumentId (see list_instruments) or its current symbol. Requires explicit human confirmation before execution.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1666,6 +4742,11 @@
               "crypto",
               "cash",
               "bond",
+              "precious_metal",
+              "real_estate",
+              "collectible",
+              "vehicle",
+              "private_equity",
               "other"
             ]
           },
@@ -1689,6 +4770,21 @@
             "type": "string",
             "description": "Denomination currency code"
           },
+          "valuationMode": {
+            "type": "string",
+            "description": "How the asset is valued: market (automatic price), reference (metal weight × metal price), estimate (automatic estimate, such as a vehicle's depreciation) or manual (dated values entered by hand)",
+            "enum": [
+              "market",
+              "reference",
+              "estimate",
+              "manual"
+            ]
+          },
+          "details": {
+            "type": "object",
+            "description": "Facts the value is worked out from; null removes them. Details by type (the \"kind\" must match the type): precious_metal {kind:\"precious_metal\", metal: gold|silver|platinum|palladium, form: coin|bar|jewellery, productId? (catalog: napoleon_20f, napoleon_10f, vreneli_20f, sovereign, half_sovereign, krugerrand_1oz, maple_leaf_gold_1oz, philharmonic_gold_1oz, american_eagle_gold_1oz, britannia_gold_1oz, mexican_50_pesos, us_20_dollars, maple_leaf_silver_1oz, philharmonic_silver_1oz, american_eagle_silver_1oz, britannia_silver_1oz, hercule_50f, hercule_10f, semeuse_5f, maple_leaf_platinum_1oz, gold_bar_1000g, gold_bar_500g, gold_bar_250g, gold_bar_100g, gold_bar_50g, gold_bar_20g, gold_bar_10g, gold_bar_5g, gold_bar_1oz, silver_bar_1000g, silver_bar_500g, silver_bar_100g, platinum_bar_1oz; it fills metal, form, fineness and weights), fineness (thousandths: 900 for a Napoléon, 750 for 18 carats), fineWeightGrams, grossWeightGrams?, premiumPercent?, hasInvoice?, makingValue? (jewellery), stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; real_estate {kind:\"real_estate\", nature: apartment|house|land|parking|scpi, use? (not for land or SCPI unless let): main_residence|secondary|long_let|short_let|vacant (vacant only when the user says so), letting? (let property only): unfurnished|furnished|tourist, tenancy? (let property only): {monthlyRent?, monthlyCharges?, dueDay? (1-31), leaseStart?, leaseEnd?, bankLabel? (words of the bank statement that name the tenant), nightlyRate?, occupancyPercent?}, scpi? (SCPI parts only): {managementCompany?, subscriptionPrice?, withdrawalPrice?, distributionRatePercent?, foreignSharePercent?, entitlementMonths?, holding?: direct|life_insurance|bare_ownership}, commune?, postalCode? (French or British), inseeCode?, surfaceM2?, notaryFees?, worksCost?}; collectible {kind:\"collectible\", category: watch|jewellery|gemstone|art|wine|collection|other (gemstone for a loose stone), brand?, model?, year?, hasCertificate?, stones?: [{type: diamond|ruby|sapphire|emerald|pearl|other, name? (for other), count, caratWeight?, color?, clarity?, lab?, certificateNumber?, value? (all these stones, in the asset currency), valuedAt?}]}; vehicle {kind:\"vehicle\", make?, model?, year?, mileageKm?, depreciation?: {firstYearPercent, yearlyPercent}}; private_equity {kind:\"private_equity\", vehicle: startup|fcpr|fcpi|fip|crowdfunding_equity|crowdfunding_real_estate|crowdfunding_loan|other, company?, platform?, valuationBasis?: last_round|nav|estimate, annualRatePercent?, maturityDate?}.",
+            "additionalProperties": true
+          },
           "mergeIntoId": {
             "type": "string",
             "description": "Id of a duplicate asset to merge this one into (moves its transactions)"
@@ -1697,6 +4793,89 @@
       },
       "annotations": {
         "title": "update_instrument",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_transaction",
+      "description": "Correct one operation of an investment account (id from list_transactions): only the fields given change. Buy, Sell and any operation that moves an asset (coins received or sent) use quantity and price; Dividend and operations in money use cashAmount. Coins received whose price is unknown can be given one. A sale keeps its sign, fees count in the total, positions are recalculated. Transfers and adjustments cannot be edited, only deleted. Requires explicit human confirmation before execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "description": "Operation id from list_transactions"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Buy",
+              "Sell",
+              "Dividend",
+              "Interest",
+              "Fee",
+              "Deposit",
+              "Withdrawal"
+            ],
+            "description": "New operation type, if it was recorded with the wrong one"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Asset ticker symbol (Buy, Sell, Dividend, or the asset a Deposit, Withdrawal, Fee or Interest moves)"
+          },
+          "instrument": {
+            "type": "string",
+            "description": "Asset name, used when the symbol names a new asset"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Quantity of the asset"
+          },
+          "price": {
+            "type": "number",
+            "description": "Unit price of the asset"
+          },
+          "cashAmount": {
+            "type": "number",
+            "description": "Cash amount (Dividend, and Interest, Fee, Deposit, Withdrawal in money), or total value of the units of an asset, always positive"
+          },
+          "fees": {
+            "type": "number",
+            "description": "Broker fees, 0 removes them"
+          },
+          "tax": {
+            "type": "number",
+            "description": "Tax withheld on a dividend, 0 removes it"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code of the price or amount"
+          },
+          "account": {
+            "type": "string",
+            "description": "Name of the investment account to move the operation to"
+          },
+          "label": {
+            "type": "string",
+            "description": "Free note shown as the operation label, empty removes it"
+          },
+          "allow_duplicate": {
+            "type": "boolean",
+            "description": "Save it even if the same operation is already on the account (only after the user confirms it happened twice)"
+          }
+        },
+        "required": [
+          "transactionId"
+        ]
+      },
+      "annotations": {
+        "title": "update_transaction",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false

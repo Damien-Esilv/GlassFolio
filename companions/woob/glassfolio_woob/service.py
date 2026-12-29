@@ -29,7 +29,7 @@ from typing import Any, Callable
 from . import __version__
 from .catalog import candidate_bank_modules, describe_banks
 from .updates import ModuleSource, UpdateError
-from .normalize import normalize_account, normalize_holdings, normalize_transaction
+from .normalize import normalize_account, normalize_holdings, normalize_loan, normalize_market_operation, normalize_transaction
 
 
 KEY_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
@@ -41,6 +41,9 @@ HISTORY_MAX_OPERATIONS = 5000
 COMING_MAX_OPERATIONS = 300
 #: Banks usually list newest first; after this many operations older than the start day in a row, stop reading
 HISTORY_OLDER_STOP = 40
+#: Securities accounts whose operations are read (TGLA-360). A life insurance or a retirement plan takes one page per
+#: operation on the bank's site, and the insurer works out its tax: their positions are enough
+MARKET_HISTORY_WRAPPERS = frozenset({"CTO", "PEA", "PEA_PME"})
 ISO_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_FIELD_LENGTH = 256
 
@@ -71,6 +74,8 @@ class KeyState:
     day: str = ""
     sessions: int = 0
     positions: tuple[float, list[dict[str, Any]]] | None = None
+    #: Loans read with `positions` (TGLA-288)
+    loans: list[dict[str, Any]] = field(default_factory=list)
     #: First day of the operations kept with `positions` (None: positions read without history)
     history_since: str | None = None
 
@@ -507,13 +512,14 @@ class WoobService:
             # A cached read serves a history request only when it already covers the days asked for
             covers = since is None or (state.history_since is not None and state.history_since <= since)
             if state.positions and now - state.positions[0] < POSITIONS_TTL_S and covers:
-                return {"accounts": self._select(state.positions[1], wanted_ids), "cached": True}
+                return {"accounts": self._select(state.positions[1], wanted_ids), "loans": state.loans, "cached": True}
 
             self._count_session(state)
             backend = None
             try:
                 backend = self._build(key, bank, credentials, interactive=False)
                 synced: list[dict[str, Any]] = []
+                loans: list[dict[str, Any]] = []
                 from woob.capabilities.bank import Account
                 from woob.capabilities.bank.wealth import CapBankWealth
 
@@ -521,6 +527,9 @@ class WoobService:
                 for account in self._accounts(backend):
                     listed = normalize_account(account)
                     if listed is None:
+                        loan = None if only_list else normalize_loan(account)
+                        if loan is not None:
+                            loans.append(loan)
                         # A deferred-debit card is not synced itself: its payments go to its checking account
                         if since is not None and not only_list and getattr(account, "type", None) == Account.TYPE_CARD:
                             cards.append(account)
@@ -532,6 +541,8 @@ class WoobService:
                     entry = normalize_holdings(account, investments if reads_positions else [])
                     if since is not None and reads_positions and listed["kind"] == "cash":
                         entry.update(self._operations(backend, account, since))
+                    elif since is not None and reads_positions and listed["wrapper"] in MARKET_HISTORY_WRAPPERS:
+                        entry.update(self._operations(backend, account, since, market=True))
                     synced.append(entry)
                 if cards:
                     self._card_operations(backend, cards, synced, since)
@@ -543,17 +554,20 @@ class WoobService:
 
             if not only_list and wanted_ids is None:
                 state.positions = (now, synced)
+                state.loans = loans
                 state.history_since = since
-            return {"accounts": self._select(synced, wanted_ids), "cached": False}
+            return {"accounts": self._select(synced, wanted_ids), "loans": loans, "cached": False}
         finally:
             state.lock.release()
 
     @staticmethod
-    def _operations(backend: Any, account: Any, since: str) -> dict[str, Any]:
-        """Operations since `since` and the coming ones of a checking or savings account (TGLA-254).
+    def _operations(backend: Any, account: Any, since: str, market: bool = False) -> dict[str, Any]:
+        """Operations since `since` and the coming ones of a checking or savings account (TGLA-254), or the operations of
+        a securities account with the securities they moved (`market`, TGLA-360).
 
         Read in the session of the balances (one bank session per sync). A bank that refuses the history (strong
         authentication beyond 90 days, a broken page) only adds a warning: the balances still sync."""
+        normalize = normalize_market_operation if market else normalize_transaction
         warnings: list[str] = []
         seen: dict[str, int] = {}
         transactions: list[dict[str, Any]] = []
@@ -561,7 +575,7 @@ class WoobService:
         try:
             older = 0
             for operation in backend.iter_history(account):
-                item = normalize_transaction(operation, seen)
+                item = normalize(operation, seen)
                 if item is None:
                     continue
                 if item["date"] < since:
@@ -581,24 +595,30 @@ class WoobService:
             history_ok = False
             warnings.append("history_failed")
 
+        result: dict[str, Any] = {"transactions": transactions if history_ok else None}
+        if not market:
+            result["coming"] = WoobService._coming(backend, account, warnings)
+        if warnings:
+            result["historyWarnings"] = warnings
+        return result
+
+    @staticmethod
+    def _coming(backend: Any, account: Any, warnings: list[str]) -> list[dict[str, Any]]:
+        """The operations the bank announces for a checking or savings account; a refusal only adds a warning."""
         coming: list[dict[str, Any]] = []
         try:
-            coming_seen: dict[str, int] = {}
+            seen: dict[str, int] = {}
             for index, operation in enumerate(backend.iter_coming(account)):
                 if index >= COMING_MAX_OPERATIONS:
                     break
-                item = normalize_transaction(operation, coming_seen)
+                item = normalize_transaction(operation, seen)
                 if item is not None:
                     coming.append(item)
         except NotImplementedError:
             pass
         except Exception:  # noqa: BLE001
             warnings.append("coming_failed")
-
-        result: dict[str, Any] = {"transactions": transactions if history_ok else None, "coming": coming}
-        if warnings:
-            result["historyWarnings"] = warnings
-        return result
+        return coming
 
     @staticmethod
     def _card_operations(backend: Any, cards: list[Any], synced: list[dict[str, Any]], since: str) -> None:

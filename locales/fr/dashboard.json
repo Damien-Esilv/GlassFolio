@@ -22,6 +22,7 @@
     "autoTracking": "SUIVI AUTO",
     "bestPerformer": "Meilleure performance",
     "worstPerformer": "Moins bonne performance",
+    "performerClassesLink": "Choisir les catégories",
     "assetAllocation": "Répartition du patrimoine",
     "total": "Total",
     "cash": "Cash",
@@ -43,5 +44,22 @@
         "streak": "Objectif : {{goal}} semaines",
         "xp": "Objectif : {{goal}} XP"
     },
-    "weeklyGoalReached": "Objectif atteint"
+    "weeklyGoalReached": "Objectif atteint",
+    "wealth": {
+        "financial": "Patrimoine financier",
+        "financialHint": "Actifs avec un cours de marché : titres cotés, liquidités et métaux physiques au cours du métal.",
+        "estimated": "Biens estimés",
+        "estimatedHint": "Immobilier, objets, véhicules, non coté et toute valeur saisie à la main.",
+        "viewLabel": "Biens affichés",
+        "views": {
+            "all": "Tout",
+            "allHint": "Tous vos biens",
+            "quoted": "Coté",
+            "quotedHint": "Seulement les actifs avec un cours de marché",
+            "unquoted": "Non coté",
+            "unquotedHint": "Seulement les biens estimés ou valorisés à la main"
+        },
+        "otherClasses_one": "Autres ({{count}})",
+        "otherClasses_other": "Autres ({{count}})"
+    }
 }

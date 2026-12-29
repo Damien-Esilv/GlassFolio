@@ -1,4 +1,5 @@
 import React from 'react';
+import type { StatementSegment } from '../../utils/currency';
 
 interface StableNumberProps {
     /** Text shown right now (a step of the count). */
@@ -7,6 +8,8 @@ interface StableNumberProps {
     final: string;
     /** Hidden from screen readers when the parent already labels the final value. */
     hidden?: boolean;
+    /** The displayed text cut into runs (currency sign and decimals print like the rest: same colour and weight). */
+    segments?: StatementSegment[];
 }
 
 /**
@@ -16,13 +19,19 @@ interface StableNumberProps {
  * tabular for the same reason. The invisible copy is CSS only: it is not in the DOM text, so it is
  * neither read nor copied.
  */
-export const StableNumber: React.FC<StableNumberProps> = ({ display, final, hidden = false }) => (
+export const StableNumber: React.FC<StableNumberProps> = ({ display, final, hidden = false, segments }) => (
     <span
         data-final={final}
         aria-hidden={hidden ? 'true' : undefined}
         className="inline-grid whitespace-nowrap tabular-nums before:invisible before:col-start-1 before:row-start-1 before:content-[attr(data-final)]"
     >
-        <span className="col-start-1 row-start-1">{display}</span>
+        <span className="col-start-1 row-start-1">
+            {segments && segments.map((segment) => segment.text).join('') === display
+                ? segments.map((segment, index) => (
+                    <span key={index}>{segment.text}</span>
+                ))
+                : display}
+        </span>
     </span>
 );
 

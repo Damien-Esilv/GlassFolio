@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { merchantKey, displayLabel, normalizeText, containsWords, merchantInitials } from '../../../../src/services/cashflow/text';
 import { readBankHints, withBankHints } from '../../../../src/services/cashflow/bankHints';
 import {
@@ -14,6 +14,7 @@ import { buildCashflowOperations, toRawOperation } from '../../../../src/service
 import { budgetMonthOf, monthRange, summarizeCashflow } from '../../../../src/services/cashflow/aggregator';
 import { detectRecurringSeries, priceChangeOf } from '../../../../src/services/cashflow/recurring';
 import { budgetMonthBounds, canMoveForward, periodMonths, resolvePeriod, shiftPeriodAnchor } from '../../../../src/services/cashflow/period';
+import { CASHFLOW_CATEGORIES } from '../../../../src/constants/cashflowCategories';
 import type { CashflowOperation, CategorizationRule, CashflowSettings } from '../../../../src/types/cashflow';
 import type { Account, UnifiedTransaction } from '../../../../src/types/types.backend';
 
@@ -87,6 +88,18 @@ describe('cash flow text helpers', () => {
 });
 
 describe('cash flow categoriser', () => {
+    it('tells the rents received from the rent paid, and a refund from a rent (Epic E57)', () => {
+        const known = ctx({ knownCategoryIds: new Set(CASHFLOW_CATEGORIES.map(({ id }) => id)) });
+        const categoryOf = (rawLabel: string, amount: number, hints = {}) => categorizeOperation(raw({ rawLabel, amount, hints }), known).categoryId;
+        expect(categoryOf('VIR SEPA RECU /DE LEA MARTIN /MOTIF LOYER STUDIO', 520)).toBe('rental_income');
+        expect(categoryOf('AIRBNB PAYMENTS LUXEMBOURG', 340)).toBe('rental_income');
+        expect(categoryOf('VIR SCPI REVENUS T3', 180)).toBe('rental_income');
+        expect(categoryOf('BANK GIRO CREDIT RENT 12 HIGH STREET', 900)).toBe('rental_income');
+        expect(categoryOf('VIR RECU GERANCE', 640, { category: 'Loyers percus' })).toBe('rental_income');
+        expect(categoryOf('PRLV SEPA FONCIA LOYER', -950)).toBe('housing');
+        expect(categoryOf('AIRBNB REMBOURSEMENT', 120)).toBe('benefits_refunds');
+    });
+
     it('follows the priority order: correction, transfer, rule, type, bank, keyword, fallback', () => {
         const op = raw({ hints: { category: 'Restaurants' } });
         const withAll = ctx({
@@ -97,6 +110,13 @@ describe('cash flow categoriser', () => {
         expect(categorizeOperation(op, withAll)).toEqual({ categoryId: 'housing', source: 'override' });
         expect(categorizeOperation(op, { ...withAll, annotations: new Map() })).toEqual({ categoryId: 'internal_transfer', source: 'transfer' });
         expect(categorizeOperation(op, ctx({ rules: [rule({})] }))).toEqual({ categoryId: 'dining', source: 'rule' });
+        // The payer named on a let property: after the user's rules, before what the bank or the label says
+        const rent = raw({ rawLabel: 'VIR SEPA RECU LEA MARTIN', amount: 520 });
+        const let_ = ctx({ rentPayers: ['LEA MARTIN'], knownCategoryIds: new Set(['rental_income', 'dining', 'other_income']) });
+        expect(categorizeOperation(rent, let_)).toEqual({ categoryId: 'rental_income', source: 'property' });
+        expect(categorizeOperation(rent, { ...let_, rules: [rule({ labelContains: 'LEA MARTIN' })] }).source).toBe('rule');
+        expect(categorizeOperation({ ...rent, amount: -520, direction: 'out' }, let_).source).not.toBe('property');
+        expect(categorizeOperation(raw({ rawLabel: 'VIR AZALEA MARTINEZ', amount: 520 }), let_).source).not.toBe('property');
         expect(categorizeOperation(op, ctx())).toEqual({ categoryId: 'dining', source: 'bank' });
         expect(categorizeOperation(raw({}), ctx())).toEqual({ categoryId: 'groceries', source: 'keyword' });
         expect(categorizeOperation(raw({ rawLabel: 'VIR SEPA RECU LEBONCOIN', amount: 40 }), ctx())).toEqual({ categoryId: 'other_income', source: 'fallback' });
@@ -321,6 +341,7 @@ describe('cash flow totals', () => {
             op({ amount: -50, categoryId: 'groceries', date: '2026-04-02T10:00:00Z' }),
             op({ amount: 30, categoryId: 'investment_income', categoryKind: 'income' }),
         ], base);
+        expect(summary.months.map(({ rentalIncome }) => rentalIncome)).toEqual(summary.months.map(() => 0));
         expect(summary.income).toBe(3030);
         expect(summary.expenses).toBe(1180);
         expect(summary.savingsInvested).toBe(500);
@@ -328,6 +349,16 @@ describe('cash flow totals', () => {
         expect(summary.savingsRate).toBeCloseTo((3030 - 1180) / 3030);
         expect(summary.passiveCoverage).toBeCloseTo(30 / 1180);
         expect(summary.categories.find(c => c.categoryId === 'groceries')?.amount).toBe(180);
+    });
+
+    it('counts rents as passive income, and month by month', () => {
+        const summary = summarizeCashflow([
+            op({ amount: -1000, categoryId: 'housing' }),
+            op({ amount: 520, categoryId: 'rental_income', categoryKind: 'income' }),
+            op({ amount: 80, categoryId: 'investment_income', categoryKind: 'income' }),
+        ], base);
+        expect(summary.passiveCoverage).toBeCloseTo(0.6);
+        expect(summary.months.at(-1)).toMatchObject({ income: 600, rentalIncome: 520 });
     });
 
     it('rolls sub-categories up into their parent and keeps them as children', () => {

@@ -1,3 +1,4 @@
+import { MultiSelectDropdown } from '../components/ui/MultiSelectDropdown';
 import React, { useState, useMemo, useEffect } from 'react';
 import { ResponsiveContainer, AreaChart, Area, LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import {
@@ -19,7 +20,9 @@ import { formatCurrency } from '../utils/currency';
 import { currencyService } from '../services/currencyService';
 import AnimatedCounter from '../components/AnimatedCounter';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
-import { CHART_SERIES_PALETTE } from '../constants/themeTokens';
+import { CHART_SERIES_PALETTE, CHART_BAR_CURSOR } from '../constants/themeTokens';
+import { CHART_AXIS_TICK } from '../constants/charts';
+import { chartAnimationActive } from '../services/preferences/motionPreferences';
 
 const FeeAnalysis: React.FC = () => {
    const { t } = useTranslation();
@@ -100,17 +103,6 @@ const FeeAnalysis: React.FC = () => {
       setSelectedCompareSymbols([heldSym, altSym]);
    };
 
-   // Toggle manual ETF symbol in side-by-side comparison tool
-   const toggleCompareSymbol = (sym: string) => {
-      if (selectedCompareSymbols.includes(sym)) {
-         if (selectedCompareSymbols.length > 1) {
-            setSelectedCompareSymbols(selectedCompareSymbols.filter(s => s !== sym));
-         }
-      } else {
-         setSelectedCompareSymbols([...selectedCompareSymbols, sym]);
-      }
-   };
-
    // Compute fee drag projection points for selected optimization or horizon
    // Projection of the user's own ETFs only: without any, there is nothing to project (no demo figures)
    const feeDragPoints = useMemo(() => {
@@ -177,7 +169,7 @@ const FeeAnalysis: React.FC = () => {
       });
    }, [selectedCompareSymbols, allocationTab, t]);
 
-   const cardStyle = "rounded-2xl bg-card p-6 shadow-lg border border-border";
+   const cardStyle = "rounded-2xl bg-card p-6 border border-border";
    const ETF_COLORS = CHART_SERIES_PALETTE.map(slot => slot.cssVar);
 
    return (
@@ -196,7 +188,7 @@ const FeeAnalysis: React.FC = () => {
             {/* 1. Current Management Fees */}
             <div className={cardStyle}>
                <div className="flex items-center justify-between mb-2">
-                  <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:feeAnalysis.currentAnnualFees')}</span>
+                  <span className="text-tertiary text-xs font-bold">{t('reports:feeAnalysis.currentAnnualFees')}</span>
                   <Coins size={18} className="text-tertiary" />
                </div>
                <div className="text-3xl font-extrabold text-primary">
@@ -209,7 +201,7 @@ const FeeAnalysis: React.FC = () => {
             {/* 2. Yahoo Similar Alternative Fees */}
             <div className={cardStyle}>
                <div className="flex items-center justify-between mb-2">
-                  <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:feeAnalysis.alternativeAnnualFees')}</span>
+                  <span className="text-tertiary text-xs font-bold">{t('reports:feeAnalysis.alternativeAnnualFees')}</span>
                   <Percent size={18} className="text-brand" />
                </div>
                <div className="text-3xl font-extrabold text-brand">
@@ -222,7 +214,7 @@ const FeeAnalysis: React.FC = () => {
             {/* 3. Potential Annual Savings */}
             <div className={cardStyle}>
                <div className="flex items-center justify-between mb-2">
-                  <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:feeAnalysis.potentialAnnualSavings')}</span>
+                  <span className="text-tertiary text-xs font-bold">{t('reports:feeAnalysis.potentialAnnualSavings')}</span>
                   <Coins size={18} className="text-accent-green" />
                </div>
                <div className="text-3xl font-extrabold text-accent-green">
@@ -247,13 +239,13 @@ const FeeAnalysis: React.FC = () => {
             <div className={`${cardStyle} border-accent-green/30 bg-accent-green/5 space-y-6`}>
                <div className="flex items-start gap-4">
                   <div className="p-3 rounded-2xl bg-accent-green/10 text-accent-green shrink-0">
-                     <Coins size={28} />
+                     <Coins size={24} />
                   </div>
                   <div>
                      <div className="flex items-center gap-2">
                         <h3 className="text-xl font-bold text-primary">{t('reports:feeAnalysis.allOptimizedTitle')}</h3>
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-green/10 text-accent-green text-xs font-bold">
-                           <CheckCircle2 size={12} />
+                           <CheckCircle2 size={14} />
                            {t('reports:feeAnalysis.fullyOptimal')}
                         </span>
                      </div>
@@ -264,10 +256,10 @@ const FeeAnalysis: React.FC = () => {
                {/* Table of held optimized ETFs */}
                {alreadyOptimizedRecs.length > 0 && (
                   <div className="pt-4 border-t border-subtle">
-                     <h4 className="text-xs font-bold uppercase tracking-wider text-tertiary mb-3">{t('reports:feeAnalysis.heldEtf')} ({alreadyOptimizedRecs.length})</h4>
+                     <h4 className="text-xs font-bold text-tertiary mb-3">{t('reports:feeAnalysis.heldEtf')} ({alreadyOptimizedRecs.length})</h4>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {alreadyOptimizedRecs.map((rec, idx) => (
-                           <div key={idx} className="p-4 rounded-xl bg-card border border-border flex items-center justify-between">
+                           <div key={idx} className="p-4 rounded-2xl bg-card border border-border flex items-center justify-between">
                               <div className="flex items-center gap-3">
                                  <div className="w-9 h-9 rounded-xl bg-subtle flex items-center justify-center font-bold text-xs text-primary">
                                     {rec.heldPosition.symbol}
@@ -310,10 +302,10 @@ const FeeAnalysis: React.FC = () => {
                         <div
                            key={idx}
                            onClick={() => handleSelectOptimizationCard(idx, rec)}
-                           className={`p-5 rounded-2xl border transition-all cursor-pointer ${
+                           className={`p-5 rounded-2xl border transition-colors cursor-pointer ${
                               isSelected
-                                 ? 'bg-brand/5 border-brand ring-2 ring-brand/20 shadow-md'
-                                 : 'bg-subtle/30 border-subtle hover:border-brand/40 hover:bg-subtle/50'
+                                 ? 'bg-brand/5 border-brand ring-2 ring-brand/20'
+                                 : 'bg-subtle/30 border-subtle hover:border-strong hover:bg-subtle/50'
                            }`}
                         >
                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -321,7 +313,7 @@ const FeeAnalysis: React.FC = () => {
                               <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1">
                                  {/* Held Asset */}
                                  <div className="flex-1 p-3 rounded-xl bg-card border border-border">
-                                    <span className="text-[10px] font-bold text-tertiary uppercase tracking-wider block mb-1">
+                                    <span className="text-xs font-bold text-tertiary block mb-1">
                                        {t('reports:feeAnalysis.heldAssetLabel')}
                                     </span>
                                     <div className="flex items-baseline justify-between">
@@ -340,8 +332,8 @@ const FeeAnalysis: React.FC = () => {
                                  </div>
 
                                  {/* Recommended Alternative */}
-                                 <div className="flex-1 p-3 rounded-xl bg-card border border-brand/30 shadow-sm">
-                                    <span className="text-[10px] font-bold text-brand uppercase tracking-wider block mb-1">
+                                 <div className="flex-1 p-3 rounded-xl bg-card border border-brand/30">
+                                    <span className="text-xs font-bold text-brand block mb-1">
                                        {t('reports:feeAnalysis.recommendedAlternativeLabel')}
                                     </span>
                                     <div className="flex items-baseline justify-between">
@@ -358,7 +350,7 @@ const FeeAnalysis: React.FC = () => {
                               {/* Right: Potential Savings & Action Selection Button */}
                               <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-subtle shrink-0">
                                  <div className="text-left md:text-right">
-                                    <span className="text-[10px] font-bold text-tertiary uppercase tracking-wider block">
+                                    <span className="text-xs font-bold text-tertiary block">
                                        {t('reports:feeAnalysis.potentialAnnualSavings')}
                                     </span>
                                     <span className="text-lg font-extrabold text-accent-green">
@@ -374,7 +366,7 @@ const FeeAnalysis: React.FC = () => {
                                     }}
                                     className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 ${
                                        isSelected
-                                          ? 'bg-brand text-white shadow-sm'
+                                          ? 'bg-brand text-on-primary'
                                           : 'bg-brand/10 hover:bg-brand/20 text-brand'
                                     }`}
                                  >
@@ -401,7 +393,7 @@ const FeeAnalysis: React.FC = () => {
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-subtle">
                <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-brand/10 text-brand">
-                     <Scale size={22} />
+                     <Scale size={20} />
                   </div>
                   <div>
                      <h3 className="text-xl font-bold text-primary">{t('reports:feeAnalysis.comparisonDashboardTitle')}</h3>
@@ -414,15 +406,15 @@ const FeeAnalysis: React.FC = () => {
                {/* Control Bar: Time Period Selector + Zoom Mode Toggle + Multi-Select ETF Selector Pills */}
                <div className="flex flex-wrap items-center gap-3">
                   {/* Time Period Selector */}
-                  <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+                  <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      <span className="text-xs font-semibold text-tertiary px-1.5">{t('reports:feeAnalysis.period')}:</span>
                      {(['6M', '1Y', '3Y', '5Y'] as const).map((p) => (
                         <button
                            key={p}
                            onClick={() => setComparePeriod(p)}
-                           className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
+                           className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-colors ${
                               comparePeriod === p
-                                 ? 'bg-card text-brand shadow-sm border border-subtle'
+                                 ? 'bg-card text-brand border border-subtle'
                                  : 'text-secondary hover:text-primary'
                            }`}
                         >
@@ -432,12 +424,12 @@ const FeeAnalysis: React.FC = () => {
                   </div>
 
                   {/* Scale Mode / Zoom Toggle */}
-                  <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+                  <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      <button
                         onClick={() => setCompareScaleMode('global')}
-                        className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-colors ${
                            compareScaleMode === 'global'
-                              ? 'bg-card text-primary shadow-sm border border-subtle'
+                              ? 'bg-card text-primary border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -445,9 +437,9 @@ const FeeAnalysis: React.FC = () => {
                      </button>
                      <button
                         onClick={() => setCompareScaleMode('zoomed')}
-                        className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-colors ${
                            compareScaleMode === 'zoomed'
-                              ? 'bg-card text-primary shadow-sm border border-subtle'
+                              ? 'bg-card text-primary border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -455,26 +447,16 @@ const FeeAnalysis: React.FC = () => {
                      </button>
                   </div>
 
-                  {/* Multi-Select ETF Selector Pills */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                     <span className="text-xs font-semibold text-tertiary mr-1">{t('reports:feeAnalysis.selectEtfs')}:</span>
-                     {availableEtfList.map((sym) => {
-                        const isSelected = selectedCompareSymbols.includes(sym);
-                        return (
-                           <button
-                              key={sym}
-                              onClick={() => toggleCompareSymbol(sym)}
-                              className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all ${
-                                 isSelected
-                                    ? 'bg-brand/10 text-brand border-brand/30 shadow-sm'
-                                    : 'bg-card text-tertiary border-subtle hover:text-primary'
-                              }`}
-                           >
-                              {sym}
-                           </button>
-                        );
-                     })}
-                  </div>
+                  {/* ETFs to compare, ticked in a drop-down list (at least one) */}
+                  <MultiSelectDropdown
+                     label={t('reports:feeAnalysis.selectEtfs')}
+                     options={availableEtfList.map(sym => ({ id: sym, label: sym }))}
+                     selected={selectedCompareSymbols}
+                     onChange={setSelectedCompareSymbols}
+                     required
+                     className="w-full sm:w-72"
+                     testId="fee-etf-filter"
+                  />
                </div>
             </div>
 
@@ -498,7 +480,7 @@ const FeeAnalysis: React.FC = () => {
                            dataKey="month"
                            axisLine={false}
                            tickLine={false}
-                           tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                           tick={CHART_AXIS_TICK}
                            interval="equidistantPreserveStart"
                            minTickGap={30}
                            dy={10}
@@ -507,18 +489,18 @@ const FeeAnalysis: React.FC = () => {
                            domain={compareScaleMode === 'global' ? ['auto', 'auto'] : ['dataMin - 0.5', 'dataMax + 0.5']}
                            axisLine={false}
                            tickLine={false}
-                           tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                           tick={CHART_AXIS_TICK}
                            tickFormatter={(val) => `${val}%`}
                         />
                         <Tooltip
                            content={({ active, payload }) => {
                               if (active && payload && payload.length) {
                                  return (
-                                    <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[170px]">
-                                       <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{payload[0].payload?.month}</p>
+                                    <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[170px]">
+                                       <p className="text-xs text-tertiary font-bold">{payload[0].payload?.month}</p>
                                        {payload.map((p, i) => (
                                           <div key={i} className="flex justify-between items-center font-bold" style={{ color: p.color }}>
-                                             <span>{p.dataKey}</span>
+                                             <span>{String(p.dataKey)}</span>
                                              <span>{p.value}%</span>
                                           </div>
                                        ))}
@@ -539,7 +521,7 @@ const FeeAnalysis: React.FC = () => {
                                  stroke={color}
                                  strokeWidth={2.5}
                                  dot={false}
-                                 isAnimationActive={true}
+                                 isAnimationActive={chartAnimationActive()}
                                  animationDuration={ANIMATION_DURATION_MS}
                                  animationEasing={ANIMATION_EASING}
                               />
@@ -557,7 +539,7 @@ const FeeAnalysis: React.FC = () => {
                <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                      <thead>
-                        <tr className="border-b border-subtle text-tertiary text-xs font-bold uppercase">
+                        <tr className="border-b border-subtle text-tertiary text-xs font-bold">
                            <th className="pb-3 px-3">{t('reports:feeAnalysis.etfHeader')}</th>
                            <th className="pb-3 px-3">{t('reports:feeAnalysis.category')}</th>
                            <th className="pb-3 px-3">{t('reports:feeAnalysis.isin')}</th>
@@ -593,7 +575,7 @@ const FeeAnalysis: React.FC = () => {
                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-subtle hover:bg-subtle/80 text-secondary text-xs font-medium transition-colors"
                                     >
                                        <span>{t('reports:feeAnalysis.yahooLink')}</span>
-                                       <ExternalLink size={12} />
+                                       <ExternalLink size={14} />
                                     </a>
                                  </td>
                               </tr>
@@ -610,7 +592,7 @@ const FeeAnalysis: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-subtle">
                <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-brand/10 text-brand">
-                     {allocationTab === 'sectors' ? <PieChart size={22} /> : <Globe size={22} />}
+                     {allocationTab === 'sectors' ? <PieChart size={20} /> : <Globe size={20} />}
                   </div>
                   <div>
                      <h3 className="text-xl font-bold text-primary">{t('reports:feeAnalysis.allocationTitle')}</h3>
@@ -619,12 +601,12 @@ const FeeAnalysis: React.FC = () => {
                </div>
 
                {/* Sectors vs Geography Toggle Switch */}
-               <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+               <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                   <button
                      onClick={() => setAllocationTab('sectors')}
-                     className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all inline-flex items-center gap-1.5 ${
+                     className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 ${
                         allocationTab === 'sectors'
-                           ? 'bg-card text-brand shadow-sm border border-subtle'
+                           ? 'bg-card text-brand border border-subtle'
                            : 'text-secondary hover:text-primary'
                      }`}
                   >
@@ -633,9 +615,9 @@ const FeeAnalysis: React.FC = () => {
                   </button>
                   <button
                      onClick={() => setAllocationTab('geography')}
-                     className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all inline-flex items-center gap-1.5 ${
+                     className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1.5 ${
                         allocationTab === 'geography'
-                           ? 'bg-card text-brand shadow-sm border border-subtle'
+                           ? 'bg-card text-brand border border-subtle'
                            : 'text-secondary hover:text-primary'
                      }`}
                   >
@@ -656,7 +638,7 @@ const FeeAnalysis: React.FC = () => {
                   return (
                      <div key={sym} className="p-3.5 rounded-xl bg-subtle/40 border border-subtle flex items-center justify-between">
                         <div>
-                           <span className="text-[10px] font-bold text-tertiary uppercase tracking-wider block">
+                           <span className="text-xs font-bold text-tertiary block">
                               {sym} — {allocationTab === 'sectors' ? t('reports:feeAnalysis.topSector') : t('reports:feeAnalysis.topRegion')}
                            </span>
                            <span className="text-sm font-extrabold text-primary" style={{ color }}>
@@ -679,24 +661,24 @@ const FeeAnalysis: React.FC = () => {
                         dataKey="categoryName"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                        tick={CHART_AXIS_TICK}
                         dy={10}
                      />
                      <YAxis
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                        tick={CHART_AXIS_TICK}
                         tickFormatter={(val) => `${val}%`}
                      />
-                     <Tooltip
+                     <Tooltip cursor={CHART_BAR_CURSOR}
                         content={({ active, payload }) => {
                            if (active && payload && payload.length) {
                               return (
-                                 <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[170px]">
-                                    <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{payload[0].payload?.categoryName}</p>
+                                 <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[170px]">
+                                    <p className="text-xs text-tertiary font-bold">{payload[0].payload?.categoryName}</p>
                                     {payload.map((p, i) => (
                                        <div key={i} className="flex justify-between items-center font-bold" style={{ color: p.color }}>
-                                          <span>{p.dataKey}</span>
+                                          <span>{String(p.dataKey)}</span>
                                           <span>{p.value}%</span>
                                        </div>
                                     ))}
@@ -714,8 +696,8 @@ const FeeAnalysis: React.FC = () => {
                               key={sym}
                               dataKey={sym}
                               fill={color}
-                              radius={[6, 6, 0, 0]}
-                              isAnimationActive={true}
+                              radius={[7, 7, 2, 2]}
+                              isAnimationActive={chartAnimationActive()}
                               animationDuration={ANIMATION_DURATION_MS}
                            />
                         );
@@ -751,7 +733,7 @@ const FeeAnalysis: React.FC = () => {
                               <div
                                  key={sym}
                                  style={{ width: `${Math.min(val, 100)}%`, backgroundColor: color }}
-                                 className="h-full rounded-full transition-all"
+                                 className="h-full rounded-full transition-colors"
                                  title={`${sym}: ${val}%`}
                               />
                            );
@@ -772,34 +754,34 @@ const FeeAnalysis: React.FC = () => {
 
                {/* Horizon Selector & Scale Mode */}
                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+                  <div className="flex flex-wrap items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
                      <button
                         onClick={() => setScaleMode('global')}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
                            scaleMode === 'global'
-                              ? 'bg-card text-primary shadow-sm border border-subtle'
+                              ? 'bg-card text-primary border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >{t('reports:feeAnalysis.global')}</button>
                      <button
                         onClick={() => setScaleMode('zoomed')}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
                            scaleMode === 'zoomed'
-                              ? 'bg-card text-primary shadow-sm border border-subtle'
+                              ? 'bg-card text-primary border border-subtle'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >{t('reports:feeAnalysis.zoom')}</button>
                   </div>
 
-                  <div className="flex items-center gap-2 bg-subtle p-1 rounded-xl border border-subtle">
+                  <div className="flex flex-wrap items-center gap-2 bg-subtle p-1 rounded-xl border border-subtle">
                      <span className="text-xs font-semibold text-tertiary px-2">{t('reports:feeAnalysis.horizon')}:</span>
                      {([10, 20, 30, 50] as const).map((years) => (
                         <button
                            key={years}
                            onClick={() => setHorizonYears(years)}
-                           className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                           className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
                               horizonYears === years
-                                 ? 'bg-card text-brand shadow-sm border border-subtle'
+                                 ? 'bg-card text-brand border border-subtle'
                                  : 'text-secondary hover:text-primary'
                            }`}
                         >
@@ -830,7 +812,7 @@ const FeeAnalysis: React.FC = () => {
                         dataKey="year"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                        tick={CHART_AXIS_TICK}
                         tickFormatter={(val) => t('reports:feeAnalysis.yearTick', { value: val })}
                         dy={10}
                      />
@@ -838,7 +820,7 @@ const FeeAnalysis: React.FC = () => {
                         domain={scaleMode === 'global' ? [0, 'auto'] : ['dataMin', 'auto']}
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                        tick={CHART_AXIS_TICK}
                         tickFormatter={(val: number) => new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(val)}
                      />
                      <Tooltip
@@ -850,8 +832,8 @@ const FeeAnalysis: React.FC = () => {
                               const savings = Number(optVal) - Number(curVal);
 
                               return (
-                                 <div className="bg-card border border-border p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[200px]">
-                                    <p className="text-[10px] text-tertiary font-bold uppercase tracking-wider">{yr} {t('reports:feeAnalysis.years')}</p>
+                                 <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1.5 min-w-[200px]">
+                                    <p className="text-xs text-tertiary font-bold">{yr} {t('reports:feeAnalysis.years')}</p>
                                     <div className="flex justify-between items-center text-accent-green font-bold">
                                        <span>{t('reports:feeAnalysis.optimizedTerCurve')}</span>
                                        <span>{formatCurrency(Number(optVal), currency, locale, { maximumFractionDigits: 0 })}</span>
@@ -860,7 +842,7 @@ const FeeAnalysis: React.FC = () => {
                                        <span>{t('reports:feeAnalysis.currentTerCurve')}</span>
                                        <span>{formatCurrency(Number(curVal), currency, locale, { maximumFractionDigits: 0 })}</span>
                                     </div>
-                                    <div className="pt-1.5 border-t border-subtle flex justify-between text-[11px] font-bold text-accent-green">
+                                    <div className="pt-1.5 border-t border-subtle flex justify-between text-xs font-bold text-accent-green">
                                        <span>{t('reports:feeAnalysis.potentialAnnualSavings')}</span>
                                        <span>+{formatCurrency(savings, currency, locale, { maximumFractionDigits: 0 })}</span>
                                     </div>
@@ -889,7 +871,7 @@ const FeeAnalysis: React.FC = () => {
                         strokeWidth={3}
                         fillOpacity={1}
                         fill="url(#colorOptimized)"
-                        isAnimationActive={true}
+                        isAnimationActive={chartAnimationActive()}
                         animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                      />
@@ -902,7 +884,7 @@ const FeeAnalysis: React.FC = () => {
                         strokeDasharray="4 4"
                         fillOpacity={1}
                         fill="url(#colorCurrent)"
-                        isAnimationActive={true}
+                        isAnimationActive={chartAnimationActive()}
                         animationDuration={ANIMATION_DURATION_MS}
                         animationEasing={ANIMATION_EASING}
                      />

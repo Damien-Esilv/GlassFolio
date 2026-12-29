@@ -3,14 +3,14 @@
  *
  * GlassFolio pulls holdings and activities from a small set of aggregated sources instead of one
  * connector per institution: SnapTrade Personal (brokers and major exchanges), public wallets
- * (BTC, EVM, Solana) and French banks through the local Woob worker (TGLA-236). Every source returns the
+ * (BTC, EVM, Solana, THORChain) and French banks through the local Woob worker (TGLA-236). Every source returns the
  * same normalized shapes below, so the sync engine never knows which provider it talks to.
  */
 import type { AccountType, InstrumentType, TransactionSubType, TransactionType, WrapperType } from './types.backend';
 import type { BankHints } from './cashflow';
 
 /** Source adapters known to the sync engine. */
-export type SourceId = 'snaptrade' | 'wallet_btc' | 'wallet_evm' | 'wallet_sol' | 'woob';
+export type SourceId = 'snaptrade' | 'wallet_btc' | 'wallet_evm' | 'wallet_sol' | 'wallet_thor' | 'woob';
 
 /** How a source is reached from the browser. */
 export type SourceTransport = 'direct' | 'relay' | 'local_companion';
@@ -49,6 +49,8 @@ export type ConnectionErrorCode =
     | 'action_needed'
     /** Bank (Woob): the local worker is missing (online app) or stopped. */
     | 'companion_unavailable'
+    /** The vault has no room for what was read (the long history of a wallet): nothing was recorded. */
+    | 'storage_full'
     | 'unknown';
 
 /** An account as the provider exposes it (one SnapTrade connection can hold several). */
@@ -59,6 +61,12 @@ export interface ExternalAccount {
     name: string;
     /** Institution name when the provider knows it (e.g. "Interactive Brokers"). */
     institutionName?: string;
+    /** Whether that institution is a broker or a crypto exchange, when the provider says so. */
+    institutionType?: 'broker' | 'exchange';
+    /** Last characters of the account number, when the provider gives them. */
+    numberEnding?: string;
+    /** Day the account was opened (YYYY-MM-DD), when the provider knows it. */
+    openedAt?: string;
     /** Base currency of the account (ISO 4217), when known. */
     currency?: string;
     /** GlassFolio account type to create for it, when the provider knows (French banks). */
@@ -81,10 +89,25 @@ export interface NormalizedHolding {
     contractAddress?: string;
     /** CoinGecko coin id, when the source knows it (prices then skip the symbol guess). */
     coingeckoId?: string;
+    /** Decimals of an on-chain asset: what counts as a crumb depends on them. */
+    decimals?: number;
     quantity: string;
     /** Average unit cost in `currency`, when the provider knows it. */
     avgCost?: string;
     currency: string;
+}
+
+/** Where a blockchain row comes from (TGLA-359), kept in the row's metadata for the ledger and the tax engines. */
+export interface OnChainOrigin {
+    /** Network the transaction was read on (bitcoin, ethereum, base, solana, thorchain…) */
+    chain: string;
+    txHash: string;
+    /** The coins given and received in one exchange share it, whatever the account or the chain they moved on */
+    swapId?: string;
+    /** Coins placed in a staking or lending contract, or taken back from it: still the user's */
+    placement?: boolean;
+    /** Coins an account gave back when it closed: they had been counted as a network fee when it opened */
+    feeRefund?: boolean;
 }
 
 /** One provider activity (trade, dividend, fee, transfer), already mapped to the journal vocabulary. */
@@ -117,8 +140,12 @@ export interface NormalizedActivity {
     tax?: string;
     currency: string;
     fxRate?: string;
+    /** Set on a split (shares divided or grouped): whether `quantity` is how many more there are, or how many fewer. */
+    adjusts?: 'increase' | 'decrease';
     /** What the bank says about a checking or savings operation (its category, its operation type), for the cash flow (TGLA-254). */
     bankHints?: BankHints;
+    /** Set on the rows of a wallet read on a blockchain (TGLA-359). */
+    onChain?: OnChainOrigin;
 }
 
 /** Public, non-secret parameters (wallet addresses, chains). Safe to show in the UI. */
@@ -135,15 +162,35 @@ export interface ConnectionPublicParams {
     demo?: boolean;
 }
 
+/** How far the history of a wallet has been read on one blockchain (TGLA-359). */
+export interface ChainCursor {
+    /** Last block whose transactions were all read (Ethereum and compatible chains, THORChain). */
+    block?: number;
+    /** Confirmed transactions already read, by address (Bitcoin). */
+    counts?: Record<string, number>;
+    /** Newest signature already read, by address (Solana). */
+    signatures?: Record<string, string>;
+    /** There is more to read than one sync reads: the next one goes on from here, and comes sooner. */
+    pending?: boolean;
+    /** The network did not answer the last time: it is asked again within the hour, not the day after. */
+    failed?: boolean;
+}
+
 /** Incremental sync state, per external account. */
 export interface ConnectionCursor {
     /** ISO date of the most recent activity already committed. */
     lastActivityDate?: string;
     /**
-     * Checking or savings account (TGLA-254): first day (YYYY-MM-DD) of the bank operations read so far. Absent until
-     * the first full read; the later syncs only read the last 45 days again.
+     * Checking, savings (TGLA-254) or securities account (TGLA-360): first day (YYYY-MM-DD) of the bank operations read
+     * so far. Absent until the first full read; the later syncs only read the last 45 days again.
      */
     operationsFrom?: string;
+    /** Day (YYYY-MM-DD) of the last read of its operations: after a longer absence, the next one starts from there. */
+    operationsTo?: string;
+    /** The bank gives no history for this securities account (TGLA-360): not asked for 12 months at every sync. */
+    noHistory?: boolean;
+    /** Wallet read with its history (TGLA-359): where each chain was left. Absent until the first read. */
+    chains?: Record<string, ChainCursor>;
 }
 
 export interface Connection {
@@ -162,8 +209,8 @@ export interface Connection {
     /** Activities older than this ISO date are ignored (avoids duplicating earlier CSV imports). */
     historyStartDate?: string;
     /**
-     * Bank (Woob): read the operations of the checking and savings accounts for the cash flow (TGLA-254). On for the
-     * bank connections made since; absent (off) for the earlier ones until the user turns it on.
+     * Bank (Woob): read the operations of its accounts, for the cash flow (TGLA-254) and the taxes (CTO and PEA,
+     * TGLA-360). On for the bank connections made since; absent (off) for the earlier ones until the user turns it on.
      */
     cashHistory?: boolean;
     cursor: Record<string, ConnectionCursor>;
@@ -193,7 +240,7 @@ export interface NewConnectionInput {
     mode?: ConnectionMode;
     syncIntervalHours?: number;
     historyStartDate?: string;
-    /** Bank (Woob): read the operations of the checking and savings accounts (TGLA-254). */
+    /** Bank (Woob): read the operations of its accounts (TGLA-254, TGLA-360). */
     cashHistory?: boolean;
     /** Where each provider account starts (e.g. after the last row already imported from a file). */
     cursor?: Record<string, ConnectionCursor>;
@@ -214,7 +261,7 @@ export interface SyncAccountReport {
     removed?: number;
     /** Operations the bank announces as coming, kept apart from the journal. */
     upcoming?: number;
-    /** Why the operations of a checking or savings account were not (all) read: history_unavailable, history_failed… */
+    /** Why the operations of a bank account were not (all) read: history_unavailable, history_failed, trades_without_quantity… */
     historyWarnings?: string[];
 }
 

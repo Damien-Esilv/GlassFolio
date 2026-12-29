@@ -15,10 +15,13 @@ import { join } from 'node:path';
 
 export const DEFAULT_LOCALE = 'en';
 
+/** How long a code or a link lasts: sent to Supabase and written in the emails, so both always agree. */
+export const CODE_VALIDITY_MINUTES = 60;
+
 /**
  * Event catalogue. `kind` drives the Management API field naming.
  *  - link:   Go-template expression used as the CTA target (optional)
- *  - code:   shows `{{ .Token }}` in a prominent block
+ *  - code:   shows `{{ .Token }}` in a prominent block, in the subject and in the preview of the email
  *  - notice: which footer notice is appended
  */
 export const EMAIL_EVENTS = {
@@ -96,11 +99,22 @@ export function assertLocalesComplete(locales) {
     }
 }
 
-function renderCodeBlock(label) {
+/**
+ * A code phones and mailboxes can spot (E61, TGLA-406). None of them publishes its rule; what works everywhere is a
+ * short run of digits in plain text, right after the words « verification code », near the top of the email.
+ * `user-select:all` takes the whole code in one click where the mailbox has no « Copy code » button.
+ */
+function renderCodeBlock(label, validity) {
     return (
-        `<p style="margin:0 0 8px 0;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#7f8ca6;text-align:center;">${escapeHtml(label)}</p>` +
-        '<p style="margin:0 0 24px 0;padding:16px;font-size:32px;font-weight:700;letter-spacing:8px;font-family:\'SFMono-Regular\',Menlo,Consolas,monospace;color:#ffffff;background-color:#0b1220;border:1px solid #223052;border-radius:12px;text-align:center;">{{ .Token }}</p>'
+        `<p style="margin:0 0 8px 0;font-size:13px;color:#b8c4d9;text-align:center;">${escapeHtml(label)}</p>` +
+        '<p style="margin:0 0 8px 0;padding:16px;font-size:32px;font-weight:700;letter-spacing:8px;font-family:\'SFMono-Regular\',Menlo,Consolas,monospace;color:#ffffff;background-color:#0b1220;border:1px solid #223052;border-radius:12px;text-align:center;-webkit-user-select:all;user-select:all;">{{ .Token }}</p>' +
+        `<p style="margin:0 0 24px 0;font-size:12px;color:#7f8ca6;text-align:center;">${escapeHtml(validity)}</p>`
     );
+}
+
+/** First words of the email, shown by the notification and the inbox list but not in the email itself. */
+function renderPreview(text) {
+    return `<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#0b1220;">${escapeHtml(text)}</div>`;
 }
 
 function renderCta(label, link, fallbackLabel) {
@@ -108,7 +122,7 @@ function renderCta(label, link, fallbackLabel) {
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px 0;"><tr><td align="center">' +
         `<a href="${link}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:600;color:#ffffff;background-color:#3b82f6;border-radius:10px;text-decoration:none;">${escapeHtml(label)}</a>` +
         '</td></tr></table>' +
-        `<p style="margin:0 0 20px 0;font-size:12px;line-height:1.5;color:#7f8ca6;word-break:break-all;">${escapeHtml(fallbackLabel)}<br><a href="${link}" style="color:#7fb2ff;">${link}</a></p>`
+        `<p style="margin:0 0 20px 0;font-size:12px;line-height:1.5;color:#7f8ca6;">${escapeHtml(fallbackLabel)}<br><a href="${link}" style="color:#7fb2ff;word-break:break-all;">${link}</a></p>`
     );
 }
 
@@ -121,13 +135,15 @@ export function renderHtml(layout, locales, lang, event) {
     const bundle = locales[lang];
     const spec = EMAIL_EVENTS[event];
     const copy = bundle.events[event];
+    const validity = bundle.layout.codeValidity.replace('{minutes}', String(CODE_VALIDITY_MINUTES));
     const values = {
         lang,
+        preview: spec.code ? renderPreview(`${copy.codeLabel} {{ .Token }}. ${validity}`) : '',
         brand: escapeHtml(bundle.layout.brand),
         heading: escapeHtml(copy.heading),
         body: escapeHtml(copy.body),
         footer: escapeHtml(bundle.layout.footer),
-        codeBlock: spec.code ? renderCodeBlock(copy.codeLabel) : '',
+        codeBlock: spec.code ? renderCodeBlock(copy.codeLabel, validity) : '',
         ctaBlock: spec.link ? renderCta(copy.cta, spec.link, bundle.layout.linkFallback) : '',
         noteBlock: renderNote(bundle.layout[spec.notice]),
     };
@@ -181,6 +197,7 @@ export function buildAuthConfigPayload(templatesDir) {
 
     const payload = {
         mailer_otp_length: 6,
+        mailer_otp_exp: CODE_VALIDITY_MINUTES * 60,
         mailer_secure_email_change_enabled: true,
         site_url: 'https://app.glassfolio.dev',
         uri_allow_list: 'https://app.glassfolio.dev/*,https://glassfolio.dev/*',
@@ -190,7 +207,7 @@ export function buildAuthConfigPayload(templatesDir) {
         // Do NOT change the RP ID: every registered passkey (and the PRF vault slot built on it) is bound
         // to it. Narrowing it to app.glassfolio.dev would silently disable all existing passkeys.
         webauthn_rp_id: 'glassfolio.dev',
-        webauthn_rp_name: 'GlassFolio',
+        webauthn_rp_display_name: 'GlassFolio',
         webauthn_rp_origins: 'https://app.glassfolio.dev,https://glassfolio.dev',
     };
     for (const event of Object.keys(EMAIL_EVENTS)) {

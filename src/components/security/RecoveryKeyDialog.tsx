@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyRound, Copy, Check, Download, ShieldAlert, AlertCircle } from 'lucide-react';
 import Button from '../Button';
+import { IconSwap } from '../ui/IconSwap';
 
 interface RecoveryKeyDialogProps {
     recoveryKey: string;
@@ -58,11 +59,11 @@ export const RecoveryKeyDialog: React.FC<RecoveryKeyDialogProps> = ({ recoveryKe
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in">
-            <div className="relative w-full max-w-lg bg-card border border-subtle rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-menu-in">
+            <div className="relative w-full max-w-lg bg-card border border-subtle rounded-[20px] p-6 sm:p-8 space-y-6 shadow-float">
                 {/* Header Icon */}
                 <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-brand/15 border border-brand/30 text-brand flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                         <KeyRound size={24} />
                     </div>
                     <div>
@@ -77,10 +78,10 @@ export const RecoveryKeyDialog: React.FC<RecoveryKeyDialogProps> = ({ recoveryKe
 
                 {/* Key Box */}
                 <div className="p-4 bg-subtle border border-subtle rounded-xl text-center space-y-3">
-                    <span className="text-[11px] font-semibold tracking-wider text-tertiary uppercase">
+                    <span className="text-xs font-semibold text-tertiary">
                         {t('auth:recoveryDialog.badge')}
                     </span>
-                    <div className="font-mono text-sm sm:text-base font-bold text-primary tracking-widest break-all select-all">
+                    <div data-testid="recovery-key" className="font-mono text-sm sm:text-base font-bold text-primary tracking-wider break-all select-all">
                         {recoveryKey}
                     </div>
 
@@ -90,7 +91,7 @@ export const RecoveryKeyDialog: React.FC<RecoveryKeyDialogProps> = ({ recoveryKe
                             onClick={handleCopy}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-subtle text-primary hover:bg-card-hover text-xs font-medium transition-colors"
                         >
-                            {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+                            <IconSwap swapped={copied} from={<Copy size={14} />} to={<Check size={14} className="text-success" />} />
                             {copied ? t('auth:recoveryDialog.copied') : t('auth:recoveryDialog.copy')}
                         </button>
                         <button
@@ -118,7 +119,7 @@ export const RecoveryKeyDialog: React.FC<RecoveryKeyDialogProps> = ({ recoveryKe
                         type="checkbox"
                         checked={hasConfirmed}
                         onChange={(e) => setHasConfirmed(e.target.checked)}
-                        className="mt-0.5 rounded border-subtle text-brand focus:ring-brand/30 w-4 h-4"
+                        className="mt-0.5 rounded-sm border-subtle text-brand focus:ring-brand/30 w-4 h-4"
                     />
                     <span>{t('auth:recoveryDialog.confirmCheckbox')}</span>
                 </label>
@@ -132,7 +133,7 @@ export const RecoveryKeyDialog: React.FC<RecoveryKeyDialogProps> = ({ recoveryKe
                         type="text"
                         value={confirmationFragment}
                         onChange={(event) => setConfirmationFragment(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))}
-                        className="w-full bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary rounded-lg p-2 text-center font-mono tracking-widest"
+                        className="w-full bg-subtle text-primary border border-subtle focus:ring-primary focus:border-primary rounded-lg p-2 text-center font-mono"
                     />
                 </div>
 

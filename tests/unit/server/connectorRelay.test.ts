@@ -88,9 +88,11 @@ describe('connector relay allowlist', () => {
     expect(buildUpstreamRequest(payload)).toMatchObject({ ok: false, status });
   });
 
-  it('accepts read-only Solana balance calls and refuses anything else', () => {
+  it('accepts read-only Solana calls (balances and transactions) and refuses anything else', () => {
     const call = { jsonrpc: '2.0', id: 1, method: 'getBalance', params: ['So1anaAddre55'] };
-    expect(buildUpstreamRequest({ provider: 'solana', method: 'POST', path: '/', body: call }).ok).toBe(true);
+    for (const method of ['getBalance', 'getTokenAccountsByOwner', 'getSignaturesForAddress', 'getTransaction']) {
+      expect(buildUpstreamRequest({ provider: 'solana', method: 'POST', path: '/', body: { ...call, method } }).ok).toBe(true);
+    }
     expect(buildUpstreamRequest({ provider: 'solana', method: 'POST', path: '/', body: { ...call, method: 'sendTransaction' } }).ok).toBe(false);
   });
 

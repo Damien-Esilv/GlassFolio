@@ -19,7 +19,7 @@ export const VaultIntegrityNotice: React.FC = () => {
         <div
             role="alert"
             data-testid="vault-integrity-notice"
-            className="mb-4 flex items-start gap-3 rounded-xl border p-4 bg-negative/10 border-negative/30 text-negative"
+            className="mb-4 flex items-start gap-3 rounded-xl border p-4 bg-error/10 border-error/30 text-error"
         >
             <Icon size={20} className="mt-0.5 shrink-0" />
             <div className="min-w-0">

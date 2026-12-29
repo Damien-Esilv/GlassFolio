@@ -43,6 +43,8 @@ export interface CommitResult {
     transactionCount: number;
     batchId: string | null;
     error?: string;
+    /** What was thrown, when the commit failed (a full storage is told apart from the rest) */
+    cause?: unknown;
 }
 
 // ============================================================================
@@ -191,16 +193,72 @@ class TransactionManager {
     }
 
     /**
+     * Replace one stored transaction (same id) with its edited version
+     */
+    replaceTransaction(transaction: UnifiedTransaction): void {
+        this.replaceTransactions([transaction]);
+    }
+
+    /**
+     * Replace stored transactions (same ids) with their edited versions, where they are in the journal
+     */
+    replaceTransactions(transactions: UnifiedTransaction[]): void {
+        if (!this.activeContext) {
+            throw new Error('No active transaction. Call begin() first.');
+        }
+        this.activeContext.operations.push({
+            type: 'transactions',
+            action: 'update',
+            data: transactions
+        });
+    }
+
+    /**
+     * Mark single transactions for deletion by ID
+     */
+    deleteTransactions(ids: string[]): void {
+        if (!this.activeContext) {
+            throw new Error('No active transaction. Call begin() first.');
+        }
+        this.activeContext.operations.push({
+            type: 'transactions',
+            action: 'delete',
+            data: { ids }
+        });
+    }
+
+    /**
      * Update batch status
      */
     updateBatchStatus(batchId: string, status: ImportBatchStatus): void {
+        this.updateBatch(batchId, { status });
+    }
+
+    /**
+     * Update fields of a batch record (status, count of transactions left, account)
+     */
+    updateBatch(batchId: string, patch: Partial<Pick<ImportBatch, 'status' | 'transactionCount' | 'accountId'>>): void {
         if (!this.activeContext) {
             throw new Error('No active transaction. Call begin() first.');
         }
         this.activeContext.operations.push({
             type: 'batches',
             action: 'update',
-            data: { batchId, status }
+            data: { batchId, patch }
+        });
+    }
+
+    /**
+     * Remove batch records that have no transaction left
+     */
+    deleteBatches(ids: string[]): void {
+        if (!this.activeContext) {
+            throw new Error('No active transaction. Call begin() first.');
+        }
+        this.activeContext.operations.push({
+            type: 'batches',
+            action: 'delete',
+            data: { ids }
         });
     }
 
@@ -231,11 +289,23 @@ class TransactionManager {
                             const newTxs = op.data as UnifiedTransaction[];
                             currentTxs = [...newTxs, ...currentTxs];
                             transactionCount += newTxs.length;
+                        } else if (op.action === 'update') {
+                            const replacements = new Map((op.data as UnifiedTransaction[]).map(tx => [tx.id, tx]));
+                            const stored = new Set(currentTxs.map(tx => tx.id));
+                            const missing = [...replacements.keys()].find(id => !stored.has(id));
+                            if (missing !== undefined) throw new Error(`Transaction ${missing} not found`);
+                            currentTxs = currentTxs.map(tx => replacements.get(tx.id) ?? tx);
+                            transactionCount += replacements.size;
                         } else if (op.action === 'delete') {
-                            const { batchId: targetBatchId } = op.data as { batchId: string };
+                            const target = op.data as { batchId: string } | { ids: string[] };
                             const before = currentTxs.length;
-                            currentTxs = currentTxs.filter(tx => tx.batchId !== targetBatchId);
-                            transactionCount = before - currentTxs.length;
+                            if ('ids' in target) {
+                                const ids = new Set(target.ids);
+                                currentTxs = currentTxs.filter(tx => !ids.has(tx.id));
+                            } else {
+                                currentTxs = currentTxs.filter(tx => tx.batchId !== target.batchId);
+                            }
+                            transactionCount += before - currentTxs.length;
                         }
                         break;
 
@@ -245,10 +315,13 @@ class TransactionManager {
                             currentBatches = [batch, ...currentBatches];
                             batchId = batch.id;
                         } else if (op.action === 'update') {
-                            const { batchId: targetId, status } = op.data as { batchId: string; status: ImportBatchStatus };
+                            const { batchId: targetId, patch } = op.data as { batchId: string; patch: Partial<ImportBatch> };
                             currentBatches = currentBatches.map(b =>
-                                b.id === targetId ? { ...b, status } : b
+                                b.id === targetId ? { ...b, ...patch } : b
                             );
+                        } else if (op.action === 'delete') {
+                            const ids = new Set((op.data as { ids: string[] }).ids);
+                            currentBatches = currentBatches.filter(b => !ids.has(b.id));
                         }
                         break;
                 }
@@ -276,7 +349,8 @@ class TransactionManager {
                 success: false,
                 transactionCount: 0,
                 batchId: null,
-                error: error instanceof Error ? error.message : 'Unknown error during commit'
+                error: error instanceof Error ? error.message : 'Unknown error during commit',
+                cause: error
             };
         }
     }

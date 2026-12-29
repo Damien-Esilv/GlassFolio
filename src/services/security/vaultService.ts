@@ -48,12 +48,20 @@ import {
     VaultNotInitializedError,
     VaultSetupResult,
     VaultStatus,
+    WrappedKeyEntry,
     VaultUnlockResult,
 } from './vaultTypes';
 
 type StatusListener = (status: VaultStatus) => void;
 
 const DEFAULT_AUTOLOCK_MINUTES = 15;
+
+/** The password slot of a vault header; a vault without one cannot be opened by password. */
+const requirePasswordSlot = (header: VaultHeader): WrappedKeyEntry => {
+    const slot = header.wrappedKeys.password;
+    if (!slot) throw new InvalidVaultCredentialsError();
+    return slot;
+};
 
 export class VaultService {
     private currentStatus: VaultStatus = 'uninitialized';
@@ -269,7 +277,7 @@ export class VaultService {
             const { kek, authKey } = await deriveMasterKeys(password, header.kdf);
 
             // 2. Unwrap DEK with extractable: false
-            const runtimeDek = await unwrapDek(header.wrappedKeys.password.wrapped, kek, false);
+            const runtimeDek = await unwrapDek(requirePasswordSlot(header).wrapped, kek, false);
 
             // 3. Hydrate EncryptedStorageProvider and attach
             const encrypted = await EncryptedStorageProvider.open(appStorage.getBacking(), runtimeDek);
@@ -345,7 +353,7 @@ export class VaultService {
         const derived = await deriveMasterKeys(masterPassword, header.kdf);
         let extractableDek: CryptoKey;
         try {
-            extractableDek = await unwrapDek(header.wrappedKeys.password.wrapped, derived.kek, true);
+            extractableDek = await unwrapDek(requirePasswordSlot(header).wrapped, derived.kek, true);
         } catch {
             throw new InvalidVaultCredentialsError();
         }
@@ -517,7 +525,7 @@ export class VaultService {
         const oldDerived = await deriveMasterKeys(oldPassword, header.kdf);
         let extractableDek: CryptoKey;
         try {
-            extractableDek = await unwrapDek(header.wrappedKeys.password.wrapped, oldDerived.kek, true);
+            extractableDek = await unwrapDek(requirePasswordSlot(header).wrapped, oldDerived.kek, true);
         } catch {
             throw new InvalidVaultCredentialsError();
         }
@@ -572,7 +580,7 @@ export class VaultService {
         if (!header) return false;
         try {
             const derived = await deriveMasterKeys(password, header.kdf);
-            await unwrapDek(header.wrappedKeys.password.wrapped, derived.kek, false);
+            await unwrapDek(requirePasswordSlot(header).wrapped, derived.kek, false);
             return true;
         } catch {
             return false;
@@ -1060,7 +1068,7 @@ export class VaultService {
 
         try {
             const derived = await deriveMasterKeys(password, header.kdf);
-            const extractableDek = await unwrapDek(header.wrappedKeys.password.wrapped, derived.kek, true);
+            const extractableDek = await unwrapDek(requirePasswordSlot(header).wrapped, derived.kek, true);
 
             // Generate fresh 256-bit recovery key and fresh salt
             const newRecoveryBytes = randomBytes(RECOVERY_KEY_256_BYTES);
@@ -1194,7 +1202,7 @@ export class VaultService {
         // 1. Verify credentials and derive current KEK
         const derived = await deriveMasterKeys(password, header.kdf);
         try {
-            await unwrapDek(header.wrappedKeys.password.wrapped, derived.kek, false);
+            await unwrapDek(requirePasswordSlot(header).wrapped, derived.kek, false);
         } catch {
             throw new InvalidVaultCredentialsError();
         }

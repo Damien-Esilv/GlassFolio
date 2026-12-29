@@ -167,7 +167,7 @@ describe('Pages of the public main menu', () => {
   it('FAQ: a question opens its answer', () => {
     renderAt('/faq');
     fireEvent.click(screen.getByText(/Does the tax engine replace an official tax return/i));
-    expect(screen.getByText(/the engine is modular so other jurisdictions can be added/i)).toBeTruthy();
+    expect(screen.getByText(/the engine is modular, so other countries can be added/i)).toBeTruthy();
   });
 
   it('every page but the FAQ ends with a link to all the questions', () => {

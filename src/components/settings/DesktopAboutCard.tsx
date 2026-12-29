@@ -20,9 +20,9 @@ export const DesktopAboutCard: React.FC = () => {
     })();
 
     return (
-        <div className="bg-card rounded-xl p-6 shadow-lg border border-border">
+        <div className="bg-card rounded-2xl p-6 border border-border">
             <div className="flex items-start gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-brand flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center shrink-0">
                     <Laptop size={20} aria-hidden="true" />
                 </div>
                 <div>
@@ -34,18 +34,18 @@ export const DesktopAboutCard: React.FC = () => {
             <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-secondary" role="status" aria-live="polite">
-                        {status === 'available' && update?.version
-                            ? t('desktop:about.status.available', { version: update.version })
+                        {(status === 'available' || status === 'ready') && update?.version
+                            ? t(`desktop:about.status.${status}`, { version: update.version })
                             : t(`desktop:about.status.${statusKey}`)}
                     </p>
                     <div className="flex gap-2">
-                        {status === 'available' && update?.version ? (
+                        {(status === 'available' || status === 'ready') && update?.version ? (
                             <button
                                 type="button"
                                 onClick={() => (update.strategy === 'manual' ? void openDesktopReleasePage() : void install())}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-white transition-colors"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-hover text-on-primary transition-colors"
                             >
-                                {t(update.strategy === 'manual' ? 'desktop:update.openReleasePage' : 'desktop:update.now')}
+                                {t(update.strategy === 'manual' ? 'desktop:update.openReleasePage' : status === 'ready' ? 'desktop:update.restartNow' : 'desktop:update.now')}
                             </button>
                         ) : (
                             <button
@@ -75,7 +75,7 @@ export const DesktopAboutCard: React.FC = () => {
                             onClick={() => void setAutoCheck(!info.autoUpdateCheck)}
                             className={`relative w-11 h-6 rounded-full shrink-0 transition-colors ${info.autoUpdateCheck ? 'bg-primary' : 'bg-subtle border border-subtle'}`}
                         >
-                            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${info.autoUpdateCheck ? 'translate-x-5' : ''}`} />
+                            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card transition-transform ${info.autoUpdateCheck ? 'translate-x-5' : ''}`} />
                         </button>
                     </div>
                 )}

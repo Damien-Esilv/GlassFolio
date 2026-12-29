@@ -11,6 +11,7 @@ import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, Info, Landmark, 
 import Button from '../../components/Button';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
+import { rentService } from '../../services/portfolio/rentService';
 import { cashflowService } from '../../services/cashflow/cashflowService';
 import { cashflowCategoryService, type CategoryOption } from '../../services/cashflow/cashflowCategoryService';
 import {
@@ -25,7 +26,7 @@ import { woobClient } from '../../services/connectors/woobClient';
 import { VAULT_QUOTA_WARNING_RATIO } from '../../services/storage/vaultQuota';
 import { CASHFLOW_PAGES, cashflowPageOf } from '../../config/cashflowPages';
 import type { CashflowSummary, CustomCashflowCategory } from '../../types/cashflow';
-import { AppThinkingOrb } from '../../components/ui/AppThinkingOrb';
+import { SkeletonBlock, SkeletonChart, SkeletonFigure, SkeletonRegion } from '../../components/ui/skeleton/Skeleton';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useCashflowLabels, type CashflowLabels } from '../../components/cashflow/useCashflowLabels';
 import { ManualOperationDialog } from '../../components/cashflow/ManualOperationDialog';
@@ -98,7 +99,7 @@ const PeriodCarousel: React.FC<{
             <button type="button" onClick={() => onChange(previous)} className={`hidden ${wide ? '2xl:block' : 'md:block'} text-lg font-semibold text-tertiary hover:text-secondary capitalize whitespace-nowrap`}>
                 {name(previous)}
             </button>
-            <span className={`text-xl sm:text-2xl font-bold text-brand capitalize text-center whitespace-nowrap ${wide ? 'min-w-[12rem]' : 'min-w-[9rem]'}`} aria-live="polite">
+            <span className={`text-xl sm:text-2xl font-bold text-brand capitalize text-center whitespace-nowrap ${wide ? 'min-w-48' : 'min-w-36'}`} aria-live="polite">
                 {name(anchor)}
             </span>
             <button type="button" onClick={() => canNext && onChange(next)} disabled={!canNext} className={`hidden ${wide ? '2xl:block' : 'md:block'} text-lg font-semibold text-tertiary hover:text-secondary capitalize whitespace-nowrap disabled:opacity-0`}>
@@ -149,18 +150,18 @@ const AccountFilter: React.FC<{
                 className="flex items-center gap-2 h-10 px-3 rounded-xl bg-subtle text-primary border border-subtle text-sm font-semibold"
             >
                 <span className="text-tertiary">{t('cashflow:accounts.filter')}</span>
-                <span className="truncate max-w-[10rem]">{label}</span>
+                <span className="truncate max-w-40">{label}</span>
                 <ChevronDown size={14} />
             </button>
             {open && (
-                <div className="absolute right-0 z-30 mt-2 w-72 bg-card border border-border rounded-xl shadow-xl p-2 space-y-1">
+                <div className="absolute right-0 z-30 mt-2 w-72 bg-card border border-border rounded-xl shadow-float p-2 space-y-1">
                     {counted.map(account => (
                         <label key={account.id} className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-subtle cursor-pointer text-sm text-primary">
                             <input
                                 type="checkbox"
                                 checked={selected?.includes(account.id) ?? false}
                                 onChange={() => toggle(account.id)}
-                                className="rounded border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
+                                className="rounded-sm border-subtle bg-subtle text-primary focus:ring-primary focus:border-primary"
                             />
                             <span className="flex-1 min-w-0">
                                 <span className="block truncate font-medium">{account.name}</span>
@@ -201,6 +202,21 @@ const NoBankConnected: React.FC<{ woobAvailable: boolean }> = ({ woobAvailable }
     );
 };
 
+/** Cash flow figures and chart while the summary loads (TGLA-347): the tabs above stay real. */
+const CashflowSkeleton: React.FC<{ label: string }> = ({ label }) => (
+    <SkeletonRegion label={label} className="space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 4 }, (_, index) => (
+                <div key={index} className="rounded-2xl bg-card p-6 border border-border">
+                    <SkeletonBlock className="h-3 w-20 mb-3" />
+                    <SkeletonFigure />
+                </div>
+            ))}
+        </div>
+        <div className="rounded-2xl bg-card p-6 border border-border"><SkeletonChart height="h-[280px]" /></div>
+    </SkeletonRegion>
+);
+
 const CashflowLayout: React.FC = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -225,6 +241,8 @@ const CashflowLayout: React.FC = () => {
     const [cashAccounts, setCashAccounts] = useState<CashAccountOption[]>([]);
     const [categories, setCategories] = useState<CategoryOption[]>([]);
     const [hasOperations, setHasOperations] = useState<boolean | null>(null);
+    // The "Rents" tab is for who lets something (Epic E57)
+    const [hasRents, setHasRents] = useState(false);
     const [bankSynced, setBankSynced] = useState(true);
     const [woobAvailable, setWoobAvailable] = useState(false);
     const [vaultUsage, setVaultUsage] = useState(0);
@@ -254,6 +272,7 @@ const CashflowLayout: React.FC = () => {
             setSettingsMonthStart(settings.monthStartDay);
             setMerchantLogos(settings.merchantLogos !== false);
             setHasOperations(firstOps.length > 0);
+            setHasRents(rentService.hasAny());
             const counted = new Set(accounts.filter(account => account.included).map(account => account.id));
             setBankSynced(connections.some(connection => Object.values(connection.accountMap).some(id => counted.has(id))));
             setVaultUsage(cashflowService.getVaultUsage());
@@ -327,7 +346,7 @@ const CashflowLayout: React.FC = () => {
                     </div>
                 </div>
 
-                {hasOperations !== false && (
+                {hasOperations !== false && page.periods !== 'none' && (
                     <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
                         <PeriodCarousel
                             preset={preset}
@@ -338,15 +357,15 @@ const CashflowLayout: React.FC = () => {
                         />
                         <div className="flex flex-wrap items-center gap-2">
                             {page.periods === 'any' && (
-                                <div className="flex gap-1 bg-subtle p-1 rounded-xl h-10" role="group" aria-label={t('cashflow:periods.label')}>
+                                <div className="flex flex-wrap gap-1 bg-subtle p-1 rounded-xl min-h-10" role="group" aria-label={t('cashflow:periods.label')}>
                                     {PRESETS.map(option => (
                                         <button
                                             key={option}
                                             type="button"
                                             onClick={() => setPreset(option)}
                                             aria-pressed={preset === option}
-                                            className={`px-3 rounded-lg text-xs font-bold transition-all ${
-                                                preset === option ? 'bg-card text-brand shadow-sm border border-subtle' : 'text-secondary hover:text-primary'
+                                            className={`px-3 rounded-lg text-xs font-bold transition-colors ${
+                                                preset === option ? 'bg-card text-brand border border-subtle' : 'text-secondary hover:text-primary'
                                             }`}
                                         >
                                             {t(`cashflow:periods.${option}`)}
@@ -359,8 +378,8 @@ const CashflowLayout: React.FC = () => {
                     </div>
                 )}
 
-                <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mb-4" aria-label={t('cashflow:tabsLabel')}>
-                    {CASHFLOW_PAGES.map(tab => (
+                <nav className="flex gap-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden -mb-4" aria-label={t('cashflow:tabsLabel')}>
+                    {CASHFLOW_PAGES.filter(tab => !tab.needsRents || hasRents || tab.key === page.key).map(tab => (
                         <NavLink
                             key={tab.key}
                             to={tab.path}
@@ -384,17 +403,14 @@ const CashflowLayout: React.FC = () => {
                 </div>
             )}
 
-            {hasOperations === false ? (
+            {hasOperations === false && !page.needsRents ? (
                 <CashflowEmptyState onCreate={() => setManualOpen(true)} woobAvailable={woobAvailable} />
             ) : error ? (
-                <p className="text-sm text-negative" role="alert">{t('cashflow:errors.load')}</p>
+                <p className="text-sm text-error" role="alert">{t('cashflow:errors.load')}</p>
             ) : !summary && loading ? (
-                <div className="min-h-[40vh] flex flex-col items-center justify-center gap-3" role="status">
-                    <AppThinkingOrb state="searching" size={72} label={t('cashflow:loading')} />
-                    <span className="text-sm font-semibold text-secondary">{t('cashflow:loading')}</span>
-                </div>
+                <CashflowSkeleton label={t('cashflow:loading')} />
             ) : (
-                <React.Suspense fallback={<div className="min-h-[40vh] flex items-center justify-center" role="status"><AppThinkingOrb state="searching" size={64} label={t('cashflow:loading')} /></div>}>
+                <React.Suspense fallback={<CashflowSkeleton label={t('cashflow:loading')} />}>
                     {/* Keyed by page: every page plays the entrance, like the rest of the app */}
                     <div key={location.pathname} className="animate-fade-in-up">
                         <Outlet context={context} />

@@ -28,6 +28,12 @@ export interface AIExecutionContext {
   currency?: string;
 }
 
+/** One parameter of an action, as the user reads it before approving. */
+export interface AIParameterSummary {
+  label: string;
+  values: string[];
+}
+
 export interface AIToolDefinition<TParams = Record<string, unknown>, TResult = unknown> {
   name: string;
   description: string;
@@ -37,6 +43,8 @@ export interface AIToolDefinition<TParams = Record<string, unknown>, TResult = u
    * it requires explicit user approval (Human-in-the-loop) via an AIActionApprovalCard.
    */
   requiresConfirmation?: boolean;
+  /** The parameters in words, for the approval card: names instead of ids. Shows every parameter; absent: shown as they are. */
+  preview?: (params: Record<string, unknown>, context?: AIExecutionContext) => AIParameterSummary[];
   execute: (params: TParams, context?: AIExecutionContext) => Promise<TResult>;
 }
 
@@ -48,6 +56,8 @@ export interface PendingActionProposal {
   type: PendingActionType;
   params: Record<string, unknown>;
   previewData: Record<string, unknown>;
+  /** The parameters in words, when the tool has them */
+  summary?: AIParameterSummary[];
   status: 'pending' | 'approved' | 'rejected' | 'executed' | 'failed';
   createdAt: string;
   result?: unknown;

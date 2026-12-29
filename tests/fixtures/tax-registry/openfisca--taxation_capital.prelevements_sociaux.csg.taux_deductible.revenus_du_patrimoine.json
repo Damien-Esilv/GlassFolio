@@ -1,0 +1,12 @@
+{
+  "id": "taxation_capital.prelevements_sociaux.csg.taux_deductible.revenus_du_patrimoine",
+  "values": {
+    "1990-01-01": null,
+    "1996-01-01": 0.01,
+    "1997-01-01": 0.051,
+    "2004-01-01": 0.058,
+    "2012-01-01": 0.051,
+    "2017-01-01": 0.068
+  },
+  "lastValueStillValidOn": "2026-03-30"
+}

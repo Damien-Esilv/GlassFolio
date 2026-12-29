@@ -87,4 +87,10 @@ describe('Woob bank worker pinning (TGLA-239)', () => {
     expect(findUnpinnedRuntimeArchives(JSON.parse(readFileSync(resolve(process.cwd(), 'desktop/woob-runtime.json'), 'utf-8')))).toEqual([]);
     expect(findUnpinnedDockerBases(readFileSync(resolve(process.cwd(), 'docker/woob.Dockerfile'), 'utf-8'))).toEqual([]);
   });
+
+  it('builds the Woob image from the commit woob-source.json pins (TGLA-306)', () => {
+    const { commit } = JSON.parse(readFileSync(resolve(process.cwd(), 'companions/woob/woob-source.json'), 'utf-8'));
+    const dockerfile = readFileSync(resolve(process.cwd(), 'docker/woob.Dockerfile'), 'utf-8');
+    expect(dockerfile.match(/^ARG WOOB_COMMIT=([0-9a-f]{40})$/gm)).toEqual([`ARG WOOB_COMMIT=${commit}`]);
+  });
 });

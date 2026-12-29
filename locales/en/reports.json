@@ -114,7 +114,7 @@
         "sideBySideTitle": "Side-by-Side ETF Comparison Tool",
         "sideBySideSubtitle": "Compare normalized performance and fee impact across multiple ETFs",
         "selectEtfs": "Select ETFs to Compare",
-        "allOptimizedTitle": "All your ETF fees are optimized!",
+        "allOptimizedTitle": "All your ETF fees are already low",
         "allOptimizedDesc": "No lower-cost ETF alternatives were identified for your current holdings. Your positions already have optimal management expense ratios.",
         "optimizationsFoundTitle": "Identified Fee Optimizations",
         "optimizationsFoundSubtitle": "Select an asset below to load its side-by-side comparison dashboard",
@@ -172,6 +172,10 @@
         "tax": {
             "title": "Tax Summary & History",
             "desc": "Overview of taxable events, realized capital gains, and historical transaction logs for tax reporting."
+        },
+        "projection": {
+            "title": "Wealth projection",
+            "desc": "Your wealth in 5 to 30 years with your monthly savings, the bank offers against cheaper ETFs, and the age at which you could retire."
         }
     },
     "tax": {

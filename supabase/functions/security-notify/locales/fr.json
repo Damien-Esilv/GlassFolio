@@ -10,5 +10,12 @@
     "body": "La clé d'accès biométrique ou de sécurité <strong>« {{passkeyName}} »</strong> a été révoquée de votre compte GlassFolio (<code>{{email}}</code>)."
   },
   "alertNote": "Si vous n'êtes pas à l'origine de cette action, votre compte est peut-être compromis. Rendez-vous immédiatement dans Paramètres > Sécurité pour verrouiller votre coffre et modifier votre mot de passe maître.",
-  "footerText": "Notification de sécurité automatique • GlassFolio • Chiffrement de bout en bout (E2EE)"
+  "footerText": "Notification de sécurité automatique • GlassFolio • Chiffrement de bout en bout (E2EE)",
+  "device_sign_in": {
+    "subject": "Nouvelle connexion à votre compte GlassFolio",
+    "heading": "Connexion depuis un nouvel appareil",
+    "body": "Votre compte GlassFolio (<code>{{email}}</code>) a été ouvert sur <strong>{{device}}</strong> le {{date}}. GlassFolio n'avait encore jamais vu cet appareil.",
+    "cta": "Ce n'était pas moi",
+    "alertNote": "Si c'était vous, il n'y a rien à faire. Sinon, ouvrez le lien ci-dessus : il déconnecte tous les autres appareils, puis changez votre mot de passe."
+  }
 }

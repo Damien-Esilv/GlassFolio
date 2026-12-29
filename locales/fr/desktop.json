@@ -12,7 +12,8 @@
     "errors": {
       "verification": "Le fichier téléchargé n’a pas passé son contrôle d’intégrité : rien n’a été installé. Vous pouvez récupérer la nouvelle version depuis la page de téléchargement.",
       "generic": "La mise à jour n’a pas pu être installée. Vous pouvez récupérer la nouvelle version depuis la page de téléchargement."
-    }
+    },
+    "restartNow": "Redémarrer pour mettre à jour"
   },
   "about": {
     "title": "Application de bureau",
@@ -32,7 +33,8 @@
       "restarting": "Redémarrage de GlassFolio…",
       "error": "La recherche a échoué. Vérifiez votre connexion puis réessayez.",
       "errorSignature": "Les informations de mise à jour n’ont pas pu être vérifiées : elles ont été ignorées.",
-      "disabled": "Les mises à jour ne sont pas disponibles dans cette version."
+      "disabled": "Les mises à jour ne sont pas disponibles dans cette version.",
+      "ready": "GlassFolio {{version}} est téléchargé et prêt à être installé."
     },
     "autoCheck": {
       "label": "Rechercher les mises à jour automatiquement",

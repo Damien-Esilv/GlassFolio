@@ -2,7 +2,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
 import { Palette, Download, Coins, BellRing, Vault, Columns3 } from 'lucide-react';
-import { TiltCard } from './motion/TiltCard';
 import { LANDING_EASE_OUT, LANDING_REVEAL_DURATION_S, LANDING_STAGGER_S } from '../../constants/animations';
 
 /**
@@ -43,20 +42,20 @@ export const FeatureBentoGrid: React.FC = () => {
               transition={{ delay: (index % 2) * LANDING_STAGGER_S, duration: LANDING_REVEAL_DURATION_S, ease: EASE_OUT }}
               className={`h-full flex ${wide ? 'md:col-span-2' : ''}`}
             >
-              <TiltCard maxTilt={3} className="h-full w-full rounded-2xl border border-subtle bg-canvas p-6 sm:p-8 hover:border-brand/40 transition-colors flex flex-col justify-between">
+              <div className="h-full w-full rounded-2xl border border-subtle bg-canvas p-6 sm:p-8 hover:border-strong transition-colors flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-5">
-                    <div className="w-11 h-11 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                      <Icon size={21} />
+                    <div className="w-11 h-11 rounded-xl bg-subtle border border-subtle text-secondary flex items-center justify-center">
+                      <Icon size={20} />
                     </div>
-                    <span className="px-2.5 py-1 rounded-full bg-subtle text-secondary border border-subtle text-[11px] font-semibold">
+                    <span className="px-2.5 py-1 rounded-full bg-subtle text-secondary border border-subtle text-xs font-semibold">
                       {t(`landing:bento.${key}.badge`)}
                     </span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-primary mb-2">{t(`landing:bento.${key}.title`)}</h3>
                   <p className="text-sm text-secondary leading-relaxed">{t(`landing:bento.${key}.description`)}</p>
                 </div>
-              </TiltCard>
+              </div>
             </m.li>
           ))}
         </ul>

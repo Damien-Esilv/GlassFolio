@@ -165,6 +165,27 @@ export const EsploraAddressSchema = z.object({
   }),
 });
 
+const EsploraOutputSchema = z.object({
+  scriptpubkey: z.string().optional().default(''),
+  scriptpubkey_address: z.string().optional(),
+  value: z.number().int().nonnegative(),
+});
+
+/** Blockstream Esplora `/api/address/:address/txs` (TGLA-359): newest first, the unconfirmed ones on the first page only. */
+export const EsploraTransactionsSchema = z.array(
+  z.object({
+    txid: z.string().regex(/^[0-9a-f]{64}$/i),
+    fee: z.number().int().nonnegative().optional().default(0),
+    status: z.object({
+      confirmed: z.boolean(),
+      block_height: z.number().int().nonnegative().optional(),
+      block_time: z.number().int().nonnegative().optional(),
+    }),
+    vin: z.array(z.object({ is_coinbase: z.boolean().optional().default(false), prevout: EsploraOutputSchema.nullish() })),
+    vout: z.array(EsploraOutputSchema),
+  })
+);
+
 // ---------------------------------------------------------------------------
 // Cash flow tools (Epic E52 — TGLA-252)
 // ---------------------------------------------------------------------------

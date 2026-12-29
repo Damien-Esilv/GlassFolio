@@ -68,7 +68,7 @@
         "id": "data",
         "title": "4. Personal Data",
         "paragraphs": [
-          "The processing of your personal data is detailed in the Privacy Policy. You can exercise your rights at any time at {{email}} or directly from Settings > Data."
+          "The processing of your personal data is detailed in the Privacy Policy. You can exercise your rights at any time at {{email}} or directly from Settings > Data & Backups."
         ]
       },
       {
@@ -113,6 +113,7 @@
           "Account identity: email address, display name, technical identifier, sign-in method (email or Google).",
           "Security data: two-factor authentication factors (TOTP, passkeys) and authentication logs kept by Supabase (sign-in dates, IP address, browser).",
           "Encrypted vault: vault header (salt, derivation parameters) and encrypted envelopes holding your financial data, unreadable on the server side.",
+          "Preparing your tax return (optional): your household, meaning you, your partner, your children and your dependants (first names, dates of birth, studies, disability, custody), their income, your rents and the amounts on your tax documents. This information only serves to work out the tax and stays in your encrypted vault. A PDF is read on your device and is never kept or sent: only its amounts, kind, year and file name remain. Enter only what the calculation asks for, and tell the people concerned.",
           "Interface preferences (theme, language) stored locally in your browser.",
           "Local mode (desktop app or Docker): none of this data leaves your machine.",
           "French banks (local mode only, optional): when you link a bank, your computer signs in to the bank's website itself with Woob, a library published under the LGPL licence. Your bank credentials stay encrypted in your vault; the bank session (cookies) is kept in the app's data folder on your machine and deleted when you remove the bank. Nothing goes through the publisher.",
@@ -151,11 +152,15 @@
         "id": "external",
         "title": "6. External Network Calls & Market Data",
         "paragraphs": [
-          "To provide live portfolio valuations and AI capabilities, your browser may establish direct network connections to the following endpoints:"
+          "To value your portfolio, sync it and run the AI assistant, your browser may connect directly to the services below. Those that refuse calls from a browser (Yahoo Finance, OpenFIGI, SnapTrade, Solana) go through a GlassFolio relay, which keeps nothing and logs nothing:"
         ],
         "items": [
-          "Yahoo Finance & CoinGecko: HTTP requests from your browser (or via the local proxy) for real-time market prices and currency exchange rates (locally cached with a 15-minute TTL). These services receive your IP address and the requested ticker symbols, but no information about your balances, quantities, or transactions.",
-          "User-Configured AI Providers: If you configure a personal API key (OpenAI, Anthropic, Groq, OpenRouter), requests are sent directly from your browser to the selected provider, under its own terms. Alternatively, you can use Ollama locally for 100% offline AI assistance with no data leakage.",
+          "Yahoo Finance, CoinGecko and DefiLlama: current market prices (kept for 15 minutes in a local cache), the past prices tax calculations need, and exchange rates. The European Central Bank (ECB) also gives exchange and lending rates, and OpenFIGI finds the symbol of a security from its ISIN. These services receive your IP address, the symbols or codes looked up and the dates asked for, but no information about your amounts, balances or transactions.",
+          "Read-only crypto wallets (optional): the public addresses you enter are sent to services that read the blockchain, to find their balance and their operations. These are Blockstream (Bitcoin), PublicNode, Blockscout and the Optimism explorer (Ethereum and compatible networks), Routescan (Avalanche), Liquify (THORChain), Solana's public servers, and Etherscan only if you saved your own key. These services can link these addresses to each other and to your IP address. An extended public key (xpub) never leaves your device: only the addresses it produces are sent.",
+          "Brokers connected through SnapTrade (optional): GlassFolio asks SnapTrade for your positions and operations, with your own key. This key stays encrypted in your vault: only a signature is sent with each request.",
+          "Estimate of a property (optional): geo.api.gouv.fr, data.gouv.fr and Insee receive the town or the area of the property, never its full address or its value. Price of a watch (optional): WatchCharts receives the brand and the reference, with your own key.",
+          "Tax rates: at most once a week, the app itself asks OpenFisca France (api.fr.openfisca.org) or GOV.UK, depending on your country, for the official rates. These services receive your IP address and the names of the rates asked for, never your amounts, your income or your situation. You can turn this check off in Tax Help, on the “Rates used” page: the app then keeps the last rates it knows.",
+          "User-Configured AI Providers: If you configure a personal API key (OpenAI, Anthropic, Google Gemini, Groq, OpenRouter), requests are sent directly from your browser to the selected provider, under its own terms. Alternatively, you can use Ollama locally for 100% offline AI assistance with no data leakage.",
           "Static resources: Tailwind CSS and all bundle assets are compiled at build time and served strictly from GlassFolio ('self'). No third-party CDN is used for CSS. The Inter font is self-hosted by GlassFolio and calls no Google service."
         ]
       },
@@ -245,9 +250,24 @@
         "location": "United States"
       },
       "marketData": {
-        "name": "Yahoo Finance, CoinGecko",
+        "name": "Yahoo Finance, CoinGecko, DefiLlama, ECB, OpenFIGI",
         "purpose": "Market prices and exchange rates (calls from your browser)",
         "location": "United States / global"
+      },
+      "walletData": {
+        "name": "Blockstream, PublicNode, Blockscout, Routescan, Liquify, Solana, Etherscan",
+        "purpose": "Balances and operations of the crypto wallets you follow, from their public addresses",
+        "location": "Depends on the network, outside the EU included"
+      },
+      "snaptrade": {
+        "name": "SnapTrade (Passiv Inc.)",
+        "purpose": "Positions and operations of your brokers, only with your own key",
+        "location": "Canada"
+      },
+      "publicData": {
+        "name": "geo.api.gouv.fr, data.gouv.fr, Insee, OpenFisca France, GOV.UK",
+        "purpose": "Estimate of a property, from its town; check of tax rates",
+        "location": "EU (France) and United Kingdom"
       },
       "aiProviders": {
         "name": "AI providers (BYOK)",
@@ -296,7 +316,7 @@
         "id": "disclaimer",
         "title": "5. Non-Financial & Non-Tax Advice Disclaimer (AMF / DGFiP)",
         "paragraphs": [
-          "Tax simulations (PFU flat tax vs progressive scale Box 2OP, Cerfa forms 2042 / 2074 / 3916) and ETF fee erosion projections are computed from user-entered data and known legal brackets. The user remains solely responsible for verifying official declarations with the DGFiP or a qualified professional (chartered accountant, tax lawyer)."
+          "Tax simulations (PFU flat tax vs progressive scale Box 2OP, French forms 2042 / 2042-C / 2042-C-PRO / 2042-RICI / 2044 / 2086 / 3916, UK forms SA100 / SA102 / SA105 / SA108), the household's total tax, the comparisons between ways of filing and ETF fee erosion projections are computed from user-entered data and known legal brackets. The user remains solely responsible for verifying official declarations with the tax authority (DGFiP in France, HMRC in the United Kingdom) or a qualified professional (chartered accountant, tax lawyer)."
         ],
         "callout": {
           "tone": "warning",
@@ -431,6 +451,12 @@
         "purpose": "Remembers the domain (RP ID) your passkeys are bound to so the vault can be unlocked while locked. Public deployment metadata, no personal data.",
         "lifespan": "Until account deletion or cache clearing"
       },
+      "deviceId": {
+        "key": "gf_device_id",
+        "category": "Strictly Necessary (Security)",
+        "purpose": "Random identifier of this browser for cloud accounts. Only a per-account fingerprint (SHA-256) is sent to the server, to email you when your account is opened on a device it has never seen. No IP address or location.",
+        "lifespan": "Until cache clearing"
+      },
       "chunkReload": {
         "key": "gf_chunk_reload_at",
         "category": "Strictly Necessary (Session)",
@@ -443,11 +469,47 @@
         "purpose": "Remembers on this device whether you allowed AI clients, the address of the MCP bridge on this computer and its token. It stays in this browser.",
         "lifespan": "Persistent until you turn it off or clear site data"
       },
+      "updateCheck": {
+        "key": "gf_update_check",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Docker or self-hosted only: remembers the latest GlassFolio version published on GitHub and when it was checked, so the app asks GitHub at most every 6 hours. No personal data; nothing is sent to GitHub besides the request itself.",
+        "lifespan": "Persistent until the next check or until you clear site data"
+      },
       "aiModelsCache": {
         "key": "gf_ai_openrouter_models_cache",
         "category": "Strictly Necessary (Public cache)",
         "purpose": "Temporarily caches the public list of OpenRouter model multimodal capabilities (images, PDFs) to avoid repeated network requests.",
         "lifespan": "24 hours, then refreshed"
+      },
+      "motion": {
+        "key": "gf_motion",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Remembers your animation choice on this device (Full, None or Custom, and which kinds of animation stay on), so it applies before you sign in. Holds no personal or financial data.",
+        "lifespan": "Until you change it"
+      },
+      "logoColor": {
+        "key": "gf_logo_color",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Remembers whether the logo takes the main colour of the theme on this device, so that it shows that way from the loading screen. Holds no personal or financial data.",
+        "lifespan": "Until you change it"
+      },
+      "themeCheat": {
+        "key": "gf_theme_cheat",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Remembers whether the theme cheat code is on for this device. Written only if you have used it. Holds no personal or financial data.",
+        "lifespan": "Until you change it"
+      },
+      "accessibility": {
+        "key": "gf_accessibility",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Remembers your accessibility settings on this device (text size, contrast, colours, buttons, markers, spacing), so they apply before you sign in. Only written if you set them. Holds no financial data and stays on this device.",
+        "lifespan": "Until you change it"
+      },
+      "immersive": {
+        "key": "gf_immersive",
+        "category": "Strictly Necessary (Preferences)",
+        "purpose": "Remembers on this device that you turned on full immersive colours, to apply them before sign-in. Only written if you turn it on. Holds no financial data.",
+        "lifespan": "Until you turn it off"
       }
     },
     "managerTitle": "Interactive Analytics Consent Manager",
@@ -464,14 +526,15 @@
   },
   "accessibility": {
     "title": "Accessibility Declaration (RGAA 4.1)",
-    "lastUpdated": "Last updated: October 2026",
+    "lastUpdated": "Last updated: December 2026",
     "statusTitle": "1. Compliance Status",
     "statusText": "GlassFolio strives to make its interface accessible according to the General Accessibility Improvement Framework (RGAA version 4.1 / WCAG 2.1 level AA). This declaration is made voluntarily. The application is currently PARTIALLY COMPLIANT, pending a formal external audit.",
     "standardsTitle": "2. Implemented Accessibility Features",
     "featAria": "Semantic Landmarks & ARIA: Proper semantic tags (header, nav, main, section, footer), accessible button labels (aria-label on all icon-only controls), and accordion controls (aria-expanded, aria-controls).",
-    "featContrast": "WCAG AA Color Contrast: Strict SSOT semantic token system enforcing minimum 4.5:1 text-to-background contrast across Light, Dark, and Midnight themes.",
+    "featContrast": "WCAG AA Color Contrast: Strict SSOT semantic token system enforcing minimum 4.5:1 text-to-background contrast in every theme.",
     "featKeyboard": "Keyboard Navigation: Visible focus outlines and tab sequence across all interactive controls, modals, and drawers.",
     "featMotion": "Reduced Motion: Respects the user's operating system prefers-reduced-motion preference, disabling decorative transitions and animations.",
+    "featMode": "Accessibility mode: in Settings > Preferences, one setting enlarges the text, strengthens the contrast, replaces green and red with blue and orange, enlarges the buttons and makes the keyboard focus and the links visible. It is saved on the device.",
     "feedbackTitle": "3. Feedback & Contact",
     "feedbackText": "If you encounter an accessibility defect preventing access to content or a feature, write to {{email}} or open a ticket via https://github.com/Damien-Esilv."
   }

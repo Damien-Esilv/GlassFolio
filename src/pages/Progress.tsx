@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { getThemeCheat, subscribeThemeCheat } from '../services/preferences/themeCheat';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -6,11 +7,6 @@ import { useData } from '../context/DataContext';
 import Button from '../components/Button';
 import { FinancialGoal, Achievement, AssetGroup, ThemeReward } from '../types';
 import { 
-    Home, 
-    Plane, 
-    Car, 
-    Shield, 
-    Wallet, 
     PlusCircle, 
     Target, 
     Trophy, 
@@ -36,15 +32,8 @@ import { gamificationService } from '../services/gamificationService';
 import { computeProgressStats } from '../services/progressStatsService';
 import ProgressStatsTab from '../components/progress/ProgressStatsTab';
 import { useEscapeKey } from '../hooks/useEscapeKey';
-
-const ICON_MAP = { home: Home, plane: Plane, car: Car, emergency: Shield, other: Wallet };
-const GOAL_COLOR_TOKENS: Record<string, string> = {
-    blue: 'var(--color-accent-blue)',
-    indigo: 'var(--color-accent-indigo)',
-    emerald: 'var(--color-accent-green)',
-    orange: 'var(--color-accent-amber)',
-    rose: 'var(--color-accent-red)'
-};
+import { GOAL_ICONS } from '../constants/goalStyles';
+import { GOAL_SWATCHES, NAMED_COLORS } from '../constants/namedColors';
 
 type ProgressTab = 'goals' | 'achievements' | 'quests' | 'ranks' | 'stats';
 type AchievementCategoryFilter = 'all' | 'discipline' | 'wealth' | 'explorer' | 'mastery';
@@ -99,10 +88,11 @@ const Progress: React.FC = () => {
     useEscapeKey(() => setIsModalOpen(false), isModalOpen);
     useEscapeKey(() => handleCloseAchievementModal(), selectedAchievement !== null);
 
-    // Load theme rewards
+    // Load theme rewards, again when the cheat code changes what is unlocked
+    const themeCheat = useSyncExternalStore(subscribeThemeCheat, getThemeCheat, getThemeCheat);
     useEffect(() => {
         gamificationService.getThemeRewards(user?.level || 1).then(setThemeRewards);
-    }, [user?.level]);
+    }, [user?.level, themeCheat]);
 
     const handleCloseAchievementModal = () => {
         setSelectedAchievement(null);
@@ -276,7 +266,7 @@ const Progress: React.FC = () => {
             </div>
 
             {/* Tabs: the same underlined tabs as the cash flow pages (AI_CODING_STANDARDS.md §1.5) */}
-            <nav className="flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-subtle" role="tablist" aria-label={t('gamification:hub.title')}>
+            <nav className="flex gap-1 overflow-x-auto overflow-y-hidden scrollbar-none [&::-webkit-scrollbar]:hidden border-b border-subtle" role="tablist" aria-label={t('gamification:hub.title')}>
                 {PROGRESS_TABS.map(tab => {
                     const Icon = tab.icon;
                     const isActive = activeTab === tab.id;
@@ -299,13 +289,13 @@ const Progress: React.FC = () => {
 
             {/* Featured Showcase (if any badges pinned) */}
             {pinnedAchievementsList.length > 0 && activeTab === 'achievements' && (
-                <div className="p-5 rounded-xl bg-card border border-subtle space-y-3">
+                <div className="p-5 rounded-2xl bg-card border border-subtle space-y-3">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase text-secondary flex items-center gap-1.5">
+                        <span className="text-xs font-black text-secondary flex items-center gap-1.5">
                             <Pin size={14} className="text-brand" />
                             {t('gamification:showcase.title')}
                         </span>
-                        <span className="text-[11px] text-tertiary">
+                        <span className="text-xs text-tertiary">
                             {pinnedBadges.length} / 3
                         </span>
                     </div>
@@ -332,14 +322,14 @@ const Progress: React.FC = () => {
                     <div className="flex justify-end">
                         <Button 
                             onClick={handleAddNew} 
-                            className="flex items-center gap-2 bg-brand text-white hover:bg-brand/90 shadow-lg shadow-brand/20"
+                            className="flex items-center gap-2 bg-brand text-on-primary hover:bg-brand/90"
                         >
                             <PlusCircle size={18} /> {t('progress:goals.createNew')}
                         </Button>
                     </div>
                     {sortedGoals.length === 0 ? (
                         <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-2xl border border-subtle">
-                            <div className="w-16 h-16 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand mb-4">
+                            <div className="w-16 h-16 rounded-2xl bg-subtle border border-subtle flex items-center justify-center text-secondary mb-4">
                                 <Target size={32} />
                             </div>
                             <h3 className="text-lg font-bold text-primary mb-1">
@@ -350,7 +340,7 @@ const Progress: React.FC = () => {
                             </p>
                             <Button 
                                 onClick={handleAddNew} 
-                                className="flex items-center gap-2 bg-brand text-white hover:bg-brand/90"
+                                className="flex items-center gap-2 bg-brand text-on-primary hover:bg-brand/90"
                             >
                                 <PlusCircle size={18} /> {t('progress:goals.createNew')}
                             </Button>
@@ -380,9 +370,9 @@ const Progress: React.FC = () => {
                             <button
                                 key={cat}
                                 onClick={() => setCategoryFilter(cat)}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all border ${
+                                className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-colors border ${
                                     categoryFilter === cat 
-                                        ? 'bg-brand text-white border-brand shadow-sm' 
+                                        ? 'bg-brand text-on-primary border-brand' 
                                         : 'bg-card border-subtle text-secondary hover:text-primary hover:bg-subtle'
                                 }`}
                             >
@@ -411,7 +401,7 @@ const Progress: React.FC = () => {
             {/* --- MISSIONS / QUESTS VIEW --- */}
             {activeTab === 'quests' && (
                 <div className="space-y-6">
-                    <div className="p-6 rounded-xl bg-card border border-subtle">
+                    <div className="p-6 rounded-2xl bg-card border border-subtle">
                         <h3 className="text-lg font-bold text-primary mb-1">
                             {t('gamification:quests.title')}
                         </h3>
@@ -446,11 +436,11 @@ const Progress: React.FC = () => {
             {/* --- GOAL MODAL --- */}
             {isModalOpen && editingGoal && createPortal(
                 <div 
-                    className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" 
+                    className="fixed inset-0 z-100000 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs" 
                     onClick={() => setIsModalOpen(false)}
                 >
                     <div 
-                        className="w-full max-w-xl bg-card rounded-2xl shadow-2xl border border-subtle flex flex-col max-h-[90vh]" 
+                        className="w-full max-w-xl bg-card rounded-[20px] border border-subtle flex flex-col max-h-[90vh] shadow-float" 
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Header */}
@@ -468,33 +458,33 @@ const Progress: React.FC = () => {
                                     value={editingGoal.title}
                                     onChange={(e) => setEditingGoal({ ...editingGoal, title: e.target.value })}
                                     placeholder={t('progress:goals.form.goalNamePlaceholder')}
-                                    className="bg-subtle border border-subtle rounded-lg p-3 text-primary placeholder-tertiary focus:border-brand focus:outline-none"
+                                    className="bg-subtle border border-subtle rounded-lg p-3 text-primary placeholder-tertiary focus:border-brand focus:outline-hidden"
                                 />
                                 <input
                                     type="number"
                                     value={editingGoal.targetAmount}
                                     onChange={(e) => setEditingGoal({ ...editingGoal, targetAmount: parseFloat(e.target.value) })}
                                     placeholder="10000"
-                                    className="bg-subtle border border-subtle rounded-lg p-3 text-primary placeholder-tertiary focus:border-brand focus:outline-none"
+                                    className="bg-subtle border border-subtle rounded-lg p-3 text-primary placeholder-tertiary focus:border-brand focus:outline-hidden"
                                 />
                             </div>
 
                             {/* Icons & Colors */}
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p className="text-xs font-bold text-secondary mb-2 uppercase">
+                                    <p className="text-xs font-bold text-secondary mb-2">
                                         {t('progress:goals.form.icon')}
                                     </p>
                                     <div className="flex gap-2">
-                                        {Object.keys(ICON_MAP).map((key) => {
-                                            const Icon = ICON_MAP[key as keyof typeof ICON_MAP];
+                                        {(Object.keys(GOAL_ICONS) as Array<keyof typeof GOAL_ICONS>).map((key) => {
+                                            const Icon = GOAL_ICONS[key];
                                             const isSelected = editingGoal.iconType === key;
                                             return (
                                                 <button
                                                     key={key}
                                                     type="button"
-                                                    onClick={() => setEditingGoal({ ...editingGoal, iconType: key as keyof typeof ICON_MAP })}
-                                                    className={`p-2.5 rounded-lg border transition-all ${
+                                                    onClick={() => setEditingGoal({ ...editingGoal, iconType: key })}
+                                                    className={`p-2.5 rounded-lg border transition-colors ${
                                                         isSelected ? 'bg-brand/10 border-brand text-brand' : 'border-subtle text-secondary hover:bg-subtle'
                                                     }`}
                                                 >
@@ -506,11 +496,11 @@ const Progress: React.FC = () => {
                                 </div>
 
                                 <div>
-                                    <p className="text-xs font-bold text-secondary mb-2 uppercase">{t('progress:goals.color')}</p>
+                                    <p className="text-xs font-bold text-secondary mb-2">{t('progress:goals.color')}</p>
                                     <div className="flex gap-2">
-                                        {Object.keys(GOAL_COLOR_TOKENS).map((c) => {
+                                        {NAMED_COLORS.map((c) => {
                                             const isSelected = editingGoal.color === c;
-                                            const colorValue = GOAL_COLOR_TOKENS[c];
+                                            const colorValue = GOAL_SWATCHES[c];
                                             return (
                                                 <button
                                                     key={c}
@@ -529,15 +519,15 @@ const Progress: React.FC = () => {
 
                             {/* Method Selector */}
                             <div className="border border-subtle rounded-xl p-4 space-y-4 bg-subtle/30">
-                                <p className="text-xs font-bold text-secondary uppercase">
+                                <p className="text-xs font-bold text-secondary">
                                     {t('progress:goals.form.trackingMethod')}
                                 </p>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button
                                         type="button"
                                         onClick={() => setEditingGoal({ ...editingGoal, method: 'dynamic' })}
-                                        className={`p-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
-                                            editingGoal.method === 'dynamic' ? 'bg-card border-brand text-brand shadow-sm' : 'border-subtle text-secondary hover:bg-subtle'
+                                        className={`p-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-2 transition-colors ${
+                                            editingGoal.method === 'dynamic' ? 'bg-card border-brand text-brand' : 'border-subtle text-secondary hover:bg-subtle'
                                         }`}
                                     >
                                         <PlusCircle size={14} /> {t('progress:goals.form.dynamic')}
@@ -545,8 +535,8 @@ const Progress: React.FC = () => {
                                     <button
                                         type="button"
                                         onClick={() => setEditingGoal({ ...editingGoal, method: 'manual' })}
-                                        className={`p-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
-                                            editingGoal.method === 'manual' ? 'bg-card border-brand text-brand shadow-sm' : 'border-subtle text-secondary hover:bg-subtle'
+                                        className={`p-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-2 transition-colors ${
+                                            editingGoal.method === 'manual' ? 'bg-card border-brand text-brand' : 'border-subtle text-secondary hover:bg-subtle'
                                         }`}
                                     >
                                         <Target size={14} /> {t('progress:goals.form.manual')}
@@ -558,7 +548,7 @@ const Progress: React.FC = () => {
                                         <div className="flex border-b border-subtle">
                                             <button 
                                                 onClick={() => setLinkTab('asset')} 
-                                                className={`px-4 py-1.5 text-xs font-bold border-b-2 transition-all ${
+                                                className={`px-4 py-1.5 text-xs font-bold border-b-2 transition-colors ${
                                                     linkTab === 'asset' ? 'border-brand text-brand' : 'border-transparent text-secondary'
                                                 }`}
                                             >
@@ -566,7 +556,7 @@ const Progress: React.FC = () => {
                                             </button>
                                             <button 
                                                 onClick={() => setLinkTab('class')} 
-                                                className={`px-4 py-1.5 text-xs font-bold border-b-2 transition-all ${
+                                                className={`px-4 py-1.5 text-xs font-bold border-b-2 transition-colors ${
                                                     linkTab === 'class' ? 'border-brand text-brand' : 'border-transparent text-secondary'
                                                 }`}
                                             >
@@ -574,7 +564,7 @@ const Progress: React.FC = () => {
                                             </button>
                                             <button 
                                                 onClick={() => setLinkTab('group')} 
-                                                className={`px-4 py-1.5 text-xs font-bold border-b-2 transition-all ${
+                                                className={`px-4 py-1.5 text-xs font-bold border-b-2 transition-colors ${
                                                     linkTab === 'group' ? 'border-brand text-brand' : 'border-transparent text-secondary'
                                                 }`}
                                             >
@@ -593,13 +583,13 @@ const Progress: React.FC = () => {
                                                         const group = assetGroups.find(g => g.id === editingGroupId);
                                                         const isIncluded = group?.symbols.includes(symbol);
                                                         return (
-                                                            <label key={symbol} className="flex items-center justify-between p-1.5 hover:bg-subtle rounded text-xs cursor-pointer">
+                                                            <label key={symbol} className="flex items-center justify-between p-1.5 hover:bg-subtle rounded-sm text-xs cursor-pointer">
                                                                 <span className="font-bold text-primary">{symbol}</span>
                                                                 <input
                                                                     type="checkbox"
                                                                     checked={isIncluded}
                                                                     onChange={() => toggleAssetInGroup(editingGroupId as string, symbol as string)}
-                                                                    className="rounded border-subtle text-brand"
+                                                                    className="rounded-sm border-subtle text-brand"
                                                                 />
                                                             </label>
                                                         );
@@ -619,11 +609,11 @@ const Progress: React.FC = () => {
                                                                     type="checkbox" 
                                                                     checked={!!link} 
                                                                     onChange={() => handleToggleLink('asset', link?.id ?? pos.symbol, pos.symbol)} 
-                                                                    className="rounded border-subtle bg-subtle text-brand" 
+                                                                    className="rounded-sm border-subtle bg-subtle text-brand" 
                                                                 />
                                                                 <div>
                                                                     <p className="text-xs font-bold text-primary">{pos.symbol}</p>
-                                                                    <p className="text-[10px] text-secondary">{formatCurrency(pos.marketValue, currency, locale)}</p>
+                                                                    <p className="text-xs text-secondary">{formatCurrency(pos.marketValue, currency, locale)}</p>
                                                                 </div>
                                                             </div>
                                                             {link && (
@@ -632,7 +622,7 @@ const Progress: React.FC = () => {
                                                                         type="number" 
                                                                         value={link.percentage} 
                                                                         onChange={(e) => updateLinkPercentage(link.id, 'asset', parseInt(e.target.value))} 
-                                                                        className="w-10 bg-subtle text-primary text-xs p-1 rounded border border-subtle text-center" 
+                                                                        className="w-10 bg-subtle text-primary text-xs p-1 rounded-sm border border-subtle text-center" 
                                                                     /> 
                                                                     <span className="text-xs text-secondary">%</span>
                                                                 </div>
@@ -652,7 +642,7 @@ const Progress: React.FC = () => {
                                                                     type="checkbox" 
                                                                     checked={!!link} 
                                                                     onChange={() => handleToggleLink('class', cls as string, cls as string)} 
-                                                                    className="rounded border-subtle bg-subtle text-brand" 
+                                                                    className="rounded-sm border-subtle bg-subtle text-brand" 
                                                                 />
                                                                 <p className="text-xs font-bold text-primary">{cls}</p>
                                                             </div>
@@ -662,7 +652,7 @@ const Progress: React.FC = () => {
                                                                         type="number" 
                                                                         value={link.percentage} 
                                                                         onChange={(e) => updateLinkPercentage(cls as string, 'class', parseInt(e.target.value))} 
-                                                                        className="w-10 bg-subtle text-primary text-xs p-1 rounded border border-subtle text-center" 
+                                                                        className="w-10 bg-subtle text-primary text-xs p-1 rounded-sm border border-subtle text-center" 
                                                                     /> 
                                                                     <span className="text-xs text-secondary">%</span>
                                                                 </div>
@@ -679,11 +669,11 @@ const Progress: React.FC = () => {
                                                                 placeholder={t('progress:goals.newGroupName')} 
                                                                 value={newGroupname} 
                                                                 onChange={e => setNewGroupName(e.target.value)} 
-                                                                className="flex-1 bg-subtle border-none rounded text-xs px-2 text-primary placeholder-tertiary focus:ring-1 focus:ring-brand" 
+                                                                className="flex-1 bg-subtle border-none rounded-sm text-xs px-2 text-primary placeholder-tertiary focus:ring-1 focus:ring-brand" 
                                                             />
                                                             <button 
                                                                 onClick={handleCreateGroup} 
-                                                                className="bg-brand text-white text-xs px-3 rounded flex items-center gap-1 hover:bg-brand/90"
+                                                                className="bg-brand text-on-primary text-xs px-3 rounded-sm flex items-center gap-1 hover:bg-brand/90"
                                                             >
                                                                 <Plus size={14} /> Create
                                                             </button>
@@ -699,7 +689,7 @@ const Progress: React.FC = () => {
                                                                             type="checkbox" 
                                                                             checked={!!link} 
                                                                             onChange={() => handleToggleLink('group', grp.id, grp.name)} 
-                                                                            className="rounded border-subtle bg-subtle text-brand" 
+                                                                            className="rounded-sm border-subtle bg-subtle text-brand" 
                                                                         />
                                                                         <div>
                                                                             <p className="text-sm font-bold text-primary">{grp.name}</p>
@@ -709,7 +699,7 @@ const Progress: React.FC = () => {
                                                                     <div className="flex items-center gap-2">
                                                                         <button 
                                                                             onClick={(e) => { e.stopPropagation(); setEditingGroupId(grp.id); }} 
-                                                                            className="p-1.5 rounded hover:bg-card-hover text-secondary hover:text-primary" 
+                                                                            className="p-1.5 rounded-sm hover:bg-card-hover text-secondary hover:text-primary" 
                                                                             title={t('progress:goals.editMembers')}
                                                                         >
                                                                             <Settings size={14} />
@@ -720,7 +710,7 @@ const Progress: React.FC = () => {
                                                                                     type="number" 
                                                                                     value={link.percentage} 
                                                                                     onChange={(e) => updateLinkPercentage(grp.id, 'group', parseInt(e.target.value))} 
-                                                                                    className="w-10 bg-subtle text-primary text-xs p-1 rounded border border-subtle text-center" 
+                                                                                    className="w-10 bg-subtle text-primary text-xs p-1 rounded-sm border border-subtle text-center" 
                                                                                 /> 
                                                                                 <span className="text-xs text-secondary">%</span>
                                                                             </div>
@@ -743,7 +733,7 @@ const Progress: React.FC = () => {
                                             value={editingGoal.manualAmount}
                                             onChange={(e) => setEditingGoal({ ...editingGoal, manualAmount: parseFloat(e.target.value) })}
                                             placeholder={t('progress:goals.enterAmount')}
-                                            className="w-full bg-subtle border border-subtle rounded-lg p-3 text-primary placeholder-tertiary focus:border-brand outline-none"
+                                            className="w-full bg-subtle border border-subtle rounded-lg p-3 text-primary placeholder-tertiary focus:border-brand outline-hidden"
                                         />
                                     </div>
                                 )}
@@ -767,11 +757,11 @@ const Progress: React.FC = () => {
             {/* --- ACHIEVEMENT DETAIL MODAL --- */}
             {selectedAchievement && createPortal(
                 <div
-                    className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+                    className="fixed inset-0 z-100000 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
                     onClick={handleCloseAchievementModal}
                 >
                     <div
-                        className="w-full max-w-md bg-card rounded-2xl shadow-2xl border border-subtle p-6"
+                        className="w-full max-w-md bg-card rounded-[20px] border border-subtle p-6 shadow-float"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex justify-between items-start mb-6">

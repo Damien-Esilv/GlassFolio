@@ -176,5 +176,34 @@ describe('instrumentService editing', () => {
       const found = await instrumentService.findOrCreateInstrument({ symbol: 'AAPL', isin: 'US0378331005', exchange: 'XNAS' });
       expect(found.marketIdentifier).toMatchObject({ isin: 'US0378331005', exchange: 'XNAS' });
     });
+
+    it('a coin and a listed security of the same symbol are two assets', async () => {
+      db.saveInstruments([instrument('coin', 'ETH', { type: 'crypto' })]);
+      const fund = await instrumentService.findOrCreateInstrument({ symbol: 'ETH', isin: 'US3896381072', type: 'etf' });
+      expect(fund.id).not.toBe('coin');
+      expect(db.getInstrumentById('coin')?.marketIdentifier.isin).toBeUndefined();
+
+      // Once both exist, what the line says of itself decides
+      const find = async (hint: Parameters<typeof instrumentService.findOrCreateInstrument>[0]): Promise<string> => (await instrumentService.findOrCreateInstrument(hint)).id;
+      expect(await find({ symbol: 'ETH', network: 'ethereum' })).toBe('coin');
+      expect(await find({ symbol: 'ETH', accountType: 'crypto_spot' })).toBe('coin');
+      expect(await find({ symbol: 'ETH', instituteType: 'exchange' })).toBe('coin');
+      expect(await find({ symbol: 'ETH', type: 'etf' })).toBe(fund.id);
+      expect(await find({ symbol: 'ETH', accountType: 'investment' })).toBe(fund.id);
+    });
+
+    it('a coin bought at a broker is the coin already known, whatever code the broker gives it', async () => {
+      db.saveInstruments([instrument('coin', 'BTC', { type: 'crypto' })]);
+      expect((await instrumentService.findOrCreateInstrument({ symbol: 'BTC', isin: 'XF000BTC0017' })).id).toBe('coin');
+      expect((await instrumentService.findOrCreateInstrument({ symbol: 'BTC', accountType: 'investment' })).id).toBe('coin');
+    });
+
+    it('a coin never takes the place of a security recorded first', async () => {
+      db.saveInstruments([instrument('security', 'NEAR', { type: 'etf', marketIdentifier: { symbol: 'NEAR', isin: 'US46431W5076' } })]);
+      const coin = await instrumentService.findOrCreateInstrument({ symbol: 'NEAR', type: 'crypto', coingeckoId: 'near' });
+      expect(coin).toMatchObject({ type: 'crypto', marketIdentifier: { symbol: 'NEAR', coingeckoId: 'near' } });
+      expect(coin.id).not.toBe('security');
+      expect(db.getInstrumentById('security')?.marketIdentifier.coingeckoId).toBeUndefined();
+    });
   });
 });

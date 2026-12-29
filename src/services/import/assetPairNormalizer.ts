@@ -45,6 +45,18 @@ function normalizeKrakenLeg(leg: string): string {
     return normalizeAssetCode(leg);
 }
 
+/** The assets Kraken still writes with the letter of their class (XXBT, ZEUR); its newer ones have their usual symbol. */
+const KRAKEN_PREFIXED = /^(?:X(?:XBT|ETH|XRP|LTC|XLM|XMR|ZEC|ETC|REP|MLN|XDG|ICN|NMC|XVN)|Z(?:EUR|USD|GBP|CAD|JPY|AUD|KRW))$/;
+/** Units staked or lent keep their asset: "ETH2.S", "DOT28.S", "XBT.M", "EUR.HOLD". */
+const KRAKEN_HELD = /(?:\d{2})?\.(?:S|M|P|F|B|CORE|HOLD)$/;
+
+/** The usual symbol of an asset of a Kraken ledger. */
+export function krakenAsset(code: string): string {
+    const asset = code.trim().toUpperCase().replace(KRAKEN_HELD, '');
+    if (asset === 'ETH2') return 'ETH';
+    return normalizeAssetCode(KRAKEN_PREFIXED.test(asset) ? asset.slice(1) : asset);
+}
+
 /**
  * Extract a trailing alphabetic asset/currency unit from a numeric cell
  * (e.g. "0.0001BNB" -> "BNB", "9,94 CHF" -> "CHF"). Returns undefined for
@@ -65,6 +77,9 @@ export function isPairHeader(header: string | number | undefined): boolean {
     if (typeof header !== 'string') return false;
     return /\b(pair|paire|trading\s*pair|market)\b/i.test(header);
 }
+
+/** A pair whatever its column is called: only pairs end with the name of a stablecoin ("BTCUSDT", "SOL-USDC"). */
+export const isStablecoinPair = (symbol: string): boolean => /^[A-Z0-9]{2,}[-_/]?(?:FDUSD|USDT|USDC|BUSD|TUSD)$/.test(symbol.trim().toUpperCase());
 
 /**
  * Split a trading pair into base asset and optional quote asset/currency.

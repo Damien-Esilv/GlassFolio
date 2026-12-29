@@ -9,6 +9,7 @@ import { SHOWCASE_BANKS, SHOWCASE_BANK_ROWS, showcaseBanksOfRow } from '../../..
 import { AI_CLIENT_ICONS, AI_PROVIDERS, SNAPTRADE_BROKERS, WALLET_NETWORKS, type BrandIcon } from '../../../src/config/syncBrands';
 import type { AIProviderType } from '../../../src/services/ai/types';
 import { MCP_CLIENTS } from '../../../src/config/mcpClients';
+import { EVM_CHAINS } from '../../../src/services/connectors/sources/walletAssets';
 
 const root = path.resolve(__dirname, '../../..');
 const iconsDir = path.join(root, 'public/brands');
@@ -37,7 +38,7 @@ describe('Brands of the public sync page', () => {
   });
 
   it('lists the networks the wallets really read', () => {
-    expect(WALLET_NETWORKS.map((network) => network.id)).toEqual(['bitcoin', 'ethereum', 'arbitrum', 'base', 'optimism', 'polygon', 'solana']);
+    expect(WALLET_NETWORKS.map((network) => network.id)).toEqual(['bitcoin', ...EVM_CHAINS.map((chain) => chain.network), 'solana', 'thorchain']);
   });
 
   it('has an official icon for every AI client of the shared list', () => {

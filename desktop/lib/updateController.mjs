@@ -20,6 +20,10 @@ import { isNewerVersion } from './version.mjs';
  * - `manual`     anything else (deb package, app in a read-only folder): opens the release page;
  * - `disabled`   development runs and builds without an update key.
  *
+ * With `downloadInBackground`, a new version found by a check is downloaded and verified right away, without a click:
+ * the state then becomes `ready` and the round "Update" button only restarts the app. If that download fails it stays
+ * silent and the button falls back to the full install (download, then restart).
+ *
  * The renderer only ever sees the plain state object below and asks for a check or an install.
  */
 
@@ -29,6 +33,7 @@ export const UPDATE_STATUS = Object.freeze({
   upToDate: 'upToDate',
   available: 'available',
   downloading: 'downloading',
+  ready: 'ready',
   restarting: 'restarting',
   error: 'error',
 });
@@ -80,6 +85,7 @@ export function createUpdateController({
   quitApp,
   openExternal,
   log = () => {},
+  downloadInBackground = false,
   deps = {},
 }) {
   const stage = deps.stageMacUpdate ?? stageMacUpdate;
@@ -89,6 +95,10 @@ export function createUpdateController({
   let state = initialState(strategy);
   let manifest = null;
   let busy = false;
+  /** Download of the current version, started in the background or by a click; resolves to an `apply` function. */
+  let pending = null;
+  let pendingVersion = null;
+  let progressHooked = false;
   const listeners = new Set();
 
   const setState = (patch) => {
@@ -109,7 +119,7 @@ export function createUpdateController({
 
   async function check({ manual = false } = {}) {
     if (strategy === 'disabled' || busy) return state;
-    if (state.status === UPDATE_STATUS.downloading || state.status === UPDATE_STATUS.restarting) return state;
+    if ([UPDATE_STATUS.downloading, UPDATE_STATUS.ready, UPDATE_STATUS.restarting].includes(state.status)) return state;
     busy = true;
     if (manual) setState({ status: UPDATE_STATUS.checking, errorCode: null });
     try {
@@ -119,6 +129,7 @@ export function createUpdateController({
       manifest = latest;
       if (newer && (expectedFile || strategy === 'manual')) {
         setState({ status: UPDATE_STATUS.available, version: latest.version, errorCode: null, checkedAt: new Date().toISOString() });
+        if (downloadInBackground && strategy !== 'manual') prepareInBackground();
       } else {
         setState({ status: UPDATE_STATUS.upToDate, version: null, errorCode: null, checkedAt: new Date().toISOString() });
       }
@@ -133,40 +144,65 @@ export function createUpdateController({
     return state;
   }
 
-  async function installStandard() {
+  /** Downloads and verifies the update; returns the function that installs it and restarts. */
+  async function downloadStandard(onProgress) {
     if (!standardUpdater) throw new ManifestError('unsupported', 'No updater available');
-    standardUpdater.on('download-progress', (info) => setState({ progress: Math.min(1, Math.max(0, info.percent / 100)) }));
+    if (!progressHooked) {
+      standardUpdater.on('download-progress', (info) => onProgress(Math.min(1, Math.max(0, info.percent / 100))));
+      progressHooked = true;
+    }
     await standardUpdater.checkForUpdates();
     await standardUpdater.downloadUpdate();
-    setState({ status: UPDATE_STATUS.restarting, progress: 1 });
-    standardUpdater.quitAndInstall(true, true);
+    return () => standardUpdater.quitAndInstall(true, true);
   }
 
-  async function installMac() {
+  async function downloadMac(onProgress) {
     const file = findManifestFile(manifest, { platform: 'mac', arch, kind: 'zip' });
     if (!file) throw new ManifestError('invalid', 'No update for this Mac');
-    const staged = await stage({
-      manifest,
-      file,
-      workRoot,
-      fetchImpl,
-      onProgress: (progress) => setState({ progress }),
+    const staged = await stage({ manifest, file, workRoot, fetchImpl, onProgress });
+    return () => {
+      apply({ pid, currentBundlePath: resolveBundlePath(execPath), newBundlePath: staged.newBundlePath, workDir: staged.workDir });
+      quitApp();
+    };
+  }
+
+  /** One download per version, shared by the background start and a click. */
+  function download() {
+    if (pending && pendingVersion === state.version) return pending;
+    pendingVersion = state.version;
+    const onProgress = (progress) => setState({ progress });
+    pending = (strategy === 'standard' ? downloadStandard(onProgress) : downloadMac(onProgress)).catch((error) => {
+      pending = null;
+      pendingVersion = null;
+      throw error;
     });
-    setState({ status: UPDATE_STATUS.restarting, progress: 1 });
-    apply({ pid, currentBundlePath: resolveBundlePath(execPath), newBundlePath: staged.newBundlePath, workDir: staged.workDir });
-    quitApp();
+    return pending;
+  }
+
+  function prepareInBackground() {
+    download()
+      .then(() => {
+        if (state.status === UPDATE_STATUS.available) setState({ status: UPDATE_STATUS.ready, progress: 1 });
+      })
+      .catch((error) => {
+        // Silent: the button still offers the full install
+        log('background update download failed', error?.code ?? error?.name);
+        if (state.status === UPDATE_STATUS.available) setState({ progress: null });
+      });
   }
 
   async function install() {
-    if (state.status !== UPDATE_STATUS.available || !manifest) return state;
+    const ready = state.status === UPDATE_STATUS.ready;
+    if ((!ready && state.status !== UPDATE_STATUS.available) || !manifest) return state;
     if (strategy === 'manual') {
       openExternal(RELEASES_PAGE_URL);
       return state;
     }
-    setState({ status: UPDATE_STATUS.downloading, progress: 0, errorCode: null });
+    if (!ready) setState({ status: UPDATE_STATUS.downloading, progress: state.progress ?? 0, errorCode: null });
     try {
-      if (strategy === 'standard') await installStandard();
-      else await installMac();
+      const applyUpdate = await download();
+      setState({ status: UPDATE_STATUS.restarting, progress: 1 });
+      applyUpdate();
     } catch (error) {
       log('update install failed', error?.code ?? error?.name);
       // Whatever went wrong, the user is never stuck: the release page has the installer

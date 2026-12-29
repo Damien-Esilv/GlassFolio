@@ -16,7 +16,7 @@ import { LocalAuthProvider } from '../../../../src/services/security/authService
 import { connectionService, syncEngine, woobClient } from '../../../../src/services/connectors';
 import { clearWoobRunCache, euroFundSymbol, toNormalizedHolding } from '../../../../src/services/connectors/sources/woob';
 import { portfolioService } from '../../../../src/services/portfolioService';
-import { getManualPriceHistory } from '../../../../src/services/priceService';
+import { getValuationPoints } from '../../../../src/services/portfolio/valuationHistory';
 
 const PEA = {
     id: 'pea-1', label: 'PEA Damien', type: 'investment', wrapper: 'PEA', kind: 'investment', currency: 'EUR', balance: '5462.34',
@@ -84,8 +84,13 @@ describe('Woob source', () => {
         expect(bySymbol.FR0011869353).toMatchObject({ quantity: 10, avgCost: 42.15 });
         expect(bySymbol.EUR).toMatchObject({ quantity: 12.34, type: 'Cash' });
         const fund = bySymbol[euroFundSymbol(null, 'Fonds en euros Sécurité')];
-        expect(fund).toMatchObject({ quantity: 5000, avgCost: 1 });
-        expect(getManualPriceHistory(euroFundSymbol(null, 'Fonds en euros Sécurité')).at(-1)?.price).toBe(1);
+        // Worth 1 per unit from the first sync; once its asset exists, 1 is recorded in its valuation history
+        expect(fund).toMatchObject({ quantity: 5000, avgCost: 1, marketValue: 5000 });
+        clearWoobRunCache();
+        await syncEngine.runSync(connection.id);
+        const fundAsset = db.getInstruments().find(instrument => instrument.marketIdentifier.symbol === euroFundSymbol(null, 'Fonds en euros Sécurité'));
+        expect(fundAsset).toBeDefined();
+        expect(getValuationPoints(fundAsset?.id).at(-1)).toMatchObject({ value: 1, currency: 'EUR', origin: 'entry' });
 
         const livret = db.getPositions().filter(position => position.accountId === 'acc-livret');
         expect(livret).toEqual([expect.objectContaining({ symbol: 'EUR', quantity: 22950, type: 'Cash' })]);

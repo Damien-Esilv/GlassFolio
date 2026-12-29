@@ -11,6 +11,9 @@ vi.mock('react-i18next', () => ({
     }),
 }));
 
+const authMock = vi.hoisted(() => ({ authService: {} as { signOutOtherSessions?: () => Promise<void> } }));
+vi.mock('../../../../src/services/security/authService', () => authMock);
+
 vi.mock('../../../../src/services/security/auditLogService', () => ({
     auditLogService: {
         getEntries: vi.fn(),
@@ -56,9 +59,9 @@ describe('SessionAuditPanel', () => {
 
         await waitFor(() => {
             expect(auditLogService.getEntries).toHaveBeenCalledWith(50);
-            expect(screen.getByText('auth_login')).toBeInTheDocument();
-            expect(screen.getByText('login_failed')).toBeInTheDocument();
-            expect(screen.getByText('lockout_triggered')).toBeInTheDocument();
+            expect(screen.getByText('security:audit.events.auth_login')).toBeInTheDocument();
+            expect(screen.getByText('security:audit.events.login_failed')).toBeInTheDocument();
+            expect(screen.getByText('security:audit.events.lockout_triggered')).toBeInTheDocument();
         });
     });
 
@@ -75,22 +78,22 @@ describe('SessionAuditPanel', () => {
         render(<SessionAuditPanel />);
 
         await waitFor(() => {
-            expect(screen.getByText('auth_login')).toBeInTheDocument();
+            expect(screen.getByText('security:audit.events.auth_login')).toBeInTheDocument();
         });
 
         const select = screen.getByRole('combobox');
         fireEvent.change(select, { target: { value: 'warning' } });
 
-        expect(screen.queryByText('auth_login')).not.toBeInTheDocument();
-        expect(screen.getByText('login_failed')).toBeInTheDocument();
-        expect(screen.queryByText('lockout_triggered')).not.toBeInTheDocument();
+        expect(screen.queryByText('security:audit.events.auth_login')).not.toBeInTheDocument();
+        expect(screen.getByText('security:audit.events.login_failed')).toBeInTheDocument();
+        expect(screen.queryByText('security:audit.events.lockout_triggered')).not.toBeInTheDocument();
     });
 
     it('clears audit logs when confirmed', async () => {
         render(<SessionAuditPanel />);
 
         await waitFor(() => {
-            expect(screen.getByText('auth_login')).toBeInTheDocument();
+            expect(screen.getByText('security:audit.events.auth_login')).toBeInTheDocument();
         });
 
         const clearButton = screen.getByTitle('security:audit.clearButton');
@@ -109,7 +112,7 @@ describe('SessionAuditPanel', () => {
         render(<SessionAuditPanel />);
 
         await waitFor(() => {
-            expect(screen.getByText('auth_login')).toBeInTheDocument();
+            expect(screen.getByText('security:audit.events.auth_login')).toBeInTheDocument();
         });
 
         const clearButton = screen.getByTitle('security:audit.clearButton');
@@ -117,5 +120,42 @@ describe('SessionAuditPanel', () => {
 
         expect(window.confirm).toHaveBeenCalledWith('security:audit.clearConfirm');
         expect(auditLogService.clear).not.toHaveBeenCalled();
+    });
+
+    describe('sign out other devices (E27, TGLA-309)', () => {
+        beforeEach(() => {
+            vi.mocked(auditLogService.getEntries).mockResolvedValue([]);
+        });
+
+        it('is hidden for a local vault, which has no remote session', async () => {
+            delete authMock.authService.signOutOtherSessions;
+            render(<SessionAuditPanel />);
+            await waitFor(() => expect(auditLogService.getEntries).toHaveBeenCalled());
+            expect(screen.queryByTestId('sign-out-others')).not.toBeInTheDocument();
+        });
+
+        it('asks for confirmation, then signs the other devices out', async () => {
+            const signOut = vi.fn().mockResolvedValue(undefined);
+            authMock.authService.signOutOtherSessions = signOut;
+            render(<SessionAuditPanel />);
+
+            fireEvent.click(screen.getByText('security:sessions.signOutOthers'));
+            expect(signOut).not.toHaveBeenCalled();
+            expect(screen.getByText('security:sessions.signOutOthersConfirm')).toBeInTheDocument();
+
+            fireEvent.click(screen.getByText('security:sessions.signOutOthersConfirmButton'));
+            await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('security:sessions.signOutOthersDone'));
+            expect(signOut).toHaveBeenCalledTimes(1);
+        });
+
+        it('can be cancelled without signing anything out', () => {
+            const signOut = vi.fn();
+            authMock.authService.signOutOtherSessions = signOut;
+            render(<SessionAuditPanel />);
+            fireEvent.click(screen.getByText('security:sessions.signOutOthers'));
+            fireEvent.click(screen.getByText('common:actions.cancel'));
+            expect(signOut).not.toHaveBeenCalled();
+            expect(screen.queryByText('security:sessions.signOutOthersConfirm')).not.toBeInTheDocument();
+        });
     });
 });

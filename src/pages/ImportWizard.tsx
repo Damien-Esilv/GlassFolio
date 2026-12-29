@@ -10,12 +10,16 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AddManualAssetDialog } from '../components/positions/AddManualAssetDialog';
 import Button from '../components/Button';
+import Pager from '../components/ui/Pager';
 import { ImportAssetsTable } from '../components/import/ImportAssetsTable';
-import { ACCOUNT_KINDS, AccountKind, accountKindToFields, fieldsToAccountKind } from '../constants/accountKinds';
+import { AccountKind, accountKindToFields, accountKindsFor, fieldsToAccountKind } from '../constants/accountKinds';
+import { getJurisdiction, normalizeFiscalProfile } from '../services/tax/jurisdictions';
 import SnapshotWizard from '../components/SnapshotWizard';
 import CashImportWizard from '../components/CashImportWizard';
+import ManualEntryForm from '../components/import/ManualEntryForm';
 import {
   Upload,
   FileText,
@@ -40,10 +44,13 @@ import {
   CheckCircle2,
   Landmark,
   PiggyBank,
+  PenLine,
   TrendingUp
 } from 'lucide-react';
 import { useImportWizard, WizardStep } from '../hooks/importHooks';
+import { movesBeside } from '../services/import/importManager';
 import { useAuth } from '../context/AuthContext';
+import { useData } from '../context/DataContext';
 import { AppThinkingOrb } from '../components/ui/AppThinkingOrb';
 import DetectedFormatPanel from '../components/import/DetectedFormatPanel';
 import DuplicateFileBanner from '../components/import/DuplicateFileBanner';
@@ -53,15 +60,73 @@ import MappingProfilesPanel from '../components/import/MappingProfilesPanel';
 import { formatFieldError } from '../components/import/formatFieldError';
 import { InstituteType } from '../types';
 import { useTranslation } from 'react-i18next';
+import { homeCountryFor, INSTITUTION_COUNTRIES } from '../constants/institutionCountries';
 
 // ============================================================================
 // MAIN COMPONENT
 // ============================================================================
 
+type AddTab = 'flow' | 'asset';
+const ADD_TABS: readonly AddTab[] = ['flow', 'asset'];
+
+/**
+ * One place to add anything (TGLA-331): import a file or enter a brokerage trade, or add an asset held outside
+ * the market (coins, property, objects…), which used to be a pop-up of the Positions page. `?tab=asset` opens
+ * the second tab directly.
+ */
 const ImportWizard: React.FC = () => {
+  const { t } = useTranslation('transactions');
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab: AddTab = searchParams.get('tab') === 'asset' ? 'asset' : 'flow';
+  const select = (next: AddTab): void => {
+    const params = new URLSearchParams(searchParams);
+    if (next === 'flow') params.delete('tab'); else params.set('tab', next);
+    setSearchParams(params, { replace: true });
+  };
+  return (
+    <div className="py-8 space-y-6">
+      <div role="tablist" aria-label={t('importWizard.tabs.label')} className="inline-flex flex-wrap gap-1 rounded-xl bg-subtle p-1 border border-subtle">
+        {ADD_TABS.map(entry => (
+          <button
+            key={entry}
+            type="button"
+            role="tab"
+            aria-selected={tab === entry}
+            onClick={() => select(entry)}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${tab === entry ? 'bg-card text-primary border border-subtle' : 'text-secondary hover:text-primary'}`}
+          >
+            {t(`importWizard.tabs.${entry}`)}
+          </button>
+        ))}
+      </div>
+      {tab === 'asset' ? <AddAssetTab onDone={() => navigate('/positions')} /> : <ImportFlow />}
+    </div>
+  );
+};
+
+const AddAssetTab: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { t } = useTranslation('portfolio');
+  return (
+    <div className="space-y-6">
+      <div className="pb-4 border-b border-subtle">
+        <h1 className="text-3xl font-bold text-primary">{t('positions.addAsset.title')}</h1>
+        <p className="text-secondary mt-1">{t('positions.addAsset.subtitle')}</p>
+      </div>
+      <AddManualAssetDialog variant="page" onClose={onDone} />
+    </div>
+  );
+};
+
+const ImportFlow: React.FC = () => {
   const { user } = useAuth();
+  const { refreshData } = useData();
   const wizard = useImportWizard(user?.id || 'default-user');
   const { t } = useTranslation('transactions');
+  // Reloaded as soon as the import is written: the user may leave by the menu, which reloads nothing (TGLA-376)
+  const importTransactions = async (): Promise<void> => {
+    if (await wizard.finalizeImport()) await refreshData();
+  };
   // What the chosen account takes (Epic E52): a checking account its bank operations; a savings account its
   // operations or its current balance; any other account trades and holdings
   const [cashChoice, setCashChoice] = useState<CashChoice>('operations');
@@ -82,7 +147,7 @@ const ImportWizard: React.FC = () => {
     wizard.selectedAccountId;
 
   return (
-    <div className="py-8">
+    <div>
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4 mb-8 pb-4 border-b border-subtle">
         <div>
@@ -124,7 +189,7 @@ const ImportWizard: React.FC = () => {
 
       {/* Loading Overlay */}
       {wizard.isLoading && !showSnapshotWizard && (
-        <div className="fixed inset-0 bg-canvas/80 z-50 flex items-center justify-center backdrop-blur-sm">
+        <div className="fixed inset-0 bg-canvas/80 z-50 flex items-center justify-center backdrop-blur-xs">
           <div className="text-center">
             <AppThinkingOrb state="searching" size={64} className="mx-auto mb-4" label={t('common:labels.processing')} />
             <p className="text-primary">{t('common:labels.processing')}</p>
@@ -140,10 +205,9 @@ const ImportWizard: React.FC = () => {
         {cashBalanceWizard ? (
           <CashImportWizard
             accountId={wizard.selectedAccountId!}
-            accountName={wizard.selectedAccount.name}
-            defaultCurrency={wizard.selectedAccount.defaultCurrency}
+            accountName={wizard.selectedAccount?.name ?? ''}
+            defaultCurrency={wizard.selectedAccount?.defaultCurrency ?? 'EUR'}
             onBack={wizard.goBack}
-            onComplete={wizard.reset}
             onChooseOperations={() => setCashChoice('operations')}
           />
         ) : showSnapshotWizard ? (
@@ -190,7 +254,7 @@ const ImportWizard: React.FC = () => {
           {wizard.step === 4 && (
             <Button
               size="lg"
-              onClick={wizard.finalizeImport}
+              onClick={importTransactions}
               disabled={wizard.importableTxCount === 0}
             >
               {t('importWizard.buttons.importTransactions', { count: wizard.importableTxCount })}
@@ -217,19 +281,19 @@ const StepIndicator: React.FC<{ currentStep: WizardStep }> = ({ currentStep }) =
   ];
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 sm:gap-2 min-w-0 max-w-full">
       {steps.map((step, idx) => (
         <React.Fragment key={step.num}>
           <div className={`
-            w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold
-            ${currentStep === step.num ? 'bg-brand text-white' :
-              currentStep > step.num ? 'bg-success text-white' :
+            w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold
+            ${currentStep === step.num ? 'bg-brand text-on-primary' :
+              currentStep > step.num ? 'bg-success text-on-positive' :
                 'bg-subtle text-secondary'}
           `}>
             {currentStep > step.num ? <Check size={14} /> : step.num}
           </div>
           {idx < steps.length - 1 && (
-            <div className={`w-8 h-0.5 ${currentStep > step.num ? 'bg-success' : 'bg-subtle'}`} />
+            <div className={`w-8 min-w-1 h-0.5 ${currentStep > step.num ? 'bg-success' : 'bg-subtle'}`} />
           )}
         </React.Fragment>
       ))}
@@ -241,13 +305,6 @@ const StepIndicator: React.FC<{ currentStep: WizardStep }> = ({ currentStep }) =
 // STEP 1: CONTEXT SELECTION
 // ============================================================================
 
-/** Countries offered for an institution; the label is translated, the flag is only an icon. */
-const COUNTRY_OPTIONS = [
-  { code: 'FR', flag: '🇫🇷' }, { code: 'DE', flag: '🇩🇪' }, { code: 'NL', flag: '🇳🇱' }, { code: 'IE', flag: '🇮🇪' },
-  { code: 'US', flag: '🇺🇸' }, { code: 'GB', flag: '🇬🇧' }, { code: 'LU', flag: '🇱🇺' }, { code: 'CH', flag: '🇨🇭' },
-  { code: 'MT', flag: '🇲🇹' }, { code: 'CY', flag: '🇨🇾' }, { code: 'SC', flag: '🇸🇨' }, { code: 'SG', flag: '🇸🇬' },
-  { code: 'OTHER', flag: '🌍' },
-] as const;
 
 /** Accounts that hold bank operations (Epic E52). */
 const isCashAccount = (type: string | undefined): boolean => type === 'checking' || type === 'savings';
@@ -269,22 +326,31 @@ const Step1ContextSelection: React.FC<{
   onCashChoice: (choice: CashChoice) => void;
 }> = ({ wizard, cashChoice, onCashChoice }) => {
   const { t } = useTranslation('transactions');
+  const { user } = useAuth();
+  // The wrappers offered follow the tax jurisdiction: CTO, PEA, AV, PER in France; GIA, ISA, LISA, SIPP in the UK
+  const jurisdiction = normalizeFiscalProfile(user?.preferences?.fiscalProfile).jurisdiction;
+  const taxModule = getJurisdiction(jurisdiction ?? 'FR');
+  const accountKinds = accountKindsFor(jurisdiction);
+  // Accounts abroad are listed on a form of their own in France only
+  const declaresForeignAccounts = taxModule.forms.some(form => form.id === '3916');
   const [showNewInstitute, setShowNewInstitute] = useState(false);
   const [showNewAccount, setShowNewAccount] = useState(false);
   const [newInstituteName, setNewInstituteName] = useState('');
   const [newInstituteType, setNewInstituteType] = useState<InstituteType>('broker');
-  const [newInstituteCountry, setNewInstituteCountry] = useState('FR');
+  const [newInstituteCountry, setNewInstituteCountry] = useState<string>(homeCountryFor(jurisdiction));
   const [newAccountName, setNewAccountName] = useState('');
-  const [newAccountKind, setNewAccountKind] = useState<AccountKind>('CTO');
+  const [newAccountKind, setNewAccountKind] = useState<AccountKind>(accountKinds[0]);
   const takes = accountTakes(wizard.selectedAccount?.type);
-  const [newAccountCurrency, setNewAccountCurrency] = useState('EUR');
+  const [newAccountCurrency, setNewAccountCurrency] = useState<string>(taxModule.currency);
+  // An investment account takes a file (history or snapshot) or one operation typed by hand (Epic E35)
+  const [manualEntry, setManualEntry] = useState(false);
 
   const handleCreateInstitute = async () => {
     if (!newInstituteName.trim()) return;
     await wizard.createInstitute(newInstituteName.trim(), newInstituteType, newInstituteCountry);
     setShowNewInstitute(false);
     setNewInstituteName('');
-    setNewInstituteCountry('FR');
+    setNewInstituteCountry(homeCountryFor(jurisdiction));
   };
 
   const handleCreateAccount = async () => {
@@ -298,7 +364,7 @@ const Step1ContextSelection: React.FC<{
   return (
     <div className="max-w-3xl mx-auto space-y-8">
       {/* Institute Selection */}
-      <div className="bg-card border border-subtle rounded-xl p-6 shadow-sm">
+      <div className="bg-card border border-subtle rounded-2xl p-6">
         <div className="flex items-center gap-3 mb-4">
           <Building2 className="text-brand" size={24} />
           <h2 className="text-lg font-bold text-primary flex-1">{t('importWizard.context.selectInstitution')}</h2>
@@ -316,7 +382,7 @@ const Step1ContextSelection: React.FC<{
                 <button
                   key={inst.id}
                   onClick={() => wizard.selectInstitute(inst.id)}
-                  className={`p-4 rounded-xl border-2 transition-all text-left flex flex-col justify-between ${wizard.selectedInstituteId === inst.id
+                  className={`p-4 rounded-xl border-2 transition-colors text-left flex flex-col justify-between ${wizard.selectedInstituteId === inst.id
                     ? 'border-brand bg-brand/10'
                     : 'border-subtle bg-subtle hover:bg-card-hover'
                     }`}
@@ -325,7 +391,7 @@ const Step1ContextSelection: React.FC<{
                     <div className="flex items-center justify-between gap-1 mb-1">
                       <span className="text-primary font-medium truncate">{inst.name}</span>
                       {inst.country && (
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${
+                        <span className={`text-xs font-bold px-1.5 py-0.5 rounded border shrink-0 ${
                           inst.country === 'FR'
                             ? 'bg-success/10 text-success border-success/20'
                             : 'bg-warning/10 text-warning border-warning/20'
@@ -341,7 +407,7 @@ const Step1ContextSelection: React.FC<{
 
               <button
                 onClick={() => setShowNewInstitute(true)}
-                className="p-4 rounded-xl border-2 border-dashed border-subtle hover:border-brand transition-all flex flex-col items-center justify-center text-secondary hover:text-brand"
+                className="p-4 rounded-xl border-2 border-dashed border-subtle hover:border-brand transition-colors flex flex-col items-center justify-center text-secondary hover:text-brand"
               >
                 <Plus size={24} />
                 <span className="text-sm mt-1">{t('importWizard.context.new')}</span>
@@ -355,11 +421,13 @@ const Step1ContextSelection: React.FC<{
               value={newInstituteName}
               onChange={e => setNewInstituteName(e.target.value)}
               placeholder={t('importWizard.context.institutionNamePlaceholder')}
+              aria-label={t('importWizard.context.institutionName')}
               className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:border-primary focus:ring-1 focus:ring-primary"
               autoFocus
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
+                aria-label={t('importWizard.context.institutionType')}
                 value={newInstituteType}
                 onChange={e => setNewInstituteType(e.target.value as InstituteType)}
                 className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:ring-primary focus:border-primary"
@@ -372,18 +440,19 @@ const Step1ContextSelection: React.FC<{
               </select>
 
               <select
+                aria-label={t('importWizard.context.institutionCountry')}
                 value={newInstituteCountry}
                 onChange={e => setNewInstituteCountry(e.target.value)}
                 className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:ring-primary focus:border-primary"
               >
-                {COUNTRY_OPTIONS.map(({ code, flag }) => (
-                  <option key={code} value={code}>{flag} {t(`importWizard.context.countries.${code}`)}</option>
+                {INSTITUTION_COUNTRIES.map(code => (
+                  <option key={code} value={code}>{t(`importWizard.context.countries.${code}`)}</option>
                 ))}
               </select>
             </div>
 
             {/* Foreign vs Domestic account indicator */}
-            {newInstituteCountry === 'FR' ? (
+            {declaresForeignAccounts && (newInstituteCountry === 'FR' ? (
               <div className="flex items-center gap-2.5 p-3 rounded-lg bg-success/10 border border-success/20 text-success text-xs font-medium">
                 <CheckCircle2 size={16} className="shrink-0" />
                 <span>{t('importWizard.context.domesticAccountBadge')}</span>
@@ -393,7 +462,7 @@ const Step1ContextSelection: React.FC<{
                 <Globe size={16} className="shrink-0" />
                 <span>{t('importWizard.context.foreignAccountBadge')}</span>
               </div>
-            )}
+            ))}
 
             <div className="flex gap-2">
               <Button onClick={handleCreateInstitute} disabled={!newInstituteName.trim()}>
@@ -409,7 +478,7 @@ const Step1ContextSelection: React.FC<{
 
       {/* Account Selection */}
       {wizard.selectedInstituteId && (
-        <div className="bg-card border border-subtle rounded-xl p-6 animate-fade-in shadow-sm">
+        <div className="bg-card border border-subtle rounded-2xl p-6 animate-fade-in">
           <div className="flex items-center gap-3 mb-4">
             <Wallet className="text-success" size={24} />
             <h2 className="text-lg font-bold text-primary">{t('importWizard.context.selectAccount')}</h2>
@@ -428,7 +497,7 @@ const Step1ContextSelection: React.FC<{
                       <button
                         key={acc.id}
                         onClick={() => wizard.selectAccount(acc.id)}
-                        className={`p-4 rounded-xl border-2 transition-all text-left ${wizard.selectedAccountId === acc.id
+                        className={`p-4 rounded-xl border-2 transition-colors text-left ${wizard.selectedAccountId === acc.id
                           ? 'border-success bg-success/10'
                           : 'border-subtle bg-subtle hover:bg-card-hover'
                           }`}
@@ -437,8 +506,8 @@ const Step1ContextSelection: React.FC<{
                         <span className="block text-xs text-secondary mt-1">
                           {acc.defaultCurrency} · {t(`importWizard.context.accountKinds.${fieldsToAccountKind(acc.type, acc.wrapperType)}`)}
                         </span>
-                        <span className="flex items-center gap-1.5 text-[11px] font-semibold text-tertiary mt-2">
-                          <KindIcon size={12} aria-hidden="true" /> {t(`importWizard.accountTakes.${kind}.short`)}
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-tertiary mt-2">
+                          <KindIcon size={14} aria-hidden="true" /> {t(`importWizard.accountTakes.${kind}.short`)}
                         </span>
                       </button>
                     );
@@ -460,6 +529,7 @@ const Step1ContextSelection: React.FC<{
                 value={newAccountName}
                 onChange={e => setNewAccountName(e.target.value)}
                 placeholder={t('importWizard.context.accountNamePlaceholder')}
+                aria-label={t('importWizard.context.accountName')}
                 className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:border-primary focus:ring-primary"
                 autoFocus
               />
@@ -474,11 +544,11 @@ const Step1ContextSelection: React.FC<{
                     onChange={e => setNewAccountKind(e.target.value as AccountKind)}
                     className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:ring-primary focus:border-primary"
                   >
-                    {ACCOUNT_KINDS.map(kind => (
+                    {accountKinds.map(kind => (
                       <option key={kind} value={kind}>{t(`importWizard.context.accountKinds.${kind}`)}</option>
                     ))}
                   </select>
-                  <p className="text-[11px] text-tertiary mt-1">{t('importWizard.context.accountKindHint')}</p>
+                  <p className="text-xs text-tertiary mt-1">{t('importWizard.context.accountKindHint')}</p>
                 </div>
                 <div>
                   <label htmlFor="new-account-currency" className="block text-xs font-medium text-secondary mb-1">
@@ -513,7 +583,7 @@ const Step1ContextSelection: React.FC<{
 
       {/* What a checking or savings account takes (Epic E52) */}
       {wizard.selectedAccountId && takes !== 'investment' && (
-        <div className="bg-card border border-subtle rounded-xl p-6 animate-fade-in shadow-sm space-y-4" aria-label={t('importWizard.accountTakes.title')} role="region">
+        <div className="bg-card border border-subtle rounded-2xl p-6 animate-fade-in space-y-4" aria-label={t('importWizard.accountTakes.title')} role="region">
           <div className="flex items-center gap-3">
             {takes === 'checking' ? <Landmark className="text-brand" size={24} /> : <PiggyBank className="text-brand" size={24} />}
             <h2 className="text-lg font-bold text-primary">{t(`importWizard.accountTakes.${takes}.title`)}</h2>
@@ -527,7 +597,7 @@ const Step1ContextSelection: React.FC<{
                   type="button"
                   aria-pressed={cashChoice === choice}
                   onClick={() => onCashChoice(choice)}
-                  className={`p-4 rounded-xl border-2 text-left transition-all ${cashChoice === choice ? 'border-brand bg-brand/10' : 'border-subtle bg-subtle hover:bg-card-hover'}`}
+                  className={`p-4 rounded-2xl border-2 text-left transition-colors ${cashChoice === choice ? 'border-brand bg-brand/10' : 'border-subtle bg-subtle hover:bg-card-hover'}`}
                 >
                   <span className="block font-semibold text-primary">{t(`importWizard.accountTakes.savings.${choice}`)}</span>
                   <span className="block text-xs text-secondary mt-1">{t(`importWizard.accountTakes.savings.${choice}Hint`)}</span>
@@ -540,22 +610,23 @@ const Step1ContextSelection: React.FC<{
 
       {/* Import Mode - investment and other accounts: trades and holdings */}
       {wizard.selectedAccountId && takes === 'investment' && (
-        <div className="bg-card border border-subtle rounded-xl p-6 animate-fade-in shadow-sm">
+        <div className="bg-card border border-subtle rounded-2xl p-6 animate-fade-in">
           <div className="flex items-center gap-3 mb-2">
             <FileText className="text-brand" size={24} />
             <h2 className="text-lg font-bold text-primary">{t('importWizard.mode.title')}</h2>
           </div>
           <p className="text-sm text-secondary mb-4">{t('importWizard.accountTakes.investment.body')}</p>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <button
-              onClick={() => wizard.setImportMode('history')}
-              className={`p-6 rounded-xl border-2 transition-all text-left ${wizard.importMode === 'history'
+              onClick={() => { setManualEntry(false); wizard.setImportMode('history'); }}
+              aria-pressed={!manualEntry && wizard.importMode === 'history'}
+              className={`p-6 rounded-xl border-2 transition-colors text-left ${!manualEntry && wizard.importMode === 'history'
                 ? 'border-brand bg-brand/10'
                 : 'border-subtle bg-subtle hover:bg-card-hover'
                 }`}
             >
-              <History className={wizard.importMode === 'history' ? 'text-brand' : 'text-secondary'} size={28} />
+              <History className={!manualEntry && wizard.importMode === 'history' ? 'text-brand' : 'text-secondary'} size={24} />
               <div className="mt-3">
                 <span className="text-primary font-bold">{t('importWizard.mode.historyTitle')}</span>
                 <p className="text-secondary text-sm mt-1">{t('importWizard.mode.historyDescription')}</p>
@@ -563,21 +634,37 @@ const Step1ContextSelection: React.FC<{
             </button>
 
             <button
-              onClick={() => wizard.setImportMode('snapshot')}
-              className={`p-6 rounded-xl border-2 transition-all text-left ${wizard.importMode === 'snapshot'
+              onClick={() => { setManualEntry(false); wizard.setImportMode('snapshot'); }}
+              aria-pressed={!manualEntry && wizard.importMode === 'snapshot'}
+              className={`p-6 rounded-xl border-2 transition-colors text-left ${!manualEntry && wizard.importMode === 'snapshot'
                 ? 'border-brand bg-brand/10'
                 : 'border-subtle bg-subtle hover:bg-card-hover'
                 }`}
             >
-              <Camera className={wizard.importMode === 'snapshot' ? 'text-brand' : 'text-secondary'} size={28} />
+              <Camera className={!manualEntry && wizard.importMode === 'snapshot' ? 'text-brand' : 'text-secondary'} size={24} />
               <div className="mt-3">
                 <span className="text-primary font-bold">{t('importWizard.mode.snapshotTitle')}</span>
                 <p className="text-secondary text-sm mt-1">{t('importWizard.mode.snapshotDescription')}</p>
               </div>
             </button>
+
+            <button
+              onClick={() => { setManualEntry(true); wizard.setImportMode('history'); }}
+              aria-pressed={manualEntry}
+              className={`p-6 rounded-xl border-2 transition-colors text-left ${manualEntry
+                ? 'border-brand bg-brand/10'
+                : 'border-subtle bg-subtle hover:bg-card-hover'
+                }`}
+            >
+              <PenLine className={manualEntry ? 'text-brand' : 'text-secondary'} size={24} />
+              <div className="mt-3">
+                <span className="text-primary font-bold">{t('importWizard.mode.manualTitle')}</span>
+                <p className="text-secondary text-sm mt-1">{t('importWizard.mode.manualDescription')}</p>
+              </div>
+            </button>
           </div>
 
-          {wizard.importMode === 'snapshot' && (
+          {!manualEntry && wizard.importMode === 'snapshot' && (
             <div className="mt-4 bg-warning/10 border border-warning/20 rounded-lg p-3 text-warning text-sm">
               <AlertTriangle size={16} className="inline mr-2" />
               {t('importWizard.mode.snapshotWarning')}
@@ -586,7 +673,7 @@ const Step1ContextSelection: React.FC<{
 
           {/* Cost basis method (applies to every position of the account) */}
           <fieldset className="mt-6">
-            <legend className="block text-xs font-bold text-secondary uppercase mb-2">{t('importWizard.costBasis.label')}</legend>
+            <legend className="block text-xs font-bold text-secondary mb-2">{t('importWizard.costBasis.label')}</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               {([
                 { method: 'WAC', titleKey: 'importWizard.costBasis.wac', hintKey: 'importWizard.costBasis.wacHint' },
@@ -596,7 +683,7 @@ const Step1ContextSelection: React.FC<{
                 return (
                   <label
                     key={option.method}
-                    className={`cursor-pointer rounded-xl border-2 p-4 transition-all focus-within:ring-2 focus-within:ring-primary ${selected
+                    className={`cursor-pointer rounded-xl border-2 p-4 transition-colors focus-within:ring-2 focus-within:ring-primary ${selected
                       ? 'border-brand bg-brand/10'
                       : 'border-subtle bg-subtle hover:bg-card-hover'}`}
                   >
@@ -619,16 +706,25 @@ const Step1ContextSelection: React.FC<{
             <p className="text-xs text-tertiary mt-1">{t('importWizard.costBasis.taxNote')}</p>
           </fieldset>
 
-          {/* Continue Button */}
-          <div className="mt-6 flex justify-end">
-            <Button
-              size="lg"
-              onClick={() => wizard.goToStep(2)}
-              disabled={!wizard.canProceedFromStep1}
-            >
-              {t('common:buttons.continue')} <ArrowRight size={18} className="ml-2" />
-            </Button>
-          </div>
+          {manualEntry && wizard.selectedAccount ? (
+            <ManualEntryForm
+              key={wizard.selectedAccount.id}
+              accountId={wizard.selectedAccount.id}
+              accountName={wizard.selectedAccount.name}
+              accountCurrency={wizard.selectedAccount.defaultCurrency || 'EUR'}
+            />
+          ) : (
+            /* Continue Button */
+            <div className="mt-6 flex justify-end">
+              <Button
+                size="lg"
+                onClick={() => wizard.goToStep(2)}
+                disabled={!wizard.canProceedFromStep1}
+              >
+                {t('common:buttons.continue')} <ArrowRight size={18} className="ml-2" />
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
@@ -693,9 +789,9 @@ const Step2FileUpload: React.FC<{ wizard: ReturnType<typeof useImportWizard> }> 
       <label
         onDrop={handleDrop}
         onDragOver={e => e.preventDefault()}
-        className="border-2 border-dashed border-subtle rounded-3xl p-16 flex flex-col items-center justify-center text-center hover:border-brand transition-colors cursor-pointer bg-card/50 group"
+        className="border-2 border-dashed border-subtle rounded-[20px] p-16 flex flex-col items-center justify-center text-center hover:border-brand transition-colors cursor-pointer bg-card/50 group"
       >
-        <Upload className="text-secondary group-hover:text-brand mb-4" size={48} />
+        <Upload className="text-secondary group-hover:text-brand mb-4" size={32} />
         <h3 className="text-xl font-medium text-primary mb-2">{t('importWizard.upload.dropTitle')}</h3>
         <p className="text-secondary text-sm">{t('importWizard.upload.dropSubtitle')}</p>
         <input
@@ -833,11 +929,15 @@ const Step4StagingArea: React.FC<{ wizard: ReturnType<typeof useImportWizard> }>
         preview={wizard.previewImportInstrumentIssues}
       />
 
+      {stagedTransactions.some(tx => tx.also?.length) && (
+        <p className="text-sm text-secondary">{t('importWizard.staging.readTogether')}</p>
+      )}
+
       {/* Staging Table */}
-      <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-sm">
+      <div className="bg-card border border-subtle rounded-xl overflow-hidden">
         <div className="max-h-[500px] overflow-y-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-subtle text-xs uppercase text-secondary sticky top-0 z-10">
+            <thead className="bg-subtle text-xs text-secondary sticky top-0 z-10">
               <tr>
                 <th className="px-4 py-3 w-24">{t('importWizard.staging.table.status')}</th>
                 <th className="px-4 py-3">{t('importWizard.staging.table.date')}</th>
@@ -856,19 +956,15 @@ const Step4StagingArea: React.FC<{ wizard: ReturnType<typeof useImportWizard> }>
             </tbody>
           </table>
         </div>
-        {pageCount > 1 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-subtle px-4 py-3 text-sm text-secondary">
-            <span>{t('importWizard.staging.pagination.range', { from: pageStart + 1, to: pageStart + pageRows.length, total: stagedTransactions.length })}</span>
-            <div className="flex gap-2">
-              <Button size="sm" variant="secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>
-                {t('importWizard.staging.pagination.previous')}
-              </Button>
-              <Button size="sm" variant="secondary" disabled={currentPage >= pageCount - 1} onClick={() => setPage(currentPage + 1)}>
-                {t('importWizard.staging.pagination.next')}
-              </Button>
-            </div>
-          </div>
-        )}
+        <Pager
+          page={currentPage}
+          pageCount={pageCount}
+          range={t('importWizard.staging.pagination.range', { from: pageStart + 1, to: pageStart + pageRows.length, total: stagedTransactions.length })}
+          previousLabel={t('importWizard.staging.pagination.previous')}
+          nextLabel={t('importWizard.staging.pagination.next')}
+          onChange={setPage}
+          className="border-t border-subtle px-4 py-3"
+        />
       </div>
     </div>
   );
@@ -879,13 +975,13 @@ const StatCard: React.FC<{ label: string; value: number; color: string }> = ({ l
     blue: 'text-brand',
     emerald: 'text-positive',
     amber: 'text-warning',
-    rose: 'text-negative',
+    rose: 'text-error',
     purple: 'text-accent-purple'
   };
 
   return (
-    <div className="bg-card border border-subtle rounded-xl p-4 shadow-sm">
-      <span className="text-xs font-bold text-secondary uppercase">{label}</span>
+    <div className="bg-card border border-subtle rounded-2xl p-4">
+      <span className="text-xs font-bold text-secondary">{label}</span>
       <div className={`text-2xl font-bold mt-1 ${colorClasses[color]}`}>{value}</div>
     </div>
   );
@@ -901,7 +997,7 @@ const StagingRow: React.FC<{
   const statusBadge = {
     valid: { icon: CheckCircle, color: 'text-positive', label: t('importWizard.staging.status.valid') },
     warning: { icon: AlertTriangle, color: 'text-warning', label: t('importWizard.staging.status.warning') },
-    error: { icon: AlertCircle, color: 'text-negative', label: t('importWizard.staging.status.error') },
+    error: { icon: AlertCircle, color: 'text-error', label: t('importWizard.staging.status.error') },
     duplicate: { icon: AlertTriangle, color: 'text-accent-purple', label: t('importWizard.staging.status.duplicate') }
   }[tx.status];
 
@@ -921,7 +1017,7 @@ const StagingRow: React.FC<{
             type="text"
             value={tx.parsed.transactionDate?.split('T')[0] || ''}
             onChange={e => wizard.updateRowField(tx.id, 'transactionDate', e.target.value)}
-            className="bg-subtle border border-primary text-primary rounded px-2 py-1 text-xs w-28 focus:ring-primary"
+            className="bg-subtle border border-primary text-primary rounded-sm px-2 py-1 text-xs w-28 focus:ring-primary"
           />
         ) : (
           <span className={`font-mono text-xs ${tx.errors.some(e => e.field === 'transactionDate') ? 'text-error' : 'text-primary'
@@ -937,7 +1033,7 @@ const StagingRow: React.FC<{
             type="text"
             value={tx.parsed.assetSymbol || ''}
             onChange={e => wizard.updateRowField(tx.id, 'assetSymbol', e.target.value)}
-            className="bg-subtle border border-primary text-primary rounded px-2 py-1 text-xs w-20 focus:ring-primary"
+            className="bg-subtle border border-primary text-primary rounded-sm px-2 py-1 text-xs w-20 focus:ring-primary"
           />
         ) : (
           <span className={`font-bold ${tx.errors.some(e => e.field === 'assetSymbol') ? 'text-error' : 'text-primary'
@@ -952,7 +1048,7 @@ const StagingRow: React.FC<{
             type="text"
             value={tx.parsed.amountPrimary || ''}
             onChange={e => wizard.updateRowField(tx.id, 'amountPrimary', e.target.value)}
-            className="bg-subtle border border-primary text-primary rounded px-2 py-1 text-xs w-24 text-right focus:ring-primary"
+            className="bg-subtle border border-primary text-primary rounded-sm px-2 py-1 text-xs w-24 text-right focus:ring-primary"
           />
         ) : (
           <span className={`font-mono ${tx.errors.some(e => e.field === 'amountPrimary') ? 'text-error' : 'text-primary'
@@ -963,6 +1059,14 @@ const StagingRow: React.FC<{
       </td>
       <td className="px-4 py-3 text-right font-mono text-secondary">
         {tx.parsed.quantity || t('importWizard.common.emptyValue')}
+        {movesBeside(tx).map((move, index) => {
+          const change = `${move.change} ${move.symbol}`;
+          return (
+            <span key={index} className="block text-xs text-tertiary whitespace-nowrap">
+              {move.isFee ? t('importWizard.staging.fee', { change }) : change}
+            </span>
+          );
+        })}
       </td>
       <td className="px-4 py-3">
         {tx.errors.length > 0 && (
@@ -998,7 +1102,7 @@ const StagingRow: React.FC<{
               <button
                 onClick={() => wizard.setRowResolution(tx.id, tx.resolution === 'import' ? 'skip' : 'import')}
                 className={`px-2 py-1 rounded text-xs ${tx.resolution === 'import'
-                  ? 'bg-brand text-white'
+                  ? 'bg-brand text-on-primary'
                   : 'bg-subtle text-secondary hover:bg-card-hover'
                   }`}
               >
@@ -1031,7 +1135,7 @@ const Step5Complete: React.FC<{ wizard: ReturnType<typeof useImportWizard> }> = 
   return (
     <div className="max-w-2xl mx-auto text-center space-y-8">
       <div className="w-20 h-20 bg-success/20 rounded-full flex items-center justify-center mx-auto">
-        <CheckCircle className="text-success" size={48} />
+        <CheckCircle className="text-success" size={32} />
       </div>
 
       <div>
@@ -1042,8 +1146,8 @@ const Step5Complete: React.FC<{ wizard: ReturnType<typeof useImportWizard> }> = 
       </div>
 
       {wizard.completedBatch && (
-        <div className="bg-card border border-subtle rounded-xl p-6 text-left">
-          <h3 className="text-sm font-bold text-secondary uppercase mb-4">{t('importWizard.complete.summaryTitle')}</h3>
+        <div className="bg-card border border-subtle rounded-2xl p-6 text-left">
+          <h3 className="text-sm font-bold text-secondary mb-4">{t('importWizard.complete.summaryTitle')}</h3>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between">
               <dt className="text-secondary">{t('importWizard.complete.batchId')}</dt>

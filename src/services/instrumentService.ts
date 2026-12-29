@@ -12,19 +12,25 @@
 
 import {
     AccountType,
+    AssetDetails,
+    RevaluationReminder,
     Instrument,
     InstrumentType,
     MarketIdentifier,
+    ValuationMode,
     VALID_FIAT_CURRENCIES,
     VALID_CRYPTO_SYMBOLS,
     ISIN_REGEX
 } from '../types';
-import { db, delay } from './db';
+import { INSTRUMENT_TYPES, instrumentTypeConfig } from '../constants/instrumentTypes';
+import { db, delay, instrumentKind, type InstrumentKind } from './db';
 import { validateISIN } from './core/validationService';
 import { portfolioService } from './portfolioService';
-import { taxService } from './fiscal/taxService';
 import { forgetCachedPrices } from './priceService';
-import { classifyAsset } from './assetClassifier';
+import { classifyAsset, defaultTypeForAccount } from './assetClassifier';
+import { isMarketValued, isValuationModeAllowed, valuationModeOf } from './portfolio/valuationMode';
+import { metalDetailsOf } from './portfolio/metalValuation';
+import { moveValuations } from './portfolio/valuationHistory';
 
 // ============================================================================
 // TYPES
@@ -108,6 +114,25 @@ function inferInstrumentType(hint: AssetHint): InstrumentType {
     return 'stock';
 }
 
+/**
+ * Whether a hint is about a coin or a listed security, when it tells: the two can share a symbol (an Ethereum fund is
+ * listed as ETH). Some brokers number coins with an XF code instead of an ISIN.
+ */
+function kindOfHint(hint: AssetHint): InstrumentKind | undefined {
+    if (hint.type) return instrumentKind(hint.type);
+    if (hint.network || hint.contractAddress || hint.coingeckoId) return 'coin';
+    if (hint.isin) return hint.isin.toUpperCase().startsWith('XF') ? 'coin' : 'security';
+    return instrumentKind(defaultTypeForAccount(hint.accountType, hint.instituteType));
+}
+
+/** The instrument a hint is about, among those already known. */
+function findKnownInstrument(hint: AssetHint, symbol: string, isin: string | undefined): Instrument | undefined {
+    const find = (kind?: InstrumentKind): Instrument | undefined => db.findInstrumentByMarketId({ isin, symbol, currencyCode: hint.currencyCode?.toUpperCase(), kind });
+    const kind = kindOfHint(hint);
+    // Nothing says which of the two it is: a securities account holds the security, if there is one
+    return kind ? find(kind) : (hint.accountType === 'investment' ? find('security') : undefined) ?? find();
+}
+
 // ============================================================================
 // MARKET-READINESS VALIDATION
 // ============================================================================
@@ -128,10 +153,8 @@ export function validateMarketReadiness(
         errors.push('Symbol is required for all instrument types');
     }
 
-    switch (type) {
-        case 'stock':
-        case 'etf':
-        case 'fund': {
+    switch (instrumentTypeConfig(type)?.identifiers) {
+        case 'security': {
             // ISIN OR (symbol + exchange) required
             const hasIsin = marketIdentifier.isin && ISIN_REGEX.test(marketIdentifier.isin);
             const hasSymbolAndExchange = marketIdentifier.symbol && marketIdentifier.exchange;
@@ -179,8 +202,7 @@ export function validateMarketReadiness(
             break;
         }
 
-        case 'bond':
-        case 'other': {
+        case 'best_effort': {
             // Best-effort — warn but don't error
             if (!marketIdentifier.isin && !marketIdentifier.exchange) {
                 warnings.push(`${type} instrument: ISIN or exchange recommended for market data`);
@@ -200,8 +222,6 @@ export function validateMarketReadiness(
 // EDITING: PATCH, INTEGRITY CHECKS, DUPLICATES
 // ============================================================================
 
-export const INSTRUMENT_TYPES: readonly InstrumentType[] = ['stock', 'etf', 'fund', 'crypto', 'cash', 'bond', 'other'];
-
 /** Fields of an instrument the user can change. `null` clears an optional field. */
 export interface InstrumentPatch {
     name?: string;
@@ -212,6 +232,12 @@ export interface InstrumentPatch {
     network?: string | null;
     contractAddress?: string | null;
     denominationCurrency?: string;
+    /** How the asset is valued; null goes back to the default of its type (E34, TGLA-275). */
+    valuationMode?: ValuationMode | null;
+    /** Facts the value is worked out from (metal weight…); null removes them (E34, TGLA-277). */
+    details?: AssetDetails | null;
+    /** The reminder to update the value; null goes back to the class default (E34, TGLA-282). */
+    revaluationReminder?: RevaluationReminder | null;
 }
 
 export type InstrumentIssueCode =
@@ -222,11 +248,14 @@ export type InstrumentIssueCode =
     | 'INSTRUMENT_CURRENCY_INVALID'
     | 'INSTRUMENT_DUPLICATE'
     | 'INSTRUMENT_MARKET_DATA_MISSING'
-    | 'INSTRUMENT_MANUAL_PRICE_ONLY';
+    | 'INSTRUMENT_MANUAL_PRICE_ONLY'
+    | 'INSTRUMENT_VALUATION_MODE_INVALID'
+    | 'INSTRUMENT_DETAILS_MISMATCH'
+    | 'INSTRUMENT_REFERENCE_DETAILS_MISSING';
 
 export interface InstrumentIssue {
     code: InstrumentIssueCode;
-    field: 'symbol' | 'type' | 'isin' | 'denominationCurrency' | 'marketData';
+    field: 'symbol' | 'type' | 'isin' | 'denominationCurrency' | 'marketData' | 'valuationMode' | 'details';
     severity: 'error' | 'warning' | 'info';
     params?: Record<string, string>;
 }
@@ -268,8 +297,20 @@ export function applyInstrumentPatch(current: Instrument, patch: InstrumentPatch
     const type = patch.type ?? current.type;
     if (type === 'cash') identifier.currencyCode = identifier.currencyCode || identifier.symbol;
 
+    // The mode: the one asked for (null: back to the type's default); a stored mode the new type does not allow is dropped
+    const askedMode = patch.valuationMode === undefined ? current.valuationMode : patch.valuationMode ?? undefined;
+    const keepMode = askedMode !== undefined && (patch.valuationMode !== undefined || isValuationModeAllowed(type, askedMode));
+    const { valuationMode: _previousMode, details: currentDetails, revaluationReminder: currentReminder, ...rest } = current;
+    const reminder = patch.revaluationReminder === undefined ? currentReminder : patch.revaluationReminder ?? undefined;
+    // Details belong to one class: changing the type drops those of the old one
+    const askedDetails = patch.details === undefined ? currentDetails : patch.details ?? undefined;
+    const keepDetails = askedDetails !== undefined && (patch.details !== undefined || detailsFitType(type, askedDetails));
+
     return {
-        ...current,
+        ...rest,
+        ...(keepMode ? { valuationMode: askedMode } : {}),
+        ...(keepDetails ? { details: askedDetails } : {}),
+        ...(reminder ? { revaluationReminder: reminder } : {}),
         name: clean(patch.name) ?? (patch.name !== undefined ? identifier.symbol : current.name),
         type,
         marketIdentifier: identifier,
@@ -290,6 +331,9 @@ export function findDuplicateInstruments(draft: Instrument, others: Instrument[]
         )
     );
 }
+
+/** Details describe one class of asset: metal details only on a precious metal. */
+export const detailsFitType = (type: InstrumentType, details: AssetDetails): boolean => details.kind === type;
 
 /** Integrity checks of an instrument as edited (pure, shown live in the editor). */
 export function validateInstrumentDraft(draft: Instrument, others: Instrument[]): InstrumentIssue[] {
@@ -320,7 +364,21 @@ export function validateInstrumentDraft(draft: Instrument, others: Instrument[])
         });
     }
 
-    if (draft.type === 'other') {
+    if (draft.valuationMode && INSTRUMENT_TYPES.includes(draft.type) && !isValuationModeAllowed(draft.type, draft.valuationMode)) {
+        issues.push({ code: 'INSTRUMENT_VALUATION_MODE_INVALID', field: 'valuationMode', severity: 'error', params: { mode: draft.valuationMode } });
+    }
+
+    if (draft.details && INSTRUMENT_TYPES.includes(draft.type) && !detailsFitType(draft.type, draft.details)) {
+        issues.push({ code: 'INSTRUMENT_DETAILS_MISMATCH', field: 'details', severity: 'error' });
+    }
+    if (valuationModeOf(draft) === 'reference' && !metalDetailsOf(draft)) {
+        issues.push({ code: 'INSTRUMENT_REFERENCE_DETAILS_MISSING', field: 'details', severity: 'warning' });
+    }
+
+    const draftMode = valuationModeOf(draft);
+    if (draftMode === 'reference' || draftMode === 'estimate') {
+        // Valued by a reference price or an estimate: nothing to look up for the asset itself, nothing to type either
+    } else if (!isMarketValued(draftMode)) {
         issues.push({ code: 'INSTRUMENT_MANUAL_PRICE_ONLY', field: 'marketData', severity: 'info' });
     } else if (INSTRUMENT_TYPES.includes(draft.type) && symbol && !validateMarketReadiness(draft.type, draft.marketIdentifier).isMarketReady) {
         issues.push({ code: 'INSTRUMENT_MARKET_DATA_MISSING', field: 'marketData', severity: 'warning' });
@@ -329,9 +387,9 @@ export function validateInstrumentDraft(draft: Instrument, others: Instrument[])
     return issues;
 }
 
-/** An "other" instrument has no market data to look up, so it is always ready. */
+/** An instrument not valued by the market has no market data to look up, so it is always ready. */
 export const isInstrumentMarketReady = (instrument: Instrument): boolean =>
-    instrument.type === 'other' || validateMarketReadiness(instrument.type, instrument.marketIdentifier).isMarketReady;
+    !isMarketValued(valuationModeOf(instrument)) || validateMarketReadiness(instrument.type, instrument.marketIdentifier).isMarketReady;
 
 /** What must be refreshed once an instrument changed (positions, tax summary, stale prices, groups). */
 async function afterInstrumentChange(opts: { forgetSymbols: string[]; renamed?: { from: string; to: string } }): Promise<void> {
@@ -348,7 +406,6 @@ async function afterInstrumentChange(opts: { forgetSymbols: string[]; renamed?: 
         }
     }
     await portfolioService.recalculatePositions();
-    taxService.clearCache();
 }
 
 /** Moves every transaction of `source` to `target`, completes the target's empty fields, removes `source`. */
@@ -380,6 +437,8 @@ function mergeInstrumentRecords(sourceId: string, targetId: string): Instrument 
             : tx
     ));
     db.saveInstruments(all.filter(i => i.id !== source.id).map(i => (i.id === target.id ? merged : i)));
+    // Its dated values follow it (TGLA-276)
+    moveValuations(source.id, target.id);
     return merged;
 }
 
@@ -410,7 +469,7 @@ export const instrumentService = {
      * Resolution order:
      * 1. Match by ISIN (most specific)
      * 2. Match by currencyCode (for cash)
-     * 3. Match by symbol (least specific)
+     * 3. Match by symbol (least specific): a coin and a listed security of the same symbol are two assets
      * 4. If no match → create new instrument
      *
      * No hardcoded lookup — all instruments come from prior imports
@@ -424,11 +483,7 @@ export const instrumentService = {
         const upperIsin = hint.isin?.toUpperCase().trim();
 
         // Try to find existing instrument
-        const existing = db.findInstrumentByMarketId({
-            isin: upperIsin,
-            symbol: upperSymbol,
-            currencyCode: hint.currencyCode?.toUpperCase()
-        });
+        const existing = findKnownInstrument(hint, upperSymbol, upperIsin);
 
         if (existing) {
             // Optionally enrich existing instrument with new data

@@ -1,0 +1,7 @@
+{
+  "id": "impot_revenu.calcul_revenus_imposables.deductions.abatpen.taux",
+  "values": {
+    "1943-01-01": 0.1
+  },
+  "lastValueStillValidOn": "2025-02-25"
+}

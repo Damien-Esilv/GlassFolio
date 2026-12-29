@@ -2,8 +2,10 @@ name: Deploy — Infra Services & Integrations (Supabase, Turnstile, Emails)
 
 on:
   push:
+    # One Supabase project serves the test sites and production, so the emails are published from both branches
     branches:
       - main
+      - develop
     paths:
       - 'supabase/templates/**'
       - 'scripts/lib/emailTemplates.mjs'
@@ -19,8 +21,8 @@ on:
         default: false
 
 concurrency:
-  group: deploy-infra-services-${{ github.ref }}
-  cancel-in-progress: true
+  group: deploy-infra-services
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -37,7 +39,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -64,6 +66,7 @@ jobs:
           fi
 
       - name: Deploy Cloudflare Turnstile anti-bot configuration to Supabase Auth
+        if: github.ref == 'refs/heads/main'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}

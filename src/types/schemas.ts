@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TRANSACTION_TYPES } from './domain';
 
 /**
  * GlassFolio Runtime Validation Schemas (Zod)
@@ -8,7 +9,7 @@ import { z } from 'zod';
 export const TransactionSchema = z.object({
   id: z.string().min(1),
   date: z.string().min(4),
-  type: z.enum(['Buy', 'Sell', 'Deposit', 'Withdrawal']),
+  type: z.enum(TRANSACTION_TYPES),
   instrument: z.string().default(''),
   symbol: z.string().default(''),
   amount: z.number().finite(),
@@ -45,6 +46,9 @@ export const FinancialGoalSchema = z.object({
 
 export type ValidatedFinancialGoal = z.infer<typeof FinancialGoalSchema>;
 
+const VALUATION_MODE_VALUES = ['market', 'reference', 'estimate', 'manual'] as const;
+type ValuationModeValue = typeof VALUATION_MODE_VALUES[number];
+
 export const PositionSchema = z.object({
   id: z.string().min(1),
   instrumentId: z.string().optional(),
@@ -60,10 +64,14 @@ export const PositionSchema = z.object({
   unrealizedPLPercent: z.number().finite(),
   currency: z.string().default('EUR'),
   type: z.string(),
+  /** How the position is valued (E34): without it, a real estate line would be read as market-priced */
+  valuationMode: z.enum(VALUATION_MODE_VALUES).optional(),
+  valuedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   source: z.string().optional(),
   bankName: z.string().optional(),
   accountId: z.string().optional(),
   accountName: z.string().optional(),
+  ledgerVersion: z.number().int().optional(),
 });
 
 export type ValidatedPosition = z.infer<typeof PositionSchema>;
@@ -93,6 +101,7 @@ export const AlertSchema = z.object({
   titleKey: z.string().optional(),
   messageKey: z.string().optional(),
   params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+  quickActions: z.array(z.enum(['revaluation_keep', 'revaluation_off'])).optional(),
 });
 
 export type ValidatedAlert = z.infer<typeof AlertSchema>;
@@ -159,10 +168,7 @@ export function repairTransaction(raw: unknown): ValidatedTransaction | null {
   const id = typeof item.id === 'string' && item.id.length > 0 ? item.id : `tx-repaired-${Date.now()}`;
   const date = typeof item.date === 'string' && item.date.length > 0 ? item.date : new Date().toISOString();
   
-  let type: 'Buy' | 'Sell' | 'Deposit' | 'Withdrawal' = 'Buy';
-  if (item.type === 'Sell' || item.type === 'Deposit' || item.type === 'Withdrawal') {
-    type = item.type;
-  }
+  const type = TRANSACTION_TYPES.find(known => known === item.type) ?? 'Buy';
 
   const amount = typeof item.amount === 'number' && Number.isFinite(item.amount) ? item.amount : 0;
   const price = typeof item.price === 'number' && Number.isFinite(item.price) ? item.price : 0;
@@ -223,10 +229,13 @@ export function repairPosition(raw: unknown): ValidatedPosition | null {
     unrealizedPLPercent,
     currency: typeof item.currency === 'string' && item.currency ? item.currency : 'EUR',
     type: typeof item.type === 'string' && item.type ? item.type : 'Equity',
+    valuationMode: VALUATION_MODE_VALUES.includes(item.valuationMode as ValuationModeValue) ? item.valuationMode as ValuationModeValue : undefined,
+    valuedAt: typeof item.valuedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.valuedAt) ? item.valuedAt : undefined,
     source: typeof item.source === 'string' ? item.source : undefined,
     bankName: typeof item.bankName === 'string' ? item.bankName : undefined,
     accountId: typeof item.accountId === 'string' ? item.accountId : undefined,
     accountName: typeof item.accountName === 'string' ? item.accountName : undefined,
+    ledgerVersion: Number.isInteger(item.ledgerVersion) ? item.ledgerVersion as number : undefined,
   };
 
   const finalCheck = safeParsePosition(repaired);

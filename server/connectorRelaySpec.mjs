@@ -27,7 +27,7 @@ const isFigiJobList = (body) =>
       Object.keys(job).every((key) => ['idType', 'idValue', 'exchCode', 'currency', 'marketSecDes'].includes(key)),
   );
 
-const SOLANA_METHODS = new Set(['getBalance', 'getTokenAccountsByOwner']);
+const SOLANA_METHODS = new Set(['getBalance', 'getTokenAccountsByOwner', 'getSignaturesForAddress', 'getTransaction']);
 
 const isSolanaCall = (call) =>
   isPlainObject(call) &&
@@ -37,7 +37,7 @@ const isSolanaCall = (call) =>
   call.params.length <= 3 &&
   (typeof call.id === 'number' || typeof call.id === 'string');
 
-/** Read-only Solana RPC calls (balances), alone or in a batch of at most 20. */
+/** Read-only Solana RPC calls (balances and transactions), alone or in a batch of at most 20. */
 const isSolanaRpc = (body) =>
   isSolanaCall(body) || (Array.isArray(body) && body.length > 0 && body.length <= 20 && body.every(isSolanaCall));
 

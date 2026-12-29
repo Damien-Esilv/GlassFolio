@@ -1,0 +1,132 @@
+{
+    "title": "Projection du patrimoine",
+    "subtitle": "Ce que votre portefeuille et votre épargne mensuelle pourraient devenir dans 5 à 30 ans, après frais et impôts, selon où vous investissez.",
+    "loading": "Préparation de la projection…",
+    "assumptions": {
+        "title": "Vos hypothèses",
+        "usePortfolio": "Utiliser mon portefeuille ({{value}})",
+        "initial": "Patrimoine de départ",
+        "monthly": "Versement mensuel",
+        "inflation": "Inflation par an",
+        "wrapperAge": "Ancienneté de l’enveloppe",
+        "realTerms": "Afficher en euros d’aujourd’hui",
+        "initialInfo": "Ce qui est déjà investi aujourd’hui. Par défaut, la valeur de votre portefeuille.",
+        "years": "Durée",
+        "inflationInfo": "Sert à afficher les montants en euros d’aujourd’hui. 2 % est l’objectif de moyen terme de la BCE.",
+        "wrapperAgeInfo": "Âge actuel de votre PEA ou de votre assurance vie. Un PEA de plus de 5 ans et une assurance vie de plus de 8 ans sont moins imposés au retrait.",
+        "unitYears": "ans"
+    },
+    "scenarios": {
+        "title": "Scénarios à comparer",
+        "groups": {
+            "mine": "Votre patrimoine",
+            "bank": "Offres bancaires types",
+            "profiles": "Profils de risque à bas coût"
+        },
+        "livret_a": {
+            "name": "Livret A"
+        },
+        "fonds_euros": {
+            "name": "Fonds euros"
+        },
+        "bank_cautious": {
+            "name": "Gestion pilotée bancaire prudente"
+        },
+        "bank_balanced": {
+            "name": "Gestion pilotée bancaire équilibrée"
+        },
+        "bank_dynamic": {
+            "name": "Gestion pilotée bancaire dynamique"
+        },
+        "my_allocation": {
+            "name": "Mon patrimoine"
+        },
+        "profilesHint": "Chaque profil est comparé à la gestion pilotée bancaire de même risque. Plus il y a d’actions, plus le rendement attendu est élevé, et plus les baisses en cours de route sont fortes.",
+        "profile_cautious": {
+            "name": "Profil prudent",
+            "mix": "20 % actions, 50 % fonds euros, 30 % monétaire · assurance vie en ligne"
+        },
+        "profile_balanced": {
+            "name": "Profil équilibré",
+            "mix": "50 % actions, 35 % obligations, 15 % fonds euros · assurance vie en ligne"
+        },
+        "profile_dynamic": {
+            "name": "Profil dynamique",
+            "mix": "85 % actions, 10 % obligations, 5 % crypto · PEA"
+        }
+    },
+    "wrappers": {
+        "pea": "PEA",
+        "cto": "Compte-titres (CTO)",
+        "life_insurance": "Assurance vie",
+        "savings_account": "Livret défiscalisé"
+    },
+    "chart": {
+        "title": "Valeur nette dans le temps",
+        "hint": "Après frais et après l’impôt dû si tout était retiré cette année-là. En pointillés : vos versements.",
+        "hintReal": "En euros d’aujourd’hui : après frais, impôts et inflation. En pointillés : vos versements.",
+        "contributed": "Versé",
+        "year_one": "Après {{count}} an",
+        "year_other": "Après {{count}} ans",
+        "yearShort_one": "{{count}} an",
+        "yearShort_other": "{{count}} ans"
+    },
+    "table": {
+        "title": "Valeur nette par horizon",
+        "scenario": "Scénario",
+        "return": "Rendement %/an",
+        "fees": "Frais %/an",
+        "horizon_one": "{{count}} an",
+        "horizon_other": "{{count}} ans",
+        "contributed": "Versé",
+        "note": "Rendements avant frais. Sous chaque valeur : l’écart avec {{name}}, le premier scénario du tableau. Modifiez n’importe quel chiffre pour tester votre cas.",
+        "reference": "Référence"
+    },
+    "disclaimer": "Une simulation, ni une prévision ni un conseil en investissement : les rendements sont des hypothèses et les performances passées ne préjugent pas des performances futures. La fiscalité suit les règles françaises actuelles (PFU, PEA, assurance vie pour une personne seule).",
+    "retirement": {
+        "title": "Quand pourriez-vous partir à la retraite ?",
+        "hint": "Le premier âge auquel votre épargne, après impôts et en euros d’aujourd’hui, vous verse le revenu souhaité. La pension ne compte qu’à partir de l’âge où elle commence.",
+        "currentAge": "Votre âge",
+        "income": "Revenu mensuel souhaité (€ d’aujourd’hui)",
+        "pension": "Pension mensuelle attendue (€ d’aujourd’hui)",
+        "pensionAge": "Début de la pension",
+        "withdrawalRate": "Retrait annuel",
+        "age_one": "À {{age}} ans, dans {{count}} an",
+        "age_other": "À {{age}} ans, dans {{count}} ans",
+        "already": "Déjà à portée",
+        "notBefore": "Pas avant {{age}} ans",
+        "capital": "Il faut {{needed}} · atteint {{reached}}",
+        "versus": "ans par rapport à {{name}}",
+        "note": "Capital nécessaire = (revenu − pension) × 12 ÷ taux de retrait. 4 % est la règle habituelle pour une retraite d’environ 30 ans ; prenez 3 à 3,5 % pour une retraite plus longue. Avant le début de la pension, l’épargne doit verser tout le revenu. Les versements continuent jusqu’à cet âge au même rythme. Une simulation, pas un conseil.",
+        "paramsTitle": "Votre situation",
+        "resultsTitle": "Âge de départ possible par scénario",
+        "unitAge": "ans",
+        "withdrawalInfo": "Part de l’épargne dépensée chaque année une fois à la retraite. 4 % est la règle habituelle."
+    },
+    "summary": {
+        "title_one": "Valeur nette dans {{count}} an",
+        "title_other": "Valeur nette dans {{count}} ans",
+        "passiveIncome": "soit un revenu passif d’environ <strong>{{amount}}</strong> par mois",
+        "scenario": "Scénario : {{name}}",
+        "initial": "Patrimoine initial",
+        "contributions": "Versements",
+        "gains": "Intérêts nets",
+        "futureValue": "Valeur future",
+        "gainPart": "Dont plus-value",
+        "netValue": "Valeur nette",
+        "monthlyIncome": "Revenu mensuel",
+        "incomeInfo": "Valeur nette × le taux de retrait annuel de la partie retraite ÷ 12."
+    },
+    "allocation": {
+        "title": "Répartition de votre patrimoine",
+        "hint": "Chaque classe d’actifs détenue, pondérée par son poids, donne le rendement de « Mon patrimoine ». Les performances passées ne sont pas utilisées : quelques bonnes ou mauvaises années disent peu de choses des vingt suivantes. Modifiez un rendement pour l’ajuster à votre avis.",
+        "empty": "Ajoutez des positions pour projeter votre propre répartition.",
+        "returnOf": "Rendement {{name}}",
+        "weight": "{{weight}} % · {{value}}",
+        "blended": "Rendement pondéré : {{value}} % par an avant frais",
+        "wrapper": "Enveloppe fiscale appliquée",
+        "reset": "Rendements par défaut"
+    },
+    "peaCap_one": "Un PEA accepte au plus {{cap}} de versements. Avec ces montants, le plafond est atteint après {{count}} an : la projection continue comme si c’était possible, mais en réalité le surplus devrait aller sur un autre compte (CTO ou assurance vie).",
+    "peaCap_other": "Un PEA accepte au plus {{cap}} de versements. Avec ces montants, le plafond est atteint après {{count}} ans : la projection continue comme si c’était possible, mais en réalité le surplus devrait aller sur un autre compte (CTO ou assurance vie)."
+}

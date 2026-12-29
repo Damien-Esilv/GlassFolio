@@ -7,7 +7,7 @@
  */
 
 export type DesktopPlatform = 'mac' | 'win' | 'linux';
-export type DesktopUpdateStatus = 'idle' | 'checking' | 'upToDate' | 'available' | 'downloading' | 'restarting' | 'error';
+export type DesktopUpdateStatus = 'idle' | 'checking' | 'upToDate' | 'available' | 'downloading' | 'ready' | 'restarting' | 'error';
 /** How the new version gets installed: by the app itself, by our own macOS swap, through the release page, or not at all. */
 export type DesktopUpdateStrategy = 'standard' | 'mac-guided' | 'manual' | 'disabled';
 
@@ -39,6 +39,8 @@ export interface GlassfolioDesktopApi {
     installUpdate: () => Promise<DesktopUpdateState>;
     openReleasePage: () => Promise<void>;
     setAutoUpdateCheck: (enabled: boolean) => Promise<boolean>;
+    /** Absent from the shells released before the coloured logo. */
+    setAppIcon?: (pngDataUrl: string) => Promise<boolean>;
     onUpdateState: (listener: (state: DesktopUpdateState) => void) => () => void;
 }
 
@@ -74,6 +76,11 @@ export async function openDesktopReleasePage(): Promise<void> {
 
 export async function setDesktopAutoUpdateCheck(enabled: boolean): Promise<boolean | null> {
     return api()?.setAutoUpdateCheck(enabled) ?? null;
+}
+
+/** Dock or taskbar icon while the app runs. False when there is no shell, or one that cannot change it. */
+export async function setDesktopAppIcon(pngDataUrl: string): Promise<boolean> {
+    return (await api()?.setAppIcon?.(pngDataUrl)) ?? false;
 }
 
 /** Subscribes to update progress pushed by the shell. Returns the unsubscribe function. */

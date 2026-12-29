@@ -4,9 +4,7 @@
  * collections from `db`, and keeps the artificial delay of the data layer.
  */
 import { db, delay } from '../db';
-import { appStorage } from '../storage/appStorage';
-import { utf8ByteLength, VAULT_MAX_RECORD_BYTES, VAULT_MAX_TOTAL_BYTES } from '../storage/vaultQuota';
-import { getDeploymentMode } from '../../config/deployment';
+import { vaultUsage } from '../storage/vaultUsage';
 import { currencyService } from '../currencyService';
 import { portfolioService } from '../portfolioService';
 import { instrumentService } from '../instrumentService';
@@ -29,6 +27,7 @@ import type {
 import { buildCashflowOperations, includedAccountIds, CASH_ACCOUNT_TYPES } from './operations';
 import { summarizeCashflow } from './aggregator';
 import { merchantKey } from './text';
+import { rentPayersOf } from '../portfolio/realEstate';
 import { addRecurringInterval, detectRecurringSeries, recurringOperationIds } from './recurring';
 import { budgetMonthBounds, currentBudgetMonth, resolvePeriod, type CashflowPeriodPreset } from './period';
 import { resolveCashflowCategory, topLevelCashflowCategoryId } from '../../constants/cashflowCategories';
@@ -115,6 +114,7 @@ async function loadOperations(currency: string): Promise<CashflowOperation[]> {
         institutes: db.getInstitutes(),
         settings: db.getCashflowSettings(),
         rules: db.getCashflowRules(),
+        rentPayers: rentPayersOf(db.getInstruments()),
         annotations: db.getCashflowAnnotations(),
         customCategories: db.getCashflowCategories(),
         rates,
@@ -443,25 +443,8 @@ export const cashflowService = {
             .map(a => ({ id: a.id, name: a.name, instituteName: institutes.get(a.instituteId), currency: a.defaultCurrency, included: included.has(a.id) }));
     },
 
-    /**
-     * How full the vault is, 0–1: the largest record against the 5 MB record limit, and online the
-     * whole vault against its 10 MB. Encrypted records are about 40 % larger than their content.
-     */
-    getVaultUsage: (): number => {
-        const ENCRYPTION_OVERHEAD = 1.4;
-        let total = 0;
-        let largest = 0;
-        for (const key of appStorage.keys()) {
-            if (!key.startsWith('glassfolio_')) continue;
-            const value = appStorage.getItem(key);
-            if (!value) continue;
-            const size = utf8ByteLength(value) * ENCRYPTION_OVERHEAD;
-            total += size;
-            largest = Math.max(largest, size);
-        }
-        const recordRatio = largest / VAULT_MAX_RECORD_BYTES;
-        return getDeploymentMode() === 'cloud' ? Math.max(recordRatio, total / VAULT_MAX_TOTAL_BYTES) : recordRatio;
-    },
+    /** How full the vault is, 0–1 (see `vaultUsage`). */
+    getVaultUsage: (): number => vaultUsage(),
 
     /** Owner id used for new cash flow records. */
     ownerId,

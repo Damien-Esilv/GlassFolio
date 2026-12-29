@@ -25,6 +25,8 @@ import type {
 /** Amount buckets of the distribution chart (euros or base currency units). */
 export const DISTRIBUTION_BOUNDS: readonly number[] = [0, 5, 10, 50, 100, 500, 1000];
 
+/** Income that comes without working for it: dividends, interest, rents and SCPI */
+const PASSIVE_CATEGORIES: ReadonlySet<string> = new Set(['investment_income', 'rental_income']);
 /** Flows under this share of the income are grouped into "others" in the Sankey. */
 const SANKEY_MIN_SHARE = 0.01;
 const SANKEY_MAX_DETAILS = 4;
@@ -110,14 +112,16 @@ function monthsOf(ops: readonly CashflowOperation[], options: SummaryOptions): C
     const lastDay = new Date(Date.parse(`${options.periodEnd}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
     const keys = monthRange(budgetMonthOf(options.trendStart ?? options.periodStart, startDay), budgetMonthOf(lastDay, startDay));
     const byMonth = new Map<string, CashflowMonth>(keys.map(month => [month, {
-        month, income: 0, expenses: 0, fixedExpenses: 0, variableExpenses: 0, savingsInvested: 0, available: 0, savingsRate: 0,
+        month, income: 0, rentalIncome: 0, expenses: 0, fixedExpenses: 0, variableExpenses: 0, savingsInvested: 0, available: 0, savingsRate: 0,
     }]));
     for (const op of ops) {
         if (!counts(op)) continue;
         const entry = byMonth.get(budgetMonthOf(op.date.slice(0, 10), startDay));
         if (!entry) continue;
-        if (op.categoryKind === 'income') entry.income += op.amount;
-        else if (op.categoryKind === 'savings') entry.savingsInvested -= op.amount;
+        if (op.categoryKind === 'income') {
+            entry.income += op.amount;
+            if (topLevelCashflowCategoryId(op.categoryId, options.customCategories ?? []) === 'rental_income') entry.rentalIncome += op.amount;
+        } else if (op.categoryKind === 'savings') entry.savingsInvested -= op.amount;
         else if (op.categoryKind === 'expense') {
             entry.expenses -= op.amount;
             if (options.recurringIds?.has(op.id)) entry.fixedExpenses -= op.amount;
@@ -130,6 +134,7 @@ function monthsOf(ops: readonly CashflowOperation[], options: SummaryOptions): C
         return {
             ...entry,
             income: round2(entry.income),
+            rentalIncome: round2(entry.rentalIncome),
             expenses: round2(entry.expenses),
             fixedExpenses: round2(entry.fixedExpenses),
             variableExpenses: round2(entry.variableExpenses),
@@ -412,7 +417,7 @@ export function summarizeCashflow(operations: readonly CashflowOperation[], opti
     const periodOps = operations.filter(op => inPeriod(op, options.periodStart, options.periodEnd));
     const totals = totalsOf(periodOps);
     const categories = categoriesOf(periodOps, operations, options);
-    const investmentIncome = categories.find(c => c.categoryId === 'investment_income')?.amount ?? 0;
+    const passiveIncome = categories.filter(c => PASSIVE_CATEGORIES.has(c.categoryId)).reduce((sum, { amount }) => sum + Math.max(0, amount), 0);
     const { buckets, weekdays } = distributionOf(periodOps, options.periodStart, options.periodEnd);
     return {
         periodStart: options.periodStart,
@@ -423,7 +428,7 @@ export function summarizeCashflow(operations: readonly CashflowOperation[], opti
         savingsInvested: round2(totals.savingsInvested),
         available: round2(totals.income - totals.expenses - totals.savingsInvested),
         savingsRate: savingsRateOf(totals.income, totals.expenses),
-        passiveCoverage: totals.expenses > 0 ? Math.max(0, investmentIncome) / totals.expenses : 0,
+        passiveCoverage: totals.expenses > 0 ? passiveIncome / totals.expenses : 0,
         months: monthsOf(operations, options),
         categories,
         sankey: buildSankey(periodOps, categories, options.customCategories ?? []),

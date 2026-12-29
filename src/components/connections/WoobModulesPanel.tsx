@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, ChevronRight, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 import Button from '../Button';
 import { woobClient, WoobError, type WoobModuleSource, type WoobStatus } from '../../services/connectors';
+import { formatLocalizedDate } from '../../utils/date';
 
 /** The worker restarts to load other modules: the status is read again after this delay. */
 const RESTART_DELAY_MS = 3_000;
@@ -24,7 +25,7 @@ export const WoobModulesPanel: React.FC<{ status: WoobStatus; onChanged: () => P
     const source: WoobModuleSource = status.modules ?? { channel: 'verified', active: 'verified' };
 
     const formatDate = (iso: string | null | undefined): string =>
-        iso ? new Date(iso).toLocaleDateString(i18n.language === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium' }) : '—';
+        formatLocalizedDate(iso, i18n.language === 'fr' ? 'fr-FR' : 'en-GB', { fallback: '—' });
 
     const run = async (action: () => Promise<WoobModuleSource>): Promise<void> => {
         setError('');
@@ -45,7 +46,7 @@ export const WoobModulesPanel: React.FC<{ status: WoobStatus; onChanged: () => P
     return (
         <details className="mt-6 border-t border-border pt-4 group">
             {/* The app's chevron instead of the browser's triangle */}
-            <summary className="flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-primary cursor-pointer select-none list-none rounded [&::-webkit-details-marker]:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <summary className="flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-primary cursor-pointer select-none list-none rounded-sm [&::-webkit-details-marker]:hidden focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
                 <ChevronRight size={16} className="text-tertiary transition-transform group-open:rotate-90" aria-hidden="true" />
                 {t('settings:connections.banks.modules.title')}
             </summary>
@@ -63,7 +64,7 @@ export const WoobModulesPanel: React.FC<{ status: WoobStatus; onChanged: () => P
                                     if (channel === 'latest') setConfirming(true);
                                     else void run(() => woobClient.setModules('verified'));
                                 }}
-                                className={`text-left rounded-lg border p-4 space-y-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${selected ? 'border-primary bg-subtle' : 'border-border hover:bg-card-hover'}`}>
+                                className={`text-left rounded-lg border p-4 space-y-2 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${selected ? 'border-primary bg-subtle' : 'border-border hover:bg-card-hover'}`}>
                                 <span className="flex items-center gap-2">
                                     <Icon size={16} className={channel === 'verified' ? 'text-positive' : 'text-warning'} aria-hidden="true" />
                                     <span className="font-medium text-primary flex-1">{t(`settings:connections.banks.modules.${channel}Title`)}</span>
@@ -115,7 +116,7 @@ export const WoobModulesPanel: React.FC<{ status: WoobStatus; onChanged: () => P
                         </p>
                         <label className="flex items-start gap-2 text-xs text-primary">
                             <input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)}
-                                className="mt-0.5 rounded border-subtle text-primary focus:ring-primary" />
+                                className="mt-0.5 rounded-sm border-subtle text-primary focus:ring-primary" />
                             <span>{t('settings:connections.banks.modules.accept')}</span>
                         </label>
                         <div className="flex flex-wrap gap-2">
@@ -129,7 +130,7 @@ export const WoobModulesPanel: React.FC<{ status: WoobStatus; onChanged: () => P
                     </div>
                 )}
                 {working && <p className="text-xs text-secondary" role="status">{t('settings:connections.banks.modules.working')}</p>}
-                {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+                {error && <p role="alert" className="text-xs text-error">{error}</p>}
             </div>
         </details>
     );

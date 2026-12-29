@@ -22,8 +22,13 @@ describe('No third-party code in the HTML shell (E31 supply chain)', () => {
   it('compiles Tailwind at build time', () => {
     const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf-8')) as { devDependencies: Record<string, string> };
     expect(pkg.devDependencies.tailwindcss).toBeDefined();
+    expect(pkg.devDependencies['@tailwindcss/postcss']).toBeDefined();
     const config = readFileSync(join(process.cwd(), 'tailwind.config.ts'), 'utf-8');
-    expect(config).toContain("darkMode: 'class'");
     expect(config).toContain("'./src/**/*.{ts,tsx}'");
+    // Tailwind 4: the stylesheet imports Tailwind, loads the derived config and keeps the class-based dark mode
+    const stylesheet = readFileSync(join(process.cwd(), 'src/index.css'), 'utf-8');
+    expect(stylesheet).toMatch(/@import ["']tailwindcss["'];/);
+    expect(stylesheet).toContain('@config "../tailwind.config.ts";');
+    expect(stylesheet).toContain('@custom-variant dark (&:is(.dark *));');
   });
 });

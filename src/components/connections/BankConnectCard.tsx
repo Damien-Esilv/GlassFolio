@@ -11,6 +11,7 @@ import { accountService, instituteService } from '../../services/instituteServic
 import {
     connectionService,
     newConnectionId,
+    operationsKind,
     reconnectBank,
     syncEngine,
     toExternalAccount,
@@ -28,7 +29,7 @@ import type { AccountChoice } from './accountChoices';
 import type { ExternalAccount, SafeConnection, SyncReport } from '../../types/connections';
 
 const inputClass = 'w-full bg-subtle border border-subtle text-primary text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5';
-const cardStyle = 'bg-card rounded-xl p-6 shadow-lg border border-border';
+const cardStyle = 'bg-card rounded-2xl p-6 border border-border';
 
 type Challenge = Extract<WoobLoginResult, { state: 'challenge' }>;
 
@@ -124,7 +125,7 @@ const ChallengePanel: React.FC<{
         );
     }
     return (
-        <form className="space-y-3 border border-border rounded-lg p-4" onSubmit={event => { event.preventDefault(); if (code.trim()) onAnswer(code.trim()); }}>
+        <form className="space-y-3 border border-border rounded-lg p-4" onSubmit={event => { event.preventDefault(); const answer = code.replace(/\s/g, ''); if (answer) onAnswer(answer); }}>
             <label htmlFor="bank-challenge-code" className="flex items-center gap-2 text-sm font-medium text-primary">
                 <KeyRound size={16} className="text-brand" aria-hidden="true" />
                 {challenge.mediumLabel
@@ -134,11 +135,11 @@ const ChallengePanel: React.FC<{
             {challenge.message && <p className="text-xs text-secondary">{challenge.message}</p>}
             {challenge.image && CHALLENGE_IMAGE.test(challenge.image) && (
                 <div className="space-y-1">
-                    <img src={challenge.image} alt={t('settings:connections.banks.challenge.imageAlt')} className="max-w-xs rounded border border-border bg-card" />
+                    <img src={challenge.image} alt={t('settings:connections.banks.challenge.imageAlt')} className="max-w-xs rounded-sm border border-border bg-card" />
                     <p className="text-xs text-tertiary">{t('settings:connections.banks.challenge.imageHelp')}</p>
                 </div>
             )}
-            <input id="bank-challenge-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={16} value={code}
+            <input id="bank-challenge-code" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={32} value={code}
                 onChange={event => setCode(event.target.value)} className={`${inputClass} font-mono max-w-xs`} />
             <div className="flex flex-wrap gap-2">
                 <Button type="submit" isLoading={working} disabled={working || !code.trim()}>{t('settings:connections.banks.challenge.submit')}</Button>
@@ -205,7 +206,7 @@ const BankPicker: React.FC<{
             {selected && showsChoice && <CheckCircle2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-positive" aria-hidden="true" />}
             {open && (
                 <ul id="bank-options" role="listbox" aria-label={t('settings:connections.banks.bank')}
-                    className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto rounded-lg border border-border bg-card shadow-lg py-1 animate-fade-in">
+                    className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto rounded-lg border border-border bg-card shadow-float py-1">
                     {matches.length === 0 ? (
                         <li className="px-3 py-2 text-xs text-tertiary">{t('settings:connections.banks.noMatch')}</li>
                     ) : matches.map((item, index) => (
@@ -240,7 +241,7 @@ const CredentialFields: React.FC<{ bank: WoobBankInfo; values: Record<string, st
                         <label key={field.id} htmlFor={id} className="flex items-center gap-2 text-sm text-primary md:col-span-2">
                             <input id={id} type="checkbox" checked={values[field.id] === 'true'}
                                 onChange={event => onChange(field.id, event.target.checked ? 'true' : 'false')}
-                                className="rounded border-subtle text-primary focus:ring-primary" />
+                                className="rounded-sm border-subtle text-primary focus:ring-primary" />
                             {label}
                         </label>
                     );
@@ -303,7 +304,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
 
     const [step, setStep] = useState<Step>({ name: 'credentials' });
     const [mappings, setMappings] = useState<Record<string, AccountMapping>>({});
-    // Read the operations of the checking and savings accounts (TGLA-254): on for a new bank
+    // Read the operations of the accounts (TGLA-254, TGLA-360): on for a new bank
     const [cashHistory, setCashHistory] = useState(true);
     const [working, setWorking] = useState(false);
     const [error, setError] = useState('');
@@ -427,7 +428,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
         const institute = async (): Promise<string> => {
             if (instituteId) return instituteId;
             const known = (await instituteService.getInstitutes()).find(item => item.type === 'bank' && item.name === bankName);
-            instituteId = (known ?? await instituteService.createInstitute({ name: bankName, type: 'bank' })).id;
+            instituteId = (known ?? await instituteService.createInstitute({ name: bankName, type: 'bank', country: 'FR' })).id;
             return instituteId;
         };
         const accountMap: Record<string, string> = {};
@@ -479,10 +480,10 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                     <AccountMappingEditor idPrefix="bank" accounts={accounts} mappings={mappings} accountChoices={accountChoices} showStartDate={false}
                         onChange={(externalId, patch) => setMappings(previous => ({ ...previous, [externalId]: { ...previous[externalId], ...patch } }))} />
                     <p className="text-xs text-tertiary">{t('settings:connections.banks.mappingHelp')}</p>
-                    {step.accounts.some(account => account.accountType === 'checking' || account.accountType === 'savings') && (
+                    {step.accounts.some(account => operationsKind({ type: account.accountType, wrapperType: account.wrapperType })) && (
                         <label className="flex items-start gap-2 text-xs text-secondary">
                             <input type="checkbox" checked={cashHistory} onChange={event => setCashHistory(event.target.checked)}
-                                className="mt-0.5 rounded border-subtle text-primary focus:ring-primary" />
+                                className="mt-0.5 rounded-sm border-subtle text-primary focus:ring-primary" />
                             <span>
                                 <span className="block text-primary font-medium">{t('settings:connections.banks.cashHistory.label')}</span>
                                 <span className="block text-tertiary">{t('settings:connections.banks.cashHistory.help')}</span>
@@ -523,7 +524,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                         <a href={local ? GITHUB_README_DOCKER_URL : DESKTOP_RELEASES_URL} target="_blank" rel="noopener noreferrer"
                             className="text-brand inline-flex items-center gap-1 text-sm">
                             {t(local ? 'settings:connections.banks.unavailable.localLink' : 'settings:connections.banks.unavailable.cloudLink')}
-                            <ExternalLink size={12} aria-hidden="true" />
+                            <ExternalLink size={14} aria-hidden="true" />
                         </a>
                     </div>
                 </div>
@@ -550,7 +551,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                                     <StatusBadge status={connection.lastStatus} />
                                 </div>
                                 {Object.keys(connection.accountMap).length > 0 && (
-                                    <LinkedAccounts accountMap={connection.accountMap} names={names} describeAccount={describeAccount} />
+                                    <LinkedAccounts accountMap={connection.accountMap} names={names} describeAccount={describeAccount} syncedAt={connection.lastSyncAt} />
                                 )}
                                 {connection.lastStatus === 'reauth_required' && !active && (
                                     <div className="flex flex-wrap items-center gap-3 text-sm text-primary bg-warning-subtle rounded-lg p-3">
@@ -578,7 +579,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                                             <p className="text-sm text-secondary" role="status">{t('settings:connections.banks.connecting', { bank: bankName })}</p>
                                         )}
                                         {flowFor(bankName)}
-                                        {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+                                        {error && <p role="alert" className="text-xs text-error">{error}</p>}
                                         {!working && step.name === 'credentials' && !askCredentials && (
                                             <Button size="sm" variant="ghost" onClick={cancel}>{t('common:buttons.close')}</Button>
                                         )}
@@ -586,7 +587,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                                 ) : (
                                     <>
                                         <SyncControls connection={connection} syncing={syncing === connection.id} disabled={syncing !== null || working}
-                                            keepHistoryChoice onSync={() => void onSync(connection)} onDelete={options => onDelete(connection.id, options)}>
+                                            onSync={() => void onSync(connection)} onDelete={options => onDelete(connection.id, options)}>
                                             {/* A fictitious demo bank has no session to reconnect nor accounts to list */}
                                             {!connection.publicParams.demo && (
                                                 <>
@@ -647,10 +648,10 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                             {bank && <CredentialFields bank={bank} values={values} onChange={(id, value) => setValues(previous => ({ ...previous, [id]: value }))} />}
                             <label className="flex items-start gap-2 text-xs text-secondary">
                                 <input type="checkbox" checked={acknowledged} onChange={event => setAcknowledged(event.target.checked)}
-                                    className="mt-0.5 rounded border-subtle text-primary focus:ring-primary" />
+                                    className="mt-0.5 rounded-sm border-subtle text-primary focus:ring-primary" />
                                 <span>{t('settings:connections.banks.acknowledge')}</span>
                             </label>
-                            {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+                            {error && <p role="alert" className="text-xs text-error">{error}</p>}
                             <div className="flex flex-wrap gap-2">
                                 <Button type="submit" isLoading={working} disabled={working || !bank}>{t('settings:connections.banks.connect')}</Button>
                                 <Button variant="ghost" disabled={working} onClick={cancel}>{t('common:buttons.cancel')}</Button>
@@ -661,7 +662,7 @@ export const BankConnectCard: React.FC<Props> = ({ connections, accountChoices, 
                     {step.name !== 'credentials' && (
                         <>
                             {flowFor(bank?.name ?? module)}
-                            {error && <p role="alert" className="text-xs text-negative">{error}</p>}
+                            {error && <p role="alert" className="text-xs text-error">{error}</p>}
                         </>
                     )}
                 </div>

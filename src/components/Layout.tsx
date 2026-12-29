@@ -3,10 +3,9 @@ import { getPriceSourceStatus } from '../services/priceService';
 import { yahooPausedUntil } from '../services/market/yahooClient';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, PieChart, ArrowRightLeft, Settings, Bell, Hexagon,
-  LogOut, User as UserIcon, ChevronDown, ChevronRight, Trophy, Briefcase, Menu, X, RefreshCw, BarChart3,
-  TrendingUp, Receipt, Coins, Scale, FileText, BookOpen, Lightbulb, Sparkles, Lock,
-  PanelLeftClose, PanelLeftOpen, Wallet
+  LayoutDashboard, PieChart, ArrowRightLeft, Settings, Bell, LogOut, User as UserIcon, ChevronDown, ChevronRight, Trophy, Briefcase, Menu, X, RefreshCw, BarChart3,
+  TrendingUp, Telescope, Receipt, Coins, Scale, FileText, BookOpen, Lightbulb, MessageSquareText, Lock,
+  PanelLeftClose, PanelLeftOpen, Wallet, Landmark, ClipboardCheck
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -16,8 +15,10 @@ import { AIChatPanel } from './ai/AIChatPanel';
 import { useResizablePane } from '../hooks/useResizablePane';
 import { McpBridgeHost } from './mcp/McpBridgeHost';
 import { DesktopUpdatePrompt } from './desktop/DesktopUpdatePrompt';
+import { UpdatePill } from './updates/UpdatePill';
 import { ConnectionSyncHost } from './connections/ConnectionSyncHost';
 import { onAskAssistant } from '../services/ai/assistantRequests';
+import { ThemeCheatHost } from './settings/ThemeCheatHost';
 import { ConsentBanner } from './ConsentBanner';
 import { NotificationBellDropdown } from './notifications/NotificationBellDropdown';
 import { NotificationToastContainer } from './notifications/NotificationToastContainer';
@@ -28,10 +29,24 @@ import { VaultIntegrityNotice } from './security/VaultIntegrityNotice';
 import { PullToRefresh } from './ui/PullToRefresh';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { isLocalVaultUser } from '../services/security/accountIdentity';
+import { BrandMark } from './brand/BrandMark';
 
 interface LayoutProps {
   children: React.ReactNode;
 }
+
+/** Sidebar entry: the open page takes the theme's nav colour, the section it belongs to only a tint of it. */
+const NAV_STATE_CLASS = {
+  current: 'bg-nav-active border-nav-active text-nav-active font-semibold',
+  section: 'bg-nav-section border-nav-section text-primary font-semibold',
+  idle: 'border-transparent text-secondary hover:bg-subtle hover:text-primary',
+} as const;
+
+/** State of a section header: folded, it stands for the open page it hides. */
+const sectionState = (path: string, pathname: string, active: boolean, expanded: boolean): keyof typeof NAV_STATE_CLASS => {
+  if (!active) return 'idle';
+  return pathname === path || !expanded ? 'current' : 'section';
+};
 
 /**
  * Sidebar nav item. Kept at module level: declared inside Layout it was a new component type on every
@@ -46,24 +61,23 @@ const NavItem: React.FC<{
   collapsed?: boolean;
   /** Active on the path and every page below it (a section whose parts are tabs) */
   matchPrefix?: boolean;
-}> = ({ path, icon: Icon, name, indent = false, onClick, collapsed = false, matchPrefix = false }) => {
+  /** Active on pages whose path does not start with this one (a section on the icon rail) */
+  sectionActive?: boolean;
+}> = ({ path, icon: Icon, name, indent = false, onClick, collapsed = false, matchPrefix = false, sectionActive = false }) => {
   const { pathname } = useLocation();
-  const active = pathname === path || (matchPrefix && pathname.startsWith(`${path}/`));
+  const active = sectionActive || pathname === path || (matchPrefix && pathname.startsWith(`${path}/`));
   return (
     <Link
       to={path}
       onClick={onClick}
       title={name}
       aria-label={name}
-      className={`flex items-center gap-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+      aria-current={pathname === path ? 'page' : undefined}
+      className={`flex items-center gap-3 h-9 rounded-lg border text-sm transition-colors ${
         collapsed ? 'justify-center px-2' : `px-4 ${indent ? 'ml-6' : ''}`
-      } ${
-        active
-          ? 'bg-primary/10 text-primary font-semibold'
-          : 'text-secondary hover:bg-subtle hover:text-primary'
-      }`}
+      } ${NAV_STATE_CLASS[active ? 'current' : 'idle']}`}
     >
-      <Icon size={18} className="shrink-0" />
+      <Icon size={18} className={`shrink-0 ${active ? '' : 'text-tertiary'}`} />
       {!collapsed && <span className="truncate">{name}</span>}
     </Link>
   );
@@ -133,6 +147,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     typeof window !== 'undefined' && window.innerWidth > 0 ? window.innerWidth : 1440
   );
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const handleViewportResize = () => {
@@ -331,6 +346,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const isPortfolioActive = ['/portfolio', '/portfolio/summary', '/positions', '/transactions'].includes(location.pathname);
   const isAnalyticsActive = location.pathname.startsWith('/analytics');
   const isFiscaliteActive = location.pathname.startsWith('/tax');
+  const portfolioState = sectionState('/portfolio', location.pathname, isPortfolioActive, isPortfolioExpanded);
+  const analyticsState = sectionState('/analytics', location.pathname, isAnalyticsActive, isAnalyticsExpanded);
+  const fiscaliteState = sectionState('/tax', location.pathname, isFiscaliteActive, isFiscaliteExpanded);
 
   const handleLogout = () => {
     logout();
@@ -345,7 +363,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   // Sidebar content (shared between desktop and mobile)
   // A render function, not a component: a component declared here would be rebuilt on every render.
   const renderSidebarContent = (collapsed = false): React.ReactNode => (
-    <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+    <nav aria-label={t('navigation:mainMenu')} className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
       {/* 1. Dashboard */}
       <NavItem
         path="/"
@@ -363,30 +381,28 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           name={t('navigation:menu.portfolio')}
           onClick={() => setIsMobileMenuOpen(false)}
           collapsed
+          sectionActive={isPortfolioActive}
         />
       ) : (
         <div>
           <div
-            className={`flex items-center rounded-lg text-sm font-medium transition-all ${
-              isPortfolioActive
-                ? 'bg-primary/10 text-primary font-semibold'
-                : 'text-secondary hover:bg-subtle hover:text-primary'
-            }`}
+            className={`flex items-center rounded-lg border text-sm transition-colors ${NAV_STATE_CLASS[portfolioState]}`}
           >
             <Link
               to="/portfolio"
+              aria-current={location.pathname === '/portfolio' ? 'page' : undefined}
               onClick={() => {
                 setIsPortfolioExpanded(true);
                 setIsMobileMenuOpen(false);
               }}
-              className="flex items-center gap-3 flex-1 px-4 py-2.5"
+              className="flex items-center gap-3 flex-1 px-4 h-[34px]"
             >
               <Briefcase size={18} />
               {t('navigation:menu.portfolio')}
             </Link>
             <button
               onClick={() => setIsPortfolioExpanded(!isPortfolioExpanded)}
-              className="px-3 py-2.5 hover:text-primary"
+              className={`px-3 h-[34px] ${portfolioState === 'current' ? '' : 'text-tertiary hover:text-primary'}`}
               aria-label={t('navigation:toggleMenu', { menu: t('navigation:menu.portfolio') })}
             >
               {isPortfolioExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -394,7 +410,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
 
           {isPortfolioExpanded && (
-            <div className="mt-1 space-y-0.5 animate-in slide-in-from-top-2">
+            <div className="mt-0.5 space-y-0.5">
               <NavItem
                 path="/portfolio/summary"
                 icon={PieChart}
@@ -429,30 +445,28 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           name={t('navigation:menu.analytics')}
           onClick={() => setIsMobileMenuOpen(false)}
           collapsed
+          sectionActive={isAnalyticsActive}
         />
       ) : (
         <div>
           <div
-            className={`flex items-center rounded-lg text-sm font-medium transition-all ${
-              isAnalyticsActive
-                ? 'bg-primary/10 text-primary font-semibold'
-                : 'text-secondary hover:bg-subtle hover:text-primary'
-            }`}
+            className={`flex items-center rounded-lg border text-sm transition-colors ${NAV_STATE_CLASS[analyticsState]}`}
           >
             <Link
               to="/analytics"
+              aria-current={location.pathname === '/analytics' ? 'page' : undefined}
               onClick={() => {
                 setIsAnalyticsExpanded(true);
                 setIsMobileMenuOpen(false);
               }}
-              className="flex items-center gap-3 flex-1 px-4 py-2.5"
+              className="flex items-center gap-3 flex-1 px-4 h-[34px]"
             >
               <BarChart3 size={18} />
               {t('navigation:menu.analytics')}
             </Link>
             <button
               onClick={() => setIsAnalyticsExpanded(!isAnalyticsExpanded)}
-              className="px-3 py-2.5 hover:text-primary"
+              className={`px-3 h-[34px] ${analyticsState === 'current' ? '' : 'text-tertiary hover:text-primary'}`}
               aria-label={t('navigation:toggleMenu', { menu: t('navigation:menu.analytics') })}
             >
               {isAnalyticsExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -460,7 +474,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
 
           {isAnalyticsExpanded && (
-            <div className="mt-1 space-y-0.5 animate-in slide-in-from-top-2">
+            <div className="mt-0.5 space-y-0.5">
               <NavItem
                 path="/analytics/performance"
                 icon={TrendingUp}
@@ -482,6 +496,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 indent
                 onClick={() => setIsMobileMenuOpen(false)}
               />
+              <NavItem
+                path="/analytics/projection"
+                icon={Telescope}
+                name={t('navigation:menu.projection')}
+                indent
+                onClick={() => setIsMobileMenuOpen(false)}
+              />
             </div>
           )}
         </div>
@@ -497,6 +518,15 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         matchPrefix
       />
 
+      {/* 3c. Loans (Epic E09) */}
+      <NavItem
+        path="/liabilities"
+        icon={Landmark}
+        name={t('navigation:menu.liabilities')}
+        onClick={() => setIsMobileMenuOpen(false)}
+        collapsed={collapsed}
+      />
+
       {/* 4. Fiscalité Section */}
       {collapsed ? (
         <NavItem
@@ -505,30 +535,28 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           name={t('navigation:menu.fiscalite')}
           onClick={() => setIsMobileMenuOpen(false)}
           collapsed
+          sectionActive={isFiscaliteActive}
         />
       ) : (
         <div>
           <div
-            className={`flex items-center rounded-lg text-sm font-medium transition-all ${
-              isFiscaliteActive
-                ? 'bg-primary/10 text-primary font-semibold'
-                : 'text-secondary hover:bg-subtle hover:text-primary'
-            }`}
+            className={`flex items-center rounded-lg border text-sm transition-colors ${NAV_STATE_CLASS[fiscaliteState]}`}
           >
             <Link
               to="/tax"
+              aria-current={location.pathname === '/tax' ? 'page' : undefined}
               onClick={() => {
                 setIsFiscaliteExpanded(true);
                 setIsMobileMenuOpen(false);
               }}
-              className="flex items-center gap-3 flex-1 px-4 py-2.5"
+              className="flex items-center gap-3 flex-1 px-4 h-[34px]"
             >
               <Scale size={18} />
               {t('navigation:menu.fiscalite')}
             </Link>
             <button
               onClick={() => setIsFiscaliteExpanded(!isFiscaliteExpanded)}
-              className="px-3 py-2.5 hover:text-primary"
+              className={`px-3 h-[34px] ${fiscaliteState === 'current' ? '' : 'text-tertiary hover:text-primary'}`}
               aria-label={t('navigation:toggleMenu', { menu: t('navigation:menu.fiscalite') })}
             >
               {isFiscaliteExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -536,7 +564,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
 
           {isFiscaliteExpanded && (
-            <div className="mt-1 space-y-0.5 animate-in slide-in-from-top-2">
+            <div className="mt-0.5 space-y-0.5">
+              <NavItem
+                path="/tax/prepare"
+                icon={ClipboardCheck}
+                name={t('navigation:menu.taxPrepare')}
+                indent
+                onClick={() => setIsMobileMenuOpen(false)}
+              />
               <NavItem
                 path="/tax/declaration"
                 icon={FileText}
@@ -584,6 +619,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         } as React.CSSProperties
       }
     >
+      {/* First stop of the Tab key: past the menu, straight to the page (TGLA-425) */}
+      <a
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          mainRef.current?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-card focus:text-primary focus:border focus:border-strong"
+      >
+        {t('navigation:skipToContent')}
+      </a>
+
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div
@@ -596,13 +643,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <aside
         data-testid="desktop-sidebar"
         data-collapsed={String(isSidebarCollapsed)}
-        className={`hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-[var(--gf-sidebar-w)] ${
+        className={`hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-(--gf-sidebar-w) ${
           leftResize.isResizing ? 'transition-none' : 'transition-[width] duration-200'
         } bg-card border-r border-subtle z-30`}
       >
         {/* Logo & Toggle */}
         <div
-          className={`h-16 flex items-center border-b border-subtle transition-all ${
+          className={`h-16 flex items-center border-b border-subtle transition-colors ${
             isSidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4'
           }`}
         >
@@ -611,11 +658,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             className="flex items-center gap-3 hover:opacity-90 transition-opacity"
             title={t('navigation:brandName')}
           >
-            <div className="w-8 h-8 bg-brand-static rounded-lg flex items-center justify-center transform rotate-45 shrink-0">
-              <div className="transform -rotate-45 text-white font-bold text-lg">
-                <Hexagon size={20} fill="currentColor" />
-              </div>
-            </div>
+            <BrandMark size="md" />
             {!isSidebarCollapsed && (
               <span className="text-xl font-bold tracking-tight truncate">
                 {t('navigation:brandName')}
@@ -642,7 +685,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           data-testid="sidebar-resize-handle"
           aria-label={t('navigation:resizeSidebar')}
           title={t('navigation:resizeSidebar')}
-          className="hidden md:flex items-center justify-center absolute inset-y-0 -right-1.5 w-3 cursor-col-resize z-40 group focus:outline-none"
+          className="hidden md:flex items-center justify-center absolute inset-y-0 -right-1.5 w-3 cursor-col-resize z-40 group focus:outline-hidden"
         >
           <span
             className={`h-full w-0.5 transition-colors ${
@@ -656,18 +699,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Sidebar - Mobile (Slide in) */}
       <aside
-        className={`fixed inset-y-0 left-0 w-64 bg-card border-r border-subtle z-50 transform transition-transform duration-200 md:hidden ${
+        className={`fixed inset-y-0 left-0 w-64 bg-card border-r border-subtle shadow-float z-50 transform transition-transform duration-200 md:hidden ${
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Mobile Logo & Close */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-subtle">
           <Link to="/" className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-brand-static rounded-lg flex items-center justify-center transform rotate-45">
-              <div className="transform -rotate-45 text-white font-bold text-lg">
-                <Hexagon size={20} fill="currentColor" />
-              </div>
-            </div>
+            <BrandMark size="md" />
             <span className="text-xl font-bold tracking-tight">{t('navigation:brandName')}</span>
           </Link>
           <button
@@ -684,7 +723,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Main Content Area */}
       <div
-        className={`md:pl-[var(--gf-sidebar-w)] ${
+        className={`md:pl-(--gf-sidebar-w) ${
           leftResize.isResizing ? 'transition-none' : 'transition-[padding] duration-200'
         }`}
       >
@@ -713,45 +752,37 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             )}
 
 
-            {/* Live Price Freshness Badge & Refresh Button (Left Side) */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-subtle/60 border border-subtle text-xs">
-              {freshnessLabel ? (
-                <span className="flex items-center gap-1.5 text-tertiary text-[11px] font-medium">
-                  <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                  <span className="hidden sm:inline">{freshnessLabel}</span>
-                </span>
-              ) : (
-                <span className="flex items-center gap-1.5 text-tertiary text-[11px] font-medium">
-                  <span className="w-2 h-2 rounded-full bg-warning" />
-                  <span className="hidden sm:inline">{unavailableLabel}</span>
-                </span>
-              )}
-              <button
-                onClick={handleForceRefresh}
-                disabled={isRefreshingPrices}
-                className="p-1 text-secondary hover:text-brand transition-colors disabled:opacity-50"
-                title={t('dashboard:forceRefreshPrices')}
-                aria-label={t('dashboard:forceRefreshPrices')}
-              >
-                <RefreshCw size={13} className={isRefreshingPrices ? 'animate-spin' : ''} />
-              </button>
-            </div>
+            {/* Price refresh: one discreet round button; the dot says how fresh the prices are, the tooltip says when */}
+            <button
+              type="button"
+              onClick={handleForceRefresh}
+              disabled={isRefreshingPrices}
+              className="relative p-2 rounded-full text-tertiary hover:text-primary hover:bg-subtle transition-colors disabled:cursor-wait"
+              title={`${freshnessLabel ?? unavailableLabel} · ${t('dashboard:forceRefreshPrices')}`}
+              aria-label={`${t('dashboard:forceRefreshPrices')} (${freshnessLabel ?? unavailableLabel})`}
+              data-testid="refresh-prices-button"
+            >
+              <RefreshCw size={16} aria-hidden="true" className={isRefreshingPrices ? 'animate-spin' : ''} />
+              <span className={`absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full ${freshnessLabel ? 'bg-positive' : 'bg-warning'}`} aria-hidden="true" />
+            </button>
           </div>
 
           {/* Right Actions (AI Assistant + Notifications + Profile) */}
-          <div className="flex items-center gap-3 ml-auto">
+          <div className="flex items-center gap-2 sm:gap-3 ml-auto">
+            <UpdatePill />
             <button
               onClick={() => setAIChatOpenPersisted((prev) => !prev)}
               aria-pressed={isAIChatOpen}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-colors text-xs font-semibold ${
+              className={`flex items-center gap-2 h-8 px-3 rounded-lg border transition-colors text-sm ${
                 isAIChatOpen
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-primary/10 border-primary/25 text-primary hover:bg-primary/20'
+                  ? 'bg-subtle border-strong text-primary'
+                  : 'border-subtle text-secondary hover:bg-subtle hover:text-primary'
               }`}
               aria-label={t('ai:drawer.openButton')}
+              data-testid="ai-open-button"
               title={t('ai:drawer.title')}
             >
-              <Sparkles size={14} className={isAIChatOpen ? 'text-white' : 'text-primary'} />
+              <MessageSquareText size={16} aria-hidden="true" />
               <span className="hidden sm:inline">{t('ai:drawer.openButton')}</span>
             </button>
 
@@ -760,7 +791,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             {/* Lock Vault button */}
             <button
               onClick={handleLockVault}
-              className="p-2 text-secondary hover:bg-subtle hover:text-primary rounded-full transition-colors relative"
+              className="p-2 text-secondary hover:bg-subtle hover:text-primary rounded-lg transition-colors relative"
               title={t('security:header.lockVaultTooltip')}
               aria-label={t('security:lockScreen.lockVault')}
             >
@@ -782,7 +813,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
               {/* Dropdown Box */}
               {isUserMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-card rounded-xl border border-subtle shadow-xl py-2 animate-in fade-in slide-in-from-top-2 z-50">
+                <div className="absolute right-0 mt-2 w-56 bg-card rounded-xl border border-subtle shadow-float py-2 animate-menu-in z-50">
                   <div className="px-4 py-3 border-b border-subtle mb-1">
                     <p className="text-sm font-medium">{user.name}</p>
                     <p className="text-xs text-secondary truncate">
@@ -840,11 +871,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         {/* Main Content (shifts smoothly left when the right AI side panel is open) */}
         <div
           data-testid="main-content-shell"
-          className={`${isAIChatOpen ? 'lg:pr-[var(--gf-ai-panel-w)]' : ''} ${
+          className={`${isAIChatOpen ? 'lg:pr-(--gf-ai-panel-w)' : ''} ${
             isAnyResizing ? 'transition-none' : 'transition-[padding] duration-200'
           }`}
         >
-          <main className="p-4 md:p-6 lg:p-8">
+          <main id="main-content" ref={mainRef} tabIndex={-1} className="p-4 md:p-6 lg:p-8 outline-hidden">
             <LocalPersistenceNotice />
             <CloudSyncNotice />
             <VaultIntegrityNotice />
@@ -873,6 +904,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Automatic syncs of the connected sources, while this tab holds the unlocked vault (TGLA-221) */}
       <ConnectionSyncHost />
+
+      {/* The theme cheat code of the README (TGLA-371) */}
+      <ThemeCheatHost />
 
       {/* Real-time Floating Notification Toasts */}
       <NotificationToastContainer />

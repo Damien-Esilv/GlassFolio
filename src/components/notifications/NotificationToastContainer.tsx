@@ -5,10 +5,12 @@ import { X, ExternalLink, AlertTriangle, CheckCircle, Info, ShieldAlert } from '
 import { useData } from '../../context/DataContext';
 import { Alert, NotificationCategory } from '../../types';
 import { alertText } from '../../utils/alertText';
+import { AlertQuickActions } from './AlertQuickActions';
 
 function getToastIcon(type: string, category?: NotificationCategory) {
   if (category === 'security') {
-    return <ShieldAlert size={18} className="text-negative shrink-0" />;
+    const tone = type === 'error' ? 'text-error' : type === 'warning' ? 'text-warning' : 'text-brand';
+    return <ShieldAlert size={18} className={`${tone} shrink-0`} />;
   }
   switch (type) {
     case 'warning':
@@ -16,7 +18,7 @@ function getToastIcon(type: string, category?: NotificationCategory) {
     case 'success':
       return <CheckCircle size={18} className="text-positive shrink-0" />;
     case 'error':
-      return <ShieldAlert size={18} className="text-negative shrink-0" />;
+      return <ShieldAlert size={18} className="text-error shrink-0" />;
     default:
       return <Info size={18} className="text-primary shrink-0" />;
   }
@@ -38,7 +40,7 @@ const ToastItem: React.FC<{ alert: Alert; onDismiss: () => void }> = ({ alert, o
   return (
     <div
       role="status"
-      className="w-80 sm:w-96 bg-card border border-subtle shadow-2xl rounded-2xl p-4 flex items-start gap-3 animate-in slide-in-from-bottom-5 fade-in duration-200 pointer-events-auto"
+      className="w-80 sm:w-96 bg-card border border-subtle rounded-[20px] p-4 flex items-start gap-3 animate-menu-in pointer-events-auto shadow-float"
     >
       <div className="p-2 rounded-xl bg-subtle shrink-0">
         {getToastIcon(alert.type, alert.category)}
@@ -60,14 +62,15 @@ const ToastItem: React.FC<{ alert: Alert; onDismiss: () => void }> = ({ alert, o
         <p className="text-xs text-secondary mt-1 line-clamp-2">{alertText(alert, t).message}</p>
 
         {alert.actionUrl && (
-          <div className="mt-2 flex items-center justify-end">
+          <div className="mt-2 flex flex-wrap items-center justify-end gap-3">
+            <AlertQuickActions alert={alert} onDone={onDismiss} />
             <Link
               to={alert.actionUrl}
               onClick={onDismiss}
               className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
             >
               <span>{alert.actionLabelKey ? t(alert.actionLabelKey) : t('notifications:toast.viewAction')}</span>
-              <ExternalLink size={12} />
+              <ExternalLink size={14} />
             </Link>
           </div>
         )}

@@ -35,6 +35,7 @@ import {
 import { resolveStagedInstrument } from './importManager';
 import type { ImportInstrumentSummary } from './importManager';
 import { buildLedger, QTY_EPSILON } from '../portfolio/positionLedger';
+import { readSettledJournal } from '../portfolio/settledJournal';
 import { validateDate } from '../core/validationService';
 
 // ============================================================================
@@ -433,7 +434,8 @@ export async function getExistingPositions(accountId: string): Promise<ExistingP
 
     const transactions = db.getUnifiedTransactions().filter(tx => tx.accountId === accountId);
     const methodFor = () => db.getAccountById(accountId)?.costBasisMethod ?? 'WAC';
-    const ledger = buildLedger(transactions, { methodFor });
+    // With the money the operations moved: a snapshot is compared with what is left of it (TGLA-375)
+    const ledger = buildLedger(readSettledJournal(accountId), { methodFor });
 
     // Identity (symbol / ISIN / modes) per ledger key
     const identity = new Map<string, { assetSymbol?: string; assetIsin?: string; sourceModes: Set<ImportMode> }>();

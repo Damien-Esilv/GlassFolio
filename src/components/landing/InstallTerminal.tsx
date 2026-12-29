@@ -50,14 +50,14 @@ export const InstallTerminal: React.FC = () => {
   ];
 
   return (
-    <div ref={ref} className="landing-terminal rounded-2xl border border-strong shadow-2xl overflow-hidden">
+    <div ref={ref} className="landing-terminal rounded-2xl border border-strong overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-subtle bg-card">
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="w-2.5 h-2.5 rounded-full bg-negative opacity-70" />
+          <span className="w-2.5 h-2.5 rounded-full bg-error opacity-70" />
           <span className="w-2.5 h-2.5 rounded-full bg-warning opacity-70" />
           <span className="w-2.5 h-2.5 rounded-full bg-positive opacity-70" />
         </div>
-        <span className="text-[11px] font-semibold text-tertiary truncate">
+        <span className="text-xs font-semibold text-tertiary truncate">
           {t('landing:localCloud.terminal.title')}
         </span>
         <div className="flex items-center gap-1.5">
@@ -67,7 +67,7 @@ export const InstallTerminal: React.FC = () => {
               onClick={() => setRunId((id) => id + 1)}
               disabled={!isDone}
               aria-label={t('landing:localCloud.terminal.replay')}
-              className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-subtle transition-colors disabled:opacity-40 focus:outline-hidden focus:ring-2 focus:ring-primary"
             >
               <RotateCcw size={14} />
             </button>
@@ -79,7 +79,7 @@ export const InstallTerminal: React.FC = () => {
         </div>
       </div>
 
-      <div className="px-4 sm:px-5 py-5 font-mono text-[13px] leading-7 min-h-[15rem] overflow-x-auto">
+      <div className="px-4 sm:px-5 py-5 font-mono text-[13px] leading-7 min-h-60 overflow-x-auto">
         {/* Screen readers get the commands once, as plain text, instead of the typing effect. */}
         <p className="sr-only">{DOCKER_QUICKSTART_COMMANDS.join(' && ')}</p>
         <ol aria-hidden="true">

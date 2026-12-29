@@ -12,6 +12,10 @@ import { formatChartDate } from '../utils/date';
 import AnimatedCounter from '../components/AnimatedCounter';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING } from '../constants/animations';
 import { ASSET_CLASSES_CONFIG, isAssetClassMatch } from '../constants/assetClasses';
+import { MultiSelectDropdown } from '../components/ui/MultiSelectDropdown';
+import { CHART_BAR_CURSOR } from '../constants/themeTokens';
+import { CHART_AXIS_TICK } from '../constants/charts';
+import { chartAnimationActive } from '../services/preferences/motionPreferences';
 
 const RealizedUnrealizedPL: React.FC = () => {
    const { t } = useTranslation();
@@ -162,7 +166,7 @@ const RealizedUnrealizedPL: React.FC = () => {
       ];
    }, [realizedPL, unrealizedPL, plMode, t]);
 
-   const cardStyle = "rounded-2xl bg-card p-6 shadow-lg border border-border transition-all cursor-pointer";
+   const cardStyle = "rounded-2xl bg-card p-6 border border-border transition-colors cursor-pointer";
 
    return (
       <div className="space-y-8">
@@ -185,9 +189,9 @@ const RealizedUnrealizedPL: React.FC = () => {
                      <button
                         key={mode.id}
                         onClick={() => setPlMode(mode.id as 'ALL' | 'REALIZED' | 'UNREALIZED')}
-                        className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                        className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                            plMode === mode.id
-                              ? 'bg-card text-brand shadow-sm border border-subtle font-bold'
+                              ? 'bg-card text-brand border border-subtle font-bold'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -202,9 +206,9 @@ const RealizedUnrealizedPL: React.FC = () => {
                      <button
                         key={range}
                         onClick={() => setTimeRange(range)}
-                        className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                        className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                            timeRange === range
-                              ? 'bg-card text-brand shadow-sm border border-subtle font-bold'
+                              ? 'bg-card text-brand border border-subtle font-bold'
                               : 'text-secondary hover:text-primary'
                         }`}
                      >
@@ -220,10 +224,10 @@ const RealizedUnrealizedPL: React.FC = () => {
             {/* 1. Total P&L */}
             <div
                onClick={() => setPlMode('ALL')}
-               className={`${cardStyle} ${plMode === 'ALL' ? 'ring-2 ring-brand border-brand/50 shadow-brand/10' : 'hover:border-brand/40'}`}
+               className={`${cardStyle} ${plMode === 'ALL' ? 'ring-2 ring-brand border-brand/50' : 'hover:border-strong'}`}
             >
                <div className="flex items-center justify-between mb-2">
-                  <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:pl.totalPL')}</span>
+                  <span className="text-tertiary text-xs font-bold">{t('reports:pl.totalPL')}</span>
                   <Receipt size={18} className="text-brand" />
                </div>
                <div className="text-3xl font-extrabold text-primary">
@@ -235,13 +239,13 @@ const RealizedUnrealizedPL: React.FC = () => {
             {/* 2. Realized P&L */}
             <div
                onClick={() => setPlMode('REALIZED')}
-               className={`${cardStyle} ${plMode === 'REALIZED' ? 'ring-2 ring-accent-green border-accent-green/50 shadow-accent-green/10' : 'hover:border-accent-green/40'}`}
+               className={`${cardStyle} ${plMode === 'REALIZED' ? 'ring-2 ring-accent-green border-accent-green/50' : 'hover:border-accent-green/40'}`}
             >
                <div className="flex items-center justify-between mb-2">
-                  <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:pl.realizedPL')}</span>
-                  <CheckCircle2 size={18} className="text-accent-green" />
+                  <span className="text-tertiary text-xs font-bold">{t('reports:pl.realizedPL')}</span>
+                  <CheckCircle2 size={18} className="text-positive" />
                </div>
-               <div className={`text-3xl font-extrabold ${realizedPL < 0 ? 'text-accent-red' : 'text-accent-green'}`}>
+               <div className={`text-3xl font-extrabold ${realizedPL < 0 ? 'text-negative' : 'text-positive'}`}>
                   <AnimatedCounter value={realizedPL} currency={currency} locale={locale} />
                </div>
                <p className="text-tertiary text-xs mt-1">{t('reports:pl.realizedDesc')}</p>
@@ -250,59 +254,29 @@ const RealizedUnrealizedPL: React.FC = () => {
             {/* 3. Unrealized P&L */}
             <div
                onClick={() => setPlMode('UNREALIZED')}
-               className={`${cardStyle} ${plMode === 'UNREALIZED' ? 'ring-2 ring-brand border-brand/50 shadow-brand/10' : 'hover:border-brand/40'}`}
+               className={`${cardStyle} ${plMode === 'UNREALIZED' ? 'ring-2 ring-brand border-brand/50' : 'hover:border-strong'}`}
             >
                <div className="flex items-center justify-between mb-2">
-                  <span className="text-tertiary text-xs font-bold uppercase tracking-wider">{t('reports:pl.unrealizedPL')}</span>
+                  <span className="text-tertiary text-xs font-bold">{t('reports:pl.unrealizedPL')}</span>
                   <Clock size={18} className="text-brand" />
                </div>
-               <div className={`text-3xl font-extrabold ${unrealizedPL >= 0 ? 'text-accent-green' : 'text-accent-red'}`}>
+               <div className={`text-3xl font-extrabold ${unrealizedPL >= 0 ? 'text-positive' : 'text-negative'}`}>
                   <AnimatedCounter value={unrealizedPL} currency={currency} locale={locale} />
                </div>
                <p className="text-tertiary text-xs mt-1">{t('reports:pl.unrealizedDesc')}</p>
             </div>
          </div>
 
-         {/* Asset Class Filter */}
-         <div className="flex flex-wrap items-center gap-2 bg-subtle p-3 rounded-xl border border-subtle">
-            <span className="text-xs font-semibold text-tertiary mr-2">{t('portfolio:summary.assets')}:</span>
-            
-            {/* ALL Categories Button */}
-            <button
-               onClick={() => setSelectedCategories([])}
-               className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
-                  selectedCategories.length === 0
-                     ? 'bg-brand/10 text-brand border-brand/30 shadow-sm'
-                     : 'bg-card text-tertiary border-subtle hover:text-primary'
-               }`}
-            >
-               {t('reports:pl.filterAll')}
-            </button>
-
-            {ASSET_CLASSES_CONFIG.map((ac) => {
-               const isSelected = selectedCategories.includes(ac.id);
-               const label = t(`portfolio:categories.${ac.i18nKey}`, { defaultValue: ac.id });
-               return (
-                  <button
-                     key={ac.id}
-                     onClick={() => {
-                        if (isSelected) {
-                           setSelectedCategories(selectedCategories.filter(c => c !== ac.id));
-                        } else {
-                           setSelectedCategories([...selectedCategories, ac.id]);
-                        }
-                     }}
-                     className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
-                        isSelected
-                           ? 'bg-brand/10 text-brand border-brand/30 shadow-sm'
-                           : 'bg-card text-tertiary border-subtle hover:text-primary'
-                     }`}
-                  >
-                     {label}
-                  </button>
-               );
-            })}
-         </div>
+         {/* Asset Class Filter: ticked in a drop-down list */}
+         <MultiSelectDropdown
+            label={t('portfolio:summary.assets')}
+            allLabel={t('reports:pl.filterAll')}
+            options={ASSET_CLASSES_CONFIG.map(ac => ({ id: ac.id, label: t(`portfolio:categories.${ac.i18nKey}`, { defaultValue: ac.id }), color: ac.hex }))}
+            selected={selectedCategories}
+            onChange={setSelectedCategories}
+            className="w-full sm:w-80"
+            testId="pl-class-filter"
+         />
 
          {/* ROW 2: Periodic P&L Monthly Performance Bar Chart */}
          <div className={cardStyle}>
@@ -326,7 +300,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                            dataKey="name"
                            axisLine={false}
                            tickLine={false}
-                           tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 600 }}
+                           tick={CHART_AXIS_TICK}
                            interval="equidistantPreserveStart"
                            minTickGap={30}
                            dy={10}
@@ -334,18 +308,18 @@ const RealizedUnrealizedPL: React.FC = () => {
                         <YAxis
                            axisLine={false}
                            tickLine={false}
-                           tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                           tick={CHART_AXIS_TICK}
                            tickFormatter={(val) => `${val > 0 ? '+' : ''}${val}`}
                         />
-                        <Tooltip
+                        <Tooltip cursor={CHART_BAR_CURSOR}
                            content={({ active, payload }) => {
                               if (active && payload && payload.length) {
                                  const val = Number(payload[0].value);
                                  const item = payload[0].payload;
                                  return (
-                                    <div className="bg-card border border-border p-2.5 rounded-xl shadow-lg text-xs font-bold space-y-1">
+                                    <div className="bg-card border border-border p-2.5 rounded-xl text-xs font-bold space-y-1">
                                        <p className="text-tertiary font-normal">{item.name}</p>
-                                       <p className={val >= 0 ? 'text-accent-green' : 'text-accent-red'}>
+                                       <p className={val >= 0 ? 'text-positive' : 'text-negative'}>
                                           P&L: {val >= 0 ? '+' : ''}{formatCurrency(val, currency, locale)}
                                        </p>
                                     </div>
@@ -354,7 +328,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                               return null;
                            }}
                         />
-                        <Bar dataKey="pl" radius={[6, 6, 0, 0]} isAnimationActive={true} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
+                        <Bar dataKey="pl" radius={[7, 7, 2, 2]} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
                            {periodicPLData.map((entry, index) => (
                               <Cell
                                  key={`cell-${index}`}
@@ -375,7 +349,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                <h3 className="text-lg font-bold text-primary mb-4">{t('reports:pl.breakdownTitle')}</h3>
                {distributionData.every(d => d.value === 0) ? (
                   <div className="flex-1 flex flex-col items-center justify-center text-center py-10">
-                     <Receipt size={36} className="text-tertiary mb-2 opacity-50" />
+                     <Receipt size={32} className="text-tertiary mb-2 opacity-50" />
                      <p className="text-secondary text-xs font-semibold">{t('reports:pl.noPnLData')}</p>
                   </div>
                ) : (
@@ -387,10 +361,11 @@ const RealizedUnrealizedPL: React.FC = () => {
                                  data={distributionData}
                                  innerRadius={55}
                                  outerRadius={80}
-                                 paddingAngle={4}
+                                 paddingAngle={0}
                                  dataKey="value"
-                                 stroke="none"
-                                 isAnimationActive={true}
+                                 stroke="var(--bg-card)"
+                                 strokeWidth={distributionData.length > 1 ? 3 : 0}
+                                 isAnimationActive={chartAnimationActive()}
                                  animationDuration={ANIMATION_DURATION_MS}
                                  animationEasing={ANIMATION_EASING}
                               >
@@ -401,7 +376,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                            </PieChart>
                         </ResponsiveContainer>
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                           <span className="text-xs font-bold text-tertiary uppercase tracking-wider">{t('reports:pl.totalPL')}</span>
+                           <span className="text-xs font-bold text-tertiary">{t('reports:pl.totalPL')}</span>
                            <span className="text-sm font-bold text-primary">
                               {formatCurrency(totalPL, currency, locale, { maximumFractionDigits: 0 })}
                            </span>
@@ -443,24 +418,24 @@ const RealizedUnrealizedPL: React.FC = () => {
                               dataKey="symbol"
                               axisLine={false}
                               tickLine={false}
-                              tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 600 }}
+                              tick={CHART_AXIS_TICK}
                               dy={10}
                            />
                            <YAxis
                               axisLine={false}
                               tickLine={false}
-                              tick={{ fill: 'var(--text-tertiary)', fontSize: 11, fontWeight: 500 }}
+                              tick={CHART_AXIS_TICK}
                               tickFormatter={(val) => `${val > 0 ? '+' : ''}${val}`}
                            />
-                           <Tooltip
+                           <Tooltip cursor={CHART_BAR_CURSOR}
                               content={({ active, payload }) => {
                                  if (active && payload && payload.length) {
                                     const val = Number(payload[0].value);
                                     const item = payload[0].payload;
                                     return (
-                                       <div className="bg-card border border-border p-2.5 rounded-xl shadow-lg text-xs font-bold space-y-1">
+                                       <div className="bg-card border border-border p-2.5 rounded-xl text-xs font-bold space-y-1">
                                           <p className="text-primary">{item.symbol} - {item.instrument}</p>
-                                          <p className={val >= 0 ? 'text-accent-green' : 'text-accent-red'}>
+                                          <p className={val >= 0 ? 'text-positive' : 'text-negative'}>
                                              P&L: {val >= 0 ? '+' : ''}{formatCurrency(val, currency, locale)}
                                           </p>
                                        </div>
@@ -469,7 +444,7 @@ const RealizedUnrealizedPL: React.FC = () => {
                                  return null;
                               }}
                            />
-                           <Bar dataKey="pl" radius={[6, 6, 0, 0]} isAnimationActive={true} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
+                           <Bar dataKey="pl" radius={[7, 7, 2, 2]} isAnimationActive={chartAnimationActive()} animationDuration={ANIMATION_DURATION_MS} animationEasing={ANIMATION_EASING}>
                               {positionPLChartData.map((entry, index) => (
                                  <Cell
                                     key={`cell-${index}`}
@@ -489,7 +464,7 @@ const RealizedUnrealizedPL: React.FC = () => {
             {/* Top Gainers */}
             <div className={cardStyle}>
                <div className="flex items-center gap-2 mb-4">
-                  <TrendingUp size={20} className="text-accent-green" />
+                  <TrendingUp size={20} className="text-positive" />
                   <h3 className="text-lg font-bold text-primary">{t('reports:pl.topGainers')}</h3>
                </div>
                {topGainers.length === 0 ? (
@@ -505,8 +480,8 @@ const RealizedUnrealizedPL: React.FC = () => {
                                  <p className="text-tertiary text-xs truncate max-w-[150px]">{pos.instrument}</p>
                               </div>
                               <div className="text-right">
-                                 <p className="font-bold text-sm text-accent-green">+{formatCurrency(convertedPL, currency, locale)}</p>
-                                 <p className="text-xs font-semibold text-accent-green flex items-center justify-end gap-0.5">
+                                 <p className="font-bold text-sm text-positive">+{formatCurrency(convertedPL, currency, locale)}</p>
+                                 <p className="text-xs font-semibold text-positive flex items-center justify-end gap-0.5">
                                     <ArrowUpRight size={14} />+{pos.unrealizedPLPercent.toFixed(2)}%
                                  </p>
                               </div>
@@ -520,7 +495,7 @@ const RealizedUnrealizedPL: React.FC = () => {
             {/* Top Losers */}
             <div className={cardStyle}>
                <div className="flex items-center gap-2 mb-4">
-                  <TrendingDown size={20} className="text-accent-red" />
+                  <TrendingDown size={20} className="text-negative" />
                   <h3 className="text-lg font-bold text-primary">{t('reports:pl.topLosers')}</h3>
                </div>
                {topLosers.length === 0 ? (
@@ -536,8 +511,8 @@ const RealizedUnrealizedPL: React.FC = () => {
                                  <p className="text-tertiary text-xs truncate max-w-[150px]">{pos.instrument}</p>
                               </div>
                               <div className="text-right">
-                                 <p className="font-bold text-sm text-accent-red">{formatCurrency(convertedPL, currency, locale)}</p>
-                                 <p className="text-xs font-semibold text-accent-red flex items-center justify-end gap-0.5">
+                                 <p className="font-bold text-sm text-negative">{formatCurrency(convertedPL, currency, locale)}</p>
+                                 <p className="text-xs font-semibold text-negative flex items-center justify-end gap-0.5">
                                     <ArrowDownRight size={14} />{pos.unrealizedPLPercent.toFixed(2)}%
                                  </p>
                               </div>

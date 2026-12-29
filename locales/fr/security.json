@@ -80,7 +80,7 @@
         "scanQrSubtitle": "Scannez ce QR code avec votre application d'authentification (Google Authenticator, Authy, 1Password)",
         "manualSecretTitle": "Ou saisissez cette clé secrète manuellement :",
         "copySecret": "Copier la clé secrète",
-        "secretCopied": "Clé copiée !",
+        "secretCopied": "Clé copiée",
         "verifyTitle": "2. Vérifier le code à 6 chiffres",
         "verifySubtitle": "Saisissez le code à 6 chiffres affiché dans votre application d'authentification",
         "codePlaceholder": "000000",
@@ -89,7 +89,7 @@
         "backupTitle": "3. Codes de secours d'urgence",
         "backupSubtitle": "Conservez ces 10 codes d'urgence à usage unique. Chaque code ne peut servir qu'une seule fois si vous perdez l'accès à votre appareil.",
         "copyBackupCodes": "Copier tous les codes",
-        "codesCopied": "Codes copiés !",
+        "codesCopied": "Codes copiés",
         "downloadBackupCodes": "Télécharger .txt",
         "confirmBackupCheckbox": "J'ai sauvegardé ces codes de secours dans un endroit sûr",
         "finishEnrollment": "Finaliser la configuration 2FA",
@@ -203,6 +203,40 @@
             "info": "Information",
             "warning": "Avertissement",
             "critical": "Critique"
+        },
+        "events": {
+            "auth_login": "Connexion",
+            "vault_unlocked": "Coffre déverrouillé",
+            "vault_locked": "Coffre verrouillé",
+            "vault_created": "Coffre créé",
+            "vault_migrated": "Coffre migré",
+            "password_changed": "Mot de passe modifié",
+            "dek_rotated": "Clé de chiffrement renouvelée",
+            "vault_reset": "Coffre réinitialisé",
+            "totp_enabled": "Double authentification activée",
+            "totp_disabled": "Double authentification désactivée",
+            "passkey_registered": "Clé d’accès ajoutée",
+            "passkey_deleted": "Clé d’accès supprimée",
+            "secret_created": "Secret enregistré",
+            "secret_deleted": "Secret supprimé",
+            "login_failed": "Échec de connexion",
+            "lockout_triggered": "Connexion bloquée",
+            "oauth_google_login": "Connexion avec Google",
+            "email_verified": "E-mail vérifié",
+            "email_change_requested": "Changement d’e-mail demandé",
+            "email_change_completed": "E-mail modifié",
+            "recovery_key_used": "Clé de secours utilisée",
+            "recovery_key_rotated": "Nouvelle clé de secours",
+            "password_reset_requested": "Réinitialisation du mot de passe demandée",
+            "account_conflict_blocked": "Autre compte bloqué",
+            "antibot_blocked": "Tentative automatisée bloquée",
+            "totp_verified": "Code de double authentification accepté",
+            "passkey_authenticated": "Connexion par clé d’accès",
+            "connection_created": "Connexion bancaire ajoutée",
+            "connection_deleted": "Connexion bancaire supprimée",
+            "data_exported": "Données exportées",
+            "sessions_revoked": "Autres appareils déconnectés",
+            "new_device_sign_in": "Connexion depuis un nouvel appareil"
         }
     },
     "localPersistence": {
@@ -224,7 +258,11 @@
             },
             "legacyIgnored": {
                 "title": "Un autre coffre a été trouvé dans ce navigateur",
-                "description": "Ce navigateur contient encore un autre coffre que celui du serveur local. Le coffre du serveur est utilisé et la copie du navigateur n'a pas été touchée. Exportez-la depuis l'ancienne installation si besoin."
+                "description": "Ce navigateur contient encore un autre coffre que celui du serveur local. Le coffre du serveur est utilisé ; la copie du navigateur n'a pas été touchée. Téléchargez-la si vous voulez la garder, puis supprimez-la pour faire disparaître ce message.",
+                "download": "Télécharger cette copie",
+                "discard": "Supprimer la copie du navigateur",
+                "discardWarning": "Le coffre resté dans ce navigateur sera effacé définitivement. Le coffre du serveur local et vos préférences (thème, langue) ne changent pas.",
+                "discardConfirm": "Supprimer définitivement"
             }
         },
         "settings": {
@@ -244,7 +282,7 @@
     "vaultIntegrity": {
         "corrupted": {
             "title": "Une partie de vos données n’a pas pu être déchiffrée",
-            "description": "Elle est conservée telle quelle et toute modification est bloquée pour ne jamais l’écraser. Déconnectez-vous puis reconnectez-vous ; si ce message reste, restaurez une sauvegarde depuis Paramètres > Préférences."
+            "description": "Elle est conservée telle quelle et toute modification est bloquée pour ne jamais l’écraser. Déconnectez-vous puis reconnectez-vous ; si ce message reste, restaurez une sauvegarde depuis Paramètres > Données et sauvegardes."
         },
         "writeFailed": {
             "title": "Vos dernières modifications ne sont pas encore enregistrées",
@@ -290,5 +328,37 @@
                 "quotaExceeded": "Quota atteint"
             }
         }
+    },
+    "sessions": {
+        "signOutOthersTitle": "Autres appareils",
+        "signOutOthersDesc": "Fermez toutes les sessions de votre compte sur les autres navigateurs, téléphones et l’application de bureau. Cet appareil reste connecté.",
+        "signOutOthers": "Déconnecter les autres appareils",
+        "signOutOthersConfirm": "Tous les autres appareils devront se reconnecter.",
+        "signOutOthersConfirmButton": "Les déconnecter",
+        "signOutOthersDone": "Les autres appareils sont déconnectés.",
+        "signOutOthersFailed": "Les autres appareils n’ont pas pu être déconnectés. Réessayez."
+    },
+    "devices": {
+        "title": "Appareils connus",
+        "subtitle": "Navigateurs et applications depuis lesquels votre compte a été ouvert. Une connexion depuis un autre appareil vous envoie un e-mail.",
+        "empty": "Aucun appareil enregistré pour l’instant.",
+        "unknownLabel": "Appareil inconnu",
+        "thisDevice": "Cet appareil",
+        "seen": "Vu pour la première fois le {{first}} · dernière fois le {{last}}",
+        "forget": "Oublier",
+        "forgetConfirm": "Sa prochaine connexion sera de nouveau signalée.",
+        "forgetConfirmButton": "L’oublier",
+        "loadFailed": "Les appareils connus n’ont pas pu être chargés.",
+        "forgetFailed": "L’appareil n’a pas pu être oublié. Réessayez."
+    },
+    "notMe": {
+        "title": "Ce n’était pas moi",
+        "subtitle": "Quelqu’un d’autre a peut-être ouvert votre compte. Deux étapes le protègent.",
+        "step1Title": "1. Déconnecter les autres appareils",
+        "step1Body": "Toutes les sessions sauf celle-ci se ferment tout de suite : navigateurs, téléphones et application de bureau devront se reconnecter.",
+        "step2Title": "2. Changer votre mot de passe",
+        "step2Body": "Sans votre nouveau mot de passe, personne ne pourra se reconnecter. Activez aussi la double authentification si elle est désactivée.",
+        "localVault": "Ce coffre reste sur cet ordinateur : il n’y a aucune autre session à fermer.",
+        "changePassword": "Changer mon mot de passe"
     }
 }

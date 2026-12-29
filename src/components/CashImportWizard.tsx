@@ -19,6 +19,7 @@ import {
   Clock
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { parseCSVText, readCsvFile } from '../services/import/csvParser';
@@ -30,7 +31,6 @@ interface CashImportWizardProps {
   accountName: string;
   defaultCurrency: string;
   onBack: () => void;
-  onComplete: () => void;
   /** Import the account's operations (a bank statement) instead of balances — Epic E52 */
   onChooseOperations?: () => void;
 }
@@ -40,7 +40,6 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
   accountName,
   defaultCurrency,
   onBack,
-  onComplete,
   onChooseOperations
 }) => {
   const { t } = useTranslation('transactions');
@@ -65,6 +64,13 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
   const [amountMapping, setAmountMapping] = useState('');
   const [completedTxCount, setCompletedTxCount] = useState(0);
 
+  const showSuccess = (transactionCount: number): void => {
+    setCompletedTxCount(transactionCount);
+    setStep('success');
+    // Reloaded as soon as the balance is written: the user may leave by the menu, which reloads nothing (TGLA-376)
+    void refreshData();
+  };
+
   // 1. Direct manual save
   const handleSaveManual = async () => {
     const amountVal = parseDecimal(manualAmount);
@@ -88,8 +94,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
         setError(t('importWizard.errors.importFailed'));
         return;
       }
-      setCompletedTxCount(result.transactionCount);
-      setStep('success');
+      showSuccess(result.transactionCount);
     } catch {
       setError(t('importWizard.errors.importFailed'));
     } finally {
@@ -135,8 +140,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
         setError(t('importWizard.errors.importFailed'));
         return;
       }
-      setCompletedTxCount(result.transactionCount);
-      setStep('success');
+      showSuccess(result.transactionCount);
     } catch {
       setError(t('importWizard.errors.importFailed'));
     } finally {
@@ -148,7 +152,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
     <div className="space-y-8 max-w-3xl mx-auto">
       {/* Loading overlay */}
       {isLoading && (
-        <div className="fixed inset-0 bg-canvas/80 z-50 flex items-center justify-center backdrop-blur-sm">
+        <div className="fixed inset-0 bg-canvas/80 z-50 flex items-center justify-center backdrop-blur-xs">
           <div className="text-center">
             <div className="w-12 h-12 border-4 border-success border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-primary">{t('common:labels.processing')}</p>
@@ -158,7 +162,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
 
       {/* Header */}
       <div className="flex items-center gap-3 animate-fade-in">
-        <Camera className="text-success" size={28} />
+        <Camera className="text-success" size={24} />
         <div>
           <h2 className="text-xl font-bold text-primary">{t('cashWizard.title')}</h2>
           <p className="text-secondary text-sm">{t('cashWizard.subtitle', { accountName })}</p>
@@ -166,7 +170,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
       </div>
 
       {error && (
-        <div className="bg-negative-subtle border border-negative/20 rounded-xl p-4 text-negative text-sm flex gap-2">
+        <div className="bg-error-subtle border border-error/20 rounded-xl p-4 text-error text-sm flex gap-2">
           <AlertTriangle size={18} /> {error}
         </div>
       )}
@@ -179,7 +183,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
             {onChooseOperations && (
               <button
                 onClick={onChooseOperations}
-                className="p-6 rounded-xl border-2 border-brand bg-subtle hover:bg-card-hover transition-all text-left flex flex-col justify-between animate-fade-in-up"
+                className="p-6 rounded-2xl border-2 border-brand bg-subtle hover:bg-card-hover transition-colors text-left flex flex-col justify-between animate-fade-in-up"
                 style={{ animationFillMode: 'both' }}
               >
                 <div>
@@ -192,7 +196,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
             )}
             <button
               onClick={() => setStep('manual')}
-              className="p-6 rounded-xl border-2 border-subtle bg-subtle hover:bg-card-hover transition-all text-left flex flex-col justify-between animate-fade-in-up"
+              className="p-6 rounded-2xl border-2 border-subtle bg-subtle hover:bg-card-hover transition-colors text-left flex flex-col justify-between animate-fade-in-up"
               style={{ animationDelay: `${1 * STAGGER_DELAY_MS}ms`, animationFillMode: 'both' }}
             >
               <div>
@@ -205,7 +209,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
 
             <button
               onClick={() => setStep('csv_upload')}
-              className="p-6 rounded-xl border-2 border-subtle bg-subtle hover:bg-card-hover transition-all text-left flex flex-col justify-between animate-fade-in-up"
+              className="p-6 rounded-2xl border-2 border-subtle bg-subtle hover:bg-card-hover transition-colors text-left flex flex-col justify-between animate-fade-in-up"
               style={{ animationDelay: `${2 * STAGGER_DELAY_MS}ms`, animationFillMode: 'both' }}
             >
               <div>
@@ -226,11 +230,11 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
       )}
 
       {step === 'manual' && (
-        <div className="animate-fade-in-up space-y-6 bg-card border border-subtle rounded-xl p-6 shadow-sm">
+        <div className="animate-fade-in-up space-y-6 bg-card border border-subtle rounded-2xl p-6">
           <h3 className="text-lg font-bold text-primary">{t('cashWizard.manualForm.title')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-secondary uppercase">{t('cashWizard.manualForm.dateLabel')}</label>
+              <label className="text-xs font-bold text-secondary">{t('cashWizard.manualForm.dateLabel')}</label>
               <input
                 type="date"
                 value={manualDate}
@@ -239,7 +243,7 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-secondary uppercase">{t('cashWizard.manualForm.amountLabel')}</label>
+              <label className="text-xs font-bold text-secondary">{t('cashWizard.manualForm.amountLabel')}</label>
               <div className="relative">
                 <input
                   type="number"
@@ -272,9 +276,9 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
               e.preventDefault();
               if (e.dataTransfer.files[0]) handleCSVUpload(e.dataTransfer.files[0]);
             }}
-            className="border-2 border-dashed border-subtle rounded-2xl p-12 text-center hover:border-success transition-all bg-card/50"
+            className="border-2 border-dashed border-subtle rounded-2xl p-12 text-center hover:border-strong transition-colors bg-card"
           >
-            <Upload className="text-secondary mx-auto mb-4 animate-pulse" size={48} />
+            <Upload className="text-secondary mx-auto mb-4" size={32} />
             <h3 className="text-lg font-bold text-primary">{t('importWizard.upload.dropTitle')}</h3>
             <p className="text-secondary text-sm mt-1">{t('importWizard.upload.dropSubtitle')}</p>
             <input
@@ -284,9 +288,9 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
               className="hidden"
               id="cash-csv-file"
             />
-            <label htmlFor="cash-csv-file" className="inline-block mt-6">
-              <Button as="span">{t('common:buttons.browse')}</Button>
-            </label>
+            <Button type="button" className="mt-6" onClick={() => document.getElementById('cash-csv-file')?.click()}>
+              {t('common:buttons.browse')}
+            </Button>
           </div>
 
           <div className="flex justify-start">
@@ -299,14 +303,14 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
 
       {step === 'csv_mapping' && (
         <div className="animate-fade-in-up space-y-6">
-          <div className="bg-card border border-subtle rounded-xl p-6 shadow-sm space-y-4">
+          <div className="bg-card border border-subtle rounded-2xl p-6 space-y-4">
             <h3 className="text-lg font-bold text-primary">{t('cashWizard.csvMapping.title')}</h3>
             <p className="text-secondary text-sm">{t('cashWizard.csvMapping.description')}</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-secondary uppercase flex items-center gap-1">
-                  {t('importWizard.fields.transactionDate')} <span className="text-negative">*</span>
+                <label className="text-xs font-bold text-secondary flex items-center gap-1">
+                  {t('importWizard.fields.transactionDate')} <span className="text-error">*</span>
                 </label>
                 <select
                   value={dateMapping}
@@ -319,8 +323,8 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-secondary uppercase flex items-center gap-1">
-                  {t('importWizard.fields.amountPrimary')} <span className="text-negative">*</span>
+                <label className="text-xs font-bold text-secondary flex items-center gap-1">
+                  {t('importWizard.fields.amountPrimary')} <span className="text-error">*</span>
                 </label>
                 <select
                   value={amountMapping}
@@ -335,13 +339,13 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
           </div>
 
           {/* Preview rows */}
-          <div className="bg-card border border-subtle rounded-xl overflow-hidden shadow-sm">
+          <div className="bg-card border border-subtle rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-subtle bg-subtle/50">
               <h3 className="text-sm font-bold text-primary">{t('snapshotWizard.preview.title')}</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-subtle text-xs uppercase text-secondary">
+                <thead className="bg-subtle text-xs text-secondary">
                   <tr>
                     <th className="px-4 py-2">{t('importWizard.fields.transactionDate')}</th>
                     <th className="px-4 py-2 text-right">{t('importWizard.fields.amountPrimary')}</th>
@@ -375,9 +379,9 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
       )}
 
       {step === 'success' && (
-        <div className="animate-fade-in-up max-w-md mx-auto text-center space-y-6 bg-card border border-subtle rounded-xl p-8 shadow-sm">
+        <div className="animate-fade-in-up max-w-md mx-auto text-center space-y-6 bg-card border border-subtle rounded-2xl p-8">
           <div className="w-20 h-20 bg-success/20 rounded-full flex items-center justify-center mx-auto">
-            <CheckCircle className="text-success" size={48} />
+            <CheckCircle className="text-success" size={32} />
           </div>
 
           <div>
@@ -388,10 +392,9 @@ const CashImportWizard: React.FC<CashImportWizardProps> = ({
           </div>
 
           <div className="flex justify-center gap-3 pt-4">
-            <Button onClick={async () => {
-              await refreshData();
-              onComplete();
-            }}>{t('snapshotWizard.complete.goToDashboard')}</Button>
+            <Link to="/">
+              <Button>{t('snapshotWizard.complete.goToDashboard')}</Button>
+            </Link>
             <Button variant="secondary" onClick={() => {
               setManualAmount('');
               setDateMapping('');

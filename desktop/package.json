@@ -2,7 +2,7 @@
   "name": "glassfolio-desktop",
   "productName": "GlassFolio",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "GlassFolio desktop app: an Electron window around the local GlassFolio server.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "author": "GlassFolio",
@@ -19,7 +19,7 @@
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
-    "electron": "^45.4.1",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
   }
 }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bookmark, Check, Pencil, Save, Sparkles, Trash2, X } from 'lucide-react';
+import { Bookmark, Check, Pencil, Save, Trash2, X, Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { MappingTemplate } from '../../types';
 import Button from '../Button';
@@ -43,7 +43,7 @@ const MappingProfilesPanel: React.FC<MappingProfilesPanelProps> = ({
     };
 
     return (
-        <div className="bg-card border border-subtle rounded-xl p-4 shadow-sm space-y-3">
+        <div className="bg-card border border-subtle rounded-2xl p-4 space-y-3">
             <div className="flex items-center gap-2">
                 <Bookmark size={16} className="text-brand" />
                 <h3 className="text-sm font-bold text-primary">{t('mappingProfiles.title')}</h3>
@@ -52,7 +52,7 @@ const MappingProfilesPanel: React.FC<MappingProfilesPanelProps> = ({
             {suggested && (
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-brand/10 border border-brand/20 rounded-lg p-3">
                     <span className="flex items-center gap-2 text-sm text-primary">
-                        <Sparkles size={14} className="text-brand" />
+                        <Lightbulb size={14} className="text-brand" />
                         {t('mappingProfiles.suggestion', { name: suggested.name })}
                     </span>
                     <Button size="sm" onClick={() => onApply(suggested.id)}>{t('mappingProfiles.apply')}</Button>
@@ -99,15 +99,15 @@ const MappingProfilesPanel: React.FC<MappingProfilesPanelProps> = ({
                                                 aria-label={t('mappingProfiles.rename', { name: tpl.name })}
                                                 className="p-1 text-secondary hover:text-brand"
                                             >
-                                                <Pencil size={12} />
+                                                <Pencil size={14} />
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => void onDelete(tpl.id)}
                                                 aria-label={t('mappingProfiles.delete', { name: tpl.name })}
-                                                className="p-1 pr-2 text-secondary hover:text-negative"
+                                                className="p-1 pr-2 text-secondary hover:text-error"
                                             >
-                                                <Trash2 size={12} />
+                                                <Trash2 size={14} />
                                             </button>
                                         </>
                                     )}
@@ -126,7 +126,7 @@ const MappingProfilesPanel: React.FC<MappingProfilesPanelProps> = ({
                         onKeyDown={e => { if (e.key === 'Enter') void handleSave(); }}
                         placeholder={t('mappingProfiles.namePlaceholder')}
                         aria-label={t('mappingProfiles.namePlaceholder')}
-                        className={`${inputClass} flex-1 min-w-[12rem]`}
+                        className={`${inputClass} flex-1 min-w-48`}
                     />
                     <Button size="sm" variant="secondary" onClick={() => void handleSave()} disabled={!newName.trim()}>
                         <Save size={14} className="mr-1" /> {t('mappingProfiles.save')}

@@ -1,5 +1,5 @@
 import { AssetClass } from '../constants/assetClasses';
-import { FiscalProfile } from './types.backend';
+import { FiscalProfile, ValuationMode } from './types.backend';
 
 export type NotificationCategory = 'portfolio' | 'fiscal' | 'goals' | 'security' | 'system' | 'cashflow';
 
@@ -20,7 +20,7 @@ export interface NotificationCategoryPreferences {
 }
 
 export interface UserPreferences {
-  theme: 'light' | 'dark' | 'night' | 'emerald' | 'cyber' | 'system';
+  theme: 'light' | 'dark' | 'night' | 'coral' | 'azure' | 'salmon' | 'forest' | 'vermilion-night' | 'crimson' | 'latte' | 'vermilion' | 'sakura' | 'amethyst' | 'system';
   currency: string;
   notifications: boolean;
   notificationPreferences?: NotificationCategoryPreferences;
@@ -30,6 +30,8 @@ export interface UserPreferences {
   pinnedBadgeIds?: string[];
   /** Portfolio curve source: real historical closes, or the interpolated estimate */
   chartPriceMode?: ChartPriceMode;
+  /** Asset classes ranked by the best and worst performer cards (canonical ids, TGLA-297) */
+  performerAssetClasses?: string[];
 }
 
 export type ChartPriceMode = 'historical' | 'simulated';
@@ -66,23 +68,34 @@ export interface Position {
   unrealizedPLPercent: number;
   currency: string;
   type: AssetClass | 'Cash' | string;
+  /** How the position is valued (absent on positions cached before E34: derived from its type). */
+  valuationMode?: ValuationMode;
+  /** Day (YYYY-MM-DD) the value of an asset not priced by the market dates from: its last dated value */
+  valuedAt?: string;
   source?: string;
   bankName?: string;
   /** Account holding the position (absent on positions cached before it existed). */
   accountId?: string;
   accountName?: string;
+  /** Version of the rules it was worked out with from the journal (absent before TGLA-375) */
+  ledgerVersion?: number;
 }
+
+/** What an operation is, as the Transactions page and its filter name it. */
+export const TRANSACTION_TYPES = ['Buy', 'Sell', 'Deposit', 'Withdrawal', 'Income', 'Fee', 'Transfer', 'Adjustment'] as const;
 
 export interface Transaction {
   id: string;
   ownerId?: string;
   date: string;
-  type: 'Buy' | 'Sell' | 'Deposit' | 'Withdrawal';
+  type: typeof TRANSACTION_TYPES[number];
   instrument: string;
   symbol: string;
   amount: number;
   price: number;
   total: number;
+  /** The journal knows the quantity and nothing of its value: `price` and `total` are 0 by lack of anything better */
+  unpriced?: true;
   currency: string;
   source: string;
   fees: number;
@@ -109,7 +122,12 @@ export interface Alert {
   titleKey?: string;
   messageKey?: string;
   params?: Record<string, string | number>;
+  /** Buttons the notification offers besides its link, run in place (TGLA-282) */
+  quickActions?: AlertQuickAction[];
 }
+
+/** "Keep the value" confirms an asset's value today; "Don't remind me again" stops its reminders. */
+export type AlertQuickAction = 'revaluation_keep' | 'revaluation_off';
 
 export type AlertRuleMetric =
   | 'price_above'

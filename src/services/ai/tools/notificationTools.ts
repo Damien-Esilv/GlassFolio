@@ -26,14 +26,14 @@ export const listNotificationsTool: AIToolDefinition<
 > = {
   name: 'list_notifications',
   description:
-    'List all notifications and alerts with optional category filter (portfolio, fiscal, goals, security, system), read filter, and limit.',
+    'List all notifications and alerts with optional category filter (portfolio, fiscal, goals, security, system, cashflow), read filter, and limit.',
   requiresConfirmation: false,
   parameters: {
     type: 'object',
     properties: {
       category: {
         type: 'string',
-        enum: ['portfolio', 'fiscal', 'goals', 'security', 'system'],
+        enum: ['portfolio', 'fiscal', 'goals', 'security', 'system', 'cashflow'],
         description: 'Optional category to filter notifications by.',
       },
       unreadOnly: {

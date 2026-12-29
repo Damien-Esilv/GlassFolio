@@ -28,6 +28,7 @@ import {
     MappingTemplate,
     AssetPosition,
     Instrument,
+    InstrumentType,
     CustomCashflowCategory,
     CategorizationRule,
     CashflowAnnotation,
@@ -35,7 +36,8 @@ import {
     CashflowUpcoming,
     CashflowRecurringDecision,
     CashflowBudget,
-    CashflowSettings
+    CashflowSettings,
+    ValuationPoint
 } from '../types';
 import {
     institutes as initialInstitutes,
@@ -53,7 +55,20 @@ import {
     buildDemoCashflowBudgets
 } from './mockData.backend';
 import { appStorage } from './storage/appStorage';
+import { packChainRows, unpackChainRows } from './storage/chainRecords';
+import {
+    buildDemoManualAccounts,
+    buildDemoManualInstitutes,
+    buildDemoManualInstruments,
+    buildDemoManualPositions,
+    buildDemoManualTransactions,
+    buildDemoValuationPoints,
+    withNewDemoAssets,
+} from './mockData.assets';
+import { buildDemoLiabilities } from './mockData.liabilities';
+import type { Liability, LiabilitySettings } from '../types/liabilities';
 import { getDeploymentMode } from '../config/deployment';
+import { readBackupRecords } from './storage/backupRecords';
 import { CONNECTIONS_STORAGE_KEY, LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY, VAULT_HEADER_KEY } from './storage/storageKeys';
 
 const STORAGE_KEYS = {
@@ -84,7 +99,14 @@ const STORAGE_KEYS = {
     CASHFLOW_UPCOMING: 'glassfolio_cashflow_upcoming',
     CASHFLOW_RECURRING: 'glassfolio_cashflow_recurring',
     CASHFLOW_BUDGETS: 'glassfolio_cashflow_budgets',
-    CASHFLOW_SETTINGS: 'glassfolio_cashflow_settings'
+    CASHFLOW_SETTINGS: 'glassfolio_cashflow_settings',
+    // Dated values of the assets not priced by the market (Epic E34, TGLA-276)
+    VALUATION_POINTS: 'glassfolio_valuation_points',
+    // Loans and liabilities (Epic E09)
+    LIABILITIES: 'glassfolio_liabilities',
+    LIABILITY_SETTINGS: 'glassfolio_liability_settings',
+    PROJECTION_SETTINGS: 'glassfolio_projection_settings',
+    LAST_SEEN_RELEASE: 'glassfolio_last_seen_release'
 };
 
 /**
@@ -96,7 +118,25 @@ export const BANK_OPERATIONS_KEY_PREFIX = 'glassfolio_bank_operations_';
 const BANK_OPERATIONS_KEY_PATTERN = /^glassfolio_bank_operations_\d{4}$/;
 const CASH_ACCOUNT_TYPES = new Set(['checking', 'savings']);
 
-/** Drops what the reader restores by default, so a year of bank rows stays small. */
+/**
+ * Rows read on a blockchain (`metadata.chain`, TGLA-359) have records of their own too: a wallet can bring thousands of
+ * them, over many years. They are cut by number and not by year, so they take few of the 64 records a vault has online,
+ * and in date order, so new rows only rewrite the last record.
+ */
+export const CHAIN_OPERATIONS_KEY_PREFIX = 'glassfolio_chain_operations_';
+const CHAIN_OPERATIONS_KEY_PATTERN = /^glassfolio_chain_operations_\d+$/;
+export const CHAIN_OPERATIONS_PER_RECORD = 2000;
+const isChainRow = (tx: UnifiedTransaction): boolean => typeof tx.metadata?.chain === 'string';
+
+/** Two families of assets that can share a symbol without being the same asset. */
+export type InstrumentKind = 'coin' | 'security';
+const SECURITY_TYPES: ReadonlySet<InstrumentType> = new Set<InstrumentType>(['stock', 'etf', 'fund', 'bond']);
+export const instrumentKind = (type: InstrumentType | undefined): InstrumentKind | undefined => {
+    if (type === 'crypto') return 'coin';
+    return type && SECURITY_TYPES.has(type) ? 'security' : undefined;
+};
+
+/** Drops what the reader restores by default, so the rows stay small. */
 const compactJournalRow = (tx: UnifiedTransaction): Record<string, unknown> => {
     const out: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(tx)) {
@@ -179,8 +219,9 @@ class MockDB {
 
     getPositions(): Position[] {
         const stored = appStorage.getItem(STORAGE_KEYS.POSITIONS);
-        if (stored) return JSON.parse(stored);
-        return isRealUserVaultActive() ? [] : initialPositions;
+        if (!stored) return isRealUserVaultActive() ? [] : [...initialPositions, ...buildDemoManualPositions()];
+        const positions = JSON.parse(stored) as Position[];
+        return this.isUntouchedDemo() ? withNewDemoAssets(positions, buildDemoManualPositions()) : positions;
     }
 
     savePositions(data: Position[]) {
@@ -304,7 +345,7 @@ class MockDB {
     // --- Institutes ---
     getInstitutes(): Institute[] {
         const stored = appStorage.getItem(STORAGE_KEYS.INSTITUTES);
-        if (!stored) return isRealUserVaultActive() ? [] : buildDemoInstitutes();
+        if (!stored) return isRealUserVaultActive() ? [] : [...buildDemoInstitutes(), ...buildDemoManualInstitutes()];
 
         try {
             const storedList = JSON.parse(stored) as Institute[];
@@ -316,7 +357,7 @@ class MockDB {
                 const initial = map.get(i.id);
                 map.set(i.id, {
                     ...i,
-                    country: i.country || initial?.country || 'FR',
+                    country: i.country || initial?.country,
                 });
             });
             return Array.from(map.values());
@@ -336,7 +377,7 @@ class MockDB {
     // --- Accounts ---
     getAccounts(): Account[] {
         const stored = appStorage.getItem(STORAGE_KEYS.ACCOUNTS);
-        if (!stored) return isRealUserVaultActive() ? [] : buildDemoAccounts();
+        if (!stored) return isRealUserVaultActive() ? [] : [...buildDemoAccounts(), ...buildDemoManualAccounts()];
 
         try {
             const storedList = JSON.parse(stored) as Account[];
@@ -402,15 +443,42 @@ class MockDB {
         return appStorage.keys().filter(key => BANK_OPERATIONS_KEY_PATTERN.test(key)).sort();
     }
 
+    /** Records holding the rows read on a blockchain, oldest first. */
+    getChainOperationKeys(): string[] {
+        const rank = (key: string): number => Number(key.slice(CHAIN_OPERATIONS_KEY_PREFIX.length));
+        return appStorage.keys().filter(key => CHAIN_OPERATIONS_KEY_PATTERN.test(key)).sort((a, b) => rank(a) - rank(b));
+    }
+
+    /** Records of the journal kept apart from the main one. */
+    private getSplitJournalKeys(): string[] {
+        return [...this.getBankOperationKeys(), ...this.getChainOperationKeys()];
+    }
+
+    private readSplitJournal(): UnifiedTransaction[] {
+        return [
+            ...this.getBankOperationKeys().flatMap(key => parseRows(appStorage.getItem(key))),
+            ...this.getChainOperationKeys().flatMap(key => unpackChainRows(appStorage.getItem(key))),
+        ];
+    }
+
+    /** The demo, with the operations it came with: its stored prices may date from a version with fewer assets. */
+    private isUntouchedDemo(): boolean {
+        return !isRealUserVaultActive() && !this.hasStoredJournal();
+    }
+
+    /** Whether the account has a journal of its own, rather than the one of the demo. */
+    hasStoredJournal(): boolean {
+        return appStorage.getItem(STORAGE_KEYS.UNIFIED_TRANSACTIONS) !== null || this.getSplitJournalKeys().length > 0;
+    }
+
     getUnifiedTransactions(): UnifiedTransaction[] {
         const stored = appStorage.getItem(STORAGE_KEYS.UNIFIED_TRANSACTIONS);
-        const bankKeys = this.getBankOperationKeys();
-        if (!stored && bankKeys.length === 0) return isRealUserVaultActive() ? [] : buildDemoUnifiedTransactions();
+        if (!stored && this.getSplitJournalKeys().length === 0) return isRealUserVaultActive() ? [] : [...buildDemoUnifiedTransactions(), ...buildDemoManualTransactions()];
 
         // Migrate old transactions to new schema if needed
         const transactions = [
             ...parseRows(stored),
-            ...bankKeys.flatMap(key => parseRows(appStorage.getItem(key))),
+            ...this.readSplitJournal(),
         ];
         return transactions.map(tx => ({
             ...tx,
@@ -427,12 +495,14 @@ class MockDB {
     }
 
     /**
-     * Saves the journal: rows of checking and savings accounts go to their yearly record (compact),
-     * every other row to the main record. Only the records whose content changed are rewritten.
+     * Saves the journal: rows of checking and savings accounts go to their yearly record, rows read on a blockchain to
+     * records of their own (both compact), every other row to the main record. Only the records whose content changed
+     * are rewritten.
      */
     saveUnifiedTransactions(data: UnifiedTransaction[]) {
         const cashAccounts = new Set(this.getAccounts().filter(a => CASH_ACCOUNT_TYPES.has(a.type)).map(a => a.id));
         const main: UnifiedTransaction[] = [];
+        const chain: UnifiedTransaction[] = [];
         const years = new Map<string, Record<string, unknown>[]>();
         for (const tx of data) {
             const year = typeof tx.transactionDate === 'string' ? tx.transactionDate.slice(0, 4) : '';
@@ -440,6 +510,8 @@ class MockDB {
                 const rows = years.get(year) ?? [];
                 rows.push(compactJournalRow(tx));
                 years.set(year, rows);
+            } else if (isChainRow(tx)) {
+                chain.push(tx);
             } else {
                 main.push(tx);
             }
@@ -449,6 +521,14 @@ class MockDB {
         for (const key of this.getBankOperationKeys()) {
             if (!years.has(key.slice(BANK_OPERATIONS_KEY_PREFIX.length))) appStorage.removeItem(key);
         }
+        // The sort is stable: the rows of one exchange keep the order they were written in
+        chain.sort((a, b) => (a.transactionDate < b.transactionDate ? -1 : a.transactionDate > b.transactionDate ? 1 : 0));
+        const records = Math.ceil(chain.length / CHAIN_OPERATIONS_PER_RECORD);
+        for (let index = 0; index < records; index += 1) {
+            const rows = chain.slice(index * CHAIN_OPERATIONS_PER_RECORD, (index + 1) * CHAIN_OPERATIONS_PER_RECORD);
+            writeIfChanged(`${CHAIN_OPERATIONS_KEY_PREFIX}${index + 1}`, packChainRows(rows));
+        }
+        for (const key of this.getChainOperationKeys().slice(records)) appStorage.removeItem(key);
     }
 
     getUnifiedTransactionsByBatch(batchId: string): UnifiedTransaction[] {
@@ -508,7 +588,7 @@ class MockDB {
     // --- Instruments ---
     getInstruments(): Instrument[] {
         const stored = appStorage.getItem(STORAGE_KEYS.INSTRUMENTS);
-        return stored ? JSON.parse(stored) : (isRealUserVaultActive() ? [] : buildDemoInstruments());
+        return stored ? JSON.parse(stored) : (isRealUserVaultActive() ? [] : [...buildDemoInstruments(), ...buildDemoManualInstruments()]);
     }
 
     saveInstruments(data: Instrument[]) {
@@ -521,9 +601,10 @@ class MockDB {
 
     /**
      * Find an instrument by its market identifier (ISIN, symbol, or currencyCode).
-     * Used during import to avoid creating duplicates.
+     * Used during import to avoid creating duplicates. A coin and a listed security can share a symbol:
+     * `kind` tells which one is looked for, when it is known.
      */
-    findInstrumentByMarketId(opts: { isin?: string; symbol?: string; currencyCode?: string }): Instrument | undefined {
+    findInstrumentByMarketId(opts: { isin?: string; symbol?: string; currencyCode?: string; kind?: InstrumentKind }): Instrument | undefined {
         const instruments = this.getInstruments();
         // ISIN match is highest priority (most specific)
         if (opts.isin) {
@@ -539,9 +620,10 @@ class MockDB {
         }
         // Symbol match (less specific — only if no ISIN)
         if (opts.symbol) {
-            return instruments.find(i =>
-                i.marketIdentifier.symbol.toUpperCase() === opts.symbol!.toUpperCase()
-            );
+            const symbol = opts.symbol.toUpperCase();
+            const named = instruments.filter(i => i.marketIdentifier.symbol.toUpperCase() === symbol);
+            if (!opts.kind) return named[0];
+            return named.find(i => instrumentKind(i.type) === opts.kind) ?? named.find(i => instrumentKind(i.type) === undefined);
         }
         return undefined;
     }
@@ -590,6 +672,16 @@ class MockDB {
         appStorage.setItem(STORAGE_KEYS.CASHFLOW_TOMBSTONES, JSON.stringify(data));
     }
 
+    /** Dated values of the assets not priced by the market (TGLA-276). */
+    getValuationPoints(): ValuationPoint[] {
+        const points = this.readList<ValuationPoint>(STORAGE_KEYS.VALUATION_POINTS, () => buildDemoValuationPoints());
+        return this.isUntouchedDemo() ? withNewDemoAssets(points, buildDemoValuationPoints()) : points;
+    }
+
+    saveValuationPoints(data: ValuationPoint[]) {
+        appStorage.setItem(STORAGE_KEYS.VALUATION_POINTS, JSON.stringify(data));
+    }
+
     /** Operations the banks announce as coming (TGLA-254), outside the journal. */
     getCashflowUpcoming(): CashflowUpcoming[] {
         return this.readList<CashflowUpcoming>(STORAGE_KEYS.CASHFLOW_UPCOMING, () => []);
@@ -615,6 +707,58 @@ class MockDB {
 
     saveCashflowBudgets(data: CashflowBudget[]) {
         appStorage.setItem(STORAGE_KEYS.CASHFLOW_BUDGETS, JSON.stringify(data));
+    }
+
+    /** Loans and other debts (Epic E09, TGLA-034); their schedules are computed, never stored. */
+    getLiabilities(): Liability[] {
+        return this.readList<Liability>(STORAGE_KEYS.LIABILITIES, () => buildDemoLiabilities());
+    }
+
+    saveLiabilities(data: Liability[]) {
+        appStorage.setItem(STORAGE_KEYS.LIABILITIES, JSON.stringify(data));
+    }
+
+    /** Net monthly income the user entered for the debt ratio (TGLA-291) and loan suggestions set aside (TGLA-290) */
+    getLiabilitySettings(): LiabilitySettings {
+        try {
+            const parsed: unknown = JSON.parse(appStorage.getItem(STORAGE_KEYS.LIABILITY_SETTINGS) || 'null');
+            const record = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as { monthlyIncome?: unknown; dismissedSuggestions?: unknown } : {};
+            const income = record.monthlyIncome;
+            const dismissed = Array.isArray(record.dismissedSuggestions) ? record.dismissedSuggestions.filter((key): key is string => typeof key === 'string') : [];
+            const rate = (record as { marketRate?: unknown }).marketRate as { value?: unknown; period?: unknown; source?: unknown } | undefined;
+            const marketRate = rate && typeof rate.value === 'number' && Number.isFinite(rate.value) && typeof rate.period === 'string' && (rate.source === 'ecb' || rate.source === 'manual')
+                ? { value: rate.value, period: rate.period, source: rate.source as 'ecb' | 'manual' } : undefined;
+            return { monthlyIncome: typeof income === 'number' && Number.isFinite(income) && income > 0 ? income : null, dismissedSuggestions: dismissed, ...(marketRate ? { marketRate } : {}) };
+        } catch {
+            return { monthlyIncome: null, dismissedSuggestions: [] };
+        }
+    }
+
+    saveLiabilitySettings(settings: LiabilitySettings) {
+        appStorage.setItem(STORAGE_KEYS.LIABILITY_SETTINGS, JSON.stringify(settings));
+    }
+
+    /** Last assumptions of the wealth projection page (Epic E43); validated by projectionService */
+    getProjectionSettingsRaw(): unknown {
+        try {
+            return JSON.parse(appStorage.getItem(STORAGE_KEYS.PROJECTION_SETTINGS) || 'null');
+        } catch {
+            return null;
+        }
+    }
+
+    saveProjectionSettings(settings: unknown) {
+        appStorage.setItem(STORAGE_KEYS.PROJECTION_SETTINGS, JSON.stringify(settings));
+    }
+
+    /** Id of the newest changelog entry this vault has seen (Epic E44), or null before the first check */
+    getLastSeenRelease(): string | null {
+        const value = appStorage.getItem(STORAGE_KEYS.LAST_SEEN_RELEASE);
+        return value && /^[a-z0-9-]{1,40}$/.test(value) ? value : null;
+    }
+
+    saveLastSeenRelease(id: string) {
+        appStorage.setItem(STORAGE_KEYS.LAST_SEEN_RELEASE, id);
     }
 
     getCashflowSettings(): CashflowSettings {
@@ -644,7 +788,7 @@ class MockDB {
         Object.values(STORAGE_KEYS).forEach(key => {
             appStorage.removeItem(key);
         });
-        this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));
+        this.getSplitJournalKeys().forEach(key => appStorage.removeItem(key));
     }
 
     /**
@@ -742,7 +886,7 @@ class MockDB {
             accounts: pick(() => this.getAccounts(), STORAGE_KEYS.ACCOUNTS),
             importBatches: pick(() => this.getImportBatches(), STORAGE_KEYS.IMPORT_BATCHES),
             unifiedTransactions: persistedOnly
-                ? [STORAGE_KEYS.UNIFIED_TRANSACTIONS, ...this.getBankOperationKeys()].flatMap(key => this.readPersistedList(key))
+                ? [...this.readPersistedList(STORAGE_KEYS.UNIFIED_TRANSACTIONS), ...this.readSplitJournal()]
                 : this.getUnifiedTransactions(),
             mappingTemplates: pick(() => this.getMappingTemplates(), STORAGE_KEYS.MAPPING_TEMPLATES),
             assetPositions: pick(() => this.getAssetPositions(), STORAGE_KEYS.ASSET_POSITIONS),
@@ -756,6 +900,9 @@ class MockDB {
             cashflowUpcoming: pick(() => this.getCashflowUpcoming(), STORAGE_KEYS.CASHFLOW_UPCOMING),
             cashflowRecurring: pick(() => this.getCashflowRecurring(), STORAGE_KEYS.CASHFLOW_RECURRING),
             cashflowBudgets: pick(() => this.getCashflowBudgets(), STORAGE_KEYS.CASHFLOW_BUDGETS),
+            valuationPoints: pick(() => this.getValuationPoints(), STORAGE_KEYS.VALUATION_POINTS),
+            liabilities: pick(() => this.getLiabilities(), STORAGE_KEYS.LIABILITIES),
+            savedRecords: readBackupRecords(),
             cashflowSettings: persistedOnly
                 ? this.readPersistedList(STORAGE_KEYS.CASHFLOW_SETTINGS)
                 : [this.getCashflowSettings()],
@@ -776,7 +923,7 @@ class MockDB {
      */
     resetToInitialData(): void {
         Object.values(STORAGE_KEYS).forEach(key => appStorage.removeItem(key));
-        this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));
+        this.getSplitJournalKeys().forEach(key => appStorage.removeItem(key));
         appStorage.removeItem('glassfolio_price_cache');
         appStorage.removeItem(MANUAL_PRICE_HISTORY_KEY);
         appStorage.getBacking().removeItem(LEGACY_MANUAL_PRICE_HISTORY_KEY);
@@ -809,10 +956,16 @@ class MockDB {
             STORAGE_KEYS.CASHFLOW_UPCOMING,
             STORAGE_KEYS.CASHFLOW_RECURRING,
             STORAGE_KEYS.CASHFLOW_BUDGETS,
+            STORAGE_KEYS.VALUATION_POINTS,
+            STORAGE_KEYS.LIABILITIES,
+            STORAGE_KEYS.LIABILITY_SETTINGS,
         ];
         zeroKeys.forEach(key => appStorage.setItem(key, '[]'));
-        this.getBankOperationKeys().forEach(key => appStorage.removeItem(key));
+        this.getSplitJournalKeys().forEach(key => appStorage.removeItem(key));
         appStorage.removeItem(STORAGE_KEYS.CASHFLOW_SETTINGS);
+        appStorage.removeItem(STORAGE_KEYS.PROJECTION_SETTINGS);
+        // Answers about the rents of properties just wiped
+        appStorage.removeItem('glassfolio_rent_decisions');
         // Sync connections point to the accounts just wiped
         appStorage.removeItem(CONNECTIONS_STORAGE_KEY);
         appStorage.removeItem('glassfolio_price_cache');
