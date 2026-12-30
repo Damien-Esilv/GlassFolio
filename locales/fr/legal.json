@@ -114,6 +114,7 @@
           "Données de sécurité : facteurs d'authentification à deux facteurs (TOTP, passkeys) et journaux d'authentification tenus par Supabase (dates de connexion, adresse IP, navigateur).",
           "Coffre chiffré : en-tête de coffre (sel, paramètres de dérivation) et enveloppes chiffrées contenant vos données financières, illisibles côté serveur.",
           "Préparation de votre déclaration (facultatif) : votre foyer, c'est-à-dire vous, votre conjoint, vos enfants et les personnes à votre charge (prénoms, dates de naissance, études, invalidité, garde), leurs revenus, vos loyers et les montants de vos documents fiscaux. Ces informations servent uniquement à calculer l'impôt et restent dans votre coffre chiffré. Un document PDF est lu sur votre appareil et n'est jamais conservé ni envoyé : seuls restent ses montants, son type, son année et le nom du fichier. N'indiquez que ce que le calcul demande, et prévenez les personnes concernées.",
+          "Préparation d'un héritage (facultatif) : ce que vous indiquez dans la page « Héritage » sur vous, votre conjoint ou un proche (prénoms, dates de naissance, liens de parenté, handicap, date d'un décès, biens, dettes, dons et volontés). Ces informations servent uniquement à estimer les parts et l'impôt, et restent dans votre coffre chiffré. N'indiquez que ce que le calcul demande, et prévenez les personnes concernées.",
           "Préférences d'interface (thème, langue) enregistrées localement dans votre navigateur.",
           "Mode local (application de bureau ou Docker) : aucune de ces données ne quitte votre machine.",
           "Banques françaises (mode local uniquement, facultatif) : quand vous reliez une banque, votre ordinateur se connecte lui-même au site de la banque avec Woob, une bibliothèque publiée sous licence LGPL. Vos identifiants bancaires restent chiffrés dans votre coffre ; la session bancaire (cookies) est conservée dans le dossier de données de l'application, sur votre machine, et supprimée quand vous retirez la banque. Rien ne passe par l'éditeur.",
@@ -160,6 +161,7 @@
           "Courtiers reliés par SnapTrade (facultatif) : GlassFolio demande à SnapTrade vos positions et vos opérations, avec votre propre clé. Cette clé reste chiffrée dans votre coffre : seule une signature est envoyée avec chaque demande.",
           "Estimation d'un bien immobilier (facultatif) : geo.api.gouv.fr, data.gouv.fr et l'Insee reçoivent la commune ou la zone du bien, jamais son adresse complète ni sa valeur. Cote d'une montre (facultatif) : WatchCharts reçoit la marque et la référence, avec votre propre clé.",
           "Taux d'impôt : une fois par semaine au plus, l'app demande elle-même les taux officiels à OpenFisca France (api.fr.openfisca.org) ou à GOV.UK, selon votre pays. Ces services reçoivent votre adresse IP et le nom des taux demandés, jamais vos montants, vos revenus ni votre situation. Vous pouvez couper cette vérification dans Aide Fiscale, page « Taux utilisés » : l'app garde alors les derniers taux connus.",
+          "Simulateur officiel de succession (facultatif) : dans la page « Héritage », le bouton « Ouvrir déjà rempli » envoie au simulateur de service-public.gouv.fr la part d'un héritier, son lien de parenté, un handicap éventuel et la date du décès. Ce site reçoit aussi votre adresse IP. Rien ne part avant votre clic, et aucun nom n'est envoyé.",
           "Fournisseurs d'IA configurés par l'utilisateur : Si vous configurez une clé d'API personnelle (OpenAI, Anthropic, Google Gemini, Groq, OpenRouter), les requêtes sont envoyées directement depuis votre navigateur au fournisseur sélectionné, selon ses propres conditions. Alternativement, vous pouvez utiliser Ollama en local pour une assistance IA 100 % hors-ligne, sans aucune fuite de données.",
           "Ressources statiques : Tailwind CSS et l'ensemble des dépendances sont compilés au build et servis directement par GlassFolio ('self'). Aucun CDN tiers n'est appelé pour le CSS. La police Inter est hébergée localement et n'appelle aucun service Google."
         ]
@@ -265,8 +267,8 @@
         "location": "Canada"
       },
       "publicData": {
-        "name": "geo.api.gouv.fr, data.gouv.fr, Insee, OpenFisca France, GOV.UK",
-        "purpose": "Estimation d'un bien immobilier, à partir de sa commune ; vérification des taux d'impôt",
+        "name": "geo.api.gouv.fr, data.gouv.fr, Insee, OpenFisca France, GOV.UK, service-public.gouv.fr",
+        "purpose": "Estimation d'un bien immobilier, à partir de sa commune ; vérification des taux d'impôt ; simulateur officiel de succession, quand vous l'ouvrez déjà rempli",
         "location": "UE (France) et Royaume-Uni"
       },
       "aiProviders": {

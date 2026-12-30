@@ -2,6 +2,7 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, params?: Record<string, unknown>) => (params?.date ? `${key} ${String(params.date)}` : key), i18n: { language: 'en', exists: () => false } }) }));
 import { LeverCard } from '../../../../src/components/tax/LeverCard';
@@ -14,5 +15,10 @@ describe('LeverCard', () => {
         unmount();
         render(<LeverCard lever={{ ...lever, status: 'info' }} currency="EUR" />);
         expect(screen.queryByText(/optimization\.when/)).not.toBeInTheDocument();
+    });
+
+    it('leads to the page that works it out', () => {
+        render(<MemoryRouter><LeverCard lever={{ id: 'x', category: 'estate', status: 'info', page: '/tax/estate' }} currency="EUR" /></MemoryRouter>);
+        expect(screen.getByRole('link', { name: 'tax:optimization.openPage' })).toHaveAttribute('href', '/tax/estate');
     });
 });

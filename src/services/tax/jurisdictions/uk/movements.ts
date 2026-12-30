@@ -14,8 +14,9 @@ import { feeOf, isFeeRefund, isPlacement, readOwnMoves, txHashOf } from '../../.
 import { getCostDelta, isSplit, quantityDelta, resolveFee, resolveGrossValue, resolveQuantity, sortChronologically, STABLECOINS } from '../../../portfolio/positionLedger';
 import type { RewardReceipt } from '../../engine/cryptoRewards';
 import { adjustmentOf, coinSymbol, explicitQuantity, halfToldSwaps, isGiven, isStatedCost, statedValue, swapLegs, type CryptoPriceLookup, type MissingPrice } from '../../engine/cryptoRows';
+import { addDays } from '../../engine/levers';
 import { assetKey, dayOf, fxMissing, taxClassOf, type EnrichedTransaction } from '../../engine/transactions';
-import { addDays, type PoolMovement } from './shareMatching';
+import type { PoolMovement } from './shareMatching';
 
 /** Coins at the market price of a day */
 export interface MarketValue {

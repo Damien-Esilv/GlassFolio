@@ -163,7 +163,7 @@ export const AIActionApprovalCard: React.FC<AIActionApprovalCardProps> = ({
         ) : proposal.summary ? (
           proposal.summary.map(({ label, values }) => (
             <div key={label} className="flex justify-between py-0.5 border-b border-subtle/30 last:border-0 gap-2">
-              <span className="text-tertiary shrink-0 max-w-[50%]">{label} :</span>
+              <span className="text-tertiary shrink-0 max-w-[50%]">{label.endsWith('?') ? label : `${label} :`}</span>
               <div className="font-medium text-primary text-right break-words min-w-0">
                 {values.map((value, index) => <div key={index}>{value}</div>)}
               </div>

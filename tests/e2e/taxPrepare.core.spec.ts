@@ -1,7 +1,6 @@
-import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { test, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
-import { box, setTaxResidence } from './taxHelpers';
+import { test, expect, expectAccessible, navigateSpa } from './fixtures';
+import { box, downloadPdf, expectNoSidewaysScroll, onStep, openOffline, setTaxResidence } from './taxHelpers';
 import type { Page } from '@playwright/test';
 
 /**
@@ -9,15 +8,9 @@ import type { Page } from '@playwright/test';
  * flat and a British taxpayer. The documents are the fictitious ones of test-data/tax/; the outside world is cut off.
  */
 
-const sample = (name: string): string => fileURLToPath(new URL(`../../test-data/tax/${name}`, import.meta.url));
+const SUMMARY_PDF = 'Download the summary (PDF)';
 
-/** The step named is on screen, its figures are up to date, and it has no blocking accessibility fault. */
-async function onStep(page: Page, name: string): Promise<void> {
-  await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
-  await expect(page.locator('main')).not.toContainText(/NaN|undefined|\{\{/);
-  await expectAccessible(page);
-}
+const sample = (name: string): string => fileURLToPath(new URL(`../../test-data/tax/${name}`, import.meta.url));
 
 /** Approves the current step; the next one opens. */
 async function approve(page: Page, next: string): Promise<void> {
@@ -32,21 +25,8 @@ async function importDocument(page: Page, name: string): Promise<void> {
 /** One line of the total tax, by its name. */
 const taxLine = (page: Page, name: string) => page.locator('dl > div').filter({ has: page.getByRole('term').filter({ hasText: new RegExp(`^${name}$`) }) }).getByRole('definition').first();
 
-async function downloadPdf(page: Page): Promise<void> {
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download the summary (PDF)' }).click();
-  const file = await (await download).path();
-  expect((await fs.readFile(file)).subarray(0, 5).toString('latin1')).toBe('%PDF-');
-}
-
 test.describe('Critical Journey 10 — Preparing the tax return', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route(url => url.hostname !== 'localhost' && url.hostname !== '127.0.0.1', route => route.abort());
-    await onboardQuickLocalVault(page);
-    await page.addLocatorHandler(page.getByRole('dialog', { name: /Level reached|Badge earned/ }).getByRole('button', { name: 'Continue' }), async button => {
-      await button.click();
-    });
-  });
+  test.beforeEach(({ page }) => openOffline(page));
 
   test('France, a student: a payslip as a student job, and the pre-filled box to correct', async ({ page }) => {
     await setTaxResidence(page, 'France', { label: 'Department of residence', value: '75' });
@@ -79,17 +59,11 @@ test.describe('Critical Journey 10 — Preparing the tax return', () => {
     await approve(page, 'Best choices');
     await approve(page, 'Summary');
     await expect(box(page, '2042', '1AJ')).toHaveText(/^€3,595/);
-    // The list of steps scrolls inside its own frame on a narrow screen, never the whole page
-    const desktop = page.viewportSize();
-    for (const width of [390, 900]) {
-      await page.setViewportSize({ width, height: 900 });
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `sideways scroll at ${width}px` }).toBeLessThanOrEqual(0);
-    }
-    if (desktop) await page.setViewportSize(desktop);
+    await expectNoSidewaysScroll(page);
     // No tax at this level: what the employer took comes back, with the 6 € taken on interest
     await expect(page.getByText('To receive')).toBeVisible();
     await expect(page.getByText(/^Return prepared on/)).toBeVisible();
-    await downloadPdf(page);
+    await downloadPdf(page, SUMMARY_PDF);
 
     // The papers to keep (TGLA-403): a tick stays after leaving the page
     const payslips = page.getByRole('checkbox', { name: /^Payslips and employment contract/ });
@@ -187,7 +161,7 @@ test.describe('Critical Journey 10 — Preparing the tax return', () => {
     await expect(box(page, '2044', '211')).toHaveText(/^€9,600/);
     await expect(box(page, '2042', '4BE')).toHaveCount(0);
     await expect(taxLine(page, 'Total')).toHaveText(/^€\d/);
-    await downloadPdf(page);
+    await downloadPdf(page, SUMMARY_PDF);
 
     // Kept: the page opens again on the summary
     await navigateSpa(page, '/tax');
@@ -266,6 +240,6 @@ test.describe('Critical Journey 10 — Preparing the tax return', () => {
     await expect(box(page, 'SA105', '20')).toHaveText(/^£12,000/);
     // (31,200 + 12,000 − 1,970.50 − 12,570) × 20 % = £5,731.90, of which £3,726 is already paid
     await expect(taxLine(page, 'Total')).toHaveText(/^£5,73/);
-    await downloadPdf(page);
+    await downloadPdf(page, SUMMARY_PDF);
   });
 });

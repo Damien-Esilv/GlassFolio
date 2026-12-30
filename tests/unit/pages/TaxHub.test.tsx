@@ -1,4 +1,4 @@
-/** The tax hub leads to « Prepare my return » first (TGLA-384). */
+/** The tax hub leads to « Prepare my return » first (TGLA-384), and to the inheritance (TGLA-433). */
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -10,10 +10,10 @@ vi.mock('../../../src/context/AuthContext', () => ({ useAuth: () => ({ user: { p
 import TaxHub from '../../../src/pages/TaxHub';
 
 describe('TaxHub', () => {
-    it('offers to prepare the return before the three other pages', () => {
+    it('offers to prepare the return before the other pages', () => {
         render(<MemoryRouter><TaxHub /></MemoryRouter>);
         expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent).filter(text => text?.includes('.cards.'))).toEqual(
-            ['prepare', 'declaration', 'optimization', 'guide'].map(id => `tax:hub.cards.${id}.title`),
+            ['prepare', 'declaration', 'optimization', 'estate', 'guide'].map(id => `tax:hub.cards.${id}.title`),
         );
     });
 });

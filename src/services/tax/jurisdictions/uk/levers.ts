@@ -6,8 +6,9 @@
 import type { UkTaxProfile } from '../../../../types';
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
 import type { RegistryEntry, UkParams } from '../../registry/schema';
-import { addYears, beforeYearEnd, dayAfter, reportFigure, yearIsClosing, type LeverContext, type TaxLever } from '../../engine/levers';
+import { addYears, beforeYearEnd, dayAfter, ESTATE_SAVINGS_PAGE, estateAdvice, reportFigure, yearIsClosing, type LeverContext, type TaxLever } from '../../engine/levers';
 import { round2 } from '../../engine/report';
+import { amountsOf } from '../../estate/sharing';
 import { sharesAllowance } from './household';
 import { computeUkIncomeTax, isScottish, scheduleRateAt } from './taxBands';
 
@@ -241,6 +242,27 @@ export function buildUkLevers(context: LeverContext): TaxLever[] {
     // ---- Crypto and chattels ----
     levers.push({ id: 'ukCryptoRecords', category: 'crypto', status: 'info', concerns: { taxClasses: ['crypto'] }, params: { days }, legalRef: 'HMRC Cryptoassets Manual, CRYPTO22000', officialUrl: sourceUrl(entry, 'hmrc-share-identification') });
     levers.push({ id: 'ukChattels', category: 'movables', status: 'info', concerns: { taxClasses: ['movable'] }, params: { exemption: params.chattels.exemption.value }, legalRef: 'TCGA 1992, ss. 44, 262', officialUrl: sourceUrl(entry, 'govuk-chattels') });
+
+    // ---- Passing wealth on ----
+    const plan = estateAdvice(context);
+    levers.push({
+        id: 'ukEstatePlan',
+        ...plan,
+        params: { ...plan.params, threshold: params.gifts.estateThreshold.value, homeBand: params.estates.residenceBand.value, taxRate: params.gifts.estateRate.value },
+        legalRef: 'Inheritance Tax Act 1984, ss. 7, 8D, 18, 23',
+        officialUrl: sourceUrl(entry, 'govuk-inheritance-tax'),
+    });
+    const yearly = context.estate?.savings.find(({ id }) => id === 'annual');
+    levers.push({
+        id: 'ukAnnualGifts',
+        category: 'estate',
+        status: yearly ? 'check' : 'info',
+        params: { yearly: params.estates.annualExemption.value, small: params.estates.smallGift.value, amount: amountsOf(yearly?.given ?? []), saving: yearly?.tax?.saving ?? 0 },
+        page: ESTATE_SAVINGS_PAGE,
+        ...beforeYearEnd(context, yearly !== undefined),
+        legalRef: 'Inheritance Tax Act 1984, ss. 19, 20',
+        officialUrl: sourceUrl(entry, 'govuk-gifts'),
+    });
 
     // ---- Foreign income ----
     levers.push({

@@ -13,10 +13,9 @@ import { rewardLines } from '../../engine/cryptoRewards';
 import type { MissingPrice } from '../../engine/cryptoRows';
 import { round2, roundQuantity, sortMissingPrices, type CalcStep, type MatchingRule, type TaxLine } from '../../engine/report';
 import { taxClassOf, type EnrichedTransaction } from '../../engine/transactions';
-import type { UkRegistryEntry } from '../../registry/schema';
+import { ratioOf, type UkRegistryEntry } from '../../registry/schema';
 import { isCoin, readUkMovements, type MovementSource, type ReadingOptions } from './movements';
 import { matchDisposals, type MatchedDisposal } from './shareMatching';
-import { ratioOf } from './taxBands';
 
 /** What kind of gain a disposal makes, for the SA108 section it goes in. */
 export type CapitalKind = 'listed' | 'unlisted' | 'crypto' | 'chattel' | 'property';

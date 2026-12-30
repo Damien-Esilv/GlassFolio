@@ -5,6 +5,8 @@
  * in `params` comes from the registry or from the user's data.
  */
 import type { PropertyKind, ScpiHolding } from '../../../types/assetDetails';
+import { isInForce } from '../estate/estate';
+import type { EstateSaving } from '../estate/estateSavings';
 import type { HouseholdYear } from '../household/household';
 import type { PersonEarnedIncome } from './earnedIncome';
 import type { TaxReport } from './report';
@@ -64,6 +66,8 @@ export interface TaxLever {
     officialUrl?: string;
     /** A simulator on the page goes with this lever */
     simulator?: 'rental';
+    /** Page of the app that works it out with the user's figures */
+    page?: string;
     /** What the lever is about; none: it concerns no holding in particular */
     concerns?: LeverConcerns;
     /** The user already uses it (an account open, a clock running): nothing to do but follow the dates */
@@ -103,6 +107,14 @@ export interface LeverProperty {
     holding?: ScpiHolding;
 }
 
+/** What the household would leave today (TGLA-435) */
+export interface LeverEstate {
+    /** Tax of every death, for a couple */
+    tax: number;
+    /** Each way to pay less counted alone, the most useful first */
+    savings: readonly EstateSaving[];
+}
+
 export interface LeverContext {
     report: TaxReport;
     profile: object;
@@ -122,6 +134,8 @@ export interface LeverContext {
     /** Earned income of the year so far, person by person, and their dates of birth */
     people?: readonly PersonEarnedIncome[];
     birthDates?: Readonly<Record<string, string>>;
+    /** Absent for a year that is over, and for someone else's return */
+    estate?: LeverEstate | null;
 }
 
 /** Levers to act on first, then the largest saving, then the rest in their catalogue order. */
@@ -181,12 +195,33 @@ export function addMonths(day: string, months: number): string {
 /** Same day `years` later (29 February falls back to 28) */
 export const addYears = (day: string, years: number): string => addMonths(day, years * 12);
 
-export const dayAfter = (day: string): string => new Date(Date.parse(`${day.slice(0, 10)}T00:00:00Z`) + 24 * 3600 * 1000).toISOString().slice(0, 10);
+/** `days` later, or earlier */
+export const addDays = (day: string, days: number): string => new Date(Date.parse(`${day.slice(0, 10)}T00:00:00Z`) + days * 24 * 3600 * 1000).toISOString().slice(0, 10);
+export const dayAfter = (day: string): string => addDays(day, 1);
 
 /** Months before the end of the tax year when it is worth asking whether to sell now or in the next one */
 const CLOSING_MONTHS = 2;
 /** Months ahead of a plan's maturity when waiting for it is worth a word */
 const MATURING_MONTHS = 12;
+
+/** The text that gives the user's own figures, for a card and for the assistant; none when nothing was worked out. */
+export function leverDetail({ id, status, detailKey }: TaxLever, exists: (key: string) => boolean): string | undefined {
+    const key = `tax:levers.${id}.${detailKey ?? 'detail'}`;
+    return (detailKey || status !== 'info') && exists(key) ? key : undefined;
+}
+
+/** Where the ways to pay less on an estate are compared */
+export const ESTATE_SAVINGS_PAGE = '/tax/estate?step=savings';
+
+/** What the estate would cost, and the most one choice can save now. It is never the lever's `saving`: that one is the tax of the year. */
+export function estateAdvice({ estate, today }: LeverContext): Pick<TaxLever, 'category' | 'status' | 'detailKey' | 'page'> & { params: Record<string, number> } {
+    const tax = estate?.tax ?? 0;
+    const saving = estate?.savings.find(way => isInForce(way, today))?.tax?.saving ?? 0;
+    return {
+        category: 'estate', status: tax > 0 ? 'check' : 'info', page: ESTATE_SAVINGS_PAGE, params: { tax, saving },
+        ...(estate ? { detailKey: tax <= 0 ? 'none' : saving > 0 ? 'detail' : 'taxOnly' } : {}),
+    };
+}
 
 export const yearIsClosing = ({ yearOpen, today, yearEnd }: LeverContext): boolean => yearOpen && today >= addMonths(yearEnd, -CLOSING_MONTHS);
 export const maturesSoon = (date: string, today: string): boolean => date > today && date <= addMonths(today, MATURING_MONTHS);

@@ -14,6 +14,7 @@ import {
   subscribeMcpBridgeSettings,
 } from '../../services/mcpBridge/mcpBridgeSettings';
 import { getMcpBridgeStatus, subscribeMcpBridgeStatus, type McpBridgeStatus } from '../../services/mcpBridge/mcpBridgeStatus';
+import { CopyButton } from '../ui/CopyButton';
 import { InfoTip } from '../ui/InfoTip';
 import { CopyBlock } from '../mcp/CopyBlock';
 import { McpClientPicker } from '../mcp/McpClientPicker';
@@ -32,26 +33,6 @@ const STATUS_STYLE: Record<McpBridgeStatus, string> = {
 };
 
 const fieldClass = 'w-full bg-subtle text-primary border border-subtle rounded-lg px-3 py-2 text-xs font-mono focus:ring-primary focus:border-primary';
-
-const CopyButton: React.FC<{ text: string; label: string }> = ({ text, label }) => {
-  const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={() => {
-        void navigator.clipboard.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2500);
-      }}
-      className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-primary transition-colors"
-    >
-      <IconSwap swapped={copied} from={<Copy size={14} />} to={<Check size={14} className="text-success" />} />
-      <span>{copied ? t('ai:mcpBridge.copied') : t('ai:mcpBridge.copy')}</span>
-    </button>
-  );
-};
 
 /** Settings > AI & MCP: lets AI clients call GlassFolio's tools through a bridge on this computer. */
 export const McpBridgeSettings: React.FC = () => {
@@ -132,7 +113,7 @@ export const McpBridgeSettings: React.FC = () => {
               <span className="text-xs font-medium text-secondary">{t('ai:mcpBridge.values.address')}</span>
               <div className="flex items-center gap-2">
                 <code className="flex-1 min-w-0 truncate px-3 py-2 rounded-lg bg-subtle border border-subtle text-xs font-mono text-primary">{endpoint}</code>
-                <CopyButton text={endpoint} label={t('ai:mcpBridge.values.copyAddress')} />
+                <CopyButton text={endpoint} label={t('ai:mcpBridge.values.copyAddress')} className="shrink-0" />
               </div>
             </div>
 
@@ -165,7 +146,7 @@ export const McpBridgeSettings: React.FC = () => {
                 >
                   <IconSwap swapped={revealed} from={<Eye size={14} />} to={<EyeOff size={14} />} />
                 </button>
-                <CopyButton text={settings.token} label={t('ai:mcpBridge.values.copyToken')} />
+                <CopyButton text={settings.token} label={t('ai:mcpBridge.values.copyToken')} className="shrink-0" />
               </div>
             </div>
 

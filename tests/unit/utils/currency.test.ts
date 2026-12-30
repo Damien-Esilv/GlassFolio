@@ -9,6 +9,7 @@ import {
   SUPPORTED_CURRENCIES,
   CURRENCY_SYMBOLS,
   formatCurrency,
+  formatCurrencySegments,
   roundCurrency,
 } from '../../../src/utils/currency';
 
@@ -71,6 +72,15 @@ describe('CURRENCY_SYMBOLS', () => {
 // formatCurrency
 // ══════════════════════════════════════════════════════════════════════════════
 describe('formatCurrency', () => {
+  it('writes no minus sign before nothing', () => {
+    const plain = (text: string): string => text.replace(/[\u00a0\u202f]/g, ' ');
+    expect(formatCurrency(-0, 'GBP', 'en-GB')).toBe('£0.00');
+    // Less than what is shown: « -0 € » would say there is something
+    expect(plain(formatCurrency(-0.3, 'EUR', 'fr-FR', { maximumFractionDigits: 0 }))).toBe('0 €');
+    expect(formatCurrencySegments(-0, 'GBP', 'en-GB').map(({ text }) => text).join('')).toBe('£0.00');
+    expect(formatCurrency(-0.3, 'GBP', 'en-GB')).toBe('-£0.30');
+  });
+
   it('formats USD in en-US locale', () => {
     const result = formatCurrency(1234.56, 'USD', 'en-US');
     expect(result).toContain('1,234.56');

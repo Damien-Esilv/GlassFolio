@@ -199,6 +199,9 @@ export function residentOn(residence: ResidenceYear | undefined, day: string): b
     return residence.status === 'arrived' ? day >= residence.date : day <= residence.date;
 }
 
+/** Of age, in every country covered */
+export const ADULT_AGE = 18;
+
 /** Full years of age on a day. */
 export function ageOn(birthDate: string, day: string): number {
     const years = Number(day.slice(0, 4)) - Number(birthDate.slice(0, 4));

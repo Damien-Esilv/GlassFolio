@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "countryCode": "FR",
   "taxYear": "2024",
-  "revision": 9,
+  "revision": 11,
   "status": "final",
   "currency": "EUR",
   "period": {
@@ -47,6 +47,24 @@
       "retrievedVia": "manual"
     },
     {
+      "id": "biens-meubles",
+      "sourceName": "Service-Public — Vente d'un bien d'occasion",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31725",
+      "officialReference": "CGI, art. 150 UA et 200 B",
+      "effectiveFrom": "2014-01-01",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "objets-precieux-option",
+      "sourceName": "BOFiP — Objets précieux : option pour le régime des plus-values (BOI-RPPM-PVBMC-20-20)",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/4161-PGP.html",
+      "officialReference": "CGI, art. 150 VC et 150 VL",
+      "effectiveFrom": "2014-01-01",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
       "id": "pea",
       "sourceName": "Service-Public.fr — Plan d'épargne en actions (PEA)",
       "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2385",
@@ -71,6 +89,15 @@
       "officialReference": "CGI, art. 964 et 977",
       "effectiveFrom": "2018-01-01",
       "lastVerifiedAt": "2026-12-21",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "ifi-residence",
+      "sourceName": "Service-Public — Impôt sur la fortune immobilière (IFI) : personnes et biens concernés",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F563",
+      "officialReference": "CGI, art. 973",
+      "effectiveFrom": "2018-01-01",
+      "lastVerifiedAt": "2026-12-30",
       "retrievedVia": "manual"
     },
     {
@@ -103,10 +130,10 @@
     {
       "id": "deficit-foncier",
       "sourceName": "BOFiP — Imputation des déficits fonciers (BOI-RFPI-BASE-30-20)",
-      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/3922-PGP.html",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/4142-PGP.html",
       "officialReference": "CGI, art. 156, I-3° ; LF 2026 (loi n° 2026-103), art. 47",
       "effectiveFrom": "2023-01-01",
-      "lastVerifiedAt": "2026-12-21",
+      "lastVerifiedAt": "2026-12-30",
       "retrievedVia": "manual"
     },
     {
@@ -120,11 +147,20 @@
     },
     {
       "id": "lmnp-amortissement",
-      "sourceName": "BOFiP — Amortissements et petits matériels (BOI-BIC-AMT-20-20, BOI-BIC-CHG-20-30-10)",
-      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/4010-PGP.html",
-      "officialReference": "CGI, art. 39, 1-2° et 39 C ; BOI-BIC-CHG-20-30-10",
+      "sourceName": "BOFiP — Amortissements : durée normale d'utilisation (BOI-BIC-AMT-10-40-10)",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/2060-PGP.html",
+      "officialReference": "CGI, art. 39, 1-2° et 39 C",
       "effectiveFrom": "2012-09-12",
-      "lastVerifiedAt": "2026-12-21",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "petit-materiel",
+      "sourceName": "BOFiP — Biens de faible valeur (BOI-BIC-CHG-20-30-10)",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/2109-PGP.html",
+      "officialReference": "CGI, art. 39 ; BOI-BIC-CHG-20-30-10",
+      "effectiveFrom": "2017-03-01",
+      "lastVerifiedAt": "2026-12-30",
       "retrievedVia": "manual"
     },
     {
@@ -239,9 +275,9 @@
       "id": "successions",
       "sourceName": "Service-Public — Droits de succession",
       "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35794",
-      "officialReference": "CGI, art. 777, 779, 784, 788 et 796-0 bis",
+      "officialReference": "CGI, art. 777, 779, 784, 788, 796-0 bis et 796-0 ter",
       "effectiveFrom": "2012-08-17",
-      "lastVerifiedAt": "2026-12-24",
+      "lastVerifiedAt": "2026-12-29",
       "retrievedVia": "manual"
     },
     {
@@ -251,6 +287,231 @@
       "officialReference": "CGI, art. 641 et 800",
       "effectiveFrom": "2006-01-01",
       "lastVerifiedAt": "2026-12-24",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "calcul-succession",
+      "sourceName": "Service-Public — Droits de succession : évaluation de la succession",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14198",
+      "officialReference": "CGI, art. 764, 764 bis et 775",
+      "effectiveFrom": "2003-01-01",
+      "lastVerifiedAt": "2026-12-29",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "delais-succession",
+      "sourceName": "Service-Public — Droits de succession : déclaration",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F80",
+      "officialReference": "CGI, art. 641, 1727 et 1728",
+      "effectiveFrom": "2018-01-01",
+      "lastVerifiedAt": "2026-12-29",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "usufruit",
+      "sourceName": "BOFiP — Valeur de l'usufruit et de la nue-propriété",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/2323-PGP.html",
+      "officialReference": "CGI, art. 669",
+      "effectiveFrom": "2004-01-01",
+      "lastVerifiedAt": "2026-12-29",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "usufruit-donne",
+      "sourceName": "BOFiP — Biens dont le défunt avait l'usufruit",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/2333-PGP.html",
+      "officialReference": "CGI, art. 751",
+      "effectiveFrom": "2014-09-29",
+      "lastVerifiedAt": "2026-12-29",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "pacte-dutreil",
+      "sourceName": "BOFiP — Transmission d'une entreprise : engagements de conservation",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/6509-PGP.html",
+      "officialReference": "CGI, art. 787 B et 787 C",
+      "effectiveFrom": "2026-02-21",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "qui-herite",
+      "sourceName": "Service-Public — Quelles sont les règles pour hériter ?",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2529",
+      "officialReference": "Code civil, art. 734 à 740, 757 à 757-2, 913 et 914-1",
+      "effectiveFrom": "2007-01-01",
+      "lastVerifiedAt": "2026-12-29",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "option-successorale",
+      "sourceName": "Service-Public — Accepter ou renoncer à la succession",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1199",
+      "officialReference": "Code civil, art. 768 à 781",
+      "effectiveFrom": "2007-01-01",
+      "lastVerifiedAt": "2026-12-29",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "apres-deces",
+      "sourceName": "Service-Public — Un proche est décédé",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16507",
+      "officialReference": "CGCT, art. R. 2213-33 ; Code des assurances, art. L. 121-10",
+      "effectiveFrom": "2024-07-12",
+      "lastVerifiedAt": "2026-12-29",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "declarer-deces",
+      "sourceName": "Service-Public — Déclaration de décès",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F909",
+      "officialReference": "Code civil, art. 78 et 80",
+      "effectiveFrom": "2024-07-12",
+      "lastVerifiedAt": "2026-12-29",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "assurance-vie-recherche",
+      "sourceName": "Service-Public — Savoir si on est bénéficiaire d'une assurance vie",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F15269",
+      "officialReference": "Code des assurances, art. L. 132-9-2",
+      "effectiveFrom": "2016-01-01",
+      "lastVerifiedAt": "2026-12-29",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "present-usage",
+      "sourceName": "Service-Public — Dons familiaux et présents d'usage",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10203",
+      "officialReference": "Code civil, art. 852",
+      "effectiveFrom": "2007-01-01",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "sci",
+      "sourceName": "Service-Public — Société civile immobilière (SCI)",
+      "sourceUrl": "https://entreprendre.service-public.gouv.fr/vosdroits/F38553",
+      "officialReference": "Code civil, art. 1832 et 1845",
+      "effectiveFrom": "2025-10-07",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "apport-societe",
+      "sourceName": "BOFiP — Apports d'immeubles à une société : dette reprise",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/3137-PGP.html",
+      "officialReference": "CGI, art. 683 bis, 1584, 1595 et 1595 bis",
+      "effectiveFrom": "2016-06-01",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "donation-notariee",
+      "sourceName": "impots.gouv.fr — Donations par acte notarié",
+      "sourceUrl": "https://www.impots.gouv.fr/particulier/donations-par-acte-notarie",
+      "officialReference": "Code civil, art. 1075 à 1078 ; CGI, art. 791",
+      "effectiveFrom": "2007-01-01",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "regime-matrimonial",
+      "sourceName": "Service-Public — Changement de régime matrimonial",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1535",
+      "officialReference": "Code civil, art. 1397 et 1524",
+      "effectiveFrom": "2019-03-25",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "paiement-succession",
+      "sourceName": "Service-Public — Paiement des droits de succession",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36432",
+      "officialReference": "CGI, annexe 3, art. 396 à 404 B",
+      "effectiveFrom": "2015-01-01",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "epargne-salariale-deblocage",
+      "sourceName": "Service-Public — Déblocage de l'épargne salariale",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31622",
+      "officialReference": "Code du travail, art. R3324-22, R3332-28 et R3334-4",
+      "effectiveFrom": "2008-05-01",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "titres-recus",
+      "sourceName": "BOFiP — Titres reçus par don ou succession : prix d'acquisition",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/3621-PGP.html",
+      "officialReference": "CGI, art. 150-0 D, 1",
+      "effectiveFrom": "2019-12-20",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "titres-partages",
+      "sourceName": "BOFiP — Titres donnés sans leur usufruit",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/3618-PGP.html",
+      "officialReference": "CGI, art. 150-0 D, 1 et 669",
+      "effectiveFrom": "2019-12-20",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "pea-deces",
+      "sourceName": "BOFiP — Plan d'épargne en actions fermé par un décès",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/2212-PGP.html",
+      "officialReference": "BOI-RPPM-RCM-40-50-50, § 100",
+      "effectiveFrom": "2010-02-18",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "crypto-recus",
+      "sourceName": "BOFiP — Actifs numériques reçus par don ou succession",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/11968-PGP.html",
+      "officialReference": "CGI, art. 150 VH bis, III, B",
+      "effectiveFrom": "2019-09-02",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "contrat-capitalisation",
+      "sourceName": "BOFiP — Bons et contrats de capitalisation reçus par don ou succession",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/3951-PGP.html",
+      "officialReference": "CGI, art. 125-0 A, I-1°",
+      "effectiveFrom": "2022-06-30",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "clause-partagee",
+      "sourceName": "BOFiP — Assurance vie : clause bénéficiaire démembrée",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/1335-PGP.html",
+      "officialReference": "CGI, art. 669, 757 B et 990 I",
+      "effectiveFrom": "2023-03-30",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "per-deces",
+      "sourceName": "BOFiP — Plan d'épargne retraite (PER) en cas de décès",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/13110-PGP.html/ACTU-2021-00189",
+      "officialReference": "CGI, art. 757 B et 990 I ; ordonnance n° 2019-766 du 24 juillet 2019, art. 3",
+      "effectiveFrom": "2019-10-01",
+      "lastVerifiedAt": "2026-12-30",
+      "retrievedVia": "manual"
+    },
+    {
+      "id": "reversion",
+      "sourceName": "Service-Public — Pension de réversion de l'Assurance retraite",
+      "sourceUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F13104",
+      "officialReference": "Code de la sécurité sociale, art. L. 353-1",
+      "effectiveFrom": "2009-01-01",
+      "lastVerifiedAt": "2026-12-29",
       "retrievedVia": "manual"
     },
     {
@@ -840,24 +1101,24 @@
       "gainsIncomeTax": {
         "kind": "rate",
         "value": 0.19,
-        "sourceId": "objets-precieux"
+        "sourceId": "biens-meubles"
       },
       "abatementPerYear": {
         "kind": "rate",
         "value": 0.05,
-        "sourceId": "objets-precieux"
+        "sourceId": "objets-precieux-option"
       },
       "abatementStartsAfter": {
         "kind": "count",
         "value": 2,
         "unit": "years",
-        "sourceId": "objets-precieux"
+        "sourceId": "objets-precieux-option"
       },
       "exemptAfter": {
         "kind": "count",
         "value": 22,
         "unit": "years",
-        "sourceId": "objets-precieux"
+        "sourceId": "biens-meubles"
       },
       "declaredWithin": {
         "kind": "count",
@@ -1138,6 +1399,221 @@
         "kind": "amount",
         "value": 30500,
         "sourceId": "assurance-vie-deces"
+      },
+      "mainResidenceReduction": {
+        "kind": "rate",
+        "value": 0.2,
+        "sourceId": "calcul-succession"
+      },
+      "movablesFlatRate": {
+        "kind": "rate",
+        "value": 0.05,
+        "sourceId": "calcul-succession"
+      },
+      "funeralCosts": {
+        "kind": "amount",
+        "value": 1500,
+        "sourceId": "calcul-succession"
+      },
+      "siblingLivedTogether": {
+        "kind": "count",
+        "value": 5,
+        "unit": "years",
+        "sourceId": "successions"
+      },
+      "siblingOlderThan": {
+        "kind": "count",
+        "value": 50,
+        "unit": "years",
+        "sourceId": "successions"
+      },
+      "declaredWithinAbroad": {
+        "kind": "count",
+        "value": 12,
+        "unit": "months",
+        "sourceId": "delais-succession"
+      },
+      "lateInterestMonthly": {
+        "kind": "rate",
+        "value": 0.002,
+        "sourceId": "delais-succession"
+      },
+      "latePenalty": {
+        "kind": "rate",
+        "value": 0.1,
+        "sourceId": "delais-succession"
+      },
+      "latePenaltyAfter": {
+        "kind": "count",
+        "value": 12,
+        "unit": "months",
+        "sourceId": "delais-succession"
+      }
+    },
+    "companies": {
+      "loanDuty": {
+        "kind": "rate",
+        "value": 0.05,
+        "sourceId": "apport-societe"
+      }
+    },
+    "usufruct": {
+      "byAge": {
+        "kind": "brackets",
+        "value": [
+          {
+            "from": 0,
+            "to": 21,
+            "rate": 0.9
+          },
+          {
+            "from": 21,
+            "to": 31,
+            "rate": 0.8
+          },
+          {
+            "from": 31,
+            "to": 41,
+            "rate": 0.7
+          },
+          {
+            "from": 41,
+            "to": 51,
+            "rate": 0.6
+          },
+          {
+            "from": 51,
+            "to": 61,
+            "rate": 0.5
+          },
+          {
+            "from": 61,
+            "to": 71,
+            "rate": 0.4
+          },
+          {
+            "from": 71,
+            "to": 81,
+            "rate": 0.3
+          },
+          {
+            "from": 81,
+            "to": 91,
+            "rate": 0.2
+          },
+          {
+            "from": 91,
+            "to": null,
+            "rate": 0.1
+          }
+        ],
+        "unit": "years",
+        "sourceId": "usufruit"
+      },
+      "givenBefore": {
+        "kind": "count",
+        "value": 3,
+        "unit": "months",
+        "sourceId": "usufruit-donne"
+      }
+    },
+    "heirs": {
+      "spouseWithChildren": {
+        "kind": "ratio",
+        "numerator": 1,
+        "denominator": 4,
+        "sourceId": "qui-herite"
+      },
+      "eachParent": {
+        "kind": "ratio",
+        "numerator": 1,
+        "denominator": 4,
+        "sourceId": "qui-herite"
+      },
+      "reservedOneChild": {
+        "kind": "ratio",
+        "numerator": 1,
+        "denominator": 2,
+        "sourceId": "qui-herite"
+      },
+      "reservedTwoChildren": {
+        "kind": "ratio",
+        "numerator": 2,
+        "denominator": 3,
+        "sourceId": "qui-herite"
+      },
+      "reservedMoreChildren": {
+        "kind": "ratio",
+        "numerator": 3,
+        "denominator": 4,
+        "sourceId": "qui-herite"
+      },
+      "reservedSpouse": {
+        "kind": "ratio",
+        "numerator": 1,
+        "denominator": 4,
+        "sourceId": "qui-herite"
+      }
+    },
+    "afterDeath": {
+      "funeralWithin": {
+        "kind": "count",
+        "value": 14,
+        "unit": "days",
+        "sourceId": "apres-deces"
+      },
+      "homeInsurerWithin": {
+        "kind": "count",
+        "value": 15,
+        "unit": "days",
+        "sourceId": "apres-deces"
+      },
+      "choiceFrom": {
+        "kind": "count",
+        "value": 4,
+        "unit": "months",
+        "sourceId": "option-successorale"
+      },
+      "choiceAnswerWithin": {
+        "kind": "count",
+        "value": 2,
+        "unit": "months",
+        "sourceId": "option-successorale"
+      },
+      "choiceExpires": {
+        "kind": "count",
+        "value": 10,
+        "unit": "years",
+        "sourceId": "option-successorale"
+      },
+      "survivorPensionAge": {
+        "kind": "count",
+        "value": 55,
+        "unit": "years",
+        "sourceId": "reversion"
+      },
+      "instalmentsWithin": {
+        "kind": "count",
+        "value": 1,
+        "unit": "years",
+        "sourceId": "paiement-succession"
+      },
+      "hardToSellShare": {
+        "kind": "rate",
+        "value": 0.5,
+        "sourceId": "paiement-succession"
+      },
+      "hardToSellWithin": {
+        "kind": "count",
+        "value": 3,
+        "unit": "years",
+        "sourceId": "paiement-succession"
+      },
+      "companySavingsWithin": {
+        "kind": "count",
+        "value": 6,
+        "unit": "months",
+        "sourceId": "epargne-salariale-deblocage"
       }
     },
     "privateLoans": {
@@ -1156,7 +1632,7 @@
       "mainResidenceAllowance": {
         "kind": "rate",
         "value": 0.3,
-        "sourceId": "ifi"
+        "sourceId": "ifi-residence"
       },
       "brackets": {
         "kind": "brackets",
@@ -1277,7 +1753,7 @@
       "smallEquipmentThreshold": {
         "kind": "amount",
         "value": 500,
-        "sourceId": "lmnp-amortissement"
+        "sourceId": "petit-materiel"
       },
       "furnitureUsefulLife": {
         "kind": "count",

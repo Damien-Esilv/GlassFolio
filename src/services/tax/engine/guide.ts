@@ -22,6 +22,8 @@ export interface GuideTopic {
     forms?: readonly string[];
     /** Levers of the optimisation page that go with this subject */
     levers?: readonly string[];
+    /** Page of the app that works it out with the user's figures */
+    page?: string;
     /** The texts have a worked example (`example`, one line per step) */
     example?: boolean;
     /** The texts list common mistakes (`pitfalls`) */

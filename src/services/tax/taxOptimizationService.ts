@@ -3,13 +3,14 @@
  * the positions held today and the money paid into each wrapper. Amounts are converted at today's rate: they size
  * a decision, they are not declared.
  */
-import { VALID_FIAT_CURRENCIES, type FiscalProfile } from '../../types/types.backend';
+import type { FiscalProfile } from '../../types/types.backend';
 import { db, delay } from '../db';
 import { currencyService } from '../currencyService';
 import { liabilityService } from '../liabilities/liabilityService';
 import { portfolioService } from '../portfolioService';
-import { buildLedger, QTY_EPSILON } from '../portfolio/positionLedger';
+import { accountHoldings, moneyPaidIn } from '../portfolio/accountHoldings';
 import { householdService } from './household/householdService';
+import { estateOutlook } from './estate/estateOutlook';
 import { earnedIncomeService } from './income/earnedIncomeService';
 import { getJurisdiction } from './jurisdictions';
 import { holderShare } from './household/household';
@@ -28,8 +29,6 @@ export interface TaxLeversResult {
     holdings: LeverHoldings;
 }
 
-const FIAT = new Set<string>(VALID_FIAT_CURRENCIES as readonly string[]);
-
 export const taxOptimizationService = {
     /** `scope`: one of the returns of the year, when it has several; the user's own otherwise. */
     async getLevers(taxYear: string, profile: FiscalProfile | undefined, scope?: ReturnScope): Promise<TaxLeversResult> {
@@ -39,79 +38,62 @@ export const taxOptimizationService = {
         const window = module.taxYear.window(taxYear);
         if (!window) throw new Error(`Unknown tax year ${taxYear}`);
         const today = new Date().toISOString().slice(0, 10);
+        const yearOpen = today >= window.start && today <= window.end;
 
-        const [report, positions, loans] = await Promise.all([
+        const [report, positions, loans, estate] = await Promise.all([
             taxReportService.getTaxReport(taxYear, profile, scope),
             portfolioService.getPositions(),
             liabilityService.list(),
+            // It is about today and the whole household, not about a past year or one of its returns
+            yearOpen && !scope ? estateOutlook(resolved) : null,
         ]);
         await delay(100);
 
         const members = scope ? scope.members : taxReportService.returnMembers(resolved.jurisdiction, taxYear);
         const accounts = db.getAccounts().filter(({ holderId }) => !members || holderShare(holderId, members) > 0);
-        const onReturn = new Set(accounts.map(({ id }) => id));
         const instruments = new Map(db.getInstruments().map(instrument => [instrument.id, instrument]));
         const transactions = db.getUnifiedTransactions();
-        const deposits = transactions.filter(tx => tx.type === 'DEPOSIT' && !tx.isSynthetic && FIAT.has((tx.assetSymbol ?? '').toUpperCase()));
+        const payments = moneyPaidIn(transactions);
 
-        const currencies = new Set<string>([
-            ...positions.map(position => (position.currency || module.currency).toUpperCase()),
-            ...deposits.map(tx => (tx.assetSymbol ?? '').toUpperCase()),
-            ...loans.map(({ liability }) => liability.currency.toUpperCase()),
-        ]);
-        const rates = new Map<string, number>();
-        await Promise.all([...currencies].map(async code => {
-            rates.set(code, code === module.currency ? 1 : await currencyService.getExchangeRate(code, module.currency));
-        }));
-        const toReportCurrency = (amount: number, currency: string): number => amount * (rates.get((currency || module.currency).toUpperCase()) ?? 1);
+        const currencyOf = (code: string | undefined): string => (code || module.currency).trim().toUpperCase();
+        const rates = await currencyService.getExchangeRates([...positions.map(({ currency }) => currencyOf(currency)), ...payments.map(({ currency }) => currency), ...loans.map(({ liability }) => currencyOf(liability.currency))], module.currency);
+        const toReportCurrency = (amount: number, currency: string | undefined): number => amount * (rates[currencyOf(currency)] ?? 1);
 
-        const wrapperOf = new Map(accounts.map(account => [account.id, account.wrapperType ?? '']));
-        // Positions are grouped across accounts: the journal says how much of each one every account holds
-        const ledgerParts: Array<{ accountId: string; instrumentId: string; symbol: string; quantity: number }> = [];
-        for (const entry of buildLedger(transactions).values()) {
-            if (entry.state.quantity <= QTY_EPSILON) continue;
-            ledgerParts.push({ accountId: entry.lastTx.accountId, instrumentId: entry.lastTx.instrumentId, symbol: (entry.lastTx.assetSymbol ?? '').toUpperCase(), quantity: entry.state.quantity });
-        }
-        const leverPositions: LeverPosition[] = positions.flatMap(position => {
+        const accountOf = new Map(accounts.map(account => [account.id, account]));
+        // What nothing ties to an account counts; half of a joint account does, on the return of one of its holders
+        const held = accountHoldings(positions, transactions).flatMap(({ position, accountId, share }) => {
+            const account = accountOf.get(accountId);
+            if (accountId && !account) return [];
+            const onReturn = share * (members && account ? holderShare(account.holderId, members) : 1);
+            const amount = (value: number): number => toReportCurrency(Number(value) || 0, position.currency) * onReturn;
             const instrument = position.instrumentId ? instruments.get(position.instrumentId) : undefined;
-            const value = toReportCurrency(Number(position.marketValue) || 0, position.currency);
-            const unrealized = toReportCurrency(Number(position.unrealizedPL) || 0, position.currency);
-            const taxClass = position.type === 'Cash' ? 'cash' : taxClassOf(instrument);
-            const line = (accountId: string, share: number): LeverPosition => ({
-                symbol: position.symbol, accountId, wrapper: wrapperOf.get(accountId) ?? '', taxClass, value: value * share, unrealized: unrealized * share,
-            });
-            if (position.accountId) return onReturn.has(position.accountId) ? [line(position.accountId, 1)] : [];
-            const parts = ledgerParts.filter(item => (position.instrumentId ? item.instrumentId === position.instrumentId : item.symbol === position.symbol.toUpperCase()));
-            const total = parts.reduce((sum, item) => sum + item.quantity, 0);
-            // Value and latent result shared by quantity: an estimate when accounts bought at different prices
-            return total > 0 ? parts.filter(item => onReturn.has(item.accountId)).map(item => line(item.accountId, item.quantity / total)) : [line('', 1)];
+            return [{ position, instrument, account, onReturn, value: amount(position.marketValue), unrealized: amount(position.unrealizedPL) }];
         });
+        const leverPositions: LeverPosition[] = held.map(({ position, instrument, account, value, unrealized }) => ({
+            symbol: position.symbol, accountId: account?.id ?? '', wrapper: account?.wrapperType ?? '', taxClass: position.type === 'Cash' ? 'cash' : taxClassOf(instrument), value, unrealized,
+        }));
 
         const properties: LeverProperty[] = positions.flatMap(position => {
-            const details = position.instrumentId ? realEstateDetailsOf(instruments.get(position.instrumentId)) : null;
-            const total = toReportCurrency(Number(position.marketValue) || 0, position.currency);
-            if (!details || total <= 0) return [];
-            const parts = ledgerParts.filter(item => item.instrumentId === position.instrumentId);
-            const held = parts.reduce((sum, item) => sum + item.quantity, 0);
-            // Only what the accounts of this return hold
-            const share = held > 0 ? parts.filter(item => onReturn.has(item.accountId)).reduce((sum, item) => sum + item.quantity, 0) / held : 1;
+            const parts = held.filter(item => item.position === position);
+            const details = realEstateDetailsOf(parts[0]?.instrument);
+            const value = parts.reduce((sum, item) => sum + item.value, 0);
+            if (!details || value <= 0) return [];
+            const share = parts.reduce((sum, item) => sum + item.onReturn, 0);
             const debt = loans.filter(({ liability }) => liability.linkedInstrumentId === position.instrumentId).reduce((sum, { liability, remainingShare }) => sum + toReportCurrency(remainingShare, liability.currency), 0);
-            return share > 0 ? [{ kind: propertyKindOf(details), value: total * share, debt: debt * share, ...(details.scpi?.holding ? { holding: details.scpi.holding } : {}) }] : [];
+            return [{ kind: propertyKindOf(details), value, debt: debt * share, ...(details.scpi?.holding ? { holding: details.scpi.holding } : {}) }];
         });
 
         const leverAccounts: LeverAccount[] = accounts.map(account => {
-            const own = deposits.filter(tx => tx.accountId === account.id);
-            const amount = (tx: typeof own[number]): number => toReportCurrency(Math.abs(Number(tx.amountPrimary) || 0), tx.assetSymbol ?? '');
+            const paid = payments.filter(({ accountId }) => accountId === account.id).map(({ day, amount, currency }) => ({ day, amount: toReportCurrency(amount, currency) }));
             return {
                 id: account.id,
                 wrapper: account.wrapperType ?? '',
                 openedAt: account.openedAt,
-                paidInThisYear: own.filter(tx => tx.transactionDate.slice(0, 10) >= window.start && tx.transactionDate.slice(0, 10) <= window.end).reduce((sum, tx) => sum + amount(tx), 0),
-                paidInTotal: own.reduce((sum, tx) => sum + amount(tx), 0),
+                paidInThisYear: paid.filter(({ day }) => day >= window.start && day <= window.end).reduce((sum, { amount }) => sum + amount, 0),
+                paidInTotal: paid.reduce((sum, { amount }) => sum + amount, 0),
             };
         });
 
-        const yearOpen = today >= window.start && today <= window.end;
         // The marginal rate follows the year's earned income as the report computed it; unknown income sets none
         const earnedTaxable = report.summary.figures.find(figure => figure.key === 'earnedTaxable')?.amount;
         const earners = earnedIncomeService.yearSummary(resolved.jurisdiction, taxYear, members).people;
@@ -128,6 +110,7 @@ export const taxOptimizationService = {
             people: earners,
             birthDates: householdService.birthDates(resolved.jurisdiction, taxYear),
             household: scope ? scope.household : householdService.yearOf(resolved.jurisdiction, taxYear),
+            estate,
         });
         const holdings: LeverHoldings = {
             taxClasses: [...new Set(leverPositions.filter(position => position.value > 0).map(position => position.taxClass))],

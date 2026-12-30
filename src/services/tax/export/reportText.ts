@@ -10,7 +10,7 @@ export type ReportTranslate = (key: string, params?: Record<string, unknown>) =>
 
 /** Step parameters that are shares (0.3 = 30 %) and those that are plain counts; every other number is money. */
 const PERCENT_PARAMS = new Set(['rate', 'allowanceRate', 'socialRate', 'abatement', 'landShare', 'basicRate', 'higherRate', 'deductible', 'flatRate', 'bonus']);
-const COUNT_PARAMS = new Set(['years', 'shares', 'count', 'receipts', 'quantity', 'disposals', 'factor', 'accounts', 'days', 'furnitureYears', 'buildingYears', 'after', 'exemptAfter', 'age', 'sharesBefore', 'sharesAfter']);
+const COUNT_PARAMS = new Set(['years', 'shares', 'count', 'receipts', 'quantity', 'disposals', 'factor', 'accounts', 'days', 'months', 'furnitureYears', 'buildingYears', 'after', 'exemptAfter', 'age', 'sharesBefore', 'sharesAfter']);
 export const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Step parameters that are themselves keys: translated before they go in the sentence. */
@@ -26,10 +26,15 @@ export interface ReportText {
     box(box: Pick<FormBox, 'text' | 'textKey' | 'textParams'>): string;
 }
 
-export function reportText(t: ReportTranslate, language: string, currency: string, options: { wholeAmounts?: boolean } = {}): ReportText {
-    // Thresholds and caps read better without cents: 20 000 £ rather than 20 000,00 £
+/** `wholeAmounts`: thresholds and caps read better without cents, 20 000 £ rather than 20 000,00 £. `rounded`: an estimate, never to the cent. */
+export interface ReportTextOptions {
+    wholeAmounts?: boolean;
+    rounded?: boolean;
+}
+
+export function reportText(t: ReportTranslate, language: string, currency: string, options: ReportTextOptions = {}): ReportText {
     const money = (value: number): string => {
-        const digits = options.wholeAmounts && Number.isInteger(value) ? 0 : 2;
+        const digits = options.rounded || (options.wholeAmounts && Number.isInteger(value)) ? 0 : 2;
         return formatCurrency(value, currency, language, { minimumFractionDigits: digits, maximumFractionDigits: digits, currencyDisplay: 'narrowSymbol' });
     };
     const params: ReportText['params'] = raw => Object.fromEntries(
@@ -40,7 +45,7 @@ export function reportText(t: ReportTranslate, language: string, currency: strin
             }
             // Names ending in Rate are rates, in Years, Days or Age are counts (the guide's pfuRate, holdYears…)
             if (PERCENT_PARAMS.has(key) || key.endsWith('Rate')) return [key, new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 2 }).format(value)];
-            if (COUNT_PARAMS.has(key) || /(Years|Days|Age)$/.test(key)) return [key, new Intl.NumberFormat(language, { maximumFractionDigits: 8 }).format(value)];
+            if (COUNT_PARAMS.has(key) || /(Years|Months|Days|Age)$/.test(key)) return [key, new Intl.NumberFormat(language, { maximumFractionDigits: 8 }).format(value)];
             return [key, money(value)];
         }),
     );

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '../../Button';
 import { getJurisdiction, type JurisdictionId } from '../../../services/tax/jurisdictions';
 import type { RateValue } from '../../../services/tax/registry/rateCorrections';
-import type { RegistryParam } from '../../../services/tax/registry/schema';
+import type { FigureParam } from '../../../services/tax/registry/schema';
 import { taxRateService } from '../../../services/tax/registry/taxRateService';
 import { formatLocalizedDay } from '../../../utils/date';
 import { readAmount, TextField } from '../prepare/shared';
@@ -22,7 +22,7 @@ export const RateForm: React.FC<{
     jurisdiction: JurisdictionId;
     taxYear: string;
     path: string;
-    param: Exclude<RegistryParam, { kind: 'ratio' }>;
+    param: FigureParam;
     /** Page the new value is read on, when the app already knows it */
     sourceUrl?: string;
     onDone: () => void;
@@ -49,10 +49,11 @@ export const RateForm: React.FC<{
             ];
             case 'brackets': {
                 const count = param.value.length;
+                const unit = param.unit ? t(`tax:rates.form.units.${param.unit}`) : symbol;
                 // The first bracket starts at 0: the others have a start, all have a rate
                 return [
                     [
-                        ...param.value.slice(1).map(({ from }, index) => ({ label: t('tax:rates.form.from', { unit: symbol, row: index + 2 }), percent: false, value: from })),
+                        ...param.value.slice(1).map(({ from }, index) => ({ label: t('tax:rates.form.from', { unit, row: index + 2 }), percent: false, value: from })),
                         ...param.value.map(({ rate }, index) => ({ label: t('tax:rates.form.rate', { row: index + 1 }), percent: true, value: rate })),
                     ],
                     numbers => {

@@ -8,8 +8,8 @@ describe('guardrailsService', () => {
     aiToolRegistry.clear();
   });
 
-  it('creates a pending action proposal with status "pending"', () => {
-    const proposal = guardrailsService.createPendingAction(
+  it('creates a pending action proposal with status "pending"', async () => {
+    const proposal = await guardrailsService.createPendingAction(
       'record_transaction',
       'record_transaction',
       { amount: 10, symbol: 'AAPL' },
@@ -36,7 +36,7 @@ describe('guardrailsService', () => {
       },
     });
 
-    const proposal = guardrailsService.createPendingAction(
+    const proposal = await guardrailsService.createPendingAction(
       'record_transaction',
       'record_transaction',
       { amount: 5, symbol: 'BTC' },
@@ -50,8 +50,8 @@ describe('guardrailsService', () => {
     expect(executedParams).toEqual({ amount: 5, symbol: 'BTC' });
   });
 
-  it('rejects an action without executing the tool', () => {
-    const proposal = guardrailsService.createPendingAction(
+  it('rejects an action without executing the tool', async () => {
+    const proposal = await guardrailsService.createPendingAction(
       'record_transaction',
       'record_transaction',
       { amount: 5, symbol: 'BTC' },
@@ -70,12 +70,25 @@ describe('guardrailsService', () => {
       execute: async () => ({ ok: true }),
     });
 
-    const proposal = guardrailsService.createPendingAction('dummy', 'dummy', {}, {});
+    const proposal = await guardrailsService.createPendingAction('dummy', 'dummy', {}, {});
     await guardrailsService.approveAction(proposal.id);
 
     await expect(guardrailsService.approveAction(proposal.id)).rejects.toThrow(
       `Action '${proposal.id}' is already executed`
     );
+  });
+
+  it('waits for the words of a tool that has to load them, and does without when they do not come', async () => {
+    const tool = { name: 'dummy', description: 'dummy', parameters: { type: 'object' as const, properties: {} }, requiresConfirmation: true, execute: async () => ({ ok: true }) };
+    const summary = [{ label: 'Person', values: ['Lou'] }];
+    aiToolRegistry.registerTool({ ...tool, preview: async () => { await Promise.resolve(); return summary; } });
+    expect(await guardrailsService.createPendingAction('dummy', 'dummy', { id: 'lou' }, {})).toMatchObject({ params: { id: 'lou' }, summary });
+
+    aiToolRegistry.clear();
+    aiToolRegistry.registerTool({ ...tool, preview: () => Promise.reject(new Error('offline')) });
+    const plain = await guardrailsService.createPendingAction('dummy', 'dummy', { id: 'lou' }, {});
+    expect(plain).not.toHaveProperty('summary');
+    expect(guardrailsService.getPendingAction(plain.id)).toEqual(plain);
   });
 
   it('redacts and blocks OpenAI, Gemini, AWS, Groq, and CoinGecko API keys', () => {

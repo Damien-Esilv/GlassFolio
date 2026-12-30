@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
-import Button from '../components/Button';
 import { useTaxReport } from '../hooks/useTaxReport';
 import { STAGGER_DELAY_MS } from '../constants/animations';
 import { DeclarationStatus } from '../components/tax/prepare/DeclarationStatus';
+import { ProfileRequired } from '../components/tax/ProfileRequired';
 import { TaxRegistryBadge } from '../components/tax/TaxRegistryBadge';
 import { TaxYearPicker } from '../components/tax/TaxYearPicker';
 import { AnomalyPanel, FormSheetsView, ReportExport, ReportHeadline, SectionView, SummaryView } from '../components/tax/TaxReportView';
@@ -17,7 +16,6 @@ import { EarnedIncomePanel } from '../components/tax/EarnedIncomePanel';
  */
 const DeclarationAssistant: React.FC = () => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { profile, jurisdiction, years, taxYear, setTaxYear, refresh, report: latest, isLoading, failed } = useTaxReport();
     // While the report of the same year is computed again (earned income changed), the current one stays shown
     const report = latest && latest.taxYear === taxYear ? latest : null;
@@ -41,15 +39,7 @@ const DeclarationAssistant: React.FC = () => {
                 <p className="text-xs text-secondary leading-relaxed">{t(`tax:report.disclaimer.${jurisdiction ?? 'FR'}`)}</p>
             </div>
 
-            {!jurisdiction && (
-                <div className="animate-slide-in-left rounded-xl bg-brand/10 border border-brand/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style={{ animationDelay: `${STAGGER_DELAY_MS}ms` }}>
-                    <div className="flex-1">
-                        <h2 className="text-sm font-semibold text-primary mb-1">{t('tax:hub.profileRequired')}</h2>
-                        <p className="text-xs text-secondary">{t('tax:hub.profileRequiredDesc')}</p>
-                    </div>
-                    <Button size="sm" onClick={() => navigate('/settings?tab=fiscal')}>{t('tax:hub.goToSettings')}</Button>
-                </div>
-            )}
+            {!jurisdiction && <ProfileRequired />}
 
             {jurisdiction && taxYear && (
                 <div className="animate-slide-in-left space-y-6" style={{ animationDelay: `${STAGGER_DELAY_MS}ms` }}>

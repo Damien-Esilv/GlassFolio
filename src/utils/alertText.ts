@@ -7,7 +7,15 @@ import { formatLocalizedDay } from './date';
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Params that are money when the alert names a currency; some were stored as text, with two decimals */
-const MONEY_PARAMS: ReadonlySet<string> = new Set(['amount', 'gain', 'limit', 'spent', 'target']);
+const MONEY_PARAMS: ReadonlySet<string> = new Set(['amount', 'gain', 'limit', 'spent', 'target', 'saving', 'before', 'after']);
+/** Params that name people */
+const PEOPLE_PARAMS = ['who', 'name'] as const;
+
+/** Someone without a name of their own is written `@you`, `@partner` or `@someone`, and told in the reader's language. */
+export function peopleInWords<T extends Record<string, string | number>>(params: T, t: (key: string) => string): T {
+    const named = PEOPLE_PARAMS.flatMap(param => (typeof params[param] === 'string' ? [[param, params[param].replace(/@(you|partner|someone)\b/g, (_mark, who: string) => t(`tax:reminders.people.${who}`))]] : []));
+    return { ...params, ...Object.fromEntries(named) };
+}
 
 function readable(name: string, value: string | number, currency: string | number | undefined): string | number {
     if (typeof value === 'string' && ISO_DAY.test(value)) return formatLocalizedDay(value, i18n.language, 'long');
@@ -17,7 +25,7 @@ function readable(name: string, value: string | number, currency: string | numbe
 
 /** Title and message of an alert in the user's language: engine alerts carry i18n keys, days as YYYY-MM-DD and raw amounts */
 export function alertText(alert: Alert, t: TFunction): { title: string; message: string } {
-    const params = Object.fromEntries(Object.entries(alert.params ?? {}).map(([key, value]) => [key, readable(key, value, alert.params?.currency)]));
+    const params = peopleInWords(Object.fromEntries(Object.entries(alert.params ?? {}).map(([key, value]) => [key, readable(key, value, alert.params?.currency)])), t);
     return {
         title: alert.titleKey ? t(alert.titleKey, params) : alert.title,
         message: alert.messageKey ? t(alert.messageKey, params) : alert.message,

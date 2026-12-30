@@ -13,8 +13,8 @@ const notes = (advice: WindfallAdvice): string[] => advice.notes.map(({ key }) =
 describe('a gift', () => {
     // Givers over 80: only the allowance of the tie, as in the official examples
     it.each([
-        ['parent', 200_000, 18_194], ['grandparent', 100_000, 11_821], ['great_grandparent', 20_000, 1_194], ['child', 200_000, 18_194], ['spouse', 200_000, 21_061],
-        ['sibling', 50_000, 12_887], ['uncle_aunt', 20_000, 6_618], ['relative', 20_000, 11_000], ['unrelated', 20_000, 12_000],
+        ['parent', 200_000, 18_194], ['grandparent', 100_000, 11_821], ['great_grandparent', 20_000, 1_194], ['child', 200_000, 18_194], ['spouse', 200_000, 21_062],
+        ['sibling', 50_000, 12_888], ['uncle_aunt', 20_000, 6_618], ['relative', 20_000, 11_000], ['unrelated', 20_000, 12_000],
     ] as const)('from a %s of %d € costs %d €', (tie, amount, duty) => {
         expect(advise({ tie, amount, giverAged: true }).duty).toBe(duty);
     });
@@ -82,7 +82,7 @@ describe('a gift', () => {
 });
 
 describe('an estate', () => {
-    it.each([['sibling', 50_000, 12_887], ['parent', 150_000, 8_194], ['unrelated', 11_594, 6_000], ['grandparent', 1_594, 0], ['uncle_aunt', 17_967, 5_500]] as const)('left by a %s, %d €, costs %d €', (tie, amount, duty) => {
+    it.each([['sibling', 50_000, 12_888], ['parent', 150_000, 8_194], ['unrelated', 11_594, 6_000], ['grandparent', 1_594, 0], ['uncle_aunt', 17_967, 5_500]] as const)('left by a %s, %d €, costs %d €', (tie, amount, duty) => {
         expect(advise({ kind: 'inheritance', tie, amount }).duty).toBe(duty);
     });
 

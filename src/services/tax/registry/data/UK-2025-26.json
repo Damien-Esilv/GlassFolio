@@ -2,7 +2,7 @@
     "schemaVersion": 1,
     "countryCode": "UK",
     "taxYear": "2025-26",
-    "revision": 7,
+    "revision": 9,
     "status": "final",
     "currency": "GBP",
     "period": {
@@ -107,6 +107,15 @@
             "officialReference": "SA100 2026 — Tax Return, pages TR 3 to TR 5 (tax year 2025–26)",
             "effectiveFrom": "2025-04-06",
             "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-winter-fuel",
+            "sourceName": "GOV.UK — Winter Fuel Payment: high incomes",
+            "sourceUrl": "https://www.gov.uk/winter-fuel-payment/if-your-income-is-over-35000",
+            "officialReference": "Winter Fuel Payment guide, the part on high incomes",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-30",
             "retrievedVia": "manual"
         },
         {
@@ -221,18 +230,243 @@
             "id": "govuk-inheritance-tax",
             "sourceName": "GOV.UK — Inheritance Tax",
             "sourceUrl": "https://www.gov.uk/inheritance-tax",
-            "officialReference": "Inheritance Tax Act 1984, s. 7 and Sch. 1",
+            "officialReference": "Inheritance Tax Act 1984, s. 7, Sch. 1 and Sch. 1A",
             "effectiveFrom": "2009-04-06",
-            "lastVerifiedAt": "2026-12-24",
+            "lastVerifiedAt": "2026-12-29",
             "retrievedVia": "manual"
         },
         {
             "id": "govuk-gifts",
             "sourceName": "GOV.UK — Inheritance Tax on gifts",
             "sourceUrl": "https://www.gov.uk/inheritance-tax/gifts",
-            "officialReference": "Inheritance Tax Act 1984, s. 3A, 7 and 19",
+            "officialReference": "Inheritance Tax Act 1984, s. 3A, 7, 19, 20 and 22",
             "effectiveFrom": "2009-04-06",
-            "lastVerifiedAt": "2026-12-24",
+            "lastVerifiedAt": "2026-12-29",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-residence-band",
+            "sourceName": "GOV.UK — Work out and apply the residence nil rate band",
+            "sourceUrl": "https://www.gov.uk/guidance/inheritance-tax-residence-nil-rate-band",
+            "officialReference": "Inheritance Tax Act 1984, s. 8D to 8M",
+            "effectiveFrom": "2020-04-06",
+            "lastVerifiedAt": "2026-12-29",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-business-relief",
+            "sourceName": "GOV.UK — Business Relief for Inheritance Tax",
+            "sourceUrl": "https://www.gov.uk/business-relief-inheritance-tax",
+            "officialReference": "Inheritance Tax Act 1984, s. 103 to 124",
+            "effectiveFrom": "1996-04-06",
+            "lastVerifiedAt": "2026-12-29",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-no-will",
+            "sourceName": "HMRC — Inheritance Tax Manual, IHTM12122",
+            "sourceUrl": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12122",
+            "officialReference": "Administration of Estates Act 1925, s. 46",
+            "effectiveFrom": "2023-07-26",
+            "lastVerifiedAt": "2026-12-29",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-paying-inheritance-tax",
+            "sourceName": "GOV.UK — Pay your Inheritance Tax bill",
+            "sourceUrl": "https://www.gov.uk/paying-inheritance-tax",
+            "officialReference": "Inheritance Tax Act 1984, s. 226 and 227",
+            "effectiveFrom": "1984-07-31",
+            "lastVerifiedAt": "2026-12-29",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-valuing-estate",
+            "sourceName": "GOV.UK — Valuing the estate of someone who died",
+            "sourceUrl": "https://www.gov.uk/valuing-estate-of-someone-who-died",
+            "officialReference": "Inheritance Tax Act 1984, s. 216",
+            "effectiveFrom": "1984-07-31",
+            "lastVerifiedAt": "2026-12-29",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-inherited-pensions",
+            "sourceName": "GOV.UK — Inheritance Tax: unused pension funds and death benefits",
+            "sourceUrl": "https://www.gov.uk/government/publications/inheritance-tax-unused-pension-funds-and-death-benefits",
+            "officialReference": "Finance Act 2026",
+            "effectiveFrom": "2027-04-06",
+            "lastVerifiedAt": "2026-12-29",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-after-a-death",
+            "sourceName": "GOV.UK — What to do after someone dies",
+            "sourceUrl": "https://www.gov.uk/after-a-death",
+            "officialReference": "Births and Deaths Registration Act 1953, ss. 16 and 17; Registration of Births, Deaths and Marriages (Scotland) Act 1965, s. 23",
+            "effectiveFrom": "2024-09-09",
+            "lastVerifiedAt": "2026-12-29",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-unused-threshold",
+            "sourceName": "GOV.UK — Transferring unused basic threshold for Inheritance Tax",
+            "sourceUrl": "https://www.gov.uk/guidance/transferring-unused-basic-threshold-for-inheritance-tax",
+            "officialReference": "Inheritance Tax Act 1984, s. 8A and 8B",
+            "effectiveFrom": "2007-10-09",
+            "lastVerifiedAt": "2026-12-29",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-probate",
+            "sourceName": "GOV.UK — Applying for probate",
+            "sourceUrl": "https://www.gov.uk/applying-for-probate",
+            "officialReference": "Senior Courts Act 1981, s. 105",
+            "effectiveFrom": "1982-01-01",
+            "lastVerifiedAt": "2026-12-29",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-variation",
+            "sourceName": "GOV.UK — Alter a will after a death",
+            "sourceUrl": "https://www.gov.uk/alter-a-will-after-a-death",
+            "officialReference": "Inheritance Tax Act 1984, s. 142",
+            "effectiveFrom": "1984-07-31",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-agricultural-relief",
+            "sourceName": "GOV.UK — Agricultural Relief for Inheritance Tax",
+            "sourceUrl": "https://www.gov.uk/guidance/agricultural-relief-on-inheritance-tax",
+            "officialReference": "Inheritance Tax Act 1984, s. 115 to 124C",
+            "effectiveFrom": "1984-07-31",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-woodlands",
+            "sourceName": "HMRC — Inheritance Tax Manual, woodlands relief (IHTM04371)",
+            "sourceUrl": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm04371",
+            "officialReference": "Inheritance Tax Act 1984, s. 125 to 130",
+            "effectiveFrom": "1984-07-31",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-junior-isa",
+            "sourceName": "GOV.UK — Junior Individual Savings Accounts (ISA)",
+            "sourceUrl": "https://www.gov.uk/junior-individual-savings-accounts",
+            "officialReference": "Individual Savings Account Regulations 1998",
+            "effectiveFrom": "2020-04-06",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-shares-loss",
+            "sourceName": "GOV.UK — Claim relief for a loss on the sale of shares (IHT35)",
+            "sourceUrl": "https://www.gov.uk/government/publications/inheritance-tax-claim-for-relief-loss-on-sale-of-shares-iht35",
+            "officialReference": "Inheritance Tax Act 1984, s. 178 to 189",
+            "effectiveFrom": "1984-07-31",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-land-loss",
+            "sourceName": "GOV.UK — Claim relief for a loss on the sale of land (IHT38)",
+            "sourceUrl": "https://www.gov.uk/government/publications/inheritance-tax-claim-for-relief-loss-on-sale-of-land-iht38",
+            "officialReference": "Inheritance Tax Act 1984, s. 190 to 198",
+            "effectiveFrom": "1984-07-31",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-downsizing",
+            "sourceName": "GOV.UK — How downsizing affects the residence nil rate band",
+            "sourceUrl": "https://www.gov.uk/guidance/how-downsizing-selling-or-gifting-a-home-affects-the-additional-inheritance-tax-threshold",
+            "officialReference": "Inheritance Tax Act 1984, s. 8FA to 8FE",
+            "effectiveFrom": "2017-04-06",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-gains-at-death",
+            "sourceName": "HMRC — Capital Gains Tax: death, personal representatives and legatees (HS282)",
+            "sourceUrl": "https://www.gov.uk/government/publications/death-personal-representatives-and-legatees-hs282-self-assessment-helpsheet",
+            "officialReference": "Taxation of Chargeable Gains Act 1992, s. 62",
+            "effectiveFrom": "1992-03-06",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-crypto-estate",
+            "sourceName": "HMRC — Cryptoassets Manual, Inheritance Tax (CRYPTO25000)",
+            "sourceUrl": "https://www.gov.uk/hmrc-internal-manuals/cryptoassets-manual/crypto25000",
+            "officialReference": "HMRC Cryptoassets Manual, CRYPTO25000",
+            "effectiveFrom": "2026-08-13",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-joint-property",
+            "sourceName": "GOV.UK — Joint property ownership",
+            "sourceUrl": "https://www.gov.uk/joint-property-ownership",
+            "officialReference": "Law of Property Act 1925, s. 36",
+            "effectiveFrom": "1997-01-01",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-trusts",
+            "sourceName": "GOV.UK — Trusts and Inheritance Tax",
+            "sourceUrl": "https://www.gov.uk/trusts-taxes/trusts-and-inheritance-tax",
+            "officialReference": "Inheritance Tax Act 1984, s. 43 to 93",
+            "effectiveFrom": "2006-03-22",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-sdlt-transfers",
+            "sourceName": "GOV.UK — Stamp Duty Land Tax: transfer ownership of land or property",
+            "sourceUrl": "https://www.gov.uk/guidance/sdlt-transferring-ownership-of-land-or-property",
+            "officialReference": "Finance Act 2003, s. 53",
+            "effectiveFrom": "2003-12-01",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "hmrc-gift-instalments",
+            "sourceName": "HMRC — Capital Gains Manual, tax on a gift paid in instalments (CG66452)",
+            "sourceUrl": "https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg66452",
+            "officialReference": "Taxation of Chargeable Gains Act 1992, s. 281",
+            "effectiveFrom": "1992-03-06",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "moneyhelper-inheritance-tax",
+            "sourceName": "MoneyHelper — A guide to Inheritance Tax",
+            "sourceUrl": "https://www.moneyhelper.org.uk/en/family-and-care/death-and-bereavement/a-guide-to-inheritance-tax",
+            "officialReference": "Inheritance Tax Act 1984, s. 5",
+            "effectiveFrom": "1984-07-31",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-pension-death-benefits",
+            "sourceName": "GOV.UK — Tax on a private pension you inherit",
+            "sourceUrl": "https://www.gov.uk/tax-on-pension-death-benefits",
+            "officialReference": "Income Tax (Earnings and Pensions) Act 2003, Part 9",
+            "effectiveFrom": "2016-04-06",
+            "lastVerifiedAt": "2026-12-30",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-bereavement-support",
+            "sourceName": "GOV.UK — Bereavement Support Payment",
+            "sourceUrl": "https://www.gov.uk/bereavement-support-payment",
+            "officialReference": "Pensions Act 2014, s. 30",
+            "effectiveFrom": "2017-04-06",
+            "lastVerifiedAt": "2026-12-29",
             "retrievedVia": "manual"
         },
         {
@@ -311,9 +545,18 @@
             "id": "govuk-capital-allowances",
             "sourceName": "GOV.UK — Work out your capital allowances",
             "sourceUrl": "https://www.gov.uk/work-out-capital-allowances/rates-and-pools",
-            "officialReference": "Capital Allowances Act 2001, ss. 51A, 56 and 104D",
+            "officialReference": "Capital Allowances Act 2001, ss. 56 and 104D",
             "effectiveFrom": "2025-04-06",
             "lastVerifiedAt": "2026-12-27",
+            "retrievedVia": "manual"
+        },
+        {
+            "id": "govuk-annual-investment-allowance",
+            "sourceName": "GOV.UK — Claim capital allowances: annual investment allowance",
+            "sourceUrl": "https://www.gov.uk/capital-allowances/annual-investment-allowance",
+            "officialReference": "Capital Allowances Act 2001, s. 51A",
+            "effectiveFrom": "2025-04-06",
+            "lastVerifiedAt": "2026-12-30",
             "retrievedVia": "manual"
         },
         {
@@ -328,10 +571,10 @@
         {
             "id": "govuk-loss-relief",
             "sourceName": "HMRC — Limit on Income Tax reliefs (HS204)",
-            "sourceUrl": "https://www.gov.uk/government/publications/limit-on-income-tax-reliefs-hs204-self-assessment-helpsheet",
+            "sourceUrl": "https://www.gov.uk/government/publications/limit-on-income-tax-reliefs-hs204-self-assessment-helpsheet/hs204-limit-on-income-tax-reliefs-2026",
             "officialReference": "Income Tax Act 2007, s. 24A",
             "effectiveFrom": "2025-04-06",
-            "lastVerifiedAt": "2026-12-27",
+            "lastVerifiedAt": "2026-12-30",
             "retrievedVia": "manual"
         },
         {
@@ -509,6 +752,17 @@
                 "kind": "rate",
                 "value": 0.25,
                 "sourceId": "govuk-lisa"
+            },
+            "juniorAllowance": {
+                "kind": "amount",
+                "value": 9000,
+                "sourceId": "govuk-junior-isa"
+            },
+            "keptAfterDeath": {
+                "kind": "count",
+                "value": 3,
+                "unit": "years",
+                "sourceId": "govuk-isa"
             }
         },
         "chattels": {
@@ -540,6 +794,12 @@
                 "value": 60,
                 "unit": "days",
                 "sourceId": "govuk-cgt-property-report"
+            },
+            "giftInstalments": {
+                "kind": "count",
+                "value": 10,
+                "unit": "years",
+                "sourceId": "hmrc-gift-instalments"
             }
         },
         "pension": {
@@ -563,6 +823,12 @@
                 "kind": "amount",
                 "value": 3600,
                 "sourceId": "govuk-pension-tax-relief"
+            },
+            "taxedAfterDeathFromAge": {
+                "kind": "count",
+                "value": 75,
+                "unit": "years",
+                "sourceId": "govuk-pension-death-benefits"
             }
         },
         "selfAssessment": {
@@ -608,6 +874,207 @@
                 "kind": "amount",
                 "value": 100,
                 "sourceId": "govuk-child-savings"
+            }
+        },
+        "estates": {
+            "residenceBand": {
+                "kind": "amount",
+                "value": 175000,
+                "sourceId": "govuk-residence-band"
+            },
+            "residenceTaperAbove": {
+                "kind": "amount",
+                "value": 2000000,
+                "sourceId": "govuk-residence-band"
+            },
+            "residenceTaperRate": {
+                "kind": "rate",
+                "value": 0.5,
+                "sourceId": "govuk-residence-band"
+            },
+            "charityRate": {
+                "kind": "rate",
+                "value": 0.36,
+                "sourceId": "govuk-inheritance-tax"
+            },
+            "charityShare": {
+                "kind": "rate",
+                "value": 0.1,
+                "sourceId": "govuk-inheritance-tax"
+            },
+            "annualExemption": {
+                "kind": "amount",
+                "value": 3000,
+                "sourceId": "govuk-gifts"
+            },
+            "annualCarryForward": {
+                "kind": "count",
+                "value": 1,
+                "unit": "years",
+                "sourceId": "govuk-gifts"
+            },
+            "smallGift": {
+                "kind": "amount",
+                "value": 250,
+                "sourceId": "govuk-gifts"
+            },
+            "weddingChild": {
+                "kind": "amount",
+                "value": 5000,
+                "sourceId": "govuk-gifts"
+            },
+            "weddingGrandchild": {
+                "kind": "amount",
+                "value": 2500,
+                "sourceId": "govuk-gifts"
+            },
+            "weddingOther": {
+                "kind": "amount",
+                "value": 1000,
+                "sourceId": "govuk-gifts"
+            },
+            "giftTaper": {
+                "kind": "brackets",
+                "value": [
+                    {
+                        "from": 0,
+                        "to": 3,
+                        "rate": 0.4
+                    },
+                    {
+                        "from": 3,
+                        "to": 4,
+                        "rate": 0.32
+                    },
+                    {
+                        "from": 4,
+                        "to": 5,
+                        "rate": 0.24
+                    },
+                    {
+                        "from": 5,
+                        "to": 6,
+                        "rate": 0.16
+                    },
+                    {
+                        "from": 6,
+                        "to": 7,
+                        "rate": 0.08
+                    },
+                    {
+                        "from": 7,
+                        "to": null,
+                        "rate": 0
+                    }
+                ],
+                "unit": "years",
+                "sourceId": "govuk-gifts"
+            },
+            "reliefHeldFor": {
+                "kind": "count",
+                "value": 2,
+                "unit": "years",
+                "sourceId": "govuk-business-relief"
+            },
+            "letLandHeldFor": {
+                "kind": "count",
+                "value": 7,
+                "unit": "years",
+                "sourceId": "govuk-agricultural-relief"
+            },
+            "marketSharesRelief": {
+                "kind": "rate",
+                "value": 1,
+                "sourceId": "govuk-business-relief"
+            },
+            "downsizedSince": {
+                "kind": "period",
+                "start": "2015-07-08",
+                "sourceId": "govuk-downsizing"
+            },
+            "spouseLegacy": {
+                "kind": "amount",
+                "value": 322000,
+                "sourceId": "govuk-no-will"
+            },
+            "payWithin": {
+                "kind": "count",
+                "value": 6,
+                "unit": "months",
+                "sourceId": "govuk-paying-inheritance-tax"
+            },
+            "reportWithin": {
+                "kind": "count",
+                "value": 12,
+                "unit": "months",
+                "sourceId": "govuk-valuing-estate"
+            },
+            "instalments": {
+                "kind": "count",
+                "value": 10,
+                "unit": "years",
+                "sourceId": "govuk-paying-inheritance-tax"
+            },
+            "bandClaimWithin": {
+                "kind": "count",
+                "value": 2,
+                "unit": "years",
+                "sourceId": "govuk-unused-threshold"
+            },
+            "pensionsCount": {
+                "kind": "period",
+                "start": "2027-04-06",
+                "sourceId": "govuk-inherited-pensions"
+            }
+        },
+        "afterDeath": {
+            "registerWithin": {
+                "kind": "count",
+                "value": 5,
+                "unit": "days",
+                "sourceId": "govuk-after-a-death"
+            },
+            "registerWithinScotland": {
+                "kind": "count",
+                "value": 8,
+                "unit": "days",
+                "sourceId": "govuk-after-a-death"
+            },
+            "tellOnceWithin": {
+                "kind": "count",
+                "value": 28,
+                "unit": "days",
+                "sourceId": "govuk-after-a-death"
+            },
+            "supportClaimWithin": {
+                "kind": "count",
+                "value": 3,
+                "unit": "months",
+                "sourceId": "govuk-bereavement-support"
+            },
+            "variationWithin": {
+                "kind": "count",
+                "value": 2,
+                "unit": "years",
+                "sourceId": "govuk-variation"
+            },
+            "variationToldWithin": {
+                "kind": "count",
+                "value": 6,
+                "unit": "months",
+                "sourceId": "govuk-variation"
+            },
+            "sharesLossWithin": {
+                "kind": "count",
+                "value": 12,
+                "unit": "months",
+                "sourceId": "govuk-shares-loss"
+            },
+            "landLossWithin": {
+                "kind": "count",
+                "value": 3,
+                "unit": "years",
+                "sourceId": "govuk-land-loss"
             }
         },
         "marriageAllowance": {
@@ -770,7 +1237,7 @@
             "annualInvestmentAllowance": {
                 "kind": "amount",
                 "value": 1000000,
-                "sourceId": "govuk-capital-allowances"
+                "sourceId": "govuk-annual-investment-allowance"
             },
             "mainPoolRate": {
                 "kind": "rate",
@@ -802,7 +1269,7 @@
             "threshold": {
                 "kind": "amount",
                 "value": 35000,
-                "sourceId": "hmrc-sa100"
+                "sourceId": "govuk-winter-fuel"
             }
         }
     },

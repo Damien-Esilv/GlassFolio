@@ -22,7 +22,8 @@
         "optimization": "Tax Optimization",
         "taxGuide": "Tax Guide",
         "settings": "Settings",
-        "taxPrepare": "My return"
+        "taxPrepare": "My return",
+        "estate": "Inheritance"
     },
     "header": {
         "proPlan": "Pro Plan",

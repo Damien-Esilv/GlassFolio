@@ -22,7 +22,8 @@
         "optimization": "Optimisation Fiscale",
         "taxGuide": "Guide Fiscal",
         "settings": "Paramètres",
-        "taxPrepare": "Ma déclaration"
+        "taxPrepare": "Ma déclaration",
+        "estate": "Héritage"
     },
     "header": {
         "proPlan": "Plan Pro",

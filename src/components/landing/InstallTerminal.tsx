@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { animate, m, useInView, useReducedMotion } from 'motion/react';
 import { CheckCircle2, RotateCcw } from 'lucide-react';
-import { CopyButton } from './CopyButton';
+import { CopyButton } from '../ui/CopyButton';
 import { DOCKER_QUICKSTART_COMMANDS, SELF_HOST_DEFAULT_URL } from '../../config/project';
 
 const TOTAL_CHARS = DOCKER_QUICKSTART_COMMANDS.reduce((sum, command) => sum + command.length, 0);

@@ -4,7 +4,7 @@
  */
 import type { FrTaxProfile } from '../../../../types';
 import {
-    ageOn, claimOf, hasPartner, isUnion, jointIdOf, livesAlone, livesTogether, partnerDied, partnerIdOf, SELF_ID,
+    ADULT_AGE, ageOn, claimOf, hasPartner, isUnion, jointIdOf, livesAlone, livesTogether, partnerDied, partnerIdOf, SELF_ID,
     type DependantCare, type DependantYear, type HouseholdMember, type HouseholdYear,
 } from '../../household/household';
 import type { HouseholdIssue, HouseholdSpec, ReturnPlan } from '../types';
@@ -214,7 +214,6 @@ export function frReturns(members: readonly HouseholdMember[], year: HouseholdYe
 
 /** The age that decides is the one on 1 January of the income year. */
 const ageAtStart = (birthDate: string, taxYear: string): number => ageOn(birthDate, `${taxYear}-01-01`);
-const ADULT_AGE = 18;
 
 /** An adult child can be attached: under 21, under 25 while studying, at any age when disabled. */
 export function canBeAttached(birthDate: string, facts: { studying: boolean; disabled: boolean }, taxYear: string, youth: YouthRules): boolean {

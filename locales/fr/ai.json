@@ -143,7 +143,8 @@
       "set_tax_rate": "Changer un taux d'impôt",
       "set_property_rental": "Changer la location d'un bien",
       "link_liability_to_asset": "Relier un emprunt à ce qu'il a payé",
-      "complete_tax_reminder": "Marquer un rappel fiscal comme fait"
+      "complete_tax_reminder": "Marquer un rappel fiscal comme fait",
+      "save_estate": "Changer un dossier d'héritage"
     },
     "importPreview": {
       "account": "Compte cible",

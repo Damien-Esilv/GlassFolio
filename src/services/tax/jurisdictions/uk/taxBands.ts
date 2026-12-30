@@ -4,14 +4,12 @@
  * (Income Tax Act 2007, s. 16); allowances at nil rate still use up the bands. Gains are taxed on top of the income
  * (TCGA 1992, s. 1H, 1I). Every rate and threshold comes from the registry entry of the tax year.
  */
-import type { RatioParam, ScheduleParam, UkParams } from '../../registry/schema';
+import { ratioOf, type ScheduleParam, type UkParams } from '../../registry/schema';
 import type { CalcStep } from '../../engine/report';
 import { round2 } from '../../engine/report';
 
 /** Whether a nation of the profile has the Scottish bands */
 export const isScottish = (nation: string | null | undefined): boolean => nation === 'scotland';
-
-export const ratioOf = (param: RatioParam): number => param.numerator / param.denominator;
 
 /** The rate of a schedule on a day (YYYY-MM-DD): the last item that has started. */
 export function scheduleRateAt(param: ScheduleParam, day: string): number {

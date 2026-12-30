@@ -9,17 +9,17 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle, ChevronDown, Download, ExternalLink, HelpCircle, Info, XCircle } from 'lucide-react';
 import type { FiscalConfidence } from '../../types/types.backend';
 import { TO_COMPLETE_KEY, type CalcStep, type FormSheet, type TaxAnomaly, type TaxFigure, type TaxLine, type TaxReport, type TaxSection } from '../../services/tax/engine/report';
-import { formatCurrency } from '../../utils/currency';
 import { TrendValue } from '../ui/TrendValue';
 import Button from '../Button';
 import { CSV_BOM } from '../../services/files/csv';
-import { saveBlob, saveText } from '../../services/files/saveBlob';
+import { saveText } from '../../services/files/saveBlob';
 import { taxReportCsv } from '../../services/tax/export/csv';
-import { reportText, type ReportText } from '../../services/tax/export/reportText';
+import { reportText, type ReportText, type ReportTextOptions } from '../../services/tax/export/reportText';
 import { formatLocalizedDay } from '../../utils/date';
 import { MissingPricesForm } from './MissingPricesForm';
+import { PdfButton } from './PdfButton';
 
-export function useReportFormat(currency: string, options: { wholeAmounts?: boolean } = {}): ReportText {
+export function useReportFormat(currency: string, options: ReportTextOptions = {}): ReportText {
     const { t, i18n } = useTranslation();
     return reportText((key, params) => t(key, params ?? {}), i18n.language, currency, options);
 }
@@ -317,31 +317,9 @@ export const SummaryView: React.FC<{ report: TaxReport }> = ({ report }) => {
 };
 
 export const ReportExport: React.FC<{ report: TaxReport }> = ({ report }) => {
-    const { t, i18n } = useTranslation();
-    const { money, params } = useReportFormat(report.currency);
-    const [pdf, setPdf] = useState<'idle' | 'building' | 'failed'>('idle');
+    const { t } = useTranslation();
+    const format = useReportFormat(report.currency);
     const base = `glassfolio-tax-${report.jurisdiction.toLowerCase()}-${report.taxYear}`;
-
-    // A real document built on the device; the generator and its library load only on this click
-    const downloadPdf = async (): Promise<void> => {
-        setPdf('building');
-        try {
-            const { buildTaxReportPdf } = await import('../../services/tax/export/pdf');
-            const bytes = await buildTaxReportPdf(report, {
-                t: (key, options) => t(key, options ?? {}),
-                money,
-                params,
-                date: iso => formatLocalizedDay(iso, i18n.language),
-                language: i18n.language,
-                today: new Date().toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }),
-            });
-            saveBlob(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }), `${base}.pdf`);
-            setPdf('idle');
-        } catch {
-            setPdf('failed');
-        }
-    };
-
     return (
         <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="secondary" className="inline-flex items-center gap-1.5" onClick={() => saveText(CSV_BOM + taxReportCsv(report, (key, options) => t(key, options ?? {})), 'text/csv;charset=utf-8', `${base}.csv`)}>
@@ -350,10 +328,7 @@ export const ReportExport: React.FC<{ report: TaxReport }> = ({ report }) => {
             <Button size="sm" variant="secondary" className="inline-flex items-center gap-1.5" onClick={() => saveText(JSON.stringify(report, null, 2), 'application/json', `${base}.json`)}>
                 <Download size={14} aria-hidden="true" />{t('tax:report.exportJson')}
             </Button>
-            <Button size="sm" variant="secondary" className="inline-flex items-center gap-1.5" disabled={pdf === 'building'} aria-busy={pdf === 'building'} onClick={() => { void downloadPdf(); }}>
-                <Download size={14} aria-hidden="true" />{t(pdf === 'building' ? 'tax:report.pdfPreparing' : 'tax:report.downloadPdf')}
-            </Button>
-            {pdf === 'failed' && <p role="alert" className="w-full text-xs text-error">{t('tax:report.pdfFailed')}</p>}
+            <PdfButton label={t('tax:report.downloadPdf')} fileName={base} format={format} build={async texts => (await import('../../services/tax/export/pdf')).buildTaxReportPdf(report, texts)} />
         </div>
     );
 };

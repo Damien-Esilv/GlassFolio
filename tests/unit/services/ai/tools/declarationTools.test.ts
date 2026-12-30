@@ -21,6 +21,7 @@ import { db } from '../../../../../src/services/db';
 import { appStorage } from '../../../../../src/services/storage/appStorage';
 import { householdService } from '../../../../../src/services/tax/household/householdService';
 import { taxReportService } from '../../../../../src/services/tax/taxReportService';
+import { cardOf } from './approvalCard';
 
 const FR = { jurisdiction: 'FR', byJurisdiction: { FR: { fiscalShares: 1, hasOpted2OP: false } } } as FiscalProfile;
 const UK = { jurisdiction: 'UK', byJurisdiction: { UK: { otherTaxableIncome: 0, capitalLossesBroughtForward: 0 } } } as FiscalProfile;
@@ -291,7 +292,7 @@ describe('what the user reads before approving', () => {
     });
     afterEach(() => { vi.restoreAllMocks(); });
     const read = (name: string, params: Record<string, unknown>, language: 'en' | 'fr' = 'fr'): string[] =>
-        aiToolRegistry.getTool(name)!.preview!(params, { language }).map(({ label, values }) => `${label} : ${values.join(' | ')}`);
+        cardOf(name, params, language).map(({ label, values }) => `${label} : ${values.join(' | ')}`);
 
     it('names people, boxes, accounts and options instead of their ids', async () => {
         const lou = householdService.members().find(({ name }) => name === 'Lou')!.id;
@@ -335,7 +336,7 @@ describe('what the user reads before approving', () => {
             const tool = aiToolRegistry.getTool(name)!;
             for (const language of ['en', 'fr'] as const) {
                 const params = Object.fromEntries([...new Set(keysOf(tool.parameters as object))].map(key => [key, 'x']));
-                expect(tool.preview!(params, { language }).filter(({ label }) => label in params), `${name} ${language}`).toEqual([]);
+                expect(cardOf(name, params, language).filter(({ label }) => label in params), `${name} ${language}`).toEqual([]);
             }
         }
     });

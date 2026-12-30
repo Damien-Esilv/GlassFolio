@@ -15,6 +15,7 @@ import { listLiabilitiesTool } from '../../../../../src/services/ai/tools/liabil
 import { realEstateDetailsOf } from '../../../../../src/services/portfolio/realEstate';
 import { LocalAuthProvider } from '../../../../../src/services/security/authService';
 import { vaultService } from '../../../../../src/services/security/vaultService';
+import type { AIParameterSummary } from '../../../../../src/services/ai/types';
 
 const instrument = (id: string, type: string, details?: object) => ({ id, name: id, type, marketIdentifier: { symbol: id.toUpperCase() }, denominationCurrency: 'EUR', ...(details ? { details } : {}) }) as never;
 const held = (instrumentId: string, quantity = 1) => ({ id: `p-${instrumentId}`, instrumentId, symbol: instrumentId, instrument: instrumentId, quantity, marketValue: 80_000, currency: 'EUR' }) as never;
@@ -39,7 +40,7 @@ beforeEach(async () => {
 
 describe('what is shown before approving', () => {
     it('names the property, the loan and the answers instead of their ids', async () => {
-        const said = (rows: ReadonlyArray<{ label: string; values: string[] }> | undefined) => Object.fromEntries((rows ?? []).map(({ label, values }) => [label, values.join(', ')]));
+        const said = (rows: AIParameterSummary[] | Promise<AIParameterSummary[]> | undefined) => Object.fromEntries((rows as AIParameterSummary[]).map(({ label, values }) => [label, values.join(', ')]));
         const { default: i18n } = await import('i18next');
         const [ai, portfolio, cashflow] = await Promise.all(['ai', 'portfolio', 'cashflow'].map(name => import(`../../../../../locales/fr/${name}.json`)));
         await i18n.init({ lng: 'fr', resources: { fr: { ai: ai.default, portfolio: portfolio.default, cashflow: cashflow.default } } });

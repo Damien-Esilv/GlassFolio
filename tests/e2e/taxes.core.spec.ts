@@ -1,7 +1,6 @@
-import fs from 'node:fs/promises';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
-import { test, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
-import { box, setTaxResidence } from './taxHelpers';
+import { test, expect, expectAccessible, navigateSpa } from './fixtures';
+import { box, downloadPdf, openOffline, setTaxResidence } from './taxHelpers';
 import type { Page } from '@playwright/test';
 
 /**
@@ -80,14 +79,7 @@ async function expectPageReads(page: Page, path: string, title: string): Promise
 }
 
 test.describe('Critical Journey 9 — From a file to the tax return', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route(url => url.hostname !== 'localhost' && url.hostname !== '127.0.0.1', route => route.abort());
-    await onboardQuickLocalVault(page);
-    // An import can earn a level: its celebration covers the page until closed
-    await page.addLocatorHandler(page.getByRole('dialog', { name: /Level reached|Badge earned/ }).getByRole('button', { name: 'Continue' }), async button => {
-      await button.click();
-    });
-  });
+  test.beforeEach(({ page }) => openOffline(page));
 
   test('France: a payslip, shares and crypto reach their boxes, a missing price is asked for, and the document is a real PDF', async ({ page }) => {
     await setTaxResidence(page, 'France', { label: 'Department of residence', value: '75' });
@@ -121,10 +113,7 @@ test.describe('Critical Journey 9 — From a file to the tax return', () => {
     await expect(box(page, '2042', '1AJ')).toHaveText(/^€28,800/);
     await expectAccessible(page);
 
-    const download = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Download PDF' }).click();
-    const file = await (await download).path();
-    expect((await fs.readFile(file)).subarray(0, 5).toString('latin1')).toBe('%PDF-');
+    await downloadPdf(page, 'Download PDF');
 
     await navigateSpa(page, '/tax/optimization?year=2025');
     await expect(page.getByRole('heading', { name: 'For what you hold' })).toBeVisible();

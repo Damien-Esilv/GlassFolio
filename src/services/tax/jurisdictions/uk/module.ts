@@ -13,6 +13,12 @@ import { ukBusiness } from './business';
 import { simulateUkGain } from './capitalGainsTax';
 import { computeUkReport } from './compute';
 import { ukDeclaration } from './declaration';
+import { ukEstate } from './estate';
+import { ukEstateDates } from './estateDates';
+import { ukEstateKinds } from './estateKinds';
+import { ukEstateLevers } from './estateLevers';
+import { ukEstateTasks } from './estateTasks';
+import { ukEstateWays } from './estateWays';
 import { UK_FORM_URLS, type UkFormId } from './formLinks';
 import { ukHousehold } from './household';
 import { buildUkLevers } from './levers';
@@ -83,6 +89,7 @@ export const ukJurisdiction: TaxJurisdictionModule<UkTaxProfile> = {
     household: ukHousehold,
     declaration: ukDeclaration,
     windfalls: ukWindfalls,
+    estate: { ...ukEstate, kinds: ukEstateKinds, ways: ukEstateWays, levers: ukEstateLevers, dates: ukEstateDates, tasks: ukEstateTasks },
     reminders: ukReminders,
     whatIf: ukWhatIf,
     business: ukBusiness,

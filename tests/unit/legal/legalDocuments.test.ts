@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { LEGAL_CONTACT_EMAIL, SUBPROCESSOR_IDS } from '../../../src/config/legal';
-import { AI_AND_MARKET_ORIGINS, CONNECTOR_DIRECT_ORIGINS, PUBLIC_DATA_ORIGINS, RELEASE_CHECK_ORIGINS, TAX_RATE_ORIGINS, USER_KEY_ORIGINS } from '../../../server/securityHeaders.mjs';
+import { AI_AND_MARKET_ORIGINS, CONNECTOR_DIRECT_ORIGINS, FORM_ORIGINS, PUBLIC_DATA_ORIGINS, RELEASE_CHECK_ORIGINS, TAX_RATE_ORIGINS, USER_KEY_ORIGINS } from '../../../server/securityHeaders.mjs';
 import { RELAY_PROVIDERS } from '../../../server/connectorRelaySpec.mjs';
 
 type Section = { id: string; title: string; paragraphs?: string[]; items?: string[]; table?: string };
@@ -64,6 +64,20 @@ describe.each(['fr', 'en'] as const)('legal documents (%s)', (lang) => {
     const item = items.find(text => (lang === 'fr' ? /déclaration/ : /tax return/).test(text)) ?? '';
     const words = lang === 'fr' ? ['conjoint', 'enfants', 'dates de naissance', 'invalidité', 'jamais conservé', 'coffre'] : ['partner', 'children', 'dates of birth', 'disability', 'never kept', 'vault'];
     words.forEach(word => expect(item).toContain(word));
+  });
+
+  it('privacy policy says what an inheritance file records about relatives, and what the official calculator receives on a click (TGLA-439)', () => {
+    const itemsOf = (id: string): string[] => locale.privacy.sections.find(section => section.id === id)?.items ?? [];
+    const file = itemsOf('data').find(text => (lang === 'fr' ? /« Héritage »/ : /“Inheritance”/).test(text)) ?? '';
+    const recorded = lang === 'fr' ? ['proche', 'dates de naissance', 'handicap', 'décès', 'volontés', 'coffre'] : ['relative', 'dates of birth', 'disability', 'death', 'wishes', 'vault'];
+    recorded.forEach(word => expect(file).toContain(word));
+    expect(FORM_ORIGINS.length).toBeGreaterThan(0);
+    FORM_ORIGINS.map(origin => new URL(origin).hostname.replace(/^www\./, '')).forEach(host => {
+      const sent = itemsOf('external').find(text => text.includes(host)) ?? '';
+      const words = lang === 'fr' ? ['part', 'lien de parenté', 'handicap', 'date du décès', 'adresse IP', 'votre clic', 'aucun nom'] : ['share', 'family tie', 'disability', 'date of the death', 'IP address', 'you click', 'no name'];
+      words.forEach(word => expect(sent, host).toContain(word));
+      expect(JSON.stringify(locale.privacy.subprocessors), host).toContain(host);
+    });
   });
 
   it('privacy policy covers every GDPR Art. 13 topic', () => {

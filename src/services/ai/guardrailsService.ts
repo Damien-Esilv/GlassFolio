@@ -22,32 +22,33 @@ class GuardrailsService {
   /**
    * Generates a pending action proposal when a tool requires human approval.
    */
-  public createPendingAction(
+  public async createPendingAction(
     toolName: string,
     type: PendingActionType,
     params: Record<string, unknown>,
     previewData: Record<string, unknown>
-  ): PendingActionProposal {
+  ): Promise<PendingActionProposal> {
     const id = `act_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
-    const summary = this.summarize(toolName, params);
     const proposal: PendingActionProposal = {
       id,
       toolName,
       type,
       params,
       previewData,
-      ...(summary ? { summary } : {}),
       status: 'pending',
       createdAt: new Date().toISOString(),
     };
+    // Known before its words are ready: a vault locked meanwhile forgets it like the others
     this.pendingActions.set(id, proposal);
+    const summary = await this.summarize(toolName, params);
+    if (summary) proposal.summary = summary;
     return proposal;
   }
 
   /** The parameters in the words of the tool; the card shows them as they came when it has none or cannot tell. */
-  private summarize(toolName: string, params: Record<string, unknown>): AIParameterSummary[] | undefined {
+  private async summarize(toolName: string, params: Record<string, unknown>): Promise<AIParameterSummary[] | undefined> {
     try {
-      return aiToolRegistry.getTool(toolName)?.preview?.(params);
+      return await aiToolRegistry.getTool(toolName)?.preview?.(params);
     } catch {
       return undefined;
     }
