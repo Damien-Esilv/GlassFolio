@@ -1,0 +1,1 @@
+{"schema":1,"revision":2,"updatedAt":"2026-12-30T23:03:40.678Z","records":{"gf_vault_header":"{\"v\":1,\"kdf\":\"argon2id\"}","glassfolio_user":"cipher-main","gf_totp_enrolled":"true","glassfolio_goals":"{\"v\":1,\"alg\":\"A256GCM\",\"iv\":\"aXY=\",\"ct\":\"Y3Q=\"}"}}

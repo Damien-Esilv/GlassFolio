@@ -25,6 +25,7 @@ concurrency:
 #           ├─ Gate 4 security suite ×2 shards
 #           ├─ Gate 4 unit tests ×4 shards ── coverage merge (thresholds enforced here)
 #           ├─ MCP protocol
+#           ├─ Local server contract
 #           ├─ Gate 6 Docker image + persistence smoke test
 #           └─ Gate 5 builds ×4 (local, cloud app, showcase, Vercel parity)
 #                         └──────────────────── CI — Required (the only check Vercel gates on)
@@ -304,6 +305,27 @@ jobs:
       - name: Run the worker tests
         working-directory: companions/woob
         run: ../../.woob-runtime/venv/bin/python -m pytest -q
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # LOCAL SERVER CONTRACT (Docker, desktop app, `npm run dev` — TGLA-459)
+  #   Real server processes, spoken to over HTTP: vault files, guards, relays, banks, AI clients
+  # ═══════════════════════════════════════════════════════════════════════════
+  server-contract:
+    name: 🗄️ Local server contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [gate-1-integrity-audit]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node & install
+        uses: ./.github/actions/setup
+
+      - name: Run the contract tests against the local server
+        run: npm run test:server
 
   # ═══════════════════════════════════════════════════════════════════════════
   # GATE 5 — Production Builds & Bundle Budgets
@@ -703,6 +725,7 @@ jobs:
       - gate-4-coverage
       - mcp-protocol
       - woob-companion
+      - server-contract
       - gate-5-build
       - gate-6-docker
       - gate-7-e2e
