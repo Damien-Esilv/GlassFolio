@@ -64,6 +64,29 @@
       }
     },
     {
+      "name": "compare_estate_savings",
+      "description": "Say how to pay less inheritance tax when the user, their partner or a relative dies. plan: the steps that fit what they said they are ready to do, each one worked out after the former ones, so that their savings add up; leftOut says why the rest is not in it. Without a plan, ask them the questions of aims (save_estate), never answer for them, record the answers, then come back. ways: each solution that fits the file, worked out alone, the most useful first; never add these up. Each one gives the tax it saves on every death, when it counts, how to do it, what it costs and takes away (a gift is final), with the law and the official page. nextDates: the days to come that change something for this file, such as a gift that can be made again without tax, an age limit or a law that starts, with what acting is worth and what a death costs before and after that day. byKind: for each kind of asset they own, the tax it adds, what becomes of it at the death, the trap to avoid and what can be done with it; never add these up either. all: true also explains every other solution the law allows, such as a property company or a trust, and the kinds of assets they do not own (otherKinds). Nothing is saved. These are possibilities to discuss with a notaire or a solicitor, not advice to act on. Fails with unknown_person, and who is known, when nobody has that address. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "who": {
+            "type": "string",
+            "description": "Who dies: household:main (the user, by default), household:partner, or the address of a relative, from files in the answer of estimate_estate"
+          },
+          "all": {
+            "type": "boolean",
+            "description": "true: also explain the solutions that do not fit the file, and the kinds of assets it does not hold"
+          }
+        }
+      },
+      "annotations": {
+        "title": "compare_estate_savings",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "compare_projection_scenarios",
       "description": "Compare the scenarios of the Projection page over the same amounts: typical bank offers (livret_a, fonds_euros, bank_cautious, bank_balanced, bank_dynamic) the user's own allocation (my_allocation), and three low-cost risk profiles (profile_cautious: 20 % equities, 50 % fonds euros, 30 % money market; profile_balanced: 50 % equities, 35 % bonds, 15 % fonds euros; profile_dynamic: 85 % equities, 10 % bonds, 5 % crypto), each compared with the bank managed portfolio of the same risk. Uses the assumptions saved on the page unless given. Returns for each scenario its wrapper, return and fees, its net value at each horizon and the gap with the bank offer it improves on. Read-only. Ids: my_allocation, livret_a, fonds_euros, bank_cautious, bank_balanced, bank_dynamic, profile_cautious, profile_balanced, profile_dynamic.",
       "inputSchema": {
@@ -640,6 +663,29 @@
       "annotations": {
         "title": "delete_valuation",
         "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "estimate_estate",
+      "description": "Say what would be passed on if the user, their partner or a relative died: who receives what, the inheritance tax of each and how it is worked out, up to the death of the survivor for a couple. Also gives what the file holds (what is owned and owed, family, gifts, will) with the ids save_estate needs, what was left out, and files, the addresses of everyone who has one. For a death that happened, or with afterDeath, lists what to do and by when, with the official pages. Use it before save_estate and for any question about an inheritance. It is an estimate: always repeat the disclaimer. Read-only. Fails with unknown_person, and who is known, when nobody has that address. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "who": {
+            "type": "string",
+            "description": "Who dies: household:main (the user, by default), household:partner, or the address of a relative, from files in the answer of estimate_estate"
+          },
+          "afterDeath": {
+            "type": "boolean",
+            "description": "true: also list what to do after a death; it is always there once the death has happened"
+          }
+        }
+      },
+      "annotations": {
+        "title": "estimate_estate",
+        "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
       }
@@ -2041,7 +2087,7 @@
     },
     {
       "name": "list_tax_reminders",
-      "description": "List what the user has to do for their taxes by a date, from what they recorded: a marriage, separation, death or birth to report, a gift or estate to declare, a tax notice to compare, registering for or paying Self Assessment, advice that ends with the tax year. Each has its last day (by, absent when the law sets none), whether it is late, and the official page. The user does these steps on the official site: never say that GlassFolio did them. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "description": "List what the user has to do for their taxes by a date, from what they recorded: a marriage, separation, death or birth to report, a gift or estate to declare, a tax notice to compare, registering for or paying Self Assessment, advice that ends with the tax year, and the dates of an estate that is on file, the user's or a relative's: a tax-free gift that can be made again, a birthday that opens or ends something, a rule that changes. Each has its last day (by, absent when the law sets none) or the day it opens (since), whether it is late, what acting is worth and what a death would cost before and after that day (worth), and the official page. The user does these steps on the official site: never say that GlassFolio did them. Read-only. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -2865,6 +2911,512 @@
       },
       "annotations": {
         "title": "rotate_encryption_key",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "save_estate",
+      "description": "Record or correct what someone would leave: what they own and owe, their family, the gifts they made, their will, and what they are ready to do to pay less. The user's own file already follows their accounts, loans and household: correct only what is missing or wrong, estimate_estate shows it. newRelative opens the file of a parent, a grandparent… with the user in their place in the family; what a relative owns is never counted in the user's wealth. Only what is given changes, and an empty text takes a fact away. In a list, an element without id is added, one with an id is corrected, remove takes it out, and naming the id of one left out brings it back. People and things go by their id, or by their name when only one has it, those of the same call included. gifts, legacies and leftToPartner are those of the person who dies. Answers with the new estimate. Requires explicit human confirmation. Never guess: ask the user, or read a document they gave. Fails with unknown_person, and who is known, when nobody has that address. Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "who": {
+            "type": "string",
+            "description": "Who dies: household:main (the user, by default), household:partner, or the address of a relative, from files in the answer of estimate_estate"
+          },
+          "newRelative": {
+            "type": "object",
+            "description": "Opens a new file, about a relative; who is then left out",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "First name"
+              },
+              "tie": {
+                "type": "string",
+                "enum": [
+                  "parent",
+                  "grandparent",
+                  "great_grandparent",
+                  "child",
+                  "sibling",
+                  "uncle_aunt",
+                  "relative",
+                  "unrelated"
+                ],
+                "description": "What this person is to the user"
+              },
+              "birthDate": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              }
+            },
+            "required": [
+              "name",
+              "tie"
+            ]
+          },
+          "remove": {
+            "type": "boolean",
+            "description": "true: delete the file of that relative; for the household, erase every correction and go back to what the app knows. Nothing else is changed then"
+          },
+          "day": {
+            "type": "string",
+            "description": "Day of the death, when it is not today: one that happened, or one to come. YYYY-MM-DD, empty to take it away"
+          },
+          "region": {
+            "type": "string",
+            "description": "Part of the country whose law applies, when it has several: england, wales, northern_ireland, scotland"
+          },
+          "union": {
+            "type": "string",
+            "enum": [
+              "single",
+              "married",
+              "civil_partnership",
+              "divorced",
+              "widowed",
+              "cohabiting"
+            ],
+            "description": "Family situation; cohabiting: a couple without marriage or civil partnership"
+          },
+          "regime": {
+            "type": "string",
+            "enum": [
+              "community",
+              "separation",
+              "universal"
+            ],
+            "description": "France, married: community (no contract), separation, or universal"
+          },
+          "main": {
+            "type": "object",
+            "description": "The person the file is about",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "First name"
+              },
+              "birthDate": {
+                "type": "string",
+                "description": "YYYY-MM-DD, empty to take it away"
+              },
+              "disabled": {
+                "type": "boolean",
+                "description": "A disability prevents them from working normally"
+              }
+            }
+          },
+          "partner": {
+            "type": "object",
+            "description": "Their spouse or partner",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "First name"
+              },
+              "birthDate": {
+                "type": "string",
+                "description": "YYYY-MM-DD, empty to take it away"
+              },
+              "disabled": {
+                "type": "boolean",
+                "description": "A disability prevents them from working normally"
+              }
+            }
+          },
+          "leftToPartner": {
+            "type": "string",
+            "enum": [
+              "law",
+              "usufruct",
+              "quarter",
+              "quarter_and_usufruct",
+              "everything",
+              "nothing"
+            ],
+            "description": "What the partner is left: one of leftToPartnerChoices of estimate_estate; the first one is what the law gives without a will"
+          },
+          "unusedBands": {
+            "type": "object",
+            "description": "United Kingdom, widowed: part of each threshold the late spouse did not use, from 0 to 1 (1 when everything was left to the survivor)",
+            "properties": {
+              "threshold": {
+                "type": "number",
+                "description": "General threshold"
+              },
+              "home": {
+                "type": "number",
+                "description": "Home threshold"
+              }
+            }
+          },
+          "people": {
+            "type": "array",
+            "description": "Family, and anyone else who receives something. Add a child who died if they had children: these take their place",
+            "items": {
+              "type": "object",
+              "description": "One line",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Id of a line of the file; leave out to add one"
+                },
+                "remove": {
+                  "type": "boolean",
+                  "description": "true: take this line out of the file"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "First name, or the name of the charity"
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "child",
+                    "grandchild",
+                    "great_grandchild",
+                    "parent",
+                    "grandparent",
+                    "sibling",
+                    "niece_nephew",
+                    "relative",
+                    "friend",
+                    "charity"
+                  ],
+                  "description": "What this person is to the one the file is about"
+                },
+                "of": {
+                  "type": "string",
+                  "enum": [
+                    "main",
+                    "partner",
+                    "both"
+                  ],
+                  "description": "For a couple: whose child, or whose relative"
+                },
+                "parentId": {
+                  "type": "string",
+                  "description": "Id or name of their parent, for a grandchild, a great-grandchild, a nephew or a niece"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD, empty to take it away"
+                },
+                "deceased": {
+                  "type": "boolean",
+                  "description": "Died already"
+                },
+                "disabled": {
+                  "type": "boolean",
+                  "description": "A disability prevents them from working normally"
+                },
+                "livesElsewhere": {
+                  "type": "boolean",
+                  "description": "A child who does not live in the main home"
+                },
+                "spared": {
+                  "type": "boolean",
+                  "description": "France, brother or sister: lived with the person for the years the law asks, without a partner, and is old enough or disabled"
+                }
+              }
+            }
+          },
+          "assets": {
+            "type": "array",
+            "description": "What is owned, contracts apart",
+            "items": {
+              "type": "object",
+              "description": "One line",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Id of a line of the file; leave out to add one"
+                },
+                "remove": {
+                  "type": "boolean",
+                  "description": "true: take this line out of the file"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "What it is called"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "home",
+                    "property",
+                    "savings",
+                    "investments",
+                    "tax_free",
+                    "crypto",
+                    "business",
+                    "farmland",
+                    "woodland",
+                    "market_shares",
+                    "movables",
+                    "other"
+                  ],
+                  "description": "home: main home; investments: shares and funds; tax_free: PEA in France, ISA in the United Kingdom; crypto: coins; business: a company or a share of one that the family runs; farmland: let on a long lease in France; woodland: woods, or shares of a forestry group; movables: furniture and belongings of an inventory; market_shares: United Kingdom, shares on AIM"
+                },
+                "value": {
+                  "type": "number",
+                  "description": "Whole value today, in the country's currency, without taking off the loan"
+                },
+                "gain": {
+                  "type": "number",
+                  "description": "Shares, funds, coins and, in the United Kingdom, a property to let: part of the value that is a gain since they were bought, 0 when there is none. It says which tax on gains a gift or a death avoids, or brings"
+                },
+                "committed": {
+                  "type": "boolean",
+                  "description": "France, only once the family has agreed to it: a Dutreil pact for a business, a long lease for farmland, sustainable management for woodland"
+                },
+                "owner": {
+                  "type": "string",
+                  "enum": [
+                    "main",
+                    "partner",
+                    "both"
+                  ],
+                  "description": "For a couple: whose it is, when the marriage contract would say otherwise (inherited, or owned before the wedding)"
+                }
+              }
+            }
+          },
+          "debts": {
+            "type": "array",
+            "description": "What is left to pay",
+            "items": {
+              "type": "object",
+              "description": "One line",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Id of a line of the file; leave out to add one"
+                },
+                "remove": {
+                  "type": "boolean",
+                  "description": "true: take this line out of the file"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "What it is called"
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "Left to pay today"
+                },
+                "owner": {
+                  "type": "string",
+                  "enum": [
+                    "main",
+                    "partner",
+                    "both"
+                  ],
+                  "description": "For a couple: whose debt"
+                },
+                "insured": {
+                  "type": "boolean",
+                  "description": "An insurance repays all of it on the death"
+                },
+                "assetId": {
+                  "type": "string",
+                  "description": "Id or name of what it paid for"
+                }
+              }
+            }
+          },
+          "contracts": {
+            "type": "array",
+            "description": "Life insurance and pensions, paid straight to the people they name",
+            "items": {
+              "type": "object",
+              "description": "One line",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Id of a line of the file; leave out to add one"
+                },
+                "remove": {
+                  "type": "boolean",
+                  "description": "true: take this line out of the file"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "What it is called"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "life_insurance",
+                    "pension",
+                    "pension_account"
+                  ],
+                  "description": "pension: PER insurance in France; pension_account: PER held as a securities account in France"
+                },
+                "value": {
+                  "type": "number",
+                  "description": "Value today"
+                },
+                "holder": {
+                  "type": "string",
+                  "enum": [
+                    "main",
+                    "partner"
+                  ],
+                  "description": "For a couple: who holds it"
+                },
+                "contributions": {
+                  "type": "number",
+                  "description": "Everything paid in"
+                },
+                "lateContributions": {
+                  "type": "number",
+                  "description": "France: part of it paid in after the age where the rules change (70)"
+                },
+                "split": {
+                  "type": "boolean",
+                  "description": "France: the clause gives the spouse the use of the money, and the children the rest"
+                },
+                "beneficiaries": {
+                  "type": "array",
+                  "description": "Who receives it; empty: the spouse, otherwise the children",
+                  "items": {
+                    "type": "object",
+                    "description": "One person",
+                    "properties": {
+                      "personId": {
+                        "type": "string",
+                        "description": "Id or name of a person of the file; partner for the other one of the couple"
+                      },
+                      "share": {
+                        "type": "number",
+                        "description": "From 0 to 1; they add up to 1"
+                      }
+                    },
+                    "required": [
+                      "personId",
+                      "share"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "gifts": {
+            "type": "array",
+            "description": "Gifts the person who dies made already",
+            "items": {
+              "type": "object",
+              "description": "One line",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Id of a line of the file; leave out to add one"
+                },
+                "remove": {
+                  "type": "boolean",
+                  "description": "true: take this line out of the file"
+                },
+                "personId": {
+                  "type": "string",
+                  "description": "Id or name of who received it"
+                },
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "Amount or value given"
+                },
+                "familyCash": {
+                  "type": "boolean",
+                  "description": "France: family gift of money, declared as exempt"
+                },
+                "extra": {
+                  "type": "boolean",
+                  "description": "France: given on top of their share, not as an advance"
+                }
+              }
+            }
+          },
+          "legacies": {
+            "type": "array",
+            "description": "What the will leaves to someone: a thing, a sum, or a part of the estate, only one of them",
+            "items": {
+              "type": "object",
+              "description": "One line",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Id of a line of the file; leave out to add one"
+                },
+                "remove": {
+                  "type": "boolean",
+                  "description": "true: take this line out of the file"
+                },
+                "personId": {
+                  "type": "string",
+                  "description": "Id or name of a person of the file; partner for the other one of the couple"
+                },
+                "assetId": {
+                  "type": "string",
+                  "description": "Id or name of something owned"
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "A sum of money"
+                },
+                "share": {
+                  "type": "number",
+                  "description": "A part of the estate, from 0 to 1"
+                }
+              }
+            }
+          },
+          "aims": {
+            "type": "object",
+            "description": "What they are ready to do to pay less, in their own answers: compare_estate_savings builds a plan from effort and giving",
+            "properties": {
+              "effort": {
+                "type": "string",
+                "enum": [
+                  "alone",
+                  "professional",
+                  "structure"
+                ],
+                "description": "alone: an evening, almost free; professional: one or two meetings, some fees; structure: a company or another marriage contract, months and thousands to pay"
+              },
+              "giving": {
+                "type": "string",
+                "enum": [
+                  "nothing",
+                  "keep_use",
+                  "for_good"
+                ],
+                "description": "What they accept to give now: nothing, a property whose use they keep, or money and property for good"
+              },
+              "keep": {
+                "type": "number",
+                "description": "Savings they keep aside whatever happens; a plan needs it with giving for_good"
+              },
+              "first": {
+                "type": "string",
+                "enum": [
+                  "tax",
+                  "partner"
+                ],
+                "description": "For a couple: the least tax on both deaths (by default), or what the partner is left"
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "save_estate",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false

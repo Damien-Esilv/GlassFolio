@@ -3,10 +3,11 @@
  * version of the app, and the check the app runs itself with the official sources.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, Pencil, RefreshCw, Search } from 'lucide-react';
 import Button from '../components/Button';
+import { ProfileRequired } from '../components/tax/ProfileRequired';
 import { OfficialLink } from '../components/tax/prepare/shared';
 import { RateChangeCard } from '../components/tax/rates/RateChangeCard';
 import { RateForm } from '../components/tax/rates/RateForm';
@@ -19,7 +20,7 @@ import { getJurisdiction, type JurisdictionId } from '../services/tax/jurisdicti
 import { rateEffect, type RateEffect } from '../services/tax/rateEffect';
 import { resolveRegistryEntry } from '../services/tax/registry/loadRegistry';
 import type { RateChange } from '../services/tax/registry/rateCorrections';
-import { listParams, type RegistryParam } from '../services/tax/registry/schema';
+import { isFigure, listParams, type RegistryParam } from '../services/tax/registry/schema';
 import { taxRateService, type RateCheckResult } from '../services/tax/registry/taxRateService';
 import type { FiscalProfile } from '../types/types.backend';
 import { formatLocalizedDay } from '../utils/date';
@@ -29,7 +30,6 @@ const paramOf = (change: RateChange): RegistryParam | undefined =>
 
 const TaxRates: React.FC = () => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { profile, jurisdiction, years, taxYear, setTaxYear } = useTaxYear();
 
     return (
@@ -50,15 +50,7 @@ const TaxRates: React.FC = () => {
                     <Changes jurisdiction={jurisdiction} profile={profile} />
                     <RateList key={`${jurisdiction}:${taxYear}`} jurisdiction={jurisdiction} taxYear={taxYear} />
                 </>
-            ) : (
-                <div className="rounded-xl bg-brand/10 border border-brand/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex-1">
-                        <h2 className="text-sm font-semibold text-primary mb-1">{t('tax:hub.profileRequired')}</h2>
-                        <p className="text-xs text-secondary">{t('tax:hub.profileRequiredDesc')}</p>
-                    </div>
-                    <Button size="sm" onClick={() => navigate('/settings?tab=fiscal')}>{t('tax:hub.goToSettings')}</Button>
-                </div>
-            )}
+            ) : <ProfileRequired />}
         </div>
     );
 };
@@ -146,7 +138,7 @@ const Changes: React.FC<{ jurisdiction: JurisdictionId; profile: FiscalProfile }
             <div className="grid gap-3 lg:grid-cols-2">
                 {changes.map(change => {
                     const param = paramOf(change);
-                    return param && param.kind !== 'ratio' && <RateChangeCard key={change.id} change={change} param={param} effect={effects[change.id]} />;
+                    return param && isFigure(param) && <RateChangeCard key={change.id} change={change} param={param} effect={effects[change.id]} />;
                 })}
             </div>
         </section>
@@ -211,14 +203,14 @@ const RateList: React.FC<{ jurisdiction: JurisdictionId; taxYear: string }> = ({
                                             <span className="flex flex-col items-end text-sm font-medium tabular-nums text-primary">
                                                 {rateText((key, params) => t(key, params ?? {}), i18n.language, currency, param).map(line => <span key={line}>{line}</span>)}
                                             </span>
-                                            {param.kind !== 'ratio' && (
+                                            {isFigure(param) && (
                                                 <Button size="sm" variant="ghost" aria-label={t('tax:rates.correct', { name: label })} title={t('tax:rates.correct', { name: label })} onClick={() => setEditing(editing === path ? null : path)}>
                                                     <Pencil size={14} aria-hidden="true" />
                                                 </Button>
                                             )}
                                         </div>
                                     </div>
-                                    {editing === path && param.kind !== 'ratio' && <RateForm jurisdiction={jurisdiction} taxYear={taxYear} path={path} param={param} onDone={() => setEditing(null)} />}
+                                    {editing === path && isFigure(param) && <RateForm jurisdiction={jurisdiction} taxYear={taxYear} path={path} param={param} onDone={() => setEditing(null)} />}
                                 </li>
                             );
                         })}

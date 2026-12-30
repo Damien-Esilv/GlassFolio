@@ -34,6 +34,13 @@
                     "FR": "Your household, documents and rent: the app works out the total tax, picks the cheapest way to file and gives each box to copy.",
                     "UK": "Your documents and rent: the app works out the total tax, says whether you need a return and gives each box to copy."
                 }
+            },
+            "estate": {
+                "title": "Inheritance",
+                "desc": {
+                    "FR": "What would be passed on, who would receive what and the duties to pay, for you or a relative. Then the ways to pay less and what to do after a death.",
+                    "UK": "What would be passed on, who would receive what and the Inheritance Tax to pay, for you or a relative. Then the ways to pay less and what to do after a death."
+                }
             }
         },
         "explore": "Open Module",
@@ -210,7 +217,8 @@
         "when": {
             "before": "Until {{date}}",
             "from": "From {{date}}"
-        }
+        },
+        "openPage": "See with your figures"
     },
     "guide": {
         "title": "Tax Guide",
@@ -1331,7 +1339,7 @@
         "exportJson": "JSON",
         "downloadPdf": "Download PDF",
         "pdfPreparing": "Preparing the PDF…",
-        "pdfFailed": "The PDF could not be created. Try again, or export as CSV.",
+        "pdfFailed": "The PDF could not be created. Try again.",
         "blockingInHub": "{{count}} point(s) to fix before declaring: open the declaration assistant.",
         "disclaimer": {
             "FR": "This module provides preparatory assistance for your tax declaration. It is NOT a substitute for professional tax advice. Always verify the information against official DGFiP documentation and your IFU (Imprimé Fiscal Unique). GlassFolio cannot be held responsible for errors in declarations based on this data.",
@@ -1672,6 +1680,28 @@
             "text": "Each tax year, the first {{allowance}} of income is not taxed. What is unused is not carried forward. National Insurance has its own thresholds, worked out on each pay.",
             "how": "Compare this amount with the pay left until {{date}}.\nIf your employer still takes tax off, check your tax code on GOV.UK.\nTax taken off in excess can be claimed back after the end of the tax year.",
             "detail": "Income known this year: {{earned}}. You have {{room}} left before any Income Tax."
+        },
+        "frEstatePlan": {
+            "title": "Plan what you will leave",
+            "text": "Each child receives {{childAllowance}} without tax from each parent. Above that, the tax rises band by band. Simple choices, made early enough, reduce it: giving money, paying into life insurance, protecting your spouse.",
+            "how": "Check the figures on the Inheritance page: what you own, your family, the gifts already made.\nCompare the ways to pay less, and what each one takes away.\nShow the result to a notary before you decide.",
+            "detail": "With today's figures, your family would pay {{tax}} of tax in total. Just one of these choices can save them up to {{saving}}.",
+            "taxOnly": "With today's figures, your family would pay {{tax}} of tax in total.",
+            "none": "With today's figures, your family would have no tax to pay."
+        },
+        "ukEstatePlan": {
+            "title": "Plan what you will leave",
+            "text": "Nothing is due below {{threshold}}, nor on {{homeBand}} more for a home left to your children or grandchildren. Above that, the tax is {{taxRate}}. What goes to a spouse, a civil partner or a charity is not taxed.",
+            "how": "Check the figures on the Inheritance page: what you own, your family, the gifts already made.\nCompare the ways to pay less, and what each one takes away.\nShow the result to a solicitor before you decide.",
+            "detail": "With today's figures, your family would pay {{tax}} of tax in total. Just one choice can save them up to {{saving}}.",
+            "taxOnly": "With today's figures, your family would pay {{tax}} of tax in total.",
+            "none": "With today's figures, your family would have no tax to pay."
+        },
+        "ukAnnualGifts": {
+            "title": "Give a little every year",
+            "text": "Each tax year, you can give {{yearly}} without it counting in your estate, plus what was left of the year before. Small gifts, up to {{small}} per person, do not count either.",
+            "how": "Give before the end of the tax year.\nWrite down the date, the amount and the name of the person.\nKeep enough to live on: a gift is final.",
+            "detail": "You can still give {{amount}} this year. Your family would pay {{saving}} less tax."
         }
     },
     "guideTopics": {
@@ -1769,9 +1799,11 @@
         },
         "frEstate": {
             "title": "Giving and inheritance",
-            "summary": "Gifts and life insurance let you pass on part of your wealth free of duties, within the limits set by law.",
-            "rules": "Each parent can give {{childAllowance}} to each child free of gift duty; the allowance renews every {{renewalYears}} years.\nSecurities received as a gift take their value on the day of the gift as cost: the gain built up before is never taxed.\nOn death, each beneficiary of a life insurance contract receives up to {{deathAllowance}} free of the levy for premiums paid before age {{premiumsAge}}.\nA spouse or PACS partner is exempt from inheritance tax.\nThe gift must be real and final: a giver who gets the money back risks an abuse-of-law challenge.",
-            "declare": "A manual gift (cash, securities) is declared online in your personal space; since 2026 this is the only way.\nA gift can also be made before a notary, who registers the deed.\nFor life insurance, write a precise beneficiary clause and keep it up to date."
+            "summary": "Who inherits, how much tax they pay, and how to reduce it: gifts, life insurance, a will.",
+            "rules": "Without a will, the law decides: your spouse and your children first, then your parents, brothers and sisters. A PACS partner is not on the list.\nYour children are always entitled to a share: half for one child, two thirds for two, three quarters for three or more.\nYour spouse or PACS partner pays no tax on what they receive.\nEach child receives {{childAllowance}} without tax from each parent. Above that, the rate goes from {{lowestRate}} to {{highestRate}}.\nOthers have a smaller sum without tax: {{siblingAllowance}} for a brother or sister, {{nephewAllowance}} for a nephew or niece, {{otherAllowance}} for anyone else.\nGifts made in the last {{renewalYears}} years use this sum. After that, it comes back in full.\nBefore age {{donorAge}}, you can also give {{familyCash}} in money, without tax, to each adult child or grandchild.\nGiving a home while keeping the right to live in it costs less tax: only part of its value counts, depending on your age.\nLife insurance is separate: for money paid in before age {{premiumsAge}}, each person receives up to {{deathAllowance}} without tax. For money paid in later, the limit is {{lateAllowance}} for all of them together.\nSecurities or crypto that are given take their value on the day of the gift: the gain built up before is never taxed.\nA business, land let for many years or a forest can escape a large part of the tax, if the family commits to keep it.\nA gift must be real: if you get the money back, the tax office may treat it as an abuse of law.",
+            "declare": "A gift of money or securities is declared online in your personal space; since 2026 this is the only way.\nA home is given before a notary, and so is a gift between spouses.\nAfter a death, the estate is declared within {{declareMonths}} months, and the tax is paid at the same time.\nNo declaration is needed below {{undeclaredFamily}} for the spouse and children, or {{undeclaredOthers}} for others, if every gift was declared.\nFor life insurance, write a precise beneficiary clause and keep it up to date.",
+            "example": "A mother leaves €150,000 to her only child, with no gift before.\nSum without tax: {{childAllowance}}. That leaves {{exampleTaxed}} to tax.\nTax: {{exampleTax}}.\nWith a gift of {{childAllowance}} made more than {{renewalYears}} years earlier, only {{exampleTaxed}} would be left at the death: no tax.",
+            "pitfalls": "Thinking that a PACS is enough: without a will, your partner inherits nothing.\nPaying into life insurance after age {{premiumsAge}} and counting on {{deathAllowance}} per person: that sum is only for money paid in before.\nKeeping an old beneficiary clause: after a divorce or a birth, it may no longer say what you want.\nGiving too much: a gift is final, so keep enough to live on."
         },
         "frWealthTax": {
             "title": "Real estate wealth tax (IFI)",
@@ -1872,6 +1904,14 @@
             "summary": "The {{year}} tax year is filed and paid by 31 January of the year after it ends.",
             "rules": "The tax year runs from 6 April to 5 April.\nIf you need to file for the first time, register by 5 October after the year ends.\nPaper returns by 31 October, online returns by 31 January; tax due is also paid on 31 January.\nAbove a certain amount of tax, two payments on account are due on 31 January and 31 July towards the next year.\nLate filing or payment brings penalties and interest.",
             "declare": "Register for Self Assessment on GOV.UK to get your UTR number.\nFill in SA100 and the pages you need (SA108, SA105, SA106) online: the Declaration Assistant prepares the amounts.\nPay by bank transfer or direct debit before 31 January."
+        },
+        "ukEstate": {
+            "title": "Giving and inheritance",
+            "summary": "Inheritance Tax is {{taxRate}} above {{threshold}}. Gifts made early enough, a will and a home left to children reduce it.",
+            "rules": "Nothing is due below {{threshold}}. Above it, the tax is {{taxRate}}.\nA home left to your children or grandchildren adds {{homeBand}} to this threshold. The extra part shrinks when the estate is worth more than {{taperAbove}}.\nWhat goes to a spouse, a civil partner or a charity is not taxed. Living together without being married is not enough.\nWhat a late spouse did not use of their thresholds can be added to yours.\nA gift no longer counts after {{giftYears}} years. Before that, it uses the threshold first. If it goes over, its tax falls once it is {{taperYears}} years old.\nEach tax year, {{yearly}} of gifts do not count, plus what was left of the year before.\nSmall gifts, up to {{smallGift}} per person, and regular gifts made out of your income do not count either.\nLeaving a charity at least {{charityShareRate}} of what is above the threshold lowers the rate to {{charityRate}}.\nUnused pension savings will count from {{pensionsDate}}.\nGiving something counts as selling it: its gain can be taxed (Capital Gains Tax), except between spouses or civil partners. At a death, this gain is no longer taxed.\nA business or a farm kept for long enough can escape a large part of the tax, or all of it.",
+            "example": "Someone leaves £500,000 to a brother, with no gift before.\nAbove the threshold: {{exampleTaxed}}. Tax at {{taxRate}}: {{exampleTax}}.\nIf they left their children a home worth at least {{homeBand}}, the threshold would reach {{exampleThreshold}}, and the tax would be {{exampleHomeTax}}.",
+            "declare": "While you are alive, write down each gift: the date, the amount and the name of the person.\nAfter a death, the person in charge of the estate (the executor) lists what was owned, what was owed and the gifts of the last {{giftYears}} years.\nThey report the estate to HMRC within {{reportMonths}} months. Many estates without tax do not need to: their value goes in the probate application.\nThe tax is due within {{payMonths}} months, counted from the end of the month of the death.",
+            "pitfalls": "Thinking that living together is enough: without a will, an unmarried partner gets nothing automatically.\nGiving your home and still living in it: it still counts, unless you pay rent at the market price.\nKeeping an old will: in England and Wales, a marriage cancels it."
         }
     },
     "earnedIncome": {
@@ -2944,7 +2984,15 @@
                 "microBusiness": "Micro-business",
                 "farm": "Farms",
                 "reductionCaps": "Limit on all tax breaks",
-                "overseasInvestment": "Overseas investments"
+                "overseasInvestment": "Overseas investments",
+                "usufruct": "Usufruct and bare ownership",
+                "heirs": "Inheritance shares",
+                "afterDeath": "After a death",
+                "newHomeGifts": "Gifts for a new home or its works",
+                "reducedGifts": "Gifts of money in 2027",
+                "notary": "Notaire's fees for a gift",
+                "companies": "Property company (SCI)",
+                "reliefs": "Business, leased land and woods: reliefs"
             },
             "UK": {
                 "incomeTax": "Income Tax",
@@ -2963,7 +3011,9 @@
                 "nationalInsurance": "National Insurance",
                 "studentLoan": "Student loans",
                 "selfEmployment": "Self-employment",
-                "winterFuelCharge": "Winter Fuel Payment repayment"
+                "winterFuelCharge": "Winter Fuel Payment repayment",
+                "estates": "Estates",
+                "afterDeath": "After a death"
             }
         },
         "labels": {
@@ -3157,7 +3207,16 @@
                     "undeclaredFamily": "No declaration up to, close family",
                     "undeclaredOthers": "No declaration up to, other heirs",
                     "lifeInsuranceScale": "Life insurance of a relative: scale",
-                    "lateContributionsAllowance": "Life insurance: exempt premiums paid after 70"
+                    "lateContributionsAllowance": "Life insurance: exempt premiums paid after 70",
+                    "mainResidenceReduction": "Home the family still lives in: reduction",
+                    "movablesFlatRate": "Belongings without an inventory: share of the rest",
+                    "funeralCosts": "Funeral costs deducted without a receipt",
+                    "siblingLivedTogether": "Exempt brother or sister: lived together for at least",
+                    "siblingOlderThan": "Exempt brother or sister: older than",
+                    "declaredWithinAbroad": "Death abroad: declaration due within",
+                    "lateInterestMonthly": "Late: interest per month",
+                    "latePenalty": "Very late: penalty",
+                    "latePenaltyAfter": "Very late: after"
                 },
                 "privateLoans": {
                     "declaredAbove": "Loan to declare above"
@@ -3226,6 +3285,71 @@
                     "leasedPassedOn": "Leased equipment: part passed on",
                     "smallLeasedPassedOn": "Leased equipment, small amounts: part passed on",
                     "carryForward": "Unused part kept for"
+                },
+                "usufruct": {
+                    "byAge": "Value of a usufruct, by age",
+                    "givenBefore": "Bare ownership given: more than this before the death"
+                },
+                "heirs": {
+                    "spouseWithChildren": "Spouse, with children: share in full ownership",
+                    "eachParent": "Each parent alive",
+                    "reservedOneChild": "Reserved share, one child",
+                    "reservedTwoChildren": "Reserved share, two children",
+                    "reservedMoreChildren": "Reserved share, three children or more",
+                    "reservedSpouse": "Reserved for the spouse, without children"
+                },
+                "afterDeath": {
+                    "funeralWithin": "Funeral within",
+                    "homeInsurerWithin": "Home insurer to be told within",
+                    "choiceFrom": "Accept or refuse: no obligation before",
+                    "choiceAnswerWithin": "Accept or refuse: answer to a formal request within",
+                    "choiceExpires": "Without an answer, estate refused after",
+                    "survivorPensionAge": "Survivor’s pension from the age of",
+                    "instalmentsWithin": "Duties paid in parts, over",
+                    "hardToSellShare": "Over longer, when this share is hard to sell",
+                    "hardToSellWithin": "In that case, over",
+                    "companySavingsWithin": "Company savings to claim within"
+                },
+                "newHomeGifts": {
+                    "period": "Exempt gifts made",
+                    "limit": "Exempt up to, for each giver",
+                    "perReceiver": "Exempt up to, for each receiver"
+                },
+                "reducedGifts": {
+                    "period": "Gifts concerned",
+                    "rate": "Single rate",
+                    "limit": "Up to, for each giver",
+                    "perReceiver": "Up to, for each receiver",
+                    "familyCash": "Family gift of money exempt up to",
+                    "declaredWithin": "To declare within"
+                },
+                "notary": {
+                    "givenProperty": "Notaire, VAT included, on the value of the property",
+                    "landTax": "Land registration tax",
+                    "landTaxCollection": "Collection costs, as a share of that tax",
+                    "landRegister": "Land registry contribution",
+                    "givenMoney": "Notaire, VAT included, on money or securities"
+                },
+                "companies": {
+                    "loanDuty": "Tax on a loan the company takes over"
+                },
+                "reliefs": {
+                    "business": "Family business: exempt share",
+                    "businessTogether": "Business: common commitment of at least",
+                    "businessKept": "Business: then kept by each one for",
+                    "businessRun": "Business: run by one of them for",
+                    "businessSignedWithin": "Nothing signed before the death: commitment possible within",
+                    "businessGift": "Business given: cut in the duties",
+                    "businessGiftBeforeAge": "Business given: before the age of",
+                    "farmland": "Land on a long lease: exempt share",
+                    "farmlandLimit": "Land: up to, for each receiver",
+                    "farmlandLongLimit": "Land kept longer: up to",
+                    "farmlandAbove": "Land: exempt share above that",
+                    "farmlandKept": "Land: kept for",
+                    "farmlandKeptLonger": "Land: kept for, with the highest limit",
+                    "farmlandLease": "Land: lease of at least",
+                    "woodland": "Woods: exempt share",
+                    "woodlandManaged": "Woods: sustainable management for"
                 }
             },
             "UK": {
@@ -3262,7 +3386,9 @@
                 "isa": {
                     "annualAllowance": "Highest yearly payments",
                     "lifetimeIsaAllowance": "Lifetime ISA: highest payments",
-                    "lifetimeIsaBonus": "Lifetime ISA: bonus"
+                    "lifetimeIsaBonus": "Lifetime ISA: bonus",
+                    "juniorAllowance": "Junior ISA of a child: highest payments",
+                    "keptAfterDeath": "ISA after a death: free of tax for"
                 },
                 "chattels": {
                     "exemption": "Sale exempt up to",
@@ -3271,13 +3397,15 @@
                 "property": {
                     "propertyAllowance": "Property allowance",
                     "rentARoomRelief": "Rent a Room: exempt rents",
-                    "residentialReportingDays": "Sale of a home to report within"
+                    "residentialReportingDays": "Sale of a home to report within",
+                    "giftInstalments": "Gift of a property: tax on its gain payable over"
                 },
                 "pension": {
                     "annualAllowance": "Annual allowance",
                     "carryForwardYears": "Carried forward from earlier years",
                     "netWithoutEarnings": "Highest payment with relief without earnings",
-                    "earningsFloor": "Highest aided payment without enough earnings"
+                    "earningsFloor": "Highest aided payment without enough earnings",
+                    "taxedAfterDeathFromAge": "Inherited pension: taxed as income when the person was at least"
                 },
                 "selfAssessment": {
                     "paymentOnAccountFrom": "Payments on account from",
@@ -3335,6 +3463,42 @@
                 },
                 "winterFuelCharge": {
                     "threshold": "Repaid above an income of"
+                },
+                "estates": {
+                    "residenceBand": "Extra threshold for a home left to children",
+                    "residenceTaperAbove": "It shrinks for an estate above",
+                    "residenceTaperRate": "Share of the excess taken off it",
+                    "charityRate": "Reduced rate, with gifts to charity",
+                    "charityShare": "Reduced rate: share to leave to charity",
+                    "annualExemption": "Exempt gifts per tax year",
+                    "annualCarryForward": "Unused exempt gifts: kept for",
+                    "smallGift": "Exempt small gift, per person",
+                    "weddingChild": "Wedding of a child: exempt gift",
+                    "weddingGrandchild": "Wedding of a grandchild: exempt gift",
+                    "weddingOther": "Wedding of someone else: exempt gift",
+                    "giftTaper": "Rate on a gift, by the time before the death",
+                    "fullReliefCap": "Businesses and farms: exempt up to",
+                    "reliefAboveCap": "Businesses and farms: relief above",
+                    "marketSharesRelief": "Shares of a market such as AIM: relief",
+                    "spouseLegacy": "No will: first share of the spouse",
+                    "payWithin": "Tax due within",
+                    "reportWithin": "Estate to report within",
+                    "instalments": "Payment by yearly parts, over at most",
+                    "pensionsCount": "Unused pensions counted in the estate",
+                    "bandClaimWithin": "Unused threshold of the first spouse: to claim within",
+                    "reliefHeldFor": "Businesses and farms: owned for at least",
+                    "letLandHeldFor": "Land let to someone else: owned for at least",
+                    "downsizedSince": "Home sold or given away: its band can still count"
+                },
+                "afterDeath": {
+                    "registerWithin": "Death to register within",
+                    "registerWithinScotland": "Death to register within, in Scotland",
+                    "tellOnceWithin": "Tell Us Once: number valid for",
+                    "supportClaimWithin": "Help for the partner: to claim within",
+                    "variationWithin": "Alter an inheritance after a death: within",
+                    "variationToldWithin": "If more tax is due: HMRC to be told within",
+                    "sharesLossWithin": "Shares sold at a loss after a death: within",
+                    "landLossWithin": "Property sold at a loss after a death: within"
                 }
             }
         },
@@ -3418,7 +3582,10 @@
             "months_one": "{{count}} month",
             "months_other": "{{count}} months",
             "years_one": "{{count}} year",
-            "years_other": "{{count}} years"
+            "years_other": "{{count}} years",
+            "since": "from {{from}}",
+            "during": "from {{from}} to {{to}}",
+            "pending": "Not in force yet"
         },
         "followedCount": "{{followed}} values out of {{total}} are followed automatically. The others rarely change: they arrive with an update of the app, or you can correct them here with the pencil."
     },
@@ -3789,7 +3956,117 @@
                 "body_other": "{{count}} pieces of advice no longer work after this date.",
                 "notification_one": "{{count}} piece of advice to look at before {{deadline}}.",
                 "notification_other": "{{count}} pieces of advice to look at before {{deadline}}."
+            },
+            "giftForgotten": {
+                "title": "Gift for {{name}}: forgotten after {{years}} years",
+                "body": "The gift of {{date}} counts for {{amount}} until that date. Then it is left out of the tax.",
+                "notification": "The gift of {{date}} is left out of the tax from now on: it counted for {{amount}}."
+            },
+            "frGiftRenewed": {
+                "title": "Tax-free gift for {{name}}: possible again",
+                "body": "A gift is forgotten after {{years}} years. On that date, the one of {{date}} is left out of the tax: {{amount}} can be given again without tax.",
+                "notification": "The gift of {{date}} is forgotten: {{amount}} can be given again without tax."
+            },
+            "frFamilyCashRenewed": {
+                "title": "Family gift of money for {{name}}: possible again",
+                "body": "The one of {{date}} is forgotten after {{years}} years: {{amount}} can be given again without tax, on top of other gifts.",
+                "notification": "The one of {{date}} is forgotten: {{amount}} can be given again without tax."
+            },
+            "frGiftAdult": {
+                "title": "Family gift of money for {{name}}: from the age of {{age}}",
+                "body": "From that age, {{amount}} can be received without tax, on top of other gifts.",
+                "notification": "From the age of {{age}}, {{amount}} can be received without tax, on top of other gifts."
+            },
+            "frInsuranceAge": {
+                "title": "Life insurance: pay in before the age of {{age}}",
+                "body": "Money paid into life insurance before that age goes to the family with less tax, or none: {{amount}} can still benefit. After it, the rule is less good.",
+                "notification": "Before the age of {{age}}, {{amount}} paid into life insurance would be taxed less, or not at all."
+            },
+            "frInsuranceLate": {
+                "title": "Life insurance: what is still possible after {{age}}",
+                "body": "From that age, {{amount}} in all can still be paid into life insurance without tax at death. The gains of the contract are not taxed either.",
+                "notification": "After {{age}}, {{amount}} can still be paid into life insurance without tax at death."
+            },
+            "frPensionAge": {
+                "title": "Retirement savings plan: the rule changes at {{age}}",
+                "body": "From that age, all the money of a plan held with an insurer follows the less good rule at death, even what was paid in before.",
+                "notification": "At {{age}}, a retirement savings plan held with an insurer changes rule at death."
+            },
+            "frFamilyCashAge": {
+                "title": "Family gift of money: before the age of {{age}}",
+                "body": "Before that age, {{amount}} can be given within the family without tax, on top of other gifts. After it, this gift is no longer possible.",
+                "notification": "Before the age of {{age}}, {{amount}} can still be given without tax, on top of other gifts."
+            },
+            "frBusinessGiftAge": {
+                "title": "Giving a business: before the age of {{age}}",
+                "body": "Before that age, giving the business with a Dutreil pact lowers the duties by another {{giftRate}}. After it, the gift is still possible, without this cut. It takes long to prepare: better see a notaire now.",
+                "notification": "Before the age of {{age}}, giving the business with a Dutreil pact costs less tax. It takes long to prepare."
+            },
+            "frUsufructAge": {
+                "title": "Giving while keeping the use: before the age of {{age}}",
+                "body": "Before that age, something given while keeping its use counts for {{rate}} of its value. After it, it counts for {{nextRate}}: there is more tax to pay.",
+                "notification": "Before the age of {{age}}, giving something while keeping its use costs less tax."
+            },
+            "frReducedGift": {
+                "title": "Gifts of money at {{rate}}: the measure starts",
+                "body": "For a limited time, money given to a child or grandchild of age (without descendants, to a niece or a nephew) is taxed at {{rate}}, up to {{limit}} per person who gives. Here, {{amount}} can benefit.",
+                "notification": "For a limited time, money can be given at a reduced rate: here, {{amount}}."
+            },
+            "frReducedGiftEnds": {
+                "title": "Gifts of money at {{rate}}: the measure ends",
+                "body": "Until that date, money given to a child or grandchild of age (without descendants, to a niece or a nephew) is taxed at {{rate}}, up to {{limit}} per person who gives. Here, {{amount}} can still benefit.",
+                "notification": "There is little time left to give money at a reduced rate: here, {{amount}}."
+            },
+            "ukGiftTaper": {
+                "title": "Gift for {{name}}: less tax after {{years}} years",
+                "body": "Above the threshold, the older a gift, the less tax it pays. The one of {{date}} reaches a new step on that date.",
+                "notification": "The gift of {{date}} reaches a new step: it would pay less tax."
+            },
+            "ukYearEnd": {
+                "title": "Tax-free gifts: use what last year left",
+                "body": "Everyone can give {{yearly}} each tax year without it counting. What was not used keeps for one year, no more: after that date, {{amount}} is lost. This year's exemption is used first, so give more than {{yearly}} over the year.",
+                "notification": "{{amount}} of last year's exemption is left: after {{deadline}}, it is lost."
+            },
+            "ukPensionsCount": {
+                "title": "Private pensions: counted in the estate",
+                "body": "From that date, money left in a private pension counts with the rest, and can pay Inheritance Tax.",
+                "notification": "Money left in a private pension is going to count in the estate."
+            },
+            "ukPensionAge": {
+                "title": "Private pension: the rule changes at {{age}}",
+                "body": "When someone dies before that age, their family almost always receives the pension without Income Tax. After it, they pay it on what they take out: {{amount}} is concerned.",
+                "notification": "From the age of {{age}}, the family that inherits the pension pays Income Tax on it: {{amount}} is concerned."
+            },
+            "frFamilyCashRaised": {
+                "title": "Family gift of money: up to {{limit}} without tax",
+                "body": "For a limited time, the family gift of money rises to {{limit}} for each person who receives, whatever the age of the one who gives. Here, {{amount}} more can be given without tax.",
+                "notification": "For a limited time, {{amount}} more can be given without tax within the family."
+            },
+            "frFamilyCashRaisedEnds": {
+                "title": "Family gift of money up to {{limit}}: the measure ends",
+                "body": "Until that date, the family gift of money rises to {{limit}} for each person who receives, whatever the age of the one who gives. Here, {{amount}} more can still be given without tax.",
+                "notification": "There is little time left to give {{amount}} more without tax within the family."
             }
+        },
+        "since": "Since {{date}}",
+        "from": "From {{date}}",
+        "named": "$t(tax:reminders.items.{{item}}.title) ({{who}})",
+        "people": {
+            "you": "you",
+            "partner": "your partner",
+            "someone": "a relative"
+        },
+        "worth": {
+            "saving": "Possible saving: {{saving}}",
+            "savingAfter": {
+                "months": "Possible saving: {{saving}}, which counts after {{count}} months",
+                "years": "Possible saving: {{saving}}, which counts after {{count}} years"
+            },
+            "tax": "Tax if a death happens: {{before}} before that date, {{after}} after it"
+        },
+        "notified": {
+            "saving": "$t(tax:reminders.items.{{item}}.notification) Possible saving: {{saving}}.",
+            "tax": "$t(tax:reminders.items.{{item}}.notification) Tax if a death happens: {{before}} before, {{after}} after."
         }
     },
     "business": {

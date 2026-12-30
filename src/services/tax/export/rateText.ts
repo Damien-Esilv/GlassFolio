@@ -13,6 +13,13 @@ export function rateText(t: ReportTranslate, language: string, currency: string,
     const dated = <T extends { from: string }>(items: readonly T[], show: (item: T) => string): string[] =>
         items.map((item, index) => (index === 0 && items.length === 1 ? show(item) : t('tax:rates.value.dated', { date: formatLocalizedDay(item.from, language), value: show(item) })));
     if (param.kind === 'ratio') return [`${param.numerator}/${param.denominator}`];
+    if (param.kind === 'period') {
+        const from = formatLocalizedDay(param.start, language);
+        return [
+            param.end ? t('tax:rates.value.during', { from, to: formatLocalizedDay(param.end, language) }) : t('tax:rates.value.since', { from }),
+            ...(param.pending ? [t('tax:rates.value.pending')] : []),
+        ];
+    }
     const shown = value ?? param.value;
     switch (param.kind) {
         case 'rate': return [percent(shown as number)];
@@ -20,8 +27,12 @@ export function rateText(t: ReportTranslate, language: string, currency: string,
         case 'count': return [t(`tax:rates.value.${param.unit}`, { count: shown as number })];
         case 'schedule': return dated(shown as Array<{ from: string; rate: number }>, ({ rate }) => percent(rate));
         case 'amountSchedule': return dated(shown as Array<{ from: string; amount: number }>, ({ amount }) => money(amount));
-        case 'brackets': return (shown as Bracket[]).map(({ from, to, rate }) => (to === null
-            ? t('tax:rates.value.above', { from: money(from), rate: percent(rate) })
-            : t('tax:rates.value.between', { from: money(from), to: money(to), rate: percent(rate) })));
+        case 'brackets': {
+            const { unit } = param;
+            const bound = (from: number): string => (unit ? t(`tax:rates.value.${unit}`, { count: from }) : money(from));
+            return (shown as Bracket[]).map(({ from, to, rate }) => (to === null
+                ? t('tax:rates.value.above', { from: bound(from), rate: percent(rate) })
+                : t('tax:rates.value.between', { from: bound(from), to: bound(to), rate: percent(rate) })));
+        }
     }
 }

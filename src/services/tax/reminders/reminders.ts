@@ -3,7 +3,7 @@
  * deadlines deserve a word; gifts and estates bring their own date (`WindfallAdvice.declare.by`). Pure.
  */
 import type { Declaration } from '../declaration/declaration';
-import { addMonths } from '../engine/levers';
+import { addDays, addMonths } from '../engine/levers';
 import type { HouseholdMember, HouseholdYear } from '../household/household';
 import type { WindfallView } from '../windfall/windfall';
 
@@ -11,7 +11,7 @@ const DAY_MS = 24 * 3600 * 1000;
 /** Days a reminder stays once its date has passed: doing it late is better than not doing it */
 const LATE_DAYS = 60;
 /** Days something without a deadline stays */
-const OPEN_DAYS = 90;
+export const OPEN_DAYS = 90;
 
 export type FamilyEvent = 'union' | 'separation' | 'death' | 'birth';
 
@@ -46,13 +46,22 @@ export interface TaxReminder {
     id: string;
     /** `tax:reminders.items.<key>.{title, body, notification}` */
     key: string;
-    /** Days as YYYY-MM-DD */
+    /** Days as YYYY-MM-DD. `who`: whom it is about, when it is not the user alone; people without a name are marked (`peopleInWords`) */
     params: Record<string, string | number>;
     /** Last day to do it */
     by?: string;
+    /** Without a last day: when it opens, or changes by itself. It can be to come */
+    since?: string;
     late: boolean;
+    /** Worth a notification as soon as it is on the list, however far its last day is */
+    ahead?: true;
     /** In the country's currency */
     amount?: number;
+    /** What doing it can save, once that much time has passed when it takes some */
+    saving?: number;
+    after?: { count: number; unit: 'months' | 'years' };
+    /** What a death costs before that day, then after it, when nothing is done */
+    tax?: { before: number; after: number };
     /** Text that says it better than the item's own body */
     body?: { key: string; params?: Record<string, string | number> };
     /** Where in the app it is settled */
@@ -61,9 +70,12 @@ export interface TaxReminder {
 }
 
 /** Every key a text is needed for */
-export const REMINDER_KEYS = ['frUnion', 'frSeparation', 'frDeath', 'frBirth', 'frNoticeArrived', 'ukSeparation', 'ukDeath', 'ukBirth', 'ukRegister', 'ukSecondPayment', 'windfall', 'yearTips'] as const;
+export const REMINDER_KEYS = [
+    'frUnion', 'frSeparation', 'frDeath', 'frBirth', 'frNoticeArrived', 'ukSeparation', 'ukDeath', 'ukBirth', 'ukRegister', 'ukSecondPayment', 'windfall', 'yearTips',
+    'giftForgotten', 'frGiftRenewed', 'frFamilyCashRenewed', 'frGiftAdult', 'frInsuranceAge', 'frInsuranceLate', 'frPensionAge', 'frFamilyCashAge', 'frBusinessGiftAge', 'frUsufructAge', 'frReducedGift', 'frReducedGiftEnds', 'frFamilyCashRaised', 'frFamilyCashRaisedEnds',
+    'ukGiftTaper', 'ukYearEnd', 'ukPensionsCount', 'ukPensionAge',
+] as const;
 
-export const addDays = (day: string, days: number): string => new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 export const daysUntil = (day: string, today: string): number => Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_MS);
 
 /** The changes of a year's household. Children born the same day are one event. */

@@ -151,7 +151,9 @@ describe('tax AI tools', () => {
         expect(info).toMatchObject({ success: true, jurisdiction: 'FR', taxYear: '2025', carriedOver: false });
         expect(info.rates).toContainEqual(expect.objectContaining({ path: 'pfu.incomeTax', kind: 'rate', value: 0.128 }));
         expect(info.sources.every(source => source.url.startsWith('https://'))).toBe(true);
-        expect(await run('get_tax_registry_info', { jurisdiction: 'UK', taxYear: '2025-26', search: 'annualExempt' })).toMatchObject({ jurisdiction: 'UK', rates: [{ path: 'capitalGains.annualExemptAmount', value: 3000 }] });
+        expect(await run('get_tax_registry_info', { jurisdiction: 'UK', taxYear: '2025-26', search: 'annualExemptAmount' })).toMatchObject({ jurisdiction: 'UK', rates: [{ path: 'capitalGains.annualExemptAmount', value: 3000 }] });
+        // A rule with a date says from when, and whether it is in force
+        expect(await run('get_tax_registry_info', { jurisdiction: 'UK', taxYear: '2026-27', search: 'pensionsCount' })).toMatchObject({ rates: [{ kind: 'period', value: { from: '2027-04-06', to: null, inForce: true } }] });
         // The rates are public: they can be read before a country is chosen
         stored.user = { id: 'u', preferences: {} };
         expect(await run('get_tax_registry_info', { jurisdiction: 'FR', taxYear: '2025' })).toMatchObject({ success: true });

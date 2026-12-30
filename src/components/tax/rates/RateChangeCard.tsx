@@ -7,7 +7,7 @@ import { rateText } from '../../../services/tax/export/rateText';
 import { getJurisdiction } from '../../../services/tax/jurisdictions';
 import type { RateEffect } from '../../../services/tax/rateEffect';
 import type { RateChange } from '../../../services/tax/registry/rateCorrections';
-import type { RegistryParam } from '../../../services/tax/registry/schema';
+import type { FigureParam } from '../../../services/tax/registry/schema';
 import { taxRateService } from '../../../services/tax/registry/taxRateService';
 import { formatLocalizedDay } from '../../../utils/date';
 import { useReportFormat } from '../TaxReportView';
@@ -18,7 +18,7 @@ const Value: React.FC<{ lines: string[]; strong?: boolean }> = ({ lines, strong 
     <span className={`flex flex-col tabular-nums ${strong ? 'font-semibold text-primary' : 'text-secondary'}`}>{lines.map(line => <span key={line}>{line}</span>)}</span>
 );
 
-export const RateChangeCard: React.FC<{ change: RateChange; param: Exclude<RegistryParam, { kind: 'ratio' }>; effect?: RateEffect | null }> = ({ change, param, effect }) => {
+export const RateChangeCard: React.FC<{ change: RateChange; param: FigureParam; effect?: RateEffect | null }> = ({ change, param, effect }) => {
     const { t, i18n } = useTranslation();
     const id = useId();
     const { currency } = getJurisdiction(change.jurisdiction);

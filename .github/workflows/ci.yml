@@ -387,7 +387,10 @@ jobs:
             # 7488 -> 7680: self-employment in both countries, Scotland, student loans, National Insurance, trusts and
             #               residence for the UK; farming, overseas investments and the overall cap for France (E63,
             #               TGLA-409..421), with their EN/FR texts: the Mac measures 7612 KB
-            limit_kb: 7680
+            # 7680 -> 8128: estates in both countries (E60, TGLA-429..442): who inherits, the tax, the ways to pay less,
+            #               the plan and its dates. 190 KB load with the page (137 KB of EN/FR texts), 71 KB are the
+            #               sourced figures of six tax years; the Mac measures 8088 KB
+            limit_kb: 8128
             landing: absent
             smoke: false
           - label: cloud-app
@@ -457,7 +460,10 @@ jobs:
             # 7488 -> 7680: self-employment in both countries, Scotland, student loans, National Insurance, trusts and
             #               residence for the UK; farming, overseas investments and the overall cap for France (E63,
             #               TGLA-409..421), with their EN/FR texts: the Mac measures 7612 KB
-            limit_kb: 7680
+            # 7680 -> 8128: estates in both countries (E60, TGLA-429..442): who inherits, the tax, the ways to pay less,
+            #               the plan and its dates. 190 KB load with the page (137 KB of EN/FR texts), 71 KB are the
+            #               sourced figures of six tax years; the Mac measures 8088 KB
+            limit_kb: 8128
             landing: absent
             smoke: false
           - label: showcase
@@ -496,7 +502,8 @@ jobs:
             #               tools (E59, TGLA-393, TGLA-394): the Mac measures 2272 KB
             # 2304 -> 2336: the MCP docs list the nine tools of the rents and of the tax year (E57, E62): CI measured
             #               2308 KB
-            limit_kb: 2336
+            # 2336 -> 2368: the MCP docs list the three tools of an estate (E60, TGLA-436): the Mac measures 2324 KB
+            limit_kb: 2368
             landing: present
             smoke: false
           - label: vercel-parity

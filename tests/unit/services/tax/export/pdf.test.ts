@@ -3,17 +3,15 @@
  * already ships. Real French and English texts, so accents, € and £ go through the standard fonts.
  */
 import { describe, expect, it } from 'vitest';
-import i18next, { type i18n as I18n } from 'i18next';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import type { i18n as I18n } from 'i18next';
 import type { Account, Institute, Instrument, UnifiedTransaction, WrapperType } from '../../../../../src/types/types.backend';
 import { computeFrReport } from '../../../../../src/services/tax/jurisdictions/fr/compute';
 import { computeUkReport } from '../../../../../src/services/tax/jurisdictions/uk/compute';
-import { buildTaxReportPdf, renderTaxPdf, toWinAnsi, type PdfTexts } from '../../../../../src/services/tax/export/pdf';
+import { buildTaxReportPdf, renderTaxPdf, toWinAnsi, type PdfTexts, type TaxPdfDocument } from '../../../../../src/services/tax/export/pdf';
 import type { Declaration } from '../../../../../src/services/tax/declaration/declaration';
 import type { TaxReport } from '../../../../../src/services/tax/engine/report';
 import frTax from '../../../../../locales/fr/tax.json';
-import enTax from '../../../../../locales/en/tax.json';
-import frTransactions from '../../../../../locales/fr/transactions.json';
+import { readPdf, readRuns, translator } from './pdfText';
 
 const STAMP = '2024-01-01T00:00:00Z';
 const account = (id: string, wrapperType: WrapperType, currency = 'EUR'): Account => ({
@@ -38,12 +36,6 @@ function journal(year: number): UnifiedTransaction[] {
     ]);
 }
 
-async function translator(language: 'fr' | 'en'): Promise<I18n> {
-    const instance = i18next.createInstance();
-    await instance.init({ lng: language, resources: { fr: { tax: frTax, transactions: frTransactions }, en: { tax: enTax } }, interpolation: { escapeValue: false } });
-    return instance;
-}
-
 function textsFor(instance: I18n, locale: string, currency: string): PdfTexts {
     const money = (value: number): string => new Intl.NumberFormat(locale, { style: 'currency', currency }).format(value);
     return {
@@ -54,22 +46,6 @@ function textsFor(instance: I18n, locale: string, currency: string): PdfTexts {
         language: instance.language,
         today: '22 décembre 2026',
     };
-}
-
-/** Every page's text, as pdfjs reads it */
-async function readPdf(bytes: Uint8Array): Promise<{ pages: string[]; title: string | undefined }> {
-    const task = getDocument({ data: bytes.slice(), useSystemFonts: false });
-    const pdf = await task.promise;
-    const pages: string[] = [];
-    for (let number = 1; number <= pdf.numPages; number++) {
-        const page = await pdf.getPage(number);
-        const content = await page.getTextContent();
-        pages.push(content.items.map(item => ('str' in item ? item.str : '')).join(' ').replace(/\s+/g, ' '));
-    }
-    const metadata = await pdf.getMetadata();
-    const info = metadata.info as { Title?: string };
-    await task.destroy();
-    return { pages, title: info.Title };
 }
 
 describe('the prepared return in the PDF (TGLA-384)', () => {
@@ -105,6 +81,16 @@ describe('the prepared return in the PDF (TGLA-384)', () => {
         const text = await build({ complete: false });
         expect(text).toContain(frTax.prepare.summary.incomplete.slice(0, 30));
         expect(text).not.toContain(frTax.prepare.summary.toReceive);
+    });
+});
+
+describe('the pages of a document', () => {
+    it('leaves room for the number of a long list', async () => {
+        const items = Array.from({ length: 12 }, (_, index) => ({ title: `Step ${index + 1}`, text: 'What to do' }));
+        const bytes = await renderTaxPdf({ title: 'Steps', subtitle: [], blocks: [{ kind: 'list', numbered: true, items }], footer: '', pageLabel: page => `${page}`, metadata: { title: 'Steps', subject: '', language: 'en' } });
+        const runs = await readRuns(bytes);
+        const [marker, title] = ['10.', 'Step 10'].map(text => runs.find(run => run.text === text)!);
+        expect(title.x).toBeGreaterThan(marker.x + marker.width + 2);
     });
 });
 
@@ -189,6 +175,19 @@ describe('tax report PDF (TGLA-362)', () => {
             const page = pages.find(text => text.includes(`texte-${index}-`));
             expect(page?.split(`Titre ${index} `).length, `entry ${index}`).toBe(31);
         });
+    });
+
+    it('never ends a page with the head of a table alone', async () => {
+        // From one line to a full page before it: the head falls on the last lines of the page for some of them
+        for (let before = 40; before <= 56; before++) {
+            const blocks: TaxPdfDocument['blocks'] = [
+                { kind: 'paragraph', text: Array.from({ length: before }, (_, index) => `ligne ${index}`).join('\n') },
+                { kind: 'table', columns: [{ title: 'Colonne', width: 1 }], rows: [['premier'], ['second']] },
+            ];
+            const { pages } = await readPdf(await renderTaxPdf({ title: 'T', subtitle: [], blocks, footer: 'P', pageLabel: page => `${page}`, metadata: { title: 'T', subject: 'S', language: 'fr' } }));
+            const heads = pages.filter(text => text.includes('Colonne'));
+            expect(heads.every(text => text.includes('premier') || text.includes('second')), `${before} lines before`).toBe(true);
+        }
     });
 
     it('cuts a word longer than the line and keeps the line breaks of a text', async () => {

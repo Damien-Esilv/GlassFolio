@@ -28,6 +28,29 @@ describe('RemindersCard', () => {
         expect(screen.getByRole('link', { name: /tax:reminders\.official/ })).toHaveAttribute('href', 'https://www.impots.gouv.fr/');
     });
 
+    it('says what a date of an estate is worth, from when, and whom it is about', async () => {
+        const renewed = {
+            id: 'x:frGiftRenewed:main:kid:2026-06-01', key: 'frGiftRenewed', params: { date: '2011-06-01', years: 15, amount: 50_000, who: 'Monique', name: '@you' }, late: false, ahead: true,
+            since: '2026-06-01', saving: 10_500, after: { count: 15, unit: 'years' }, tax: { before: 131_512, after: 116_512 }, page: '/tax/estate?step=savings&who=x:main',
+        };
+        service.list.mockResolvedValue([renewed]);
+        show();
+        // The title names the relative it is about, and « you » in the words of the language
+        expect(await screen.findByText(/^tax:reminders\.named .*Monique tax:reminders\.people\.you frGiftRenewed$/)).toBeInTheDocument();
+        expect(screen.getByText('tax:reminders.since June 1, 2026')).toBeInTheDocument();
+        expect(screen.getByText('tax:reminders.worth.savingAfter.years €10,500 15')).toBeInTheDocument();
+        expect(screen.getByText('tax:reminders.worth.tax €131,512 €116,512')).toBeInTheDocument();
+    });
+
+    it('warns of a last day within a year, not of one years away', async () => {
+        const later = (days: number): string => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+        service.list.mockResolvedValue([{ ...wedding, by: later(60) }, { ...wedding, id: 'far', by: later(3_000) }]);
+        show();
+        const [near, far] = await screen.findAllByText(/^tax:reminders\.by /);
+        expect(near).toHaveClass('text-warning');
+        expect(far).toHaveClass('text-secondary');
+    });
+
     it('takes one off once done, and says when it could not', async () => {
         service.list.mockResolvedValueOnce([wedding]).mockResolvedValue([]);
         show();

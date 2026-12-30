@@ -23,12 +23,13 @@ import { writeRates, type RateChange } from '../../../../../src/services/tax/reg
 import { taxRateService } from '../../../../../src/services/tax/registry/taxRateService';
 import { taxReportService } from '../../../../../src/services/tax/taxReportService';
 import { windfallService } from '../../../../../src/services/tax/windfall/windfallService';
+import { cardOf } from './approvalCard';
 
 const FR = { jurisdiction: 'FR', byJurisdiction: { FR: { fiscalShares: 1, hasOpted2OP: false } } } as FiscalProfile;
 const run = async <T = Record<string, unknown>>(name: string, params: Record<string, unknown> = {}, language: 'en' | 'fr' = 'en'): Promise<T> =>
     await aiToolRegistry.getTool(name)!.execute(params, { language }) as T;
 const read = (name: string, params: Record<string, unknown>, language: 'en' | 'fr' = 'fr'): string[] =>
-    aiToolRegistry.getTool(name)!.preview!(params, { language }).map(({ label, values }) => `${label} : ${values.join(' | ')}`);
+    cardOf(name, params, language).map(({ label, values }) => `${label} : ${values.join(' | ')}`);
 const household = (params: Record<string, unknown>) => run('set_household', { taxYear: '2025', ...params });
 const yearOf = () => householdService.yearOf('FR', '2025');
 
@@ -214,7 +215,7 @@ describe('tax rates', () => {
             const tool = aiToolRegistry.getTool(name)!;
             for (const language of ['en', 'fr'] as const) {
                 const params = Object.fromEntries([...new Set(keysOf(tool.parameters as object))].map(key => [key, 'x']));
-                expect(tool.preview!(params, { language }).filter(({ label }) => label in params), `${name} ${language}`).toEqual([]);
+                expect(cardOf(name, params, language).filter(({ label }) => label in params), `${name} ${language}`).toEqual([]);
             }
         }
     });

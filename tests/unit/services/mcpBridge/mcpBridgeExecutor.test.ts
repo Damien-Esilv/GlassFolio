@@ -14,7 +14,7 @@ const setup = (overrides: Partial<McpExecutorDeps> = {}) => {
   const deps: McpExecutorDeps = {
     getTool: (name) => tools.get(name),
     executeTool: vi.fn(async () => ({ totalValue: 42 })),
-    createPendingAction: vi.fn(() => proposal()),
+    createPendingAction: vi.fn(async () => proposal()),
     approveAction: vi.fn(async () => proposal('executed', { result: { success: true, id: 'tx1' } })),
     rejectAction: vi.fn(() => proposal('rejected')),
     getPendingAction: vi.fn(() => proposal('failed', { error: 'late failure' })),
@@ -70,6 +70,16 @@ describe('tool calls of an AI client, in the app', () => {
   });
 
   describe('a tool that changes data', () => {
+    it('asks for nothing when the vault was locked while the card was being written', async () => {
+      const vault = { unlocked: true };
+      const { deps, execute } = setup({ isVaultUnlocked: () => vault.unlocked, createPendingAction: vi.fn(async () => { vault.unlocked = false; return proposal(); }) });
+      const outcome = await execute(call('record_transaction', { symbol: 'AAPL' }));
+      expect(outcome.ok).toBe(false);
+      expect(outcome.error).toMatch(/locked/);
+      expect(deps.requestApproval).not.toHaveBeenCalled();
+      expect(deps.approveAction).not.toHaveBeenCalled();
+    });
+
     it('waits for the user, then runs only after approval, and shows the outcome', async () => {
       const { deps, execute } = setup();
       const outcome = await execute(call('record_transaction', { symbol: 'AAPL' }));

@@ -218,6 +218,45 @@ describe('levers of a student and of a couple (TGLA-383)', () => {
     });
 });
 
+describe('the estate of the household (TGLA-435)', () => {
+    const saves = (id: string, saving: number, over: object = {}): object => ({ id, topic: 'gifts', tax: { before: 36_000, after: 36_000 - saving, saving }, legalRef: '', officialUrl: '', ...over });
+    const fr = (estate?: object): TaxLever | undefined => byId(buildFrLevers(context(report('FR', '2026', {}), { estate } as Partial<LeverContext>)), 'frEstatePlan');
+    const uk = (estate?: object, over: Partial<LeverContext> = {}): TaxLever[] => buildUkLevers(context(report('UK', '2026-27', {}), { ...over, estate } as Partial<LeverContext>));
+
+    it('gives the tax and the most one choice can save, and where to see it', () => {
+        const estate = { tax: 36_000, savings: [saves('allowance', 20_000), saves('inventory', 500)] };
+        for (const lever of [fr(estate), byId(uk(estate), 'ukEstatePlan')]) {
+            expect(lever).toMatchObject({ status: 'check', category: 'estate', params: { tax: 36_000, saving: 20_000 }, page: '/tax/estate?step=savings' });
+            // It is not the tax of the year: it is never added to what the return saves
+            expect(lever).not.toHaveProperty('saving');
+        }
+    });
+
+    it('promises nothing from a law that is not in force', () => {
+        const later = (period: object): object => ({ tax: 36_000, savings: [saves('reducedGift', 30_000, { period: { end: '2027-12-31', ...period } }), saves('allowance', 20_000)] });
+        expect(fr(later({ start: '2026-01-01', pending: true }))?.params?.saving).toBe(20_000);
+        expect(fr(later({ start: '2027-01-01' }))?.params?.saving).toBe(20_000);
+        expect(fr(later({ start: '2026-01-01' }))?.params?.saving).toBe(30_000);
+    });
+
+    it('says when nothing would be due, and gives the rules when it does not know', () => {
+        for (const lever of [fr({ tax: 0, savings: [] }), byId(uk({ tax: 0, savings: [] }), 'ukEstatePlan')]) expect(lever).toMatchObject({ status: 'info', detailKey: 'none' });
+        for (const lever of [fr(), byId(uk(), 'ukEstatePlan')]) {
+            expect(lever?.status).toBe('info');
+            expect(lever?.detailKey).toBeUndefined();
+        }
+    });
+
+    it('reminds of the yearly gifts before the British tax year ends, when some tax would be due', () => {
+        const estate = { tax: 36_000, savings: [saves('annual', 2_400, { given: [{ personId: 'kid', amount: 6_000 }] })] };
+        expect(byId(uk(estate), 'ukAnnualGifts')).toMatchObject({ status: 'check', when: { kind: 'before', date: '2027-04-05' }, params: { yearly: 3_000, amount: 6_000, saving: 2_400 } });
+        for (const levers of [uk(), uk({ tax: 0, savings: [] })]) {
+            expect(byId(levers, 'ukAnnualGifts')?.status).toBe('info');
+            expect(byId(levers, 'ukAnnualGifts')).not.toHaveProperty('when');
+        }
+    });
+});
+
 describe('lever texts', () => {
     // Several situations, so that every lever and every variant of it is produced at least once
     const fr = [

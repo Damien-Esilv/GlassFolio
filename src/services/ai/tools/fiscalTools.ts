@@ -442,8 +442,8 @@ export const getTaxRegistryInfoTool: AIToolDefinition<
       .map(({ path, param }): RegistryRate => ({
         path,
         kind: param.kind,
-        value: param.kind === 'ratio' ? `${param.numerator}/${param.denominator}` : param.value,
-        ...(param.kind === 'count' ? { unit: param.unit } : {}),
+        value: param.kind === 'ratio' ? `${param.numerator}/${param.denominator}` : param.kind === 'period' ? { from: param.start, to: param.end ?? null, inForce: !param.pending } : param.value,
+        ...('unit' in param && param.unit ? { unit: param.unit } : {}),
         sourceId: param.sourceId,
       }));
     const used = new Set(rates.map(rate => rate.sourceId));

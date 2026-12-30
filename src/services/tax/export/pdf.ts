@@ -8,6 +8,7 @@
 import type { PDFFont, PDFPage } from 'pdf-lib';
 import type { Declaration } from '../declaration/declaration';
 import { boxText, type TaxFigure, type TaxReport } from '../engine/report';
+import type { RegistryInfo } from '../registry/loadRegistry';
 
 export type PdfBlock =
     | { kind: 'heading'; text: string }
@@ -43,6 +44,20 @@ export interface PdfTexts {
     /** Which return it is, when the year has two */
     returnName?: string;
 }
+
+/** Under a title: the rates used, and when the document was made. */
+export const madeWith = (registry: Omit<RegistryInfo, 'sources'>, engine: number, { t, date, today }: PdfTexts): string[] => [
+    t('tax:pdf.registry', { year: registry.entryTaxYear, revision: registry.revision, verified: date(registry.lastVerifiedAt) })
+        + (registry.status === 'provisional' ? ` · ${t('tax:pdf.provisional')}` : '')
+        + (registry.corrections ? ` · ${t('tax:rates.updated', { count: registry.corrections })}` : ''),
+    t('tax:pdf.generated', { date: today, engine }),
+];
+
+/** Where the rates are written. */
+export const sourceBlocks = (sources: RegistryInfo['sources'], { t }: PdfTexts): PdfBlock[] => [
+    { kind: 'heading', text: t('tax:pdf.sources') },
+    { kind: 'list', items: sources.map(source => ({ title: t('tax:pdf.source', { name: source.sourceName, reference: source.officialReference }), text: source.sourceUrl })) },
+];
 
 const SEVERITY_ORDER = ['blocking', 'warning', 'info'] as const;
 /** Figures that count disposals rather than sum money, as on the page */
@@ -207,21 +222,14 @@ export function taxReportDocument(report: TaxReport, texts: PdfTexts, declaratio
     }
 
     // ---- Sources ----
-    blocks.push({ kind: 'heading', text: t('tax:pdf.sources') });
-    blocks.push({
-        kind: 'list',
-        items: report.registry.sources.map(source => ({ title: t('tax:pdf.source', { name: source.sourceName, reference: source.officialReference }), text: source.sourceUrl })),
-    });
+    blocks.push(...sourceBlocks(report.registry.sources, texts));
 
     const title = t('tax:pdf.title', { country, year });
     return {
         title,
         subtitle: [
             ...(texts.returnName ? [texts.returnName] : []),
-            t('tax:pdf.registry', { year: report.registry.entryTaxYear, revision: report.registry.revision, verified: date(report.registry.lastVerifiedAt) })
-                + (report.registry.status === 'provisional' ? ` · ${t('tax:pdf.provisional')}` : '')
-                + (report.registry.corrections ? ` · ${t('tax:rates.updated', { count: report.registry.corrections })}` : ''),
-            t('tax:pdf.generated', { date: texts.today, engine: report.engineVersion }),
+            ...madeWith(report.registry, report.engineVersion, texts),
         ],
         blocks,
         footer: t('tax:pdf.footer'),
@@ -393,24 +401,30 @@ export async function renderTaxPdf(document: TaxPdfDocument): Promise<Uint8Array
                 y -= 4;
                 break;
             }
-            case 'list':
+            case 'list': {
+                // « 10. » is wider than « 9. »
+                const indent = block.numbered && block.items.length > 9 ? LIST_INDENT + 6 : LIST_INDENT;
                 block.items.forEach((item, index) => {
                     const marker = block.numbered ? `${index + 1}.` : '•';
                     const size = item.title ? SIZE.small + 0.5 : SIZE.body;
-                    const count = (value: string, font: PDFFont, at: number): number => wrap(value, font, at, CONTENT_WIDTH - LIST_INDENT).length;
+                    const count = (value: string, font: PDFFont, at: number): number => wrap(value, font, at, CONTENT_WIDTH - indent).length;
                     // An entry stays whole: its title never ends a page without its text
                     ensure((item.title ? count(item.title, bold, SIZE.body) * SIZE.body * LEADING : 0) + count(item.text, regular, size) * size * LEADING);
                     text(marker, MARGIN.x, SIZE.body, regular, muted);
-                    if (item.title) lines(item.title, SIZE.body, bold, ink, LIST_INDENT);
-                    lines(item.text, size, regular, item.title ? muted : ink, LIST_INDENT);
+                    if (item.title) lines(item.title, SIZE.body, bold, ink, indent);
+                    lines(item.text, size, regular, item.title ? muted : ink, indent);
                     y -= 3;
                 });
                 y -= 4;
                 break;
+            }
             case 'table': {
                 const widths = block.columns.map(column => column.width * CONTENT_WIDTH);
+                const rows = block.rows.map(row => {
+                    const cells = row.map((cell, index) => wrap(cell, regular, SIZE.small + 0.5, widths[index] - 8));
+                    return { cells, height: Math.max(...cells.map(cell => cell.length)) * (SIZE.small + 0.5) * LEADING + 4 };
+                });
                 const header = (): void => {
-                    ensure(SIZE.small * LEADING + 6);
                     let x = MARGIN.x;
                     block.columns.forEach((column, index) => {
                         const title = toWinAnsi(column.title);
@@ -422,10 +436,10 @@ export async function renderTaxPdf(document: TaxPdfDocument): Promise<Uint8Array
                     page.drawLine({ start: { x: MARGIN.x, y }, end: { x: PAGE.width - MARGIN.x, y }, thickness: 0.6, color: rule });
                     y -= 4;
                 };
+                // The head of a table never ends a page alone
+                ensure(SIZE.small * LEADING + 6 + (rows[0]?.height ?? 0));
                 header();
-                for (const row of block.rows) {
-                    const cells = row.map((cell, index) => wrap(cell, regular, SIZE.small + 0.5, widths[index] - 8));
-                    const height = Math.max(...cells.map(cell => cell.length)) * (SIZE.small + 0.5) * LEADING + 4;
+                for (const { cells, height } of rows) {
                     if (y - height < MARGIN.bottom) {
                         newPage();
                         header();

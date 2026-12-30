@@ -14,7 +14,7 @@ import type { DeclarationChoice } from '../../../services/tax/declaration/declar
 import { groupLevers, type TaxLever } from '../../../services/tax/engine/levers';
 import { taxOptimizationService } from '../../../services/tax/taxOptimizationService';
 import type { FiscalProfile } from '../../../types/types.backend';
-import { OfficialLink, type StepProps } from './shared';
+import { OfficialLink, RadioCard, type StepProps } from './shared';
 
 const ChoiceCard: React.FC<{ choice: DeclarationChoice; currency: string; choose: (id: string, value: string | null) => Promise<void>; goTo: StepProps['goTo'] }> = ({ choice, currency, choose, goTo }) => {
     const { t, i18n } = useTranslation();
@@ -45,13 +45,11 @@ const ChoiceCard: React.FC<{ choice: DeclarationChoice; currency: string; choose
                             {total !== undefined && <span className="tabular-nums text-secondary">{money(total)}</span>}
                         </>
                     );
-                    const className = `flex items-center gap-3 rounded-xl border p-3 text-sm text-primary ${value === choice.chosen ? 'border-primary bg-subtle/50' : 'border-subtle'}`;
-                    return settledIn ? <div key={value} className={className}>{content}</div> : (
-                        <label key={value} className={`cursor-pointer hover:bg-subtle/50 ${className}`}>
-                            <input type="radio" name={name} value={value} checked={value === choice.chosen} className="border-subtle text-brand focus:ring-primary"
-                                onChange={() => { void choose(choice.id, value === choice.best && !choice.advisory ? null : value); }} />
+                    return (
+                        <RadioCard key={value} name={name} value={value} chosen={value === choice.chosen}
+                            onPick={settledIn ? undefined : () => { void choose(choice.id, value === choice.best && !choice.advisory ? null : value); }}>
                             {content}
-                        </label>
+                        </RadioCard>
                     );
                 })}
             </div>

@@ -23,6 +23,7 @@ import type { DependantCare, HouseholdMember, HouseholdYear, ReturnPeriod } from
 import type { RemindersSpec } from '../reminders/reminders';
 import type { WindfallSpec } from '../windfall/windfall';
 import type { WhatIfSpec } from '../whatIf/whatIf';
+import type { EstateSpec } from '../estate/estate';
 
 export type JurisdictionId = TaxJurisdictionId & RegistryCountry;
 
@@ -176,6 +177,8 @@ export interface TaxJurisdictionModule<P extends object = object> {
     windfalls: WindfallSpec;
     /** What a union, a child or a retirement payment would change, before it happens (TGLA-400) */
     whatIf: WhatIfSpec;
+    /** Who inherits, what the estate pays, and how to pay less (Epic E60 — TGLA-430) */
+    estate: EstateSpec;
     /** What to do by a date after a change in the family, and around the return (TGLA-404) */
     reminders: RemindersSpec;
     calendar(taxYear: string, subdivisionId?: string): Deadline[];

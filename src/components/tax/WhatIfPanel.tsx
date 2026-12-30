@@ -5,11 +5,12 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Baby, ExternalLink, HeartHandshake, Info, PiggyBank } from 'lucide-react';
+import { Baby, ExternalLink, HeartHandshake, PiggyBank } from 'lucide-react';
 import type { FiscalProfile } from '../../types/types.backend';
 import type { WhatIfBlock, WhatIfKind, WhatIfRequest, WhatIfResult } from '../../services/tax/whatIf/whatIf';
 import { whatIfService } from '../../services/tax/whatIf/whatIfService';
 import Button from '../Button';
+import { NoteList } from './prepare/shared';
 import { AmountField, FIELD_CLASS, ResultRow } from './rental/fields';
 import { useReportFormat } from './TaxReportView';
 
@@ -36,16 +37,7 @@ const Answer: React.FC<{ result: Extract<WhatIfResult, { status: 'done' }> }> = 
                 <ResultRow label={t(`tax:whatIf.kinds.${kind}.after`)} value={money(after)} />
                 {received !== undefined && received > 0 && <ResultRow label={t(`tax:whatIf.kinds.${kind}.received`)} value={money(received)} />}
             </dl>
-            <ul className="space-y-2">
-                {facts.map(({ key, params: values, tone }) => (
-                    <li key={key} className="flex gap-2 text-xs text-secondary leading-relaxed">
-                        {tone === 'warning'
-                            ? <AlertTriangle size={14} className="text-warning shrink-0 mt-0.5" aria-hidden="true" />
-                            : <Info size={14} className="text-tertiary shrink-0 mt-0.5" aria-hidden="true" />}
-                        <span>{t(`tax:whatIf.facts.${key}`, params(values))}</span>
-                    </li>
-                ))}
-            </ul>
+            <NoteList notes={facts.map(({ key, params: values, tone }) => ({ key, tone, text: t(`tax:whatIf.facts.${key}`, params(values)) }))} />
             {officialUrl && (
                 <a href={officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-secondary hover:text-primary">
                     <ExternalLink size={14} aria-hidden="true" />

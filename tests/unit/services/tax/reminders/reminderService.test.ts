@@ -4,12 +4,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
 const services = vi.hoisted(() => ({ load: vi.fn(), tips: vi.fn() }));
 vi.mock('../../../../../src/services/tax/declaration/declarationService', async original => ({ ...(await original<object>()), declarationService: { load: services.load } }));
+// Nothing is held but what a test adds to a file
+vi.mock('../../../../../src/services/portfolioService', () => ({ portfolioService: { getPositions: () => Promise.resolve([]) } }));
+vi.mock('../../../../../src/services/liabilities/liabilityService', () => ({ liabilityService: { list: () => Promise.resolve([]) } }));
 vi.mock('../../../../../src/services/tax/taxOptimizationService', () => ({ taxOptimizationService: { currentTips: services.tips } }));
 
+import i18n from '../../../../../src/i18n';
+import '../../../../../src/services/tax/taxI18n';
+import { alertText } from '../../../../../src/utils/alertText';
 import frTax from '../../../../../locales/fr/tax.json';
 import enTax from '../../../../../locales/en/tax.json';
 import { householdService } from '../../../../../src/services/tax/household/householdService';
-import type { HouseholdMember, HouseholdYear } from '../../../../../src/services/tax/household/household';
+import type { EstateFile } from '../../../../../src/services/tax/estate/estate';
+import { estateService } from '../../../../../src/services/tax/estate/estateService';
+import { PARTNER_ID, type HouseholdMember, type HouseholdYear } from '../../../../../src/services/tax/household/household';
 import type { JurisdictionId } from '../../../../../src/services/tax/jurisdictions';
 import { REMINDER_KEYS } from '../../../../../src/services/tax/reminders/reminders';
 import { alertService } from '../../../../../src/services/alertService';
@@ -130,6 +138,120 @@ describe('in the United Kingdom', () => {
     });
 });
 
+describe('an estate', () => {
+    const place = (jurisdiction: JurisdictionId) => ({ jurisdiction, subdivisionId: profileOf(jurisdiction).subdivisionId });
+    const CHILD: HouseholdMember = { id: 'kid', relation: 'child', name: 'Lou', birthDate: '1990-06-01' };
+    /** What the household's file says besides what the app knows */
+    const says = async (jurisdiction: JurisdictionId, change: Partial<EstateFile>): Promise<void> => {
+        const [item] = await estateService.list(place(jurisdiction));
+        expect(await estateService.save({ ...item, file: { ...item.file, ...change } })).toMatchObject({ success: true });
+    };
+    const money = (value: number): Pick<EstateFile, 'assets'> => ({ assets: [{ id: 'cash', kind: 'savings', label: 'Cash', value }] });
+    const found = async (jurisdiction: JurisdictionId = 'FR') => taxReminderService.list(profileOf(jurisdiction));
+
+    it('says what a birthday ends, in the year before it, when it would save some tax', async () => {
+        at('2026-06-10');
+        await live('2026', { birthDate: '1957-05-12', dependants: [{ memberId: 'kid', care: 'full' }] }, [CHILD]);
+        expect(await found()).toEqual([]);
+        await says('FR', money(600_000));
+        // A fifth of what is insured, and of the furniture counted at 5 % of the estate
+        expect(await found()).toEqual([{
+            id: 'household:frInsuranceAge:main::2027-05-12', key: 'frInsuranceAge', params: { age: 70, amount: 152_500 }, by: '2027-05-11', late: false, ahead: true, saving: 32_025,
+            page: '/tax/estate?step=savings&who=household:main', officialUrl: expect.stringMatching(/^https:/),
+        }]);
+        at('2026-05-10');
+        expect(await keys()).toEqual([]);
+        await live('2026', { birthDate: '1947-05-12', dependants: [{ memberId: 'kid', care: 'full' }] }, [CHILD]);
+        at('2027-05-11');
+        expect(await keys()).toEqual(['frFamilyCashAge']);
+        at('2027-05-12');
+        expect(await keys()).toEqual([]);
+    });
+
+    it('says what a birthday opens once it is there, for a while', async () => {
+        await live('2026', { birthDate: '1957-05-12', dependants: [{ memberId: 'kid', care: 'full' }] }, [CHILD]);
+        at('2027-05-12');
+        await says('FR', money(600_000));
+        const [late] = await found();
+        expect(late).toMatchObject({ key: 'frInsuranceLate', params: { age: 70, amount: 30_500 }, saving: 6_405, since: '2027-05-12' });
+        expect(late.by).toBeUndefined();
+        at('2027-08-11');
+        expect(await keys()).toEqual([]);
+    });
+
+    it('speaks of the one who can still act, by name', async () => {
+        at('2026-06-10');
+        await live('2026', { status: 'married', birthDate: '1970-01-01', dependants: [{ memberId: 'kid', care: 'full' }] }, [{ id: PARTNER_ID, relation: 'partner', name: 'Camille', birthDate: '1957-05-12' }, CHILD]);
+        await says('FR', { regime: 'separation', ...money(600_000) });
+        // The money is the user's: nothing ends with the birthday of the partner
+        expect(await found()).toEqual([]);
+        await says('FR', { assets: [{ id: 'cash', kind: 'savings', label: 'Cash', value: 600_000, holder: 'partner' }] });
+        expect(await found()).toEqual([expect.objectContaining({ id: 'household:frInsuranceAge:partner::2027-05-12', params: { age: 70, amount: 152_500, who: 'Camille' }, page: '/tax/estate?step=savings&who=household:partner' })]);
+    });
+
+    it('says when a gift is old enough to be made again, and what a new one brings', async () => {
+        at('2026-06-10');
+        await live('2026', { dependants: [{ memberId: 'kid', care: 'full' }] }, [CHILD]);
+        const gift = (over: object) => ({ id: 'gift', personId: 'kid', date: '2011-06-01', amount: 50_000, ...over });
+        const people = [{ id: 'kid', name: 'Lou', relation: 'child' as const }, { id: 'pal', name: 'Sam', relation: 'friend' as const }];
+        await says('FR', { people, gifts: [gift({}), gift({ id: 'later', date: '2012-01-01' }), gift({ id: 'friend', personId: 'pal' })] });
+        // No allowance between friends: nothing comes back
+        expect(await found()).toEqual([expect.objectContaining({ id: 'household:frGiftRenewed:main:kid:2026-06-01', params: { date: '2011-06-01', years: 15, amount: 50_000, name: 'Lou' }, since: '2026-06-01' })]);
+        expect((await found())[0]).not.toHaveProperty('saving');
+        await says('FR', money(600_000));
+        expect(await found()).toEqual([expect.objectContaining({ saving: 10_500, after: { count: 15, unit: 'years' }, tax: { before: 131_512, after: 116_512 } })]);
+        // It was made: nothing to say any more
+        await says('FR', { gifts: [gift({}), gift({ id: 'again', date: '2026-06-05', amount: 100_000 })] });
+        expect(await found()).toEqual([]);
+        await says('FR', { gifts: [gift({})] });
+        at('2026-10-10');
+        expect(await keys()).toEqual([]);
+    });
+
+    it('speaks of someone without a name all the same', async () => {
+        at('2026-06-10');
+        await live('2026', {});
+        await says('FR', { people: [{ id: 'kid', name: '', relation: 'child' }], gifts: [{ id: 'gift', personId: 'kid', date: '2011-06-01', amount: 50_000 }] });
+        expect((await found()).map(({ params }) => params.name)).toEqual(['@someone']);
+    });
+
+    it('covers a relative, and what they can give the user', async () => {
+        at('2026-06-10');
+        const added = await estateService.add(place('FR'), { name: 'Monique', tie: 'parent', birthDate: '1957-05-12' });
+        if (!added.success) throw new Error(added.error);
+        const { saved } = added;
+        const file = { ...saved.file, ...money(600_000), gifts: [{ id: 'gift', personId: saved.self!, date: '2011-06-01', amount: 50_000 }] };
+        await estateService.save({ ...saved, file });
+        expect((await found()).map(({ key, params, page }) => ({ key, params, page }))).toEqual([
+            { key: 'frInsuranceAge', params: { age: 70, amount: 152_500, who: 'Monique' }, page: `/tax/estate?step=savings&who=${saved.id}:main` },
+            { key: 'frGiftRenewed', params: { date: '2011-06-01', years: 15, amount: 50_000, who: 'Monique', name: '@you' }, page: `/tax/estate?step=savings&who=${saved.id}:main` },
+        ]);
+        // Once the death has happened, nothing can be done any more
+        await estateService.save({ ...saved, file: { ...file, day: '2026-06-01' } });
+        expect(await found()).toEqual([]);
+    });
+
+    it('forgets a gift after seven years in the United Kingdom, unless it never counted', async () => {
+        at('2026-06-20');
+        await live('2026-27', { dependants: [{ memberId: 'kid', care: 'full' }] }, [CHILD], 'UK');
+        await says('UK', { gifts: [{ id: 'gift', personId: 'kid', date: '2019-06-01', amount: 50_000 }, { id: 'small', personId: 'kid', date: '2019-05-20', amount: 2_000 }] });
+        // 4,000 of the exemptions were left
+        expect(await found('UK')).toEqual([expect.objectContaining({ key: 'giftForgotten', params: { date: '2019-06-01', years: 7, amount: 46_000, name: 'Lou' }, since: '2026-06-01' })]);
+    });
+
+    it('speaks of the yearly exemption in the last weeks only, and of a new rule a year ahead', async () => {
+        at('2026-12-30');
+        await live('2026-27', { dependants: [{ memberId: 'kid', care: 'full' }] }, [CHILD], 'UK');
+        await says('UK', { ...money(600_000), contracts: [{ id: 'p', kind: 'pension', label: 'SIPP', value: 100_000 }] });
+        const [pensions, ...others] = await found('UK');
+        expect(pensions).toMatchObject({ key: 'ukPensionsCount', since: '2027-04-06', tax: { before: 110_000, after: 150_000 } });
+        expect(pensions.by).toBeUndefined();
+        expect(others).toEqual([]);
+        at('2027-02-10');
+        expect(await found('UK')).toEqual([expect.objectContaining({ key: 'ukYearEnd', by: '2027-04-05', params: { yearly: 3_000, amount: 3_000 }, saving: 1_200 }), expect.objectContaining({ key: 'ukPensionsCount' })]);
+    });
+});
+
 describe('notifications', () => {
     it('come once, then again in the last week, and wait when the date is far', async () => {
         at('2026-06-10');
@@ -164,6 +286,25 @@ describe('notifications', () => {
 
     it('say nothing without a tax country', async () => {
         expect(await taxReminderAlerts(undefined, new Set())).toEqual([]);
+    });
+
+    it('give the figures of an estate, as soon as its date is on the list, in the language of the day', async () => {
+        at('2026-06-10');
+        const added = await estateService.add({ jurisdiction: 'FR' }, { name: 'Monique', tie: 'parent', birthDate: '1957-05-12' });
+        if (!added.success) throw new Error(added.error);
+        const { saved } = added;
+        await estateService.save({ ...saved, file: { ...saved.file, assets: [{ id: 'cash', kind: 'savings', label: 'Cash', value: 600_000 }], gifts: [{ id: 'gift', personId: saved.self!, date: '2011-06-01', amount: 50_000 }] } });
+        const alerts = await taxReminderAlerts(profileOf('FR'), new Set());
+        const said = (language: string) => alerts.map(alert => alertText(alert, i18n.getFixedT(language))).map(({ title, message }) => `${title} | ${message}`.replace(/[\u00a0\u202f]/g, ' '));
+        await i18n.changeLanguage('fr');
+        expect(said('fr')).toEqual([
+            "Assurance vie : verser avant 70 ans (Monique) | Avant 70 ans, 152 500 € versés sur une assurance vie paieraient moins d'impôt, ou aucun. Économie possible : 32 025 €.",
+            'Don sans impôt pour vous : de nouveau possible (Monique) | Le don du 1er juin 2011 est oublié : 50 000 € peuvent être donnés à nouveau sans impôt. Économie possible : 10 500 €.',
+        ]);
+        await i18n.changeLanguage('en');
+        expect(said('en')[1]).toBe('Tax-free gift for you: possible again (Monique) | The gift of June 1, 2011 is forgotten: €50,000 can be given again without tax. Possible saving: €10,500.');
+        // Sent once, whatever its last week brings
+        expect(await taxReminderAlerts(profileOf('FR'), new Set(alerts.map(({ dedupKey }) => dedupKey!)))).toEqual([]);
     });
 });
 

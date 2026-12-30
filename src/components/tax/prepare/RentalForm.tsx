@@ -10,6 +10,7 @@ import Button from '../../Button';
 import { useReportFormat } from '../TaxReportView';
 import { getJurisdiction, type JurisdictionId } from '../../../services/tax/jurisdictions';
 import { cashflowService } from '../../../services/cashflow/cashflowService';
+import { dayAfter } from '../../../services/tax/engine/levers';
 import { liabilityService } from '../../../services/liabilities/liabilityService';
 import type { Liability } from '../../../types/liabilities';
 import { householdService } from '../../../services/tax/household/householdService';
@@ -42,8 +43,6 @@ interface Draft {
 
 const NEW = 'new';
 const PROPERTY = 'property:';
-const DAY_MS = 24 * 3600 * 1000;
-const dayAfter = (day: string): string => new Date(Date.parse(`${day}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
 
 export const RentalForm: React.FC<{
     jurisdiction: JurisdictionId;

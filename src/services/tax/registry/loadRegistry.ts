@@ -85,6 +85,19 @@ export function resolveRegistryEntry<C extends RegistryCountry>(country: C, taxY
     return picked && { entry: corrected(picked, taxYear).entry as EntryOf<C>, carriedOver: picked.taxYear !== taxYear };
 }
 
+/** The rules of a tax year, for code that cannot go on without them: every country of the app has an entry. */
+export function registryRules<C extends RegistryCountry>(country: C, taxYear: string): EntryOf<C> {
+    const resolved = resolveRegistryEntry(country, taxYear);
+    if (!resolved) throw new Error(`No ${country} registry entry for ${taxYear}`);
+    return resolved.entry;
+}
+
+/** What the law says and where to read it, from one source of an entry. */
+export function legalSource(entry: RegistryEntry, sourceId: string): { legalRef: string; officialUrl: string } {
+    const source = entry.sources.find(({ id }) => id === sourceId);
+    return { legalRef: source?.officialReference ?? '', officialUrl: source?.sourceUrl ?? '' };
+}
+
 /** The bundled entry a tax year is read from, before any correction. */
 export function pickBundled(country: RegistryCountry, taxYear: string): RegistryEntry | undefined {
     const candidates = getBundledEntries().filter(entry => entry.countryCode === country).sort((a, b) => a.taxYear.localeCompare(b.taxYear));

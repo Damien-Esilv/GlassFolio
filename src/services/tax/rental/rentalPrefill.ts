@@ -9,6 +9,7 @@ import { containsWords, normalizeText } from '../../cashflow/text';
 import { db } from '../../db';
 import { liabilityService } from '../../liabilities/liabilityService';
 import { realEstateDetailsOf } from '../../portfolio/realEstate';
+import { dayAfter } from '../engine/levers';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
 import { loanCostsOf, type RentalAmounts, type RentalField, type RentalKind, type RentalOrigin, type RentalYear } from './rentalYear';
 import { rentalYearService } from './rentalYearService';
@@ -23,9 +24,7 @@ export interface RentalStart {
     operationIds: string[];
 }
 
-const DAY_MS = 86_400_000;
 const round2 = (value: number): number => Math.round(value * 100) / 100;
-const dayAfter = (day: string): string => new Date(Date.parse(`${day}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
 
 const quantityHeld = (instrumentId: string): number =>
     db.getPositions().filter(position => position.instrumentId === instrumentId).reduce((sum, { quantity }) => sum + Number(quantity), 0);

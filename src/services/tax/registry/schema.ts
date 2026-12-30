@@ -39,10 +39,11 @@ export const CountParamSchema = z.object({
     unit: z.enum(['days', 'months', 'years']),
     sourceId,
 }).strict();
-/** Marginal brackets: `to: null` is the open top bracket. */
+/** Marginal brackets: `to: null` is the open top bracket. In `years`, a rate by age or by time gone by, not by amount. */
 export const BracketsParamSchema = z.object({
     kind: z.literal('brackets'),
     value: z.array(z.object({ from: amountValue, to: amountValue.nullable(), rate: rateValue }).strict()).min(1),
+    unit: z.literal('years').optional(),
     sourceId,
 }).strict();
 /** A rate that changes during the tax year (UK CGT, 30 October 2024): each item applies from its date. */
@@ -67,6 +68,15 @@ export const RatioParamSchema = z.object({
     sourceId,
 }).strict();
 
+/** When a rule applies. `pending`: voted, but not published in the official journal yet. */
+export const PeriodParamSchema = z.object({
+    kind: z.literal('period'),
+    start: IsoDateSchema,
+    end: IsoDateSchema.optional(),
+    pending: z.literal(true).optional(),
+    sourceId,
+}).strict();
+
 export type RateParam = z.infer<typeof RateParamSchema>;
 export type AmountParam = z.infer<typeof AmountParamSchema>;
 export type CountParam = z.infer<typeof CountParamSchema>;
@@ -74,7 +84,15 @@ export type BracketsParam = z.infer<typeof BracketsParamSchema>;
 export type ScheduleParam = z.infer<typeof ScheduleParamSchema>;
 export type RatioParam = z.infer<typeof RatioParamSchema>;
 export type AmountScheduleParam = z.infer<typeof AmountScheduleParamSchema>;
-export type RegistryParam = RateParam | AmountParam | CountParam | BracketsParam | ScheduleParam | AmountScheduleParam | RatioParam;
+export type PeriodParam = z.infer<typeof PeriodParamSchema>;
+export type RegistryParam = RateParam | AmountParam | CountParam | BracketsParam | ScheduleParam | AmountScheduleParam | RatioParam | PeriodParam;
+/** A figure an official source or the user can correct: a share of the law and a period cannot be */
+export type FigureParam = Exclude<RegistryParam, RatioParam | PeriodParam>;
+export const isFigure = (param: RegistryParam): param is FigureParam => param.kind !== 'ratio' && param.kind !== 'period';
+
+export const ratioOf = ({ numerator, denominator }: RatioParam): number => numerator / denominator;
+/** The rate of a scale in years, by an age or the time gone by: the last bracket that has started. */
+export const rateAfter = ({ value }: BracketsParam, years: number): number => value.reduce((rate, bracket) => (years >= bracket.from ? bracket.rate : rate), value[0].rate);
 
 /** France, by income year (calendar year). */
 export const FrParamsSchema = z.object({
@@ -289,6 +307,108 @@ export const FrParamsSchema = z.object({
         lifeInsuranceScale: BracketsParamSchema,
         /** Contributions paid after 70: one allowance for every beneficiary together (CGI, art. 757 B) */
         lateContributionsAllowance: AmountParamSchema,
+        /** Off the main home when the spouse, or a child under age or disabled, still lives in it (CGI, art. 764 bis) */
+        mainResidenceReduction: RateParamSchema,
+        /** Furniture and belongings are worth this share of everything else, unless an inventory says less (CGI, art. 764) */
+        movablesFlatRate: RateParamSchema,
+        /** Funeral costs taken off without a receipt (CGI, art. 775) */
+        funeralCosts: AmountParamSchema,
+        /** A brother or sister pays nothing when they lived together this long, and are this old or disabled (CGI, art. 796-0 ter) */
+        siblingLivedTogether: CountParamSchema,
+        siblingOlderThan: CountParamSchema,
+        /** After a death outside France */
+        declaredWithinAbroad: CountParamSchema,
+        /** Late: interest by month, then a penalty once the declaration is this late */
+        lateInterestMonthly: RateParamSchema,
+        latePenalty: RateParamSchema,
+        latePenaltyAfter: CountParamSchema,
+    }).strict(),
+    /** Money given for a new home or its energy works, exempt for a while: these gifts are never recalled (CGI, art. 790 A bis) */
+    newHomeGifts: z.object({
+        period: PeriodParamSchema,
+        limit: AmountParamSchema,
+        perReceiver: AmountParamSchema,
+    }).strict().optional(),
+    /** Money given to descendants of age at a single low rate, for a year; the family gift of money is higher meanwhile. The entries of later years keep it: these gifts count for fifteen years. */
+    reducedGifts: z.object({
+        period: PeriodParamSchema,
+        rate: RateParamSchema,
+        /** From one person to another, then for everyone who gives to the same person */
+        limit: AmountParamSchema,
+        perReceiver: AmountParamSchema,
+        familyCash: AmountParamSchema,
+        declaredWithin: CountParamSchema,
+    }).strict().optional(),
+    /** What the deed of a given property costs: the notaire on the full value, taxes included, then the land taxes on what is given */
+    notary: z.object({
+        givenProperty: BracketsParamSchema,
+        /** Money, securities, shares of a company: the notaire only */
+        givenMoney: BracketsParamSchema,
+        landTax: RateParamSchema,
+        /** A part of the land tax, for collecting it */
+        landTaxCollection: RateParamSchema,
+        landRegister: RateParamSchema,
+    }).strict().optional(),
+    /** What a commitment takes off what is taxed of a family business, of leased farmland and of managed woods (CGI, art. 787 B to 790, 793 and 793 bis) */
+    reliefs: z.object({
+        business: RateParamSchema,
+        /** Kept together before, then by each one who receives it, while one of them runs it */
+        businessTogether: CountParamSchema,
+        businessKept: CountParamSchema,
+        businessRun: CountParamSchema,
+        /** Nothing was signed before the death: the heirs still can, this soon after it */
+        businessSignedWithin: CountParamSchema,
+        /** Taken off the duties when all of it is given, its use included, before this age */
+        businessGift: RateParamSchema,
+        businessGiftBeforeAge: CountParamSchema,
+        /** For each one who receives, up to the first limit, or the second one when it is kept longer; above it, the last rate */
+        farmland: RateParamSchema,
+        farmlandLimit: AmountParamSchema,
+        farmlandLongLimit: AmountParamSchema,
+        farmlandAbove: RateParamSchema,
+        farmlandKept: CountParamSchema,
+        farmlandKeptLonger: CountParamSchema,
+        /** A lease as long as this, at least */
+        farmlandLease: CountParamSchema,
+        woodland: RatioParamSchema,
+        woodlandManaged: CountParamSchema,
+    }).strict().optional(),
+    /** A property brought into a company that pays income tax by its members: free, except for the loan it takes over (CGI, art. 683 bis) */
+    companies: z.object({ loanDuty: RateParamSchema }).strict(),
+    /** What a usufruct is worth, by the age of the person who has it: the bare ownership is the rest (CGI, art. 669) */
+    usufruct: z.object({
+        byAge: BracketsParamSchema,
+        /** A gift of the bare ownership closer to the death counts for nothing (CGI, art. 751) */
+        givenBefore: CountParamSchema,
+    }).strict(),
+    /** Who inherits without a will, and what a will cannot take away (Code civil, art. 757 to 757-2, 913 and 914-1) */
+    heirs: z.object({
+        /** Full ownership for the spouse, next to children */
+        spouseWithChildren: RatioParamSchema,
+        /** For each parent alive, next to the spouse or to brothers and sisters */
+        eachParent: RatioParamSchema,
+        /** Reserved for the children together, by how many they are */
+        reservedOneChild: RatioParamSchema,
+        reservedTwoChildren: RatioParamSchema,
+        reservedMoreChildren: RatioParamSchema,
+        /** Reserved for the spouse when there is no child */
+        reservedSpouse: RatioParamSchema,
+    }).strict(),
+    /** Dates that count after a death, taxes apart */
+    afterDeath: z.object({
+        funeralWithin: CountParamSchema,
+        homeInsurerWithin: CountParamSchema,
+        /** Nobody can make an heir choose before this; asked to, they have the time below; silent, they gave up after the last one */
+        choiceFrom: CountParamSchema,
+        choiceAnswerWithin: CountParamSchema,
+        choiceExpires: CountParamSchema,
+        survivorPensionAge: CountParamSchema,
+        /** Heirs can pay the duties in parts; over longer when this share of the estate is hard to sell */
+        instalmentsWithin: CountParamSchema,
+        hardToSellShare: RateParamSchema,
+        hardToSellWithin: CountParamSchema,
+        /** Savings held through an employer are taken out without income tax this soon */
+        companySavingsWithin: CountParamSchema,
     }).strict(),
     /** Loan between two people: its contract goes with the return above this (form 2062) */
     privateLoans: z.object({
@@ -464,6 +584,10 @@ export const UkParamsSchema = z.object({
         lifetimeIsaAllowance: AmountParamSchema,
         /** Government bonus on what is paid into a Lifetime ISA */
         lifetimeIsaBonus: RateParamSchema,
+        /** What everyone together can pay into the Junior ISA of one child */
+        juniorAllowance: AmountParamSchema,
+        /** It goes on growing without tax this long after the death of its owner */
+        keptAfterDeath: CountParamSchema,
     }).strict(),
     chattels: z.object({
         exemption: AmountParamSchema,
@@ -477,6 +601,8 @@ export const UkParamsSchema = z.object({
         rentARoomRelief: AmountParamSchema,
         /** A gain on a UK residential property is reported and paid within this many days of completion */
         residentialReportingDays: CountParamSchema,
+        /** The tax on the gain of a property given away can be paid over this long, a part each year */
+        giftInstalments: CountParamSchema,
     }).strict(),
     pension: z.object({
         /** Pension contributions that get tax relief each year */
@@ -487,6 +613,8 @@ export const UkParamsSchema = z.object({
         netWithoutEarnings: AmountParamSchema,
         /** Payments get tax relief up to the earnings of the year, and always up to this */
         earningsFloor: AmountParamSchema,
+        /** Inherited from someone of this age or more, it is income of whoever receives it */
+        taxedAfterDeathFromAge: CountParamSchema,
     }).strict(),
     selfAssessment: z.object({
         /** Foreign interest and dividends up to these go on the main return (SA100); above, on the Foreign pages (SA106) */
@@ -505,6 +633,61 @@ export const UkParamsSchema = z.object({
         forgottenAfter: CountParamSchema,
         /** Interest a child gets on money given by a parent: above this, it is taxed as the parent's */
         childInterestLimit: AmountParamSchema,
+    }).strict(),
+    /** Inheritance Tax beyond its threshold and rate: the home, exempt gifts, charities, business, no will, deadlines */
+    estates: z.object({
+        /** On top of the threshold when a home goes to children or grandchildren, for its value at most */
+        residenceBand: AmountParamSchema,
+        /** Above this estate, the band loses this share of the excess */
+        residenceTaperAbove: AmountParamSchema,
+        residenceTaperRate: RateParamSchema,
+        /** Rate when at least this share of the net estate goes to charity */
+        charityRate: RateParamSchema,
+        charityShare: RateParamSchema,
+        /** Gifts of a tax year that never count, and how long what is left of it can still be used */
+        annualExemption: AmountParamSchema,
+        annualCarryForward: CountParamSchema,
+        smallGift: AmountParamSchema,
+        weddingChild: AmountParamSchema,
+        weddingGrandchild: AmountParamSchema,
+        weddingOther: AmountParamSchema,
+        /** Tax on a gift above the threshold, by the years between the gift and the death */
+        giftTaper: BracketsParamSchema,
+        /** Business and farm property: exempt up to this, then at the rate below. Without a limit before 6 April 2026 */
+        fullReliefCap: AmountParamSchema.optional(),
+        reliefAboveCap: RateParamSchema.optional(),
+        /** Owned at least this long; farmland that someone else farms, longer */
+        reliefHeldFor: CountParamSchema,
+        letLandHeldFor: CountParamSchema,
+        /** Relief on shares of a market that is not a recognised stock exchange, such as AIM */
+        marketSharesRelief: RateParamSchema,
+        /** No will, with children (England and Wales): the spouse has this first, then half of the rest */
+        spouseLegacy: AmountParamSchema,
+        /** The tax is due at the end of this month after the death; the account of the estate, within the time below */
+        payWithin: CountParamSchema,
+        reportWithin: CountParamSchema,
+        /** What takes time to sell can be paid for in yearly parts */
+        instalments: CountParamSchema,
+        /** The band a first spouse did not use is claimed this soon after the second death */
+        bandClaimWithin: CountParamSchema,
+        /** Pension money not used yet belongs to the estate */
+        pensionsCount: PeriodParamSchema,
+        /** A home sold or given since then can still bring its band */
+        downsizedSince: PeriodParamSchema,
+    }).strict(),
+    /** Dates that count after a death, taxes apart */
+    afterDeath: z.object({
+        registerWithin: CountParamSchema,
+        registerWithinScotland: CountParamSchema,
+        /** How long the number given by the registrar works; how soon a partner claims to have all of the help */
+        tellOnceWithin: CountParamSchema,
+        supportClaimWithin: CountParamSchema,
+        /** Heirs can pass their share on this long, and tell HMRC when more tax is due */
+        variationWithin: CountParamSchema,
+        variationToldWithin: CountParamSchema,
+        /** Sold for less than on the day of the death: the lower price counts, for shares then for land */
+        sharesLossWithin: CountParamSchema,
+        landLossWithin: CountParamSchema,
     }).strict(),
     /** Part of the personal allowance a low earner gives to a basic-rate spouse or civil partner */
     marriageAllowance: z.object({
@@ -630,6 +813,9 @@ function checkEntry(entry: RegistryEntry, ctx: z.RefinementCtx): void {
                 if (isLast !== (bracket.to === null)) ctx.addIssue({ code: 'custom', message: `${path}: only the top bracket is open`, path: ['params', ...path.split('.')] });
                 if (bracket.to !== null && bracket.to <= bracket.from) ctx.addIssue({ code: 'custom', message: `${path} bracket is empty`, path: ['params', ...path.split('.')] });
             });
+        }
+        if (param.kind === 'period' && param.end !== undefined && param.end < param.start) {
+            ctx.addIssue({ code: 'custom', message: `${path} ends before it starts`, path: ['params', ...path.split('.')] });
         }
         if (param.kind === 'schedule' || param.kind === 'amountSchedule') {
             const items: ReadonlyArray<{ from: string }> = param.value;

@@ -1,15 +1,11 @@
 import type { Account, Institute } from '../../types';
+import { accountLabel } from '../../utils/accountLabel';
 
-/** A GlassFolio account as the connection forms offer it: "Bitget · Crypto", so two "Crypto" accounts stay apart. */
+/** A GlassFolio account as the connection forms offer it. */
 export interface AccountChoice {
     id: string;
     label: string;
 }
-
-export const accountLabel = (account: Account, institutes: Map<string, Institute>): string => {
-    const institute = institutes.get(account.instituteId)?.name;
-    return institute && institute !== account.name ? `${institute} · ${account.name}` : account.name;
-};
 
 export const toAccountChoices = (accounts: Account[], institutes: Map<string, Institute>): AccountChoice[] =>
     accounts

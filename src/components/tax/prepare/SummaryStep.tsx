@@ -1,15 +1,15 @@
 /** What is due, what is already paid, what is left, and every box to copy (Epic E58 — TGLA-384). */
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle, Download } from 'lucide-react';
-import Button from '../../Button';
+import { CheckCircle } from 'lucide-react';
 import { FormSheetsView, useReportFormat } from '../TaxReportView';
 import { usePersonName } from '../../../hooks/usePersonName';
 import type { FiscalProfile } from '../../../types/types.backend';
 import type { CalcStep } from '../../../services/tax/engine/report';
 import { getJurisdiction } from '../../../services/tax/jurisdictions';
-import { saveBlob } from '../../../services/files/saveBlob';
+import type { PdfTexts } from '../../../services/tax/export/pdf';
 import { formatLocalizedDay } from '../../../utils/date';
+import { PdfButton } from '../PdfButton';
 import { NoticePanel } from './NoticePanel';
 import { RecordsPanel } from './RecordsPanel';
 import { Card, LineList, OfficialLink, type StepProps } from './shared';
@@ -24,27 +24,18 @@ export const SummaryStep: React.FC<StepProps & { profile: FiscalProfile }> = ({ 
     const { t, i18n } = useTranslation();
     const { declaration, progress, report, returnId, returns } = prepared;
     const { jurisdiction, taxYear, tax, currency } = declaration;
-    const { money, params, step } = useReportFormat(currency, { wholeAmounts: true });
+    const format = useReportFormat(currency, { wholeAmounts: true });
+    const { money, step } = format;
     const personName = usePersonName();
-    const [pdf, setPdf] = useState<'idle' | 'building' | 'failed'>('idle');
     const attached = declaration.duty.status === 'attached';
     const outcome = tax.balance > 0 ? 'toPay' : tax.balance < 0 ? 'toReceive' : 'nothingLeft';
 
-    // Built on the device; the generator and its library load only on this click
-    const download = async (): Promise<void> => {
-        setPdf('building');
-        try {
-            const { buildTaxReportPdf } = await import('../../../services/tax/export/pdf');
-            const bytes = await buildTaxReportPdf(report, {
-                t: (key, options) => t(key, options ?? {}), money, params,
-                date: iso => formatLocalizedDay(iso, i18n.language), language: i18n.language, today: formatLocalizedDay(new Date().toISOString(), i18n.language), person: personName,
-                ...(returns.length > 1 ? { returnName: t(`tax:prepare.returns.${returnId}`, { name: returns.find(({ id }) => id === returnId)?.name || t('tax:earnedIncome.partner') }) } : {}),
-            }, declaration);
-            saveBlob(new Blob([bytes.slice().buffer], { type: 'application/pdf' }), `glassfolio-tax-return-${jurisdiction.toLowerCase()}-${taxYear}${returns.length > 1 ? `-${returnId}` : ''}.pdf`);
-            setPdf('idle');
-        } catch {
-            setPdf('failed');
-        }
+    const build = async (texts: PdfTexts): Promise<Uint8Array> => {
+        const { buildTaxReportPdf } = await import('../../../services/tax/export/pdf');
+        return buildTaxReportPdf(report, {
+            ...texts, person: personName,
+            ...(returns.length > 1 ? { returnName: t(`tax:prepare.returns.${returnId}`, { name: returns.find(({ id }) => id === returnId)?.name || t('tax:earnedIncome.partner') }) } : {}),
+        }, declaration);
     };
 
     return (
@@ -75,8 +66,8 @@ export const SummaryStep: React.FC<StepProps & { profile: FiscalProfile }> = ({ 
                 </Card>
             )}
             <div className="flex flex-wrap items-center gap-3">
-                <Button size="sm" isLoading={pdf === 'building'} disabled={pdf === 'building'} onClick={() => { void download(); }}><Download size={14} aria-hidden="true" />{t('tax:prepare.summary.downloadPdf')}</Button>
-                {pdf === 'failed' && <p role="alert" className="text-xs text-error">{t('tax:report.pdfFailed')}</p>}
+                <PdfButton variant="primary" label={t('tax:prepare.summary.downloadPdf')} format={format} build={build}
+                    fileName={`glassfolio-tax-return-${jurisdiction.toLowerCase()}-${taxYear}${returns.length > 1 ? `-${returnId}` : ''}`} />
             </div>
             <FormSheetsView report={declaration} />
             <Card id="prepare-file" title={t('tax:prepare.summary.fileTitle')} intro={t('tax:prepare.summary.fileIntro')}>

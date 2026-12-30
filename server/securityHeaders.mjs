@@ -69,6 +69,12 @@ export const TAX_RATE_ORIGINS = Object.freeze([
 ]);
 
 /**
+ * Where a form may take what the user sends, besides the app itself: the State's calculator of inheritance tax, opened
+ * filled in from « Inheritance » when the user asks (TGLA-439). The page says what is sent; no name is.
+ */
+export const FORM_ORIGINS = Object.freeze(['https://www.service-public.gouv.fr']);
+
+/**
  * Services the user reaches with their own API key, kept in the vault: the WatchCharts watch price API (TGLA-287, paid,
  * `x-api-key` header) and Etherscan (TGLA-359, free or paid, wallet transactions). Nothing is called without a key.
  */
@@ -145,7 +151,7 @@ export function buildContentSecurityPolicy(profile, { extraConnectSrc = [] } = {
     ["object-src", ["'none'"]],
     ["frame-src", frameSrc],
     ["base-uri", ["'self'"]],
-    ["form-action", ["'self'"]],
+    ["form-action", ["'self'", ...FORM_ORIGINS]],
     ["frame-ancestors", ["'none'"]],
     ["require-trusted-types-for", ["'script'"]],
     ["trusted-types", [...TRUSTED_TYPES_POLICIES]],

@@ -6,11 +6,12 @@ import type { Alert } from '../../../types';
 import type { FiscalProfile } from '../../../types/types.backend';
 import { delay } from '../../db';
 import { appStorage } from '../../storage/appStorage';
-import { addMonths } from '../engine/levers';
+import { addDays, addMonths } from '../engine/levers';
 import { householdService } from '../household/householdService';
 import { getJurisdiction, normalizeFiscalProfile, type JurisdictionId } from '../jurisdictions';
 import { windfallService } from '../windfall/windfallService';
-import { addDays, daysUntil, familyReminders, sortReminders, windfallReminders, type TaxReminder } from './reminders';
+import { daysUntil, familyReminders, sortReminders, windfallReminders, type TaxReminder } from './reminders';
+import { reminderAlert } from './reminderText';
 
 export const TAX_REMINDERS_STORAGE_KEY = 'glassfolio_tax_reminders';
 
@@ -81,6 +82,9 @@ async function gather(profile: FiscalProfile | undefined, today: string, skip: (
         }
     }
 
+    const { estateReminders } = await import('../estate/estateReminders');
+    found.push(...await estateReminders({ jurisdiction, subdivisionId }, today, wanted));
+
     const [running] = recent;
     const end = years.window(running)?.end;
     const tipsId = `yearTips:${running}`;
@@ -120,8 +124,11 @@ const alertKey = (id: string, by: string | undefined, today: string): string => 
 /** One notification when there is something to do, another in the last week. `sent`: the keys of those already made. */
 export async function taxReminderAlerts(profile: FiscalProfile | undefined, sent: ReadonlySet<string>, nowIso: string = new Date().toISOString()): Promise<Alert[]> {
     const today = nowIso.slice(0, 10);
+    const { jurisdiction } = normalizeFiscalProfile(profile);
+    if (!jurisdiction) return [];
+    const { currency } = getJurisdiction(jurisdiction);
     const reminders = await gather(profile, today, (id, by) => sent.has(alertKey(id, by, today)));
-    return reminders.filter(({ by }) => !by || daysUntil(by, today) <= NOTIFY_DAYS).map((reminder): Alert => {
+    return reminders.filter(({ by, ahead }) => !by || ahead || daysUntil(by, today) <= NOTIFY_DAYS).map((reminder): Alert => {
         const dedupKey = alertKey(reminder.id, reminder.by, today);
         return {
             id: `alert-${dedupKey}`,
@@ -129,9 +136,7 @@ export async function taxReminderAlerts(profile: FiscalProfile | undefined, sent
             category: 'fiscal',
             title: 'Tax reminder',
             message: reminder.by ? `Something to do by ${reminder.by}.` : 'Something to do.',
-            titleKey: `tax:reminders.items.${reminder.key}.title`,
-            messageKey: `tax:reminders.items.${reminder.key}.notification`,
-            params: { ...reminder.params, ...(reminder.by ? { deadline: reminder.by } : {}) },
+            ...reminderAlert(reminder, currency),
             date: nowIso,
             read: false,
             dedupKey,

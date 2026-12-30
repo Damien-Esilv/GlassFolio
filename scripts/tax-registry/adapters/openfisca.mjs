@@ -8,18 +8,16 @@ import { FR_PARAMETER_MAP, OPENFISCA_PARAMETER_URL, officialValue, readPath, sam
 export * from '../../../src/services/tax/registry/sources/openfisca.mjs';
 
 /**
- * Differences between French registry entries and OpenFisca. `fetchParameter(id)` returns a trimmed parameter.
- * A year is read at its last day: the rule that applied to that year's income.
+ * Differences between French registry entries and OpenFisca. `parameters` maps an id to its trimmed parameter; one that was
+ * not read is skipped. A year is read at its last day: the rule that applied to that year's income.
  */
-export async function compareWithOpenFisca(entries, fetchParameter) {
-  const parameters = new Map();
-  for (const id of new Set(FR_PARAMETER_MAP.map((link) => link.id))) parameters.set(id, await fetchParameter(id));
+export function compareWithOpenFisca(entries, parameters) {
   const differences = [];
   for (const entry of entries.filter((candidate) => candidate.countryCode === 'FR')) {
     for (const link of FR_PARAMETER_MAP) {
       const param = readPath(entry.params, link.path);
-      if (!param) continue;
       const parameter = parameters.get(link.id);
+      if (!param || !parameter) continue;
       const official = officialValue(parameter, link, entry.taxYear)?.value ?? null;
       if (!sameValue(param.value, official)) {
         differences.push({
@@ -29,7 +27,7 @@ export async function compareWithOpenFisca(entries, fetchParameter) {
           registry: param.value,
           official,
           officialSource: `${OPENFISCA_PARAMETER_URL}${link.id}`,
-          officialCheckedUpTo: parameter?.lastValueStillValidOn ?? null,
+          officialCheckedUpTo: parameter.lastValueStillValidOn,
         });
       }
     }

@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, PieChart, ArrowRightLeft, Settings, Bell, LogOut, User as UserIcon, ChevronDown, ChevronRight, Trophy, Briefcase, Menu, X, RefreshCw, BarChart3,
   TrendingUp, Telescope, Receipt, Coins, Scale, FileText, BookOpen, Lightbulb, MessageSquareText, Lock,
-  PanelLeftClose, PanelLeftOpen, Wallet, Landmark, ClipboardCheck
+  PanelLeftClose, PanelLeftOpen, Wallet, Landmark, ClipboardCheck, ScrollText
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -583,6 +583,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 path="/tax/optimization"
                 icon={Lightbulb}
                 name={t('navigation:menu.optimization')}
+                indent
+                onClick={() => setIsMobileMenuOpen(false)}
+              />
+              <NavItem
+                path="/tax/estate"
+                icon={ScrollText}
+                name={t('navigation:menu.estate')}
                 indent
                 onClick={() => setIsMobileMenuOpen(false)}
               />

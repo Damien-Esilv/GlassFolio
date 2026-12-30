@@ -1,13 +1,20 @@
 name: Tax registry weekly check
 
-# Every Monday (Epic E55 — TGLA-353): compare the tax registry (src/services/tax/registry/data) with OpenFisca France
-# and the GOV.UK guidance pages. When a value differs from its source, or a GOV.UK page changed since the last
-# review, push a branch `chore/tax-registry-<findings>` that records them in scripts/tax-registry/reviewed.json and
-# open a pull request to develop with the table of findings and their sources. Nothing is merged here and no rate is
-# changed by this job: a person checks each finding against the law and updates the registry, or writes why it stays.
+# Every Monday (Epics E55, E60 — TGLA-353, TGLA-440): compare the tax registry (src/services/tax/registry/data) with
+# OpenFisca France, the GOV.UK guidance and the other official pages it gives as its sources, and ask the calculators of
+# both States the same cases again. When a value differs, a page changed or a calculator answers otherwise, push a branch
+# `chore/tax-registry-<findings>` that records it (scripts/tax-registry/reviewed.json and the copies in
+# tests/fixtures/tax-registry) and open a pull request to develop with the table of findings and their sources. Nothing is
+# merged here and no rate is changed by this job: a person checks each finding against the law and updates the registry, or
+# writes why it stays.
+# When a source can no longer be read (site down, page moved, form changed), the rest is still compared; then one issue
+# says which source, what depends on it in the app and which file to mend, and this run turns red. The issue closes by
+# itself once everything is read again.
 # Pushes made with GITHUB_TOKEN do not start other workflows: the PR's full CI starts once it gets a new commit.
 # When the repository does not let Actions open pull requests, an issue with the one-click link is opened instead.
 # The script needs no package: only Node's own modules. The repository is public: nothing here prints a secret.
+# On schedule, GitHub runs this file as it is on main with the script of develop, which may be newer: `finish`, in the
+# script, keeps the options and the staged files that the version published before it relies on.
 
 on:
   schedule:
@@ -22,6 +29,9 @@ permissions:
 concurrency:
   group: tax-registry-sync
   cancel-in-progress: false
+
+env:
+  ALERT_TITLE: 'Tax registry: official sources that can no longer be read'
 
 jobs:
   check:
@@ -39,12 +49,12 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Compare with OpenFisca France and GOV.UK
+      - name: Compare with the official sources
         id: sync
-        run: node scripts/tax-registry/sync.mjs --write --report "$RUNNER_TEMP/tax-registry-report.md"
+        run: node scripts/tax-registry/sync.mjs --write --report "$RUNNER_TEMP/report.md" --alert "$RUNNER_TEMP/alert.md"
 
       - name: Summary
-        run: cat "$RUNNER_TEMP/tax-registry-report.md" >> "$GITHUB_STEP_SUMMARY"
+        run: cat "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/alert.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Is this already proposed?
         id: branch
@@ -74,15 +84,46 @@ jobs:
           title="chore(tax): official tax sources changed (${today})"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The script has staged every file it wrote
           git switch -c "$BRANCH"
-          git add scripts/tax-registry/reviewed.json
-          git commit -q -m "$title" -m "Weekly check of the tax registry against OpenFisca France and GOV.UK: findings to review."
+          git commit -q -m "$title" -m "Weekly check of the tax registry against its official sources: findings to review."
           git push -q origin "$BRANCH"
-          body="$(cat "$RUNNER_TEMP/tax-registry-report.md")"
+          body="$(cat "$RUNNER_TEMP/report.md")"
           if ! gh pr create --repo "$REPO" --base develop --head "$BRANCH" --title "$title" --body "$body"; then
             link="https://github.com/${REPO}/compare/develop...${BRANCH}?expand=1"
             echo "::warning::Actions may not open pull requests in this repository: an issue links to the change instead."
             gh issue create --repo "$REPO" --title "$title" --body "${body}
 
           Open the pull request: ${link}"
+          fi
+
+      # Last on purpose: what could be read is already proposed above when this run turns red
+      - name: Say which sources can no longer be read
+        if: steps.sync.outputs.unreadable == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TITLE: ${{ env.ALERT_TITLE }}
+        run: |
+          open="$(gh issue list --repo "$REPO" --state open --limit 200 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')"
+          if [ -n "$open" ]; then
+            gh issue edit "$open" --repo "$REPO" --body-file "$RUNNER_TEMP/alert.md"
+          else
+            gh issue create --repo "$REPO" --title "$TITLE" --body-file "$RUNNER_TEMP/alert.md"
+          fi
+          echo "::error::Some official tax sources could not be read: the issue « $TITLE » names them and the files to mend."
+          exit 1
+
+      - name: Close the alert once everything is read again
+        if: steps.sync.outputs.unreadable == 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TITLE: ${{ env.ALERT_TITLE }}
+        run: |
+          open="$(gh issue list --repo "$REPO" --state open --limit 200 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')"
+          if [ -n "$open" ]; then
+            gh issue close "$open" --repo "$REPO" --comment "Every official source was read again."
           fi

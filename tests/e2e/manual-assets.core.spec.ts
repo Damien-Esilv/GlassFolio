@@ -54,6 +54,14 @@ test.describe('Critical Journey 5 — Asset held outside the market', () => {
     const views = page.getByRole('radiogroup', { name: /Assets shown|Biens affichés/ });
     await expect(views.getByRole('radio', { name: /^(All|Tout)$/ })).toHaveAttribute('aria-checked', 'true');
     const quoted = views.getByRole('radio', { name: /^(Quoted|Coté)$/ });
+
+    // On a small laptop, the card is narrow: its list stays inside, the shares are never cut by the next card
+    await page.setViewportSize({ width: 1100, height: 900 });
+    const list = page.getByTestId('allocation-list');
+    await expect(list).toBeVisible();
+    const beyond = await list.evaluate(element => element.getBoundingClientRect().right - (element.closest('.rounded-2xl')?.getBoundingClientRect().right ?? 0));
+    expect(beyond).toBeLessThan(0);
+
     await quoted.click();
     await expect(quoted).toHaveAttribute('aria-checked', 'true');
   });

@@ -85,6 +85,7 @@ import { getYearTaxTipsTool } from './yearTipTools';
 import { listTaxRecordsTool } from './recordTools';
 import { completeTaxReminderTool, listTaxRemindersTool } from './reminderTools';
 import { recordWindfallTool } from './windfallTools';
+import { compareEstateSavingsTool, estimateEstateTool, saveEstateTool } from './estateTools';
 import { getPropertyIncomeTool, linkLiabilityToAssetTool, setPropertyRentalTool } from './propertyTools';
 import { getTaxRateStatusTool, setTaxRateTool } from './taxRateTools';
 import {
@@ -208,6 +209,9 @@ export function registerAllStandardTools(): void {
   aiToolRegistry.registerTool(setDeclarationAmountTool);
   aiToolRegistry.registerTool(confirmDeclarationItemTool);
   aiToolRegistry.registerTool(recordWindfallTool);
+  aiToolRegistry.registerTool(estimateEstateTool);
+  aiToolRegistry.registerTool(compareEstateSavingsTool);
+  aiToolRegistry.registerTool(saveEstateTool);
   aiToolRegistry.registerTool(simulateLifeEventTool);
   aiToolRegistry.registerTool(compareTaxNoticeTool);
   aiToolRegistry.registerTool(getYearTaxTipsTool);
