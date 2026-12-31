@@ -2,16 +2,18 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { APP_ADDRESSES } from '../../../src/appPages';
 import Layout from '../../../src/components/Layout';
 
 // Mock AIChatPanel to keep tests lightweight
 vi.mock('../../../src/components/ai/AIChatPanel', () => ({
-  AIChatPanel: ({ isOpen }: { isOpen: boolean }) =>
+  default: ({ isOpen }: { isOpen: boolean }) =>
     isOpen ? <div data-testid="ai-chat-panel" /> : null,
 }));
 
 // Mock react-i18next
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async importOriginal => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
     t: (key: string) => {
       const map: Record<string, string> = {
@@ -101,6 +103,13 @@ describe('Layout Sidebar Collapse & Resizing', () => {
     expect(sidebar.className).toContain('md:w-(--gf-sidebar-w)');
     expect(root.style.getPropertyValue('--gf-sidebar-w')).toBe('240px');
     expect(sidebar.textContent).toContain('GlassFolio');
+  });
+
+  it('leads to pages of the app only', () => {
+    renderLayout(false);
+    const links = within(screen.getByTestId('desktop-sidebar')).getAllByRole('link').map(link => link.getAttribute('href'));
+    expect(links.length).toBeGreaterThan(5);
+    expect(links.filter(href => !APP_ADDRESSES.includes(href ?? ''))).toEqual([]);
   });
 
   it('toggles to collapsed rail mode at 80px on button click', () => {

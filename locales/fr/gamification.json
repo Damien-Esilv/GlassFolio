@@ -154,5 +154,9 @@
     "noneYet": "Rien pour l’instant",
     "weeksUnit_one": "semaine",
     "weeksUnit_other": "semaines"
+  },
+  "cheat": {
+    "toastTitle": "Cheat code activé",
+    "toastInfo": "Tous les thèmes sont débloqués. Choisissez dans Paramètres > Préférences."
   }
 }

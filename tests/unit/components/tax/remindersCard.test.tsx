@@ -36,7 +36,7 @@ describe('RemindersCard', () => {
         service.list.mockResolvedValue([renewed]);
         show();
         // The title names the relative it is about, and « you » in the words of the language
-        expect(await screen.findByText(/^tax:reminders\.named .*Monique tax:reminders\.people\.you frGiftRenewed$/)).toBeInTheDocument();
+        expect(await screen.findByText(/^tax:reminders\.named .*Monique common:people\.you frGiftRenewed$/)).toBeInTheDocument();
         expect(screen.getByText('tax:reminders.since June 1, 2026')).toBeInTheDocument();
         expect(screen.getByText('tax:reminders.worth.savingAfter.years €10,500 15')).toBeInTheDocument();
         expect(screen.getByText('tax:reminders.worth.tax €131,512 €116,512')).toBeInTheDocument();

@@ -13,9 +13,11 @@ import { getDeploymentMode } from '../../config/deployment';
 import { User } from '../../types/domain';
 import { isErr } from '../../types/result';
 import { db, delay } from '../db';
+import { loadDemoData } from '../demoData';
 import { userRepository } from '../repositories';
 import { AuthResult, AuthSession, SignUpOptions, EmailTokenHashType, IAuthProvider, PendingSignup, SecondFactorMethod, StepUpProof, VerifyTokenHashResult } from './authTypes';
 import { evaluatePassword } from './passwordValidator';
+import { DEMO_ACCOUNT_EMAIL, DEMO_ACCOUNT_PASSWORD } from './demoAccount';
 import { vaultService } from './vaultService';
 import { totpService } from './totpService';
 import { passkeyService } from './passkeyService';
@@ -23,7 +25,8 @@ import { deviceRecognitionService, type KnownDevice } from './deviceRecognitionS
 import { auditLogService } from './auditLogService';
 import { ExistingVaultError } from './vaultTypes';
 import { appStorage } from '../storage/appStorage';
-import { PUBLIC_LANG_STORAGE_KEY, PUBLIC_THEME_STORAGE_KEY, VAULT_HEADER_KEY } from '../storage/storageKeys';
+import { getSyncedPublicLanguage, getSyncedPublicTheme } from '../storage/publicPreferencesSync';
+import { PUBLIC_THEME_STORAGE_KEY, VAULT_HEADER_KEY } from '../storage/storageKeys';
 import { getLocalVaultProvider, getSyncedStorageProvider, requireLocalPersistence } from '../storage/storageFactory';
 import { purgeLocalAccountFootprint } from '../storage/accountErasure';
 import { googleOidcService, GoogleCallbackResult, GoogleCeremonyIntent, readIdTokenEmail } from './googleOidcService';
@@ -39,25 +42,12 @@ import {
 } from '../supabase/supabaseClient';
 
 function getInitialAuthPreferences(): NonNullable<User['preferences']> {
-    const storedTheme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY);
-    const domTheme = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') : null;
-    // Light unless a dark theme was chosen (stored, or already applied to the page)
-    const validTheme = storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'night'
-        ? storedTheme
-        : (domTheme === 'dark' || domTheme === 'night' ? domTheme : 'light');
-
-    const storedLang = appStorage.getItem(PUBLIC_LANG_STORAGE_KEY);
-    const validLang = storedLang === 'fr' || storedLang === 'en'
-        ? storedLang
-        : (typeof document !== 'undefined' && document.documentElement.lang?.toLowerCase().startsWith('fr') ? 'fr' : 'en');
-
-    const currency = validLang === 'fr' ? 'EUR' : 'USD';
-
+    const language = getSyncedPublicLanguage();
     return {
-        theme: validTheme,
-        currency,
+        theme: getSyncedPublicTheme(),
+        currency: language === 'fr' ? 'EUR' : 'USD',
         notifications: true,
-        language: validLang,
+        language,
         dateFormat: 'DD/MM/YYYY',
     };
 }
@@ -410,7 +400,10 @@ export class LocalAuthProvider implements IAuthProvider {
         const cleanEmail = email.trim().toLowerCase();
 
         // 1. Demo account handling
-        if (cleanEmail === 'demo@glassfolio.com' && password === 'password') {
+        if (cleanEmail === DEMO_ACCOUNT_EMAIL && password === DEMO_ACCOUNT_PASSWORD) {
+            // First of all: without its data there is no demo, and nothing of this device may have changed
+            await loadDemoData();
+
             // Guard: ensure no Supabase session can ever sync demo data to the cloud
             getSyncedStorageProvider()?.setSupabaseSession(null);
             if (typeof localStorage !== 'undefined') {
@@ -439,12 +432,11 @@ export class LocalAuthProvider implements IAuthProvider {
 
             const existingDemo = await userRepository.getUser();
             const storedTheme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY) as NonNullable<User['preferences']>['theme'];
-            const storedLang = appStorage.getItem(PUBLIC_LANG_STORAGE_KEY) as NonNullable<User['preferences']>['language'];
 
             const demoUser: User = {
                 id: 'demo-123',
                 name: 'Thomas Martin',
-                email: 'demo@glassfolio.com',
+                email: DEMO_ACCOUNT_EMAIL,
                 avatar: '/avatars/demo-user.jpg',
                 preferences: {
                     ...getInitialAuthPreferences(),
@@ -453,7 +445,7 @@ export class LocalAuthProvider implements IAuthProvider {
                     notifications: true,
                     ...(existingDemo?.preferences || {}),
                     theme: storedTheme || existingDemo?.preferences?.theme || 'light',
-                    language: storedLang || existingDemo?.preferences?.language || 'fr',
+                    language: getSyncedPublicLanguage(),
                     fiscalProfile: {
                         familyStatus: 'married',
                         fiscalShares: 3,
@@ -964,7 +956,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
     private async resolveEmailUser(session: SupabaseAuthSession, cleanEmail: string): Promise<User> {
         const isEmailConfirmed = Boolean(session.user.email_confirmed_at);
         let user = await userRepository.getUser();
-        if (user && (user.id === 'u1' || user.email.toLowerCase() === 'demo@glassfolio.com' || (user.id !== session.user.id && user.email.toLowerCase() !== cleanEmail))) {
+        if (user && (user.id === 'u1' || user.email.toLowerCase() === DEMO_ACCOUNT_EMAIL || (user.id !== session.user.id && user.email.toLowerCase() !== cleanEmail))) {
             user = null;
         }
         if (!user) {
@@ -1213,7 +1205,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
             || (typeof metadata.picture === 'string' && metadata.picture)
             || '';
 
-        if (user && (user.id === 'u1' || user.email.toLowerCase() === 'demo@glassfolio.com' || (user.id !== session.user.id && user.email.toLowerCase() !== (session.user.email ?? '').toLowerCase()))) {
+        if (user && (user.id === 'u1' || user.email.toLowerCase() === DEMO_ACCOUNT_EMAIL || (user.id !== session.user.id && user.email.toLowerCase() !== (session.user.email ?? '').toLowerCase()))) {
             user = null;
         }
 
@@ -1291,7 +1283,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         const googleName = sbUser.user_metadata?.full_name || sbUser.user_metadata?.name || oauthEmail.split('@')[0] || 'Investor';
         const googleAvatar = sbUser.user_metadata?.avatar_url || sbUser.user_metadata?.picture || '';
 
-        if (user && (user.id === 'u1' || user.email.toLowerCase() === 'demo@glassfolio.com' || (user.id !== sbUser.id && user.email.toLowerCase() !== oauthEmail))) {
+        if (user && (user.id === 'u1' || user.email.toLowerCase() === DEMO_ACCOUNT_EMAIL || (user.id !== sbUser.id && user.email.toLowerCase() !== oauthEmail))) {
             user = null;
         }
 
@@ -1478,7 +1470,7 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
         this.checkLockout();
 
         const cleanEmail = email.trim().toLowerCase();
-        if (cleanEmail === 'demo@glassfolio.com') {
+        if (cleanEmail === DEMO_ACCOUNT_EMAIL) {
             return super.signIn(email, password);
         }
 

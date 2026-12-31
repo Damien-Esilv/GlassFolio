@@ -17,7 +17,7 @@ import type { ProfileFieldSpec } from '../../services/tax/jurisdictions/types';
 import { CURRENCY_SYMBOLS } from '../../utils/currency';
 import { TaxRegistryBadge } from '../tax/TaxRegistryBadge';
 
-interface FiscalProfileSettingsProps {
+export interface FiscalProfileSettingsProps {
     fiscalProfile: FiscalProfile | undefined;
     onSave: (next: FiscalProfile) => Promise<void>;
     savedMessage: string;
@@ -215,7 +215,7 @@ export const FiscalProfileSettings: React.FC<FiscalProfileSettingsProps> = ({ fi
             <div className="flex items-center justify-between mb-2 gap-3">
                 <div className="flex items-center gap-2">
                     <Scale size={20} className="text-brand" aria-hidden="true" />
-                    <h2 className="text-xl font-semibold text-primary">{t('tax:settings.title')}</h2>
+                    <h2 className="text-xl font-semibold text-primary">{t('settings:tabs.fiscal')}</h2>
                 </div>
                 {savedMessage && (
                     <span className="text-success text-xs font-medium flex items-center gap-1" role="status">
@@ -294,3 +294,5 @@ export const FiscalProfileSettings: React.FC<FiscalProfileSettingsProps> = ({ fi
         </div>
     );
 };
+
+export default FiscalProfileSettings;

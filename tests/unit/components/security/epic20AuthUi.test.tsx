@@ -8,7 +8,7 @@ import { EmailVerificationGate } from '../../../../src/components/security/Email
 import { PasswordResetFlow } from '../../../../src/pages/PasswordResetFlow';
 import * as authCapabilitiesModule from '../../../../src/services/security/authCapabilities';
 import { authService } from '../../../../src/services/security/authService';
-import { AuthProvider } from '../../../../src/context/AuthContext';
+import { AuthProvider } from '../../../../src/context/AuthProvider';
 
 // Initialize i18n for testing
 import '../../../../src/i18n';

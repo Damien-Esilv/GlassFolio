@@ -3,7 +3,6 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18n from '../../../../src/i18n';
-import '../../../../src/services/tax/taxI18n';
 
 const saveBlob = vi.hoisted(() => vi.fn());
 vi.mock('../../../../src/services/files/saveBlob', () => ({ saveBlob, saveText: vi.fn() }));

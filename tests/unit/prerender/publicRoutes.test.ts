@@ -11,6 +11,7 @@ import {
   languageFromPath,
   localizedPath,
 } from '../../../src/config/publicRoutes';
+import { APP_ADDRESSES, SIGNED_OUT_PAGES } from '../../../src/appPages';
 import { resolveVercelBuildTarget } from '../../../scripts/lib/vercelBuildTarget.mjs';
 
 interface HostMatch { type: string; key?: string; value: string }
@@ -174,10 +175,11 @@ describe('vercel.json serves both Vercel projects', () => {
   });
 
   it('routes every app page to the shell on the other hosts', () => {
-    const appPaths = [...read('src/App.tsx').matchAll(/path="(\/[^"*]*)/g)]
-      .map((match) => match[1])
+    // The pages by address, and what App.tsx still names itself: the sign-in, the redirections
+    const named = [...read('src/App.tsx').matchAll(/path="(\/[^"*]*)/g)].map((match) => match[1]);
+    const appPaths = [...new Set([...APP_ADDRESSES, ...Object.keys(SIGNED_OUT_PAGES), ...named])]
       .filter((path) => path !== '/' && !path.startsWith('/welcome') && !findPublicRoute(path));
-    expect(appPaths.length).toBeGreaterThan(15);
+    expect(appPaths).toEqual(expect.arrayContaining(['/login', '/signup', '/portfolio', '/cashflow/rents']));
     appPaths.forEach((path) => expect(destinationFor(path), path).toBe('/app-shell.html'));
   });
 

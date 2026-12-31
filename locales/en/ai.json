@@ -12,8 +12,7 @@
     "clearHistory": "Clear conversation",
     "close": "Close assistant",
     "openSettings": "AI & MCP Settings",
-    "emptyConversation": "Ask any question about your assets, allocations, taxes, or performance.",
-    "openButton": "AI Assistant"
+    "emptyConversation": "Ask any question about your assets, allocations, taxes, or performance."
   },
   "panel": {
     "resizeHandle": "Resize assistant panel",
@@ -346,7 +345,6 @@
     }
   },
   "settings": {
-    "tab": "AI & MCP",
     "title": "Artificial Intelligence & MCP Engine",
     "subtitle": "Configure your sovereign in-app assistant and external Model Context Protocol server.",
     "providerCard": {

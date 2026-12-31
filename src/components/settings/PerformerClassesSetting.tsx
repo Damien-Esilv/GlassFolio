@@ -53,7 +53,7 @@ export const PerformerClassesSetting: React.FC = () => {
                         >
                             <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${selected ? '' : 'opacity-40'}`} style={{ backgroundColor: config.hex }} />
                             <Icon size={14} aria-hidden="true" className={selected ? 'text-secondary' : 'opacity-60'} />
-                            {t(`portfolio:categories.${config.i18nKey}`)}
+                            {t(`common:assetClasses.${config.i18nKey}`)}
                         </button>
                     );
                 })}

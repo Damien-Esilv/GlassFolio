@@ -1,5 +1,5 @@
 /** The household of the demo account (Epic E58 — TGLA-386): the couple and two children behind its three shares. */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const vault = vi.hoisted(() => ({ real: false }));
 vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => vault.real }));
@@ -7,10 +7,13 @@ vi.mock('../../../../../src/services/db', async original => ({ ...(await origina
 import { appStorage } from '../../../../../src/services/storage/appStorage';
 import { HOUSEHOLD_STORAGE_KEY, householdService } from '../../../../../src/services/tax/household/householdService';
 import { PARTNER_ID } from '../../../../../src/services/tax/household/household';
+import { loadDemoData } from '../../../../../src/services/demoData';
 
 const lastYear = String(new Date().getUTCFullYear() - 1);
 
 describe('demo household', () => {
+    beforeAll(loadDemoData);
+
     beforeEach(() => { appStorage.removeItem(HOUSEHOLD_STORAGE_KEY); vault.real = false; });
 
     it('is a couple with two children, in France and in the United Kingdom, from the first year shown', () => {

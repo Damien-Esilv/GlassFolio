@@ -13,7 +13,6 @@ import { vaultService } from '../../../../src/services/security/vaultService';
 import { LocalAuthProvider } from '../../../../src/services/security/authService';
 import { previewManualEntry, recordManualEntry, MANUAL_ENTRY_FILE_NAME } from '../../../../src/services/import/manualEntryService';
 import { rollbackBatch, getImportHistory } from '../../../../src/services/import/importManager';
-import { transactionService } from '../../../../src/services/transactionService';
 import { getManualEntrySummaries } from '../../../../src/services/import/importHistoryGroups';
 import type { UnifiedTransaction } from '../../../../src/types/types.backend';
 
@@ -209,23 +208,6 @@ describe('manual entry summaries for the import history', () => {
 
 describe('legacy manual rows (TGLA-268)', () => {
   beforeEach(seed);
-
-  it('go through the manual entry path: each one is its own batch', async () => {
-    await transactionService.addTransactions([
-      { id: 'x', date: '2026-02-01', type: 'Buy', instrument: 'Airbus', symbol: 'AIR.PA', amount: 5, price: 140, total: 700, currency: 'EUR', source: 'AI Assistant', fees: 0, status: 'Completed' },
-    ]);
-
-    const [tx] = db.getUnifiedTransactions();
-    expect(tx.batchId).not.toBe('batch-manual');
-    expect(db.getImportBatchById(tx.batchId)?.fileName).toBe(MANUAL_ENTRY_FILE_NAME);
-  });
-
-  it('are refused when the entry form has no such operation, never recorded as a purchase', async () => {
-    const adjustment = { id: 'x', date: '2026-02-01', type: 'Adjustment' as const, instrument: 'Airbus', symbol: 'AIR.PA', amount: 5, price: 140, total: 700, currency: 'EUR', source: 'Import', fees: 0, status: 'Completed' as const };
-
-    await expect(transactionService.addTransactions([adjustment])).rejects.toThrow('invalid_kind');
-    expect(db.getUnifiedTransactions()).toHaveLength(0);
-  });
 
   it('stored by older versions under batch-manual get their own batch when the history loads', async () => {
     await recordManualEntry(buy);

@@ -7,7 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { HandCoins, Info } from 'lucide-react';
-import { cashflowPlanningService } from '../../services/cashflow/cashflowPlanningService';
+import { cashflowTaxService } from '../../services/cashflow/cashflowTaxService';
 import type { TaxItem } from '../../services/cashflow/taxItems';
 import type { FiscalProfile } from '../../types/types.backend';
 import { formatCurrency } from '../../utils/currency';
@@ -30,7 +30,7 @@ export const CashflowTaxCard: React.FC<{ year: string; profile: FiscalProfile; c
 
     useEffect(() => {
         let cancelled = false;
-        cashflowPlanningService.getTaxItems(year, profile, currency).then(value => { if (!cancelled) setResult(value); });
+        cashflowTaxService.getTaxItems(year, profile, currency).then(value => { if (!cancelled) setResult(value); });
         return () => { cancelled = true; };
     }, [year, profile, currency]);
 

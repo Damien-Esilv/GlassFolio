@@ -264,7 +264,6 @@
         }
     },
     "settings": {
-        "title": "Fiscal Profile",
         "subtitle": "These details are used to compute personalized tax estimates. They are stored locally and never shared.",
         "taxResidence": "Tax Residence",
         "taxResidenceInfo": "Country where you are tax resident: France or the United Kingdom, Scotland included. Calculations, tax years and forms follow this country.",
@@ -284,7 +283,6 @@
         "hasOpted2OP": "Opted for Barème (2OP)",
         "hasOpted2OPInfo": "Check if you have already chosen the progressive tax scale for all your capital income.",
         "saved": "Fiscal profile saved successfully",
-        "autoSaved": "Saved automatically",
         "noneOrUnspecified": "None / Unspecified",
         "requiredFields": "Required fields",
         "optionalFields": "Optional fields (improve accuracy)",
@@ -4053,11 +4051,6 @@
         "since": "Since {{date}}",
         "from": "From {{date}}",
         "named": "$t(tax:reminders.items.{{item}}.title) ({{who}})",
-        "people": {
-            "you": "you",
-            "partner": "your partner",
-            "someone": "a relative"
-        },
         "worth": {
             "saving": "Possible saving: {{saving}}",
             "savingAfter": {

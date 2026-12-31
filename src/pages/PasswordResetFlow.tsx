@@ -431,3 +431,5 @@ export const PasswordResetFlow: React.FC<PasswordResetFlowProps> = ({ initialMod
         </div>
     );
 };
+
+export default PasswordResetFlow;

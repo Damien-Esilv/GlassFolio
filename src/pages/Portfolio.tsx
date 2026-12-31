@@ -70,7 +70,7 @@ const Portfolio: React.FC = () => {
     // Category configuration dynamically generated from ASSET_CLASSES_CONFIG + dynamic fallback
     const baseCategoryConfigs = useMemo(() => ASSET_CLASSES_CONFIG.map(ac => ({
         id: ac.id,
-        name: t(`categories.${ac.i18nKey}`, { defaultValue: ac.id }),
+        name: t(`common:assetClasses.${ac.i18nKey}`, { defaultValue: ac.id }),
         icon: ac.icon,
         color: ac.color,
         bgClass: ac.bgClass
@@ -78,9 +78,9 @@ const Portfolio: React.FC = () => {
 
     const typeLabels: Record<string, string> = {};
     ASSET_CLASSES_CONFIG.forEach(ac => {
-        typeLabels[ac.id] = t(`categories.${ac.i18nKey}`, { defaultValue: ac.id });
+        typeLabels[ac.id] = t(`common:assetClasses.${ac.i18nKey}`, { defaultValue: ac.id });
     });
-    typeLabels['Other'] = t('categories.other', { defaultValue: 'Autres actifs' });
+    typeLabels['Other'] = t('common:assetClasses.other', { defaultValue: 'Autres actifs' });
 
     // Group positions by Category -> Account with base currency conversion
     const categories = useMemo(() => {
@@ -99,7 +99,7 @@ const Portfolio: React.FC = () => {
             const otherConfig = getAssetClassConfig('Other');
             allConfigs.push({
                 id: 'Other',
-                name: t(`categories.${otherConfig.i18nKey}`, { defaultValue: 'Autres actifs' }),
+                name: t(`common:assetClasses.${otherConfig.i18nKey}`, { defaultValue: 'Autres actifs' }),
                 icon: otherConfig.icon,
                 color: otherConfig.color,
                 bgClass: otherConfig.bgClass

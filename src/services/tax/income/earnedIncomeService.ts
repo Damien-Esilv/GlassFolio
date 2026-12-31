@@ -8,7 +8,7 @@
  */
 import { appStorage } from '../../storage/appStorage';
 import { delay, isRealUserVaultActive } from '../../db';
-import { buildDemoEarnedIncome } from '../../mockData.earnedIncome';
+import { demoData } from '../../demoData';
 import { cashflowService } from '../../cashflow/cashflowService';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
 import { daysOf, SELF_ID, type ReturnPeriod } from '../household/household';
@@ -86,7 +86,8 @@ const emptyStore = (): Store => ({ version: 1, lines: [], actualExpenses: {}, le
 function read(): Store {
     const raw = appStorage.getItem(EARNED_INCOME_STORAGE_KEY);
     // The demo shows sample lines until something is saved; a real vault starts empty
-    if (!raw) return isRealUserVaultActive() ? emptyStore() : { ...emptyStore(), lines: buildDemoEarnedIncome(), legacyMigrated: true };
+    const demoLines = raw || isRealUserVaultActive() ? undefined : demoData()?.buildDemoEarnedIncome();
+    if (!raw) return demoLines ? { ...emptyStore(), lines: demoLines, legacyMigrated: true } : emptyStore();
     try {
         const parsed = JSON.parse(raw) as Partial<Store>;
         return {

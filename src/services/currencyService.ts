@@ -376,3 +376,19 @@ export const currencyService = {
     return amount * (lastKnownRate(fromClean, toClean) ?? getFallbackExchangeRate(fromClean, toClean));
   }
 };
+
+/** Nothing the user waits for (an import, a list) waits longer than this for the rates: the last ones known then serve. */
+const MAX_WAIT_MS = 8_000;
+
+/** Daily rates of some currencies in another one, or undefined when they cannot be had in time. */
+export async function ratesTo(target: string, currencies: string[]): Promise<HistoricalRateLookup | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLong = new Promise<undefined>(resolve => { timer = setTimeout(() => resolve(undefined), MAX_WAIT_MS); });
+  try {
+    return await Promise.race([currencyService.getHistoricalRatesTo(target, currencies), tooLong]);
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}

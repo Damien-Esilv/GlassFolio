@@ -12,7 +12,7 @@ vi.mock('../../../../../src/services/portfolioService', () => ({ portfolioServic
 vi.mock('../../../../../src/services/liabilities/liabilityService', () => ({ liabilityService: { list: held.loans } }));
 vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
 
-import '../../../../../src/services/tax/taxI18n';
+import '../../../../../src/i18n';
 import { aiToolRegistry } from '../../../../../src/services/ai/aiToolRegistry';
 import { registerAllStandardTools } from '../../../../../src/services/ai/tools';
 import { currencyService } from '../../../../../src/services/currencyService';

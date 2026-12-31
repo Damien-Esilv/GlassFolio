@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom/vitest';
+import { APP_ADDRESSES } from '../../../src/appPages';
 import i18n from '../../../src/i18n';
 import Projection from '../../../src/pages/projection/Projection';
 import { appStorage } from '../../../src/services/storage/appStorage';
@@ -117,10 +118,8 @@ describe('<Projection /> (E43, TGLA-320, TGLA-323)', () => {
         expect(await screen.findByRole('note')).toHaveTextContent(/A PEA accepts at most .* the ceiling is reached after 6 years/);
     });
 
-    it('sits under Analyses at /analytics/projection', async () => {
-        const { readFileSync } = await import('node:fs');
-        const app = readFileSync(`${process.cwd()}/src/App.tsx`, 'utf8');
-        expect(app).toContain('path="/analytics/projection"');
-        expect(app).not.toContain('path="/projection"');
+    it('sits under Analyses at /analytics/projection', () => {
+        expect(APP_ADDRESSES).toContain('/analytics/projection');
+        expect(APP_ADDRESSES).not.toContain('/projection');
     });
 });

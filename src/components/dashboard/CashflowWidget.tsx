@@ -3,13 +3,14 @@
  * money in, money out and the savings rate, the last 6 months, the balance expected at the month end, the payments
  * and income coming up and where the money went. The narrow one: the budgets of the month, the most used first (over budget
  * on top), as on the Budgets tab. Hidden while there is no bank operation. Loaded lazily by the dashboard, with
- * its texts (the `cashflow` namespace) and services, so neither the main bundle nor the public site grows.
+ * its texts (the `cashflow` group) and services, so neither the startup nor the public site grows.
  */
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock, Target, Wallet } from 'lucide-react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
+import { loadTexts } from '../../i18n';
 import AnimatedCounter from '../AnimatedCounter';
 import { AnimatedNumber } from '../ui/AnimatedNumber';
 import { cashflowService } from '../../services/cashflow/cashflowService';
@@ -49,8 +50,8 @@ interface WidgetData {
 }
 
 async function loadWidget(currency: string): Promise<WidgetData | null> {
-    // Category names live with the cash flow texts, loaded on demand (outside the main bundle)
-    await import('../../pages/cashflow/cashflowI18n');
+    // Category names live with the texts of the cash flow pages
+    await loadTexts(['cashflow']);
     const summary = await cashflowService.getSummary({ preset: 'month', currency });
     if (summary.operationCount === 0) return null;
     const today = new Date().toISOString().slice(0, 10);

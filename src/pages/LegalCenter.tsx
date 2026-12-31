@@ -29,11 +29,11 @@ import { usePublicThemeLang } from '../hooks/usePublicThemeLang';
 type LegalTab = 'legal' | 'privacy' | 'terms' | 'cookies' | 'accessibility';
 
 const TAB_CONFIG: { id: LegalTab; icon: React.ElementType; labelKey: string }[] = [
-  { id: 'legal', icon: FileText, labelKey: 'legal:center.tabs.legal' },
-  { id: 'privacy', icon: ShieldCheck, labelKey: 'legal:center.tabs.privacy' },
-  { id: 'terms', icon: Scale, labelKey: 'legal:center.tabs.terms' },
-  { id: 'cookies', icon: Cookie, labelKey: 'legal:center.tabs.cookies' },
-  { id: 'accessibility', icon: Accessibility, labelKey: 'legal:center.tabs.accessibility' },
+  { id: 'legal', icon: FileText, labelKey: 'common:legal.legal' },
+  { id: 'privacy', icon: ShieldCheck, labelKey: 'common:legal.privacy' },
+  { id: 'terms', icon: Scale, labelKey: 'common:legal.terms' },
+  { id: 'cookies', icon: Cookie, labelKey: 'common:legal.cookies' },
+  { id: 'accessibility', icon: Accessibility, labelKey: 'common:legal.accessibility' },
 ];
 
 function resolveActiveTab(pathname: string): LegalTab {

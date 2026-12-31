@@ -52,14 +52,12 @@
         "target": "Target",
         "level": "Level",
         "xp": "XP",
-        "autoTracking": "AUTO-TRACKING"
+        "autoTracking": "AUTO-TRACKING",
+        "institutionsAndAccounts": "Institutions & accounts"
     },
     "errors": {
         "failedToLogin": "Failed to login",
         "failedToLoad": "Failed to load data. Please try again.",
-        "appCrashTitle": "Something went wrong",
-        "appCrashDescription": "This page could not be displayed, often because GlassFolio was just updated. Reload to get the latest version; your data is safe.",
-        "appCrashReload": "Reload",
         "passwordsDoNotMatch": "The new passwords do not match",
         "required": "This field is required",
         "auth": {
@@ -201,5 +199,71 @@
         "ISA": "ISA",
         "LISA": "LISA",
         "SIPP": "SIPP"
+    },
+    "preferences": {
+        "language": "Language",
+        "appearance": "Appearance",
+        "english": "English",
+        "french": "French",
+        "light": "Light",
+        "dark": "Dark",
+        "night": "Midnight Blue"
+    },
+    "consent": {
+        "title": "Privacy & GDPR Cookie Consent",
+        "description": "Anonymous, cookieless analytics load only if you agree.",
+        "acceptButton": "Accept optional analytics",
+        "refuseButton": "Refuse optional analytics",
+        "customizeLink": "Learn more"
+    },
+    "legal": {
+        "legal": "Legal Notice",
+        "privacy": "Privacy Policy",
+        "terms": "Terms of Use",
+        "cookies": "Cookies & Storage",
+        "accessibility": "Accessibility"
+    },
+    "assetClasses": {
+        "all": "All",
+        "equities": "Equities",
+        "etfs": "ETFs",
+        "crypto": "Crypto",
+        "cash": "Cash",
+        "stocks": "Stocks & Funds",
+        "other": "Other Assets",
+        "bonds": "Bonds",
+        "preciousMetals": "Precious metals",
+        "realEstate": "Real estate",
+        "collectibles": "Collectibles",
+        "vehicles": "Vehicles",
+        "privateEquity": "Unlisted"
+    },
+    "people": {
+        "you": "you",
+        "partner": "your partner",
+        "someone": "a relative"
+    },
+    "institutionCountries": {
+        "FR": "France (FR)",
+        "DE": "Germany (DE)",
+        "NL": "Netherlands (NL)",
+        "IE": "Ireland (IE)",
+        "US": "United States (US)",
+        "GB": "United Kingdom (GB)",
+        "LU": "Luxembourg (LU)",
+        "CH": "Switzerland (CH)",
+        "MT": "Malta (MT)",
+        "CY": "Cyprus (CY)",
+        "SC": "Seychelles (SC)",
+        "SG": "Singapore (SG)",
+        "OTHER": "Other foreign country",
+        "AT": "Austria (AT)",
+        "BE": "Belgium (BE)",
+        "EE": "Estonia (EE)",
+        "ES": "Spain (ES)",
+        "IT": "Italy (IT)",
+        "LT": "Lithuania (LT)",
+        "PL": "Poland (PL)",
+        "PT": "Portugal (PT)"
     }
 }

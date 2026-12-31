@@ -6,6 +6,7 @@
  * existing profile needs no migration step. `toStoredFiscalProfile` writes the new shape and keeps the flat French
  * fields in step for the pages that still read them.
  */
+import { isTaxCountry, TAX_COUNTRY_IDS, taxCountryOf } from '../../../constants/taxCountries';
 import type { FiscalProfile, FrTaxProfile, UkTaxProfile } from '../../../types';
 import { FR_PROFILE_DEFAULTS, FrTaxProfileSchema, frenchJurisdiction } from './fr/module';
 import { getTaxZoneForDepartment } from './fr/subdivisions';
@@ -24,11 +25,8 @@ const MODULES: { [K in JurisdictionId]: TaxJurisdictionModule<JurisdictionProfil
     UK: ukJurisdiction,
 };
 
-export const JURISDICTION_IDS: readonly JurisdictionId[] = ['FR', 'UK'];
-
-export function isJurisdictionId(value: unknown): value is JurisdictionId {
-    return typeof value === 'string' && (JURISDICTION_IDS as readonly string[]).includes(value);
-}
+export const JURISDICTION_IDS: readonly JurisdictionId[] = TAX_COUNTRY_IDS;
+export const isJurisdictionId: (value: unknown) => value is JurisdictionId = isTaxCountry;
 
 export function getJurisdiction<K extends JurisdictionId>(id: K): TaxJurisdictionModule<JurisdictionProfiles[K]> {
     return MODULES[id];
@@ -61,8 +59,7 @@ function pickValid<T extends object>(schema: { safeParse(value: unknown): { succ
 
 export function normalizeFiscalProfile(profile: FiscalProfile | undefined): NormalizedFiscalProfile {
     const stored = profile ?? {};
-    const legacyCountry = stored.taxResidenceCountries?.[0];
-    const jurisdiction = isJurisdictionId(stored.jurisdiction) ? stored.jurisdiction : isJurisdictionId(legacyCountry) ? legacyCountry : null;
+    const jurisdiction = taxCountryOf(stored);
     const legacyFr: Partial<FrTaxProfile> = {
         familyStatus: stored.familyStatus,
         fiscalShares: stored.fiscalShares,

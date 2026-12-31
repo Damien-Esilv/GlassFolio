@@ -9,7 +9,7 @@
  * Personal keys omit `userId` / `userSecret` (docs.snaptrade.com/docs/personal-api-key).
  */
 import { wrapperNamed } from '../../../constants/accountKinds';
-import { z } from 'zod';
+import { z } from '../../../config/zodRuntime';
 import type { InstrumentType, TransactionSubType, TransactionType } from '../../../types/types.backend';
 import type { ExternalAccount, NormalizedActivity, NormalizedHolding } from '../../../types/connections';
 import { numberEndingOf } from '../../../utils/accountNumber';

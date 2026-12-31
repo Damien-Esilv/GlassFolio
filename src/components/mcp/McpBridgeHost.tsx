@@ -4,6 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { aiSettingsService } from '../../services/ai/aiSettingsService';
 import { aiToolRegistry } from '../../services/ai/aiToolRegistry';
 import { guardrailsService } from '../../services/ai/guardrailsService';
+// An AI client can call before the assistant was ever opened
+import '../../services/ai/tools';
 import { vaultService } from '../../services/security/vaultService';
 import { McpBridgeClient } from '../../services/mcpBridge/mcpBridgeClient';
 import { createMcpBridgeExecutor } from '../../services/mcpBridge/mcpBridgeExecutor';
@@ -107,3 +109,5 @@ export const McpBridgeHost: React.FC = () => {
     </div>
   );
 };
+
+export default McpBridgeHost;

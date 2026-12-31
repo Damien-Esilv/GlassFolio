@@ -126,9 +126,8 @@ export function setSyncedPublicTheme(theme: string): void {
  * 1. URL bootstrap query param (?lang=...)
  * 2. Shared root-domain cookie (.glassfolio.dev)
  * 3. Local browser storage (appStorage gf_public_lang)
- * 4. Document html lang attribute
- * 5. Browser navigator language
- * 6. Safe default: 'en'
+ * 4. Browser language, on a first visit (the static page is always written in the default one)
+ * 5. Safe default: 'en'
  */
 export function getSyncedPublicLanguage(): SupportedLanguage {
   if (typeof window !== 'undefined' && window.location) {
@@ -156,19 +155,8 @@ export function getSyncedPublicLanguage(): SupportedLanguage {
     return storedLang;
   }
 
-  if (typeof document !== 'undefined' && document.documentElement.lang) {
-    const docLang = document.documentElement.lang.toLowerCase();
-    if (docLang.startsWith('fr')) return 'fr';
-    if (docLang.startsWith('en')) return 'en';
-  }
-
-  if (typeof navigator !== 'undefined' && navigator.language) {
-    if (navigator.language.toLowerCase().startsWith('fr')) {
-      return 'fr';
-    }
-  }
-
-  return 'en';
+  const browserLang = typeof navigator === 'undefined' ? undefined : navigator.language?.slice(0, 2).toLowerCase();
+  return isSupportedLanguage(browserLang) ? browserLang : 'en';
 }
 
 /**

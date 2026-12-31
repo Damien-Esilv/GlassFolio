@@ -50,7 +50,7 @@ export const HeroPreview: React.FC = () => {
             return (
               <li key={type} className="space-y-1.5">
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <AssetClassLabel type={type} label={t(`portfolio:categories.${config.i18nKey}`)} className="text-secondary" />
+                  <AssetClassLabel type={type} label={t(`common:assetClasses.${config.i18nKey}`)} className="text-secondary" />
                   <span className="font-mono text-xs text-primary tabular-nums">{percent(share)}</span>
                 </div>
                 <div className="h-1 rounded-full bg-subtle overflow-hidden" aria-hidden="true">

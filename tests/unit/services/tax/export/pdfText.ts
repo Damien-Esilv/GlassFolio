@@ -1,19 +1,19 @@
 /** Real texts in, a real PDF out: what the tests of the documents share. */
 import i18next, { type i18n as I18n } from 'i18next';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import enCommon from '../../../../../locales/en/common.json';
 import enEstate from '../../../../../locales/en/estate.json';
 import enTax from '../../../../../locales/en/tax.json';
-import enTransactions from '../../../../../locales/en/transactions.json';
+import frCommon from '../../../../../locales/fr/common.json';
 import frEstate from '../../../../../locales/fr/estate.json';
 import frTax from '../../../../../locales/fr/tax.json';
-import frTransactions from '../../../../../locales/fr/transactions.json';
 
 /** The app's own words, in one language */
 export async function translator(language: 'fr' | 'en'): Promise<I18n> {
     const instance = i18next.createInstance();
     await instance.init({
         lng: language, interpolation: { escapeValue: false },
-        resources: { fr: { tax: frTax, transactions: frTransactions, estate: frEstate }, en: { tax: enTax, transactions: enTransactions, estate: enEstate } },
+        resources: { fr: { common: frCommon, tax: frTax, estate: frEstate }, en: { common: enCommon, tax: enTax, estate: enEstate } },
     });
     return instance;
 }

@@ -6,7 +6,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import '../../../src/pages/cashflow/cashflowI18n';
+import '../../../src/i18n';
 import type { RentedAsset } from '../../../src/services/portfolio/rentService';
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), decide: vi.fn(), markVacant: vi.fn(), linkToAsset: vi.fn(), loans: vi.fn(), refreshData: vi.fn() }));

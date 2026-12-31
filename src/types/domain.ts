@@ -148,13 +148,6 @@ export interface AlertRule {
   lastTriggeredAt?: string;
 }
 
-export interface ReportCard {
-  id: string;
-  title: string;
-  description: string;
-  imageUrl?: string;
-  color: string;
-}
 
 export interface LinkedAsset {
   type: 'asset' | 'class' | 'group';

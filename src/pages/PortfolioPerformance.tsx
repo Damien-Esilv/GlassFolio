@@ -760,7 +760,7 @@ const PortfolioPerformance: React.FC = () => {
                      allLabel={t('reports:performance.globalPortfolio')}
                      options={ASSET_CLASSES.map(cls => {
                         const config = ASSET_CLASSES_CONFIG.find(c => c.id === cls);
-                        return { id: cls, label: config ? t(`portfolio:categories.${config.i18nKey}`) : cls, color: getItemColor(cls) };
+                        return { id: cls, label: config ? t(`common:assetClasses.${config.i18nKey}`) : cls, color: getItemColor(cls) };
                      })}
                      selected={selectedInternalCategories}
                      onChange={next => setSelectedCompareItems(next.length > 0 ? [...next, ...selectedReferenceAssets] : ['All', ...selectedReferenceAssets])}
@@ -976,7 +976,7 @@ const PortfolioPerformance: React.FC = () => {
                                  const displayName = isAll 
                                     ? t('reports:performance.globalPortfolio') 
                                     : (ASSET_CLASSES_CONFIG.find(c => c.id === item) 
-                                         ? t(`portfolio:categories.${ASSET_CLASSES_CONFIG.find(c => c.id === item)?.i18nKey}`) 
+                                         ? t(`common:assetClasses.${ASSET_CLASSES_CONFIG.find(c => c.id === item)?.i18nKey}`) 
                                          : item);
 
                                  return (
@@ -1108,7 +1108,7 @@ const PortfolioPerformance: React.FC = () => {
                                  const displayName = isAll 
                                     ? t('reports:performance.globalPortfolio') 
                                     : (ASSET_CLASSES_CONFIG.find(c => c.id === item) 
-                                         ? t(`portfolio:categories.${ASSET_CLASSES_CONFIG.find(c => c.id === item)?.i18nKey}`) 
+                                         ? t(`common:assetClasses.${ASSET_CLASSES_CONFIG.find(c => c.id === item)?.i18nKey}`) 
                                          : item);
 
                                  return (

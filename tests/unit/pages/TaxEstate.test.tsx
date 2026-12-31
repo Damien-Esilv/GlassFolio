@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '../../../src/i18n';
-import '../../../src/services/tax/taxI18n';
 
 const auth = vi.hoisted(() => ({ profile: {} as object }));
 const portfolio = vi.hoisted(() => ({ positions: vi.fn(), loans: vi.fn() }));

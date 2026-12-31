@@ -11,12 +11,13 @@ import { noticeReasonText, noticeRemedyText } from '../../tax/notice/noticeText'
 import { noticeService } from '../../tax/notice/noticeService';
 import type { AIToolDefinition } from '../types';
 import { isFailure, NO_PROFILE_HELP, targetYear } from './declarationTools';
-import { TAX_YEAR_HELP, translator, type ToolFailure } from './fiscalTools';
+import { TAX_TEXTS, TAX_YEAR_HELP, translator, type ToolFailure } from './fiscalTools';
 
 type CompareNoticeParams = NoticeFigures & { taxYear?: string };
 
 export const compareTaxNoticeTool: AIToolDefinition<CompareNoticeParams, Record<string, unknown> | ToolFailure> = {
   name: 'compare_tax_notice',
+  texts: TAX_TEXTS,
   description:
     `Compare the official tax calculation the user received (avis d'impôt in France, SA302 or P800 in the UK) with the app's own: each line side by side, what explains a gap, and what can still be corrected, until when. Figures given here are only compared, never saved; without any, the notice saved in GlassFolio is used. Copy the figures from the document, never guess them. The app estimates: the official document stands until it is corrected. ${NO_PROFILE_HELP} "notice_missing" means no figure was given and no notice is saved; "income_missing" means the year's income is not in the app yet.`,
   parameters: {

@@ -4,6 +4,7 @@
  *  - `local`: LocalVaultStorageProvider — the local server volume is the source of truth for the
  *    vault and user data (Epic E33); it falls back to browser storage when no vault API exists.
  *  - `cloud`: browser storage, replicated to Supabase by SyncedBackingStorageProvider.
+ *  - the public site: browser storage alone, for the visitor's own choices (theme, language, consent).
  *
  * Data is end-to-end encrypted above this layer (EncryptedStorageProvider), so the backing store
  * only ever sees ciphertext for sensitive keys once a vault exists.
@@ -18,8 +19,10 @@ let syncedProviderInstance: SyncedBackingStorageProvider | null = null;
 let localVaultInstance: LocalVaultStorageProvider | null = null;
 
 export const createBackingStorage = (mode: DeploymentMode): IStorageProvider => {
+    const browser = new LocalStorageProvider();
+    // Known when the site is built: the code of the two others is then left out of its files
+    if (import.meta.env.VITE_APP_TARGET === 'showcase') return browser;
     if (!syncedProviderInstance) {
-        const browser = new LocalStorageProvider();
         if (mode === 'local') localVaultInstance = new LocalVaultStorageProvider(browser);
         syncedProviderInstance = new SyncedBackingStorageProvider(localVaultInstance ?? browser, mode);
     }

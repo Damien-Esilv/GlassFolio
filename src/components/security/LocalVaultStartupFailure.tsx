@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-// Standalone entry: the app (and its i18n bootstrap) has not been loaded when this screen shows.
-import '../../i18n';
 import { bootstrapLocalPersistence } from '../../services/storage/localPersistenceBootstrap';
 import { LocalVaultUnavailableScreen } from './LocalVaultUnavailableScreen';
 

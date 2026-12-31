@@ -52,7 +52,7 @@ export const THEME_REWARDS: ThemeReward[] = [
     {
         id: 'theme_light',
         themeKey: 'light',
-        nameKey: 'settings:preferences.light',
+        nameKey: 'common:preferences.light',
         requiredLevel: 1,
         unlocked: true,
         previewColors: THEME_PREVIEW_COLORS
@@ -60,7 +60,7 @@ export const THEME_REWARDS: ThemeReward[] = [
     {
         id: 'theme_night',
         themeKey: 'night',
-        nameKey: 'settings:preferences.night',
+        nameKey: 'common:preferences.night',
         requiredLevel: 1,
         unlocked: true,
         previewColors: THEME_PREVIEW_COLORS
@@ -68,7 +68,7 @@ export const THEME_REWARDS: ThemeReward[] = [
     {
         id: 'theme_dark',
         themeKey: 'dark',
-        nameKey: 'settings:preferences.dark',
+        nameKey: 'common:preferences.dark',
         requiredLevel: 2,
         unlocked: false,
         previewColors: THEME_PREVIEW_COLORS

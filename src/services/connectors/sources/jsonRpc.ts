@@ -2,7 +2,7 @@
  * Minimal JSON-RPC batch client for the public blockchain endpoints (TGLA-221). One HTTP request per
  * chain; any error fails the whole batch, so a wallet is never reconciled from a partial answer.
  */
-import { z } from 'zod';
+import { z } from '../../../config/zodRuntime';
 import { ConnectorError, errorCodeForStatus } from '../types';
 
 const REQUEST_TIMEOUT_MS = 10_000;

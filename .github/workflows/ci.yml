@@ -307,6 +307,8 @@ jobs:
 
   # ═══════════════════════════════════════════════════════════════════════════
   # GATE 5 — Production Builds & Bundle Budgets
+  #   Each split build also has a limit on what is downloaded before the first screen, and
+  #   must leave out the home page of the other product (scripts/check-startup-weight.mjs).
   #   local / cloud-app / showcase: the split builds (Docker + per-domain targets)
   #   vercel-parity: the exact unified build Vercel ships to glassfolio.dev and
   #                  app.glassfolio.dev (`npm run build` with the cloud env)
@@ -390,8 +392,10 @@ jobs:
             # 7680 -> 8128: estates in both countries (E60, TGLA-429..442): who inherits, the tax, the ways to pay less,
             #               the plan and its dates. 190 KB load with the page (137 KB of EN/FR texts), 71 KB are the
             #               sourced figures of six tax years; the Mac measures 8088 KB
-            limit_kb: 8128
-            landing: absent
+            # 8128 -> 8064: counted in bytes from now on, no longer in 4 KB disk blocks: each page, its code and its
+            #               texts are files of their own (60 -> 242, TGLA-443), which adds no weight. What decides how
+            #               fast the app opens has its own limit (npm run check:startup). The Mac measures 7968 KB
+            limit_kb: 8064
             smoke: false
           - label: cloud-app
             build_cmd: npm run build:app
@@ -463,8 +467,10 @@ jobs:
             # 7680 -> 8128: estates in both countries (E60, TGLA-429..442): who inherits, the tax, the ways to pay less,
             #               the plan and its dates. 190 KB load with the page (137 KB of EN/FR texts), 71 KB are the
             #               sourced figures of six tax years; the Mac measures 8088 KB
-            limit_kb: 8128
-            landing: absent
+            # 8128 -> 8064: counted in bytes from now on, no longer in 4 KB disk blocks: each page, its code and its
+            #               texts are files of their own (60 -> 242, TGLA-443), which adds no weight. What decides how
+            #               fast the app opens has its own limit (npm run check:startup). The Mac measures 7968 KB
+            limit_kb: 8064
             smoke: false
           - label: showcase
             build_cmd: npm run build:showcase
@@ -503,8 +509,10 @@ jobs:
             # 2304 -> 2336: the MCP docs list the nine tools of the rents and of the tax year (E57, E62): CI measured
             #               2308 KB
             # 2336 -> 2368: the MCP docs list the three tools of an estate (E60, TGLA-436): the Mac measures 2324 KB
-            limit_kb: 2368
-            landing: present
+            # 2368 -> 2528: counted in bytes from now on, no longer in 4 KB disk blocks (TGLA-443). Each group of texts
+            #               is a file of its own, downloaded by the page that shows it: those of the app come along
+            #               in the folder, and no visitor of the site downloads them. The Mac measures 2460 KB
+            limit_kb: 2528
             smoke: false
           - label: vercel-parity
             build_cmd: GLASSFOLIO_BUILD_TARGET=showcase npm run build:vercel
@@ -543,8 +551,10 @@ jobs:
             # 2304 -> 2336: same reason as the showcase build (E59, TGLA-393, TGLA-394)
             # 2336 -> 2368: accessibility mode (E64, TGLA-423, TGLA-426): its display rules, EN/FR texts and two tools
             #               in the MCP docs, 16 KB over develop: CI measured 2340 KB
-            limit_kb: 2368
-            landing: present
+            # 2368 -> 2528: counted in bytes from now on, no longer in 4 KB disk blocks (TGLA-443). Each group of texts
+            #               is a file of its own, downloaded by the page that shows it: those of the app come along
+            #               in the folder, and no visitor of the site downloads them. The Mac measures 2460 KB
+            limit_kb: 2528
             smoke: true
     steps:
       - name: Checkout
@@ -558,20 +568,26 @@ jobs:
       - name: Build production bundle (${{ matrix.label }})
         run: ${{ matrix.build_cmd }}
 
-      - name: Check bundle budget and Landing chunk expectation
+      # What decides how fast the app opens. The parity build has the same code as the showcase
+      - name: Check the weight of the first screen
+        if: ${{ matrix.label != 'vercel-parity' }}
+        run: npm run check:startup -- ${{ matrix.label }}
+
+      # A simple guard rail on everything that is published
+      - name: Check bundle budget
         env:
           LABEL: ${{ matrix.label }}
           LIMIT_KB: ${{ matrix.limit_kb }}
           # 1024 -> 2304: the French screenshots are served too (the French site asked for them and got a 404), and each
           #               language gains cash flow, Sankey and connections (11 per language, ~800 KB each, TGLA-264)
           SCREENSHOTS_LIMIT_KB: 2304
-          LANDING: ${{ matrix.landing }}
         run: |
+          kb() { find "$@" -type f -exec cat {} + 2>/dev/null | wc -c | awk '{ print int($1 / 1024) }'; }
           # Code and product screenshots are budgeted separately: images must not hide code growth.
-          SCREENSHOTS_KB=$( [ -d dist/screenshots ] && du -sk dist/screenshots | cut -f1 || echo 0 )
+          SCREENSHOTS_KB=$(kb dist/screenshots)
           # Prerendered HTML holds page text, not code
-          PRERENDER_KB=$( [ -d dist/_p ] && du -sk dist/_p dist/404.html | cut -f1 | paste -sd+ - | bc || echo 0 )
-          BUNDLE_SIZE=$(( $(du -sk dist/ | cut -f1) - SCREENSHOTS_KB - PRERENDER_KB ))
+          PRERENDER_KB=$(kb dist/_p dist/404.html)
+          BUNDLE_SIZE=$(( $(kb dist) - SCREENSHOTS_KB - PRERENDER_KB ))
           echo "${LABEL} bundle size: ${BUNDLE_SIZE}KB (limit ${LIMIT_KB}KB), screenshots: ${SCREENSHOTS_KB}KB (limit ${SCREENSHOTS_LIMIT_KB}KB)"
           if [ "$BUNDLE_SIZE" -gt "$LIMIT_KB" ]; then
             echo "::error::${LABEL} bundle size ${BUNDLE_SIZE}KB exceeds the ${LIMIT_KB}KB limit"
@@ -580,19 +596,6 @@ jobs:
           if [ "$SCREENSHOTS_KB" -gt "$SCREENSHOTS_LIMIT_KB" ]; then
             echo "::error::${LABEL} screenshots weigh ${SCREENSHOTS_KB}KB, over the ${SCREENSHOTS_LIMIT_KB}KB limit (npm run screenshots)"
             exit 1
-          fi
-          if [ "$LANDING" = "absent" ]; then
-            if ls dist/assets/Landing-*.js 1> /dev/null 2>&1; then
-              echo "::error::Landing chunk was unexpectedly bundled into the ${LABEL} build!"
-              exit 1
-            fi
-            echo "✅ ${LABEL} build verified: zero showcase assets bundled."
-          else
-            if ! ls dist/assets/Landing-*.js 1> /dev/null 2>&1; then
-              echo "::error::Landing chunk missing from the ${LABEL} build!"
-              exit 1
-            fi
-            echo "✅ ${LABEL} build verified: showcase chunk emitted."
           fi
 
       # The Vercel layout has no dist/index.html (vercel.json rewrites to these files): check they

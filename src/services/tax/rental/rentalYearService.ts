@@ -2,7 +2,7 @@
  * Let properties year by year (Epic E58 — TGLA-381), kept encrypted in `glassfolio_rental_income`: one record per
  * property and tax year, whose figures come from a statement, the bank, the loan or the user.
  */
-import { buildDemoRentals } from '../../mockData.rentals';
+import { demoData } from '../../demoData';
 import { yearRecordService, type YearRecordInput } from '../yearRecordService';
 import { RENTAL_FIELDS, RENTAL_KINDS, type RentalYear } from './rentalYear';
 
@@ -15,7 +15,7 @@ const records = yearRecordService<RentalYear>({
     kinds: RENTAL_KINDS,
     kindsOf: module => module.rentalKinds,
     fieldsOf: () => RENTAL_FIELDS,
-    demo: buildDemoRentals,
+    demo: () => demoData()?.buildDemoRentals(),
 });
 
 export const rentalYearService = {

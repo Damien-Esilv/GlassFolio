@@ -6,7 +6,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Landmark, Plus, Trash2, TrendingDown, X } from 'lucide-react';
-import './liabilitiesI18n';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { THEME_INTENT } from '../../constants/themeTokens';

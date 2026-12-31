@@ -2,11 +2,11 @@ import { useState, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { loadTexts } from '../i18n';
 import { trackPublicEvent } from '../services/consentService';
 import { getAppTarget, getAppUrl, buildAppDestinationUrl } from '../config/deployment';
-import { appStorage } from '../services/storage/appStorage';
-import { PUBLIC_LANG_STORAGE_KEY, PUBLIC_THEME_STORAGE_KEY } from '../services/storage/storageKeys';
-import { mapAuthErrorMessage } from '../services/security/authErrorMapper';
+import { orReload } from '../services/storage/chunkReload';
+import { getSyncedPublicLanguage, getSyncedPublicTheme } from '../services/storage/publicPreferencesSync';
 import { DEMO_ACCOUNT_EMAIL, DEMO_ACCOUNT_PASSWORD } from '../services/security/demoAccount';
 
 export interface UseDemoAccessResult {
@@ -37,8 +37,8 @@ export function useDemoAccess(): UseDemoAccessResult {
       try {
         const appTarget = getAppTarget();
         const appUrl = getAppUrl();
-        const theme = appStorage.getItem(PUBLIC_THEME_STORAGE_KEY) || 'light';
-        const lang = appStorage.getItem(PUBLIC_LANG_STORAGE_KEY) || 'en';
+        const theme = getSyncedPublicTheme();
+        const lang = getSyncedPublicLanguage();
 
         // 1. Cross-subdomain redirection (production apex -> app subdomain)
         if (appTarget === 'showcase' || appUrl) {
@@ -67,7 +67,9 @@ export function useDemoAccess(): UseDemoAccessResult {
         // Stays "launching" on success: the navigation may commit after this render, and the login
         // page signs out a demo session it sees while no demo is launching (it did so right here).
       } catch (err: unknown) {
-        setDemoError(mapAuthErrorMessage(err, t, 'auth:login.failedToLogin'));
+        // The public site never signs in by itself: it starts without the wording of these errors
+        const wording = await Promise.all([import('../services/security/authErrorMapper').then(orReload), loadTexts(['auth', 'security'])]).catch(() => null);
+        setDemoError(wording ? wording[0].mapAuthErrorMessage(err, t, 'auth:login.failedToLogin') : t('common:errors.failedToLogin'));
         setIsLaunchingDemo(false);
       }
     },

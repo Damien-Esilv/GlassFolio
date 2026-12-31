@@ -29,7 +29,8 @@
         "proPlan": "Plan Pro",
         "profileAndAccount": "Profil & Compte",
         "preferences": "Paramètres",
-        "localVaultBadge": "Coffre local chiffré"
+        "localVaultBadge": "Coffre local chiffré",
+        "assistant": "Assistant IA"
     },
     "brandName": "GlassFolio",
     "collapseSidebar": "Réduire le menu latéral",

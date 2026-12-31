@@ -1,25 +1,29 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Transaction, Position, Alert, AlertRule, AlertRuleMetric, FinancialGoal, Achievement, AssetGroup, GamificationQuest, XpEvent } from '../types';
 import { useAuth } from './AuthContext';
 import { transactionService } from '../services/transactionService';
 import { portfolioService } from '../services/portfolioService';
-import { alertService } from '../services/alertService';
+import { alertService, type EvaluateAlertsParams } from '../services/alertService';
 import { goalService } from '../services/goalService';
 import { achievementService } from '../services/achievementService';
 import { gamificationService } from '../services/gamificationService';
 import { getLastPriceFetchTime, clearPriceCache, expirePriceCache } from '../services/priceService';
 import { currencyService } from '../services/currencyService';
 import { releaseAnnouncementService } from '../services/releaseAnnouncementService';
+import { whenScreenIsDrawn } from '../services/pagePreloading';
 import { db } from '../services/db';
 import CelebrationModal, { CelebrationData } from '../components/CelebrationModal';
 import { isDemoAccount } from '../services/security/demoAccount';
 import { ALERTS_CHANGED_EVENT, type AlertsChangedDetail } from '../services/security/securityAlerts';
+import { alertTextGroups } from '../utils/alertText';
+import i18n, { loadTexts } from '../i18n';
 
 interface DataContextType {
   transactions: Transaction[];
   positions: Position[];
   alerts: Alert[];
+  /** The stored alerts are still being read: an empty list says nothing yet */
+  isLoadingAlerts: boolean;
   unreadAlertsCount: number;
   alertRules: AlertRule[];
   activeToasts: Alert[];
@@ -36,7 +40,6 @@ interface DataContextType {
   lastPriceRefresh: string | null;
   /** Force-clears the price cache and triggers a fresh fetch on next data load. */
   forceRefreshPrices: () => Promise<void>;
-  addTransactions: (newTxs: Transaction[]) => Promise<void>;
   saveGoal: (goal: FinancialGoal | Omit<FinancialGoal, 'id'>) => Promise<void>;
   deleteGoal: (id: string) => Promise<void>;
   toggleGoalPin: (id: string) => Promise<void>;
@@ -57,23 +60,24 @@ interface DataContextType {
   dismissCelebration: () => void;
   triggerCelebration: (data: CelebrationData) => void;
   refreshData: () => Promise<void>;
-  /** Reset all data to seed/mock data (wipes localStorage). Useful for dev/testing. */
-  resetToSeedData: () => Promise<void>;
   /** Wipes all account financial & gamification data back to zero while keeping the user account active. */
   resetAccountDataToZero: () => Promise<void>;
 }
+
+const NO_ALERTS: Alert[] = [];
 
 const DataContext = createContext<DataContextType>({} as DataContextType);
 
 export const useData = () => useContext(DataContext);
 
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { t } = useTranslation();
   const { user, updateProfile } = useAuth();
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [positions, setPositions] = useState<Position[]>([]);
-  const [alerts, setAlerts] = useState<Alert[]>([]);
+  /** null until they are read */
+  const [readAlerts, setAlerts] = useState<Alert[] | null>(null);
+  const alerts = readAlerts ?? NO_ALERTS;
   const [alertRules, setAlertRules] = useState<AlertRule[]>([]);
   const [activeToasts, setActiveToasts] = useState<Alert[]>([]);
   const [goals, setGoals] = useState<FinancialGoal[]>([]);
@@ -104,12 +108,49 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateProfileRef = useRef(updateProfile);
   updateProfileRef.current = updateProfile;
 
+  /** Counts the lists of alerts read: the words of an older one can arrive after a newer one */
+  const alertsRead = useRef(0);
+  /** Counts the loads of the data: the alerts of an older one are given up */
+  const loads = useRef(0);
+
+  /** Shows a list of alerts, and a toast for the new ones, once their words are there. */
+  const showAlerts = useCallback(async (read: Promise<Alert[]>, created: readonly Alert[] = []): Promise<void> => {
+    const owner = userRef.current?.id;
+    const list = await read;
+    const order = ++alertsRead.current;
+    // Offline, an alert says what is stored in it
+    await loadTexts(alertTextGroups(list)).catch(() => undefined);
+    if (userRef.current?.id !== owner) return;
+    if (order === alertsRead.current) setAlerts(list);
+    const prefs = userRef.current?.preferences;
+    if (created.length > 0 && prefs?.notifications !== false && prefs?.notificationPreferences?.inAppToasts !== false) {
+      setActiveToasts(prev => [...created, ...prev.filter(toast => !created.some(({ id }) => id === toast.id))].slice(0, 3));
+    }
+  }, []);
+
+  /** Works out the alerts (Multi-Domain Engine), on values in the base currency. */
+  const checkAlerts = useCallback(async (data: Pick<EvaluateAlertsParams, 'positions' | 'goals' | 'quests' | 'preferences' | 'stillWanted'>): Promise<void> => {
+    const baseCurr = data.preferences?.currency || 'EUR';
+    const rates = await currencyService.getExchangeRates([...new Set(data.positions.map(p => p.currency || 'EUR'))], baseCurr);
+    const positions = data.positions.map(p => ({
+      ...p,
+      marketValue: currencyService.convertAmount(p.marketValue || 0, p.currency || 'EUR', baseCurr, rates),
+    }));
+    const result = await alertService.evaluateSmartAlerts({
+      ...data,
+      positions,
+      totalPortfolioValue: positions.reduce((sum, p) => sum + p.marketValue, 0),
+    });
+    if (result) await showAlerts(Promise.resolve(result.allAlerts), result.newAlerts);
+  }, [showAlerts]);
+
   const refreshData = useCallback(async () => {
     const currentUser = userRef.current;
+    const load = ++loads.current;
     if (!currentUser) {
       setTransactions([]);
       setPositions([]);
-      setAlerts([]);
+      setAlerts(null);
       setAlertRules([]);
       setGoals([]);
       setAchievements([]);
@@ -130,16 +171,20 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch (releaseError) {
         console.warn('Release announcement check failed', releaseError);
       }
+      // The code and the words of the alerts leave the network to the page: they come once it is drawn
+      whenScreenIsDrawn().then(() => showAlerts(alertService.getAlerts())).catch(alertsError => {
+        console.warn('Alerts could not be read', alertsError);
+        setAlerts(shown => shown ?? []);
+      });
       // Goals and achievements read the stored positions on their own: they must be up to date first (TGLA-375)
       try {
         await portfolioService.refreshOutdatedPositions();
       } catch (positionsError) {
         console.warn('Positions refresh failed', positionsError);
       }
-      const [txs, pos, alrts, rules, gls, achData, grps, activeQuests, pinned, events] = await Promise.all([
+      const [txs, pos, rules, gls, achData, grps, activeQuests, pinned, events] = await Promise.all([
         transactionService.getTransactions(),
         portfolioService.getPositions(),
-        alertService.getAlerts(),
         alertService.getAlertRules(),
         goalService.getGoals(baseCurr),
         achievementService.getAchievements(),
@@ -159,29 +204,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setXpEvents(events);
       setPinnedBadges(pinned);
 
-      // Evaluate Smart Alerts (Multi-Domain Engine), on values in the base currency
-      const rates = await currencyService.getExchangeRates([...new Set(pos.map(p => p.currency || 'EUR'))], baseCurr);
-      const positionsInBase = pos.map(p => ({
-        ...p,
-        marketValue: currencyService.convertAmount(p.marketValue || 0, p.currency || 'EUR', baseCurr, rates),
-      }));
-      const totalPortfolioValue = positionsInBase.reduce((sum, p) => sum + p.marketValue, 0);
-      const evalResult = await alertService.evaluateSmartAlerts({
-        positions: positionsInBase,
-        totalPortfolioValue,
-        preferences: currentUser?.preferences,
-        goals: gls,
-        quests: activeQuests,
-      });
+      setLastPriceRefresh(getLastPriceFetchTime());
+      setIsLoading(false);
 
-      setAlerts(evalResult.allAlerts);
-
-      // Trigger toasts if fresh alerts detected and toasts not disabled in preferences
-      const notifPrefs = currentUser?.preferences?.notificationPreferences;
-      const toastsEnabled = currentUser?.preferences?.notifications !== false && notifPrefs?.inAppToasts !== false;
-      if (evalResult.newAlerts.length > 0 && toastsEnabled) {
-        setActiveToasts(prev => [...evalResult.newAlerts, ...prev].slice(0, 3));
-      }
+      whenScreenIsDrawn()
+        .then(() => checkAlerts({ positions: pos, goals: gls, quests: activeQuests, preferences: currentUser.preferences, stillWanted: () => load === loads.current }))
+        .catch(alertsError => console.warn('Alerts could not be worked out', alertsError));
 
       // Update XP if gained (Game Engine Logic)
       if (currentUser && achData.xpGained > 0) {
@@ -203,7 +231,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (newLevel > oldLevel) {
             setActiveCelebration({
               type: 'level_up',
-              title: t('gamification:celebration.levelUp'),
+              title: i18n.t('gamification:celebration.levelUp'),
               level: newLevel,
               xpGained: achData.xpGained
             });
@@ -221,16 +249,13 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      // Update price refresh timestamp after positions are loaded
-      setLastPriceRefresh(getLastPriceFetchTime());
-
     } catch (err) {
       console.error("Failed to fetch data", err);
-      setError(t('common:errors.failedToLoad'));
+      setError(i18n.t('common:errors.failedToLoad'));
     } finally {
       setIsLoading(false);
     }
-  }, [user?.id, t]);
+  }, [user?.id, showAlerts, checkAlerts]);
 
   /** Asks every market price again (the fallbacks stay) and reloads the data. */
   const forceRefreshPrices = useCallback(async () => {
@@ -260,21 +285,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const onAlertsChanged = (event: Event) => {
       const created = (event as CustomEvent<AlertsChangedDetail>).detail?.created ?? [];
-      void alertService.getAlerts().then(setAlerts).catch(() => undefined);
-      const prefs = userRef.current?.preferences;
-      const toastsEnabled = prefs?.notifications !== false && prefs?.notificationPreferences?.inAppToasts !== false;
-      if (created.length > 0 && toastsEnabled) {
-        setActiveToasts(prev => [...created, ...prev.filter(toast => !created.some(alert => alert.id === toast.id))].slice(0, 3));
-      }
+      showAlerts(alertService.getAlerts(), created).catch(() => undefined);
     };
     window.addEventListener(ALERTS_CHANGED_EVENT, onAlertsChanged);
     return () => window.removeEventListener(ALERTS_CHANGED_EVENT, onAlertsChanged);
-  }, []);
-
-  const addTransactions = useCallback(async (newTxs: Transaction[]) => {
-    await transactionService.addTransactions(newTxs);
-    await refreshData();
-  }, [refreshData]);
+  }, [showAlerts]);
 
   const saveGoal = useCallback(async (goal: FinancialGoal | Omit<FinancialGoal, 'id'>) => {
     await goalService.saveGoal(goal);
@@ -337,41 +352,26 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (newLevel > oldLevel) {
         setActiveCelebration({
           type: 'level_up',
-          title: t('gamification:celebration.levelUp'),
+          title: i18n.t('gamification:celebration.levelUp'),
           level: newLevel,
           xpGained: res.xpReward
         });
       } else {
         setActiveCelebration({
           type: 'rank',
-          title: t('gamification:celebration.xpGained', { xp: res.xpReward }),
-          subtitle: t('gamification:celebration.questDone'),
+          title: i18n.t('gamification:celebration.xpGained', { xp: res.xpReward }),
+          subtitle: i18n.t('gamification:celebration.questDone'),
           xpGained: res.xpReward
         });
       }
       setQuests(prev => prev.map(q => q.id === questId ? { ...q, completed: true, claimed: true } : q));
     }
-  }, [user, updateProfile, t]);
+  }, [user, updateProfile]);
 
-  const markAlertAsRead = useCallback(async (alertId: string) => {
-    const updated = await alertService.markAlertAsRead(alertId);
-    setAlerts(updated);
-  }, []);
-
-  const markAllAlertsAsRead = useCallback(async () => {
-    const updated = await alertService.markAllAlertsAsRead();
-    setAlerts(updated);
-  }, []);
-
-  const deleteAlert = useCallback(async (alertId: string) => {
-    const updated = await alertService.deleteAlert(alertId);
-    setAlerts(updated);
-  }, []);
-
-  const clearReadAlerts = useCallback(async () => {
-    const updated = await alertService.clearReadAlerts();
-    setAlerts(updated);
-  }, []);
+  const markAlertAsRead = useCallback((alertId: string) => showAlerts(alertService.markAlertAsRead(alertId)), [showAlerts]);
+  const markAllAlertsAsRead = useCallback(() => showAlerts(alertService.markAllAlertsAsRead()), [showAlerts]);
+  const deleteAlert = useCallback((alertId: string) => showAlerts(alertService.deleteAlert(alertId)), [showAlerts]);
+  const clearReadAlerts = useCallback(() => showAlerts(alertService.clearReadAlerts()), [showAlerts]);
 
   const saveAlertRule = useCallback(async (rule: Partial<AlertRule> & { name: string; metric: AlertRuleMetric; threshold: number }) => {
     await alertService.saveAlertRule(rule);
@@ -393,12 +393,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setActiveToasts(prev => prev.filter(t => t.id !== id));
   }, []);
 
-  const resetToSeedData = useCallback(async () => {
-    clearPriceCache();
-    db.resetToInitialData();
-    await refreshData();
-  }, [refreshData]);
-
   const resetAccountDataToZero = useCallback(async () => {
     clearPriceCache();
     db.resetAccountDataToZero();
@@ -413,6 +407,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       transactions,
       positions,
       alerts,
+      isLoadingAlerts: readAlerts === null,
       unreadAlertsCount,
       alertRules,
       activeToasts,
@@ -426,7 +421,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       error,
       lastPriceRefresh,
       forceRefreshPrices,
-      addTransactions,
       saveGoal,
       deleteGoal,
       toggleGoalPin,
@@ -447,7 +441,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       dismissCelebration,
       triggerCelebration,
       refreshData,
-      resetToSeedData,
       resetAccountDataToZero
     }}>
       {children}

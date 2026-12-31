@@ -5,7 +5,7 @@
  */
 import type { UnifiedTransaction } from '../../types/types.backend';
 import { db } from '../db';
-import { ratesTo } from '../import/positionRates';
+import { ratesTo } from '../currencyService';
 import { unratedMoves, withCashSettlements, type CashContext, type UnratedMove } from './cashSettlement';
 
 const contextOf = (): CashContext => ({ accounts: db.getAccounts(), batches: db.getImportBatches(), instruments: db.getInstruments() });

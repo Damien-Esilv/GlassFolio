@@ -271,7 +271,7 @@ const RealizedUnrealizedPL: React.FC = () => {
          <MultiSelectDropdown
             label={t('portfolio:summary.assets')}
             allLabel={t('reports:pl.filterAll')}
-            options={ASSET_CLASSES_CONFIG.map(ac => ({ id: ac.id, label: t(`portfolio:categories.${ac.i18nKey}`, { defaultValue: ac.id }), color: ac.hex }))}
+            options={ASSET_CLASSES_CONFIG.map(ac => ({ id: ac.id, label: t(`common:assetClasses.${ac.i18nKey}`, { defaultValue: ac.id }), color: ac.hex }))}
             selected={selectedCategories}
             onChange={setSelectedCategories}
             className="w-full sm:w-80"

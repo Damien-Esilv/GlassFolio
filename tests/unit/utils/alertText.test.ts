@@ -1,7 +1,7 @@
 /** Alerts keep raw values: a day reads in the user's own format. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import i18n from '../../../src/i18n';
-import { alertText } from '../../../src/utils/alertText';
+import { alertText, alertTextGroups } from '../../../src/utils/alertText';
 import type { Alert } from '../../../src/types';
 import { buildDemoAlerts } from '../../../src/services/mockData';
 
@@ -31,6 +31,21 @@ describe('alertText', () => {
         expect(message('goalReached', { goal: 'Vacances', target: 3000, currency: 'EUR' })).toBe('Vous avez atteint votre objectif de 3 000 €.');
         expect(message('newSubscription', { merchant: 'Netflix', amount: '15.99', currency: 'EUR' })).toContain('15,99 € à chaque fois');
         expect(message('dormantCash', { percent: 31.24, amount: 12000, currency: 'EUR' })).toContain('31,2 % de votre patrimoine (12 000 €)');
+    });
+
+    it('tells which texts the alerts need, whatever is stored in them', () => {
+        const stored = [
+            alert,
+            { ...alert, titleKey: 'tax:reminders.items.familyChange.title', actionLabelKey: 'common:actions.review' },
+            { ...alert, titleKey: undefined, messageKey: 'gone:for.ever', actionLabelKey: 'no group' },
+        ];
+        expect(alertTextGroups(stored).sort()).toEqual(['common', 'notifications', 'tax']);
+        expect(alertTextGroups([])).toEqual([]);
+    });
+
+    it('says it in plain words when its texts could not be downloaded', () => {
+        const words = { title: 'Tax reminder', message: 'Something to do by 2026-06-04.' };
+        expect(alertText({ ...alert, ...words, titleKey: 'gone:title', messageKey: 'gone:message' }, i18n.t)).toEqual(words);
     });
 
     it('shows the alerts of the demo in the language of the interface', async () => {

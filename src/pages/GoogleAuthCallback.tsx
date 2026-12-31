@@ -259,3 +259,5 @@ export const GoogleAuthCallback: React.FC = () => {
         </div>
     );
 };
+
+export default GoogleAuthCallback;

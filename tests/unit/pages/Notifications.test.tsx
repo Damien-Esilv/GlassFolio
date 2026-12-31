@@ -29,6 +29,13 @@ vi.mock('../../../src/context/DataContext', () => ({
   useData: () => mockState,
 }));
 
+/** While the alerts are being read, an empty list says nothing */
+const whileReading = (show: () => void): void => {
+  const { alerts } = mockState;
+  Object.assign(mockState, { alerts: [], isLoadingAlerts: true });
+  try { show(); } finally { Object.assign(mockState, { alerts, isLoadingAlerts: false }); }
+};
+
 const FADE = /(^|\s)(animate-fade-in|animate-in|fade-in)(\s|$)/;
 
 describe('Notifications page animations and styling', () => {
@@ -36,6 +43,14 @@ describe('Notifications page animations and styling', () => {
     const { container } = render(<MemoryRouter><Notifications /></MemoryRouter>);
     const faded = Array.from(container.querySelectorAll('*')).filter(el => FADE.test(el.getAttribute('class') ?? ''));
     expect(faded).toHaveLength(0);
+  });
+
+  it('lays the list out while the alerts are being read, instead of saying that there are none (TGLA-445)', () => {
+    whileReading(() => {
+      render(<MemoryRouter><Notifications /></MemoryRouter>);
+      expect(screen.getByTestId('skeleton-region')).toBeInTheDocument();
+      expect(screen.queryByText(i18n.t('notifications:bell.empty'))).toBeNull();
+    });
   });
 
   it('opens the rule form without a fade either', () => {

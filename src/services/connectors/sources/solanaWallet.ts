@@ -6,7 +6,7 @@
  * The official node serves 10 calls of one method per 10 seconds, and refuses batches: transactions are read one by one,
  * the oldest first. A long history takes several syncs, each going on where the last one stopped.
  */
-import { z } from 'zod';
+import { z } from '../../../config/zodRuntime';
 import type { ChainCursor, ConnectionCursor, ExternalAccount, NormalizedHolding } from '../../../types/connections';
 import { relayJson } from '../relayClient';
 import { ConnectorError, keepPlace, type AdapterContext, type SourceAdapter, type WalletRead } from '../types';

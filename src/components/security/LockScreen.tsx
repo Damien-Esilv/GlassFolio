@@ -4,6 +4,7 @@ import { Lock, KeyRound, ShieldAlert, AlertCircle, RefreshCw, Key, Fingerprint, 
 import Button from '../Button';
 import { vaultService } from '../../services/security/vaultService';
 import { authService } from '../../services/security/authService';
+import { DEMO_ACCOUNT_EMAIL, DEMO_ACCOUNT_PASSWORD } from '../../services/security/demoAccount';
 import { passkeyService, isPasskeySupported } from '../../services/security/passkeyService';
 import { passkeyAccountService } from '../../services/security/passkeyAccountService';
 import { getAuthCapabilities } from '../../services/security/authCapabilities';
@@ -62,7 +63,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
             onUnlocked?.();
         } catch {
             try {
-                await authService.signIn('demo@glassfolio.com', 'password');
+                await authService.signIn(DEMO_ACCOUNT_EMAIL, DEMO_ACCOUNT_PASSWORD);
                 await refreshData();
                 onUnlocked?.();
             } catch {
@@ -130,7 +131,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlocked }) => {
             // Demo vault only: a real vault is never wiped from the lock screen
             if (!isDemo) return;
             await vaultService.resetVault();
-            await authService.signIn('demo@glassfolio.com', 'password');
+            await authService.signIn(DEMO_ACCOUNT_EMAIL, DEMO_ACCOUNT_PASSWORD);
             await refreshData();
             setShowResetConfirm(false);
             onUnlocked?.();

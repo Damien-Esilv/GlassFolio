@@ -11,10 +11,13 @@ import { instrumentTypeToPositionType } from '../../../src/services/portfolio/as
 import { availableValuationModes, defaultValuationMode } from '../../../src/services/portfolio/valuationMode';
 import { DEFAULT_PERFORMER_CLASSES } from '../../../src/services/portfolio/performerClasses';
 import { liquidityOf } from '../../../src/services/portfolio/wealthBreakdown';
+import commonEN from '../../../locales/en/common.json';
 import en from '../../../locales/en/portfolio.json';
+import commonFR from '../../../locales/fr/common.json';
 import fr from '../../../locales/fr/portfolio.json';
 
 const LOCALES: Array<[string, unknown]> = [['en', en], ['fr', fr]];
+const CLASS_NAMES: Record<string, unknown> = { en: commonEN, fr: commonFR };
 
 /** Reads "a.b.c" in a translation file. */
 const read = (source: unknown, path: string): unknown =>
@@ -41,7 +44,7 @@ describe('instrument type registry', () => {
     const assetClass = ASSET_CLASSES_CONFIG.find(config => config.matchingTypes.includes(positionType));
     for (const [language, source] of LOCALES) {
       expectText(source, instrumentTypeLabelKey(type).replace('portfolio:', ''), language);
-      expectText(source, `categories.${assetClass?.i18nKey}`, language);
+      expectText(CLASS_NAMES[language], `assetClasses.${assetClass?.i18nKey}`, language);
     }
   });
 

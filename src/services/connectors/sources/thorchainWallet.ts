@@ -3,7 +3,7 @@
  * a THORChain node and transactions from Midgard, both through Liquify's public gateway (free, no key, browser calls
  * allowed).
  */
-import { z } from 'zod';
+import { z } from '../../../config/zodRuntime';
 import type { ChainCursor, ConnectionCursor, ExternalAccount, NormalizedHolding } from '../../../types/connections';
 import { ConnectorError, errorCodeForStatus, keepPlace, type AdapterContext, type SourceAdapter, type WalletRead } from '../types';
 import type { ChainFlow } from '../walletHistory';

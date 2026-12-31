@@ -1,21 +1,21 @@
+import fs from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { sourceFiles } from '../standards/importGraph';
 
-describe('zod runtime under a strict CSP', () => {
+describe('zod runtime configuration (CSP: no unsafe-eval)', () => {
   it('declares jitless so zod never probes the Function constructor', async () => {
-    const functionProbe = vi.spyOn(globalThis, 'Function');
-    await import('../../../src/config/zodRuntime');
-    const { z } = await import('zod');
-    z.object({ a: z.string() }).parse({ a: 'x' });
-    expect(z.core.globalConfig.jitless).toBe(true);
+    const functionSpy = vi.spyOn(globalThis, 'Function');
+    const { z } = await import('../../../src/config/zodRuntime');
+    const zod = await import('zod');
+    expect(zod.core.globalConfig.jitless).toBe(true);
     // zod keeps a reference to Function when it probes: with jitless it must not construct one
-    expect(functionProbe).not.toHaveBeenCalledWith('');
-    functionProbe.mockRestore();
+    z.object({ a: z.string() }).parse({ a: 'x' });
+    expect(functionSpy).not.toHaveBeenCalled();
+    functionSpy.mockRestore();
   });
 
-  it('is the first import of the application entry point', () => {
-    const main = readFileSync(join(process.cwd(), 'src/main.tsx'), 'utf-8');
-    expect(main.trimStart().startsWith("import './config/zodRuntime';")).toBe(true);
+  it('is the only module that takes zod from its package: any other one would get it before it is set up', () => {
+    const direct = sourceFiles().filter(file => /^(import|export) (?!type )[^;]*from 'zod(\/[\w-]+)?';/m.test(fs.readFileSync(file, 'utf-8')));
+    expect(direct).toEqual(['src/config/zodRuntime.ts']);
   });
 });

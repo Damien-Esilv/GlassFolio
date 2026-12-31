@@ -131,7 +131,7 @@ export const AnomalyPanel: React.FC<{ report: TaxReport; onDataChanged?: () => v
                         <div className="text-xs leading-relaxed">
                             <p className="font-semibold text-primary">{textOf(anomaly).title}</p>
                             <p className="text-secondary">{textOf(anomaly).text}</p>
-                            {ACCOUNT_ANOMALIES.has(anomaly.key) && <Link to="/settings?tab=accounts" className="inline-block mt-1 text-brand hover:underline">{t('settings:accounts.title')}</Link>}
+                            {ACCOUNT_ANOMALIES.has(anomaly.key) && <Link to="/settings?tab=accounts" className="inline-block mt-1 text-brand hover:underline">{t('common:labels.institutionsAndAccounts')}</Link>}
                             {onDataChanged && anomaly.key === priceAnomaly && report.missingPrices && report.missingPrices.length > 0 && (
                                 <MissingPricesForm prices={report.missingPrices} currency={report.currency} onSaved={onDataChanged} />
                             )}

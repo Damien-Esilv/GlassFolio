@@ -10,7 +10,6 @@ vi.mock('../../../../../src/services/liabilities/liabilityService', () => ({ lia
 vi.mock('../../../../../src/services/tax/taxOptimizationService', () => ({ taxOptimizationService: { currentTips: services.tips } }));
 
 import i18n from '../../../../../src/i18n';
-import '../../../../../src/services/tax/taxI18n';
 import { alertText } from '../../../../../src/utils/alertText';
 import frTax from '../../../../../locales/fr/tax.json';
 import enTax from '../../../../../locales/en/tax.json';
@@ -286,7 +285,7 @@ describe('notifications', () => {
     it('reach the notifications with the other alerts, once', async () => {
         at('2026-06-10');
         await live('2026', { status: 'married', unionDate: '2026-06-01' });
-        const check = async () => (await alertService.evaluateSmartAlerts({ positions: [], totalPortfolioValue: 0, preferences: { notifications: true, fiscalProfile: profileOf('FR') } as unknown as UserPreferences })).newAlerts.map(({ titleKey }) => titleKey);
+        const check = async () => (await alertService.evaluateSmartAlerts({ positions: [], totalPortfolioValue: 0, preferences: { notifications: true, fiscalProfile: profileOf('FR') } as unknown as UserPreferences }))!.newAlerts.map(({ titleKey }) => titleKey);
         expect(await check()).toContain('tax:reminders.items.frUnion.title');
         expect(await check()).not.toContain('tax:reminders.items.frUnion.title');
     });

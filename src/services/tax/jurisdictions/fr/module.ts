@@ -2,7 +2,8 @@
  * France (Epic E55 — TGLA-352): income year = calendar year, declared the next spring; the department sets the
  * online deadline (three zones).
  */
-import { z } from 'zod';
+import { z } from '../../../../config/zodRuntime';
+import { TAX_COUNTRIES } from '../../../../constants/taxCountries';
 import type { FrTaxProfile } from '../../../../types';
 import { isLet } from '../../../portfolio/realEstate';
 import { listRegistryTaxYears } from '../../registry/loadRegistry';
@@ -62,7 +63,7 @@ function frenchDeadlines(taxYear: string, departmentId?: string): Deadline[] {
 export const frenchJurisdiction: TaxJurisdictionModule<FrTaxProfile> = {
     id: 'FR',
     available: true,
-    currency: 'EUR',
+    currency: TAX_COUNTRIES.FR.currency,
     labelKey: 'tax:jurisdictions.FR',
     subdivision: {
         kind: 'department',

@@ -6,8 +6,9 @@
     "preferences": "Préférences",
     "security": "Sécurité & Accès",
     "connections": "Connexions",
-    "accounts": "Établissements et comptes",
-    "data": "Données et sauvegardes"
+    "data": "Données et sauvegardes",
+    "fiscal": "Profil Fiscal",
+    "ai": "IA & MCP"
   },
   "profile": {
     "publicProfile": "Profil public",
@@ -29,13 +30,8 @@
     "applicationSettings": "Paramètres de l'application",
     "baseCurrency": "Devise de base",
     "baseCurrencyInfo": "Sélectionnez votre devise préférée pour l'agrégation.",
-    "language": "Langue",
     "languageInfo": "Sélectionnez votre langue préférée.",
-    "appearance": "Apparence",
     "appearanceInfo": "Personnalisez le thème de votre interface.",
-    "light": "Clair",
-    "dark": "Sombre",
-    "night": "Bleu Nuit",
     "system": "Système",
     "autoThemeTitle": "Mode Automatique (Système)",
     "autoThemeDesc": "Synchronise automatiquement le mode clair ou sombre selon les paramètres de votre appareil.",
@@ -45,8 +41,6 @@
     "lockedThemeTooltip": "Atteignez le niveau {{level}} pour débloquer cette couleur",
     "notifications": "Notifications",
     "notificationsInfo": "Recevez des mises à jour sur votre portefeuille.",
-    "english": "Anglais",
-    "french": "Français",
     "dateFormat": "Format de date",
     "dateFormatInfo": "Choisissez le format d'affichage des dates dans l'application.",
     "dateFormatFR": "Européen (JJ/MM/AAAA)",
@@ -122,8 +116,6 @@
       }
     },
     "cheat": {
-      "toastTitle": "Cheat code activé",
-      "toastInfo": "Tous les thèmes sont débloqués. Choisissez dans Paramètres > Préférences.",
       "onTitle": "Cheat code activé",
       "onInfo": "Tous les thèmes sont débloqués, quel que soit votre niveau. En revenant à votre niveau ({{level}}), vous ne gardez que les thèmes déjà gagnés.",
       "reset": "Revenir à mon niveau",
@@ -522,7 +514,6 @@
     }
   },
   "accounts": {
-    "title": "Établissements et comptes",
     "description": "Tous les établissements et comptes de GlassFolio. Renommez-les, ou supprimez ceux que vous ne suivez plus avec tout ce qu’ils contiennent. Les comptes alimentés par une synchro (banque, clés de courtier, wallet) se gèrent depuis Connexions.",
     "empty": "Aucun établissement pour l’instant : ils sont créés quand vous importez un fichier ou connectez une banque.",
     "emptyAction": "Importer des données",
@@ -555,7 +546,6 @@
       "invalid_date": "Cette date n'existe pas, ou est à venir.",
       "closed_before_opened": "La clôture ne peut pas précéder l'ouverture."
     },
-    "importLink": "Gérer les établissements et comptes",
     "deleteSyncedAccount": "Arrêter la synchro et supprimer {{name}}",
     "deleteSyncedAccountWarning_one": "Arrête la synchro de ce compte depuis {{source}} (ses autres comptes restent synchronisés), puis le supprime avec {{count}} opération. Action irréversible.",
     "deleteSyncedAccountWarning_other": "Arrête la synchro de ce compte depuis {{source}} (ses autres comptes restent synchronisés), puis le supprime avec ses {{count}} opérations. Action irréversible.",
@@ -591,5 +581,8 @@
     "countryProposed": "{{country}}, proposé",
     "detailsProposed": "Les cases vides sont remplies d'après une source officielle, vérifiée le {{date}}. Enregistrez pour les garder.",
     "detailsSource": "Source"
+  },
+  "fiscal": {
+    "autoSaved": "Enregistré automatiquement"
   }
 }

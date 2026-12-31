@@ -34,7 +34,7 @@ describe('accounts held abroad', () => {
             ['3.1', 'opened', '2019-05-02'],
             ['3.1', 'organisation', 'Interactive Brokers Ireland Limited'],
             ['3.1', 'address', '10 Earlsfort Terrace, Dublin 2'],
-            ['3.1', 'country', 'transactions:importWizard.context.countries.IE'],
+            ['3.1', 'country', 'common:institutionCountries.IE'],
         ]);
         expect(answers(sheet!.rows![1]).slice(1, 4)).toEqual([['3.1', 'number', 'numberToCopy'], ['3.1', 'features', 'features.current'], ['3.1', 'opened', 'toComplete']]);
     });
@@ -73,7 +73,7 @@ describe('accounts held abroad', () => {
             ['2', 'nature', 'kinds.digital_assets'], ['4.1', 'numberOrEmail', 'numberToCopy'], ['4.1', 'opened', '2021-02-03'], ['4.2', 'listedPlatform', '001 BINANCE'],
         ]);
         expect(answers(other).slice(3)).toEqual([
-            ['4.2', 'platform', 'Bitget Limited'], ['4.2', 'platformAddress', 'Victoria, Mahé'], ['4.2', 'country', 'transactions:importWizard.context.countries.SC'],
+            ['4.2', 'platform', 'Bitget Limited'], ['4.2', 'platformAddress', 'Victoria, Mahé'], ['4.2', 'country', 'common:institutionCountries.SC'],
             ['4.2', 'website', 'https://www.bitget.com'],
         ]);
         expect(incomplete).toEqual([]);
@@ -113,7 +113,7 @@ describe('accounts held abroad', () => {
         const { sheet, ticks } = returnsOf([institution('Lux Vie', 'broker', 'LU')], [account('Contrat', 'Lux Vie', { wrapperType: 'ASSURANCE_VIE', openedAt: '2018-06-01', numberEnding: 'AB12' })]);
         expect(answers(sheet!.rows![0])).toEqual([
             ['2', 'nature', 'kinds.insurance'], ['7', 'contract', 'Contrat'], ['7', 'contractReference', 'numberEnding'], ['7', 'insurer', 'Lux Vie'], ['7', 'insurerAddress', 'toComplete'],
-            ['7', 'country', 'transactions:importWizard.context.countries.LU'], ['7', 'coverStart', '2018-06-01'], ['7', 'coverMonths', 'toComplete'], ['7', 'premiums', 'toComplete'], ['7', 'surrenderValue', 'toComplete'],
+            ['7', 'country', 'common:institutionCountries.LU'], ['7', 'coverStart', '2018-06-01'], ['7', 'coverMonths', 'toComplete'], ['7', 'premiums', 'toComplete'], ['7', 'surrenderValue', 'toComplete'],
         ]);
         expect(ticks).toEqual(['foreign_contracts']);
     });
@@ -132,7 +132,7 @@ describe('accounts held abroad', () => {
         expect(answers(sheet!.rows![0]).slice(4)).toEqual([
             ['3.1', 'organisation', 'flatexDEGIRO Bank Dutch Branch'],
             ['3.1', 'address', 'Amstelplein 1, 1096 HA Amsterdam'],
-            ['3.1', 'country', 'transactions:importWizard.context.countries.NL'],
+            ['3.1', 'country', 'common:institutionCountries.NL'],
         ]);
         expect(sheet!.notes).toContainEqual({ key: 'frForeignProposed', params: { names: 'Degiro', date: DIRECTORY_VERIFIED_AT } });
         expect(incomplete).toEqual([]);

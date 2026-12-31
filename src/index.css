@@ -9,7 +9,7 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
 
-/* Same dark strategy as Tailwind 3 (darkMode: class): .dark sits on <html>, set by AuthContext with data-theme. */
+/* Same dark strategy as Tailwind 3 (darkMode: class): .dark sits on <html>, set with data-theme by applyDomTheme. */
 @custom-variant dark (&:is(.dark *));
 
 /* Tailwind 3 defaults kept, so the 800+ bare `border` classes and buttons look the same (official compatibility block). */

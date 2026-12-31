@@ -4,10 +4,11 @@ import { declarationService } from '../../tax/declaration/declarationService';
 import { getJurisdiction } from '../../tax/jurisdictions';
 import type { AIToolDefinition } from '../types';
 import { isFailure, NO_PROFILE_HELP, targetYear } from './declarationTools';
-import { TAX_YEAR_HELP, translator, type ToolFailure } from './fiscalTools';
+import { TAX_TEXTS, TAX_YEAR_HELP, translator, type ToolFailure } from './fiscalTools';
 
 export const listTaxRecordsTool: AIToolDefinition<{ taxYear?: string }, Record<string, unknown> | ToolFailure> = {
   name: 'list_tax_records',
+  texts: TAX_TEXTS,
   description:
     `List the papers the user must keep for a tax year, from what their return declares: what each one proves, who gives it, how long it can be asked for (keepUntil; absent while an investment is still held or a loss is not used), and whether the user ticked it as put away. GlassFolio does not store the papers themselves: never say that it has them. Read-only. ${NO_PROFILE_HELP}`,
   parameters: { type: 'object', properties: { taxYear: { type: 'string', description: `${TAX_YEAR_HELP}. Defaults to the last complete year.` } } },

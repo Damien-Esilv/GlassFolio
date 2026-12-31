@@ -9,6 +9,7 @@
 import { AIToolDefinition } from '../types';
 import { cashflowService } from '../../cashflow/cashflowService';
 import { cashflowPlanningService } from '../../cashflow/cashflowPlanningService';
+import { cashflowTaxService } from '../../cashflow/cashflowTaxService';
 import type { TaxItem } from '../../cashflow/taxItems';
 import { userRepository } from '../../repositories';
 import type { BudgetStatus, CashflowForecast } from '../../../types/cashflow';
@@ -282,7 +283,7 @@ export const getCashflowTaxItemsTool: AIToolDefinition<{ year: string; currency?
         const user = await userRepository.getUser().catch(() => null);
         const profile: FiscalProfile = user?.preferences?.fiscalProfile ?? {};
         const note = 'Estimate from bank operations; the receipts and certificates decide, caps depend on the household.';
-        const result = await cashflowPlanningService.getTaxItems(String(params.year), profile, params.currency ?? 'EUR');
+        const result = await cashflowTaxService.getTaxItems(String(params.year), profile, params.currency ?? 'EUR');
         return result ? { ...result, note } : { year: String(params.year), items: [], note: 'No rules for this year.' };
     },
 };

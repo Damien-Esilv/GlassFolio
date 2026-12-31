@@ -1,11 +1,4 @@
 {
-  "banner": {
-    "title": "Confidentialité & Consentement Cookies RGPD",
-    "description": "Mesure d'audience anonyme et sans cookie, uniquement avec votre accord.",
-    "acceptButton": "Accepter la mesure d'audience",
-    "refuseButton": "Refuser la mesure d'audience",
-    "customizeLink": "En savoir plus"
-  },
   "center": {
     "pageTitle": "Centre Légal & Gouvernance RGPD",
     "headings": {
@@ -17,14 +10,7 @@
     },
     "pageSubtitle": "Transparence, architecture Privacy-by-Design et conformité réglementaire de GlassFolio.",
     "backToApp": "Retour à l'Application",
-    "backToHome": "Retour à l'Accueil",
-    "tabs": {
-      "legal": "Mentions Légales",
-      "privacy": "Confidentialité",
-      "terms": "Conditions (CGU)",
-      "cookies": "Cookies & Stockage",
-      "accessibility": "Accessibilité"
-    }
+    "backToHome": "Retour à l'Accueil"
   },
   "legalNotice": {
     "title": "Mentions Légales",

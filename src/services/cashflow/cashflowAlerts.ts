@@ -6,6 +6,7 @@
 import type { Alert } from '../../types';
 import type { CashflowRecurringItem } from '../../types/cashflow';
 import { getBuiltinCashflowCategory } from '../../constants/cashflowCategories';
+import i18n, { loadTexts } from '../../i18n';
 import { cashflowPlanningService } from './cashflowPlanningService';
 import { cashflowService } from './cashflowService';
 
@@ -60,14 +61,9 @@ export async function cashflowAlertCandidates(currency: string, nowIso: string =
     ]);
 
     const over = statuses.filter(item => item.state === 'over');
-    // Category names come with the cash flow texts, loaded on demand (they stay out of the main bundle)
-    const i18n = over.length > 0
-        ? await import('../../pages/cashflow/cashflowI18n').then(() => import('../../i18n')).then(module => module.default).catch(() => undefined)
-        : undefined;
-    const categoryName = (id: string): string => {
-        const key = getBuiltinCashflowCategory(id)?.i18nKey ?? id;
-        return i18n ? i18n.t(`cashflow:categories.${key}`, { defaultValue: id }) : id;
-    };
+    // Category names are texts of the cash flow pages; without them (offline), the id of the category
+    if (over.length > 0) await loadTexts(['cashflow']).catch(() => undefined);
+    const categoryName = (id: string): string => i18n.t(`cashflow:categories.${getBuiltinCashflowCategory(id)?.i18nKey ?? id}`, { defaultValue: id });
     for (const status of over) {
         candidates.push({
             id: `cf-budget-${status.categoryId}-${month}`,

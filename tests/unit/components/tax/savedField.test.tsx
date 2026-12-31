@@ -3,7 +3,6 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import i18n from '../../../../src/i18n';
-import '../../../../src/services/tax/estate/estateI18n';
 import { SavedField } from '../../../../src/components/tax/estate/SavedField';
 import type { EstateError } from '../../../../src/services/tax/estate/estateSchema';
 

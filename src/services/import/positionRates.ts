@@ -5,28 +5,11 @@
  */
 import { VALID_FIAT_CURRENCIES } from '../../types/types.backend';
 import type { UnifiedTransaction } from '../../types/types.backend';
-import { currencyService, getFallbackExchangeRate } from '../currencyService';
-import type { HistoricalRateLookup } from '../currencyService';
+import { getFallbackExchangeRate, ratesTo } from '../currencyService';
 import { db } from '../db';
-
-/** An import never waits longer than this for a rate: the last one known then serves. */
-const MAX_WAIT_MS = 8_000;
 
 const isCurrency = (code: string): boolean => (VALID_FIAT_CURRENCIES as readonly string[]).includes(code);
 const carriesMoney = (tx: UnifiedTransaction): boolean => [tx.amountPrimary, tx.priceUnit, tx.feeAmount].some(value => Boolean(parseFloat(value ?? '')));
-
-/** Daily rates of some currencies in another one, or undefined when they cannot be had in time. */
-export async function ratesTo(target: string, currencies: string[]): Promise<HistoricalRateLookup | undefined> {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const tooLong = new Promise<undefined>(resolve => { timer = setTimeout(() => resolve(undefined), MAX_WAIT_MS); });
-    try {
-        return await Promise.race([currencyService.getHistoricalRatesTo(target, currencies), tooLong]);
-    } catch {
-        return undefined;
-    } finally {
-        clearTimeout(timer);
-    }
-}
 
 /** The rows, each with the rate of its day when its currency is not the one of its position. */
 export async function withPositionRates(rows: UnifiedTransaction[]): Promise<UnifiedTransaction[]> {

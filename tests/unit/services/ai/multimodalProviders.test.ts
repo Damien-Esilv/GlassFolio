@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { aiService } from '../../../../src/services/ai/aiService';
 import { aiSettingsService } from '../../../../src/services/ai/aiSettingsService';
 import { clearModelCapabilitiesCache } from '../../../../src/services/ai/modelCapabilities';
@@ -8,6 +8,7 @@ import { OllamaProvider } from '../../../../src/services/ai/providers/ollamaProv
 import { ModelRejectedAttachmentError } from '../../../../src/services/ai/providers/types';
 import type { ChatAttachment, ChatMessage } from '../../../../src/services/ai/types';
 import '../../../../src/services/ai/tools';
+import { loadDemoData } from '../../../../src/services/demoData';
 
 const okJson = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -21,6 +22,8 @@ const makeMsg = (attachments: ChatAttachment[], content = 'Import this'): ChatMe
 });
 
 describe('multimodal providers & guardrails', () => {
+  beforeAll(loadDemoData);
+
   beforeEach(() => {
     localStorage.clear();
     clearModelCapabilitiesCache();

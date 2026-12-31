@@ -15,8 +15,9 @@ import {
   Clock,
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
-import { Alert, NotificationCategory } from '../../types';
+import type { NotificationCategory } from '../../types';
 import { alertText } from '../../utils/alertText';
+import { SkeletonRegion, SkeletonRows } from '../ui/skeleton/Skeleton';
 import { AlertQuickActions } from './AlertQuickActions';
 
 interface NotificationBellDropdownProps {
@@ -55,7 +56,7 @@ function formatRelativeTime(dateStr: string, language: string, t: { (key: string
 
 export const NotificationBellDropdown: React.FC<NotificationBellDropdownProps> = ({ className = '' }) => {
   const { t, i18n } = useTranslation();
-  const { alerts, unreadAlertsCount, markAlertAsRead, markAllAlertsAsRead, deleteAlert } = useData();
+  const { alerts, isLoadingAlerts, unreadAlertsCount, markAlertAsRead, markAllAlertsAsRead, deleteAlert } = useData();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -163,7 +164,9 @@ export const NotificationBellDropdown: React.FC<NotificationBellDropdownProps> =
 
           {/* Alerts List */}
           <div className="max-h-[380px] overflow-y-auto divide-y divide-subtle">
-            {displayedAlerts.length === 0 ? (
+            {isLoadingAlerts ? (
+              <SkeletonRegion className="px-3.5"><SkeletonRows rows={3} /></SkeletonRegion>
+            ) : displayedAlerts.length === 0 ? (
               <div className="py-8 px-4 text-center">
                 <Bell size={24} className="mx-auto text-tertiary mb-2 opacity-40" />
                 <p className="text-xs font-semibold text-primary">{t('notifications:bell.empty')}</p>

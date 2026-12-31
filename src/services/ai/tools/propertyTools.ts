@@ -11,6 +11,7 @@ import { rentService, type RentedAsset } from '../../portfolio/rentService';
 import { RENT_DECISIONS, type RentDecision, type RentMonth } from '../../portfolio/rentTracking';
 import type { AIToolDefinition } from '../types';
 import { declarationPreview } from './declarationPreview';
+import { TAX_TEXTS } from './fiscalTools';
 
 type ToolResult = { success: boolean; message: string };
 
@@ -38,6 +39,7 @@ const viewOf = ({ months, income, balance, ...asset }: RentedAsset): PropertyInc
 
 export const getPropertyIncomeTool: AIToolDefinition<{ instrumentId?: string }, { properties: PropertyIncomeView[] }> = {
   name: 'get_property_income',
+  texts: TAX_TEXTS,
   description:
     'List the let properties and SCPI parts held with what they bring in: average monthly income and whether it was seen on the bank account ("bank") or is only expected from the lease or the distribution rate ("estimate"), each month of rent (received, partial, expected, missing, late, tenant_left, ignored), the monthly payment of the linked loans, the recurring costs of the last recorded year, the monthly effort (negative = money left) and the share of the loan the rent pays. '
     + 'paidOut is false when the income does not reach the user (life insurance, bare ownership). Amounts are the user\'s share, in the asset currency. Read-only.',
@@ -71,6 +73,7 @@ function tenancyFrom(params: PropertyRentalParams): PropertyTenancy {
 
 export const setPropertyRentalTool: AIToolDefinition<PropertyRentalParams, ToolResult> = {
   name: 'set_property_rental',
+  texts: TAX_TEXTS,
   description:
     'Say how a property held is used and let: its use, unfurnished, furnished or by the night, the rent, the charges, the day it is due, the lease, the words of the bank statement that name the tenant or the agent. For SCPI parts, give scpi. Only what is given changes. '
     + 'Also records the answer about a rent that did not come (missedMonth with answer). Set use to vacant only when the user says nobody rents the property any more. Requires explicit human confirmation before execution.',
@@ -136,6 +139,7 @@ export const setPropertyRentalTool: AIToolDefinition<PropertyRentalParams, ToolR
 
 export const linkLiabilityToAssetTool: AIToolDefinition<{ liabilityId: string; instrumentId?: string }, ToolResult> = {
   name: 'link_liability_to_asset',
+  texts: TAX_TEXTS,
   description:
     'Say which asset a loan paid for (a property, SCPI parts, a car), or take the link back when instrumentId is absent. The rents page then compares the rent with the loan payment, and the tax pages count its interest for that property. Requires explicit human confirmation before execution.',
   requiresConfirmation: true,

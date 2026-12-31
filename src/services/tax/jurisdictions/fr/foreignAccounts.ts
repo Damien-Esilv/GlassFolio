@@ -84,7 +84,7 @@ const box = (frame: string, label: string, answer: Answer): FormBox => ({
 
 function countryOf({ country = 'OTHER' }: Institute): Answer {
     if (country === 'OTHER') return TO_COMPLETE;
-    return (INSTITUTION_COUNTRIES as readonly string[]).includes(country) ? { textKey: `transactions:importWizard.context.countries.${country}` } : { text: country };
+    return (INSTITUTION_COUNTRIES as readonly string[]).includes(country) ? { textKey: `common:institutionCountries.${country}` } : { text: country };
 }
 
 function boxesOf(account: Account, institution: Institute, kind: HoldingKind, taxYear: string, firstUse: string | undefined): FormBox[] {

@@ -22,17 +22,3 @@ export const SHOWCASE_NAV_PAGES: readonly ShowcaseNavPage[] = [
   { key: 'localCloud', path: '/local-cloud', labelKey: 'landing:header.navLocalCloud', icon: Laptop },
   { key: 'faq', path: '/faq', labelKey: 'landing:header.navFaq', icon: HelpCircle },
 ];
-
-/**
- * Sections the home page had before it was split into pages, and the page each one moved to: links shared
- * as `/#sync` or `/fr#faq` still land on the right content.
- */
-export const LEGACY_LANDING_ANCHORS: Readonly<Record<string, string>> = {
-  features: '/features',
-  more: '/features',
-  sync: '/sync',
-  security: '/security',
-  ai: '/ai',
-  'local-cloud': '/local-cloud',
-  faq: '/faq',
-};

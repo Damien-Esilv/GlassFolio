@@ -2,9 +2,9 @@ import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence } from 'motion/react';
-import { AuthProvider } from './context/AuthContext';
 import { ConsentBanner } from './components/ConsentBanner';
 import { buildAppDestinationUrl, getAppUrl } from './config/deployment';
+import { useDisplayPreferences } from './hooks/useDisplayPreferences';
 import { getInitialPublicPreferences } from './hooks/usePublicThemeLang';
 import './i18n';
 
@@ -15,67 +15,9 @@ import { LegacyHashRedirect } from './components/ui/LegacyHashRedirect';
 import { ConsentGatedAnalytics } from './components/ConsentGatedAnalytics';
 import { PullToRefresh } from './components/ui/PullToRefresh';
 import { PublicPageHead } from './components/landing/PublicPageHead';
-import { findPublicRoute, languageBasename, languageFromPath, type PublicSeoKey } from './config/publicRoutes';
-
-type PageModule = { default: React.ComponentType };
-
-/**
- * A lazy page that can load ahead of the first render. Hydration must finish in one pass: if a page
- * is still loading when AuthProvider updates, React drops the static HTML and shows the fallback.
- */
-const lazyPage = (load: () => Promise<PageModule>): React.FC & { preload: () => Promise<void> } => {
-  let Loaded: React.ComponentType | null = null;
-  const Lazy = React.lazy(load);
-  const Page = (): React.ReactElement => (Loaded ? <Loaded /> : <Lazy />);
-  Page.preload = async (): Promise<void> => {
-    Loaded = (await load()).default;
-  };
-  return Page;
-};
-
-const Landing = lazyPage(() => import('./pages/Landing'));
-const Features = lazyPage(() => import('./pages/Features'));
-const Sync = lazyPage(() => import('./pages/Sync'));
-const Security = lazyPage(() => import('./pages/Security'));
-const Ai = lazyPage(() => import('./pages/Ai'));
-const LocalCloud = lazyPage(() => import('./pages/LocalCloud'));
-const Faq = lazyPage(() => import('./pages/Faq'));
-const LegalCenter = lazyPage(() => import('./pages/LegalCenter'));
-const SelfHost = lazyPage(() => import('./pages/SelfHost'));
-const Download = lazyPage(() => import('./pages/Download'));
-const About = lazyPage(() => import('./pages/About'));
-const Roadmap = lazyPage(() => import('./pages/Roadmap'));
-const Changelog = lazyPage(() => import('./pages/Changelog'));
-const Docs = lazyPage(() => import('./pages/Docs'));
-const Contact = lazyPage(() => import('./pages/Contact'));
-const NotFound = lazyPage(() => import('./pages/NotFound'));
-
-const PAGES_BY_SEO_KEY: Record<PublicSeoKey, { preload: () => Promise<void> }> = {
-  home: Landing,
-  features: Features,
-  sync: Sync,
-  security: Security,
-  ai: Ai,
-  localCloud: LocalCloud,
-  faq: Faq,
-  selfHost: SelfHost,
-  download: Download,
-  about: About,
-  roadmap: Roadmap,
-  changelog: Changelog,
-  legal: LegalCenter,
-  privacy: LegalCenter,
-  terms: LegalCenter,
-  cookies: LegalCenter,
-  accessibility: LegalCenter,
-  docs: Docs,
-  contact: Contact,
-};
-
-export const preloadPublicPage = (pathname: string): Promise<void> => {
-  const route = findPublicRoute(pathname);
-  return (route ? PAGES_BY_SEO_KEY[route.seoKey] : NotFound).preload();
-};
+import { findPublicRoute, languageBasename, languageFromPath, welcomePath } from './config/publicRoutes';
+import { PUBLIC_PAGES, preloadPublicPage, publicPagesAt } from './publicPages';
+import { startPagePreloading } from './services/pagePreloading';
 
 const AppRedirectHandler: React.FC = () => {
   const location = useLocation();
@@ -142,44 +84,7 @@ export const ShowcaseRoutes: React.FC<ShowcaseRoutesProps> = ({ onPageReady }) =
           <React.Suspense fallback={<PublicPageSkeleton />}>
             {onPageReady && <PageReady onReady={onPageReady} />}
             <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/welcome" element={<Landing />} />
-            <Route path="/features" element={<Features />} />
-            <Route path="/welcome/features" element={<Features />} />
-            <Route path="/sync" element={<Sync />} />
-            <Route path="/welcome/sync" element={<Sync />} />
-            <Route path="/security" element={<Security />} />
-            <Route path="/welcome/security" element={<Security />} />
-            <Route path="/ai" element={<Ai />} />
-            <Route path="/welcome/ai" element={<Ai />} />
-            <Route path="/local-cloud" element={<LocalCloud />} />
-            <Route path="/welcome/local-cloud" element={<LocalCloud />} />
-            <Route path="/faq" element={<Faq />} />
-            <Route path="/welcome/faq" element={<Faq />} />
-            <Route path="/self-host" element={<SelfHost />} />
-            <Route path="/welcome/self-host" element={<SelfHost />} />
-            <Route path="/download" element={<Download />} />
-            <Route path="/welcome/download" element={<Download />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/welcome/about" element={<About />} />
-            <Route path="/roadmap" element={<Roadmap />} />
-            <Route path="/welcome/roadmap" element={<Roadmap />} />
-            <Route path="/changelog" element={<Changelog />} />
-            <Route path="/welcome/changelog" element={<Changelog />} />
-            <Route path="/docs" element={<Docs />} />
-            <Route path="/welcome/docs" element={<Docs />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/welcome/contact" element={<Contact />} />
-            <Route path="/legal" element={<LegalCenter />} />
-            <Route path="/privacy" element={<LegalCenter />} />
-            <Route path="/terms" element={<LegalCenter />} />
-            <Route path="/cookies" element={<LegalCenter />} />
-            <Route path="/accessibility" element={<LegalCenter />} />
-            <Route path="/welcome/legal" element={<LegalCenter />} />
-            <Route path="/welcome/privacy" element={<LegalCenter />} />
-            <Route path="/welcome/terms" element={<LegalCenter />} />
-            <Route path="/welcome/cookies" element={<LegalCenter />} />
-            <Route path="/welcome/accessibility" element={<LegalCenter />} />
+            {publicPagesAt(({ path }) => [path, welcomePath(path)]).map(({ address, Page }) => <Route key={address} path={address} element={<Page />} />)}
 
             {/* If redirected or deep-linked to app routes on showcase domain, redirect to app */}
             <Route path="/login" element={<AppRedirectHandler />} />
@@ -188,7 +93,7 @@ export const ShowcaseRoutes: React.FC<ShowcaseRoutesProps> = ({ onPageReady }) =
             <Route path="/forgot-password" element={<AppRedirectHandler />} />
             <Route path="/reset-password" element={<AppRedirectHandler />} />
 
-            <Route path="*" element={<NotFound />} />
+            {PUBLIC_PAGES && <Route path="*" element={<PUBLIC_PAGES.notFound />} />}
           </Routes>
         </React.Suspense>
         </PullToRefresh>
@@ -208,7 +113,7 @@ export const PrerenderedMotion: React.FC<{ children: React.ReactNode }> = ({ chi
   </AnimatePresence>
 );
 
-interface ShowcaseAppProps {
+export interface ShowcaseAppProps {
   /** The page was served as prerendered HTML (dist/_p) */
   prerendered?: boolean;
   /** The page is on screen, so the loader can go */
@@ -222,6 +127,11 @@ export const ShowcaseApp: React.FC<ShowcaseAppProps> = ({ prerendered = false, o
   const [pageReady, setPageReady] = useState(false);
   const markReady = React.useCallback(() => setPageReady(true), []);
 
+  useDisplayPreferences();
+
+  // The page under the pointer or the finger, ahead of the click
+  useEffect(() => startPagePreloading(async (path) => { if (findPublicRoute(path)) await preloadPublicPage(path); }, []), []);
+
   // Before paint, once the remounted page has its `initial` styles: its entry animations start hidden
   useLayoutEffect(() => {
     if (!pageReady) return;
@@ -229,37 +139,23 @@ export const ShowcaseApp: React.FC<ShowcaseAppProps> = ({ prerendered = false, o
     onVisible?.();
   }, [pageReady, onVisible]);
 
-  if (!prerendered) {
-    return (
-      <AuthProvider>
-        <Router basename={basename}>
-          <ShowcaseRoutes />
-        </Router>
-      </AuthProvider>
-    );
-  }
-
   // Remounted once hydrated: React keeps the server's attributes on hydration, and links, theme and
   // app URLs depend on the visitor (preferences, host), which the static HTML can't know. The
   // remount is also what plays the entry and scroll animations.
-  if (pageReady) {
+  if (!prerendered || pageReady) {
     return (
-      <AuthProvider>
-        <Router basename={basename}>
-          <ShowcaseRoutes />
-        </Router>
-      </AuthProvider>
+      <Router basename={basename}>
+        <ShowcaseRoutes />
+      </Router>
     );
   }
 
   return (
-    <AuthProvider>
-      <PrerenderedMotion>
-        <Router basename={basename}>
-          <ShowcaseRoutes onPageReady={markReady} />
-        </Router>
-      </PrerenderedMotion>
-    </AuthProvider>
+    <PrerenderedMotion>
+      <Router basename={basename}>
+        <ShowcaseRoutes onPageReady={markReady} />
+      </Router>
+    </PrerenderedMotion>
   );
 };
 

@@ -6,15 +6,11 @@ import { Building2, User, Lock, Upload, Globe, Moon, Bell, Sun, Laptop, Language
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UserPreferences, NotificationCategoryPreferences, FiscalProfile } from '../types';
-import ImportBatchList from '../components/ImportBatchList';
+import type { ImportBatchListProps } from '../components/ImportBatchList';
 import { useData } from '../context/DataContext';
 import { canExportAccountData, exportBackupJSON, exportRGPDZip, exportTransactionsCSV } from '../services/exportService';
 import { BackupMergeWizard } from '../components/BackupMergeWizard';
 import { SUPPORTED_CURRENCIES } from '../utils/currency';
-import { AISettingsTab } from '../components/ai/AISettingsTab';
-import { SecuritySettingsTab } from '../components/security/SecuritySettingsTab';
-import { ConnectionsTab } from '../components/connections/ConnectionsTab';
-import { AccountsTab } from '../components/accounts/AccountsTab';
 import { UserAvatar } from '../components/ui/UserAvatar';
 import { openConsentPreferences } from '../services/consentService';
 import { LEGAL_CONTACT_EMAIL, LEGAL_DOCUMENTS_VERSION } from '../config/legal';
@@ -32,12 +28,34 @@ import { AssetLookupToggle } from '../components/settings/AssetLookupToggle';
 import { MotionPreferenceSetting } from '../components/settings/MotionPreferenceSetting';
 import { useSuccessFeedback } from '../hooks/useSuccessFeedback';
 import { PerformerClassesSetting } from '../components/settings/PerformerClassesSetting';
-import { FiscalProfileSettings } from '../components/settings/FiscalProfileSettings';
+import type { FiscalProfileSettingsProps } from '../components/settings/FiscalProfileSettings';
 import { DesktopAboutCard } from '../components/settings/DesktopAboutCard';
 import { getAuthCapabilities } from '../services/security/authCapabilities';
 import { isShowcaseAvailable } from '../config/deployment';
 import { LegalLink } from '../components/ui/LegalLink';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { LazyArea } from '../components/ui/LazyArea';
+import { SkeletonBlock, SkeletonCard, SkeletonRegion, SkeletonRows } from '../components/ui/skeleton/Skeleton';
+import { loadWhenQuiet } from '../services/pagePreloading';
+import { lazyPage } from '../utils/lazyPage';
+
+/** What some tabs alone need: downloaded with its texts when the tab opens, or ahead of the click (TGLA-443) */
+const SecuritySettingsTab = lazyPage(() => import('../components/security/SecuritySettingsTab'));
+const ConnectionsTab = lazyPage(() => import('../components/connections/ConnectionsTab'), ['settings']);
+const AccountsTab = lazyPage(() => import('../components/accounts/AccountsTab'), ['settings', 'transactions']);
+const FiscalProfileSettings = lazyPage<FiscalProfileSettingsProps>(() => import('../components/settings/FiscalProfileSettings'), ['settings', 'tax']);
+const AISettingsTab = lazyPage(() => import('../components/ai/AISettingsTab'), ['ai']);
+const ImportBatchList = lazyPage<ImportBatchListProps>(() => import('../components/ImportBatchList'), ['transactions']);
+const LAZY_PARTS = [SecuritySettingsTab, ConnectionsTab, AccountsTab, FiscalProfileSettings, AISettingsTab, ImportBatchList];
+
+const tabSkeleton = (
+    <SkeletonRegion>
+        <SkeletonCard>
+            <SkeletonBlock className="h-6 w-48 mb-6" />
+            <SkeletonRows rows={4} />
+        </SkeletonCard>
+    </SkeletonRegion>
+);
 
 const Settings: React.FC = () => {
     const { t } = useTranslation();
@@ -126,6 +144,8 @@ const Settings: React.FC = () => {
         emailChangeDoneRef.current = false;
         setSettingsStepUp(null);
     };
+
+    useEffect(() => loadWhenQuiet(LAZY_PARTS.map(part => part.preload)), []);
 
     // Check URL params for active tab
     useEffect(() => {
@@ -300,7 +320,7 @@ const Settings: React.FC = () => {
 
     const handleFiscalSave = async (fiscalProfile: FiscalProfile): Promise<void> => {
         await updateProfile({ preferences: { fiscalProfile } });
-        setSuccessMsg(t('tax:settings.autoSaved'));
+        setSuccessMsg(t('settings:fiscal.autoSaved'));
         setTimeout(() => setSuccessMsg(''), 2500);
     };
 
@@ -356,21 +376,21 @@ const Settings: React.FC = () => {
                         className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'accounts' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Building2 size={18} className="shrink-0" />
-                        <span>{t('settings:tabs.accounts')}</span>
+                        <span>{t('common:labels.institutionsAndAccounts')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('fiscal')}
                         className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'fiscal' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <Scale size={18} className="shrink-0" />
-                        <span>{t('tax:settings.title')}</span>
+                        <span>{t('settings:tabs.fiscal')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('ai')}
                         className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors whitespace-nowrap ${activeTab === 'ai' ? 'bg-primary text-on-primary' : 'text-secondary hover:bg-card-hover'}`}
                     >
                         <MessageSquareText size={18} className="shrink-0" />
-                        <span>{t('ai:settings.tab')}</span>
+                        <span>{t('settings:tabs.ai')}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('data')}
@@ -383,6 +403,7 @@ const Settings: React.FC = () => {
 
                 {/* Main Content Area */}
                 <div className="flex-1 min-w-0 space-y-6">
+                    <LazyArea id={activeTab} fallback={tabSkeleton}>
 
                     {/* ================= PROFILE TAB ================= */}
                     {activeTab === 'profile' && (
@@ -505,18 +526,18 @@ const Settings: React.FC = () => {
                                         <div className="flex items-center gap-3">
                                             <div className="p-2 bg-subtle rounded-lg text-secondary"><Languages size={20} /></div>
                                             <div>
-                                                <p className="text-sm font-medium text-primary">{t('settings:preferences.language')}</p>
+                                                <p className="text-sm font-medium text-primary">{t('common:preferences.language')}</p>
                                                 <p className="text-xs text-tertiary">{t('settings:preferences.languageInfo')}</p>
                                             </div>
                                         </div>
                                         <select
-                                            aria-label={t('settings:preferences.language')}
+                                            aria-label={t('common:preferences.language')}
                                             value={prefData.language}
                                             onChange={(e) => updatePreference('language', e.target.value as UserPreferences['language'])}
                                             className="bg-subtle border border-border text-primary text-sm rounded-lg p-2 min-w-[120px]"
                                         >
-                                            <option value="en">{t('settings:preferences.english')}</option>
-                                            <option value="fr">{t('settings:preferences.french')}</option>
+                                            <option value="en">{t('common:preferences.english')}</option>
+                                            <option value="fr">{t('common:preferences.french')}</option>
                                         </select>
                                     </div>
 
@@ -550,7 +571,7 @@ const Settings: React.FC = () => {
                                         <div className="flex items-center gap-3">
                                             <div className="p-2 bg-subtle rounded-lg text-secondary"><Palette size={20} /></div>
                                             <div>
-                                                <p className="text-sm font-medium text-primary">{t('settings:preferences.appearance')}</p>
+                                                <p className="text-sm font-medium text-primary">{t('common:preferences.appearance')}</p>
                                                 <p className="text-xs text-tertiary">{t('settings:preferences.appearanceInfo')}</p>
                                             </div>
                                         </div>
@@ -969,7 +990,9 @@ const Settings: React.FC = () => {
 
                             {/* Import History & Rollback Section */}
                             <div className={cardStyle}>
-                                <ImportBatchList compact limit={5} showTitle />
+                                <LazyArea id="imports" fallback={<SkeletonRows rows={3} />}>
+                                    <ImportBatchList compact limit={5} showTitle />
+                                </LazyArea>
                             </div>
 
                             {/* Legal & Privacy (E15) — shown only when showcase legal documents are available */}
@@ -994,7 +1017,7 @@ const Settings: React.FC = () => {
                                                 newTab
                                                 className="px-3 py-2 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-secondary hover:text-primary transition-colors"
                                             >
-                                                {t(`legal:center.tabs.${doc}`)}
+                                                {t(`common:legal.${doc}`)}
                                             </LegalLink>
                                         ))}
                                         <button
@@ -1230,6 +1253,7 @@ const Settings: React.FC = () => {
 
                     {activeTab === 'connections' && <ConnectionsTab />}
                     {activeTab === 'accounts' && <AccountsTab />}
+                    </LazyArea>
                 </div>
             </div>
 

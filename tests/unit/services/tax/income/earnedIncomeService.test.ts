@@ -2,17 +2,20 @@
  * Earned income by tax year (TGLA-374): lines kept encrypted, a year without lines is unknown, the former single
  * figure is carried over once, and the cash flow gives an estimate by payer.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const operations = vi.hoisted(() => ({ list: vi.fn() }));
 vi.mock('../../../../../src/services/cashflow/cashflowService', () => ({ cashflowService: { listOperations: operations.list } }));
 
 import { earnedIncomeService, EARNED_INCOME_STORAGE_KEY } from '../../../../../src/services/tax/income/earnedIncomeService';
 import { appStorage } from '../../../../../src/services/storage/appStorage';
+import { loadDemoData } from '../../../../../src/services/demoData';
 
 const salary = { jurisdiction: 'FR' as const, taxYear: '2025', kind: 'salary' as const, label: 'ACME', amount: 30000, source: 'manual' as const };
 
 describe('earnedIncomeService', () => {
+    beforeAll(loadDemoData);
+
     beforeEach(() => {
         // A saved, empty store: without anything saved the demo's sample lines are shown
         appStorage.setItem(EARNED_INCOME_STORAGE_KEY, JSON.stringify({ version: 1, lines: [], actualExpenses: {}, legacyMigrated: false }));

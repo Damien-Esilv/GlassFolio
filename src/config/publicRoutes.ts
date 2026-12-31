@@ -18,17 +18,19 @@ export interface PublicRoute {
   softwareSchema: boolean;
   /** Dated from the newest changelog entry in the sitemap */
   datedByChangelog: boolean;
+  /** A subject of the main menu (src/config/publicNav.ts): an app that carries the site keeps this address for itself */
+  inMenu?: true;
 }
 
 export const PUBLIC_ROUTES: readonly PublicRoute[] = [
   { path: '/', file: 'index', seoKey: 'home', softwareSchema: true, datedByChangelog: true },
   // One page per subject of the main menu (TGLA-261, src/config/publicNav.ts)
-  { path: '/features', file: 'features', seoKey: 'features', softwareSchema: true, datedByChangelog: true },
-  { path: '/sync', file: 'sync', seoKey: 'sync', softwareSchema: true, datedByChangelog: false },
-  { path: '/security', file: 'security', seoKey: 'security', softwareSchema: true, datedByChangelog: false },
-  { path: '/ai', file: 'ai', seoKey: 'ai', softwareSchema: true, datedByChangelog: false },
-  { path: '/local-cloud', file: 'local-cloud', seoKey: 'localCloud', softwareSchema: true, datedByChangelog: false },
-  { path: '/faq', file: 'faq', seoKey: 'faq', softwareSchema: false, datedByChangelog: false },
+  { path: '/features', file: 'features', seoKey: 'features', softwareSchema: true, datedByChangelog: true, inMenu: true },
+  { path: '/sync', file: 'sync', seoKey: 'sync', softwareSchema: true, datedByChangelog: false, inMenu: true },
+  { path: '/security', file: 'security', seoKey: 'security', softwareSchema: true, datedByChangelog: false, inMenu: true },
+  { path: '/ai', file: 'ai', seoKey: 'ai', softwareSchema: true, datedByChangelog: false, inMenu: true },
+  { path: '/local-cloud', file: 'local-cloud', seoKey: 'localCloud', softwareSchema: true, datedByChangelog: false, inMenu: true },
+  { path: '/faq', file: 'faq', seoKey: 'faq', softwareSchema: false, datedByChangelog: false, inMenu: true },
   { path: '/self-host', file: 'self-host', seoKey: 'selfHost', softwareSchema: true, datedByChangelog: false },
   { path: '/download', file: 'download', seoKey: 'download', softwareSchema: true, datedByChangelog: false },
   { path: '/docs', file: 'docs', seoKey: 'docs', softwareSchema: false, datedByChangelog: false },
@@ -56,6 +58,9 @@ export const languageBasename = (language: PublicLanguage): string => `/${langua
 export const localizedPath = (path: string, language: PublicLanguage): string =>
   path === '/' ? languageBasename(language) : `${languageBasename(language)}${path}`;
 
+/** The address of a public page in an app that carries the site: /welcome, /welcome/about */
+export const welcomePath = (path: string): string => (path === '/' ? '/welcome' : `/welcome${path}`);
+
 /** The language of an address, or undefined on one without a prefix (/, /welcome, an unknown path) */
 export const languageFromPath = (pathname: string): PublicLanguage | undefined =>
   PUBLIC_LANGUAGES.find((language) => pathname === languageBasename(language) || pathname.startsWith(`${languageBasename(language)}/`));
@@ -68,6 +73,20 @@ export const alternateUrls = (path: string): Array<{ lang: string; href: string 
   ...PUBLIC_LANGUAGES.map((lang) => ({ lang, href: canonicalUrl(path, lang) })),
   { lang: 'x-default', href: canonicalUrl(path, DEFAULT_PUBLIC_LANGUAGE) },
 ];
+
+/**
+ * Sections the home page had before it was split into pages (TGLA-261), and the page each one moved to: links shared
+ * as `/#sync` or `/fr#faq` still land on the right content.
+ */
+export const LEGACY_LANDING_ANCHORS: Readonly<Record<string, string>> = {
+  features: '/features',
+  more: '/features',
+  sync: '/sync',
+  security: '/security',
+  ai: '/ai',
+  'local-cloud': '/local-cloud',
+  faq: '/faq',
+};
 
 /** `/welcome/about`, `/en/about` and `/about` are the same page */
 export const findPublicRoute = (pathname: string): PublicRoute | undefined => {

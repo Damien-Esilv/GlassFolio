@@ -704,5 +704,8 @@
       "infoClose": "Fermer",
       "infoBody": "Woob est un logiciel libre, indépendant de GlassFolio, qui lit les sites des banques. GlassFolio le fait tourner sur votre ordinateur, dans l’app de bureau ou l’édition Docker."
     }
-  }
+  },
+  "backToHome": "Retour à l'accueil",
+  "copyLabel": "Copier : {{what}}",
+  "viewRepository": "Voir le dépôt"
 }

@@ -2,8 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { LEGACY_LANDING_ANCHORS, SHOWCASE_NAV_PAGES } from '../../../src/config/publicNav';
-import { PUBLIC_ROUTES } from '../../../src/config/publicRoutes';
+import { SHOWCASE_NAV_PAGES } from '../../../src/config/publicNav';
+import { LEGACY_LANDING_ANCHORS, PUBLIC_ROUTES } from '../../../src/config/publicRoutes';
 
 const root = path.resolve(__dirname, '../../..');
 const llms = readFileSync(path.join(root, 'public/llms.txt'), 'utf8');
@@ -15,6 +15,7 @@ describe('Main menu of the public site', () => {
     for (const page of SHOWCASE_NAV_PAGES) {
       expect(PUBLIC_ROUTES.find((route) => route.path === page.path)?.seoKey).toBe(page.key);
     }
+    expect(PUBLIC_ROUTES.filter((route) => route.inMenu).map((route) => route.path)).toEqual(paths);
   });
 
   it('sends every section anchor of the old home page to a page of the menu', () => {

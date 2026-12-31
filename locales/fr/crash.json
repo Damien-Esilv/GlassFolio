@@ -1,0 +1,10 @@
+{
+    "title": "Une erreur est survenue",
+    "description": "Cette page n’a pas pu s’afficher, souvent parce que GlassFolio vient d’être mis à jour. Rechargez pour obtenir la dernière version ; vos données sont intactes.",
+    "reload": "Recharger",
+    "offline": {
+        "title": "Cette page a besoin d’une connexion",
+        "description": "Vous êtes hors ligne et cette page n’a pas encore été téléchargée. Les pages déjà ouvertes fonctionnent toujours.",
+        "retry": "Réessayer"
+    }
+}

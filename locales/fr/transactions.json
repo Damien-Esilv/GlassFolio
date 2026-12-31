@@ -119,32 +119,10 @@
                 "SAVINGS": "Épargne imposable (compte sur livret, compte à terme, PEL)",
                 "OTHER": "Autre (prix saisi à la main)"
             },
-            "countries": {
-                "FR": "France (FR)",
-                "DE": "Allemagne (DE)",
-                "NL": "Pays-Bas (NL)",
-                "IE": "Irlande (IE)",
-                "US": "États-Unis (US)",
-                "GB": "Royaume-Uni (GB)",
-                "LU": "Luxembourg (LU)",
-                "CH": "Suisse (CH)",
-                "MT": "Malte (MT)",
-                "CY": "Chypre (CY)",
-                "SC": "Seychelles (SC)",
-                "SG": "Singapour (SG)",
-                "OTHER": "Autre pays étranger",
-                "AT": "Autriche (AT)",
-                "BE": "Belgique (BE)",
-                "EE": "Estonie (EE)",
-                "ES": "Espagne (ES)",
-                "IT": "Italie (IT)",
-                "LT": "Lituanie (LT)",
-                "PL": "Pologne (PL)",
-                "PT": "Portugal (PT)"
-            },
             "institutionName": "Nom de l'établissement",
             "institutionType": "Type d'établissement",
-            "accountName": "Nom du compte"
+            "accountName": "Nom du compte",
+            "manageAccounts": "Gérer les établissements et comptes"
         },
         "mode": {
             "title": "3. Mode d'import",

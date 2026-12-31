@@ -7,7 +7,7 @@ import { getAssetStableColor } from './themeTokens';
 
 export interface AssetClassConfig {
     id: string;              // Canonical ID (e.g. 'Equities', 'ETFs', 'Crypto', 'Cash', 'Other')
-    i18nKey: string;         // Translation key under portfolio:categories (e.g. 'equities', 'etfs', 'crypto', 'cash', 'other')
+    i18nKey: string;         // Translation key under common:assetClasses (e.g. 'equities', 'etfs', 'crypto', 'cash', 'other')
     icon: LucideIcon;        // The class's own mark (src/components/icons/assets/marks.ts)
     color: string;           // Color key ('accent-blue', 'accent-purple', 'accent-amber', 'accent-green', 'accent-cyan')
     hex: string;             // CSS Variable for SVG / Recharts charts (e.g. 'var(--color-accent-blue)')

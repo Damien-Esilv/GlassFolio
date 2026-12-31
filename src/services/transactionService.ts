@@ -4,34 +4,6 @@ import { db, delay } from './db';
 import { convertToLegacyTransaction } from './transformers';
 import { isAssetClassMatch } from '../constants/assetClasses';
 import { transactionRepository } from './repositories';
-import { ManualEntryInput, ManualEntryKind, recordManualEntry } from './import/manualEntryService';
-import { OperationDeleteResult, OperationUpdateResult, UpdateOperationOptions, deleteOperation, updateOperation } from './import/operationEditService';
-
-/** The types an entry can be recorded with: the others only describe rows of the journal. */
-const KIND_BY_LEGACY_TYPE: Partial<Record<Transaction['type'], ManualEntryKind>> = {
-    Buy: 'buy',
-    Sell: 'sell',
-    Deposit: 'deposit',
-    Withdrawal: 'withdrawal',
-    Fee: 'fee',
-};
-
-/** A legacy transaction as a manual entry: trades keep quantity and price, cash moves their total. */
-const legacyToManualEntry = (tx: Transaction, accountId: string): ManualEntryInput => {
-    const kind = KIND_BY_LEGACY_TYPE[tx.type];
-    if (!kind) throw new Error('invalid_kind');
-    const isTrade = kind === 'buy' || kind === 'sell';
-    return {
-        accountId,
-        kind,
-        date: tx.date,
-        ...(isTrade
-            ? { symbol: tx.symbol, name: tx.instrument, quantity: tx.amount, price: tx.price }
-            : { amount: tx.total || tx.amount * (tx.price || 1) }),
-        ...(tx.fees > 0 ? { fees: tx.fees } : {}),
-        ...(tx.currency ? { currency: tx.currency } : {}),
-    };
-};
 
 const BANK_MOVEMENT_TYPES: ReadonlySet<TransactionType> = new Set(['DEPOSIT', 'WITHDRAW', 'INCOME', 'EXPENSE', 'TRANSFER']);
 
@@ -119,56 +91,4 @@ export const transactionService = {
 
         return transactions.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
     },
-
-    /**
-     * Records operations given in the legacy shape. Each one goes through the manual entry path (TGLA-268):
-     * its own batch (undone from the import history), validation and position recalculation.
-     * Identical operations are kept (two equal trades on one day are real). Throws on the first refused one.
-     */
-    addTransactions: async (newTxs: Transaction[]): Promise<void> => {
-        const accounts = db.getAccounts();
-        /** The account named on the transaction, else one in its currency, else the first one. */
-        const accountFor = (tx: Transaction) => {
-            const named = tx.accountName?.trim().toLowerCase();
-            return (named ? accounts.find(a => a.name.trim().toLowerCase() === named) : undefined)
-                ?? accounts.find(a => a.defaultCurrency?.toUpperCase() === tx.currency?.toUpperCase())
-                ?? accounts[0];
-        };
-
-        for (const tx of newTxs) {
-            const account = accountFor(tx);
-            if (!account) throw new Error('account_not_found');
-            const input = legacyToManualEntry(tx, account.id);
-            const result = await recordManualEntry(input, { allowDuplicate: true });
-            if (result.success === false) throw new Error(result.error);
-        }
-    },
-
-    checkDuplicates: async (_limit = 1000): Promise<Transaction[]> => {
-        // Return all transactions for duplicate checking
-        const unified = db.getUnifiedTransactions();
-        const accounts = db.getAccounts();
-        const institutes = db.getInstitutes();
-        const instruments = db.getInstruments();
-
-        const accountMap = new Map(accounts.map(a => [a.id, a]));
-        const instituteMap = new Map(institutes.map(i => [i.id, i]));
-        const instrumentMap = new Map(instruments.map(i => [i.id, i]));
-
-        return unified.map(tx => convertToLegacyTransaction(tx, accountMap, instituteMap, instrumentMap));
-    },
-
-    /**
-     * Edits one stored operation (TGLA-271): rebuilt through the manual entry path (signs, total with fees,
-     * currency, account by id, row hash), replaced atomically, positions recalculated.
-     */
-    updateTransaction: (id: string, input: ManualEntryInput, options?: UpdateOperationOptions): Promise<OperationUpdateResult> =>
-        updateOperation(id, input, options),
-
-    /**
-     * Deletes one stored operation (TGLA-270): atomic, positions recalculated; a synced one is remembered
-     * so the next sync does not bring it back, and a batch left empty is marked undone.
-     */
-    deleteTransaction: (id: string): Promise<OperationDeleteResult> => deleteOperation(id),
 };
-

@@ -8,7 +8,7 @@
  * The schema is strict on purpose: an unknown key, a rate outside [0, 1], a value without a known source or a
  * malformed period is refused: a broken entry fails the tests before it can ship.
  */
-import { z } from 'zod';
+import { z } from '../../../config/zodRuntime';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

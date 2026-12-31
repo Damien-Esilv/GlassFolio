@@ -131,7 +131,7 @@ const SelfHost: React.FC = () => {
               className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12 lg:pt-20"
             >
               <Link to={buildPublicPagePath('') || '/'} className="text-sm font-semibold text-brand hover:underline">
-                {t('selfhost:backToHome')}
+                {t('landing:backToHome')}
               </Link>
               <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-primary mt-4 mb-5 text-balance">
                 {t('selfhost:title')}

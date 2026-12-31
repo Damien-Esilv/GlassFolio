@@ -1,4 +1,5 @@
 /** The estates of the user's country, in the words of the page, for the tools that read or change them (Epic E60 — TGLA-436). */
+import type { TextGroup } from '../../../config/textGroups';
 import type { AIExecutionContext } from '../types';
 import type { EstateSide } from '../../tax/estate/estate';
 import { estateService, type EstateCase, type EstatePlace } from '../../tax/estate/estateService';
@@ -7,7 +8,10 @@ import { reportText } from '../../tax/export/reportText';
 import { getJurisdiction } from '../../tax/jurisdictions';
 import { taxReportService } from '../../tax/taxReportService';
 import { formatLocalizedDay } from '../../../utils/date';
-import { translator, userFiscalProfile } from './fiscalTools';
+import { TAX_TEXTS, translator, userFiscalProfile } from './fiscalTools';
+
+/** What the estate tools answer with: the texts of the tax tools, and those of their page */
+export const ESTATE_TEXTS: readonly TextGroup[] = [...TAX_TEXTS, 'estate'];
 
 /** Where the user pays tax; null while they have not chosen. */
 export const estatePlace = async (): Promise<EstatePlace | null> => taxReportService.resolveProfile(await userFiscalProfile());
@@ -19,9 +23,9 @@ export interface OpenEstates extends EstateFormat {
   cases: EstateCase[];
 }
 
-/** Every file, with the texts of the page: they are loaded with it only. */
+/** Every file, in the words of the page. */
 export async function openEstates(place: EstatePlace, context?: AIExecutionContext): Promise<OpenEstates> {
-  const [cases] = await Promise.all([estateService.list(place), import('../../tax/estate/estateI18n')]);
+  const cases = await estateService.list(place);
   const { t, language } = translator(context);
   const { currency } = getJurisdiction(place.jurisdiction);
   const { money, params } = reportText(t, language, currency, { rounded: true });

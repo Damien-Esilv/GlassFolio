@@ -532,3 +532,5 @@ export const AISettingsTab: React.FC = () => {
     </div>
   );
 };
+
+export default AISettingsTab;

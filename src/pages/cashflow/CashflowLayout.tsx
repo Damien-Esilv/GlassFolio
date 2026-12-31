@@ -6,7 +6,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import './cashflowI18n';
 import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, Info, Landmark, Plus, Settings2, Upload } from 'lucide-react';
 import Button from '../../components/Button';
 import { useAuth } from '../../context/AuthContext';
@@ -33,6 +32,7 @@ import { ManualOperationDialog } from '../../components/cashflow/ManualOperation
 import { CashflowSettingsDialog } from '../../components/cashflow/CashflowSettingsDialog';
 import { MerchantLogosProvider } from '../../components/cashflow/CategoryBadge';
 import { CashflowEmptyState } from '../../components/cashflow/CashflowEmptyState';
+import { LazyArea } from '../../components/ui/LazyArea';
 
 export interface CashAccountOption {
     id: string;
@@ -410,12 +410,12 @@ const CashflowLayout: React.FC = () => {
             ) : !summary && loading ? (
                 <CashflowSkeleton label={t('cashflow:loading')} />
             ) : (
-                <React.Suspense fallback={<CashflowSkeleton label={t('cashflow:loading')} />}>
-                    {/* Keyed by page: every page plays the entrance, like the rest of the app */}
-                    <div key={location.pathname} className="animate-fade-in-up">
+                // By section: each one plays the entrance, like the pages of the rest of the app
+                <LazyArea id={location.pathname} fallback={<CashflowSkeleton label={t('cashflow:loading')} />}>
+                    <div className="animate-fade-in-up">
                         <Outlet context={context} />
                     </div>
-                </React.Suspense>
+                </LazyArea>
             )}
 
             {manualOpen && (

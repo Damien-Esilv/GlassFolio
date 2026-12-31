@@ -15,10 +15,10 @@ export interface YearRecord extends CountryRecord {
 }
 
 /** `demo`: what the demo vault shows until something is written; never in a user's own vault. */
-export function recordStore<T extends CountryRecord>(key: string, isValid: (value: T) => boolean, demo?: () => T[]) {
+export function recordStore<T extends CountryRecord>(key: string, isValid: (value: T) => boolean, demo?: () => T[] | undefined) {
     const read = (): T[] => {
         const raw = appStorage.getItem(key);
-        if (!raw) return demo && !isRealUserVaultActive() ? demo() : [];
+        if (!raw) return (isRealUserVaultActive() ? undefined : demo?.()) ?? [];
         try {
             const parsed = JSON.parse(raw) as { items?: T[] };
             return Array.isArray(parsed.items)
@@ -44,7 +44,7 @@ export function recordStore<T extends CountryRecord>(key: string, isValid: (valu
 }
 
 /** Records of a tax year. */
-export function yearStore<T extends YearRecord>(key: string, isValid: (value: T) => boolean, demo?: () => T[]) {
+export function yearStore<T extends YearRecord>(key: string, isValid: (value: T) => boolean, demo?: () => T[] | undefined) {
     const store = recordStore<T>(key, item => typeof item.taxYear === 'string' && isValid(item), demo);
     return { ...store, ofYear: (jurisdiction: string, taxYear: string): T[] => store.read().filter(item => item.jurisdiction === jurisdiction && item.taxYear === taxYear) };
 }

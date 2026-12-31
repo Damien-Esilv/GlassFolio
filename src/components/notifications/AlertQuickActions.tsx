@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { BellOff, Check } from 'lucide-react';
 import type { Alert, AlertQuickAction } from '../../types';
 import { useData } from '../../context/DataContext';
-import { revaluationReminderService } from '../../services/portfolio/revaluationReminders';
+import { orReload } from '../../services/storage/chunkReload';
 
 interface AlertQuickActionsProps {
     alert: Alert;
@@ -17,6 +17,15 @@ interface AlertQuickActionsProps {
 }
 
 const ICONS: Record<AlertQuickAction, React.ElementType> = { revaluation_keep: Check, revaluation_off: BellOff };
+
+/** The service comes with the first click: this list is on every screen, and most alerts have no action */
+async function runQuickAction(action: AlertQuickAction, instrumentId: string): Promise<boolean> {
+    const { revaluationReminderService } = await import('../../services/portfolio/revaluationReminders').then(orReload);
+    const { success } = action === 'revaluation_keep'
+        ? await revaluationReminderService.keepCurrentValue(instrumentId)
+        : await revaluationReminderService.stopReminders(instrumentId);
+    return success;
+}
 
 export const AlertQuickActions: React.FC<AlertQuickActionsProps> = ({ alert, size = 'xs', onDone }) => {
     const { t } = useTranslation('notifications');
@@ -29,11 +38,9 @@ export const AlertQuickActions: React.FC<AlertQuickActionsProps> = ({ alert, siz
     const run = async (action: AlertQuickAction): Promise<void> => {
         setBusy(true);
         setFailed(false);
-        const result = action === 'revaluation_keep'
-            ? await revaluationReminderService.keepCurrentValue(instrumentId)
-            : await revaluationReminderService.stopReminders(instrumentId);
+        const done = await runQuickAction(action, instrumentId).catch(() => false);
         setBusy(false);
-        if (result.success === false) {
+        if (!done) {
             setFailed(true);
             return;
         }

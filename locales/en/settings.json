@@ -6,8 +6,9 @@
     "preferences": "Preferences",
     "security": "Security & Access",
     "connections": "Connections",
-    "accounts": "Institutions & accounts",
-    "data": "Data & Backups"
+    "data": "Data & Backups",
+    "fiscal": "Fiscal Profile",
+    "ai": "AI & MCP"
   },
   "profile": {
     "publicProfile": "Public Profile",
@@ -29,13 +30,8 @@
     "applicationSettings": "Application Settings",
     "baseCurrency": "Base Currency",
     "baseCurrencyInfo": "Select your preferred currency for aggregation.",
-    "language": "Language",
     "languageInfo": "Select your preferred language.",
-    "appearance": "Appearance",
     "appearanceInfo": "Customize your interface theme.",
-    "light": "Light",
-    "dark": "Dark",
-    "night": "Midnight Blue",
     "system": "System",
     "autoThemeTitle": "Automatic Mode (System)",
     "autoThemeDesc": "Automatically synchronize light or dark mode according to your device system settings.",
@@ -45,8 +41,6 @@
     "lockedThemeTooltip": "Reach level {{level}} to unlock this color",
     "notifications": "Notifications",
     "notificationsInfo": "Receive updates about your portfolio.",
-    "english": "English",
-    "french": "French",
     "dateFormat": "Date Format",
     "dateFormatInfo": "Choose the display format for dates across the application.",
     "dateFormatFR": "European (DD/MM/YYYY)",
@@ -122,8 +116,6 @@
       }
     },
     "cheat": {
-      "toastTitle": "Cheat code on",
-      "toastInfo": "Every theme is unlocked. Pick one in Settings > Preferences.",
       "onTitle": "Cheat code on",
       "onInfo": "Every theme is unlocked, whatever your level. Back at your level ({{level}}), you keep only the themes you have earned.",
       "reset": "Back to my level",
@@ -522,7 +514,6 @@
     }
   },
   "accounts": {
-    "title": "Institutions & accounts",
     "description": "Every institution and account in GlassFolio. Rename them, or delete those you no longer track with everything recorded in them. Accounts fed by a sync (bank, broker keys, wallet) are managed from Connections.",
     "empty": "No institution yet: they are created when you import a file or connect a bank.",
     "emptyAction": "Import data",
@@ -555,7 +546,6 @@
       "invalid_date": "This date does not exist, or is still to come.",
       "closed_before_opened": "The closing date cannot come before the opening date."
     },
-    "importLink": "Manage institutions and accounts",
     "deleteSyncedAccount": "Stop syncing and delete {{name}}",
     "deleteSyncedAccountWarning_one": "Stops syncing this account from {{source}} (its other accounts keep syncing), then deletes it and its {{count}} operation. This cannot be undone.",
     "deleteSyncedAccountWarning_other": "Stops syncing this account from {{source}} (its other accounts keep syncing), then deletes it and its {{count}} operations. This cannot be undone.",
@@ -591,5 +581,8 @@
     "countryProposed": "{{country}}, proposed",
     "detailsProposed": "Empty boxes are filled in from an official source, checked on {{date}}. Save to keep them.",
     "detailsSource": "Source"
+  },
+  "fiscal": {
+    "autoSaved": "Saved automatically"
   }
 }

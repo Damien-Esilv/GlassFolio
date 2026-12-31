@@ -37,7 +37,7 @@ export function yearRecordService<T extends KindedYearRecord, E extends string =
     fieldsOf(module: CountryRecords, kind: T['kind']): readonly string[];
     /** What else is wrong with it */
     check?(input: YearRecordInput<T>, module: CountryRecords, window: TaxYearWindow): E | null;
-    demo?: () => T[];
+    demo?: () => T[] | undefined;
 }) {
     const store = yearStore<T>(key, item => kinds.includes(item.kind) && typeof item.amounts === 'object' && item.amounts !== null, demo);
     return {

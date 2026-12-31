@@ -1,21 +1,6 @@
 {
     "title": "Résumé du portefeuille",
     "totalValue": "Valeur totale",
-    "categories": {
-        "all": "Tous",
-        "equities": "Actions",
-        "etfs": "ETF",
-        "crypto": "Crypto",
-        "cash": "Liquidités",
-        "stocks": "Actions & Fonds",
-        "other": "Autres actifs",
-        "bonds": "Obligations",
-        "preciousMetals": "Métaux précieux",
-        "realEstate": "Immobilier",
-        "collectibles": "Objets de collection",
-        "vehicles": "Véhicules",
-        "privateEquity": "Non coté"
-    },
     "allocation": "Répartition des actifs",
     "topHoldings": "Principales positions",
     "performance": "Performance",

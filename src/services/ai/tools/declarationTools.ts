@@ -53,7 +53,7 @@ import { taxOptimizationService } from '../../tax/taxOptimizationService';
 import { taxReportService } from '../../tax/taxReportService';
 import { windfallService } from '../../tax/windfall/windfallService';
 import { businessPreview, declarationPreview } from './declarationPreview';
-import { PROFILE_MISSING, TAX_YEAR_HELP, translator, userFiscalProfile, type ToolFailure } from './fiscalTools';
+import { PROFILE_MISSING, TAX_TEXTS, TAX_YEAR_HELP, translator, userFiscalProfile, type ToolFailure } from './fiscalTools';
 import { windfallInWords } from './windfallWords';
 
 const TAX_YEAR_PARAM = { type: 'string', description: `${TAX_YEAR_HELP}. Defaults to the last complete year, the one to declare.` } as const;
@@ -119,6 +119,7 @@ const unknownHolder = (): ToolFailure & { known: string[] } => ({ success: false
 
 export const getDeclarationProgressTool: AIToolDefinition<{ taxYear?: string; returnId?: ReturnId; search?: string }, Record<string, unknown> | ToolFailure> = {
   name: 'get_declaration_progress',
+  texts: TAX_TEXTS,
   description:
     `Say how far the user is in preparing the tax return of a year: whether they must file, the household and its shares, every amount with its box and where it comes from (manual, document, app, estimate), the documents expected and received, the let properties, the money received once (gifts, estates, winnings) and the transfers nothing explains yet, the points to check, and which steps are confirmed. When the year has two returns, returns lists them and returnId reads one. Call it before any set_ tool of the return: it gives the concepts of the boxes, the ids of the people and those of the let properties. search also lists the boxes still empty whose wording or number matches, to fill one with set_declaration_amount. Read-only: the app never files a return. ${NO_PROFILE_HELP}`,
   parameters: {
@@ -202,6 +203,7 @@ const saysSomething = ({ params = {} }: CalcStep): boolean => Object.keys(params
 
 export const getBestDeclarationTool: AIToolDefinition<{ taxYear?: string; returnId?: ReturnId }, Record<string, unknown> | ToolFailure> = {
   name: 'get_best_declaration',
+  texts: TAX_TEXTS,
   description:
     `Give the cheapest legal way to file the return of a year: every choice the law leaves (flat tax or income tax scale, actual or flat costs, rental scheme, alone or with the parents, one return or two…), what the whole return costs with each option, the option kept and what it saves; then the tax worked out line by line, what is already paid and what is left, and the legal ways to pay less that concern the user. A choice marked advisory depends on someone else: explain it, never decide it. When complete is false the income of the year is unknown: no tax is announced, ask for the income. An estimate, not tax advice. Read-only. ${NO_PROFILE_HELP}`,
   parameters: { type: 'object', properties: { taxYear: TAX_YEAR_PARAM, returnId: RETURN_PARAM } },
@@ -316,6 +318,7 @@ const compact = <T extends object>(facts: T): T => Object.fromEntries(Object.ent
 
 export const setHouseholdTool: AIToolDefinition<HouseholdToolInput, HouseholdToolResult> = {
   name: 'set_household',
+  texts: TAX_TEXTS,
   description:
     `Fill the user's household for a tax year: their own situation (birth date, studies, living alone, disability, attached to their parents' return or not), the partner, whether married, in a civil partnership or living together unmarried (cohabiting), a separation or a death within the year, the children and the other people they support. The shares, the student exemption and the choices of the return follow from it. Only the facts given change; false, or an empty text, removes one. people adds someone, or changes the person whose id is given (ids come from get_declaration_progress); notDependants takes people out of this year's return without forgetting them. care: full (in the user's charge), shared (shared custody), attached (adult child on the user's return), attached_family (with a partner or children of their own), supported (adult who files alone and receives support), other_parent (child living with their other parent). Two unmarried people, a separation or a death mean two returns, or one each: returns says which ones the app prepares. A new partner after another one is added with partner.someoneNew: never rename the former one. parents, optional, lets the app compare filing alone with being on the parents' return. ${APPROVAL_HELP} ${NO_PROFILE_HELP}`,
   requiresConfirmation: true,
@@ -480,6 +483,7 @@ export const setHouseholdTool: AIToolDefinition<HouseholdToolInput, HouseholdToo
 
 export const setAccountHolderTool: AIToolDefinition<{ accountId: string; holderId: string }, ManagementResult | (ToolFailure & { known: string[] })> = {
   name: 'set_account_holder',
+  texts: TAX_TEXTS,
   description:
     `Say who an account belongs to: self (the user), partner, joint (both partners), or the id of someone of the household from get_declaration_progress. The return only counts the accounts of the people on it, and half of a joint account when the partners file apart. ${APPROVAL_HELP} Use list_institutions to find the account id, and set_household first when the person is not known yet.`,
   requiresConfirmation: true,
@@ -540,6 +544,7 @@ export const setRentalYearTool: AIToolDefinition<
   { success: true; id: string; name: string; taxYear: string; amounts: RentalAmounts } | (ToolFailure & { known?: string[] })
 > = {
   name: 'set_rental_year',
+  texts: TAX_TEXTS,
   description:
     `Record what a let property brought in and cost over a tax year, for the user's share: from the letting agent's yearly statement, the loan's interest certificate, bank operations (list_cashflow_transactions) or the user's own figures. The app then works out the boxes and compares the schemes. With an id from get_declaration_progress only the facts and figures given change; without one a property is added, with its name and kind. kind in France: unfurnished, longTerm (furnished, lived in all year), touristClassified, touristUnclassified; in the United Kingdom: let, lodger (a room in the user's home). ${APPROVAL_HELP} ${NO_PROFILE_HELP}`,
   requiresConfirmation: true,
@@ -618,6 +623,7 @@ export const setBusinessYearTool: AIToolDefinition<
   { success: true; id: string; name: string; taxYear: string; amounts: BusinessAmounts; flags: BusinessFlag[] } | (ToolFailure & { known?: string[] })
 > = {
   name: 'set_business_year',
+  texts: TAX_TEXTS,
   description:
     `Record what a self-employed activity brought in and cost over a tax year, from the user's own figures or a document they gave. The app then works out the boxes, compares the schemes and warns about the limits. With an id from get_declaration_progress only what is given changes; without one an activity is added, with its name and kind. kind in France: micro (micro-entreprise, auto-entrepreneur: receipts only, no costs), commercial (BIC with accounts), liberal (BNC with accounts), microFarm, farm; in the United Kingdom: trade (sole trader), partnership (the user's share). flags replaces the whole list: flatTax (France, versement libératoire chosen with Urssaf), occasional, noContributions (France, Urssaf takes nothing on it), accruals, voluntaryClass2, class4Exempt (United Kingdom). It never works out Urssaf contributions. ${APPROVAL_HELP} ${NO_PROFILE_HELP}`,
   requiresConfirmation: true,
@@ -661,6 +667,7 @@ export const setDeclarationAmountTool: AIToolDefinition<
   { success: true; taxYear: string; concept: string; box: string; label: string; amount: number; source?: string } | ToolFailure
 > = {
   name: 'set_declaration_amount',
+  texts: TAX_TEXTS,
   description:
     `Type the amount of one box of the return, by its concept from get_declaration_progress (amounts, or emptyBoxes with search). A typed amount wins over the documents and over what the app worked out; useAppFigure true removes it. Prefer the tool that fixes the source when there is one: set_earned_income for salaries and pensions, set_rental_year for rents, set_business_year for a self-employed activity. ${APPROVAL_HELP} ${NO_PROFILE_HELP}`,
   requiresConfirmation: true,
@@ -700,6 +707,7 @@ export const confirmDeclarationItemTool: AIToolDefinition<
   { success: true; taxYear: string; state: string; confirmed: number; toCheck: number } | ToolFailure
 > = {
   name: 'confirm_declaration_item',
+  texts: TAX_TEXTS,
   description:
     `Record a decision of the user on their return: either a step they checked (step, with confirmed false to open it again), or the option they take for a choice (choice and option from get_best_declaration; option "${CHEAPEST}" goes back to the cheapest). A confirmed step opens again by itself when its figures change. Confirm a step only when the user says they have checked it. Some options bind for several years or cannot be changed later: give the warning of the choice first. ${APPROVAL_HELP} ${NO_PROFILE_HELP}`,
   requiresConfirmation: true,

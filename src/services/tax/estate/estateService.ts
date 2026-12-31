@@ -7,7 +7,7 @@ import { accountLabel } from '../../../utils/accountLabel';
 import { currencyService } from '../../currencyService';
 import { db, delay } from '../../db';
 import { liabilityService } from '../../liabilities/liabilityService';
-import { buildDemoEstates } from '../../mockData.estate';
+import { demoData } from '../../demoData';
 import { accountHoldings, moneyPaidIn } from '../../portfolio/accountHoldings';
 import { localDay } from '../../portfolio/valuationHistory';
 import { portfolioService } from '../../portfolioService';
@@ -69,7 +69,7 @@ export interface Relative {
 export type EstateResult = { success: true; saved: EstateCase } | { success: false; error: EstateError; at?: string };
 
 const isObject = (value: unknown): boolean => typeof value === 'object' && value !== null && !Array.isArray(value);
-const store = recordStore<EstateRecord>(ESTATE_STORAGE_KEY, ({ changes }) => isObject(changes) && isObject(changes.facts) && isObject(changes.lines) && isObject(changes.added), buildDemoEstates);
+const store = recordStore<EstateRecord>(ESTATE_STORAGE_KEY, ({ changes }) => isObject(changes) && isObject(changes.facts) && isObject(changes.lines) && isObject(changes.added), () => demoData()?.buildDemoEstates());
 /** One household, but a file for each country: they do not ask the same things */
 const householdId = (jurisdiction: JurisdictionId): string => `${HOUSEHOLD_CASE}:${jurisdiction}`;
 const recordId = (id: string, jurisdiction: JurisdictionId): string => (id === HOUSEHOLD_CASE ? householdId(jurisdiction) : id);

@@ -3,6 +3,8 @@
  * Used across the In-App AI Assistant, Tool Registry, and External MCP Server.
  */
 
+import type { TextGroup } from '../../config/textGroups';
+
 export interface AIToolParameterProperty {
   type: string;
   description: string;
@@ -43,6 +45,8 @@ export interface AIToolDefinition<TParams = Record<string, unknown>, TResult = u
    * it requires explicit user approval (Human-in-the-loop) via an AIActionApprovalCard.
    */
   requiresConfirmation?: boolean;
+  /** Groups of texts its answer or its approval card uses, besides those the app starts with: there before it runs. */
+  texts?: readonly TextGroup[];
   /** The parameters in words, for the approval card: names instead of ids. Shows every parameter; absent: shown as they are. */
   preview?: (params: Record<string, unknown>, context?: AIExecutionContext) => AIParameterSummary[] | Promise<AIParameterSummary[]>;
   execute: (params: TParams, context?: AIExecutionContext) => Promise<TResult>;

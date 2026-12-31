@@ -7,7 +7,7 @@ import { WHAT_IF_KINDS, type WhatIfKind, type WhatIfRequest } from '../../tax/wh
 import { whatIfService } from '../../tax/whatIf/whatIfService';
 import type { AIToolDefinition } from '../types';
 import { isFailure, NO_PROFILE_HELP, targetYear } from './declarationTools';
-import { TAX_YEAR_HELP, translator, type ToolFailure } from './fiscalTools';
+import { TAX_TEXTS, TAX_YEAR_HELP, translator, type ToolFailure } from './fiscalTools';
 
 interface LifeEventParams {
   event: WhatIfKind;
@@ -25,6 +25,7 @@ const requestOf = ({ event, partnerIncome, children, payment }: LifeEventParams)
 
 export const simulateLifeEventTool: AIToolDefinition<LifeEventParams, Record<string, unknown> | (ToolFailure & { message?: string })> = {
   name: 'simulate_life_event',
+  texts: TAX_TEXTS,
   description:
     `Work out what an event would change in the user's income tax before it happens: a marriage or civil partnership (union), more children (child), or a payment into a retirement plan, PER in France or pension in the UK (retirement). The year is computed again as if it had already happened, with the income the app knows; nothing is saved. Benefits other than UK Child Benefit are not counted: say so. ${NO_PROFILE_HELP} Any other failure gives a message to pass on, for example an income or a household still missing.`,
   parameters: {

@@ -42,6 +42,7 @@
     "check:headers": "node scripts/sync-vercel-headers.mjs --check",
     "check:standards": "node scripts/verify-supply-chain-sha.mjs && node scripts/sync-vercel-headers.mjs --check && node scripts/check-standards.mjs && vitest run tests/unit/standards tests/unit/components/theming tests/unit/services/security/architectureInvariants.test.ts --reporter=verbose",
     "check:mcp": "node --check mcp-server/index.mjs",
+    "check:startup": "node scripts/check-startup-weight.mjs",
     "db:purge-test-accounts": "node scripts/purge-test-accounts.mjs",
     "deploy:emails": "node scripts/deploy-email-templates.mjs",
     "deploy:emails:apply": "node scripts/deploy-email-templates.mjs --apply",

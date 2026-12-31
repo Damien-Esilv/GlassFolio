@@ -5,7 +5,7 @@
  * changed since opens again. Nothing is ever filed by the app.
  */
 import type { FiscalProfile } from '../../../types/types.backend';
-import { cashflowPlanningService } from '../../cashflow/cashflowPlanningService';
+import { cashflowTaxService } from '../../cashflow/cashflowTaxService';
 import { db, delay } from '../../db';
 import { liabilityService } from '../../liabilities/liabilityService';
 import { buildLedger, QTY_EPSILON } from '../../portfolio/positionLedger';
@@ -190,7 +190,7 @@ async function gather(plan: ReturnPlan | null, year: YearToDeclare): Promise<Dec
     const [report, properties, items] = await Promise.all([
         taxReportService.getTaxReport(taxYear, profile, scope),
         letProperties(jurisdiction, scope.members),
-        Object.keys(spotting).length > 0 ? cashflowPlanningService.getTaxItems(taxYear, profile ?? {}, module.currency, scope) : null,
+        Object.keys(spotting).length > 0 ? cashflowTaxService.getTaxItems(taxYear, profile ?? {}, module.currency, scope) : null,
     ]);
     const spotted = (items?.items ?? []).flatMap((item): AppAmount[] => {
         const concept = spotting[item.kind];

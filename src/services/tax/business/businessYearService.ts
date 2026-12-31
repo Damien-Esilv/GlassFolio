@@ -2,7 +2,7 @@
  * Businesses year by year (Epic E63 — TGLA-413), kept encrypted in `glassfolio_business_income`: one record per
  * business and tax year.
  */
-import { buildDemoBusinesses } from '../../mockData.business';
+import { demoData } from '../../demoData';
 import { yearRecordService, type YearRecordInput } from '../yearRecordService';
 import { BUSINESS_KINDS, type BusinessYear } from './businessYear';
 
@@ -15,7 +15,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const businessYearService = yearRecordService<BusinessYear, 'invalid_flag' | 'invalid_date'>({
     key: BUSINESS_YEARS_STORAGE_KEY,
     kinds: BUSINESS_KINDS,
-    demo: buildDemoBusinesses,
+    demo: () => demoData()?.buildDemoBusinesses(),
     kindsOf: ({ business }) => business.kinds,
     fieldsOf: ({ business }, kind) => business.fields(kind),
     check: ({ kind, flags = [], startDate, endDate }, { business }, { start, end }) => {

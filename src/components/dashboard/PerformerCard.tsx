@@ -103,7 +103,7 @@ const PerformerCardBase: React.FC<PerformerCardProps> = ({
   const quoted = isMarketValued(positionValuationMode(position));
   const classConfig = getAssetClassConfig(position.type);
   const heading = quoted ? position.symbol : position.instrument;
-  const subheading = quoted ? position.instrument : t(`portfolio:categories.${classConfig.i18nKey}`);
+  const subheading = quoted ? position.instrument : t(`common:assetClasses.${classConfig.i18nKey}`);
   const convertedMarketValue = currencyService.convertAmount(position.marketValue, position.currency || 'EUR', currency);
   const convertedUnrealizedPL = currencyService.convertAmount(position.unrealizedPL, position.currency || 'EUR', currency);
 

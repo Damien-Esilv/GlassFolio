@@ -13,7 +13,7 @@ vi.mock('../../../../../src/services/repositories', async importOriginal => {
 vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
 vi.mock('../../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), fetchMissing: async () => false, keep: () => undefined }) }));
 
-import '../../../../../src/services/tax/taxI18n';
+import '../../../../../src/i18n';
 import { aiToolRegistry } from '../../../../../src/services/ai/aiToolRegistry';
 import { registerAllStandardTools } from '../../../../../src/services/ai/tools';
 import { db } from '../../../../../src/services/db';

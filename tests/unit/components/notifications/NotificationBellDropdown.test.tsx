@@ -35,9 +35,12 @@ const mockAlerts: Alert[] = [
   },
 ];
 
+const reading = vi.hoisted(() => ({ now: false }));
+
 vi.mock('../../../../src/context/DataContext', () => ({
   useData: () => ({
-    alerts: mockAlerts,
+    alerts: reading.now ? [] : mockAlerts,
+    isLoadingAlerts: reading.now,
     unreadAlertsCount: 1,
     markAlertAsRead: mockMarkAlertAsRead,
     markAllAlertsAsRead: mockMarkAllAlertsAsRead,
@@ -48,6 +51,15 @@ vi.mock('../../../../src/context/DataContext', () => ({
 describe('NotificationBellDropdown Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    reading.now = false;
+  });
+
+  it('lays the list out while the alerts are being read, instead of saying that there are none (TGLA-445)', () => {
+    reading.now = true;
+    render(<MemoryRouter><NotificationBellDropdown /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: /notification/i }));
+    expect(screen.getByTestId('skeleton-region')).toBeInTheDocument();
+    expect(screen.queryByText('No notifications')).toBeNull();
   });
 
   it('renders the interactive bell icon with unread count badge', () => {

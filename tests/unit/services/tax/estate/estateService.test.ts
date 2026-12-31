@@ -1,5 +1,5 @@
 /** The estates kept in the vault: the household's, which follows its accounts, and those of relatives (Epic E60 — TGLA-432). */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const portfolio = vi.hoisted(() => ({ positions: vi.fn(), loans: vi.fn() }));
 const vault = vi.hoisted(() => ({ real: true }));
@@ -17,6 +17,7 @@ import { emptyHouseholdYear, PARTNER_ID } from '../../../../../src/services/tax/
 import { HOUSEHOLD_STORAGE_KEY } from '../../../../../src/services/tax/household/householdService';
 import { WINDFALLS_STORAGE_KEY } from '../../../../../src/services/tax/windfall/windfallService';
 import type { Account, UnifiedTransaction } from '../../../../../src/types/types.backend';
+import { loadDemoData } from '../../../../../src/services/demoData';
 
 const FR = { jurisdiction: 'FR' } as const;
 const year = String(new Date().getFullYear());
@@ -33,6 +34,8 @@ const monique = async (over: object = {}): Promise<EstateCase> => {
 };
 
 describe('estateService', () => {
+    beforeAll(loadDemoData);
+
     beforeEach(() => {
         vault.real = true;
         for (const key of [ESTATE_STORAGE_KEY, WINDFALLS_STORAGE_KEY]) appStorage.removeItem(key);

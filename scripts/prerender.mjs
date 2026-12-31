@@ -100,7 +100,7 @@ for (const language of PUBLIC_LANGUAGES) {
       canonical: canonicalUrl(route.path, language),
       alternates: alternateUrls(route.path),
       softwareSchema: route.softwareSchema,
-      ...seoTexts(route.seoKey, language),
+      ...(await seoTexts(route.seoKey, language)),
     });
     writeFileSync(join(dist, '_p', language, `${route.file}.html`), page);
   }
@@ -111,7 +111,7 @@ const notFoundBody = await renderPublicPage(notFoundPath);
 assertRendered(notFoundPath, notFoundBody);
 writeFileSync(
   join(dist, '404.html'),
-  buildPage({ shell, body: notFoundBody, path: notFoundPath, canonical: null, softwareSchema: false, ...seoTexts('notFound') }),
+  buildPage({ shell, body: notFoundBody, path: notFoundPath, canonical: null, softwareSchema: false, ...(await seoTexts('notFound')) }),
 );
 
 const releaseDate = latestReleaseDate();

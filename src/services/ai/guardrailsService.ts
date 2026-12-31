@@ -48,7 +48,7 @@ class GuardrailsService {
   /** The parameters in the words of the tool; the card shows them as they came when it has none or cannot tell. */
   private async summarize(toolName: string, params: Record<string, unknown>): Promise<AIParameterSummary[] | undefined> {
     try {
-      return await aiToolRegistry.getTool(toolName)?.preview?.(params);
+      return await aiToolRegistry.previewTool(toolName, params);
     } catch {
       return undefined;
     }
@@ -76,13 +76,8 @@ class GuardrailsService {
 
     this.executing.add(id);
     try {
-      const tool = aiToolRegistry.getTool(action.toolName);
-      if (!tool) {
-        throw new Error(`Tool '${action.toolName}' is not registered`);
-      }
-
       // Execute directly bypassing the requirement check since human confirmed
-      const result = await tool.execute(action.params, context);
+      const result = await aiToolRegistry.executeTool(action.toolName, action.params, context);
       action.result = result;
       // Tools report a refused change as { success: false }: that is not "executed"
       const refused = typeof result === 'object' && result !== null && (result as { success?: unknown }).success === false;

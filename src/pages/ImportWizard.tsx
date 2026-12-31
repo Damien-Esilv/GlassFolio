@@ -16,7 +16,7 @@ import Button from '../components/Button';
 import Pager from '../components/ui/Pager';
 import { ImportAssetsTable } from '../components/import/ImportAssetsTable';
 import { AccountKind, accountKindToFields, accountKindsFor, fieldsToAccountKind } from '../constants/accountKinds';
-import { getJurisdiction, normalizeFiscalProfile } from '../services/tax/jurisdictions';
+import { TAX_COUNTRIES, taxCountryOf } from '../constants/taxCountries';
 import SnapshotWizard from '../components/SnapshotWizard';
 import CashImportWizard from '../components/CashImportWizard';
 import ManualEntryForm from '../components/import/ManualEntryForm';
@@ -328,11 +328,9 @@ const Step1ContextSelection: React.FC<{
   const { t } = useTranslation('transactions');
   const { user } = useAuth();
   // The wrappers offered follow the tax jurisdiction: CTO, PEA, AV, PER in France; GIA, ISA, LISA, SIPP in the UK
-  const jurisdiction = normalizeFiscalProfile(user?.preferences?.fiscalProfile).jurisdiction;
-  const taxModule = getJurisdiction(jurisdiction ?? 'FR');
+  const jurisdiction = taxCountryOf(user?.preferences?.fiscalProfile);
+  const taxCountry = TAX_COUNTRIES[jurisdiction ?? 'FR'];
   const accountKinds = accountKindsFor(jurisdiction);
-  // Accounts abroad are listed on a form of their own in France only
-  const declaresForeignAccounts = taxModule.forms.some(form => form.id === '3916');
   const [showNewInstitute, setShowNewInstitute] = useState(false);
   const [showNewAccount, setShowNewAccount] = useState(false);
   const [newInstituteName, setNewInstituteName] = useState('');
@@ -341,7 +339,7 @@ const Step1ContextSelection: React.FC<{
   const [newAccountName, setNewAccountName] = useState('');
   const [newAccountKind, setNewAccountKind] = useState<AccountKind>(accountKinds[0]);
   const takes = accountTakes(wizard.selectedAccount?.type);
-  const [newAccountCurrency, setNewAccountCurrency] = useState<string>(taxModule.currency);
+  const [newAccountCurrency, setNewAccountCurrency] = useState<string>(taxCountry.currency);
   // An investment account takes a file (history or snapshot) or one operation typed by hand (Epic E35)
   const [manualEntry, setManualEntry] = useState(false);
 
@@ -371,7 +369,7 @@ const Step1ContextSelection: React.FC<{
           {/* Renaming or deleting institutions and accounts happens in Settings */}
           <Link to="/settings?tab=accounts" className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:underline">
             <Settings2 size={14} aria-hidden="true" />
-            {t('settings:accounts.importLink')}
+            {t('transactions:importWizard.context.manageAccounts')}
           </Link>
         </div>
 
@@ -446,13 +444,13 @@ const Step1ContextSelection: React.FC<{
                 className="w-full bg-subtle border border-subtle text-primary rounded-lg p-3 focus:ring-primary focus:border-primary"
               >
                 {INSTITUTION_COUNTRIES.map(code => (
-                  <option key={code} value={code}>{t(`importWizard.context.countries.${code}`)}</option>
+                  <option key={code} value={code}>{t(`common:institutionCountries.${code}`)}</option>
                 ))}
               </select>
             </div>
 
             {/* Foreign vs Domestic account indicator */}
-            {declaresForeignAccounts && (newInstituteCountry === 'FR' ? (
+            {taxCountry.declaresForeignAccounts && (newInstituteCountry === 'FR' ? (
               <div className="flex items-center gap-2.5 p-3 rounded-lg bg-success/10 border border-success/20 text-success text-xs font-medium">
                 <CheckCircle2 size={16} className="shrink-0" />
                 <span>{t('importWizard.context.domesticAccountBadge')}</span>

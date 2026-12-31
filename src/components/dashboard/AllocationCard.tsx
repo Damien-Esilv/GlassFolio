@@ -84,7 +84,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
                 const config = getAssetClassConfig(type);
                 return {
                     type,
-                    name: t(`portfolio:categories.${config.i18nKey}`, { defaultValue: type }),
+                    name: t(`common:assetClasses.${config.i18nKey}`, { defaultValue: type }),
                     value,
                     percentage: (value / sum) * 100,
                     color: config.hex,

@@ -17,7 +17,7 @@ vi.mock('../../../../../src/services/tax/collect/historicalPrices', () => ({
     setManualPrices: (entries: Array<{ symbol: string; day: string; price: number }>) => entries.forEach(({ symbol, day, price }) => { market.prices[`${symbol} ${day}`] = price; }),
 }));
 
-import '../../../../../src/services/tax/taxI18n';
+import '../../../../../src/i18n';
 import enTax from '../../../../../locales/en/tax.json';
 import { aiToolRegistry } from '../../../../../src/services/ai/aiToolRegistry';
 import { registerAllStandardTools } from '../../../../../src/services/ai/tools';

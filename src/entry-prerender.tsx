@@ -5,9 +5,9 @@
 import React from 'react';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { StaticRouter } from 'react-router-dom';
-import i18n from './i18n';
-import { AuthProvider } from './context/AuthContext';
+import i18n, { loadTexts, switchLanguage } from './i18n';
 import { PrerenderedMotion, ShowcaseRoutes } from './ShowcaseApp';
+import { preloadPublicPage } from './publicPages';
 import { PUBLIC_LANGUAGES, PUBLIC_ROUTES, alternateUrls, canonicalUrl, languageBasename, localizedPath, type PublicLanguage, type PublicSeoKey } from './config/publicRoutes';
 import { CHANGELOG } from './constants/changelog';
 
@@ -15,26 +15,28 @@ export { PUBLIC_LANGUAGES, PUBLIC_ROUTES, alternateUrls, canonicalUrl, localized
 
 export const latestReleaseDate = (): string => CHANGELOG[0].date;
 
-export const seoTexts = (key: PublicSeoKey | 'notFound', language: PublicLanguage = 'en'): { title: string; description: string } => ({
-  title: i18n.t(`seo:${key}.title`, { lng: language }),
-  description: i18n.t(`seo:${key}.description`, { lng: language }),
-});
+export const seoTexts = async (key: PublicSeoKey | 'notFound', language: PublicLanguage = 'en'): Promise<{ title: string; description: string }> => {
+  await loadTexts(['seo'], language);
+  return {
+    title: i18n.t(`seo:${key}.title`, { lng: language }),
+    description: i18n.t(`seo:${key}.description`, { lng: language }),
+  };
+};
 
 export const renderPublicPage = async (path: string, language: PublicLanguage = 'en'): Promise<string> => {
-  await i18n.changeLanguage(language);
+  await switchLanguage(language);
+  await preloadPublicPage(path);
   const { prelude } = await prerenderToNodeStream(
     // Same boundaries as main.tsx and ShowcaseApp, or hydration fails and the page renders twice
     <React.StrictMode>
       <React.Suspense fallback={null}>
-        <AuthProvider>
-          <PrerenderedMotion>
-            <React.Fragment key="hydration">
-              <StaticRouter location={localizedPath(path, language)} basename={languageBasename(language)}>
-                <ShowcaseRoutes />
-              </StaticRouter>
-            </React.Fragment>
-          </PrerenderedMotion>
-        </AuthProvider>
+        <PrerenderedMotion>
+          <React.Fragment key="hydration">
+            <StaticRouter location={localizedPath(path, language)} basename={languageBasename(language)}>
+              <ShowcaseRoutes />
+            </StaticRouter>
+          </React.Fragment>
+        </PrerenderedMotion>
       </React.Suspense>
     </React.StrictMode>,
     // React outlines big boundaries behind an inline script, which script-src 'self' blocks

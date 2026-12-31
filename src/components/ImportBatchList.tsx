@@ -21,7 +21,7 @@ import { getBatchesReadInPart } from '../services/import/readInPart';
 import ManualEntryGroupDialog from './import/ManualEntryGroupDialog';
 import { formatLocalizedDate } from '../utils/date';
 
-interface ImportBatchListProps {
+export interface ImportBatchListProps {
     compact?: boolean;
     limit?: number;
     showTitle?: boolean;

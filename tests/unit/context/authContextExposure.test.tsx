@@ -3,7 +3,10 @@ import { describe, it, expect } from 'vitest';
 import { act, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '../../../src/i18n';
-import { AuthProvider, useAuth } from '../../../src/context/AuthContext';
+import { useAuth } from '../../../src/context/AuthContext';
+import { AuthProvider } from '../../../src/context/AuthProvider';
+import { demoData } from '../../../src/services/demoData';
+import { userRepository } from '../../../src/services/repositories';
 import { LocalAuthProvider } from '../../../src/services/security/authService';
 import { vaultService } from '../../../src/services/security/vaultService';
 import { changeFiscalProfile } from '../../../src/services/tax/fiscalProfileStore';
@@ -51,5 +54,27 @@ describe('the profile of the session', () => {
         await act(async () => { await changeFiscalProfile(current => ({ ...current, jurisdiction: 'UK', subdivisionId: 'wales' })); });
         expect(session?.user?.preferences?.fiscalProfile).toMatchObject({ jurisdiction: 'UK', subdivisionId: 'wales' });
         expect(session?.user?.email).toBe('session@example.test');
+    });
+
+    it('has the data of the demo when another tab replaced the account by it', async () => {
+        localStorage.clear();
+        await vaultService.resetVault();
+        await vaultService.setup('password', { isDemo: true });
+        await userRepository.saveUser({ id: 'demo-123', name: 'Thomas Martin', email: 'demo@glassfolio.com', xp: 0, level: 1 });
+        expect(demoData()).toBeNull();
+        let session: ReturnType<typeof useAuth> | undefined;
+        const Probe: React.FC = () => {
+            session = useAuth();
+            return null;
+        };
+        render(
+            <MemoryRouter>
+                <AuthProvider>
+                    <Probe />
+                </AuthProvider>
+            </MemoryRouter>
+        );
+        await waitFor(() => expect(session?.user?.id).toBe('demo-123'));
+        expect(demoData()).not.toBeNull();
     });
 });

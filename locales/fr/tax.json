@@ -264,7 +264,6 @@
         }
     },
     "settings": {
-        "title": "Profil Fiscal",
         "subtitle": "Ces informations sont utilisées pour calculer vos estimations fiscales personnalisées. Elles sont stockées localement et jamais partagées.",
         "taxResidence": "Résidence fiscale",
         "taxResidenceInfo": "Pays où vous êtes résident fiscal : la France ou le Royaume-Uni, Écosse comprise. Les calculs, les années fiscales et les formulaires suivent ce pays.",
@@ -284,7 +283,6 @@
         "hasOpted2OP": "Option barème (2OP) choisie",
         "hasOpted2OPInfo": "Cochez si vous avez déjà choisi le barème progressif pour l'ensemble de vos revenus du capital.",
         "saved": "Profil fiscal enregistré avec succès",
-        "autoSaved": "Enregistré automatiquement",
         "noneOrUnspecified": "Aucun / Non spécifié",
         "requiredFields": "Champs obligatoires",
         "optionalFields": "Champs optionnels (améliorent la précision)",
@@ -4053,11 +4051,6 @@
         "since": "Depuis le {{date}}",
         "from": "À partir du {{date}}",
         "named": "$t(tax:reminders.items.{{item}}.title) ({{who}})",
-        "people": {
-            "you": "vous",
-            "partner": "votre conjoint",
-            "someone": "un proche"
-        },
         "worth": {
             "saving": "Économie possible : {{saving}}",
             "savingAfter": {

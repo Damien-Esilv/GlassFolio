@@ -6,7 +6,21 @@
  */
 
 import '@testing-library/jest-dom';
+import type { ResourceKey } from 'i18next';
 import { vi, beforeEach, afterEach } from 'vitest';
+
+// ── Texts ──────────────────────────────────────────────────────────────────
+// The app downloads the texts of a page with it, in one language (TGLA-444). A test shows a component on its own:
+// it finds every text there, in both languages.
+vi.mock('../src/i18n', async (importOriginal) => {
+  const module = await importOriginal<typeof import('../src/i18n')>();
+  const files = import.meta.glob<ResourceKey>('../locales/*/*.json', { import: 'default' });
+  await Promise.all(Object.entries(files).map(async ([file, load]) => {
+    const [, language, group] = /(\w+)\/(\w+)\.json$/.exec(file)!;
+    module.default.addResourceBundle(language, group, await load());
+  }));
+  return module;
+});
 
 // ── localStorage mock ──────────────────────────────────────────────────────
 // jsdom provides localStorage but we reset it between tests to ensure isolation.

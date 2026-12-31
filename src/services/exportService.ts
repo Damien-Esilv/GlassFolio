@@ -6,7 +6,7 @@
  * 2. RGPD Zip archive (JSON + CSV per entity) using zero-dependency Zip generator
  */
 
-import i18n from 'i18next';
+import i18n, { loadTexts } from '../i18n';
 import { db, isRealUserVaultActive } from './db';
 import { getConsent } from './consentService';
 import { computeBackupChecksum } from './import/backupIntegrity';
@@ -343,6 +343,7 @@ async function readSecuritySummary(): Promise<{ totpEnabled: boolean | null; pas
  */
 export async function buildRGPDArchiveFiles(): Promise<Record<string, string>> {
     assertExportable();
+    await loadTexts(['settings']);
     const exportedAt = new Date().toISOString();
     const today = exportedAt.split('T')[0];
     const payload = generateBackupData({ persistedOnly: true });

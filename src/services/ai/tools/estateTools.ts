@@ -19,7 +19,7 @@ import { RELATIVE_TIES } from '../../tax/estate/relatives';
 import { getJurisdiction } from '../../tax/jurisdictions';
 import { localDay } from '../../portfolio/valuationHistory';
 import { APPROVAL_HELP, isFailure, NO_PROFILE_HELP } from './declarationTools';
-import { ESTATE_LISTS, estatePlace, lineNames, openEstates, seenBy, type OpenEstates, type SeenEstate } from './estateFiles';
+import { ESTATE_LISTS, ESTATE_TEXTS, estatePlace, lineNames, openEstates, seenBy, type OpenEstates, type SeenEstate } from './estateFiles';
 import { estatePreview } from './estatePreview';
 import { PROFILE_MISSING, type ToolFailure } from './fiscalTools';
 import { reminderInWords } from './reminderTools';
@@ -111,6 +111,7 @@ function estimateInWords(seen: SeenEstate, open: OpenEstates, withTasks = false)
 
 export const estimateEstateTool: AIToolDefinition<{ who?: string; afterDeath?: boolean }, Words | EstateFailure> = {
   name: 'estimate_estate',
+  texts: ESTATE_TEXTS,
   description:
     `Say what would be passed on if the user, their partner or a relative died: who receives what, the inheritance tax of each and how it is worked out, up to the death of the survivor for a couple. Also gives what the file holds (what is owned and owed, family, gifts, will) with the ids save_estate needs, what was left out, and files, the addresses of everyone who has one. For a death that happened, or with afterDeath, lists what to do and by when, with the official pages. Use it before save_estate and for any question about an inheritance. It is an estimate: always repeat the disclaimer. Read-only. ${PEOPLE_HELP} ${NO_PROFILE_HELP}`,
   parameters: {
@@ -144,6 +145,7 @@ const kindInWords = ({ kind, name, value, tax, death, avoid, ways, legalRef, off
 
 export const compareEstateSavingsTool: AIToolDefinition<{ who?: string; all?: boolean }, Words | EstateFailure> = {
   name: 'compare_estate_savings',
+  texts: ESTATE_TEXTS,
   description:
     `Say how to pay less inheritance tax when the user, their partner or a relative dies. plan: the steps that fit what they said they are ready to do, each one worked out after the former ones, so that their savings add up; leftOut says why the rest is not in it. Without a plan, ask them the questions of aims (save_estate), never answer for them, record the answers, then come back. ways: each solution that fits the file, worked out alone, the most useful first; never add these up. Each one gives the tax it saves on every death, when it counts, how to do it, what it costs and takes away (a gift is final), with the law and the official page. nextDates: the days to come that change something for this file, such as a gift that can be made again without tax, an age limit or a law that starts, with what acting is worth and what a death costs before and after that day. byKind: for each kind of asset they own, the tax it adds, what becomes of it at the death, the trap to avoid and what can be done with it; never add these up either. all: true also explains every other solution the law allows, such as a property company or a trust, and the kinds of assets they do not own (otherKinds). Nothing is saved. These are possibilities to discuss with a notaire or a solicitor, not advice to act on. ${PEOPLE_HELP} ${NO_PROFILE_HELP}`,
   parameters: {
@@ -219,6 +221,7 @@ interface SaveEstateInput extends EstateEdits {
 
 export const saveEstateTool: AIToolDefinition<SaveEstateInput, { success: true; who: string; estimate: Words } | { success: true; removed: string } | EstateFailure> = {
   name: 'save_estate',
+  texts: ESTATE_TEXTS,
   description:
     `Record or correct what someone would leave: what they own and owe, their family, the gifts they made, their will, and what they are ready to do to pay less. The user's own file already follows their accounts, loans and household: correct only what is missing or wrong, estimate_estate shows it. newRelative opens the file of a parent, a grandparent… with the user in their place in the family; what a relative owns is never counted in the user's wealth. Only what is given changes, and an empty text takes a fact away. In a list, an element without id is added, one with an id is corrected, remove takes it out, and naming the id of one left out brings it back. People and things go by their id, or by their name when only one has it, those of the same call included. gifts, legacies and leftToPartner are those of the person who dies. Answers with the new estimate. ${APPROVAL_HELP} ${PEOPLE_HELP} ${NO_PROFILE_HELP}`,
   requiresConfirmation: true,

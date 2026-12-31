@@ -155,7 +155,7 @@ const Transactions: React.FC = () => {
                       <option value="All">{t('transactions:filters.all')}</option>
                       {ASSET_CLASSES_CONFIG.map(ac => (
                          <option key={ac.id} value={ac.id}>
-                            {t(`portfolio:categories.${ac.i18nKey}`, { defaultValue: ac.id })}
+                            {t(`common:assetClasses.${ac.i18nKey}`, { defaultValue: ac.id })}
                          </option>
                       ))}
                   </select>

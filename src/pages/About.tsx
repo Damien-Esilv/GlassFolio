@@ -35,7 +35,7 @@ const About: React.FC = () => {
         <>
           <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={`${linkButton} bg-primary hover:bg-primary-hover text-on-primary`}>
             <Github size={16} />
-            <span>{t('about:links.repo')}</span>
+            <span>{t('landing:viewRepository')}</span>
           </a>
           <Link to={buildPublicPagePath('/self-host')} className={`${linkButton} bg-subtle hover:bg-card-hover border border-subtle text-primary`}>
             <BookOpen size={16} className="text-secondary" />

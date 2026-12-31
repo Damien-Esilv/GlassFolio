@@ -67,7 +67,7 @@ export const ConsentBanner: React.FC = () => {
   return (
     <aside
       role="region"
-      aria-label={t('legal:banner.title')}
+      aria-label={t('common:consent.title')}
       className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-lg z-50 bg-card border border-subtle rounded-2xl p-4 sm:p-5 shadow-float backdrop-blur-sm transition-colors"
     >
       <div className="flex items-start justify-between gap-3 mb-2 sm:mb-3">
@@ -76,7 +76,7 @@ export const ConsentBanner: React.FC = () => {
             <ShieldCheck size={16} />
           </div>
           <h3 className="text-sm font-bold text-primary">
-            {t('legal:banner.title')}
+            {t('common:consent.title')}
           </h3>
         </div>
 
@@ -91,7 +91,7 @@ export const ConsentBanner: React.FC = () => {
       </div>
 
       <p className="text-xs text-secondary leading-relaxed mb-3 sm:mb-4">
-        {t('legal:banner.description')}
+        {t('common:consent.description')}
       </p>
 
       {/* CNIL-Compliant: Two buttons with strictly equal visual prominence and sizing */}
@@ -101,7 +101,7 @@ export const ConsentBanner: React.FC = () => {
           onClick={handleRefuse}
           className="w-full min-h-11 px-3 rounded-xl bg-subtle hover:bg-card-hover text-primary border border-subtle text-xs font-bold transition-colors text-center"
         >
-          {t('legal:banner.refuseButton')}
+          {t('common:consent.refuseButton')}
         </button>
 
         <button
@@ -109,7 +109,7 @@ export const ConsentBanner: React.FC = () => {
           onClick={handleAccept}
           className="w-full min-h-11 px-3 rounded-xl bg-subtle hover:bg-card-hover text-primary border border-subtle text-xs font-bold transition-colors text-center"
         >
-          {t('legal:banner.acceptButton')}
+          {t('common:consent.acceptButton')}
         </button>
       </div>
 
@@ -117,7 +117,7 @@ export const ConsentBanner: React.FC = () => {
         {/* The app-only build has no /cookies route: the page lives on the showcase site */}
         {getAppTarget() === 'app' ? (
           <LegalLink path="/cookies" onClick={() => setIsVisible(false)} className="inline-block py-1 text-xs text-brand hover:underline font-semibold">
-            {t('legal:banner.customizeLink')} &rarr;
+            {t('common:consent.customizeLink')} &rarr;
           </LegalLink>
         ) : (
           <Link
@@ -125,7 +125,7 @@ export const ConsentBanner: React.FC = () => {
             onClick={() => setIsVisible(false)}
             className="inline-block py-1 text-xs text-brand hover:underline font-semibold"
           >
-            {t('legal:banner.customizeLink')} &rarr;
+            {t('common:consent.customizeLink')} &rarr;
           </Link>
         )}
       </div>

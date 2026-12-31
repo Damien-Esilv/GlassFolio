@@ -188,8 +188,7 @@ describe('import AI tools', () => {
         { date: '2999-01-01', type: 'BUY', symbol: 'MSFT', quantity: '1', price: '400', amount: '400', currency: 'USD' },
       ],
     });
-    expect(preview.stats.valid).toBe(1);
-    expect(preview.stats.errors).toBe(1);
+    expect(preview.stats).toMatchObject({ importable: 1, errors: 1 });
     expect(preview.errorSamples).toHaveLength(1);
   });
 });

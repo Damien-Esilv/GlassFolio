@@ -13,7 +13,7 @@ const isTyping = (target: EventTarget | null): boolean =>
 
 /** Listens for the theme cheat code in Settings (TGLA-371), and puts back an allowed theme, on any page, once it is off. */
 export const ThemeCheatHost: React.FC = () => {
-    const { t } = useTranslation('settings');
+    const { t } = useTranslation();
     const { user, updateProfile } = useAuth();
     const inSettings = SETTINGS_PATH.test(useLocation().pathname);
     const state = useSyncExternalStore(subscribeThemeCheat, getThemeCheat, getThemeCheat);
@@ -58,8 +58,8 @@ export const ThemeCheatHost: React.FC = () => {
             <div role="status" className="bg-card border border-subtle rounded-[20px] p-4 flex items-center gap-3 animate-menu-in shadow-float">
                 <Trophy size={18} className="text-brand shrink-0" />
                 <div>
-                    <p className="text-sm font-semibold text-primary">{t('preferences.cheat.toastTitle')}</p>
-                    <p className="text-xs text-secondary mt-0.5">{t('preferences.cheat.toastInfo')}</p>
+                    <p className="text-sm font-semibold text-primary">{t('gamification:cheat.toastTitle')}</p>
+                    <p className="text-xs text-secondary mt-0.5">{t('gamification:cheat.toastInfo')}</p>
                 </div>
             </div>
         </div>

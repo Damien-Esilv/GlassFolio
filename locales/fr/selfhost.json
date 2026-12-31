@@ -1,11 +1,9 @@
 {
   "title": "Guide d'auto-hébergement",
   "intro": "Faites tourner l'application GlassFolio complète sur votre ordinateur ou votre serveur avec Docker : à partir des images publiées à chaque version, ou construites depuis le code source. Votre coffre chiffré est écrit dans un volume que vous contrôlez et rien ne dépend de notre infrastructure.",
-  "backToHome": "Retour à l'accueil",
   "ctaGithub": "Voir le code sur GitHub",
   "ctaDemo": "Essayer d'abord la démo",
   "tocLabel": "Sur cette page",
-  "copyLabel": "Copier : {{what}}",
   "sections": {
     "quickstart": {
       "title": "Démarrage rapide",

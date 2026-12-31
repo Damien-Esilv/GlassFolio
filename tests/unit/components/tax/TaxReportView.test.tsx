@@ -3,7 +3,7 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import '../../../../src/services/tax/taxI18n';
+import '../../../../src/i18n';
 
 vi.mock('../../../../src/services/tax/taxReportService', () => ({ taxReportService: { setManualPrices: vi.fn() } }));
 

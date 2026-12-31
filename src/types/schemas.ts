@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '../config/zodRuntime';
 import { TRANSACTION_TYPES } from './domain';
 
 /**

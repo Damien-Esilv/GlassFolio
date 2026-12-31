@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ResponsiveContainer, AreaChart, Area, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
-import { AlertTriangle, PlusCircle } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import Button from '../components/Button';
 import GoalCard from '../components/GoalCard';
 import AchievementBadge from '../components/AchievementBadge';
 import { DashboardSummary } from '../types';
@@ -20,7 +19,7 @@ import { filterPerformerPositions } from '../services/portfolio/performerClasses
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/currency';
-import { ANIMATION_DURATION_MS, ANIMATION_EASING, ENTRANCE_DELAY_MS, STAGGER_DELAY_MS } from '../constants/animations';
+import { ANIMATION_DURATION_MS, ANIMATION_EASING, ENTRANCE_DELAY_MS } from '../constants/animations';
 import AnimatedCounter from '../components/AnimatedCounter';
 import { AllocationCard } from '../components/dashboard/AllocationCard';
 import { TrendBadge } from '../components/ui/TrendBadge';
@@ -28,15 +27,22 @@ import { SkeletonBlock, SkeletonCard, SkeletonChart, SkeletonFigure, SkeletonReg
 import { computeWeeklyStats } from '../services/progressStatsService';
 import { gamificationService } from '../services/gamificationService';
 import WeeklyProgressCard from '../components/progress/WeeklyProgressCard';
-import { alertText } from '../utils/alertText';
+import { RecentAlertsCard } from '../components/notifications/RecentAlertsCard';
 import { wealthBreakdown } from '../services/portfolio/wealthBreakdown';
 import { CHART_AXIS, CHART_AXIS_TICK, CHART_GRID } from '../constants/charts';
 import { chartAnimationActive } from '../services/preferences/motionPreferences';
+import { LazyArea } from '../components/ui/LazyArea';
+import { lazyPage } from '../utils/lazyPage';
 
 /** Cash flow and budgets row (Epic E52): its code, services and texts load apart from the main bundle */
-const CashflowWidget = lazy(() => import('../components/dashboard/CashflowWidget'));
-const NetWorthWidget = lazy(() => import('../components/dashboard/NetWorthWidget'));
+type MoneyFormat = { currency: string; locale: string };
+const CashflowWidget = lazyPage<MoneyFormat>(() => import('../components/dashboard/CashflowWidget'));
+const NetWorthWidget = lazyPage<MoneyFormat>(() => import('../components/dashboard/NetWorthWidget'));
 
+/** A card that comes after the page, and stays out of it when it cannot be downloaded */
+const LaterCard: React.FC<{ id: string; children: React.ReactNode }> = ({ id, children }) => (
+  <LazyArea id={id} fallback={null} frame={() => null}>{children}</LazyArea>
+);
 
 /** Longest the loading screen waits for the performer charts' data before showing the page anyway. */
 const HISTORY_WAIT_MAX_MS = 4000;
@@ -48,7 +54,7 @@ const Dashboard: React.FC = () => {
   const locale = user?.preferences?.language === 'fr' ? 'fr-FR' : 'en-US';
   const dateFormat = user?.preferences?.dateFormat || 'DD/MM/YYYY';
   const currency = user?.preferences?.currency || 'USD';
-  const { transactions, xpEvents, positions, alerts, goals, achievements, markAlertAsRead, refreshData } = useData();
+  const { transactions, xpEvents, positions, goals, achievements, refreshData } = useData();
   const [timeRange, setTimeRange] = useState('1Y');
   const [displayedRange, setDisplayedRange] = useState('1Y');
   const [chartMode, setChartMode] = useChartPriceMode();
@@ -337,14 +343,10 @@ const Dashboard: React.FC = () => {
       </div>
 
       {/* Cash flow of the month and budgets (Epic E52), when bank operations exist */}
-      <Suspense fallback={null}>
-        <CashflowWidget currency={currency} locale={locale} />
-      </Suspense>
+      <LaterCard id="cashflow"><CashflowWidget currency={currency} locale={locale} /></LaterCard>
 
       {/* Net worth after loans (Epic E09), when a loan exists */}
-      <Suspense fallback={null}>
-        <NetWorthWidget currency={currency} locale={locale} />
-      </Suspense>
+      <LaterCard id="net-worth"><NetWorthWidget currency={currency} locale={locale} /></LaterCard>
 
       {/* 3. Row 3: Financial Goals (Full Width) */}
       <div className={`${cardStyle}`}>
@@ -422,73 +424,7 @@ const Dashboard: React.FC = () => {
       </div>
 
       {/* 5. Row 5: Recent Alerts */}
-      <div className={`${cardStyle}`}>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-primary">{t('dashboard:recentAlerts')}</h3>
-          <button
-            onClick={() => navigate('/notifications')}
-            className="text-xs font-bold text-primary hover:underline transition-colors"
-          >
-            {t('common:actions.viewHistory')}
-          </button>
-        </div>
-        <div className="space-y-3">
-          {alerts.length === 0 ? (
-            <p className="text-xs text-secondary text-center py-4">{t('notifications:center.empty')}</p>
-          ) : (
-            alerts.slice(0, 3).map((alert, idx) => (
-              <div
-                key={alert.id}
-                className={`flex items-center justify-between p-3 rounded-xl transition-colors ${alert.type === 'warning' ? 'bg-warning-subtle ring-1 ring-warning/20' : 'bg-positive-subtle ring-1 ring-positive/20'}`}
-                style={{
-                  opacity: animActive ? 1 : 0,
-                  transform: animActive ? 'scale(1)' : 'scale(0.92)',
-                  transitionDuration: `${ANIMATION_DURATION_MS}ms`,
-                  transitionTimingFunction: ANIMATION_EASING,
-                  transitionDelay: `${idx * STAGGER_DELAY_MS}ms`
-                }}
-              >
-                <div 
-                  className="flex items-center gap-3 min-w-0 mr-2 flex-1 cursor-pointer"
-                  onClick={() => {
-                    if (!alert.read) {
-                      markAlertAsRead(alert.id);
-                    }
-                    if (alert.actionUrl) {
-                      navigate(alert.actionUrl);
-                    } else {
-                      navigate('/notifications');
-                    }
-                  }}
-                >
-                  <AlertTriangle size={18} className={alert.type === 'warning' ? 'text-warning shrink-0' : 'text-positive shrink-0'} />
-                  <div className="min-w-0">
-                    <p className="font-bold text-xs text-primary truncate hover:underline">{alertText(alert, t).title}</p>
-                    <p className="text-xs text-tertiary truncate">{alertText(alert, t).message}</p>
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="text-xs font-bold shrink-0"
-                  onClick={() => {
-                    if (!alert.read) {
-                      markAlertAsRead(alert.id);
-                    }
-                    if (alert.actionUrl) {
-                      navigate(alert.actionUrl);
-                    } else {
-                      navigate('/notifications');
-                    }
-                  }}
-                >
-                  {alert.actionLabelKey ? t(alert.actionLabelKey) : t('common:actions.review')}
-                </Button>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+      <RecentAlertsCard className={cardStyle} animated={animActive} />
     </div>
   );
 };

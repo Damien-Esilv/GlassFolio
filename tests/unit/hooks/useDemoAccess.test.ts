@@ -82,6 +82,20 @@ describe('useDemoAccess hook (TGLA-057 / TGLA-058)', () => {
     vi.unstubAllGlobals();
   });
 
+  it('opens the demo in the language of the page, for a visitor who never chose one', async () => {
+    appStorage.removeItem(PUBLIC_LANG_STORAGE_KEY);
+    vi.spyOn(deploymentModule, 'getAppTarget').mockReturnValue('showcase');
+    vi.stubEnv('VITE_APP_URL', 'https://app.glassfolio.dev');
+    const assignMock = vi.fn();
+    vi.stubGlobal('location', { assign: assignMock, pathname: '/fr/features' });
+
+    const { result } = renderHook(() => useDemoAccess());
+    await act(async () => { await result.current.launchDemo(); });
+
+    expect(assignMock).toHaveBeenCalledWith('https://app.glassfolio.dev/?theme=night&lang=fr&demo=1');
+    vi.unstubAllGlobals();
+  });
+
   it('captures login errors and updates demoError state', async () => {
     vi.spyOn(deploymentModule, 'getAppTarget').mockReturnValue('unified');
     vi.spyOn(deploymentModule, 'getAppUrl').mockReturnValue('');
@@ -96,5 +110,19 @@ describe('useDemoAccess hook (TGLA-057 / TGLA-058)', () => {
     // Unknown service text is never shown raw: the translated login failure is used instead
     expect(result.current.demoError).toBe('Failed to login');
     expect(result.current.isLaunchingDemo).toBe(false);
+  });
+
+  it('still says that the demo did not open when the wording of the errors cannot be downloaded', async () => {
+    vi.spyOn(deploymentModule, 'getAppTarget').mockReturnValue('unified');
+    vi.spyOn(deploymentModule, 'getAppUrl').mockReturnValue('');
+    vi.doMock('../../../src/services/security/authErrorMapper', () => { throw new Error('offline'); });
+    mockLogin.mockRejectedValueOnce(new Error('Invalid login credentials'));
+
+    const { result } = renderHook(() => useDemoAccess());
+    await act(async () => { await result.current.launchDemo('/'); });
+
+    expect(result.current.demoError).toBe('Failed to login');
+    expect(result.current.isLaunchingDemo).toBe(false);
+    vi.doUnmock('../../../src/services/security/authErrorMapper');
   });
 });

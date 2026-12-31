@@ -1,17 +1,21 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Layout from '../../../src/components/Layout';
+import { saveMcpBridgeSettings } from '../../../src/services/mcpBridge/mcpBridgeSettings';
 
 // Mock AIChatPanel to keep tests lightweight
 vi.mock('../../../src/components/ai/AIChatPanel', () => ({
-  AIChatPanel: ({ isOpen }: { isOpen: boolean }) =>
+  default: ({ isOpen }: { isOpen: boolean }) =>
     isOpen ? <div data-testid="ai-chat-panel" /> : null,
 }));
 
+vi.mock('../../../src/components/mcp/McpBridgeHost', () => ({ default: () => <div data-testid="mcp-bridge" /> }));
+
 // Mock react-i18next
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async importOriginal => ({
+  ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
     t: (key: string) => key,
   }),
@@ -135,7 +139,7 @@ describe('<Layout /> Route Shell Resilience', () => {
     }
   });
 
-  it('renders full dashboard layout shell with sidebar and header on protected routes and shifts main shell when AI panel opens', () => {
+  it('renders full dashboard layout shell with sidebar and header on protected routes and shifts main shell when AI panel opens', async () => {
     mockUseAuth.mockReturnValue({
       user: {
         id: 'user-demo',
@@ -166,9 +170,18 @@ describe('<Layout /> Route Shell Resilience', () => {
     // Open AI panel via header button
     const root = container.firstElementChild as HTMLElement;
     expect(root.style.getPropertyValue('--gf-ai-panel-w')).toBe('0px');
-    fireEvent.click(screen.getByLabelText('ai:drawer.openButton'));
-    expect(screen.getByTestId('ai-chat-panel')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('navigation:header.assistant'));
+    expect(await screen.findByTestId('ai-chat-panel')).toBeTruthy();
     expect(root.style.getPropertyValue('--gf-ai-panel-w')).toBe('420px');
     expect(screen.getByTestId('main-content-shell').className).toContain('lg:pr-(--gf-ai-panel-w)');
+  });
+
+  it('brings the bridge of the AI clients once they are allowed, not before (TGLA-443)', async () => {
+    mockUseAuth.mockReturnValue({ user: { id: 'user-demo', name: 'Alex Trader', email: 'alex@trader.com' }, logout: vi.fn(), lockVault: vi.fn() });
+    render(<MemoryRouter initialEntries={['/']}><Layout><div /></Layout></MemoryRouter>);
+    await act(async () => { await vi.dynamicImportSettled(); });
+    expect(screen.queryByTestId('mcp-bridge')).toBeNull();
+    act(() => { saveMcpBridgeSettings({ enabled: true }); });
+    expect(await screen.findByTestId('mcp-bridge')).toBeTruthy();
   });
 });

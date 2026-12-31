@@ -11,7 +11,7 @@
 import { getDeploymentMode } from '../../config/deployment';
 import { IStorageProvider } from '../../types/storage';
 import { VaultLockedError } from '../security/vaultTypes';
-import { EncryptedStorageProvider, VaultIntegrityStatus } from './EncryptedStorageProvider';
+import type { EncryptedStorageProvider, VaultIntegrityStatus } from './EncryptedStorageProvider';
 import { createBackingStorage } from './storageFactory';
 import { isSensitiveKey, VAULT_HEADER_KEY } from './storageKeys';
 

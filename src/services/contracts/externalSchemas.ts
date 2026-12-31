@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '../../config/zodRuntime';
 
 /**
  * Runtime Zod Contracts for External APIs, Local Caches & AI Tool Boundaries.

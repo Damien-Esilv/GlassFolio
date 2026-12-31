@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '../../config/zodRuntime';
 import { Result, ok, err, ValidationError } from '../../types/result';
 
 /**

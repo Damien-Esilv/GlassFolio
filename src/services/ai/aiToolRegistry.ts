@@ -1,4 +1,5 @@
-import { AIToolDefinition, AIExecutionContext, AIToolParametersSchema } from './types';
+import { loadTexts } from '../../i18n';
+import { AIToolDefinition, AIExecutionContext, AIParameterSummary, AIToolParametersSchema } from './types';
 
 /**
  * AIToolRegistry - Central Singleton Registry for GlassFolio AI and MCP Tools.
@@ -34,6 +35,20 @@ class AIToolRegistry {
     return Array.from(this.tools.values());
   }
 
+  /** The tool, once its texts are there: one that cannot tell what it does changes nothing. */
+  private async withTexts(name: string, context: AIExecutionContext): Promise<AIToolDefinition | undefined> {
+    const tool = this.getTool(name);
+    if (tool?.texts) await loadTexts(tool.texts, context.language);
+    return tool;
+  }
+
+  /**
+   * The parameters of a tool in words, for the card that asks for approval; undefined when it has none.
+   */
+  public async previewTool(name: string, params: Record<string, unknown>, context: AIExecutionContext = {}): Promise<AIParameterSummary[] | undefined> {
+    return (await this.withTexts(name, context))?.preview?.(params, context);
+  }
+
   /**
    * Executes a tool with provided parameters and context.
    */
@@ -42,7 +57,7 @@ class AIToolRegistry {
     params: Record<string, unknown>,
     context: AIExecutionContext = {}
   ): Promise<unknown> {
-    const tool = this.tools.get(name);
+    const tool = await this.withTexts(name, context);
     if (!tool) {
       throw new Error(`AI Tool '${name}' is not registered`);
     }

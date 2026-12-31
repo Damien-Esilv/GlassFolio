@@ -53,7 +53,7 @@ export const FooterPreferences: React.FC = () => {
           onClick={() => setIsLangOpen((open) => !open)}
           aria-expanded={isLangOpen}
           aria-haspopup="menu"
-          aria-label={`${t('settings:preferences.language')}: ${current.nativeName}`}
+          aria-label={`${t('common:preferences.language')}: ${current.nativeName}`}
           className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-secondary hover:text-primary hover:bg-subtle transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Globe size={14} aria-hidden="true" />
@@ -68,7 +68,7 @@ export const FooterPreferences: React.FC = () => {
         {isLangOpen && (
           <div
             role="menu"
-            aria-label={t('settings:preferences.language')}
+            aria-label={t('common:preferences.language')}
             className="absolute bottom-full right-0 mb-2 z-50 min-w-[150px] rounded-xl border border-subtle bg-card p-1 shadow-float animate-row-in"
           >
             {SUPPORTED_LANGUAGES.map((option) => {
@@ -99,7 +99,7 @@ export const FooterPreferences: React.FC = () => {
 
       <div
         role="radiogroup"
-        aria-label={t('settings:preferences.appearance')}
+        aria-label={t('common:preferences.appearance')}
         className="relative inline-flex items-center rounded-full border border-subtle bg-subtle p-0.5"
       >
         <span

@@ -2,7 +2,7 @@
  * What the demo shows of the rents and of the tax year (Epics E57 and E62): SCPI parts, a rent that did not come and a
  * large family transfer, each the same in the portfolio, on the bank account and in the return.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     buildDemoManualInstruments, buildDemoManualPositions, buildDemoManualTransactions, buildDemoValuationPoints, DEMO_SCPI_ID, DEMO_STUDIO_ID,
 } from '../../../src/services/mockData.assets';
@@ -11,11 +11,14 @@ import { rentAlertCandidates } from '../../../src/services/portfolio/rentAlerts'
 import { rentService } from '../../../src/services/portfolio/rentService';
 import { appStorage } from '../../../src/services/storage/appStorage';
 import { windfallService } from '../../../src/services/tax/windfall/windfallService';
+import { loadDemoData } from '../../../src/services/demoData';
 
 const today = '2026-12-27';
 const now = new Date(`${today}T10:00:00Z`);
 
 describe('the rents and the gift of the demo', () => {
+    beforeAll(loadDemoData);
+
     beforeEach(() => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(now);

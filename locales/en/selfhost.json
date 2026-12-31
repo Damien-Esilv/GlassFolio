@@ -1,11 +1,9 @@
 {
   "title": "Self-hosting guide",
   "intro": "Run the complete GlassFolio app on your own computer or server with Docker: from the images published with each release, or built from the source code. Your encrypted vault is written to a volume you control and nothing depends on our infrastructure.",
-  "backToHome": "Back to the home page",
   "ctaGithub": "View the code on GitHub",
   "ctaDemo": "Try the demo first",
   "tocLabel": "On this page",
-  "copyLabel": "Copy: {{what}}",
   "sections": {
     "quickstart": {
       "title": "Quick start",

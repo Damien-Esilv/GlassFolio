@@ -1,5 +1,5 @@
 /** The furnished studio of the demo (Epic E59 — TGLA-391): the same property in the portfolio, the loan, the bank and the return. */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { db } from '../../../src/services/db';
 import { appStorage } from '../../../src/services/storage/appStorage';
 import {
@@ -10,6 +10,7 @@ import { buildDemoLiabilities } from '../../../src/services/mockData.liabilities
 import { buildDemoRentals } from '../../../src/services/mockData.rentals';
 import { loanCostsOf, suggestOperations } from '../../../src/services/tax/rental/rentalYear';
 import { buildSchedule } from '../../../src/services/liabilities/amortization';
+import { loadDemoData } from '../../../src/services/demoData';
 
 const now = new Date('2026-12-24T10:00:00Z');
 
@@ -53,6 +54,7 @@ describe('the demo studio', () => {
 });
 
 describe('a demo opened with an earlier version of the app', () => {
+    beforeAll(loadDemoData);
     afterEach(() => localStorage.clear());
     const ofStudio = <T extends { instrumentId?: string }>(items: readonly T[]): T[] => items.filter(({ instrumentId }) => instrumentId === DEMO_STUDIO_ID);
     const storeWithoutStudio = (): void => {

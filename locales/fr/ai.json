@@ -12,8 +12,7 @@
     "clearHistory": "Effacer la conversation",
     "close": "Fermer l'assistant",
     "openSettings": "Réglages IA & MCP",
-    "emptyConversation": "Posez une question sur votre patrimoine, vos allocations, votre fiscalité ou vos performances.",
-    "openButton": "Assistant IA"
+    "emptyConversation": "Posez une question sur votre patrimoine, vos allocations, votre fiscalité ou vos performances."
   },
   "panel": {
     "resizeHandle": "Redimensionner le panneau assistant",
@@ -346,7 +345,6 @@
     }
   },
   "settings": {
-    "tab": "IA & MCP",
     "title": "Intelligence Artificielle & Serveur MCP",
     "subtitle": "Configurez votre assistant in-app souverain et le serveur Model Context Protocol externe.",
     "providerCard": {

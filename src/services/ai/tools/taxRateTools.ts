@@ -12,7 +12,7 @@ import { listParams, type RegistryParam } from '../../tax/registry/schema';
 import { taxRateService, type RateCheckResult } from '../../tax/registry/taxRateService';
 import { declarationPreview } from './declarationPreview';
 import { APPROVAL_HELP, isFailure, NO_PROFILE_HELP, targetYear } from './declarationTools';
-import { TAX_YEAR_HELP, translator, type ToolFailure } from './fiscalTools';
+import { TAX_TEXTS, TAX_YEAR_HELP, translator, type ToolFailure } from './fiscalTools';
 
 /** Changes whose effect on the tax is worked out: each one prepares the year twice */
 const MAX_EFFECTS = 12;
@@ -32,6 +32,7 @@ function inWords(jurisdiction: JurisdictionId, param: RegistryParam, value: Rate
 
 export const getTaxRateStatusTool: AIToolDefinition<Record<string, never>, Record<string, unknown> | ToolFailure> = {
   name: 'get_tax_rate_status',
+  texts: TAX_TEXTS,
   description:
     `Say whether the tax rates of the app are up to date: when the official sources (OpenFisca France, GOV.UK) were last asked, by this device itself, and every value that changed since this version of the app, with the value before and now, its source, its state (in_force, waiting_for_the_user, refused) and what it does to the user's tax of that year (for the first ${MAX_EFFECTS}). now is absent when GOV.UK changed a page and the user must read the new figure on it. A rate that is not listed is the app's own: get_tax_registry_info gives them all. An entirely new rule cannot be picked up this way. Read-only. ${NO_PROFILE_HELP}`,
   parameters: { type: 'object', properties: {} },
@@ -106,6 +107,7 @@ function valueFor(param: RegistryParam, { value, bands = [], periods = [] }: Rat
 
 export const setTaxRateTool: AIToolDefinition<RateToolInput, RateToolResult> = {
   name: 'set_tax_rate',
+  texts: TAX_TEXTS,
   description:
     `Change a tax rate, threshold or scale the app computes with, for one tax year. action: use_official accepts the value an official source gives (from get_tax_rate_status); correct writes a value by hand, with the official page it is on; undo goes back to the value of the app; check_now asks the official sources again; automatic_on and automatic_off turn the weekly check on or off. The path of a rate comes from get_tax_registry_info or get_tax_rate_status. Rates are fractions (0.128 is 12.8 %). Give value for a single figure, bands for a scale (every band, the first one from 0), periods for a value that changes within the year. A wrong rate makes every tax of the year wrong: read the figure on the official page, never from memory. ${APPROVAL_HELP} ${NO_PROFILE_HELP}`,
   requiresConfirmation: true,

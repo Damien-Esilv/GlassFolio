@@ -1,21 +1,6 @@
 {
     "title": "Portfolio Summary",
     "totalValue": "Total Value",
-    "categories": {
-        "all": "All",
-        "equities": "Equities",
-        "etfs": "ETFs",
-        "crypto": "Crypto",
-        "cash": "Cash",
-        "stocks": "Stocks & Funds",
-        "other": "Other Assets",
-        "bonds": "Bonds",
-        "preciousMetals": "Precious metals",
-        "realEstate": "Real estate",
-        "collectibles": "Collectibles",
-        "vehicles": "Vehicles",
-        "privateEquity": "Unlisted"
-    },
     "allocation": "Asset Allocation",
     "topHoldings": "Top Holdings",
     "performance": "Performance",

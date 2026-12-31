@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LEGACY_LANDING_ANCHORS } from '../../config/publicNav';
+import { LEGACY_LANDING_ANCHORS } from '../../config/publicRoutes';
 import { getAppTarget } from '../../config/deployment';
 import { buildPublicPagePath } from '../../config/project';
 

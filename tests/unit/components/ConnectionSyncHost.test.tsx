@@ -15,21 +15,29 @@ vi.mock('../../../src/services/connectors/syncNotifications', () => ({ notifySyn
 
 const due = { value: true };
 const runSync = vi.fn<(id: string) => Promise<SyncReport>>();
+const connectorsAsked = vi.fn();
 vi.mock('../../../src/services/connectors', async importOriginal => ({
   ...await importOriginal<typeof import('../../../src/services/connectors')>(),
-  connectionService: { listConnections: async () => [{ id: 'conn-1', label: 'Ledger' }] },
+  connectionService: { listConnections: async () => { connectorsAsked(); return [{ id: 'conn-1', label: 'Ledger' }]; } },
   syncEngine: { isDue: () => due.value, runSync: (id: string) => runSync(id) },
 }));
 
 import { ConnectionSyncHost } from '../../../src/components/connections/ConnectionSyncHost';
+import { appStorage } from '../../../src/services/storage/appStorage';
+import { CONNECTIONS_STORAGE_KEY } from '../../../src/services/storage/storageKeys';
 
 const report = (fields: Partial<SyncReport['accounts'][number]>): SyncReport =>
   ({ connectionId: 'conn-1', status: 'ok', accounts: [{ externalAccountId: 'wallet', accountId: 'acc', imported: 0, skippedDuplicates: 0, drift: [], ...fields }] } as unknown as SyncReport);
-const pass = (ms: number): Promise<void> => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+const pass = (ms: number): Promise<void> => act(async () => {
+  await vi.advanceTimersByTimeAsync(ms);
+  await vi.dynamicImportSettled();
+});
 
 beforeEach(() => {
   vi.useFakeTimers();
   due.value = true;
+  appStorage.setItem(CONNECTIONS_STORAGE_KEY, JSON.stringify([{ id: 'conn-1', label: 'Ledger' }]));
+  connectorsAsked.mockClear();
   refreshData.mockClear();
   runSync.mockReset();
 });
@@ -67,6 +75,19 @@ describe('automatic syncs', () => {
     await pass(10_000);
     expect(runSync).toHaveBeenCalledTimes(1);
     expect(refreshData).not.toHaveBeenCalled();
+  });
+
+  it.each([['none was ever added', null], ['the last one was removed', '[]']])('leaves the connectors out of the app when %s', async (_case, stored) => {
+    if (stored === null) appStorage.removeItem(CONNECTIONS_STORAGE_KEY);
+    else appStorage.setItem(CONNECTIONS_STORAGE_KEY, stored);
+    render(<ConnectionSyncHost />);
+    await pass(10_000);
+    expect(connectorsAsked).not.toHaveBeenCalled();
+    // Added since: found at the next check
+    appStorage.setItem(CONNECTIONS_STORAGE_KEY, JSON.stringify([{ id: 'conn-1', label: 'Ledger' }]));
+    runSync.mockResolvedValue(report({}));
+    await pass(60_000);
+    expect(runSync).toHaveBeenCalledTimes(1);
   });
 
   it('goes on after a check that failed', async () => {

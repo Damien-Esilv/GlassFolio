@@ -1,11 +1,4 @@
 {
-  "banner": {
-    "title": "Privacy & GDPR Cookie Consent",
-    "description": "Anonymous, cookieless analytics load only if you agree.",
-    "acceptButton": "Accept optional analytics",
-    "refuseButton": "Refuse optional analytics",
-    "customizeLink": "Learn more"
-  },
   "center": {
     "pageTitle": "Legal & GDPR Governance Center",
     "headings": {
@@ -17,14 +10,7 @@
     },
     "pageSubtitle": "Transparency, privacy-by-design architecture, and regulatory compliance disclosures for GlassFolio.",
     "backToApp": "Back to Application",
-    "backToHome": "Back to Home",
-    "tabs": {
-      "legal": "Legal Notice",
-      "privacy": "Privacy Policy",
-      "terms": "Terms of Use",
-      "cookies": "Cookies & Storage",
-      "accessibility": "Accessibility"
-    }
+    "backToHome": "Back to Home"
   },
   "legalNotice": {
     "title": "Mentions Légales — Legal Notice",

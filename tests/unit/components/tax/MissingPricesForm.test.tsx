@@ -2,7 +2,7 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import '../../../../src/services/tax/taxI18n';
+import '../../../../src/i18n';
 
 const setManualPrices = vi.fn();
 vi.mock('../../../../src/services/tax/taxReportService', () => ({ taxReportService: { setManualPrices: (...args: unknown[]) => setManualPrices(...args) } }));

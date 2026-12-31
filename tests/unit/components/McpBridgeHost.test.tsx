@@ -76,6 +76,14 @@ describe('<McpBridgeHost />', () => {
     expect(state.clients[0].start).toHaveBeenCalled();
   });
 
+  it('gives AI clients the tools of the app, although the assistant was never opened', async () => {
+    saveMcpBridgeSettings({ enabled: true, token: 'tok' });
+    render(<McpBridgeHost />);
+    await waitFor(() => expect(state.clients).toHaveLength(1));
+    const answer = await state.clients[0].options.execute({ name: 'get_privacy_status', arguments: {} });
+    expect(answer).toMatchObject({ ok: true, result: expect.stringContaining('/privacy') });
+  });
+
   it('disconnects when the vault is locked, and reconnects when it is unlocked again', async () => {
     saveMcpBridgeSettings({ enabled: true, token: 'tok' });
     render(<McpBridgeHost />);

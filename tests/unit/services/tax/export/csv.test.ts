@@ -1,7 +1,6 @@
 /** The tax report as a spreadsheet (TGLA-362): the user's words, and amounts a spreadsheet can add up. */
 import { describe, expect, it } from 'vitest';
-import '../../../../../src/services/tax/taxI18n';
-import i18n from 'i18next';
+import i18n from '../../../../../src/i18n';
 import { taxReportCsv } from '../../../../../src/services/tax/export/csv';
 import type { TaxLine, TaxReport } from '../../../../../src/services/tax/engine/report';
 

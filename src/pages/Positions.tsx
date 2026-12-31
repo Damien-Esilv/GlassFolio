@@ -95,7 +95,7 @@ const Positions: React.FC = () => {
       .filter(ac => counts.has(ac.id))
       .map(ac => ({
         id: ac.id,
-        label: t(`categories.${ac.i18nKey}`, { defaultValue: ac.id }),
+        label: t(`common:assetClasses.${ac.i18nKey}`, { defaultValue: ac.id }),
         color: ac.hex,
         count: counts.get(ac.id) ?? 0,
       }));

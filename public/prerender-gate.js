@@ -4,7 +4,7 @@
  * play its entry animations. Crawlers read the HTML either way, and without JavaScript this file never
  * runs, so the page stays visible. Mirrors publicPreferencesSync.ts.
  */
-/* global URLSearchParams, location, document, localStorage, setTimeout, window */
+/* global URLSearchParams, location, document, localStorage, navigator, setTimeout, window */
 (function () {
   var read = function (name) {
     try {
@@ -24,10 +24,10 @@
     root.setAttribute('data-theme', theme);
     root.classList.toggle('dark', theme !== 'light');
   }
-  // A URL with a language prefix ships its own HTML; elsewhere a visitor who chose another language waits for the app
-  var chosen = read('gf_public_lang');
-  var languageDiffers = !/^\/[a-z]{2}(\/|$)/.test(location.pathname) && !!chosen && chosen !== 'en';
-  if (languageDiffers) root.lang = chosen;
+  // A URL with a language prefix ships its own HTML; elsewhere a visitor who chose or speaks another language waits for the app
+  var wanted = read('gf_public_lang') || (/^fr/i.test(navigator.language) ? 'fr' : 'en');
+  var languageDiffers = !/^\/[a-z]{2}(\/|$)/.test(location.pathname) && wanted !== 'en';
+  if (languageDiffers) root.lang = wanted;
   // Nothing to wait for when the visitor asked for less motion, unless the text must change
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (languageDiffers || !reducedMotion) root.classList.add('prerender-pending');

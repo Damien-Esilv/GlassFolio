@@ -137,3 +137,5 @@ export const ConnectionsTab: React.FC = () => {
         </div>
     );
 };
+
+export default ConnectionsTab;

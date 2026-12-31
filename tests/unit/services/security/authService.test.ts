@@ -107,6 +107,13 @@ describe('authService & Access Control Security (TGLA-047)', () => {
         expect(vaultService.isUnlocked()).toBe(true);
     });
 
+    it.each([['en-GB', 'en'], ['fr-FR', 'fr']])('opens the demo in the language of the sign-in page (%s browser)', async (browser, language) => {
+        const spoken = vi.spyOn(navigator, 'language', 'get').mockReturnValue(browser);
+        const { user } = await auth.signIn('demo@glassfolio.com', 'password');
+        spoken.mockRestore();
+        expect(user.preferences?.language).toBe(language);
+    });
+
     it('enforces brute-force lockout with exponential backoff after 5 consecutive failed attempts', async () => {
         expect(auth.getLockoutRemainingSeconds()).toBe(0);
 

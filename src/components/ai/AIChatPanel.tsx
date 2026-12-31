@@ -14,7 +14,8 @@ import type { ResizableSeparatorProps } from '../../hooks/useResizablePane';
 import { AIActionApprovalCard } from './AIActionApprovalCard';
 import { AIMarkdownRenderer } from './AIMarkdownRenderer';
 import { AppThinkingOrb } from '../ui/AppThinkingOrb';
-import { onAskAssistant } from '../../services/ai/assistantRequests';
+import type { AssistantQuestion } from '../../services/ai/assistantRequests';
+import { AssistantFrame } from './AssistantFrame';
 
 export interface AIChatPanelProps {
   isOpen: boolean;
@@ -22,6 +23,8 @@ export interface AIChatPanelProps {
   width?: number;
   isResizing?: boolean;
   resizeHandleProps?: ResizableSeparatorProps;
+  /** Asked by a page (Epic E52): typed in, the user sends it */
+  question?: AssistantQuestion;
 }
 
 const CLOUD_PROVIDERS: ReadonlySet<AIProviderType> = new Set([
@@ -50,6 +53,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
   width = 420,
   isResizing = false,
   resizeHandleProps,
+  question,
 }) => {
   const panelRef = useRef<HTMLElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -244,8 +248,9 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
     [capabilities, settings, t]
   );
 
-  // A page asking something (Epic E52): the request is typed in, the user sends it
-  useEffect(() => onAskAssistant(prompt => setInputValue(prompt)), []);
+  useEffect(() => {
+    if (question) setInputValue(question.prompt);
+  }, [question]);
 
   const handleSend = async (content: string) => {
     const text = content.trim();
@@ -456,12 +461,11 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
   if (!isOpen) return null;
 
   return (
-    <aside
+    <AssistantFrame
       ref={panelRef}
-      role="complementary"
+      width={width}
       aria-label={t('ai:drawer.title')}
       data-testid="ai-chat-panel"
-      style={{ '--gf-ai-panel-w': `${width}px` } as React.CSSProperties}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDraggingOver(true);
@@ -478,9 +482,7 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
           void addFiles(e.dataTransfer.files);
         }
       }}
-      className={`fixed inset-0 lg:inset-auto lg:top-16 lg:right-0 lg:bottom-0 w-full lg:w-(--gf-ai-panel-w) bg-card lg:border-l border-subtle z-50 lg:z-30 flex flex-col shadow-float ${
-        isResizing ? 'transition-none' : 'transition-[width] duration-200'
-      }`}
+      className={isResizing ? 'transition-none' : 'transition-[width] duration-200'}
     >
       {/* Left-edge continuous drag handle (lg+ only) */}
       {resizeHandleProps && (
@@ -889,6 +891,8 @@ export const AIChatPanel: React.FC<AIChatPanelProps> = ({
           <span className="shrink-0 hidden sm:inline">{t('ai:attachments.supportedFormats')}</span>
         </div>
       </div>
-    </aside>
+    </AssistantFrame>
   );
 };
+
+export default AIChatPanel;

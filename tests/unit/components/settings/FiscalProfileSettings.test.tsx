@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '../../../../src/i18n';
-import '../../../../src/services/tax/taxI18n';
 import { FiscalProfileSettings } from '../../../../src/components/settings/FiscalProfileSettings';
 import type { FiscalProfile } from '../../../../src/types';
 

@@ -1,10 +1,15 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+const words = vi.hoisted(() => ({ loadTexts: vi.fn<(groups: readonly string[], language?: string) => Promise<void>>() }));
+vi.mock('../../../../src/i18n', async importOriginal => ({ ...(await importOriginal<object>()), loadTexts: words.loadTexts }));
+
 import { aiToolRegistry } from '../../../../src/services/ai/aiToolRegistry';
 import { AIToolDefinition } from '../../../../src/services/ai/types';
 
 describe('aiToolRegistry', () => {
   beforeEach(() => {
     aiToolRegistry.clear();
+    words.loadTexts.mockReset().mockResolvedValue(undefined);
   });
 
   it('registers and retrieves a tool by name', () => {
@@ -52,6 +57,56 @@ describe('aiToolRegistry', () => {
     await expect(aiToolRegistry.executeTool('non_existent', {})).rejects.toThrow(
       "AI Tool 'non_existent' is not registered"
     );
+  });
+
+  describe('texts of the tools (TGLA-444)', () => {
+    const steps: string[] = [];
+    const taxTool: AIToolDefinition = {
+      name: 'set_tax',
+      description: 'Answers with the texts of the taxes',
+      parameters: { type: 'object', properties: {} },
+      texts: ['tax'],
+      preview: () => {
+        steps.push('preview');
+        return [{ label: 'Year', values: ['2025'] }];
+      },
+      execute: async () => {
+        steps.push('execute');
+        return { success: true };
+      },
+    };
+    beforeEach(() => {
+      steps.length = 0;
+      words.loadTexts.mockImplementation(async (groups, language) => {
+        await Promise.resolve();
+        steps.push(`texts ${groups.join(' ')} ${language}`);
+      });
+      aiToolRegistry.registerTool(taxTool);
+    });
+
+    it('are there before it runs, in the language of the answer', async () => {
+      expect(await aiToolRegistry.executeTool('set_tax', {}, { language: 'fr' })).toEqual({ success: true });
+      expect(steps).toEqual(['texts tax fr', 'execute']);
+    });
+
+    it('are there before the card that asks for approval', async () => {
+      expect(await aiToolRegistry.previewTool('set_tax', {}, { language: 'en' })).toEqual([{ label: 'Year', values: ['2025'] }]);
+      expect(steps).toEqual(['texts tax en', 'preview']);
+    });
+
+    it('keep it from changing anything when they cannot be downloaded', async () => {
+      words.loadTexts.mockRejectedValue(new Error('offline'));
+      await expect(aiToolRegistry.executeTool('set_tax', {})).rejects.toThrow('offline');
+      expect(steps).toEqual([]);
+    });
+
+    it('are not asked for by a tool that has none', async () => {
+      aiToolRegistry.registerTool({ name: 'plain', description: '', parameters: { type: 'object', properties: {} }, execute: async () => 'ok' });
+      expect(await aiToolRegistry.executeTool('plain', {})).toBe('ok');
+      expect(await aiToolRegistry.previewTool('plain', {})).toBeUndefined();
+      expect(await aiToolRegistry.previewTool('unknown', {})).toBeUndefined();
+      expect(words.loadTexts).not.toHaveBeenCalled();
+    });
   });
 
   it('correctly formats tools for OpenAI and MCP schemas', () => {

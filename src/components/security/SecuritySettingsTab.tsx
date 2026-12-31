@@ -849,3 +849,5 @@ export const SecuritySettingsTab: React.FC = () => {
         </div>
     );
 };
+
+export default SecuritySettingsTab;

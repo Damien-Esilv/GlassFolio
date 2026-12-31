@@ -53,7 +53,7 @@ export const PublicPageShell: React.FC<PublicPageShellProps> = ({ title, intro, 
             >
               {!isMenuPage && (
                 <Link to={buildPublicPagePath('') || '/'} className="inline-block text-sm font-semibold text-brand hover:underline mb-4">
-                  {t('selfhost:backToHome')}
+                  {t('landing:backToHome')}
                 </Link>
               )}
               <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-primary mb-5 text-balance max-w-4xl">{title}</h1>

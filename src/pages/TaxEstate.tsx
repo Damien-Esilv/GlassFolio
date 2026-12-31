@@ -6,7 +6,6 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, UserPlus } from 'lucide-react';
-import '../services/tax/estate/estateI18n';
 import Button from '../components/Button';
 import { AddRelative } from '../components/tax/estate/AddRelative';
 import { AfterStep } from '../components/tax/estate/AfterStep';

@@ -1,0 +1,10 @@
+{
+    "title": "Something went wrong",
+    "description": "This page could not be displayed, often because GlassFolio was just updated. Reload to get the latest version; your data is safe.",
+    "reload": "Reload",
+    "offline": {
+        "title": "This page needs a connection",
+        "description": "You are offline, and this page has not been downloaded yet. The pages you already opened still work.",
+        "retry": "Try again"
+    }
+}

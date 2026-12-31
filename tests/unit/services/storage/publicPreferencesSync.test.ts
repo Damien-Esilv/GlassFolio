@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   getSyncedPublicTheme,
   setSyncedPublicTheme,
@@ -54,6 +54,23 @@ describe('publicPreferencesSync service', () => {
       expect(getPublicThemeFallback('vermilion-night')).toBe('night');
       expect(getPublicThemeFallback('amethyst')).toBe('light');
       expect(getPublicThemeFallback('any-future-theme')).toBe('light');
+    });
+  });
+
+  describe('A first visit, before any choice', () => {
+    afterEach(() => { vi.restoreAllMocks(); });
+
+    // The app downloads one language: starting in the wrong one downloads both (TGLA-444)
+    it.each([['fr-FR', 'en', 'fr'], ['fr', 'en', 'fr'], ['en-GB', 'fr', 'en'], ['de-DE', 'fr', 'en']])('speaks the language of the browser (%s), not the one of the static page (%s)', (browser, page, expected) => {
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue(browser);
+      document.documentElement.lang = page;
+      expect(getSyncedPublicLanguage()).toBe(expected);
+    });
+
+    it('keeps the language that was chosen, whatever the browser speaks', () => {
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue('fr-FR');
+      setSyncedPublicLanguage('en');
+      expect(getSyncedPublicLanguage()).toBe('en');
     });
   });
 

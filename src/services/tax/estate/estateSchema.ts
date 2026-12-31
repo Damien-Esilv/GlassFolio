@@ -2,7 +2,7 @@
  * What an estate can hold (Epic E60 — TGLA-432): checked when the user saves it, and again when it is read, since a
  * backup is a file anyone can change. Names are cut, amounts rounded.
  */
-import { z } from 'zod';
+import { z } from '../../../config/zodRuntime';
 import { dayTime, localDay } from '../../portfolio/valuationHistory';
 import { round2 } from '../engine/report';
 import type { TaxJurisdictionModule } from '../jurisdictions/types';

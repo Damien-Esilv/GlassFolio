@@ -10,7 +10,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { AlertTriangle, Landmark, RotateCcw } from 'lucide-react';
-import './projectionI18n';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { getComparisonSeriesTokens } from '../../constants/themeTokens';
@@ -159,7 +158,7 @@ const Projection: React.FC = () => {
     const scenarioName = (id: string): string => t(`projection:scenarios.${id}.name`);
     const classLabel = (classId: string): string => {
         const config = ASSET_CLASSES_CONFIG.find(entry => entry.id === classId);
-        return config ? t(`portfolio:categories.${config.i18nKey}`, { defaultValue: classId }) : classId;
+        return config ? t(`common:assetClasses.${config.i18nKey}`, { defaultValue: classId }) : classId;
     };
 
     const contributed = runs[0]?.result.points.map(point => point.contributed) ?? [];

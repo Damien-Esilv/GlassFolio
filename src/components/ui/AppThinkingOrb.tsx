@@ -1,22 +1,13 @@
 import React, { useState } from 'react';
-import { ThinkingOrb } from 'thinking-orbs';
+import type { OrbSize, OrbState, OrbTheme, ThinkingOrbProps } from 'thinking-orbs';
 import { Loader2 } from 'lucide-react';
-
-export type ThinkingOrbState =
-  | 'working'
-  | 'searching'
-  | 'solving'
-  | 'listening'
-  | 'connecting'
-  | 'weaving'
-  | 'composing'
-  | 'breathing'
-  | 'shaping';
+import { useBackgroundPart } from '../../hooks/useBackgroundPart';
+import { lazyPage } from '../../utils/lazyPage';
 
 export interface AppThinkingOrbProps {
-  state?: ThinkingOrbState;
-  size?: 20 | 32 | 64 | 72 | number;
-  theme?: 'auto' | 'dark' | 'light';
+  state?: OrbState;
+  size?: number;
+  theme?: OrbTheme;
   speed?: number;
   paused?: boolean;
   className?: string;
@@ -24,10 +15,13 @@ export interface AppThinkingOrbProps {
   'aria-label'?: string;
 }
 
+/** The drawing weighs as much as a page: downloaded at its first use, never with the app (TGLA-443). */
+const OrbDrawing = lazyPage<ThinkingOrbProps>(async () => ({ default: (await import('thinking-orbs')).ThinkingOrb }));
+
 /**
  * Robust wrapper around thinking-orbs for GlassFolio.
- * Handles auto theme alignment, accessibility labels and graceful degradation
- * in test or headless environments.
+ * Handles auto theme alignment and accessibility labels. A spinner of the same size takes its place until the drawing
+ * is there, and stays when it cannot be downloaded or drawn.
  */
 export const AppThinkingOrb: React.FC<AppThinkingOrbProps> = ({
   state = 'working',
@@ -39,27 +33,13 @@ export const AppThinkingOrb: React.FC<AppThinkingOrbProps> = ({
   label,
   'aria-label': ariaLabelProp,
 }) => {
+  const downloaded = useBackgroundPart(OrbDrawing, true);
   const [hasError, setHasError] = useState(false);
   const effectiveAriaLabel = ariaLabelProp || label || `Agent state: ${state}`;
 
   // thinking-orbs strictly expects preset sizes: 20, 32, or 64
-  const supportedPreset: 20 | 32 | 64 = size <= 26 ? 20 : size <= 48 ? 32 : 64;
+  const supportedPreset: OrbSize = size <= 26 ? 20 : size <= 48 ? 32 : 64;
   const scale = size > 64 ? size / 64 : 1;
-
-  if (hasError) {
-    return (
-      <span
-        role="img"
-        aria-label={effectiveAriaLabel}
-        className={`inline-flex items-center justify-center shrink-0 ${className}`}
-      >
-        <Loader2
-          size={size >= 48 ? 32 : 16}
-          className="animate-spin text-primary shrink-0"
-        />
-      </span>
-    );
-  }
 
   return (
     <span
@@ -67,17 +47,23 @@ export const AppThinkingOrb: React.FC<AppThinkingOrbProps> = ({
       data-testid="app-thinking-orb"
       data-state={state}
       data-size={size}
-      style={scale !== 1 ? { transform: `scale(${scale})`, transformOrigin: 'center center' } : undefined}
+      style={{ width: supportedPreset, height: supportedPreset, ...(scale !== 1 && { transform: `scale(${scale})`, transformOrigin: 'center center' }) }}
     >
-      <ThinkingOrb
-        state={state as any}
-        size={supportedPreset}
-        theme={theme as any}
-        speed={speed}
-        paused={paused}
-        aria-label={effectiveAriaLabel}
-        onError={() => setHasError(true)}
-      />
+      {downloaded && !hasError ? (
+        <OrbDrawing
+          state={state}
+          size={supportedPreset}
+          theme={theme}
+          speed={speed}
+          paused={paused}
+          aria-label={effectiveAriaLabel}
+          onError={() => setHasError(true)}
+        />
+      ) : (
+        <span role="img" aria-label={effectiveAriaLabel} className="inline-flex">
+          <Loader2 size={supportedPreset === 64 ? 32 : 16} className="animate-spin text-primary shrink-0" />
+        </span>
+      )}
     </span>
   );
 };

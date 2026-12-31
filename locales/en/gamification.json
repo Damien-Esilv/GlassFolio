@@ -154,5 +154,9 @@
     "noneYet": "Nothing yet",
     "weeksUnit_one": "week",
     "weeksUnit_other": "weeks"
+  },
+  "cheat": {
+    "toastTitle": "Cheat code on",
+    "toastInfo": "Every theme is unlocked. Pick one in Settings > Preferences."
   }
 }

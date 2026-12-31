@@ -87,7 +87,7 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
           }}
           aria-expanded={isLangOpen}
           aria-haspopup="listbox"
-          aria-label={`${t('settings:preferences.language')}: ${language.toUpperCase()}`}
+          aria-label={`${t('common:preferences.language')}: ${language.toUpperCase()}`}
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-bold text-primary transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
         >
           <Globe size={14} className="text-secondary" />
@@ -103,11 +103,11 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
         {isLangOpen && (
           <div
             role="listbox"
-            aria-label={t('settings:preferences.language')}
+            aria-label={t('common:preferences.language')}
             className={`absolute top-full mt-1.5 ${dropdownAlignClass} z-50 min-w-[160px] bg-card border border-subtle rounded-xl shadow-float py-1.5 animate-row-in`}
           >
             <div className="px-3 py-1 text-xs font-semibold text-tertiary">
-              {t('settings:preferences.language')}
+              {t('common:preferences.language')}
             </div>
             {SUPPORTED_LANGUAGES.map((langOption) => {
               const isSelected = language === langOption.code;
@@ -151,7 +151,7 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
           }}
           aria-expanded={isThemeOpen}
           aria-haspopup="listbox"
-          aria-label={`${t('settings:preferences.appearance')}: ${getThemeLabel(theme)}`}
+          aria-label={`${t('common:preferences.appearance')}: ${getThemeLabel(theme)}`}
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-card-hover border border-subtle text-xs font-semibold text-primary transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary"
         >
           {getThemeIcon(theme)}
@@ -167,11 +167,11 @@ export const ThemeLangDropdowns: React.FC<ThemeLangDropdownsProps> = ({
         {isThemeOpen && (
           <div
             role="listbox"
-            aria-label={t('settings:preferences.appearance')}
+            aria-label={t('common:preferences.appearance')}
             className={`absolute top-full mt-1.5 ${dropdownAlignClass} z-50 min-w-[170px] bg-card border border-subtle rounded-xl shadow-float py-1.5 animate-row-in`}
           >
             <div className="px-3 py-1 text-xs font-semibold text-tertiary">
-              {t('settings:preferences.appearance')}
+              {t('common:preferences.appearance')}
             </div>
             {SUPPORTED_THEMES.map((themeOption) => {
               const isSelected = theme === themeOption.id;

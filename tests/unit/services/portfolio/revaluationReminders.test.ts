@@ -112,17 +112,17 @@ describe('the reminder of an asset', () => {
       params: { asset: 'Studio Nantes', count: 12, instrumentId: id },
     });
 
-    const first = await alertService.evaluateSmartAlerts({ positions: [], totalPortfolioValue: 0 });
+    const first = (await alertService.evaluateSmartAlerts({ positions: [], totalPortfolioValue: 0 }))!;
     expect(reminders(first.newAlerts)).toEqual([revaluationKey(id, '2025-01-15')]);
 
     // Closed (the cross): not back the next day
     await alertService.deleteAlert(first.newAlerts.find(a => a.dedupKey === revaluationKey(id, '2025-01-15'))!.id);
     setNow('2025-02-02T12:00:00');
-    expect(reminders((await alertService.evaluateSmartAlerts({ positions: [], totalPortfolioValue: 0 })).newAlerts)).toEqual([]);
+    expect(reminders((await alertService.evaluateSmartAlerts({ positions: [], totalPortfolioValue: 0 }))!.newAlerts)).toEqual([]);
 
     // One interval later, the next one
     setNow('2026-01-20T12:00:00');
-    expect(reminders((await alertService.evaluateSmartAlerts({ positions: [], totalPortfolioValue: 0 })).newAlerts)).toEqual([revaluationKey(id, '2026-01-15')]);
+    expect(reminders((await alertService.evaluateSmartAlerts({ positions: [], totalPortfolioValue: 0 }))!.newAlerts)).toEqual([revaluationKey(id, '2026-01-15')]);
   });
 
   it('starts over from a value the user entered', async () => {

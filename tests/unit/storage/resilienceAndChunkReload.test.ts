@@ -5,7 +5,7 @@ import {
 } from '../../../src/services/storage/LocalVaultStorageProvider';
 import { MAX_REQUEST_BYTES, VaultBatch } from '../../../src/services/storage/localVaultClient';
 import { LocalStorageProvider } from '../../../src/types/storage';
-import { installChunkReloadHandler } from '../../../src/services/storage/chunkReload';
+import { installChunkReloadHandler, loadAhead, orReload } from '../../../src/services/storage/chunkReload';
 
 describe('Offline / Partial-Batch Storage Resilience & Stale-Chunk Reload Guard (TGLA-212)', () => {
   beforeEach(() => {
@@ -107,6 +107,32 @@ describe('Offline / Partial-Batch Storage Resilience & Stale-Chunk Reload Guard 
 
       expect(secondEvent.defaultPrevented).toBe(false);
       expect(reloadSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('never reloads for a page loaded ahead: the user asked for nothing, and may be typing (TGLA-443)', async () => {
+      const reloadSpy = vi.fn();
+      Object.defineProperty(window, 'location', { configurable: true, value: { ...window.location, reload: reloadSpy } });
+      installChunkReloadHandler();
+      const failing = async (): Promise<void> => {
+        await Promise.resolve();
+        const event = new Event('vite:preloadError', { cancelable: true });
+        window.dispatchEvent(event);
+        if (!event.defaultPrevented) throw new Error('chunk is gone');
+      };
+      await expect(loadAhead(failing)).rejects.toThrow('chunk is gone');
+      expect(reloadSpy).not.toHaveBeenCalled();
+      // The same page, opened this time
+      await failing();
+      expect(reloadSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('waits for the reload instead of failing when a chunk comes back empty (TGLA-443)', async () => {
+      const module = { default: 'page' };
+      expect(await orReload(module)).toBe(module);
+      const settled = vi.fn();
+      void Promise.resolve(orReload(undefined)).then(settled, settled);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(settled).not.toHaveBeenCalled();
     });
   });
 });

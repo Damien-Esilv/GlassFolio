@@ -19,6 +19,7 @@ interface ReleaseNote {
 
 export const getReleaseNotesTool: AIToolDefinition<{ limit?: number }, { releases: ReleaseNote[]; changelogUrl: string }> = {
     name: 'get_release_notes',
+    texts: ['changelog'],
     description:
         'What changed in GlassFolio, newest version first: version, date, title and each highlight (new or improved), in the language of the interface. Read-only.',
     requiresConfirmation: false,

@@ -1,9 +1,12 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { aiService } from '../../../../src/services/ai/aiService';
 import { aiSettingsService } from '../../../../src/services/ai/aiSettingsService';
 import '../../../../src/services/ai/tools';
+import { loadDemoData } from '../../../../src/services/demoData';
 
 describe('aiService', () => {
+  beforeAll(loadDemoData);
+
   beforeEach(() => {
     aiService.clearMessages();
     aiSettingsService.saveSettings({

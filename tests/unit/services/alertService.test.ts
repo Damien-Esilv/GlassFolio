@@ -34,8 +34,9 @@ vi.mock('../../../src/services/db', () => {
   };
 });
 
-import { alertService } from '../../../src/services/alertService';
+import { alertService, type EvaluateAlertsParams, type EvaluatedAlerts } from '../../../src/services/alertService';
 import { db } from '../../../src/services/db';
+import { appStorage } from '../../../src/services/storage/appStorage';
 
 const mockDb = db as unknown as {
   getAlerts: ReturnType<typeof vi.fn>;
@@ -194,6 +195,12 @@ describe('alertService', () => {
   });
 
   describe('evaluateSmartAlerts (Smart Multi-Domain Engine)', () => {
+    /** A check whose account stays open: it always answers */
+    const evaluate = async (params: EvaluateAlertsParams): Promise<EvaluatedAlerts> => {
+      const result = await alertService.evaluateSmartAlerts(params);
+      if (!result) throw new Error('The check gave up');
+      return result;
+    };
     const mockPositions: Position[] = [
       {
         id: 'p1',
@@ -235,7 +242,7 @@ describe('alertService', () => {
       };
       mockDb.__setMockState([], [rule]);
 
-      const res = await alertService.evaluateSmartAlerts({
+      const res = await evaluate({
         positions: mockPositions,
         totalPortfolioValue: 100000,
       });
@@ -246,7 +253,7 @@ describe('alertService', () => {
     it('warns once a day for a rule that fired on another day, however many times it is checked', async () => {
       const rule: AlertRule = { id: 'rule-btc', name: 'BTC Target Reached', metric: 'price_above', symbol: 'BTC', threshold: 60000, enabled: true, createdAt: '2026-05-01T00:00:00.000Z', lastTriggeredAt: '2026-05-02T08:00:00.000Z' };
       mockDb.__setMockState([], [rule]);
-      const check = async (): Promise<number> => (await alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000 })).newAlerts.filter((a) => a.title === 'BTC Target Reached').length;
+      const check = async (): Promise<number> => (await evaluate({ positions: mockPositions, totalPortfolioValue: 100000 })).newAlerts.filter((a) => a.title === 'BTC Target Reached').length;
 
       expect(await check()).toBe(1);
       expect(await check()).toBe(0);
@@ -254,7 +261,7 @@ describe('alertService', () => {
 
     it('does not repeat an alert when two checks run at the same time', async () => {
       mockDb.__setMockState([], []);
-      const check = () => alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000 });
+      const check = () => evaluate({ positions: mockPositions, totalPortfolioValue: 100000 });
       const [first, second] = await Promise.all([check(), check()]);
 
       const dormant = [...first.newAlerts, ...second.newAlerts].filter((a) => a.messageKey === 'notifications:engine.dormantCash');
@@ -266,7 +273,7 @@ describe('alertService', () => {
       // 35,000 cash out of 100,000 = 35% > default 25%
       mockDb.__setMockState([], []);
 
-      const res = await alertService.evaluateSmartAlerts({
+      const res = await evaluate({
         positions: mockPositions,
         totalPortfolioValue: 100000,
       });
@@ -279,7 +286,7 @@ describe('alertService', () => {
     describe('tax return deadline', () => {
       const taxAlerts = async (day: string, fiscalProfile: Record<string, unknown> | undefined) => {
         vi.useFakeTimers({ now: new Date(`${day}T10:00:00Z`), toFake: ['Date'] });
-        const res = await alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000, preferences: { fiscalProfile } as never });
+        const res = await evaluate({ positions: mockPositions, totalPortfolioValue: 100000, preferences: { fiscalProfile } as never });
         return res.newAlerts.filter((a) => a.category === 'fiscal');
       };
       beforeEach(() => { mockDb.__setMockState([], []); });
@@ -325,7 +332,7 @@ describe('alertService', () => {
         },
       ];
 
-      const res = await alertService.evaluateSmartAlerts({
+      const res = await evaluate({
         positions: mockPositions,
         totalPortfolioValue: 100000,
         goals,
@@ -353,7 +360,7 @@ describe('alertService', () => {
         },
       ];
 
-      const res = await alertService.evaluateSmartAlerts({
+      const res = await evaluate({
         positions: mockPositions,
         totalPortfolioValue: 100000,
         quests,
@@ -378,7 +385,7 @@ describe('alertService', () => {
       };
       mockDb.__setMockState([existing], []);
 
-      const res = await alertService.evaluateSmartAlerts({
+      const res = await evaluate({
         positions: mockPositions,
         totalPortfolioValue: 100000,
       });
@@ -388,16 +395,29 @@ describe('alertService', () => {
       expect(duplicateCashAlert).toBeUndefined();
     });
 
+    it('writes nothing once the account it worked for is closed, or its data replaced', async () => {
+      mockDb.__setMockState([], []);
+      const check = (stillWanted?: () => boolean) => alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000, stillWanted });
+      expect(await check(() => false)).toBeNull();
+
+      const vault = {} as NonNullable<ReturnType<typeof appStorage.getEncrypted>>;
+      const opened = vi.spyOn(appStorage, 'getEncrypted').mockReturnValueOnce(vault).mockReturnValue(null);
+      expect(await check()).toBeNull();
+      opened.mockRestore();
+      expect(mockDb.saveAlerts).not.toHaveBeenCalled();
+      expect((await check())?.newAlerts).toHaveLength(1);
+    });
+
     it('never re-creates a smart alert the user deleted or cleared', async () => {
       const dedupKey = `smart-dormant-cash-${new Date().toISOString().slice(0, 7)}`;
-      const first = await alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000 });
+      const first = await evaluate({ positions: mockPositions, totalPortfolioValue: 100000 });
       const cashAlert = first.newAlerts.find((a) => a.dedupKey === dedupKey);
       expect(cashAlert).toBeDefined();
 
       const afterDelete = await alertService.deleteAlert(cashAlert!.id);
       expect(afterDelete.find((a) => a.id === cashAlert!.id)).toBeUndefined();
 
-      const second = await alertService.evaluateSmartAlerts({ positions: mockPositions, totalPortfolioValue: 100000 });
+      const second = await evaluate({ positions: mockPositions, totalPortfolioValue: 100000 });
       expect(second.newAlerts.find((a) => a.dedupKey === dedupKey)).toBeUndefined();
       expect(second.allAlerts.find((a) => a.dedupKey === dedupKey)).toBeUndefined();
       expect((await alertService.getAlerts()).find((a) => a.dedupKey === dedupKey)).toBeUndefined();
@@ -406,7 +426,7 @@ describe('alertService', () => {
     it('respects notification category flags when category is disabled', async () => {
       mockDb.__setMockState([], []);
 
-      const res = await alertService.evaluateSmartAlerts({
+      const res = await evaluate({
         positions: mockPositions,
         totalPortfolioValue: 100000,
         preferences: {

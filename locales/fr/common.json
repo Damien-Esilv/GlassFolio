@@ -52,14 +52,12 @@
         "target": "Objectif",
         "level": "Niveau",
         "xp": "XP",
-        "autoTracking": "SUIVI AUTO"
+        "autoTracking": "SUIVI AUTO",
+        "institutionsAndAccounts": "Établissements et comptes"
     },
     "errors": {
         "failedToLogin": "Échec de la connexion",
         "failedToLoad": "Échec du chargement des données. Veuillez réessayer.",
-        "appCrashTitle": "Une erreur est survenue",
-        "appCrashDescription": "Cette page n’a pas pu s’afficher, souvent parce que GlassFolio vient d’être mis à jour. Rechargez pour obtenir la dernière version ; vos données sont intactes.",
-        "appCrashReload": "Recharger",
         "passwordsDoNotMatch": "Les nouveaux mots de passe ne correspondent pas",
         "required": "Ce champ est requis",
         "auth": {
@@ -201,5 +199,71 @@
         "ISA": "ISA",
         "LISA": "LISA",
         "SIPP": "SIPP"
+    },
+    "preferences": {
+        "language": "Langue",
+        "appearance": "Apparence",
+        "english": "Anglais",
+        "french": "Français",
+        "light": "Clair",
+        "dark": "Sombre",
+        "night": "Bleu Nuit"
+    },
+    "consent": {
+        "title": "Confidentialité & Consentement Cookies RGPD",
+        "description": "Mesure d'audience anonyme et sans cookie, uniquement avec votre accord.",
+        "acceptButton": "Accepter la mesure d'audience",
+        "refuseButton": "Refuser la mesure d'audience",
+        "customizeLink": "En savoir plus"
+    },
+    "legal": {
+        "legal": "Mentions Légales",
+        "privacy": "Confidentialité",
+        "terms": "Conditions (CGU)",
+        "cookies": "Cookies & Stockage",
+        "accessibility": "Accessibilité"
+    },
+    "assetClasses": {
+        "all": "Tous",
+        "equities": "Actions",
+        "etfs": "ETF",
+        "crypto": "Crypto",
+        "cash": "Liquidités",
+        "stocks": "Actions & Fonds",
+        "other": "Autres actifs",
+        "bonds": "Obligations",
+        "preciousMetals": "Métaux précieux",
+        "realEstate": "Immobilier",
+        "collectibles": "Objets de collection",
+        "vehicles": "Véhicules",
+        "privateEquity": "Non coté"
+    },
+    "people": {
+        "you": "vous",
+        "partner": "votre conjoint",
+        "someone": "un proche"
+    },
+    "institutionCountries": {
+        "FR": "France (FR)",
+        "DE": "Allemagne (DE)",
+        "NL": "Pays-Bas (NL)",
+        "IE": "Irlande (IE)",
+        "US": "États-Unis (US)",
+        "GB": "Royaume-Uni (GB)",
+        "LU": "Luxembourg (LU)",
+        "CH": "Suisse (CH)",
+        "MT": "Malte (MT)",
+        "CY": "Chypre (CY)",
+        "SC": "Seychelles (SC)",
+        "SG": "Singapour (SG)",
+        "OTHER": "Autre pays étranger",
+        "AT": "Autriche (AT)",
+        "BE": "Belgique (BE)",
+        "EE": "Estonie (EE)",
+        "ES": "Espagne (ES)",
+        "IT": "Italie (IT)",
+        "LT": "Lituanie (LT)",
+        "PL": "Pologne (PL)",
+        "PT": "Portugal (PT)"
     }
 }

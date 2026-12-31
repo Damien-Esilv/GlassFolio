@@ -4,8 +4,13 @@
  */
 export const ASK_ASSISTANT_EVENT = 'glassfolio:ask-assistant';
 
+/** One request; asking the same thing again makes another one */
+export interface AssistantQuestion {
+    prompt: string;
+}
+
 export function askAssistant(prompt: string): void {
-    window.dispatchEvent(new CustomEvent<{ prompt: string }>(ASK_ASSISTANT_EVENT, { detail: { prompt } }));
+    window.dispatchEvent(new CustomEvent<AssistantQuestion>(ASK_ASSISTANT_EVENT, { detail: { prompt } }));
 }
 
 /** Calls `handler` with each request; returns the unsubscribe. */

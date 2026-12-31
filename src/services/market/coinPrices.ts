@@ -2,7 +2,7 @@
  * Prices of coins by their CoinGecko id, in US dollars, from DefiLlama's public API (Epic E55 — TGLA-358): no key, browser
  * calls allowed, the whole history of a coin where CoinGecko's public API stops at one year.
  */
-import { z } from 'zod';
+import { z } from '../../config/zodRuntime';
 
 const ORIGIN = 'https://coins.llama.fi';
 const REQUEST_TIMEOUT_MS = 12_000;

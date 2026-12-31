@@ -5,6 +5,7 @@
  */
 import type { AIToolDefinition } from '../types';
 import { declarationPreview } from './declarationPreview';
+import { TAX_TEXTS } from './fiscalTools';
 import { userRepository } from '../../repositories';
 import { taxReportService } from '../../tax/taxReportService';
 import { getJurisdiction, type JurisdictionId } from '../../tax/jurisdictions';
@@ -48,6 +49,7 @@ export interface EarnedIncomeListResult {
 
 export const listEarnedIncomeTool: AIToolDefinition<{ taxYear?: string }, EarnedIncomeListResult> = {
   name: 'list_earned_income',
+  texts: TAX_TEXTS,
   description:
     'List the earned income of a tax year in the user\'s tax country: salaries, unemployment or taxable benefits, pensions and other income, one line per payer, each with its source (payslip, manual, cashflow estimate). France: amounts are net taxable (net imposable) before the flat 10 % deduction, which the report applies; United Kingdom: gross pay. nature tells a student job, an apprenticeship or an internship apart (France: part of it is exempt); memberId is the person of the household whose income it is, the user when absent; notOnReturn marks someone whose income goes on another return (a former partner, a couple filing apart), left out of the total. Also returns the actual professional costs claimed (France), the years that have lines, and the salaries seen in the cash flow of the year as an estimate. A year without lines is unknown: the tax report then shows no tax band and no PFU/scale recommendation.',
   parameters: {
@@ -108,6 +110,7 @@ export const setEarnedIncomeTool: AIToolDefinition<
   { success: boolean; error?: ToolError; taxYear?: string; saved?: number }
 > = {
   name: 'set_earned_income',
+  texts: TAX_TEXTS,
   description:
     'Set the earned income of a tax year in the user\'s tax country, one line per payer (employer, benefit, pension). mode "replace" replaces every line of the year, mode "add" adds the lines to the existing ones. Use source "payslip" for figures read on a payslip, P60 or P45 the user shared, "manual" for figures the user gave, "cashflow" for an estimate from list_earned_income\'s cashflowEstimate. France: give the net taxable amount (net imposable, the yearly total of the December or last payslip), never net pay; United Kingdom: gross pay. actualExpenses (France) replaces the flat 10 % deduction by actual professional costs, 0 goes back to the flat deduction; memberId says whose costs they are. France: set the nature of a student job, an apprenticeship or an internship, part of which is exempt, and give the whole taxable amount: the app removes the exempt part. Mode "replace" also replaces the lines of the other people of the household: send them all. Requires explicit human confirmation. Call list_earned_income first.',
   requiresConfirmation: true,

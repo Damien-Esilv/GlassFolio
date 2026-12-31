@@ -1,4 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+const words = vi.hoisted(() => ({ loadTexts: vi.fn<() => Promise<void>>() }));
+vi.mock('../../../../src/i18n', async importOriginal => ({ ...(await importOriginal<object>()), loadTexts: words.loadTexts }));
+
 import { guardrailsService } from '../../../../src/services/ai/guardrailsService';
 import { aiToolRegistry } from '../../../../src/services/ai/aiToolRegistry';
 
@@ -6,6 +10,19 @@ describe('guardrailsService', () => {
   beforeEach(() => {
     guardrailsService.clear();
     aiToolRegistry.clear();
+    words.loadTexts.mockReset().mockResolvedValue(undefined);
+  });
+
+  it('makes no change when the texts of the tool cannot be downloaded, and says so', async () => {
+    const execute = vi.fn(async () => ({ success: true }));
+    aiToolRegistry.registerTool({ name: 'set_tax', description: '', parameters: { type: 'object', properties: {} }, texts: ['tax'], preview: () => [{ label: 'Year', values: ['2025'] }], execute });
+    words.loadTexts.mockRejectedValue(new Error('offline'));
+    const proposal = await guardrailsService.createPendingAction('set_tax', 'set_tax', { taxYear: '2025' }, { taxYear: '2025' });
+    // The card shows the parameters as they came
+    expect(proposal.summary).toBeUndefined();
+    await expect(guardrailsService.approveAction(proposal.id)).rejects.toThrow('offline');
+    expect(guardrailsService.getPendingAction(proposal.id)?.status).toBe('failed');
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it('creates a pending action proposal with status "pending"', async () => {

@@ -1,15 +1,7 @@
 import { Alert, AlertRule, AlertRuleMetric, NotificationCategory, UserPreferences, Position, FinancialGoal, GamificationQuest } from '../types/domain';
 import { db, delay } from './db';
-import { cashflowAlertCandidates } from './cashflow/cashflowAlerts';
-import { upcomingFilingDeadline } from './tax/filingDeadline';
-import { taxReminderAlerts } from './tax/reminders/reminderService';
-import { revaluationAlertCandidates } from './portfolio/revaluationReminders';
-import { liabilityAlertCandidates } from './liabilities/liabilityAlerts';
-import { rentAlertCandidates } from './portfolio/rentAlerts';
-
-/** Days before the deadline of a tax return when it is first mentioned, then repeated as a warning */
-const FILING_REMINDER_DAYS = 30;
-const FILING_LAST_DAYS = 7;
+import { alertsFromSources } from './alertSources';
+import { appStorage } from './storage/appStorage';
 
 function generateId(prefix: string = 'alrt'): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -47,6 +39,13 @@ export interface EvaluateAlertsParams {
   preferences?: UserPreferences;
   goals?: FinancialGoal[];
   quests?: GamificationQuest[];
+  /** Answers false once newer data replaced this one: nothing is written for it */
+  stillWanted?: () => boolean;
+}
+
+export interface EvaluatedAlerts {
+  newAlerts: Alert[];
+  allAlerts: Alert[];
 }
 
 export const alertService = {
@@ -181,11 +180,11 @@ export const alertService = {
   /**
    * Evaluates smart rules & custom user rules across portfolio, tax, goals, and quests.
    * Performs idempotent deduplication via dedupKey.
+   * @returns null when the account was closed, or its data replaced, while the alerts were worked out
    */
-  evaluateSmartAlerts: async (
-    params: EvaluateAlertsParams
-  ): Promise<{ newAlerts: Alert[]; allAlerts: Alert[] }> => {
-    const { positions, totalPortfolioValue, preferences, goals, quests } = params;
+  evaluateSmartAlerts: async (params: EvaluateAlertsParams): Promise<EvaluatedAlerts | null> => {
+    const { positions, totalPortfolioValue, preferences, goals, quests, stillWanted = () => true } = params;
+    const openedVault = appStorage.getEncrypted();
 
     // Respect master notification switch
     const notifPrefs = preferences?.notificationPreferences;
@@ -197,10 +196,7 @@ export const alertService = {
 
     const categoryFlags = {
       portfolio: notifPrefs?.categories?.portfolio ?? true,
-      fiscal: notifPrefs?.categories?.fiscal ?? true,
       goals: notifPrefs?.categories?.goals ?? true,
-      security: notifPrefs?.categories?.security ?? true,
-      cashflow: notifPrefs?.categories?.cashflow ?? true,
     };
 
     const dormantCashThreshold = notifPrefs?.dormantCashThresholdPercent ?? 25;
@@ -319,93 +315,11 @@ export const alertService = {
       }
     }
 
-    // 2. The tax return to file, in the user's tax country: when it opens, a month before, then again in the last week
-    if (categoryFlags.fiscal) {
-      try {
-        const filing = upcomingFilingDeadline(preferences?.fiscalProfile, nowIso.slice(0, 10));
-        if (filing && filing.daysLeft <= FILING_REMINDER_DAYS) {
-          const lastWeek = filing.daysLeft <= FILING_LAST_DAYS;
-          generatedCandidates.push({
-            id: generateId('fiscal-alert'),
-            type: lastWeek ? 'warning' : 'info',
-            category: 'fiscal',
-            title: `Tax return ${filing.taxYear}`,
-            message: `It must be filed online by ${filing.date}.`,
-            titleKey: 'notifications:engine.taxFilingTitle',
-            messageKey: 'notifications:engine.taxFiling',
-            params: { year: filing.taxYear, deadline: filing.date },
-            date: nowIso,
-            read: false,
-            dedupKey: `smart-tax-filing-${filing.jurisdiction}-${filing.taxYear}-${lastWeek ? 'last-week' : 'month'}`,
-            actionUrl: `/tax/prepare?year=${filing.taxYear}`,
-            actionLabelKey: 'tax:deadlines.prepare',
-          });
-        } else if (filing?.opening && filing.opening <= nowIso.slice(0, 10)) {
-          generatedCandidates.push({
-            id: generateId('fiscal-alert'),
-            type: 'info',
-            category: 'fiscal',
-            title: `Tax return ${filing.taxYear}`,
-            message: `The online return is open until ${filing.date}.`,
-            titleKey: 'notifications:engine.taxOpeningTitle',
-            messageKey: 'notifications:engine.taxOpening',
-            params: { year: filing.taxYear, deadline: filing.date },
-            date: nowIso,
-            read: false,
-            dedupKey: `smart-tax-filing-${filing.jurisdiction}-${filing.taxYear}-opening`,
-            actionUrl: `/tax/prepare?year=${filing.taxYear}`,
-            actionLabelKey: 'tax:deadlines.prepare',
-          });
-        }
-      } catch {
-        // The tax reminder never blocks the other alerts
-      }
-    }
-
-    // A change in the family to report, a gift to declare, the notice that arrived, advice that ends with the year (TGLA-404)
-    if (categoryFlags.fiscal) {
-      try {
-        generatedCandidates.push(...await taxReminderAlerts(preferences?.fiscalProfile, dedupKeysOf(db.getAlerts()), nowIso));
-      } catch {
-        // The reminders never block the other alerts
-      }
-    }
-
-    // Values to update: assets valued by hand or estimated, and jewellery stones without a value (E34, TGLA-282)
-    if (categoryFlags.portfolio) {
-      try {
-        generatedCandidates.push(...revaluationAlertCandidates(nowIso));
-      } catch {
-        // The reminders never block the other alerts
-      }
-    }
-
-    // Cash flow: budgets over their cap, new subscriptions, price rises (Epic E52)
-    if (categoryFlags.cashflow) {
-      try {
-        generatedCandidates.push(...await cashflowAlertCandidates(baseCurrency, nowIso));
-      } catch {
-        // The cash flow alerts never block the others
-      }
-    }
-
-    // Rents that did not come (Epic E57)
-    if (categoryFlags.cashflow) {
-      try {
-        generatedCandidates.push(...await rentAlertCandidates(nowIso));
-      } catch {
-        // The rents never block the other alerts
-      }
-    }
-
-    // Loans: renegotiation worth a look at the market rate (Epic E09)
-    if (categoryFlags.portfolio) {
-      try {
-        generatedCandidates.push(...liabilityAlertCandidates(nowIso));
-      } catch {
-        // The loan alerts never block the others
-      }
-    }
+    // 2. The taxes, the values to update, the cash flow, the loans: each brings its own code
+    generatedCandidates.push(...await alertsFromSources(
+      { preferences, baseCurrency, nowIso, sent: dedupKeysOf(db.getAlerts()) },
+      (category) => notifPrefs?.categories?.[category] ?? true
+    ));
 
     // 3. Goals & Gamification Smart Checks
     if (categoryFlags.goals && goals) {
@@ -454,6 +368,9 @@ export const alertService = {
         });
       }
     }
+
+    // The alerts of an account never go into the one opened after it
+    if (!stillWanted() || appStorage.getEncrypted() !== openedVault) return null;
 
     // Read only now: another check, or the user, may have changed the alerts while this one was working
     const existingAlerts = db.getAlerts();

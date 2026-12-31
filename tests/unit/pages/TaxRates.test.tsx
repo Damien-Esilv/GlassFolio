@@ -11,7 +11,6 @@ const effect = vi.hoisted(() => ({ of: vi.fn() }));
 vi.mock('../../../src/services/tax/rateEffect', () => ({ rateEffect: effect.of }));
 
 import i18n from '../../../src/i18n';
-import '../../../src/services/tax/taxI18n';
 import { TaxRegistryBadge } from '../../../src/components/tax/TaxRegistryBadge';
 import TaxRates from '../../../src/pages/TaxRates';
 import { resolveRegistryEntry } from '../../../src/services/tax/registry/loadRegistry';

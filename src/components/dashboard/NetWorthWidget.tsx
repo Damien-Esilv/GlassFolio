@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight } from 'lucide-react';
+import { loadTexts } from '../../i18n';
 import type { NetWorthSummary } from '../../services/liabilities/liabilityService';
 import { THEME_INTENT } from '../../constants/themeTokens';
 import { staggerDelayMs } from '../../constants/animations';
@@ -26,7 +27,7 @@ const NetWorthWidget: React.FC<{ currency: string; locale: string }> = ({ curren
     useEffect(() => {
         let alive = true;
         void (async () => {
-            await import('../../pages/liabilities/liabilitiesI18n');
+            await loadTexts(['liabilities']);
             const { db } = await import('../../services/db');
             if (!db.getLiabilities().length) { if (alive) setSummary(null); return; }
             const { liabilityService } = await import('../../services/liabilities/liabilityService');

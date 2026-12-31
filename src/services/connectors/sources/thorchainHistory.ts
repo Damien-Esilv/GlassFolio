@@ -5,7 +5,7 @@
  * Bitcoin and leaves on THORChain. Only RUNE and TCY moving on the user's own `thor1…` addresses count here; the other
  * half is read on its own blockchain, and both carry the id of the first transaction.
  */
-import { z } from 'zod';
+import { z } from '../../../config/zodRuntime';
 import type { ChainAction, ChainAsset, ChainFlow, ChainTransaction } from '../walletHistory';
 import { THORCHAIN_ASSETS } from './walletAssets';
 

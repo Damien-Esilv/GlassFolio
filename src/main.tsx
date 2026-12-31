@@ -1,4 +1,3 @@
-import './config/zodRuntime';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 // Inter is self-hosted (no request to Google Fonts, hence no visitor IP sent to a third party).
@@ -11,8 +10,13 @@ import { applyAnimationTimings } from './constants/animations';
 import { bootstrapLocalPersistence } from './services/storage/localPersistenceBootstrap';
 import { installChunkReloadHandler } from './services/storage/chunkReload';
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary';
+import type { ShowcaseAppProps } from './ShowcaseApp';
 import { getSyncedPublicLanguage } from './services/storage/publicPreferencesSync';
 import { DEFAULT_PUBLIC_LANGUAGE, languageFromPath } from './config/publicRoutes';
+import { APP_TEXTS, SITE_TEXTS } from './config/textGroups';
+import { loadTexts } from './i18n';
+import { preloadPublicPage } from './publicPages';
+import { lazyPage } from './utils/lazyPage';
 import { startAppIconSync } from './services/preferences/appIcon';
 import { applyLogoAttribute } from './services/preferences/logoPreference';
 import { applyMotionAttributes, isMotionEnabled } from './services/preferences/motionPreferences';
@@ -58,11 +62,11 @@ const isPrerendered = !isAppBuild && rootElement.hasAttribute('data-prerendered'
 const isShowcase = isShowcaseBuild || isPrerendered;
 
 // Resolved at build time so each target's bundle leaves the other one out (Docker has no showcase)
-const ShowcaseApp = isAppBuild ? null : React.lazy(() => import('./ShowcaseApp'));
-const FullApp = isShowcaseBuild ? null : React.lazy(() => import('./App'));
-const StartupFailure = React.lazy(() => import('./components/security/LocalVaultStartupFailure'));
+const ShowcaseApp = isAppBuild ? null : lazyPage<ShowcaseAppProps>(() => import('./ShowcaseApp'), SITE_TEXTS);
+const FullApp = isShowcaseBuild ? null : lazyPage(() => import('./App'), APP_TEXTS);
+const StartupFailure = lazyPage(() => import('./components/security/LocalVaultStartupFailure'), ['common', 'security']);
 
-const PrerenderLoader = React.lazy(() => import('./components/ui/LoadingScreen'));
+const PrerenderLoader = lazyPage(() => import('./components/ui/LoadingScreen'), ['common']);
 const PRERENDER_LOADER_DELAY_MS = 150;
 
 const fallback = <div className="min-h-screen bg-canvas" />;
@@ -100,11 +104,11 @@ const showPrerenderLoader = (): (() => void) => {
 
 /** Static HTML has the language of its URL: a visitor who chose another one replaces it instead of hydrating it. */
 const renderPrerendered = async (): Promise<void> => {
-  if (isAppBuild) return;
+  if (!ShowcaseApp) return;
   const hideLoader = showPrerenderLoader();
-  const { ShowcaseApp: LoadedShowcaseApp, preloadPublicPage } = await import('./ShowcaseApp');
-  await preloadPublicPage(window.location.pathname);
-  const tree = wrapTree(<LoadedShowcaseApp prerendered onVisible={hideLoader} />);
+  // Both are there before hydration, which must draw the page exactly as the static HTML has it
+  await Promise.all([ShowcaseApp.preload(), preloadPublicPage(window.location.pathname)]);
+  const tree = wrapTree(<ShowcaseApp prerendered onVisible={hideLoader} />);
   // Without entrance animations (system setting or the visitor's choice), Motion's first render differs from the static HTML
   const reducedMotion = !isMotionEnabled('entrances');
   // The static HTML is in the language of its own address (the 404 page is always the default one)
@@ -119,11 +123,7 @@ const renderPrerendered = async (): Promise<void> => {
 
 const renderStartupFailure = (message: string): void => {
   root ??= ReactDOM.createRoot(rootElement);
-  root.render(
-    <React.Suspense fallback={fallback}>
-      <StartupFailure initialDetail={message} onRecovered={renderApp} />
-    </React.Suspense>
-  );
+  root.render(wrapTree(<StartupFailure initialDetail={message} onRecovered={renderApp} />));
 };
 
 // Local mode: the server's vault snapshot must be in memory before any service reads storage.
@@ -137,6 +137,8 @@ const start = async (): Promise<void> => {
     renderApp();
     return;
   }
+  // Downloaded while the vault is read. A failure says so when the app opens, not here
+  loadTexts(APP_TEXTS).catch(() => undefined);
   const result = await bootstrapLocalPersistence();
   if (result.status === 'ready') renderApp();
   else renderStartupFailure(result.message);

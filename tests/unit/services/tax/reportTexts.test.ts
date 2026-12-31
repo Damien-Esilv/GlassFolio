@@ -12,8 +12,8 @@ import { summarizeEarnedIncome } from '../../../../src/services/tax/engine/earne
 import { getRegistryEntry, listRegistryTaxYears } from '../../../../src/services/tax/registry/loadRegistry';
 import enTax from '../../../../locales/en/tax.json';
 import frTax from '../../../../locales/fr/tax.json';
-import enTransactions from '../../../../locales/en/transactions.json';
-import frTransactions from '../../../../locales/fr/transactions.json';
+import enCommon from '../../../../locales/en/common.json';
+import frCommon from '../../../../locales/fr/common.json';
 
 const textAt = (texts: unknown, path: string): string | undefined => {
     const found = path.split('.').reduce<unknown>((node, part) => (typeof node === 'object' && node !== null ? (node as Record<string, unknown>)[part] : undefined), texts);
@@ -25,7 +25,7 @@ function textGaps(report: TaxReport): string[] {
     const gaps = new Set<string>();
     const check = (key: string, params: Record<string, unknown> = {}): void => {
         const [namespace, path] = key.includes(':') ? key.split(':') : ['tax', key];
-        for (const [language, texts] of [['en', { tax: enTax, transactions: enTransactions }], ['fr', { tax: frTax, transactions: frTransactions }]] as const) {
+        for (const [language, texts] of [['en', { tax: enTax, common: enCommon }], ['fr', { tax: frTax, common: frCommon }]] as const) {
             const text = textAt(texts, `${namespace}.${path}`);
             if (text === undefined) gaps.add(`${language} ${path}`);
             for (const [, name] of text?.matchAll(/\{\{(\w+)/g) ?? []) if (!(name in params)) gaps.add(`${language} ${path} {{${name}}}`);

@@ -29,7 +29,8 @@
         "proPlan": "Pro Plan",
         "profileAndAccount": "Profile & Account",
         "preferences": "Settings",
-        "localVaultBadge": "Local Encrypted Vault"
+        "localVaultBadge": "Local Encrypted Vault",
+        "assistant": "AI Assistant"
     },
     "brandName": "GlassFolio",
     "collapseSidebar": "Collapse sidebar",

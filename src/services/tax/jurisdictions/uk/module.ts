@@ -3,7 +3,8 @@
  * England, Wales and Northern Ireland share their rates; Scotland has its own bands for everything but savings,
  * dividends and gains.
  */
-import { z } from 'zod';
+import { z } from '../../../../config/zodRuntime';
+import { TAX_COUNTRIES } from '../../../../constants/taxCountries';
 import type { UkTaxProfile } from '../../../../types';
 import { isLet } from '../../../portfolio/realEstate';
 import { listRegistryTaxYears } from '../../registry/loadRegistry';
@@ -55,7 +56,7 @@ function ukDeadlines(taxYear: string): Deadline[] {
 export const ukJurisdiction: TaxJurisdictionModule<UkTaxProfile> = {
     id: 'UK',
     available: true,
-    currency: 'GBP',
+    currency: TAX_COUNTRIES.UK.currency,
     labelKey: 'tax:jurisdictions.UK',
     subdivision: {
         kind: 'region',

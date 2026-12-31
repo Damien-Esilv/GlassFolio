@@ -26,6 +26,7 @@ import { alertText } from '../utils/alertText';
 import { AlertQuickActions } from '../components/notifications/AlertQuickActions';
 import { ANIMATION_DURATION_MS, STAGGER_DELAY_MS, MAX_STAGGER_STEPS } from '../constants/animations';
 import { AnimatedNumber } from '../components/ui/AnimatedNumber';
+import { SkeletonRegion, SkeletonRows } from '../components/ui/skeleton/Skeleton';
 
 function getCategoryIcon(category?: NotificationCategory, type?: string) {
   switch (category) {
@@ -52,6 +53,7 @@ export const Notifications: React.FC = () => {
 
   const {
     alerts,
+    isLoadingAlerts,
     unreadAlertsCount,
     alertRules,
     markAlertAsRead,
@@ -259,7 +261,9 @@ export const Notifications: React.FC = () => {
 
           {/* Alerts Feed */}
           <div className="bg-card border border-subtle rounded-2xl overflow-hidden divide-y divide-subtle">
-            {filteredAlerts.length === 0 ? (
+            {isLoadingAlerts ? (
+              <SkeletonRegion className="px-4 sm:px-5"><SkeletonRows /></SkeletonRegion>
+            ) : filteredAlerts.length === 0 ? (
               <div className="py-16 text-center px-4">
                 <Bell size={32} className="mx-auto text-tertiary mb-3 opacity-30" />
                 <p className="text-sm font-bold text-primary">{t('notifications:bell.empty')}</p>

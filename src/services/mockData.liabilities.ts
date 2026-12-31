@@ -7,11 +7,8 @@
  */
 import type { Liability } from '../types/liabilities';
 import { yearsAgoISO } from '../utils/demoDates';
-import { DEMO_STUDIO_ID, demoStudioBoughtAt } from './mockData.assets';
+import { DEMO_APARTMENT_ID, DEMO_STUDIO_ID, demoStudioBoughtAt } from './mockData.assets';
 import { DEMO_CHECKING_ACCOUNT_ID } from './mockData.cashflow';
-
-/** Id of the demo apartment (src/services/mockData.assets.ts on the asset classes branch). */
-export const DEMO_APARTMENT_ID = 'instr-demo-apartment';
 
 export function buildDemoLiabilities(now: Date = new Date()): Liability[] {
     const startedAt = yearsAgoISO(3, 0, 1, 10, 0, now);

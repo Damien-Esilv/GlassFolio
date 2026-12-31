@@ -8,7 +8,7 @@
  *   it counts with the fee, and comes off it when it is given back;
  * - SOL delegated to a validator leaves for an account of its own: it is placed, not spent.
  */
-import { z } from 'zod';
+import { z } from '../../../config/zodRuntime';
 import { actionOfFunction, readThorchainMemo, type ChainAction, type ChainAsset, type ChainFlow, type ChainTransaction } from '../walletHistory';
 import { SOL } from './walletAssets';
 

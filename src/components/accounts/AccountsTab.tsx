@@ -9,7 +9,7 @@ import { useData } from '../../context/DataContext';
 import { accountManagementService, type CashAccountKind, type ManagedInstitution, type ManagementResult } from '../../services/accountManagementService';
 import { cashKindsFor, fieldsToAccountKind, investmentWrappersFor, type AccountKind } from '../../constants/accountKinds';
 import { useAuth } from '../../context/AuthContext';
-import { normalizeFiscalProfile } from '../../services/tax/jurisdictions';
+import { taxCountryOf } from '../../constants/taxCountries';
 import type { AccountType, WrapperType } from '../../types/types.backend';
 import { WrapperBadge } from '../icons/assets/WrapperBadge';
 import { INSTITUTION_COUNTRIES } from '../../constants/institutionCountries';
@@ -84,8 +84,9 @@ export const AccountsTab: React.FC = () => {
     const { refreshData } = useData();
     const { user } = useAuth();
     // An investment account's wrapper decides its tax: the choices follow the tax jurisdiction (Epic E55)
-    const wrapperChoices = investmentWrappersFor(normalizeFiscalProfile(user?.preferences?.fiscalProfile).jurisdiction);
-    const cashChoices = cashKindsFor(normalizeFiscalProfile(user?.preferences?.fiscalProfile).jurisdiction);
+    const taxCountry = taxCountryOf(user?.preferences?.fiscalProfile);
+    const wrapperChoices = investmentWrappersFor(taxCountry);
+    const cashChoices = cashKindsFor(taxCountry);
     const [institutions, setInstitutions] = useState<ManagedInstitution[] | null>(null);
     const [error, setError] = useState('');
     /** The institution or account whose details are open, one at a time */
@@ -127,7 +128,7 @@ export const AccountsTab: React.FC = () => {
                 <div className="flex items-start gap-3">
                     <Building2 size={20} className="text-brand shrink-0 mt-1" aria-hidden="true" />
                     <div>
-                        <h3 className="text-lg font-semibold text-primary">{t('settings:accounts.title')}</h3>
+                        <h3 className="text-lg font-semibold text-primary">{t('common:labels.institutionsAndAccounts')}</h3>
                         <p className="text-sm text-secondary mt-1">{t('settings:accounts.description')}</p>
                     </div>
                 </div>
@@ -165,14 +166,14 @@ export const AccountsTab: React.FC = () => {
                                         >
                                             {!institution.country && (
                                                 <option value="">{institution.known
-                                                    ? t('settings:accounts.countryProposed', { country: t(`transactions:importWizard.context.countries.${institution.known.country}`) })
+                                                    ? t('settings:accounts.countryProposed', { country: t(`common:institutionCountries.${institution.known.country}`) })
                                                     : t('settings:accounts.countryMissing')}</option>
                                             )}
                                             {institution.country && !(INSTITUTION_COUNTRIES as readonly string[]).includes(institution.country) && (
                                                 <option value={institution.country}>{institution.country}</option>
                                             )}
                                             {INSTITUTION_COUNTRIES.map(code => (
-                                                <option key={code} value={code}>{t(`transactions:importWizard.context.countries.${code}`)}</option>
+                                                <option key={code} value={code}>{t(`common:institutionCountries.${code}`)}</option>
                                             ))}
                                         </select>
                                     )}
@@ -292,3 +293,5 @@ export const AccountsTab: React.FC = () => {
         </div>
     );
 };
+
+export default AccountsTab;

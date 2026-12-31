@@ -18,8 +18,9 @@ vi.mock('../../../../../src/services/cashflow/cashflowService', () => ({
     },
 }));
 vi.mock('../../../../../src/services/cashflow/cashflowPlanningService', () => ({
-    cashflowPlanningService: { getBudgetStatus: vi.fn(), setBudget: vi.fn(), getForecast: vi.fn(), getTaxItems: vi.fn() },
+    cashflowPlanningService: { getBudgetStatus: vi.fn(), setBudget: vi.fn(), getForecast: vi.fn() },
 }));
+vi.mock('../../../../../src/services/cashflow/cashflowTaxService', () => ({ cashflowTaxService: { getTaxItems: vi.fn() } }));
 vi.mock('../../../../../src/services/repositories', async importOriginal => {
     const actual = await importOriginal<typeof import('../../../../../src/services/repositories')>();
     return { ...actual, userRepository: { ...actual.userRepository, getUser: vi.fn().mockResolvedValue({ preferences: { fiscalProfile: { estimatedTMI: 30 } } }) } };
@@ -57,8 +58,10 @@ import '../../../../../src/services/ai/tools';
 import { cashflowService } from '../../../../../src/services/cashflow/cashflowService';
 import { cashflowCategoryService } from '../../../../../src/services/cashflow/cashflowCategoryService';
 import { cashflowPlanningService } from '../../../../../src/services/cashflow/cashflowPlanningService';
+import { cashflowTaxService } from '../../../../../src/services/cashflow/cashflowTaxService';
 
 const planning = cashflowPlanningService as unknown as Record<string, ReturnType<typeof vi.fn>>;
+const getTaxItems = vi.mocked(cashflowTaxService.getTaxItems);
 
 const service = cashflowService as unknown as Record<string, ReturnType<typeof vi.fn>>;
 const categories = cashflowCategoryService as unknown as Record<string, ReturnType<typeof vi.fn>>;
@@ -157,11 +160,11 @@ describe('cashflowTools (AI & MCP)', () => {
     it('gives the forecast with its curve and the tax items with the marginal rate of the profile', async () => {
         planning.getForecast.mockResolvedValue({ month: '2026-11', balanceToday: 1000, projectedEnd: 640, points: [{ date: '2026-11-30', balance: 640, projected: true }] });
         expect(await getCashflowForecastTool.execute({})).toMatchObject({ projectedEnd: 640, curve: [{ date: '2026-11-30', balance: 640, projected: true }] });
-        planning.getTaxItems.mockResolvedValue({ year: '2025', items: [{ kind: 'per', paid: 3000, base: 3000, rate: 0.3, estimate: 900, operationIds: [] }], marginalRate: 0.3 });
+        getTaxItems.mockResolvedValue({ year: '2025', items: [{ kind: 'per', paid: 3000, base: 3000, rate: 0.3, estimate: 900, operationIds: [] }], marginalRate: 0.3 });
         const tax = await getCashflowTaxItemsTool.execute({ year: '2025' });
-        expect(planning.getTaxItems).toHaveBeenCalledWith('2025', { estimatedTMI: 30 }, 'EUR');
+        expect(getTaxItems).toHaveBeenCalledWith('2025', { estimatedTMI: 30 }, 'EUR');
         expect(tax).toMatchObject({ year: '2025', items: [expect.objectContaining({ kind: 'per', estimate: 900 })] });
-        planning.getTaxItems.mockResolvedValue(null);
+        getTaxItems.mockResolvedValue(null);
         expect(await getCashflowTaxItemsTool.execute({ year: '2019' })).toMatchObject({ items: [], note: 'No rules for this year.' });
     });
 

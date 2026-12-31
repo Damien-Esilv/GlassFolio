@@ -12,7 +12,6 @@ import type {
     Account,
     ImportBatch,
     UnifiedTransaction,
-    MappingTemplate,
     Instrument
 } from '../types/types.backend';
 import {
@@ -1298,74 +1297,3 @@ export function buildDemoUnifiedTransactions(now: Date = new Date()): UnifiedTra
         ...buildDemoCashflowOperations(now),
     ];
 }
-
-export function buildDemoMappingTemplates(now: Date = new Date()): MappingTemplate[] {
-    const baseCreatedAt = yearsAgoISO(5, 0, 1, 0, 0, now);
-    return [
-        {
-            id: 'tpl-binance-history',
-            ownerId: 'default-user',
-            name: 'Binance Transaction History',
-            instituteId: 'inst-binance',
-            mappings: {
-                transactionDate: 'UTC_Time',
-                type: 'Operation',
-                rawType: 'Operation',
-                assetSymbol: 'Coin',
-                amountPrimary: 'Change',
-                rawLabel: 'Remark'
-            },
-            isPreset: true,
-            createdAt: baseCreatedAt,
-            updatedAt: baseCreatedAt
-        },
-        {
-            id: 'tpl-bourso-export',
-            ownerId: 'default-user',
-            name: 'BoursoBank Export',
-            instituteId: 'inst-bourso',
-            mappings: {
-                transactionDate: 'dateOp',
-                valueDate: 'dateVal',
-                rawLabel: 'label',
-                amountPrimary: 'amount',
-                balanceAfter: 'accountBalance',
-                assetSymbol: 'EUR'
-            },
-            dateFormat: 'DD/MM/YYYY',
-            delimiter: ';',
-            isPreset: true,
-            createdAt: baseCreatedAt,
-            updatedAt: baseCreatedAt
-        },
-        {
-            id: 'tpl-traderepublic',
-            ownerId: 'default-user',
-            name: 'Trade Republic',
-            instituteId: 'inst-traderepublic',
-            mappings: {
-                transactionDate: 'Date',
-                type: 'Type',
-                assetIsin: 'ISIN',
-                assetSymbol: 'Name',
-                quantity: 'Shares',
-                priceUnit: 'Price',
-                amountPrimary: 'Amount'
-            },
-            isPreset: true,
-            createdAt: baseCreatedAt,
-            updatedAt: baseCreatedAt
-        }
-    ];
-}
-
-// ============================================================================
-// EXPORTED INSTANCES (Initialized dynamically at load time)
-// ============================================================================
-
-export const institutes: Institute[] = buildDemoInstitutes();
-export const accounts: Account[] = buildDemoAccounts();
-export const instruments: Instrument[] = buildDemoInstruments();
-export const importBatches: ImportBatch[] = buildDemoImportBatches();
-export const unifiedTransactions: UnifiedTransaction[] = buildDemoUnifiedTransactions();
-export const mappingTemplates: MappingTemplate[] = buildDemoMappingTemplates();

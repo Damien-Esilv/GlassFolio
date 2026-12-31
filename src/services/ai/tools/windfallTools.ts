@@ -11,7 +11,7 @@ import { GIVER_TIES, SOLD_GOODS, WINDFALL_KINDS, type GiverTie, type SoldGoods, 
 import { windfallService } from '../../tax/windfall/windfallService';
 import { declarationPreview } from './declarationPreview';
 import { APPROVAL_HELP, isFailure, NO_PROFILE_HELP, targetYear } from './declarationTools';
-import { translator, type ToolFailure } from './fiscalTools';
+import { TAX_TEXTS, translator, type ToolFailure } from './fiscalTools';
 import { windfallInWords } from './windfallWords';
 
 interface WindfallToolInput {
@@ -44,6 +44,7 @@ type WindfallToolResult =
 
 export const recordWindfallTool: AIToolDefinition<WindfallToolInput, WindfallToolResult> = {
   name: 'record_windfall',
+  texts: TAX_TEXTS,
   description:
     `Record money, or an object, received once: a gift, an estate, life insurance after a death, winnings, the sale of a belonging, a loan paid back or received. Answers whether it is taxed, what to declare, where and by when, with the official page, and counts the allowances of earlier gifts of the same person. Never call it income. With an id from get_declaration_progress (moneyReceivedOnce) only what is given changes, and remove deletes it. For a transfer of moneyToExplain, pass its operationId with its date and amount once the user has said where it comes from; nothingToDeclare true sets it aside for good. The date decides the tax year. ${APPROVAL_HELP} ${NO_PROFILE_HELP}`,
   requiresConfirmation: true,

@@ -495,15 +495,15 @@ const Login: React.FC = () => {
             {isShowcaseAvailable() && (
                <div className="flex items-center justify-center gap-3 text-xs text-tertiary mt-4 pt-4 border-t border-subtle">
                   <LegalLink path="/" className="hover:text-primary transition-colors">
-                     {t('landing:header.brandName')}
+                     {t('navigation:brandName')}
                   </LegalLink>
                   <span>&bull;</span>
                   <LegalLink path="/privacy" className="hover:text-primary transition-colors">
-                     {t('legal:center.tabs.privacy')}
+                     {t('common:legal.privacy')}
                   </LegalLink>
                   <span>&bull;</span>
                   <LegalLink path="/terms" className="hover:text-primary transition-colors">
-                     {t('legal:center.tabs.terms')}
+                     {t('common:legal.terms')}
                   </LegalLink>
                </div>
             )}

@@ -12,7 +12,7 @@
  * sync goes on from there.
  */
 import { vaultService } from '../../security/vaultService';
-import { z } from 'zod';
+import { z } from '../../../config/zodRuntime';
 import { ConnectorError, errorCodeForStatus } from '../types';
 
 const REQUEST_TIMEOUT_MS = 20_000;

@@ -5,18 +5,6 @@
  * Designed for easy migration to InstantDB in production.
  */
 
-import {
-    transactions as initialTransactions,
-    positions as initialPositions,
-    alerts as initialAlerts,
-    alertRules as initialAlertRules,
-    financialGoals as initialGoals,
-    achievements as initialAchievements,
-    assetGroups as initialAssetGroups,
-    buildDemoTransactions,
-    buildDemoAlerts,
-    buildDemoAlertRules
-} from './mockData';
 import { Transaction, Position, Alert, AlertRule, FinancialGoal, Achievement, AssetGroup, GamificationQuest, XpEvent } from '../types';
 
 // Backend entity types and mock data
@@ -39,33 +27,11 @@ import {
     CashflowSettings,
     ValuationPoint
 } from '../types';
-import {
-    institutes as initialInstitutes,
-    accounts as initialAccounts,
-    importBatches as initialImportBatches,
-    unifiedTransactions as initialUnifiedTransactions,
-    mappingTemplates as initialMappingTemplates,
-    instruments as initialInstruments,
-    buildDemoInstitutes,
-    buildDemoAccounts,
-    buildDemoImportBatches,
-    buildDemoUnifiedTransactions,
-    buildDemoInstruments,
-    buildDemoCashflowRules,
-    buildDemoCashflowBudgets
-} from './mockData.backend';
+import { ACHIEVEMENTS } from '../constants/achievements';
+import { DEFAULT_MAPPING_TEMPLATES } from '../constants/mappingTemplates';
+import { demoData } from './demoData';
 import { appStorage } from './storage/appStorage';
 import { packChainRows, unpackChainRows } from './storage/chainRecords';
-import {
-    buildDemoManualAccounts,
-    buildDemoManualInstitutes,
-    buildDemoManualInstruments,
-    buildDemoManualPositions,
-    buildDemoManualTransactions,
-    buildDemoValuationPoints,
-    withNewDemoAssets,
-} from './mockData.assets';
-import { buildDemoLiabilities } from './mockData.liabilities';
 import type { Liability, LiabilitySettings } from '../types/liabilities';
 import { getDeploymentMode } from '../config/deployment';
 import { readBackupRecords } from './storage/backupRecords';
@@ -192,6 +158,9 @@ export const isRealUserVaultActive = (): boolean => {
     }
 };
 
+/** What the demo account has where it stored nothing; null for a real one. */
+const demo = (): ReturnType<typeof demoData> => (isRealUserVaultActive() ? null : demoData());
+
 class MockDB {
     /** Changes whenever the stored user data changes: lets derived results (tax summary) know they are stale. */
     getDataVersion(): number {
@@ -210,7 +179,7 @@ class MockDB {
     getTransactions(): Transaction[] {
         const stored = appStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
         if (stored) return JSON.parse(stored);
-        return isRealUserVaultActive() ? [] : buildDemoTransactions();
+        return demo()?.buildDemoTransactions() ?? [];
     }
 
     saveTransactions(data: Transaction[]) {
@@ -219,9 +188,11 @@ class MockDB {
 
     getPositions(): Position[] {
         const stored = appStorage.getItem(STORAGE_KEYS.POSITIONS);
-        if (!stored) return isRealUserVaultActive() ? [] : [...initialPositions, ...buildDemoManualPositions()];
+        const seed = demo();
+        if (!stored) return seed ? [...seed.positions, ...seed.buildDemoManualPositions()] : [];
         const positions = JSON.parse(stored) as Position[];
-        return this.isUntouchedDemo() ? withNewDemoAssets(positions, buildDemoManualPositions()) : positions;
+        const untouched = this.untouchedDemo();
+        return untouched?.withNewDemoAssets(positions, untouched.buildDemoManualPositions()) ?? positions;
     }
 
     savePositions(data: Position[]) {
@@ -231,7 +202,7 @@ class MockDB {
     getGoals(): FinancialGoal[] {
         const stored = appStorage.getItem(STORAGE_KEYS.GOALS);
         if (stored) return JSON.parse(stored);
-        return isRealUserVaultActive() ? [] : initialGoals;
+        return demo()?.financialGoals ?? [];
     }
 
     saveGoals(data: FinancialGoal[]) {
@@ -241,9 +212,7 @@ class MockDB {
     getAchievements(): Achievement[] {
         const stored = appStorage.getItem(STORAGE_KEYS.ACHIEVEMENTS);
         const isReal = isRealUserVaultActive();
-        const baseAchievements = isReal
-            ? initialAchievements.map(a => ({ ...a, currentLevel: 0, unlocked: false, currentValue: 0 }))
-            : initialAchievements;
+        const baseAchievements = demo()?.achievements ?? ACHIEVEMENTS.map(a => ({ ...a, currentValue: 0 }));
         if (!stored) return baseAchievements;
 
         try {
@@ -311,7 +280,7 @@ class MockDB {
     getAlerts(): Alert[] {
         const stored = appStorage.getItem(STORAGE_KEYS.ALERTS);
         if (stored) return JSON.parse(stored);
-        return isRealUserVaultActive() ? [] : buildDemoAlerts();
+        return demo()?.buildDemoAlerts() ?? [];
     }
 
     saveAlerts(data: Alert[]) {
@@ -321,7 +290,7 @@ class MockDB {
     getAlertRules(): AlertRule[] {
         const stored = appStorage.getItem(STORAGE_KEYS.ALERT_RULES);
         if (stored) return JSON.parse(stored);
-        return isRealUserVaultActive() ? [] : buildDemoAlertRules();
+        return demo()?.buildDemoAlertRules() ?? [];
     }
 
     saveAlertRules(data: AlertRule[]) {
@@ -331,7 +300,7 @@ class MockDB {
     getAssetGroups(): AssetGroup[] {
         const stored = appStorage.getItem(STORAGE_KEYS.ASSET_GROUPS);
         if (stored) return JSON.parse(stored);
-        return isRealUserVaultActive() ? [] : initialAssetGroups;
+        return demo()?.assetGroups ?? [];
     }
 
     saveAssetGroups(data: AssetGroup[]) {
@@ -345,14 +314,12 @@ class MockDB {
     // --- Institutes ---
     getInstitutes(): Institute[] {
         const stored = appStorage.getItem(STORAGE_KEYS.INSTITUTES);
-        if (!stored) return isRealUserVaultActive() ? [] : [...buildDemoInstitutes(), ...buildDemoManualInstitutes()];
+        const seed = demo();
+        if (!stored) return seed ? [...seed.buildDemoInstitutes(), ...seed.buildDemoManualInstitutes()] : [];
 
         try {
             const storedList = JSON.parse(stored) as Institute[];
-            const map = new Map<string, Institute>();
-            if (!isRealUserVaultActive()) {
-                buildDemoInstitutes().forEach(i => map.set(i.id, i));
-            }
+            const map = new Map<string, Institute>(seed?.buildDemoInstitutes().map(i => [i.id, i]));
             storedList.forEach(i => {
                 const initial = map.get(i.id);
                 map.set(i.id, {
@@ -362,7 +329,7 @@ class MockDB {
             });
             return Array.from(map.values());
         } catch {
-            return isRealUserVaultActive() ? [] : buildDemoInstitutes();
+            return seed?.buildDemoInstitutes() ?? [];
         }
     }
 
@@ -377,18 +344,16 @@ class MockDB {
     // --- Accounts ---
     getAccounts(): Account[] {
         const stored = appStorage.getItem(STORAGE_KEYS.ACCOUNTS);
-        if (!stored) return isRealUserVaultActive() ? [] : [...buildDemoAccounts(), ...buildDemoManualAccounts()];
+        const seed = demo();
+        if (!stored) return seed ? [...seed.buildDemoAccounts(), ...seed.buildDemoManualAccounts()] : [];
 
         try {
             const storedList = JSON.parse(stored) as Account[];
-            const map = new Map<string, Account>();
-            if (!isRealUserVaultActive()) {
-                buildDemoAccounts().forEach(a => map.set(a.id, a));
-            }
+            const map = new Map<string, Account>(seed?.buildDemoAccounts().map(a => [a.id, a]));
             storedList.forEach(a => map.set(a.id, a));
             return Array.from(map.values());
         } catch {
-            return isRealUserVaultActive() ? [] : buildDemoAccounts();
+            return seed?.buildDemoAccounts() ?? [];
         }
     }
 
@@ -407,7 +372,7 @@ class MockDB {
     // --- Import Batches ---
     getImportBatches(): ImportBatch[] {
         const stored = appStorage.getItem(STORAGE_KEYS.IMPORT_BATCHES);
-        if (!stored) return isRealUserVaultActive() ? [] : buildDemoImportBatches();
+        if (!stored) return demo()?.buildDemoImportBatches() ?? [];
 
         // Migrate old batches to new schema if needed
         const batches = JSON.parse(stored) as ImportBatch[];
@@ -462,8 +427,8 @@ class MockDB {
     }
 
     /** The demo, with the operations it came with: its stored prices may date from a version with fewer assets. */
-    private isUntouchedDemo(): boolean {
-        return !isRealUserVaultActive() && !this.hasStoredJournal();
+    private untouchedDemo(): ReturnType<typeof demoData> {
+        return this.hasStoredJournal() ? null : demo();
     }
 
     /** Whether the account has a journal of its own, rather than the one of the demo. */
@@ -473,7 +438,10 @@ class MockDB {
 
     getUnifiedTransactions(): UnifiedTransaction[] {
         const stored = appStorage.getItem(STORAGE_KEYS.UNIFIED_TRANSACTIONS);
-        if (!stored && this.getSplitJournalKeys().length === 0) return isRealUserVaultActive() ? [] : [...buildDemoUnifiedTransactions(), ...buildDemoManualTransactions()];
+        if (!stored && this.getSplitJournalKeys().length === 0) {
+            const seed = demo();
+            return seed ? [...seed.buildDemoUnifiedTransactions(), ...seed.buildDemoManualTransactions()] : [];
+        }
 
         // Migrate old transactions to new schema if needed
         const transactions = [
@@ -553,7 +521,7 @@ class MockDB {
     // --- Mapping Templates ---
     getMappingTemplates(): MappingTemplate[] {
         const stored = appStorage.getItem(STORAGE_KEYS.MAPPING_TEMPLATES);
-        if (!stored) return initialMappingTemplates;
+        if (!stored) return [...DEFAULT_MAPPING_TEMPLATES];
 
         const templates = JSON.parse(stored) as MappingTemplate[];
         return templates.map(t => ({
@@ -588,7 +556,9 @@ class MockDB {
     // --- Instruments ---
     getInstruments(): Instrument[] {
         const stored = appStorage.getItem(STORAGE_KEYS.INSTRUMENTS);
-        return stored ? JSON.parse(stored) : (isRealUserVaultActive() ? [] : [...buildDemoInstruments(), ...buildDemoManualInstruments()]);
+        if (stored) return JSON.parse(stored) as Instrument[];
+        const seed = demo();
+        return seed ? [...seed.buildDemoInstruments(), ...seed.buildDemoManualInstruments()] : [];
     }
 
     saveInstruments(data: Instrument[]) {
@@ -629,9 +599,9 @@ class MockDB {
     }
 
     // --- Cash flow (Epic E52) ---
-    private readList<T>(key: string, fallback: () => T[]): T[] {
+    private readList<T>(key: string, ofDemo?: () => T[] | undefined): T[] {
         const stored = appStorage.getItem(key);
-        if (!stored) return isRealUserVaultActive() ? [] : fallback();
+        if (!stored) return ofDemo?.() ?? [];
         try {
             const parsed: unknown = JSON.parse(stored);
             return Array.isArray(parsed) ? (parsed as T[]) : [];
@@ -641,7 +611,7 @@ class MockDB {
     }
 
     getCashflowCategories(): CustomCashflowCategory[] {
-        return this.readList<CustomCashflowCategory>(STORAGE_KEYS.CASHFLOW_CATEGORIES, () => []);
+        return this.readList<CustomCashflowCategory>(STORAGE_KEYS.CASHFLOW_CATEGORIES);
     }
 
     saveCashflowCategories(data: CustomCashflowCategory[]) {
@@ -649,7 +619,7 @@ class MockDB {
     }
 
     getCashflowRules(): CategorizationRule[] {
-        return this.readList<CategorizationRule>(STORAGE_KEYS.CASHFLOW_RULES, buildDemoCashflowRules);
+        return this.readList<CategorizationRule>(STORAGE_KEYS.CASHFLOW_RULES, () => demo()?.buildDemoCashflowRules());
     }
 
     saveCashflowRules(data: CategorizationRule[]) {
@@ -657,7 +627,7 @@ class MockDB {
     }
 
     getCashflowAnnotations(): CashflowAnnotation[] {
-        return this.readList<CashflowAnnotation>(STORAGE_KEYS.CASHFLOW_ANNOTATIONS, () => []);
+        return this.readList<CashflowAnnotation>(STORAGE_KEYS.CASHFLOW_ANNOTATIONS);
     }
 
     saveCashflowAnnotations(data: CashflowAnnotation[]) {
@@ -665,7 +635,7 @@ class MockDB {
     }
 
     getCashflowTombstones(): CashflowTombstone[] {
-        return this.readList<CashflowTombstone>(STORAGE_KEYS.CASHFLOW_TOMBSTONES, () => []);
+        return this.readList<CashflowTombstone>(STORAGE_KEYS.CASHFLOW_TOMBSTONES);
     }
 
     saveCashflowTombstones(data: CashflowTombstone[]) {
@@ -674,8 +644,9 @@ class MockDB {
 
     /** Dated values of the assets not priced by the market (TGLA-276). */
     getValuationPoints(): ValuationPoint[] {
-        const points = this.readList<ValuationPoint>(STORAGE_KEYS.VALUATION_POINTS, () => buildDemoValuationPoints());
-        return this.isUntouchedDemo() ? withNewDemoAssets(points, buildDemoValuationPoints()) : points;
+        const points = this.readList<ValuationPoint>(STORAGE_KEYS.VALUATION_POINTS, () => demo()?.buildDemoValuationPoints());
+        const untouched = this.untouchedDemo();
+        return untouched?.withNewDemoAssets(points, untouched.buildDemoValuationPoints()) ?? points;
     }
 
     saveValuationPoints(data: ValuationPoint[]) {
@@ -684,7 +655,7 @@ class MockDB {
 
     /** Operations the banks announce as coming (TGLA-254), outside the journal. */
     getCashflowUpcoming(): CashflowUpcoming[] {
-        return this.readList<CashflowUpcoming>(STORAGE_KEYS.CASHFLOW_UPCOMING, () => []);
+        return this.readList<CashflowUpcoming>(STORAGE_KEYS.CASHFLOW_UPCOMING);
     }
 
     saveCashflowUpcoming(data: CashflowUpcoming[]) {
@@ -693,7 +664,7 @@ class MockDB {
 
     /** The user's decisions on detected recurring series (TGLA-255). */
     getCashflowRecurring(): CashflowRecurringDecision[] {
-        return this.readList<CashflowRecurringDecision>(STORAGE_KEYS.CASHFLOW_RECURRING, () => []);
+        return this.readList<CashflowRecurringDecision>(STORAGE_KEYS.CASHFLOW_RECURRING);
     }
 
     saveCashflowRecurring(data: CashflowRecurringDecision[]) {
@@ -702,7 +673,7 @@ class MockDB {
 
     /** Monthly caps per category (TGLA-256). */
     getCashflowBudgets(): CashflowBudget[] {
-        return this.readList<CashflowBudget>(STORAGE_KEYS.CASHFLOW_BUDGETS, buildDemoCashflowBudgets);
+        return this.readList<CashflowBudget>(STORAGE_KEYS.CASHFLOW_BUDGETS, () => demo()?.buildDemoCashflowBudgets());
     }
 
     saveCashflowBudgets(data: CashflowBudget[]) {
@@ -711,7 +682,7 @@ class MockDB {
 
     /** Loans and other debts (Epic E09, TGLA-034); their schedules are computed, never stored. */
     getLiabilities(): Liability[] {
-        return this.readList<Liability>(STORAGE_KEYS.LIABILITIES, () => buildDemoLiabilities());
+        return this.readList<Liability>(STORAGE_KEYS.LIABILITIES, () => demo()?.buildDemoLiabilities());
     }
 
     saveLiabilities(data: Liability[]) {

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import {
     hoursAgoISO,
     daysAgoISO,
@@ -17,13 +17,15 @@ import {
 import {
     buildDemoTransactions,
     buildDemoAlerts,
-    buildDemoAlertRules,
-    buildDemoDashboardChartData
+    buildDemoAlertRules
 } from '../../../src/services/mockData';
 import { db } from '../../../src/services/db';
 import { appStorage } from '../../../src/services/storage/appStorage';
+import { loadDemoData } from '../../../src/services/demoData';
 
 describe('E32: Dynamic Dates Generation for Demo Mode', () => {
+    beforeAll(loadDemoData);
+
     const fixedNow = new Date('2026-10-26T12:00:00.000Z');
 
     beforeEach(() => {
@@ -236,15 +238,6 @@ describe('E32: Dynamic Dates Generation for Demo Mode', () => {
                 expect(new Date(r.createdAt).getTime()).toBeLessThan(fixedNow.getTime());
             });
         });
-
-        it('generates dynamic dashboard chart data rolling 12 months', () => {
-            const chartData = buildDemoDashboardChartData(fixedNow);
-            expect(chartData).toHaveLength(12);
-            chartData.forEach(pt => {
-                expect(pt.name).toBeDefined();
-                expect(pt.value).toBeGreaterThan(0);
-            });
-        });
     });
 
     describe('db integration in Demo Mode', () => {
@@ -369,14 +362,6 @@ describe('E32: Dynamic Dates Generation for Demo Mode', () => {
                     if (r.lastTriggeredAt) {
                         expect(new Date(r.lastTriggeredAt).getTime()).toBeLessThanOrEqual(refMs);
                     }
-                });
-
-                // 7. Dashboard chart data
-                const chart = buildDemoDashboardChartData(refDate);
-                expect(chart.length).toBe(12);
-                // Last point of 12-month rolling chart is the current month
-                chart.forEach(pt => {
-                    expect(pt.value).toBeGreaterThan(0);
                 });
             });
         });

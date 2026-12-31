@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback, useSyncExternalStore } from 'react';
 import { getPriceSourceStatus } from '../services/priceService';
 import { yahooPausedUntil } from '../services/market/yahooClient';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -11,13 +11,14 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { appStorage } from '../services/storage/appStorage';
-import { AIChatPanel } from './ai/AIChatPanel';
+import { AssistantHost } from './ai/AssistantHost';
 import { useResizablePane } from '../hooks/useResizablePane';
-import { McpBridgeHost } from './mcp/McpBridgeHost';
 import { DesktopUpdatePrompt } from './desktop/DesktopUpdatePrompt';
 import { UpdatePill } from './updates/UpdatePill';
 import { ConnectionSyncHost } from './connections/ConnectionSyncHost';
-import { onAskAssistant } from '../services/ai/assistantRequests';
+import { getMcpBridgeSettings, subscribeMcpBridgeSettings } from '../services/mcpBridge/mcpBridgeSettings';
+import { useBackgroundPart } from '../hooks/useBackgroundPart';
+import { lazyPage } from '../utils/lazyPage';
 import { ThemeCheatHost } from './settings/ThemeCheatHost';
 import { ConsentBanner } from './ConsentBanner';
 import { NotificationBellDropdown } from './notifications/NotificationBellDropdown';
@@ -30,6 +31,9 @@ import { PullToRefresh } from './ui/PullToRefresh';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { isLocalVaultUser } from '../services/security/accountIdentity';
 import { BrandMark } from './brand/BrandMark';
+
+/** AI clients (Claude Code, Codex...) calling the tools of this tab, and the changes they ask for */
+const McpBridgeHost = lazyPage(() => import('./mcp/McpBridgeHost'), ['ai']);
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -192,8 +196,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     });
   }, []);
 
-  // A page asking the assistant something opens the panel (the panel types the request in)
-  useEffect(() => onAskAssistant(() => setAIChatOpenPersisted(true)), [setAIChatOpenPersisted]);
+  const openAIChat = useCallback(() => setAIChatOpenPersisted(true), [setAIChatOpenPersisted]);
+  const { enabled: aiClientsAllowed } = useSyncExternalStore(subscribeMcpBridgeSettings, getMcpBridgeSettings);
+  const mcpBridgeReady = useBackgroundPart(McpBridgeHost, aiClientsAllowed);
 
   // Recharts measures container widths via window resize; trigger after panel slide transition
   useEffect(() => {
@@ -785,12 +790,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   ? 'bg-subtle border-strong text-primary'
                   : 'border-subtle text-secondary hover:bg-subtle hover:text-primary'
               }`}
-              aria-label={t('ai:drawer.openButton')}
+              aria-label={t('navigation:header.assistant')}
               data-testid="ai-open-button"
-              title={t('ai:drawer.title')}
+              title={t('navigation:header.assistant')}
             >
               <MessageSquareText size={16} aria-hidden="true" />
-              <span className="hidden sm:inline">{t('ai:drawer.openButton')}</span>
+              <span className="hidden sm:inline">{t('navigation:header.assistant')}</span>
             </button>
 
             <NotificationBellDropdown />
@@ -895,16 +900,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       </div>
 
       {/* Non-Modal Resizable Right AI Assistant Panel */}
-      <AIChatPanel
+      <AssistantHost
         isOpen={isAIChatOpen}
+        onOpen={openAIChat}
         onClose={() => setAIChatOpenPersisted(false)}
         width={effectiveAiWidth}
         isResizing={rightResize.isResizing}
         resizeHandleProps={rightResize.separatorProps}
       />
 
-      {/* AI clients (Claude Code, Codex...) calling the tools of this tab, and the changes they ask for */}
-      <McpBridgeHost />
+      {mcpBridgeReady && <McpBridgeHost />}
 
       {/* Desktop app only: offers a new version when the shell finds one */}
       <DesktopUpdatePrompt />

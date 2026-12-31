@@ -208,7 +208,7 @@ export const SnapTradeConnectCard: React.FC<Props> = ({
                                     onChange={event => setCountries(previous => ({ ...previous, [key]: event.target.value }))}>
                                     <option value="">{t('settings:accounts.countryMissing')}</option>
                                     {INSTITUTION_COUNTRIES.map(code => (
-                                        <option key={code} value={code}>{t(`transactions:importWizard.context.countries.${code}`)}</option>
+                                        <option key={code} value={code}>{t(`common:institutionCountries.${code}`)}</option>
                                     ))}
                                 </select>
                             </div>

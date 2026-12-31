@@ -5,7 +5,7 @@
  */
 import { appStorage } from '../../storage/appStorage';
 import { delay, isRealUserVaultActive } from '../../db';
-import { buildDemoHousehold } from '../../mockData.household';
+import { demoData } from '../../demoData';
 import { localDay } from '../../portfolio/valuationHistory';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
 import {
@@ -57,7 +57,7 @@ const emptyStore = (): Store => ({ version: 1, members: [], years: {} });
 function read(): Store {
     const raw = appStorage.getItem(HOUSEHOLD_STORAGE_KEY);
     // The demo has a sample household until something is saved; a real vault starts empty
-    if (!raw) return isRealUserVaultActive() ? emptyStore() : { version: 1, ...buildDemoHousehold() };
+    if (!raw) return { ...emptyStore(), ...(isRealUserVaultActive() ? undefined : demoData()?.buildDemoHousehold()) };
     try {
         const parsed = JSON.parse(raw) as Partial<Store>;
         const members = Array.isArray(parsed.members) ? parsed.members.filter(member => Boolean(member) && typeof member.id === 'string' && HOUSEHOLD_RELATIONS.includes(member.relation)) : [];

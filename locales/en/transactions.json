@@ -119,32 +119,10 @@
                 "SAVINGS": "Taxed savings account",
                 "OTHER": "Other (priced by hand)"
             },
-            "countries": {
-                "FR": "France (FR)",
-                "DE": "Germany (DE)",
-                "NL": "Netherlands (NL)",
-                "IE": "Ireland (IE)",
-                "US": "United States (US)",
-                "GB": "United Kingdom (GB)",
-                "LU": "Luxembourg (LU)",
-                "CH": "Switzerland (CH)",
-                "MT": "Malta (MT)",
-                "CY": "Cyprus (CY)",
-                "SC": "Seychelles (SC)",
-                "SG": "Singapore (SG)",
-                "OTHER": "Other foreign country",
-                "AT": "Austria (AT)",
-                "BE": "Belgium (BE)",
-                "EE": "Estonia (EE)",
-                "ES": "Spain (ES)",
-                "IT": "Italy (IT)",
-                "LT": "Lithuania (LT)",
-                "PL": "Poland (PL)",
-                "PT": "Portugal (PT)"
-            },
             "institutionName": "Institution name",
             "institutionType": "Kind of institution",
-            "accountName": "Account name"
+            "accountName": "Account name",
+            "manageAccounts": "Manage institutions and accounts"
         },
         "mode": {
             "title": "3. Import Mode",

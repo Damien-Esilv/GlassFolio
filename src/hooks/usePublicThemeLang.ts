@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { switchLanguage } from '../i18n';
 import {
   getSyncedPublicTheme,
   setSyncedPublicTheme,
@@ -25,8 +26,8 @@ export interface LanguageOption {
 }
 
 export const SUPPORTED_LANGUAGES: readonly LanguageOption[] = [
-  { code: 'en', shortLabel: 'EN', nativeName: 'English', labelKey: 'settings:preferences.english' },
-  { code: 'fr', shortLabel: 'FR', nativeName: 'Français', labelKey: 'settings:preferences.french' },
+  { code: 'en', shortLabel: 'EN', nativeName: 'English', labelKey: 'common:preferences.english' },
+  { code: 'fr', shortLabel: 'FR', nativeName: 'Français', labelKey: 'common:preferences.french' },
 ];
 
 export interface ThemeOption {
@@ -35,9 +36,9 @@ export interface ThemeOption {
 }
 
 export const SUPPORTED_THEMES: readonly ThemeOption[] = [
-  { id: 'light', labelKey: 'settings:preferences.light' },
-  { id: 'dark', labelKey: 'settings:preferences.dark' },
-  { id: 'night', labelKey: 'settings:preferences.night' },
+  { id: 'light', labelKey: 'common:preferences.light' },
+  { id: 'dark', labelKey: 'common:preferences.dark' },
+  { id: 'night', labelKey: 'common:preferences.night' },
 ];
 
 const THEME_ORDER: readonly ShowcaseTheme[] = ['light', 'dark', 'night'];
@@ -132,9 +133,8 @@ export function usePublicThemeLang() {
         window.location.assign(`${localizedPath(route.path, nextLang)}${search}${hash}`);
         return;
       }
-      if (typeof i18n.changeLanguage === 'function') {
-        i18n.changeLanguage(nextLang);
-      }
+      // Offline before that language was ever downloaded: the current one stays
+      switchLanguage(nextLang).catch(() => undefined);
       if (user && updateProfile) {
         updateProfile({
           preferences: {
@@ -149,7 +149,7 @@ export function usePublicThemeLang() {
         });
       }
     },
-    [i18n, user, updateProfile, theme]
+    [user, updateProfile, theme]
   );
 
   const toggleLanguage = useCallback(() => {

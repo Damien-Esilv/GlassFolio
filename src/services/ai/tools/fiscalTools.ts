@@ -6,6 +6,7 @@
  * the point goes once the data is right. Every tool that changes something waits for the user's approval.
  */
 import i18n from 'i18next';
+import type { TextGroup } from '../../../config/textGroups';
 import type { FiscalConfidence, FiscalProfile } from '../../../types/types.backend';
 import type { AIExecutionContext, AIToolDefinition } from '../types';
 import { db } from '../../db';
@@ -27,6 +28,8 @@ export interface ToolFailure {
 
 export const PROFILE_MISSING: ToolFailure = Object.freeze({ success: false, error: 'profile_missing' }) as ToolFailure;
 export const TAX_YEAR_HELP = 'Tax year: "2025" in France (calendar year), "2025-26" in the United Kingdom (6 April to 5 April)';
+/** What the tax tools answer with, and their approval cards */
+export const TAX_TEXTS: readonly TextGroup[] = ['tax', 'cashflow'];
 const LAST_YEAR_DEFAULT = `${TAX_YEAR_HELP}. Defaults to the last complete year, the one to declare.`;
 const NO_PROFILE_HELP = 'Fails with profile_missing when the user has not chosen a tax country: ask which one, then use set_tax_jurisdiction.';
 const PAGE_SIZE = 50;
@@ -120,6 +123,7 @@ const TAX_YEAR_PARAM = { type: 'string', description: LAST_YEAR_DEFAULT };
 
 export const getTaxSummaryTool: AIToolDefinition<{ taxYear?: string }, TaxSummaryResult | ToolFailure> = {
   name: 'get_tax_summary',
+  texts: ['tax'],
   description:
     `Tax of a year on the user's investments, in their tax country (France or United Kingdom): gains, losses, taxable income, estimated tax, how it is reached (losses used, allowances, flat tax against the progressive scale in France) and how many points are left to check. The tax on salaries is not counted. When pointsToCheck.blocking is above 0 the figures are incomplete: say so and call list_tax_anomalies. Read-only. ${NO_PROFILE_HELP}`,
   parameters: { type: 'object', properties: { taxYear: TAX_YEAR_PARAM } },
@@ -152,6 +156,7 @@ const formsOf = ({ report, t }: LoadedReport): TaxReportResult['forms'] =>
 
 export const computeTaxReportTool: AIToolDefinition<{ taxYear?: string }, TaxReportResult | ToolFailure> = {
   name: 'compute_tax_report',
+  texts: ['tax'],
   description:
     `The whole tax report of a year in the user's tax country: the summary of get_tax_summary, then each part (securities, crypto, income, tax wrappers, precious metals and objects, property) with its figures and number of lines, the official forms to fill, the points to check, how sure each line is, the losses left for later years and the vintage of the official rates used. Read the lines with list_tax_disposals, a form with get_tax_form_sheet. Read-only. ${NO_PROFILE_HELP}`,
   parameters: { type: 'object', properties: { taxYear: TAX_YEAR_PARAM } },
@@ -216,6 +221,7 @@ export const listTaxDisposalsTool: AIToolDefinition<
   { success: true; taxYear: string; currency: string; total: number; lines: ReportLine[]; nextOffset?: number } | ToolFailure
 > = {
   name: 'list_tax_disposals',
+  texts: ['tax'],
   description:
     `List the taxable events of a year one by one, as the tax report counts them: date, asset, sale price, allowable cost, fees, gain or loss, how it was calculated (moving average or portfolio method in France, same day / 30 days / Section 104 pool in the United Kingdom), how sure it is and what is missing. Lists disposals by default; kind gives income, withdrawals from a wrapper, exempt lines or all. Paged: call again with nextOffset for the rest. Read-only. ${NO_PROFILE_HELP}`,
   parameters: {
@@ -274,6 +280,7 @@ export const getTaxFormSheetTool: AIToolDefinition<
   | ToolFailure
 > = {
   name: 'get_tax_form_sheet',
+  texts: ['tax'],
   description:
     `What to write in an official tax form of the user's country, box by box: number, label, value, how it was reached and how sure it is, then the repeated blocks (one per sale on the French 2086, one per account abroad on the 3916), paged. Without formId, lists the forms the year needs. The user copies the values themselves: nothing is sent to a tax authority. Read-only. ${NO_PROFILE_HELP}`,
   parameters: {
@@ -362,6 +369,7 @@ export const listTaxAnomaliesTool: AIToolDefinition<
   { success: true; taxYear: string; anomalies: AnomalyResult[]; missingPrices: Array<{ symbol: string; day: string; currency: string }> } | ToolFailure
 > = {
   name: 'list_tax_anomalies',
+  texts: ['tax'],
   description:
     `List what makes the tax report of a year incomplete or estimated, the most serious first (blocking: the tax is wrong until it is settled; warning: part of it is an estimate; info: good to know), with the operations concerned, the market prices no source gives, and fixWith, the tools that complete the data. A point cannot be dismissed: it goes once the data is right. Never invent a price, a date or a cost: ask the user. Read-only. ${NO_PROFILE_HELP}`,
   parameters: {
@@ -416,6 +424,7 @@ export const getTaxRegistryInfoTool: AIToolDefinition<
   | ToolFailure
 > = {
   name: 'get_tax_registry_info',
+  texts: ['tax'],
   description:
     'The official tax rates, thresholds, allowances and brackets GlassFolio uses for a year (France or United Kingdom), each with its official source, and when they were last checked. Rates are fractions (0.128 is 12.8 %), amounts are in the currency of the country. carriedOver means the year is not published yet and the rates of ratesOfYear are used. Values corrected since this version of the app, by an official source or by the user, are included (get_tax_rate_status says which). Quote these figures instead of remembering them. Read-only; works before a tax country is chosen when jurisdiction is given.',
   parameters: {
@@ -470,6 +479,7 @@ export const simulateTaxImpactTool: AIToolDefinition<
   | ToolFailure
 > = {
   name: 'simulate_tax_impact',
+  texts: ['tax'],
   description:
     `What one more capital gain would cost this year, on top of the user's own report: losses still to use, allowance left and tax band are theirs. France: flat tax or progressive scale as chosen in the profile (taxWithOtherOption compares when the income of the year is known), yearly threshold of crypto sales. United Kingdom: annual exempt amount, basic and higher rates. For an asset sold outside any tax wrapper (no PEA, no ISA). An estimate, not advice. Read-only. ${NO_PROFILE_HELP}`,
   parameters: {
@@ -521,6 +531,7 @@ export const setTaxJurisdictionTool: AIToolDefinition<
   { success: true; jurisdiction: JurisdictionId; subdivisionId: string | null } | ToolFailure
 > = {
   name: 'set_tax_jurisdiction',
+  texts: ['tax'],
   description:
     'Choose the country the user pays tax in: it decides the rules, the tax year, the currency and the forms of every tax page. subdivisionId is the department in France ("75", it sets the online deadline) or the nation in the United Kingdom (england, wales, northern_ireland, scotland). The answers already given for each country are kept. Requires explicit human confirmation. Never guess it from the language or the currency: ask the user.',
   requiresConfirmation: true,
@@ -554,6 +565,7 @@ export const setTaxPricesTool: AIToolDefinition<
   { success: true; saved: number; currency: string } | ToolFailure
 > = {
   name: 'set_tax_prices',
+  texts: ['tax'],
   description:
     'Enter the market price of a cryptoasset on a day no source quotes it, for the tax report: use the symbols and days of missingPrices in list_tax_anomalies. Prices are for one unit, in the currency of the tax country, and only answer when no market price exists; 0 removes one entered before. Requires explicit human confirmation. Never invent a price: it must come from the user or from a document they gave.',
   requiresConfirmation: true,
