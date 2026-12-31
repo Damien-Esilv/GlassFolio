@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useRatesPrint } from '../hooks/useTaxRates';
+import { FilterPills } from '../components/tax/FilterPills';
 import { TaxRegistryBadge } from '../components/tax/TaxRegistryBadge';
 import { TaxYearPicker } from '../components/tax/TaxYearPicker';
 import { useReportFormat } from '../components/tax/TaxReportView';
@@ -125,6 +126,8 @@ const TaxGuide: React.FC = () => {
                     jurisdiction={jurisdiction}
                     taxYear={taxYear}
                     subdivisionId={subdivisionId}
+                    // The pages of the app follow the profile: another country's guide would open the wrong one
+                    withPage={!resolved || resolved.jurisdiction === jurisdiction}
                     related={topics.filter(topic => topic.category === active.category && topic.id !== active.id)}
                     onOpen={id => update({ topic: id })}
                     onBack={() => update({ topic: null })}
@@ -143,19 +146,7 @@ const TaxGuide: React.FC = () => {
                                 className={`${FIELD_CLASS} w-full pl-9`}
                             />
                         </label>
-                        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('tax:guide.categoryFilter')}>
-                            {(['all', ...categories] as const).map(item => (
-                                <button
-                                    key={item}
-                                    type="button"
-                                    aria-pressed={category === item}
-                                    onClick={() => setCategory(item)}
-                                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary ${category === item ? 'bg-brand/10 border-brand/40 text-brand' : 'border-subtle text-secondary hover:text-primary'}`}
-                                >
-                                    {t(`tax:guide.categories.${item}`)}
-                                </button>
-                            ))}
-                        </div>
+                        <FilterPills label={t('tax:guide.categoryFilter')} current={category} onPick={setCategory} options={(['all', ...categories] as const).map(id => ({ id, label: t(`tax:guide.categories.${id}`) }))} />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -222,12 +213,13 @@ interface TopicDetailProps {
     jurisdiction: JurisdictionId;
     taxYear: string;
     subdivisionId?: string;
+    withPage: boolean;
     related: GuideTopic[];
     onOpen: (id: string) => void;
     onBack: () => void;
 }
 
-const TopicDetail: React.FC<TopicDetailProps> = ({ topic, jurisdiction, taxYear, subdivisionId, related, onOpen, onBack }) => {
+const TopicDetail: React.FC<TopicDetailProps> = ({ topic, jurisdiction, taxYear, subdivisionId, withPage, related, onOpen, onBack }) => {
     const { t, i18n } = useTranslation();
     const module = getJurisdiction(jurisdiction);
     const { params } = useReportFormat(module.currency, { wholeAmounts: true });
@@ -252,6 +244,12 @@ const TopicDetail: React.FC<TopicDetailProps> = ({ topic, jurisdiction, taxYear,
                     <span className="text-xs font-medium text-brand">{t(`tax:guide.categories.${topic.category}`)}</span>
                     <h2 className="text-2xl font-bold text-primary">{t(`${base}.title`)}</h2>
                     <p className="text-sm text-secondary leading-relaxed max-w-3xl">{t(`${base}.summary`, values)}</p>
+                    {topic.page && withPage && (
+                        <Link to={topic.page} className="inline-flex items-center gap-1 pt-1 text-sm font-medium text-brand hover:underline">
+                            {t('tax:optimization.openPage')}
+                            <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
+                    )}
                 </div>
             </header>
 

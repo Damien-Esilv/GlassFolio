@@ -34,6 +34,10 @@ export function buildUkGuide(taxYear: string): GuideTopic[] {
     const dividendsTaxable = Math.max(0, dividends - params.dividends.allowance.value);
     const chattelsGain = 8000 - 3000;
     const chattelsCap = Math.max(0, 8000 - params.chattels.exemption.value) * chattelsFactor.numerator / chattelsFactor.denominator;
+    const { gifts, estates } = params;
+    const estateValue = 500000;
+    const estateTaxed = Math.max(0, estateValue - gifts.estateThreshold.value);
+    const thresholdWithHome = gifts.estateThreshold.value + estates.residenceBand.value;
 
     return [
         {
@@ -156,6 +160,35 @@ export function buildUkGuide(taxYear: string): GuideTopic[] {
             officialUrl: sourceUrl(entry, 'hmrc-sa100'),
             forms: ['SA100'],
             levers: ['ukGiftAid', 'ukSpouseTransfer'],
+        },
+        {
+            id: 'ukEstate',
+            category: 'estate',
+            params: {
+                threshold: gifts.estateThreshold.value,
+                taxRate: gifts.estateRate.value,
+                homeBand: estates.residenceBand.value,
+                taperAbove: estates.residenceTaperAbove.value,
+                giftYears: gifts.forgottenAfter.value,
+                taperYears: estates.giftTaper.value[1].from,
+                yearly: estates.annualExemption.value,
+                smallGift: estates.smallGift.value,
+                charityShareRate: estates.charityShare.value,
+                charityRate: estates.charityRate.value,
+                pensionsDate: estates.pensionsCount.start,
+                reportMonths: estates.reportWithin.value,
+                payMonths: estates.payWithin.value,
+                exampleTaxed: estateTaxed,
+                exampleTax: round2(estateTaxed * gifts.estateRate.value),
+                exampleThreshold: thresholdWithHome,
+                exampleHomeTax: round2(Math.max(0, estateValue - thresholdWithHome) * gifts.estateRate.value),
+            },
+            legalRef: 'Inheritance Tax Act 1984, ss. 3A, 7, 8A–8M, 18–23 and Sch. 1A',
+            officialUrl: sourceUrl(entry, 'govuk-inheritance-tax'),
+            levers: ['ukEstatePlan', 'ukAnnualGifts'],
+            page: '/tax/estate',
+            example: true,
+            pitfalls: true,
         },
         {
             id: 'ukForeign',

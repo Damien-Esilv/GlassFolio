@@ -7,12 +7,12 @@
  */
 import { appStorage } from '../../storage/appStorage';
 import { OPENFISCA_PARAMETER_URL } from './sources/openfisca.mjs';
-import { listParams, RegistryEntrySchema, type RegistryCountry, type RegistryEntry, type RegistryParam, type RegistrySource } from './schema';
+import { isFigure, listParams, RegistryEntrySchema, type FigureParam, type RegistryCountry, type RegistryEntry, type RegistrySource } from './schema';
 
 export const TAX_RATES_STORAGE_KEY = 'glassfolio_tax_rates';
 
-/** What a rate is worth: a number, a scale, or amounts and rates by date (a ratio is never corrected) */
-export type RateValue = Exclude<RegistryParam, { kind: 'ratio' }>['value'];
+/** What a rate is worth: a number, a scale, or amounts and rates by date */
+export type RateValue = FigureParam['value'];
 
 export interface RateChange {
     id: string;
@@ -132,7 +132,7 @@ const anchored = (value: RateValue, start: string, end: string): RateValue => {
 /** The entry with one value replaced and its source named, or null when that does not make a valid entry. */
 export function correctEntry<E extends RegistryEntry>(entry: E, change: RateChange): E | null {
     const found = listParams(entry.params).find(({ path }) => path === change.path);
-    if (!found || found.param.kind === 'ratio' || change.value === undefined) return null;
+    if (!found || !isFigure(found.param) || change.value === undefined) return null;
     try {
         const source = sourceOf(change);
         const params = structuredClone(entry.params) as unknown as Record<string, unknown>;

@@ -21,7 +21,8 @@
         "updatePassword": "Mettre à jour le mot de passe",
         "saveProfile": "Enregistrer le profil",
         "browse": "Parcourir...",
-        "read": "Lire"
+        "read": "Lire",
+        "copy": "Copier"
     },
     "fees": "Frais",
     "close": "Fermer",

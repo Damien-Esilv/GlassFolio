@@ -302,7 +302,7 @@ class AIService {
                 toolCall.name === 'import_transactions'
                   ? await buildTransactionImportPreview(toolCall.arguments)
                   : toolCall.arguments;
-              const proposal = guardrailsService.createPendingAction(
+              const proposal = await guardrailsService.createPendingAction(
                 toolCall.name,
                 toolCall.name,
                 toolCall.arguments,

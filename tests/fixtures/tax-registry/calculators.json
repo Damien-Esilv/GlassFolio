@@ -1,0 +1,201 @@
+{
+  "succession": {
+    "checkedAt": "2026-12-30",
+    "cases": [
+      {
+        "heir": "spouse",
+        "amount": 500000,
+        "answer": 0
+      },
+      {
+        "heir": "civil_partner",
+        "amount": 500000,
+        "answer": 0
+      },
+      {
+        "heir": "child",
+        "amount": 150000,
+        "answer": 8194
+      },
+      {
+        "heir": "child",
+        "amount": 700000,
+        "answer": 122962
+      },
+      {
+        "heir": "child",
+        "amount": 2500000,
+        "answer": 842394
+      },
+      {
+        "heir": "child",
+        "disabled": true,
+        "amount": 300000,
+        "answer": 6329
+      },
+      {
+        "heir": "grandchild",
+        "amount": 50000,
+        "answer": 7876
+      },
+      {
+        "heir": "great_grandchild",
+        "amount": 50000,
+        "answer": 7876
+      },
+      {
+        "heir": "parent",
+        "amount": 150000,
+        "answer": 8194
+      },
+      {
+        "heir": "grandparent",
+        "amount": 150000,
+        "answer": 8194
+      },
+      {
+        "heir": "sibling",
+        "amount": 50000,
+        "answer": 12888
+      },
+      {
+        "heir": "sibling",
+        "disabled": true,
+        "amount": 200000,
+        "answer": 8691
+      },
+      {
+        "heir": "niece_nephew",
+        "amount": 50000,
+        "answer": 23118
+      },
+      {
+        "heir": "relative",
+        "amount": 50000,
+        "answer": 26623
+      },
+      {
+        "heir": "friend",
+        "amount": 50000,
+        "answer": 29044
+      }
+    ]
+  },
+  "usufruct": {
+    "checkedAt": "2026-12-30",
+    "cases": [
+      {
+        "age": 20,
+        "value": 240000,
+        "answer": 216000
+      },
+      {
+        "age": 21,
+        "value": 240000,
+        "answer": 192000
+      },
+      {
+        "age": 30,
+        "value": 240000,
+        "answer": 192000
+      },
+      {
+        "age": 31,
+        "value": 240000,
+        "answer": 168000
+      },
+      {
+        "age": 41,
+        "value": 240000,
+        "answer": 144000
+      },
+      {
+        "age": 51,
+        "value": 240000,
+        "answer": 120000
+      },
+      {
+        "age": 61,
+        "value": 240000,
+        "answer": 96000
+      },
+      {
+        "age": 71,
+        "value": 240000,
+        "answer": 72000
+      },
+      {
+        "age": 81,
+        "value": 240000,
+        "answer": 48000
+      },
+      {
+        "age": 90,
+        "value": 240000,
+        "answer": 48000
+      },
+      {
+        "age": 91,
+        "value": 240000,
+        "answer": 24000
+      }
+    ]
+  },
+  "estateValue": {
+    "checkedAt": "2026-12-30",
+    "cases": [
+      {
+        "property": 600000,
+        "homeToFamily": 400000,
+        "money": 100000,
+        "belongings": 10000,
+        "shares": 50000,
+        "other": 5000,
+        "mortgages": 100000,
+        "debts": 20000,
+        "gifts": 50000,
+        "unused": 325000,
+        "partner": 120000,
+        "charity": 30000,
+        "answer": 220000
+      },
+      {
+        "property": 400000,
+        "homeToFamily": 400000,
+        "money": 200000,
+        "belongings": 10000,
+        "shares": 50000,
+        "answer": 660000
+      },
+      {
+        "property": 600000,
+        "money": 100000,
+        "mortgages": 100000,
+        "debts": 20000,
+        "partner": 300000,
+        "charity": 30000,
+        "answer": 250000
+      },
+      {
+        "property": 300000,
+        "homeToFamily": 300000,
+        "money": 250000,
+        "unused": 325000,
+        "answer": 225000
+      },
+      {
+        "property": 100000,
+        "homeToFamily": 100000,
+        "money": 600000,
+        "gifts": 50000,
+        "answer": 750000
+      },
+      {
+        "property": 400000,
+        "money": 100000,
+        "allToPartner": true,
+        "answer": 0
+      }
+    ]
+  }
+}

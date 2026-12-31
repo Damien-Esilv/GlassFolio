@@ -44,6 +44,7 @@ const isShowcaseExcluded = import.meta.env.VITE_APP_TARGET === 'app';
 const GoogleAuthCallback = React.lazy(() => import('./pages/GoogleAuthCallback').then((m) => ({ default: m.GoogleAuthCallback })));
 const TaxPrepare = React.lazy(() => import('./pages/TaxPrepare'));
 const TaxRates = React.lazy(() => import('./pages/TaxRates'));
+const TaxEstate = React.lazy(() => import('./pages/TaxEstate'));
 const ImportWizard = React.lazy(() => import('./pages/ImportWizard'));
 const ImportHistory = React.lazy(() => import('./pages/ImportHistory'));
 // Cash flow (Epic E52): charts stay out of the main bundle
@@ -252,6 +253,7 @@ const App: React.FC = () => {
               <Route path="/tax/prepare" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><TaxPrepare /></React.Suspense></ProtectedRoute>} />
               <Route path="/tax/declaration" element={<ProtectedRoute><DeclarationAssistant /></ProtectedRoute>} />
               <Route path="/tax/optimization" element={<ProtectedRoute><TaxOptimization /></ProtectedRoute>} />
+              <Route path="/tax/estate" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><TaxEstate /></React.Suspense></ProtectedRoute>} />
               <Route path="/tax/rates" element={<ProtectedRoute><React.Suspense fallback={<PageSkeleton />}><TaxRates /></React.Suspense></ProtectedRoute>} />
               <Route path="/tax/guide" element={<ProtectedRoute><TaxGuide /></ProtectedRoute>} />
               

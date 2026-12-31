@@ -3,28 +3,26 @@
  * Texts under `tax:guideTopics.<id>`.
  */
 import { resolveRegistryEntry } from '../../registry/loadRegistry';
-import type { FrParams, RegistryEntry } from '../../registry/schema';
+import type { RegistryEntry } from '../../registry/schema';
 import type { GuideTopic } from '../../engine/guide';
 import { round2 } from '../../engine/report';
-import { frFlatTaxRate } from './levers';
+import { dutiesOnTop } from './estateDuties';
+import { frFlatTaxRate, frSocialRate } from './levers';
 
 type FrEntry = Extract<RegistryEntry, { countryCode: 'FR' }>;
 
 const sourceUrl = (entry: FrEntry, id: string): string | undefined => entry.sources.find(source => source.id === id)?.sourceUrl;
-const socialRate = (params: FrParams, csg: number): number =>
-    csg + params.socialContributions.crds.value + params.socialContributions.solidarityLevy.value;
 
 export function buildFrGuide(taxYear: string): GuideTopic[] {
     const resolved = resolveRegistryEntry('FR', taxYear);
     if (!resolved || resolved.entry.countryCode !== 'FR') return [];
     const entry = resolved.entry;
     const params = entry.params;
-    const social = params.socialContributions;
     const pfuRate = frFlatTaxRate(params);
     const incomeTaxRate = params.pfu.incomeTax.value;
-    const gainsSocialRate = socialRate(params, social.csgCapitalGains.value);
-    const incomeSocialRate = socialRate(params, social.csgInvestmentIncome.value);
-    const reducedSocialRate = socialRate(params, social.csgReducedCategories.value);
+    const gainsSocialRate = frSocialRate(params, 'csgCapitalGains');
+    const incomeSocialRate = frSocialRate(params, 'csgInvestmentIncome');
+    const reducedSocialRate = frSocialRate(params, 'csgReducedCategories');
     const movables = params.movables;
     const rental = params.rentalIncome;
     const furnished = params.furnishedLetting;
@@ -42,6 +40,9 @@ export function buildFrGuide(taxYear: string): GuideTopic[] {
     const furnishedBeforeDepreciation = furnishedRents - 3000;
     const furnishedDepreciation = 200000 * (1 - furnished.landShare.value) / furnished.buildingUsefulLife.value + 7000 / furnished.furnitureUsefulLife.value;
     const lifeInsuranceGainShare = 20000 * 10000 / 50000;
+    const { gifts, estates } = params;
+    const estateTaxed = Math.max(0, 150000 - gifts.childAllowance.value);
+    const estateRates = gifts.lineScale.value.map(({ rate }) => rate);
 
     return [
         {
@@ -63,12 +64,12 @@ export function buildFrGuide(taxYear: string): GuideTopic[] {
                 pfuRate,
                 incomeTaxRate,
                 allowanceRate: params.incomeTax.dividendAllowanceRate.value,
-                deductibleRate: social.deductibleCsg.value,
+                deductibleRate: params.socialContributions.deductibleCsg.value,
                 bracketRate,
                 exampleAmount: dividendAmount,
                 examplePfu: round2(dividendAmount * incomeTaxRate),
                 exampleScale: round2(dividendAmount * (1 - params.incomeTax.dividendAllowanceRate.value) * bracketRate),
-                exampleDeduction: round2(dividendAmount * social.deductibleCsg.value * bracketRate),
+                exampleDeduction: round2(dividendAmount * params.socialContributions.deductibleCsg.value * bracketRate),
             },
             legalRef: 'CGI, art. 200 A, 2 ; 158, 3-2°',
             officialUrl: brochure,
@@ -225,14 +226,31 @@ export function buildFrGuide(taxYear: string): GuideTopic[] {
             id: 'frEstate',
             category: 'estate',
             params: {
-                childAllowance: params.gifts.childAllowance.value,
-                renewalYears: params.gifts.renewalAfter.value,
+                childAllowance: gifts.childAllowance.value,
+                siblingAllowance: gifts.siblingAllowance.value,
+                nephewAllowance: gifts.nephewAllowance.value,
+                otherAllowance: estates.defaultAllowance.value,
+                unrelatedRate: gifts.unrelatedRate.value,
+                lowestRate: Math.min(...estateRates),
+                highestRate: Math.max(...estateRates),
+                renewalYears: gifts.renewalAfter.value,
+                familyCash: gifts.familyCash.value,
+                donorAge: gifts.familyCashDonorBeforeAge.value,
                 deathAllowance: params.lifeInsurance.deathAllowancePerBeneficiary.value,
                 premiumsAge: params.lifeInsurance.premiumsBeforeAge.value,
+                lateAllowance: estates.lateContributionsAllowance.value,
+                declareMonths: estates.declaredWithin.value,
+                undeclaredFamily: estates.undeclaredFamily.value,
+                undeclaredOthers: estates.undeclaredOthers.value,
+                exampleTaxed: estateTaxed,
+                exampleTax: dutiesOnTop('parent', 0, estateTaxed, params),
             },
-            legalRef: 'CGI, art. 150-0 D, 1, 757 B, 779, 784 ; 990 I',
-            officialUrl: sourceUrl(entry, 'donations'),
-            levers: ['frGiftPurge', 'frLifeInsuranceEstate'],
+            legalRef: 'Code civil, art. 734 à 757-3, 913 ; CGI, art. 150-0 D, 1, 669, 757 B, 777 à 790 G, 990 I',
+            officialUrl: sourceUrl(entry, 'successions'),
+            levers: ['frEstatePlan', 'frGiftPurge', 'frLifeInsuranceEstate'],
+            page: '/tax/estate',
+            example: true,
+            pitfalls: true,
         },
         {
             id: 'frWealthTax',

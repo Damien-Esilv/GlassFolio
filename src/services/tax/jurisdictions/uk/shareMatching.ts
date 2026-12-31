@@ -17,6 +17,7 @@
  * Pure: amounts in the tax currency, already converted at the rate of each operation's day.
  */
 import { QTY_EPSILON, quantityTolerance } from '../../../portfolio/positionLedger';
+import { addDays } from '../../engine/levers';
 import type { MatchedPart } from '../../engine/report';
 
 interface Movement {
@@ -75,12 +76,6 @@ interface DayDisposal extends Omit<MatchedDisposal, 'doubtful'> {
 }
 
 const dayOf = (date: string): string => date.slice(0, 10);
-
-export function addDays(day: string, days: number): string {
-    const date = new Date(`${day}T00:00:00Z`);
-    date.setUTCDate(date.getUTCDate() + days);
-    return date.toISOString().slice(0, 10);
-}
 
 /** Take up to `need` from a day's acquisitions at their average cost. */
 function take(acquisitions: DayAcquisitions, need: number): { quantity: number; cost: number } {

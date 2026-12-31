@@ -9,7 +9,8 @@ import { SnapTradeConnectCard } from './SnapTradeConnectCard';
 import { BankConnectCard } from './BankConnectCard';
 import { WalletConnectCard } from './WalletConnectCard';
 import type { RemoveOptions } from './ConnectionRow';
-import { accountLabel, toAccountChoices } from './accountChoices';
+import { accountLabel } from '../../utils/accountLabel';
+import { toAccountChoices } from './accountChoices';
 import type { Account, Institute } from '../../types';
 import type { SafeConnection, SyncReport } from '../../types/connections';
 

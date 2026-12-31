@@ -34,6 +34,13 @@
                     "FR": "Votre foyer, vos documents, vos loyers : l'app calcule l'impôt total, choisit la façon de déclarer la moins chère et donne chaque case à recopier.",
                     "UK": "Vos documents et vos loyers : l'app calcule l'impôt total, dit si une déclaration est nécessaire et donne chaque case à recopier."
                 }
+            },
+            "estate": {
+                "title": "Héritage",
+                "desc": {
+                    "FR": "Ce qui serait transmis, qui recevrait quoi et les droits à payer, pour vous ou un proche. Puis les façons de payer moins et les démarches après un décès.",
+                    "UK": "Ce qui serait transmis, qui recevrait quoi et l'Inheritance Tax à payer, pour vous ou un proche. Puis les façons de payer moins et les démarches après un décès."
+                }
             }
         },
         "explore": "Ouvrir le module",
@@ -210,7 +217,8 @@
         "when": {
             "before": "Jusqu'au {{date}}",
             "from": "À partir du {{date}}"
-        }
+        },
+        "openPage": "Voir avec vos chiffres"
     },
     "guide": {
         "title": "Guide fiscal",
@@ -1331,7 +1339,7 @@
         "exportJson": "JSON",
         "downloadPdf": "Télécharger le PDF",
         "pdfPreparing": "Préparation du PDF…",
-        "pdfFailed": "Le PDF n'a pas pu être créé. Réessayez, ou exportez en CSV.",
+        "pdfFailed": "Le PDF n'a pas pu être créé. Réessayez.",
         "blockingInHub": "{{count}} point(s) à corriger avant de déclarer : ouvrez l'aide déclarative.",
         "disclaimer": {
             "FR": "Ce module fournit une aide préparatoire à votre déclaration fiscale. Il ne se substitue PAS aux conseils d'un professionnel. Vérifiez toujours les informations avec la documentation officielle de la DGFiP et votre IFU (Imprimé Fiscal Unique). GlassFolio ne peut être tenu responsable d'erreurs dans les déclarations basées sur ces données.",
@@ -1485,7 +1493,7 @@
         },
         "frLifeInsuranceEstate": {
             "title": "Assurance vie et transmission",
-            "text": "Au décès, chaque bénéficiaire reçoit jusqu'à {{allowance}} sans prélèvement, pour les primes versées avant {{age}} ans. Le conjoint ou le partenaire de PACS est exonéré. Les primes versées après {{age}} ans relèvent d'un régime moins favorable.",
+            "text": "Au décès, chaque bénéficiaire reçoit jusqu'à {{allowance}} sans prélèvement, pour les primes versées avant {{age}} ans. Le conjoint ou le partenaire de Pacs est exonéré. Les primes versées après {{age}} ans relèvent d'un régime moins favorable.",
             "how": "Rédigez une clause bénéficiaire précise (noms, parts, bénéficiaires de second rang).\nVersez de préférence avant {{age}} ans.\nDes primes manifestement exagérées au regard de vos revenus peuvent être réintégrées dans la succession."
         },
         "frWealthTaxThreshold": {
@@ -1672,6 +1680,28 @@
             "text": "Chaque année fiscale, les {{allowance}} premiers de revenu ne sont pas imposés. La part inutilisée ne se reporte pas. La National Insurance a ses propres seuils, calculés à chaque paie.",
             "how": "Comparez ce montant avec les paies qui restent jusqu'au {{date}}.\nSi votre employeur retient quand même de l'impôt, vérifiez votre tax code sur GOV.UK.\nL'impôt retenu en trop se récupère après la fin de l'année fiscale.",
             "detail": "Revenu connu cette année : {{earned}}. Il vous reste {{room}} avant de payer l'impôt sur le revenu."
+        },
+        "frEstatePlan": {
+            "title": "Préparer votre héritage",
+            "text": "Chaque enfant reçoit {{childAllowance}} sans impôt de chacun de ses parents. Au-delà, l'impôt augmente par tranches. Des choix simples, faits assez tôt, le réduisent : donner de l'argent, verser sur une assurance vie, protéger son conjoint.",
+            "how": "Vérifiez les chiffres sur la page Héritage : vos biens, votre famille, les dons déjà faits.\nComparez les façons de payer moins, et ce que chacune vous enlève.\nMontrez le résultat à un notaire avant de décider.",
+            "detail": "Avec vos chiffres d'aujourd'hui, vos proches paieraient {{tax}} d'impôt au total. Un seul de ces choix peut leur économiser jusqu'à {{saving}}.",
+            "taxOnly": "Avec vos chiffres d'aujourd'hui, vos proches paieraient {{tax}} d'impôt au total.",
+            "none": "Avec vos chiffres d'aujourd'hui, vos proches n'auraient pas d'impôt à payer."
+        },
+        "ukEstatePlan": {
+            "title": "Préparer votre héritage",
+            "text": "Rien n'est dû en dessous de {{threshold}}, ni sur {{homeBand}} de plus pour un logement laissé à vos enfants ou petits-enfants. Au-delà, l'impôt est de {{taxRate}}. Ce qui va à un époux, à un partenaire civil ou à une association n'est pas taxé.",
+            "how": "Vérifiez les chiffres sur la page Héritage : vos biens, votre famille, les dons déjà faits.\nComparez les façons de payer moins, et ce que chacune vous enlève.\nMontrez le résultat à un solicitor avant de décider.",
+            "detail": "Avec vos chiffres d'aujourd'hui, vos proches paieraient {{tax}} d'impôt au total. Un seul choix peut leur économiser jusqu'à {{saving}}.",
+            "taxOnly": "Avec vos chiffres d'aujourd'hui, vos proches paieraient {{tax}} d'impôt au total.",
+            "none": "Avec vos chiffres d'aujourd'hui, vos proches n'auraient pas d'impôt à payer."
+        },
+        "ukAnnualGifts": {
+            "title": "Donner un peu chaque année",
+            "text": "Chaque année fiscale, vous pouvez donner {{yearly}} sans que cela compte dans votre succession, plus ce qui restait de l'année d'avant. Les petits cadeaux, jusqu'à {{small}} par personne, ne comptent pas non plus.",
+            "how": "Donnez avant la fin de l'année fiscale.\nNotez la date, la somme et le nom de la personne.\nGardez de quoi vivre : un don est définitif.",
+            "detail": "Vous pouvez encore donner {{amount}} cette année. Vos proches paieraient {{saving}} d'impôt en moins."
         }
     },
     "guideTopics": {
@@ -1769,9 +1799,11 @@
         },
         "frEstate": {
             "title": "Donner et transmettre",
-            "summary": "Donations et assurance vie permettent de transmettre une partie du patrimoine sans droits, dans les limites fixées par la loi.",
-            "rules": "Chaque parent peut donner {{childAllowance}} à chaque enfant sans droits de donation ; l'abattement se renouvelle tous les {{renewalYears}} ans.\nDes titres donnés ont pour prix de revient leur valeur au jour du don : la plus-value acquise avant n'est jamais imposée.\nAu décès, chaque bénéficiaire d'une assurance vie reçoit jusqu'à {{deathAllowance}} sans prélèvement pour les primes versées avant {{premiumsAge}} ans.\nLe conjoint et le partenaire de PACS sont exonérés de droits de succession.\nLe don doit être réel et définitif : un donateur qui récupère l'argent s'expose à l'abus de droit.",
-            "declare": "Un don manuel (argent, titres) se déclare en ligne dans votre espace particulier ; depuis 2026, c'est la seule voie.\nUne donation peut aussi se faire devant notaire, qui enregistre l'acte.\nPour une assurance vie, rédigez une clause bénéficiaire précise et tenez-la à jour."
+            "summary": "Qui hérite, combien d'impôt, et comment le réduire : dons, assurance vie, testament.",
+            "rules": "Sans testament, la loi choisit : votre époux et vos enfants d'abord, puis vos parents, vos frères et sœurs. Un partenaire de Pacs n'est pas dans la liste.\nVos enfants ont toujours droit à une part : la moitié pour un enfant, les deux tiers pour deux, les trois quarts pour trois ou plus.\nVotre époux ou votre partenaire de Pacs ne paie pas d'impôt sur ce qu'il reçoit.\nChaque enfant reçoit {{childAllowance}} sans impôt de chacun de ses parents. Au-delà, le taux va de {{lowestRate}} à {{highestRate}}.\nLes autres ont une plus petite somme sans impôt : {{siblingAllowance}} pour un frère ou une sœur, {{nephewAllowance}} pour un neveu ou une nièce, {{otherAllowance}} pour les autres.\nLes dons des {{renewalYears}} dernières années utilisent cette somme. Ensuite, elle revient en entier.\nAvant {{donorAge}} ans, vous pouvez donner en plus {{familyCash}} en argent, sans impôt, à chaque enfant ou petit-enfant majeur.\nDonner un logement en gardant le droit d'y vivre coûte moins d'impôt : seule une partie de sa valeur est comptée, selon votre âge.\nL'assurance vie passe à part : pour l'argent versé avant {{premiumsAge}} ans, chaque personne reçoit jusqu'à {{deathAllowance}} sans impôt. Pour l'argent versé après, la limite est de {{lateAllowance}} pour toutes ensemble.\nDes titres ou des cryptomonnaies donnés prennent leur valeur au jour du don : le gain accumulé avant n'est jamais imposé.\nUne entreprise, des terres louées à long terme ou une forêt peuvent échapper à une grande partie de l'impôt, si la famille s'engage à les garder.\nUn don doit être réel : si vous récupérez l'argent, l'administration peut y voir un abus de droit.",
+            "declare": "Un don d'argent ou de titres se déclare en ligne dans votre espace particulier ; depuis 2026, c'est la seule voie.\nUn logement se donne devant un notaire, et un don entre époux aussi.\nAprès un décès, la succession se déclare dans les {{declareMonths}} mois, et l'impôt se paie en même temps.\nLa déclaration est inutile en dessous de {{undeclaredFamily}} pour l'époux et les enfants, ou de {{undeclaredOthers}} pour les autres, si tous les dons ont été déclarés.\nPour une assurance vie, écrivez une clause bénéficiaire précise et tenez-la à jour.",
+            "example": "Une mère laisse 150 000 € à son seul enfant, sans aucun don avant.\nSomme sans impôt : {{childAllowance}}. Il reste {{exampleTaxed}} à taxer.\nImpôt : {{exampleTax}}.\nAvec un don de {{childAllowance}} fait plus de {{renewalYears}} ans avant, il ne resterait que {{exampleTaxed}} au décès : aucun impôt.",
+            "pitfalls": "Croire que le Pacs suffit : sans testament, votre partenaire n'hérite de rien.\nVerser sur une assurance vie après {{premiumsAge}} ans en comptant sur les {{deathAllowance}} par personne : cette somme ne vaut que pour l'argent versé avant.\nGarder une ancienne clause bénéficiaire : après un divorce ou une naissance, elle ne dit peut-être plus ce que vous voulez.\nDonner trop : un don est définitif, gardez de quoi vivre."
         },
         "frWealthTax": {
             "title": "Impôt sur la fortune immobilière (IFI)",
@@ -1872,6 +1904,14 @@
             "summary": "L'année fiscale {{year}} se déclare et se paie au plus tard le 31 janvier de l'année qui suit sa fin.",
             "rules": "L'année fiscale va du 6 avril au 5 avril.\nSi vous devez déclarer pour la première fois, inscrivez-vous au plus tard le 5 octobre qui suit la fin de l'année.\nDéclaration papier au plus tard le 31 octobre, en ligne au plus tard le 31 janvier ; l'impôt dû se paie aussi le 31 janvier.\nAu-delà d'un certain montant d'impôt, deux acomptes (« payments on account ») sont dus au 31 janvier et au 31 juillet pour l'année suivante.\nUn retard entraîne des pénalités et des intérêts.",
             "declare": "Inscrivez-vous au Self Assessment sur GOV.UK pour obtenir votre numéro UTR.\nRemplissez en ligne le SA100 et les pages nécessaires (SA108, SA105, SA106) : l'Aide déclarative prépare les montants.\nPayez par virement ou prélèvement avant le 31 janvier."
+        },
+        "ukEstate": {
+            "title": "Donner et transmettre",
+            "summary": "L'impôt sur la succession (Inheritance Tax) est de {{taxRate}} au-dessus de {{threshold}}. Des dons faits assez tôt, un testament et un logement laissé aux enfants le réduisent.",
+            "rules": "Rien n'est dû en dessous de {{threshold}}. Au-delà, l'impôt est de {{taxRate}}.\nUn logement laissé à vos enfants ou petits-enfants ajoute {{homeBand}} à ce seuil. Ce supplément diminue quand la succession dépasse {{taperAbove}}.\nCe qui va à un époux, à un partenaire civil ou à une association n'est pas taxé. Vivre ensemble sans être mariés ne suffit pas.\nCe qu'un époux décédé n'a pas utilisé de ses seuils peut s'ajouter aux vôtres.\nUn don ne compte plus après {{giftYears}} ans. Avant, il utilise d'abord le seuil. S'il le dépasse, son impôt baisse à partir de {{taperYears}} ans.\nChaque année fiscale, {{yearly}} de dons ne comptent pas, plus ce qui restait de l'année d'avant.\nLes petits cadeaux, jusqu'à {{smallGift}} par personne, et les dons réguliers pris sur vos revenus ne comptent pas non plus.\nLaisser à une association au moins {{charityShareRate}} de ce qui dépasse le seuil ramène le taux à {{charityRate}}.\nL'épargne retraite non utilisée comptera à partir du {{pensionsDate}}.\nDonner un bien compte comme une vente : son gain peut être taxé (Capital Gains Tax), sauf entre époux ou partenaires civils. Au décès, ce gain n'est plus taxé.\nUne entreprise ou une ferme gardée assez longtemps peut échapper à une grande partie de l'impôt, ou à tout.",
+            "example": "Une personne laisse 500 000 £ à son frère, sans aucun don avant.\nAu-dessus du seuil : {{exampleTaxed}}. Impôt à {{taxRate}} : {{exampleTax}}.\nSi elle laissait à ses enfants un logement d'au moins {{homeBand}}, le seuil monterait à {{exampleThreshold}}, et l'impôt serait de {{exampleHomeTax}}.",
+            "declare": "De votre vivant, notez chaque don : la date, la somme et le nom de la personne.\nAprès un décès, la personne chargée de la succession (executor) liste les biens, les dettes et les dons des {{giftYears}} dernières années.\nElle déclare la succession au HMRC dans les {{reportMonths}} mois. Beaucoup de successions sans impôt n'en ont pas besoin : leur valeur s'indique dans la demande de probate.\nL'impôt se paie avant la fin du {{payMonths}}e mois après celui du décès.",
+            "pitfalls": "Croire que vivre ensemble suffit : sans testament, un partenaire non marié ne reçoit rien d'office.\nDonner son logement et continuer à y vivre : il compte toujours, sauf si vous payez un loyer au prix du marché.\nGarder un ancien testament : en Angleterre et au pays de Galles, un mariage l'annule."
         }
     },
     "earnedIncome": {
@@ -2944,7 +2984,15 @@
                 "microBusiness": "Micro-entreprise",
                 "farm": "Agriculture",
                 "reductionCaps": "Plafond des avantages fiscaux",
-                "overseasInvestment": "Investissements outre-mer"
+                "overseasInvestment": "Investissements outre-mer",
+                "usufruct": "Usufruit et nue-propriété",
+                "heirs": "Parts d'héritage",
+                "afterDeath": "Après un décès",
+                "newHomeGifts": "Dons pour un logement neuf ou des travaux",
+                "reducedGifts": "Dons d'argent en 2027",
+                "notary": "Frais d'une donation chez le notaire",
+                "companies": "Société immobilière (SCI)",
+                "reliefs": "Entreprise, terres louées et forêts : réductions"
             },
             "UK": {
                 "incomeTax": "Impôt sur le revenu",
@@ -2963,7 +3011,9 @@
                 "nationalInsurance": "National Insurance (cotisations)",
                 "studentLoan": "Prêts étudiants",
                 "selfEmployment": "Activité indépendante",
-                "winterFuelCharge": "Remboursement de l'aide au chauffage"
+                "winterFuelCharge": "Remboursement de l'aide au chauffage",
+                "estates": "Héritage",
+                "afterDeath": "Après un décès"
             }
         },
         "labels": {
@@ -3157,7 +3207,16 @@
                     "undeclaredFamily": "Pas de déclaration jusqu'à, famille proche",
                     "undeclaredOthers": "Pas de déclaration jusqu'à, autres héritiers",
                     "lifeInsuranceScale": "Assurance vie d'un proche : barème",
-                    "lateContributionsAllowance": "Assurance vie : versements après 70 ans exonérés"
+                    "lateContributionsAllowance": "Assurance vie : versements après 70 ans exonérés",
+                    "mainResidenceReduction": "Logement encore habité par la famille : réduction",
+                    "movablesFlatRate": "Meubles sans inventaire : part des autres biens",
+                    "funeralCosts": "Obsèques déduites sans justificatif",
+                    "siblingLivedTogether": "Frère ou sœur exonéré : vie commune d'au moins",
+                    "siblingOlderThan": "Frère ou sœur exonéré : âge de plus de",
+                    "declaredWithinAbroad": "Décès à l'étranger : déclaration à déposer sous",
+                    "lateInterestMonthly": "Retard : intérêts par mois",
+                    "latePenalty": "Long retard : majoration",
+                    "latePenaltyAfter": "Long retard : après"
                 },
                 "privateLoans": {
                     "declaredAbove": "Prêt à déclarer au-dessus de"
@@ -3226,6 +3285,73 @@
                     "leasedPassedOn": "Matériel loué : part rétrocédée",
                     "smallLeasedPassedOn": "Matériel loué, petits montants : part rétrocédée",
                     "carryForward": "Reste utilisable pendant"
+                },
+                "usufruct": {
+                    "byAge": "Valeur de l'usufruit selon l'âge",
+                    "givenBefore": "Nue-propriété donnée : à faire avant le décès de plus de"
+                },
+                "heirs": {
+                    "spouseWithChildren": "Époux, avec des enfants : part en pleine propriété",
+                    "eachParent": "Chaque parent vivant",
+                    "reservedOneChild": "Part réservée, un enfant",
+                    "reservedTwoChildren": "Part réservée, deux enfants",
+                    "reservedMoreChildren": "Part réservée, trois enfants ou plus",
+                    "reservedSpouse": "Part réservée à l'époux, sans enfant"
+                },
+                "afterDeath": {
+                    "funeralWithin": "Obsèques sous",
+                    "homeInsurerWithin": "Assureur du logement à prévenir sous",
+                    "choiceFrom": "Accepter ou refuser : aucune obligation avant",
+                    "choiceAnswerWithin": "Accepter ou refuser : réponse à une mise en demeure sous",
+                    "choiceExpires": "Sans réponse, succession refusée après",
+                    "survivorPensionAge": "Pension de réversion à partir de",
+                    "instalmentsWithin": "Droits payés en plusieurs fois, sur",
+                    "hardToSellShare": "Sur plus longtemps, si cette part est difficile à vendre",
+                    "hardToSellWithin": "Dans ce cas, sur",
+                    "companySavingsWithin": "Épargne salariale à demander sous"
+                },
+                "newHomeGifts": {
+                    "period": "Dons exonérés faits",
+                    "limit": "Exonérés jusqu'à, par personne qui donne",
+                    "perReceiver": "Exonérés jusqu'à, par personne qui reçoit"
+                },
+                "reducedGifts": {
+                    "period": "Dons concernés",
+                    "rate": "Taux unique",
+                    "limit": "Jusqu'à, par personne qui donne",
+                    "perReceiver": "Jusqu'à, par personne qui reçoit",
+                    "familyCash": "Don d'argent familial exonéré jusqu'à",
+                    "declaredWithin": "À déclarer sous",
+                    "charityRate": "Taux avec un versement à un organisme d'aide",
+                    "charityShare": "Versement minimum à un organisme d'aide, en part du don"
+                },
+                "notary": {
+                    "givenProperty": "Notaire, TVA comprise, sur la valeur du bien",
+                    "landTax": "Taxe de publicité foncière",
+                    "landTaxCollection": "Frais de recouvrement, en part de cette taxe",
+                    "landRegister": "Contribution de sécurité immobilière",
+                    "givenMoney": "Notaire, TVA comprise, sur de l'argent ou des titres"
+                },
+                "companies": {
+                    "loanDuty": "Taxe sur un emprunt repris par la société"
+                },
+                "reliefs": {
+                    "business": "Entreprise familiale : part exonérée",
+                    "businessTogether": "Entreprise : engagement commun d'au moins",
+                    "businessKept": "Entreprise : à garder ensuite, chacun",
+                    "businessRun": "Entreprise : dirigée par l'un d'eux pendant",
+                    "businessSignedWithin": "Rien de signé avant le décès : engagement possible sous",
+                    "businessGift": "Entreprise donnée : réduction des droits",
+                    "businessGiftBeforeAge": "Entreprise donnée : avant l'âge de",
+                    "farmland": "Terres louées à long terme : part exonérée",
+                    "farmlandLimit": "Terres : jusqu'à, par personne qui reçoit",
+                    "farmlandLongLimit": "Terres gardées plus longtemps : jusqu'à",
+                    "farmlandAbove": "Terres : part exonérée au-delà",
+                    "farmlandKept": "Terres : à garder",
+                    "farmlandKeptLonger": "Terres : à garder pour la limite la plus haute",
+                    "farmlandLease": "Terres : bail d'au moins",
+                    "woodland": "Forêts : part exonérée",
+                    "woodlandManaged": "Forêts : gestion durable pendant"
                 }
             },
             "UK": {
@@ -3262,7 +3388,9 @@
                 "isa": {
                     "annualAllowance": "Versements maximum par an",
                     "lifetimeIsaAllowance": "Lifetime ISA : versements maximum",
-                    "lifetimeIsaBonus": "Lifetime ISA : prime"
+                    "lifetimeIsaBonus": "Lifetime ISA : prime",
+                    "juniorAllowance": "Junior ISA d'un enfant : versements maximum",
+                    "keptAfterDeath": "ISA après un décès : sans impôt pendant"
                 },
                 "chattels": {
                     "exemption": "Vente exonérée jusqu'à",
@@ -3271,13 +3399,15 @@
                 "property": {
                     "propertyAllowance": "Abattement pour loyers",
                     "rentARoomRelief": "Chambre chez soi : loyers exonérés",
-                    "residentialReportingDays": "Vente d'un logement à déclarer sous"
+                    "residentialReportingDays": "Vente d'un logement à déclarer sous",
+                    "giftInstalments": "Don d'un logement : impôt sur le gain payable sur"
                 },
                 "pension": {
                     "annualAllowance": "Versements maximum par an",
                     "carryForwardYears": "Report des années précédentes",
                     "netWithoutEarnings": "Versement maximum aidé sans revenu du travail",
-                    "earningsFloor": "Versement maximum aidé avec peu de revenus du travail"
+                    "earningsFloor": "Versement maximum aidé avec peu de revenus du travail",
+                    "taxedAfterDeathFromAge": "Retraite héritée : imposée comme un revenu si la personne avait au moins"
                 },
                 "selfAssessment": {
                     "paymentOnAccountFrom": "Acomptes demandés à partir de",
@@ -3335,6 +3465,42 @@
                 },
                 "winterFuelCharge": {
                     "threshold": "Remboursée au-dessus d'un revenu de"
+                },
+                "estates": {
+                    "residenceBand": "Seuil en plus pour un logement laissé aux enfants",
+                    "residenceTaperAbove": "Ce seuil diminue pour une succession au-dessus de",
+                    "residenceTaperRate": "Part de l'excédent retirée de ce seuil",
+                    "charityRate": "Taux réduit, avec des dons à des associations",
+                    "charityShare": "Taux réduit : part à laisser à des associations",
+                    "annualExemption": "Dons exonérés par année fiscale",
+                    "annualCarryForward": "Dons exonérés non utilisés : gardés",
+                    "smallGift": "Petit don exonéré, par personne",
+                    "weddingChild": "Mariage d'un enfant : don exonéré",
+                    "weddingGrandchild": "Mariage d'un petit-enfant : don exonéré",
+                    "weddingOther": "Mariage d'une autre personne : don exonéré",
+                    "giftTaper": "Taux sur un don, selon le temps écoulé avant le décès",
+                    "fullReliefCap": "Entreprises et terres : exonérées jusqu'à",
+                    "reliefAboveCap": "Entreprises et terres : réduction au-delà",
+                    "marketSharesRelief": "Actions d'un marché comme AIM : réduction",
+                    "spouseLegacy": "Sans testament : première part de l'époux",
+                    "payWithin": "Impôt à payer sous",
+                    "reportWithin": "Succession à déclarer sous",
+                    "instalments": "Paiement en plusieurs fois, au plus sur",
+                    "pensionsCount": "Retraites non utilisées comptées dans la succession",
+                    "bandClaimWithin": "Seuil non utilisé du premier époux : à demander sous",
+                    "reliefHeldFor": "Entreprises et terres : détenues depuis au moins",
+                    "letLandHeldFor": "Terres louées à quelqu'un : détenues depuis au moins",
+                    "downsizedSince": "Logement vendu ou donné : son seuil peut encore compter"
+                },
+                "afterDeath": {
+                    "registerWithin": "Décès à déclarer sous",
+                    "registerWithinScotland": "Décès à déclarer sous, en Écosse",
+                    "tellOnceWithin": "Tell Us Once : numéro valable",
+                    "supportClaimWithin": "Aide au partenaire : à demander sous",
+                    "variationWithin": "Modifier un héritage après le décès : sous",
+                    "variationToldWithin": "Si l'impôt augmente : HMRC à prévenir sous",
+                    "sharesLossWithin": "Actions vendues à perte après un décès : sous",
+                    "landLossWithin": "Immobilier vendu à perte après un décès : sous"
                 }
             }
         },
@@ -3418,7 +3584,10 @@
             "months_one": "{{count}} mois",
             "months_other": "{{count}} mois",
             "years_one": "{{count}} an",
-            "years_other": "{{count}} ans"
+            "years_other": "{{count}} ans",
+            "since": "à partir du {{from}}",
+            "during": "du {{from}} au {{to}}",
+            "pending": "Pas encore en vigueur"
         },
         "followedCount": "{{followed}} valeurs sur {{total}} sont suivies automatiquement. Les autres changent rarement : elles arrivent avec une mise à jour de l'app, ou se corrigent ici avec le crayon."
     },
@@ -3789,7 +3958,117 @@
                 "body_other": "{{count}} conseils ne seront plus valables après cette date.",
                 "notification_one": "{{count}} conseil à regarder au plus tard le {{deadline}}.",
                 "notification_other": "{{count}} conseils à regarder au plus tard le {{deadline}}."
+            },
+            "giftForgotten": {
+                "title": "Don pour {{name}} : oublié après {{years}} ans",
+                "body": "Le don du {{date}} compte pour {{amount}} jusqu'à cette date. Ensuite, il n'entre plus dans le calcul de l'impôt.",
+                "notification": "Le don du {{date}} n'entre plus dans le calcul de l'impôt : il comptait pour {{amount}}."
+            },
+            "frGiftRenewed": {
+                "title": "Don sans impôt pour {{name}} : de nouveau possible",
+                "body": "Un don est oublié après {{years}} ans. À cette date, celui du {{date}} n'entre plus dans le calcul : {{amount}} peuvent être donnés à nouveau sans impôt.",
+                "notification": "Le don du {{date}} est oublié : {{amount}} peuvent être donnés à nouveau sans impôt."
+            },
+            "frFamilyCashRenewed": {
+                "title": "Don d'argent familial pour {{name}} : de nouveau possible",
+                "body": "Celui du {{date}} est oublié après {{years}} ans : {{amount}} peuvent être donnés à nouveau sans impôt, en plus des autres dons.",
+                "notification": "Celui du {{date}} est oublié : {{amount}} peuvent être donnés à nouveau sans impôt."
+            },
+            "frGiftAdult": {
+                "title": "Don d'argent familial pour {{name}} : dès {{age}} ans",
+                "body": "À partir de cet âge, {{amount}} peuvent être reçus sans impôt, en plus des autres dons.",
+                "notification": "À {{age}} ans, {{amount}} peuvent être reçus sans impôt, en plus des autres dons."
+            },
+            "frInsuranceAge": {
+                "title": "Assurance vie : verser avant {{age}} ans",
+                "body": "Versé avant cet âge, l'argent d'une assurance vie passe aux proches avec moins d'impôt, ou sans impôt : {{amount}} peuvent encore en profiter. Après, la règle est moins bonne.",
+                "notification": "Avant {{age}} ans, {{amount}} versés sur une assurance vie paieraient moins d'impôt, ou aucun."
+            },
+            "frInsuranceLate": {
+                "title": "Assurance vie : ce qui reste possible après {{age}} ans",
+                "body": "À partir de cet âge, {{amount}} en tout peuvent encore être versés sur une assurance vie sans impôt au décès. Les gains du contrat n'en paient pas non plus.",
+                "notification": "Après {{age}} ans, {{amount}} peuvent encore être versés sur une assurance vie sans impôt au décès."
+            },
+            "frPensionAge": {
+                "title": "Plan épargne retraite : la règle change à {{age}} ans",
+                "body": "À partir de cet âge, tout l'argent d'un plan ouvert chez un assureur suit la règle la moins bonne au décès, même ce qui a été versé avant.",
+                "notification": "À {{age}} ans, un plan épargne retraite ouvert chez un assureur change de règle au décès."
+            },
+            "frFamilyCashAge": {
+                "title": "Don d'argent familial : avant {{age}} ans",
+                "body": "Avant cet âge, {{amount}} peuvent être donnés sans impôt dans la famille, en plus des autres dons. Après, ce don n'est plus possible.",
+                "notification": "Avant {{age}} ans, {{amount}} peuvent encore être donnés sans impôt, en plus des autres dons."
+            },
+            "frBusinessGiftAge": {
+                "title": "Donner son entreprise : avant {{age}} ans",
+                "body": "Avant cet âge, donner l'entreprise avec un pacte Dutreil baisse encore les droits de {{giftRate}}. Après, le don reste possible, sans cette baisse. C'est long à préparer : mieux vaut voir un notaire dès maintenant.",
+                "notification": "Avant {{age}} ans, donner l'entreprise avec un pacte Dutreil coûte moins d'impôt. C'est long à préparer."
+            },
+            "frUsufructAge": {
+                "title": "Donner en gardant l'usage : avant {{age}} ans",
+                "body": "Avant cet âge, un bien donné en gardant son usage compte pour {{rate}} de sa valeur. Après, il compte pour {{nextRate}} : l'impôt à payer augmente.",
+                "notification": "Avant {{age}} ans, donner un bien en gardant son usage coûte moins d'impôt."
+            },
+            "frReducedGift": {
+                "title": "Dons d'argent à {{rate}} : la mesure commence",
+                "body": "Pendant une durée limitée, l'argent donné à un enfant ou à un petit-enfant majeur (sans descendant, à un neveu ou une nièce) est taxé à {{rate}}, jusqu'à {{limit}} par personne qui donne. Ici, {{amount}} peuvent en profiter.",
+                "notification": "Pendant une durée limitée, de l'argent peut être donné à un taux réduit : ici, {{amount}}."
+            },
+            "frReducedGiftEnds": {
+                "title": "Dons d'argent à {{rate}} : la mesure s'arrête",
+                "body": "Jusqu'à cette date, l'argent donné à un enfant ou à un petit-enfant majeur (sans descendant, à un neveu ou une nièce) est taxé à {{rate}}, jusqu'à {{limit}} par personne qui donne. Ici, {{amount}} peuvent encore en profiter.",
+                "notification": "Il reste peu de temps pour donner de l'argent à un taux réduit : ici, {{amount}}."
+            },
+            "ukGiftTaper": {
+                "title": "Don pour {{name}} : moins d'impôt après {{years}} ans",
+                "body": "Au-dessus du seuil, plus un don est ancien, moins il paie d'impôt. Celui du {{date}} passe un palier à cette date.",
+                "notification": "Le don du {{date}} passe un palier : il paierait moins d'impôt."
+            },
+            "ukYearEnd": {
+                "title": "Dons sans impôt : utiliser ce que l'an dernier a laissé",
+                "body": "Chacun peut donner {{yearly}} par année fiscale sans que cela compte. Ce qui n'a pas servi se garde un an, pas plus : après cette date, {{amount}} sont perdus. L'exonération de cette année sert d'abord : il faut donc donner plus que {{yearly}} sur l'année.",
+                "notification": "Il reste {{amount}} d'exonération de l'an dernier : après le {{deadline}}, ils sont perdus."
+            },
+            "ukPensionsCount": {
+                "title": "Retraites privées : comptées dans la succession",
+                "body": "À partir de cette date, l'argent resté dans une retraite privée compte avec le reste, et peut payer l'impôt sur la succession.",
+                "notification": "L'argent resté dans une retraite privée va compter dans la succession."
+            },
+            "ukPensionAge": {
+                "title": "Retraite privée : la règle change à {{age}} ans",
+                "body": "Si le décès arrive avant cet âge, les proches reçoivent presque toujours la retraite sans impôt sur le revenu. Ensuite, ils le paient sur ce qu'ils retirent : {{amount}} sont concernés.",
+                "notification": "À partir de {{age}} ans, les proches qui héritent de la retraite paient l'impôt sur le revenu : {{amount}} sont concernés."
+            },
+            "frFamilyCashRaised": {
+                "title": "Don d'argent familial : jusqu'à {{limit}} sans impôt",
+                "body": "Pendant une durée limitée, le don d'argent familial monte à {{limit}} pour chaque personne qui reçoit, quel que soit l'âge de la personne qui donne. Ici, {{amount}} de plus peuvent être donnés sans impôt.",
+                "notification": "Pendant une durée limitée, {{amount}} de plus peuvent être donnés sans impôt dans la famille."
+            },
+            "frFamilyCashRaisedEnds": {
+                "title": "Don d'argent familial à {{limit}} : la mesure s'arrête",
+                "body": "Jusqu'à cette date, le don d'argent familial monte à {{limit}} pour chaque personne qui reçoit, quel que soit l'âge de la personne qui donne. Ici, {{amount}} de plus peuvent encore être donnés sans impôt.",
+                "notification": "Il reste peu de temps pour donner {{amount}} de plus sans impôt dans la famille."
             }
+        },
+        "since": "Depuis le {{date}}",
+        "from": "À partir du {{date}}",
+        "named": "$t(tax:reminders.items.{{item}}.title) ({{who}})",
+        "people": {
+            "you": "vous",
+            "partner": "votre conjoint",
+            "someone": "un proche"
+        },
+        "worth": {
+            "saving": "Économie possible : {{saving}}",
+            "savingAfter": {
+                "months": "Économie possible : {{saving}}, qui compte après {{count}} mois",
+                "years": "Économie possible : {{saving}}, qui compte après {{count}} ans"
+            },
+            "tax": "Impôt en cas de décès : {{before}} avant cette date, {{after}} après"
+        },
+        "notified": {
+            "saving": "$t(tax:reminders.items.{{item}}.notification) Économie possible : {{saving}}.",
+            "tax": "$t(tax:reminders.items.{{item}}.notification) Impôt en cas de décès : {{before}} avant, {{after}} après."
         }
     },
     "business": {

@@ -1,0 +1,1217 @@
+{
+    "title": "Héritage",
+    "disclaimer": {
+        "FR": "C'est une estimation, à partir de ce que vous indiquez. Un notaire confirme avant toute décision.",
+        "UK": "C'est une estimation, à partir de ce que vous indiquez. Un solicitor confirme avant toute décision."
+    },
+    "loading": "Ouverture du dossier…",
+    "failed": "Le dossier ne s'est pas ouvert. Rechargez la page.",
+    "stepsLabel": "Étapes du dossier",
+    "steps": {
+        "learn": "L'essentiel",
+        "assets": "Patrimoine",
+        "family": "Famille et volontés",
+        "shares": "Qui reçoit quoi",
+        "savings": "Payer moins",
+        "after": "Après un décès"
+    },
+    "intro": {
+        "learn": "Transmettre, en quelques phrases simples, et où en est ce dossier.",
+        "assets": "Ce qui serait transmis : les biens, les contrats et les dettes.",
+        "family": "Qui peut hériter, ce qui a été décidé et ce qui a déjà été donné.",
+        "shares": "Ce que chacun recevrait, l'impôt, et ce qu'il lui resterait.",
+        "savings": "Laisser plus et payer moins : vos choix, le plan qui en découle, les dates à ne pas manquer, puis chaque type de bien et toutes les solutions.",
+        "after": "Les démarches dans l'ordre, avec leurs délais. La date du décès donne les dates à ne pas dépasser."
+    },
+    "learn": {
+        "brief": "En bref",
+        "next": {
+            "assets": {
+                "text": "Ce dossier est encore vide. Commencez par ce qui est possédé.",
+                "go": "Indiquer ce qui est possédé"
+            },
+            "family": {
+                "text": "Personne n'est indiqué pour recevoir. L'impôt dépend de la famille.",
+                "go": "Indiquer la famille"
+            },
+            "savings": {
+                "text": "Dites ce que vous êtes prêt à faire : l'app prépare un plan.",
+                "go": "Préparer un plan"
+            },
+            "after": {
+                "text": "Le décès a déjà eu lieu. Voici ce qu'il reste à faire, avec les dates.",
+                "go": "Voir les démarches"
+            }
+        },
+        "sections": {
+            "what": "De quoi parle-t-on ?",
+            "who": "Qui reçoit ?",
+            "tax": "Combien d'impôt ?",
+            "less": "Comment payer moins ?",
+            "traps": "Les pièges à éviter",
+            "start": "Par où commencer ?"
+        },
+        "FR": {
+            "what": "Au décès d'une personne, ce qu'elle possédait passe à ses héritiers, une fois ses dettes payées : c'est la succession.\nL'impôt se calcule pour chaque héritier, sur ce qu'il reçoit.\nDonner de son vivant est possible aussi : c'est une donation. Presque les mêmes règles s'appliquent.",
+            "who": "Sans testament, la loi choisit : l'époux et les enfants d'abord, puis les parents, les frères et les sœurs.\nLes enfants ont toujours droit à une part.\nUn partenaire de Pacs ou un concubin ne reçoit rien sans testament.",
+            "tax": "Un époux ou un partenaire de Pacs ne paie rien.\nChaque enfant reçoit {{childAllowance}} de chaque parent sans impôt. Au-delà, le taux va de {{lowestRate}} à {{highestRate}}.\nSans lien de famille, le taux est de {{unrelatedRate}}.",
+            "less": "Donner tôt : la somme sans impôt revient tous les {{renewalYears}} ans.\nVerser sur une assurance vie avant {{premiumsAge}} ans : jusqu'à {{deathAllowance}} sans impôt par personne.\nDonner un logement en gardant le droit d'y vivre : seule une partie de sa valeur est taxée.\nDonner des actions, des fonds ou des cryptomonnaies plutôt que les vendre : l'impôt sur leur gain disparaît.\nPour une entreprise, des terres louées ou une forêt, la famille peut s'engager à les garder : une grande partie de leur valeur n'est plus taxée.\nAvec plusieurs biens immobiliers ou plusieurs enfants, une société familiale (SCI) aide à donner petit à petit. Elle ne baisse pas l'impôt à elle seule.",
+            "traps": "Donner trop : un don est définitif, il faut garder de quoi vivre.\nAttendre : les solutions les plus utiles demandent des années.\nGarder un ancien testament, ou une ancienne clause d'assurance vie, après un mariage, un divorce ou une naissance.",
+            "start": "Remplissez « Patrimoine », puis « Famille et volontés ».\n« Qui reçoit quoi » donne la part et l'impôt de chacun.\n« Payer moins » prépare un plan selon ce que vous êtes prêt à faire, et liste toutes les solutions.\nMontrez le PDF à un notaire avant de décider."
+        },
+        "UK": {
+            "what": "Ce qu'une personne possédait à son décès, moins ce qu'elle devait, forme sa succession (estate).\nL'impôt se calcule sur l'ensemble, avant le partage. Les héritiers n'ont en général rien à payer eux-mêmes.\nDonner de son vivant est possible aussi : un don peut encore compter pendant {{giftYears}} ans.",
+            "who": "Un testament (will) dit qui reçoit quoi.\nSans testament, la loi choisit : l'époux et les enfants d'abord, puis les parents, les frères et les sœurs.\nUn partenaire non marié ne reçoit rien d'office.\nUne personne, l'executor, paie les dettes et l'impôt, puis partage le reste.",
+            "tax": "Rien n'est dû en dessous de {{threshold}}. Au-delà, le taux est de {{taxRate}}.\nUn logement laissé aux enfants ou aux petits-enfants ajoute {{homeBand}} à ce seuil.\nCe qui va à un époux, à un partenaire civil ou à une association n'est pas taxé.",
+            "less": "Donner tôt : un don ne compte plus après {{giftYears}} ans.\nDonner un peu chaque année : {{yearly}} par an ne comptent jamais.\nÉcrire un testament : un logement laissé aux enfants, ou une part laissée à une association, baisse l'impôt.\nGarder ce qui a pris beaucoup de valeur (actions, cryptomonnaies) et donner plutôt de l'argent : au décès, l'impôt sur le gain disparaît.\nUne entreprise ou une ferme peut être exonérée en grande partie : vérifiez les conditions avec un solicitor.\nUne société familiale ou un trust sont possibles, mais longs, et souvent taxés dès le départ.",
+            "traps": "Donner trop : un don est définitif, il faut garder de quoi vivre.\nDonner son logement et continuer à y vivre : il compte toujours, sauf avec un loyer au prix du marché.\nGarder un ancien testament : en Angleterre et au pays de Galles, un mariage l'annule.\nOublier l'épargne retraite : elle compte à partir du {{pensionsDate}}.",
+            "start": "Remplissez « Patrimoine », puis « Famille et volontés ».\n« Qui reçoit quoi » donne la part et l'impôt de chacun.\n« Payer moins » prépare un plan selon ce que vous êtes prêt à faire, et liste toutes les solutions.\nMontrez le PDF à un solicitor avant de décider."
+        },
+        "full": "Lire la fiche complète",
+        "wordsTitle": "Les mots à connaître",
+        "words": {
+            "allowance": {
+                "name": "Abattement",
+                "meaning": "La somme que chacun reçoit sans payer d'impôt."
+            },
+            "gift": {
+                "name": "Donation",
+                "meaning": "Ce que l'on donne de son vivant, pour de bon."
+            },
+            "usufruct": {
+                "name": "Usufruit et nue-propriété",
+                "meaning": "L'usufruit est le droit d'habiter un bien ou d'en toucher les loyers. La nue-propriété est le bien sans ce droit. Au décès, les deux se rejoignent, sans nouvel impôt."
+            },
+            "reserve": {
+                "name": "Réserve",
+                "meaning": "La part que la loi garde pour les enfants, même contre un testament."
+            },
+            "spouseDeed": {
+                "name": "Donation entre époux",
+                "meaning": "Un acte signé chez un notaire, qui peut laisser plus à l'époux survivant."
+            },
+            "insurance": {
+                "name": "Clause bénéficiaire",
+                "meaning": "Dans une assurance vie, la phrase qui dit qui recevra l'argent."
+            },
+            "company": {
+                "name": "SCI",
+                "meaning": "Une société qui possède des biens immobiliers. La famille en détient des parts."
+            },
+            "notary": {
+                "name": "Notaire",
+                "meaning": "Le professionnel qui écrit les actes et aide à régler la succession."
+            },
+            "estate": {
+                "name": "Estate",
+                "meaning": "La succession : ce qu'une personne possédait, moins ce qu'elle devait."
+            },
+            "executor": {
+                "name": "Executor",
+                "meaning": "La personne que le testament charge de régler la succession."
+            },
+            "probate": {
+                "name": "Probate",
+                "meaning": "L'accord officiel qui permet de s'occuper des biens après un décès."
+            },
+            "threshold": {
+                "name": "Nil-rate band",
+                "meaning": "Le seuil : en dessous, aucun impôt n'est dû."
+            },
+            "trust": {
+                "name": "Trust",
+                "meaning": "Des biens confiés à des personnes qui les gèrent pour quelqu'un d'autre."
+            },
+            "solicitor": {
+                "name": "Solicitor",
+                "meaning": "Le juriste qui écrit un testament et aide à régler une succession."
+            }
+        }
+    },
+    "who": {
+        "label": "Pour qui ?",
+        "partnerOf": "Conjoint de {{name}}",
+        "concerned": "Personne concernée : {{name}}",
+        "add": "Ajouter un proche",
+        "newTitle": "Un dossier pour un proche",
+        "private": "Ce que possède un proche reste à part : l'app ne le compte jamais dans votre patrimoine.",
+        "name": "Prénom",
+        "tie": "Cette personne est",
+        "create": "Créer le dossier",
+        "file": "Ce dossier",
+        "deleteText": "Vous pouvez supprimer le dossier de {{name}}.",
+        "delete": "Supprimer le dossier de {{name}}",
+        "deleteWarning": "Tout ce qui a été saisi pour {{name}} sera effacé.",
+        "resetText": "Vos corrections restent dans ce dossier. Vos comptes ne changent pas.",
+        "reset": "Effacer mes corrections",
+        "resetWarning": "Vos corrections et vos ajouts seront effacés. Le dossier repartira de vos comptes."
+    },
+    "lines": {
+        "edit": "Modifier : {{name}}",
+        "remove": "Retirer : {{name}}",
+        "removeWarning": "{{name}} ne comptera plus dans ce dossier.",
+        "corrected": "corrigé par vous",
+        "leftOut": "Laissé de côté",
+        "putBack": "Remettre : {{name}}",
+        "none": "Rien pour l'instant."
+    },
+    "summary": {
+        "assets": "Biens et comptes",
+        "contracts": "Assurance vie et retraite",
+        "debts": "Dettes",
+        "net": "Patrimoine net"
+    },
+    "side": {
+        "label": "À qui",
+        "both": "Aux deux",
+        "hint": "Ce qui vient d'un héritage ou d'avant le mariage n'est qu'à une personne.",
+        "community": "Sans contrat de mariage, chaque ligne est comptée aux deux. Corrigez ce qui vient d'un héritage ou d'avant le mariage."
+    },
+    "assets": {
+        "title": "Biens et comptes",
+        "known": "Repris de vos comptes et de vos biens. Corrigez ce qui manque ou ce qui est faux.",
+        "typed": "Logement, livrets, placements, véhicules, objets de valeur…",
+        "add": "Ajouter un bien",
+        "name": "Nom",
+        "kind": "Type",
+        "value": "Valeur",
+        "gain": "Gain depuis l'achat",
+        "gainHint": "Facultatif. C'est la valeur d'aujourd'hui moins tout ce qu'il a coûté, frais et travaux compris. Il sert à chiffrer l'impôt sur les gains.",
+        "gainShort": "gain : {{amount}}",
+        "committedShort": "engagement signé",
+        "inventory": "Avec un inventaire, ce montant remplace le forfait ajouté au calcul."
+    },
+    "contracts": {
+        "title": "Assurance vie et retraite",
+        "intro": "Versé directement aux personnes désignées, en dehors du partage.",
+        "add": "Ajouter un contrat",
+        "contributions": "Total versé",
+        "lateContributions": "Dont versé après {{lateAge}} ans",
+        "split": "Le conjoint en a l'usage, les enfants le reste",
+        "splitHint": "Pour une clause partagée (démembrée) : le conjoint se sert de l'argent, puis les enfants le récupèrent.",
+        "splitShort": "clause partagée",
+        "receivers": "Qui reçoit ?",
+        "byDefault": "Le conjoint, sinon les enfants",
+        "chosen": "Je choisis les personnes",
+        "shares": "Part de chacun (%)",
+        "named": "Pour : {{names}}"
+    },
+    "kinds": {
+        "FR": {
+            "home": {
+                "name": "Logement principal",
+                "death": "Sa valeur au jour du décès compte dans l'impôt, avec une réduction de {{rate}} si le conjoint, le partenaire de Pacs ou un enfant mineur ou protégé y habite aussi.",
+                "avoid": "Laisser un logement à plusieurs sans rien prévoir : pour le vendre, il faudra s'entendre à plusieurs."
+            },
+            "property": {
+                "name": "Autre bien immobilier",
+                "death": "Sa valeur au jour du décès compte dans l'impôt. Un crédit en cours est déduit, sauf la part que l'assurance rembourse.",
+                "avoid": "Créer une SCI en pensant qu'elle baisse l'impôt : l'économie vient des dons, et la société coûte chaque année."
+            },
+            "savings": {
+                "name": "Comptes et livrets",
+                "death": "Tout l'argent de la personne compte dans l'impôt, au jour du décès.",
+                "avoid": "Donner une somme en gardant le droit de s'en servir (usufruit) : elle n'est plus déduite de la succession."
+            },
+            "investments": {
+                "name": "Compte-titres et autres placements",
+                "death": "Un décès, comme un don, efface l'impôt sur les gains : celui qui reçoit repart de la valeur du jour. Les droits de succession portent sur cette valeur.",
+                "avoid": "Vendre juste avant de donner : l'impôt sur les gains serait à payer, alors que le don l'efface."
+            },
+            "tax_free": {
+                "name": "PEA",
+                "death": "Le plan se ferme au décès, sans impôt sur le revenu. Les prélèvements sociaux sont dus sur le gain, puis sa valeur compte dans la succession.",
+                "avoid": "Penser qu'un PEA se donne : il faut d'abord en sortir l'argent ou les titres."
+            },
+            "crypto": {
+                "name": "Cryptomonnaies",
+                "death": "Leur valeur au jour du décès compte dans la succession. Un décès, comme un don, efface l'impôt sur les gains.",
+                "avoid": "Laisser ses proches sans les clés : personne ne pourrait les récupérer."
+            },
+            "business": {
+                "name": "Entreprise",
+                "death": "Avec un engagement de la garder (pacte Dutreil), {{rate}} de sa valeur passe sans impôt. Si rien n'a été signé avant, les héritiers ont {{months}} mois pour s'engager.",
+                "avoid": "Vendre ou arrêter de la diriger trop tôt : l'impôt évité devient dû.",
+                "committed": "Un pacte Dutreil est signé, ou le sera",
+                "hint": "La famille la garde, chacun pendant {{keptYears}} ans, et l'un d'eux la dirige."
+            },
+            "farmland": {
+                "name": "Terres louées, parts de GFA ou GFV",
+                "death": "Louées avec un bail d'au moins {{leaseYears}} ans, elles sont exonérées à {{rate}} jusqu'à {{limit}} par personne qui reçoit, puis à {{aboveRate}}.",
+                "avoid": "Vendre avant {{years}} ans : l'avantage serait perdu.",
+                "committed": "Un bail à long terme est signé",
+                "hint": "Il dure au moins {{leaseYears}} ans, et celui qui reçoit garde les terres {{years}} ans."
+            },
+            "woodland": {
+                "name": "Bois, forêts et leurs parts",
+                "death": "{{rate}} de leur valeur est exonérée si la forêt est gérée durablement pendant {{years}} ans.",
+                "avoid": "Oublier le certificat de l'administration : il est gratuit, mais sans lui tout est taxé.",
+                "committed": "La famille s'engage à une gestion durable",
+                "hint": "Pendant {{years}} ans, avec un certificat gratuit de l'administration."
+            },
+            "movables": {
+                "name": "Meubles et affaires personnelles",
+                "death": "Sans inventaire, ils comptent pour {{rate}} du reste, même s'ils valent moins.",
+                "avoid": "Se passer d'inventaire quand les meubles valent peu : le forfait serait plus élevé."
+            },
+            "other": {
+                "name": "Véhicule, bijou, œuvre ou autre",
+                "death": "Chaque objet compte pour sa valeur au jour du décès. Un bijou ou une œuvre assurés comptent au moins pour la valeur écrite dans l'assurance.",
+                "avoid": "Assurer un bijou bien au-dessus de sa valeur : c'est ce montant qui compterait."
+            },
+            "life_insurance": {
+                "name": "Assurance vie",
+                "death": "L'argent va droit aux personnes nommées, en dehors de la succession. Chacune reçoit jusqu'à {{free}} sans impôt sur ce qui a été versé avant {{age}} ans.",
+                "avoid": "Garder une clause ancienne : après une naissance ou un divorce, l'argent peut aller à la mauvaise personne."
+            },
+            "pension": {
+                "name": "PER assurance",
+                "death": "L'âge au décès décide. Avant {{age}} ans, chaque personne nommée reçoit jusqu'à {{free}} sans impôt. Après, {{late}} sont à partager entre toutes.",
+                "avoid": "Compter sur lui pour transmettre après {{age}} ans : presque tout est alors taxé comme le reste."
+            },
+            "pension_account": {
+                "name": "PER compte-titres",
+                "death": "L'app le compte dans la succession, comme un compte-titres. À confirmer avec un notaire.",
+                "avoid": "Le confondre avec un PER assurance, qui passe en dehors de la succession."
+            }
+        },
+        "UK": {
+            "home": {
+                "name": "Logement principal",
+                "death": "Laissé aux enfants ou petits-enfants, il a son propre seuil sans impôt, jusqu'à {{band}}. Le reste compte dans la succession.",
+                "avoid": "Le donner et continuer d'y vivre sans payer un loyer normal et sa part des charges : il compterait en entier."
+            },
+            "property": {
+                "name": "Autre bien immobilier",
+                "death": "Sa valeur au jour du décès compte dans la succession. Le gain fait avant n'est pas taxé.",
+                "avoid": "Le donner en gardant ses loyers : il compterait en entier. Le mettre dans une société : cela peut coûter Stamp Duty Land Tax et Capital Gains Tax."
+            },
+            "savings": {
+                "name": "Comptes et livrets",
+                "death": "Tout l'argent de la personne compte dans la succession, au jour du décès.",
+                "avoid": "Donner sans rien noter : la famille doit retrouver les dons des {{years}} dernières années."
+            },
+            "investments": {
+                "name": "Placements hors ISA",
+                "death": "Le décès efface l'impôt sur les gains : celui qui reçoit repart de la valeur du jour. Cette valeur compte dans la succession.",
+                "avoid": "Donner ce qui a beaucoup gagné : un don compte comme une vente, et le gain est taxé. Mieux vaut donner de l'argent."
+            },
+            "tax_free": {
+                "name": "ISA",
+                "death": "Il reste sans impôt sur les gains jusqu'à {{years}} ans après le décès, mais sa valeur compte dans la succession.",
+                "avoid": "Croire qu'un ISA échappe à l'Inheritance Tax : seul l'époux ou le partenaire civil le reçoit sans impôt, avec le droit de verser autant sur son propre ISA."
+            },
+            "crypto": {
+                "name": "Cryptomonnaies",
+                "death": "HMRC les compte à leur valeur au jour du décès. Le gain fait avant n'est pas taxé.",
+                "avoid": "Laisser ses proches sans les clés : personne ne pourrait les récupérer."
+            },
+            "business": {
+                "name": "Entreprise",
+                "death": "Détenue depuis au moins {{years}} ans, elle passe sans impôt jusqu'à {{cap}}, entreprises et terres réunies. Au-delà, {{aboveRate}} de la valeur reste exonérée.",
+                "avoid": "La mettre en vente, ou y garder surtout des placements : l'allègement serait perdu."
+            },
+            "farmland": {
+                "name": "Terres agricoles",
+                "death": "Exploitées depuis {{years}} ans, ou depuis {{landYears}} ans si quelqu'un d'autre les exploite, elles ont le même allègement qu'une entreprise, dans la même limite de {{cap}}.",
+                "avoid": "Compter une valeur de terrain à bâtir : seule la valeur agricole est allégée."
+            },
+            "woodland": {
+                "name": "Bois et forêts",
+                "death": "La famille peut demander que la valeur des arbres ne compte pas : l'impôt est alors payé quand ils sont vendus ou donnés. Le terrain, lui, compte.",
+                "avoid": "Oublier de le demander : ce n'est pas automatique."
+            },
+            "market_shares": {
+                "name": "Actions d'un marché secondaire (AIM)",
+                "death": "Détenues depuis au moins {{years}} ans, {{rate}} de leur valeur passe sans impôt.",
+                "avoid": "En acheter seulement pour l'impôt : leur prix peut baisser plus que l'économie."
+            },
+            "movables": {
+                "name": "Meubles et affaires personnelles",
+                "death": "Meubles, voitures, bijoux et tableaux comptent pour le prix qu'ils auraient si on les vendait ce jour-là.",
+                "avoid": "Donner un tableau et le garder chez soi : il compterait toujours."
+            },
+            "other": {
+                "name": "Autre",
+                "death": "Il compte pour le prix qu'il aurait si on le vendait ce jour-là.",
+                "avoid": "L'oublier dans la liste : la famille doit déclarer tout ce qui existait."
+            },
+            "life_insurance": {
+                "name": "Assurance décès écrite en trust",
+                "death": "Écrite dans un trust, elle va droit aux personnes choisies, en dehors de la succession.",
+                "avoid": "La laisser hors d'un trust : versée à la succession, elle peut être taxée."
+            },
+            "pension": {
+                "name": "Épargne retraite (pension)",
+                "death": "À partir du {{date}}, l'épargne retraite non utilisée compte dans la succession.",
+                "avoid": "Ne pas dire à chaque caisse qui doit recevoir l'argent."
+            }
+        }
+    },
+    "debts": {
+        "title": "Dettes",
+        "one": "Dette",
+        "known": "Repris de vos emprunts.",
+        "typed": "Crédits en cours et factures à payer.",
+        "add": "Ajouter une dette",
+        "amount": "Reste à payer",
+        "paidFor": "A servi à payer",
+        "nothing": "Rien de la liste",
+        "insured": "Une assurance la rembourse en cas de décès",
+        "insuredHint": "Cochez seulement si l'assurance couvre tout le crédit.",
+        "insuredShort": "remboursée par l'assurance"
+    },
+    "situation": {
+        "title": "Situation",
+        "union": "Situation de famille",
+        "regime": "Contrat de mariage",
+        "birthDate": "Date de naissance : {{name}}",
+        "disabled": "Handicap qui empêche de travailler normalement : {{name}}",
+        "partnerName": "Prénom du conjoint",
+        "unusedIntro": "Seuils que l'époux décédé n'a pas utilisés",
+        "unusedThreshold": "Seuil général non utilisé (%)",
+        "unusedHome": "Seuil du logement non utilisé (%)",
+        "unusedHint": "100 si tout a été laissé au conjoint."
+    },
+    "regimes": {
+        "community": {
+            "name": "Sans contrat",
+            "hint": "Ce qui est gagné pendant le mariage est aux deux."
+        },
+        "separation": {
+            "name": "Séparation de biens",
+            "hint": "Chacun garde ce qui est à lui."
+        },
+        "universal": {
+            "name": "Communauté universelle",
+            "hint": "Tout est aux deux, et tout reste au survivant."
+        }
+    },
+    "people": {
+        "title": "Famille",
+        "intro": "Ajoutez les enfants, puis les parents, les frères et sœurs. Ajoutez aussi un enfant décédé s'il a lui-même des enfants : ils prennent sa place.",
+        "add": "Ajouter une personne",
+        "name": "Prénom",
+        "relation": "Lien de famille",
+        "parent": "Enfant de",
+        "bothParents": "Les deux",
+        "family": "Famille de",
+        "parentIs": "parent : {{name}}",
+        "familyIs": "famille : {{name}}",
+        "addFirst": "Ajoutez d'abord cette personne dans la famille.",
+        "birthDate": "Date de naissance",
+        "deceased": "Cette personne est décédée",
+        "deceasedShort": "décès antérieur",
+        "disabled": "Handicap qui l'empêche de travailler normalement",
+        "disabledShort": "handicap",
+        "livesElsewhere": "N'habite pas dans le logement principal",
+        "spared": "Vivait avec la personne depuis {{togetherYears}} ans, sans conjoint, et a plus de {{siblingAge}} ans ou une infirmité"
+    },
+    "relations": {
+        "child": "Enfant",
+        "grandchild": "Petit-enfant",
+        "great_grandchild": "Arrière-petit-enfant",
+        "parent": "Père ou mère",
+        "grandparent": "Grand-parent",
+        "sibling": "Frère ou sœur",
+        "niece_nephew": "Neveu ou nièce",
+        "relative": "Autre parent",
+        "friend": "Sans lien de famille",
+        "charity": "Association"
+    },
+    "wishes": {
+        "title": "Volontés",
+        "intro": "Ce qu'un testament prévoit. Sans testament, la loi décide.",
+        "partner": "Part laissée au conjoint",
+        "withWill": "{{choice}} (avec un testament)",
+        "legacies": "Legs",
+        "name": "Legs : {{name}}",
+        "legaciesIntro": "Un bien, une somme ou une part laissés à quelqu'un par testament.",
+        "add": "Ajouter un legs",
+        "to": "À qui",
+        "what": "Quoi",
+        "whats": {
+            "asset": "Un bien",
+            "amount": "Une somme",
+            "share": "Une part de la succession"
+        },
+        "asset": "Quel bien",
+        "amount": "Montant",
+        "share": "Part (%)",
+        "shareOf": "{{share}} de la succession"
+    },
+    "partnerChoices": {
+        "law": "Ce que la loi prévoit",
+        "usufruct": "L'usage de tout (usufruit)",
+        "quarter": "Un quart en pleine propriété",
+        "quarter_and_usufruct": "Un quart, et l'usage du reste",
+        "everything": "Le plus possible en pleine propriété",
+        "nothing": "Rien"
+    },
+    "gifts": {
+        "title": "Dons déjà faits",
+        "intro": "Ils comptent dans l'impôt pendant {{giftYears}} ans.",
+        "add": "Ajouter un don",
+        "to": "À qui",
+        "date": "Date du don",
+        "amount": "Montant",
+        "familyCash": "Don familial de somme d'argent, déclaré comme exonéré",
+        "familyCashHint": "Un don exonéré pour acheter un logement neuf ou rénover le sien, ou un don taxé au taux réduit de 2027, ne s'inscrit pas ici : il ne compte jamais dans la succession.",
+        "familyCashShort": "don familial exonéré",
+        "extra": "Donné en plus de sa part",
+        "extraHint": "Sinon, le don est une avance : il est déduit de sa part, même s'il est ancien.",
+        "extraShort": "en plus de sa part",
+        "name": "Don : {{name}}"
+    },
+    "shares": {
+        "day": "Date du décès",
+        "today": "Revenir à aujourd'hui",
+        "only": "Décès : {{name}}",
+        "first": "Premier décès : {{name}}",
+        "second": "Second décès : {{name}}",
+        "secondIntro": "Le même jour, avec ce que le premier décès a laissé.",
+        "total": "Transmis",
+        "tax": "Impôt",
+        "taxBoth": "Impôt des deux décès",
+        "receives": "Reçoit",
+        "owes": "Impôt",
+        "keeps": "Garde",
+        "details": "Voir le calcul",
+        "base": "De ce qui est possédé à ce qui est taxé",
+        "nothing": "Rien à transmettre pour l'instant. Ajoutez des biens dans « Patrimoine ».",
+        "you": "Vous recevriez {{received}} et l'impôt serait de {{tax}}. Il vous resterait {{kept}}.",
+        "passed": "Tout ce qui est en commun reste au survivant, sans impôt."
+    },
+    "official": {
+        "title": "Vérifier avec le site officiel",
+        "forms": "Le simulateur de {{site}} calcule l'impôt d'un héritier à la fois, sans les dons passés ni l'assurance vie. Seuls ceux qui paient, et qu'il sait calculer, sont listés.",
+        "sent": "Le bouton l'ouvre déjà rempli : cette part, le lien de parenté, le handicap et la date du décès partent alors vers {{site}}. Aucun nom n'est envoyé.",
+        "typed": "Recopiez cette part dans le simulateur, avec le lien de parenté et la date du décès.",
+        "nothing": "Le simulateur de {{site}} calcule l'impôt d'un héritier à la fois. Il n'y a rien à vérifier ici : ceux qu'il sait calculer ne paient rien.",
+        "asks": "Ce site pose ses questions une par une : il ne peut pas s'ouvrir déjà rempli. Recopiez ces réponses dans l'ordre. Aux autres questions, répondez 0 ou « No ». L'app n'envoie rien.",
+        "expected": "Impôt qu'il doit trouver",
+        "inAll": "Avec les dons passés et l'assurance vie, l'app trouve {{tax}} en tout.",
+        "value": "Valeur qu'il doit trouver",
+        "valueHint": "C'est la valeur de la succession avant les seuils sans impôt : ce site ne donne pas l'impôt.",
+        "differs": "Un autre résultat ? Fiez-vous au site officiel : la loi a peut-être changé.",
+        "open": "Ouvrir le site officiel",
+        "fill": "Ouvrir déjà rempli",
+        "fillFor": "Ouvrir déjà rempli : {{name}}",
+        "yes": "Oui (Yes)",
+        "no": "Non (No)",
+        "then": "{{answer}}, puis {{amount}}",
+        "copy": "Copier : {{question}}",
+        "answers": {
+            "day": "Date du décès (date of death)",
+            "property": "Logements et terrains, sa part (property)",
+            "homeToFamily": "Dont logement laissé aux enfants ou petits-enfants (left to direct descendants)",
+            "money": "Argent (money)",
+            "belongings": "Objets et véhicules (personal items)",
+            "shares": "Placements et entreprise (stocks and shares)",
+            "other": "Autres biens (other assets)",
+            "mortgages": "Emprunts immobiliers (mortgage)",
+            "debts": "Autres dettes (debts)",
+            "gifts": "Dons encore comptés (gifts)",
+            "unused": "Seuil que l'époux décédé n'a pas utilisé (unused threshold)",
+            "partner": "Laissé à l'époux ou au partenaire civil (assets left to spouse)",
+            "allToPartner": "Tout est laissé à l'époux ou au partenaire civil (all assets left to spouse)",
+            "charity": "Laissé à des associations (assets left to charity)"
+        }
+    },
+    "aims": {
+        "title": "Les choix",
+        "intro": "Le plan ne propose que ce qui est accepté ici. Chaque réponse peut changer à tout moment.",
+        "effort": "Quel effort est possible ?",
+        "giving": "Que peut-on donner dès maintenant ?",
+        "first": "Le plus important",
+        "keep": "Épargne à garder de côté",
+        "keepHint": "De quoi vivre et payer les imprévus, une maison de retraite par exemple. Le plan ne donne jamais cette somme.",
+        "efforts": {
+            "alone": {
+                "name": "Facile",
+                "hint": "Seul, en une soirée : une clause, un formulaire ou une déclaration en ligne. Presque gratuit."
+            },
+            "professional": {
+                "name": "Intermédiaire",
+                "hint": "Un ou deux rendez-vous chez un professionnel, sur quelques semaines. Des frais, une seule fois."
+            },
+            "structure": {
+                "name": "Difficile",
+                "hint": "Un montage, comme une société ou un autre contrat de mariage : plusieurs professionnels, plusieurs mois et des frais élevés. Une société demande aussi des papiers chaque année."
+            }
+        },
+        "givings": {
+            "nothing": {
+                "name": "Rien",
+                "hint": "Tout reste en place, et chaque choix peut encore changer. L'économie est souvent plus petite."
+            },
+            "keep_use": {
+                "name": "Un bien, en gardant son usage",
+                "hint": "On continue à y vivre ou à le louer. Pour le vendre, il faudra l'accord de tous."
+            },
+            "for_good": {
+                "name": "De l'argent ou un bien, pour de bon",
+                "hint": "C'est souvent ce qui économise le plus. Mais un don ne se reprend pas."
+            }
+        },
+        "firsts": {
+            "tax": {
+                "name": "Payer le moins d'impôt",
+                "hint": "Les enfants reçoivent davantage. Le partenaire peut recevoir moins au premier décès."
+            },
+            "partner": {
+                "name": "Laisser le plus au partenaire",
+                "hint": "Le plan écarte ce qui lui laisse moins. L'impôt total peut être plus élevé."
+            }
+        }
+    },
+    "plan": {
+        "title": "Le plan",
+        "intro": "Les étapes à suivre, de la plus simple à la plus longue. Chacune tient compte des autres : ici, les économies s'additionnent. Elles sont choisies en pensant à un décès proche comme à un décès lointain.",
+        "ask": "Répondre aux questions pour obtenir un plan détaillé.",
+        "askKeep": "Une dernière réponse : l'épargne à garder de côté. Le plan ne la donnera jamais.",
+        "none": "Avec ces choix, aucune étape ne fait baisser l'impôt.",
+        "noTax": "Avec ces chiffres, il n'y a pas d'impôt à payer.",
+        "then": "Impôt avec ce plan",
+        "withoutIn": {
+            "months": "Impôt sans ce plan, dans {{count}} mois",
+            "years": "Impôt sans ce plan, dans {{count}} ans"
+        },
+        "thenIn": {
+            "months": "Impôt avec ce plan, dans {{count}} mois",
+            "years": "Impôt avec ce plan, dans {{count}} ans"
+        },
+        "thenAt": "Impôt avec ce plan, dans {{count}} ans (à {{age}} ans)",
+        "soon": "Impôt si le décès arrivait dans un an",
+        "partnerWithout": "Sans ce plan, pour : {{name}}",
+        "partnerThen": "Avec ce plan, pour : {{name}}",
+        "leftOut": "Ce que le plan écarte",
+        "leftOutIntro": "Avec la raison, et ce que chaque solution ferait gagner à elle seule.",
+        "why": {
+            "effort": "Demande plus d'effort",
+            "giving": "Demande de donner davantage",
+            "pending": "La loi n'est pas encore en vigueur",
+            "partner": "Laisse moins au partenaire",
+            "tax": "Coûte plus d'impôt",
+            "family": "Les proches recevraient moins",
+            "fees": "Coûte plus cher que l'économie",
+            "keep": "Prend sur l'épargne à garder",
+            "soon": "N'aide que si le décès arrive vite",
+            "late": "N'aide que si le décès arrive dans longtemps",
+            "covered": "Les autres étapes suffisent"
+        }
+    },
+    "dates": {
+        "title": "Les prochaines dates",
+        "next": "Prochaine date",
+        "all": "Voir toutes les dates",
+        "intro": "Quand un don sans impôt redevient possible, et ce qu'un âge ou une loi va changer. Les plus proches arrivent aussi en notification.",
+        "none": "Dans les années à venir, aucune date ne change le calcul.",
+        "missing": "Il manque une date de naissance : les dates liées à l'âge ne sont pas toutes ici. Elle se donne à l'étape « Famille et volontés ».",
+        "later": "Plus tard"
+    },
+    "byKind": {
+        "title": "Bien par bien",
+        "intro": "Ce que chaque type de bien ajoute à l'impôt, le piège à éviter et ce qui peut se faire. Chaque ligne est calculée seule : ensemble, elles peuvent dépasser l'impôt.",
+        "adds": "Ajoute {{amount}} d'impôt",
+        "addsNothing": "N'ajoute pas d'impôt",
+        "added": "Impôt ajouté",
+        "death": "Au décès",
+        "avoid": "Le piège à éviter",
+        "ways": "Ce qui peut se faire",
+        "others": "Les autres types de biens"
+    },
+    "ways": {
+        "title": "Toutes les solutions",
+        "intro": "Un annuaire de ce que la loi permet. Une solution qui convient à ce dossier est chiffrée, calculée seule et avec le plus grand montant possible : ces économies ne s'additionnent pas.",
+        "filter": "Niveau",
+        "all": "Toutes",
+        "fits": "Pour ce dossier",
+        "others": "Les autres solutions"
+    },
+    "savings": {
+        "past": "Le décès a déjà eu lieu : il ne reste que les choix ci-dessous. Les démarches et les délais sont à l'étape suivante.",
+        "taxToday": "Impôt aujourd'hui",
+        "taxBoth": "Impôt aujourd'hui, pour les deux décès",
+        "saves": "Économie : {{amount}}",
+        "savesUpTo": "Économie : jusqu'à {{amount}}",
+        "avoids": "Évite {{amount}} d'impôt sur les gains",
+        "costs": "Impôt en plus : {{amount}}",
+        "protects": "Protège le partenaire",
+        "atOnce": "Compte tout de suite",
+        "after": {
+            "months": "Compte après {{count}} mois",
+            "years": "Compte après {{count}} ans"
+        },
+        "during": "Du {{start}} au {{end}}",
+        "pending": "Votée, pas encore en vigueur",
+        "pendingHow": "Attendre que la loi soit publiée : le lien officiel suit le texte.",
+        "from": "Donné par",
+        "receives": "Pour : {{name}}",
+        "taxWithout": "Impôt sans ce choix",
+        "taxThen": "Impôt avec ce choix",
+        "taxWithoutIn": {
+            "months": "Impôt sans ce choix, dans {{count}} mois",
+            "years": "Impôt sans ce choix, dans {{count}} ans"
+        },
+        "taxThenIn": {
+            "months": "Impôt avec ce choix, dans {{count}} mois",
+            "years": "Impôt avec ce choix, dans {{count}} ans"
+        },
+        "cost": "Dont à payer dès le don",
+        "fees": "Frais de notaire et taxes, environ",
+        "partnerWithout": "Sans ce choix, pour : {{name}}",
+        "partnerThen": "Avec ce choix, pour : {{name}}",
+        "titleAbout": "{{title}} : {{names}}",
+        "best": {
+            "tax": "Ici, « {{choice}} » est le choix qui coûte le moins d'impôt sur les deux décès.",
+            "partner": "Ici, « {{choice}} » est le choix qui laisse le plus au partenaire."
+        },
+        "items": {
+            "usualGift": {
+                "title": "Faire un cadeau pour une occasion",
+                "text": "Un cadeau d'anniversaire, de mariage, de naissance ou d'examen ne compte ni dans l'impôt ni dans la succession. Il doit rester raisonnable par rapport aux revenus et au patrimoine de celui qui donne.",
+                "how": "Donner au moment de l'événement.\nGarder une trace de l'occasion : un faire-part, un mot, un virement avec un libellé clair.",
+                "lose": "Un cadeau trop élevé peut être traité comme un don, avec de l'impôt."
+            },
+            "allowance": {
+                "title": "Donner dès maintenant, sans impôt",
+                "text": "Chaque personne peut donner sans impôt {{child}} à chaque enfant, {{sibling}} à un frère ou une sœur, {{nephew}} à un neveu ou une nièce. Ces montants se renouvellent tous les {{years}} ans, et un don plus ancien ne compte plus dans la succession.",
+                "how": "Choisir l'argent ou les placements à donner.\nLa personne qui reçoit déclare le don sur impots.gouv.fr : Déclarer, puis « Déclarer un don ou une cession de droits sociaux ».\nRecommencer après {{years}} ans.",
+                "lose": "Un don est définitif : il faut garder de quoi vivre et payer un imprévu."
+            },
+            "familyCash": {
+                "title": "Faire un don d'argent familial",
+                "text": "Avant {{donorAge}} ans, on peut donner jusqu'à {{limit}} en argent à chaque enfant ou petit-enfant majeur, sans impôt. Sans enfant ni petit-enfant, un neveu ou une nièce peut le recevoir. Ce don s'ajoute aux autres et se renouvelle tous les {{years}} ans.",
+                "here": "En ce moment, cette limite est portée à {{raised}}, quel que soit l'âge de la personne qui donne.",
+                "how": "Donner par virement, par chèque ou en espèces.\nLa personne qui reçoit déclare le don sur impots.gouv.fr : Déclarer, puis « Déclarer un don ou une cession de droits sociaux ».\nLe délai pour déclarer est de {{months}} mois.",
+                "lose": "Un don est définitif : il faut garder de quoi vivre et payer un imprévu."
+            },
+            "reducedGift": {
+                "title": "Donner de l'argent avec un impôt réduit",
+                "text": "La loi de finances pour 2027 prévoit un taux unique de {{rate}} sur les dons d'argent à un enfant ou un petit-enfant majeur : jusqu'à {{limit}} par personne qui donne, et {{perReceiver}} par personne qui reçoit. Sans enfant ni petit-enfant, un neveu ou une nièce peut en profiter. Le don d'argent familial passe aussi à {{familyCash}}, sans limite d'âge pour celui qui donne.",
+                "how": "Donner par virement pendant la période. Celui qui donne peut payer l'impôt : ce n'est pas un don de plus.\nAu choix, avant de déclarer le don : la personne qui reçoit verse au moins {{charityShareRate}} de la somme à un organisme d'aide aux personnes en difficulté. Le taux descend à {{charityRate}}, et le total payé reste presque le même. Ce versement ne réduit pas l'impôt sur le revenu.\nDéclarer le don dans le délai de {{months}} mois.",
+                "lose": "Un don est définitif : il faut garder de quoi vivre et payer un imprévu."
+            },
+            "grandchildren": {
+                "title": "Donner aux petits-enfants",
+                "text": "Un petit-enfant peut recevoir {{allowance}} de chaque grand-parent sans impôt, tous les {{years}} ans. Par héritage, ce montant tombe à {{inherited}}.",
+                "how": "En parler avec les enfants : cet argent ne leur reviendra pas.\nLa personne qui reçoit déclare le don sur impots.gouv.fr : Déclarer, puis « Déclarer un don ou une cession de droits sociaux ».\nPour un mineur, ses parents s'en occupent.",
+                "lose": "Un don est définitif : il faut garder de quoi vivre et payer un imprévu."
+            },
+            "giveGains": {
+                "title": "Donner des titres sans les vendre d'abord",
+                "text": "Vendre des actions, des fonds ou des cryptos fait payer l'impôt sur les gains. Les donner l'efface : celui qui reçoit repart de la valeur du jour du don.",
+                "here": "Donner {{amount}} de placements effacerait un gain de {{gain}}.",
+                "how": "Choisir d'abord ce qui a le plus gagné.\nDemander à la banque ou au courtier de transférer les titres vers le compte de celui qui reçoit.\nNoter la valeur au jour du don : ce sera son prix d'achat.\nLa personne qui reçoit déclare le don sur impots.gouv.fr : Déclarer, puis « Déclarer un don ou une cession de droits sociaux ».",
+                "lose": "Un don est définitif : il faut garder de quoi vivre et payer un imprévu. Un PEA ne se donne pas : il faut d'abord en sortir les titres."
+            },
+            "coinKeys": {
+                "title": "Laisser de quoi retrouver ses cryptomonnaies",
+                "text": "Sans les codes d'accès, personne ne peut récupérer des cryptomonnaies. Une liste à jour, rangée en lieu sûr, suffit.",
+                "here": "Ici, {{amount}} de cryptomonnaies pourraient être perdus.",
+                "how": "Lister les plateformes et les portefeuilles, sans écrire les clés sur cette liste.\nRanger les clés à part, dans un coffre ou chez un professionnel de confiance.\nDire à un proche où chercher.",
+                "lose": "Celui qui lit les clés peut tout prendre : ne jamais les écrire dans un testament ni dans un e-mail."
+            },
+            "sharedGift": {
+                "title": "Partager de son vivant entre ses enfants (donation-partage)",
+                "text": "Un seul acte donne sa part à chaque enfant, avec les mêmes sommes sans impôt que les autres dons. La valeur des biens est fixée au jour du don : si l'un d'eux prend de la valeur, personne ne doit d'argent aux autres.",
+                "how": "Lister les biens et les faire estimer.\nSe mettre d'accord avec tous les enfants.\nSigner chez un notaire : c'est obligatoire.",
+                "lose": "Le partage est définitif. Les frais de notaire dépendent de la valeur donnée."
+            },
+            "bare": {
+                "title": "Donner un logement et en garder l'usage",
+                "text": "C'est donner la nue-propriété : celui qui donne garde le droit d'y vivre ou de le louer. L'impôt porte sur une partie de la valeur seulement, plus petite quand on donne tôt. À son décès, les proches ont tout, sans autre impôt.",
+                "here": "L'impôt porterait sur {{value}} seulement.",
+                "how": "Faire estimer le bien.\nSigner la donation chez un notaire : c'est obligatoire pour un logement. Celui qui donne peut payer l'impôt : ce n'est pas un don de plus.\nEn couple, demander au notaire comment le survivant gardera l'usage.",
+                "lose": "Vendre demandera l'accord de tous. Le don doit avoir plus de {{months}} mois au décès."
+            },
+            "barePortfolio": {
+                "title": "Donner un compte-titres et en garder les revenus",
+                "text": "Comme pour un logement, on peut donner la nue-propriété d'un compte-titres. Celui qui donne garde les dividendes, et la gestion si c'est écrit. L'impôt porte sur une partie de la valeur seulement. À son décès, les proches ont tout, sans autre impôt.",
+                "here": "L'impôt porterait sur {{value}} seulement.",
+                "how": "Voir un notaire : il écrit qui gère, qui touche les dividendes et ce que devient l'argent d'une vente.\nFaire ouvrir par la banque ou le courtier un compte au nom de tous.\nGarder l'acte avec le relevé du jour du don.",
+                "lose": "On ne peut plus vendre pour dépenser l'argent : il faut le replacer. Le don doit avoir plus de {{months}} mois au décès."
+            },
+            "capitalContract": {
+                "title": "Ouvrir un contrat de capitalisation, puis le donner",
+                "text": "Il ressemble à une assurance vie, mais il se donne de son vivant, en entier ou sans son usage. Celui qui reçoit repart de la valeur du jour du don, et le contrat garde son ancienneté.",
+                "how": "Comparer les frais avant d'ouvrir un contrat.\nSigner la donation chez un notaire.\nPrévenir l'assureur : il change le nom du propriétaire.",
+                "lose": "Non donné, il compte dans la succession : l'abattement de l'assurance vie ne s'applique pas."
+            },
+            "company": {
+                "title": "Mettre les biens dans une société familiale (SCI)",
+                "text": "La société devient propriétaire des biens. Celui qui donne peut en rester gérant, et donner des parts petit à petit : {{child}} par parent et par enfant sans impôt, tous les {{years}} ans. La SCI ne baisse pas l'impôt par elle-même : l'économie vient des dons. Elle aide surtout avec plusieurs biens ou plusieurs enfants, car un héritier qui veut partir n'oblige pas les autres à vendre.",
+                "how": "Demander à un notaire de comparer avec le don simple d'un bien.\nÉcrire les statuts à au moins deux associés : qui gère, comment vendre, comment partir.\nApporter les biens à la société, puis donner des parts.\nChaque année : tenir les comptes, réunir les associés, déclarer les loyers.",
+                "lose": "Il y a des frais de création et de notaire, puis des papiers chaque année : demander un devis. Apporter un bien que l'on possède déjà peut être taxé comme une vente. Si la société reprend un emprunt, elle paie une taxe de {{loanRate}} sur ce qui reste dû : mieux vaut souvent continuer à le rembourser soi-même. Chaque associé répond des dettes sur son propre argent, et paie l'impôt sur sa part des loyers même s'il ne la reçoit pas. Pour un logement principal, on perd la réduction de {{homeRate}} sur la succession."
+            },
+            "insuranceEarly": {
+                "title": "Verser sur une assurance vie avant {{age}} ans",
+                "text": "L'argent versé avant {{age}} ans ne passe pas par la succession. Chaque personne nommée reçoit jusqu'à {{free}} sans impôt, tous contrats réunis.",
+                "how": "Ouvrir un contrat, ou compléter celui qui existe.\nÉcrire dans la clause qui reçoit l'argent, et quelle part.\nRelire la clause après une naissance, un mariage ou un divorce.",
+                "lose": "L'argent reste disponible. Mais des versements trop élevés pour le patrimoine peuvent être contestés par les héritiers."
+            },
+            "insuranceLate": {
+                "title": "Verser sur une assurance vie après {{age}} ans",
+                "text": "Après {{age}} ans, {{free}} de versements restent sans impôt, à partager entre toutes les personnes nommées. Les gains du contrat ne comptent pas dans la succession.",
+                "how": "Ouvrir un contrat, ou compléter celui qui existe.\nÉcrire dans la clause qui reçoit l'argent, et quelle part.\nRelire la clause après une naissance, un mariage ou un divorce.",
+                "lose": "Au-delà de {{free}}, les versements sont taxés comme le reste."
+            },
+            "nameHeirs": {
+                "title": "Nommer aussi les enfants sur l'assurance vie",
+                "text": "Un conjoint ne paie rien, mais ce qui lui reste est taxé à son propre décès. Chaque autre personne nommée reçoit jusqu'à {{free}} sans impôt.",
+                "how": "Écrire à l'assureur pour changer la clause.\nIndiquer la part de chacun.\nGarder une copie de la nouvelle clause.",
+                "lose": "Le conjoint reçoit moins au premier décès : vérifier que cela lui suffit."
+            },
+            "splitClause": {
+                "title": "Partager une assurance vie : l'usage au conjoint, le reste aux enfants",
+                "text": "Avec une clause partagée (démembrée), le conjoint se sert de l'argent toute sa vie. À son décès, les enfants le récupèrent avant tout partage : il n'est pas taxé une seconde fois. L'abattement de {{free}} se partage entre eux.",
+                "how": "Faire écrire la clause par un notaire : chaque mot compte.\nL'envoyer à l'assureur et en garder une copie.\nVérifier que le conjoint aura aussi de l'argent bien à lui.",
+                "lose": "Le conjoint peut tout dépenser : il ne resterait alors aux enfants qu'une dette à réclamer à sa succession."
+            },
+            "spouseShare": {
+                "title": "Choisir la part du conjoint, sans testament",
+                "text": "Avec des enfants du couple, la loi laisse le conjoint choisir entre l'usage de tout et un quart en pleine propriété. Ce choix change l'impôt des deux décès.",
+                "how": "Le conjoint fait ce choix après le décès, chez le notaire.",
+                "lose": "Le résultat dépend de l'âge et du patrimoine de chacun ce jour-là : refaire le calcul de temps en temps."
+            },
+            "spouseDeed": {
+                "title": "Faire une donation entre époux",
+                "text": "Cet acte laisse au conjoint plus que la loi : l'usage de tout, une plus grande part, ou les deux. Il peut le laisser choisir la formule au moment du décès.",
+                "how": "Signer une donation entre époux chez un notaire, ou faire un testament.\nL'acte peut encore être annulé plus tard.",
+                "lose": "Les enfants attendent le second décès pour disposer de tout."
+            },
+            "civilWill": {
+                "title": "Faire un testament pour son partenaire de Pacs",
+                "text": "Un partenaire de Pacs n'hérite de rien sans testament. Avec un testament, il reçoit sa part sans payer d'impôt.",
+                "how": "Écrire le testament à la main, le dater et le signer, ou le faire chez un notaire.\nLe confier à un notaire pour qu'il soit retrouvé.",
+                "lose": "Les enfants gardent la part que la loi leur réserve. Le reste leur revient seulement si le partenaire le leur laisse."
+            },
+            "union": {
+                "title": "Se marier, ou se pacser avec un testament",
+                "text": "Un concubin n'hérite de rien sans testament, et paie {{rate}} sur ce qu'on lui laisse. Marié ou pacsé, il ne paie rien.",
+                "how": "Comparer le mariage et le Pacs avec un notaire. Le calcul suppose un mariage avec séparation de biens.\nAvec un Pacs, faire aussi un testament : la loi ne laisse rien au partenaire.",
+                "lose": "Le mariage et le Pacs changent d'autres choses, comme les dettes communes et l'impôt sur le revenu."
+            },
+            "universal": {
+                "title": "Tout mettre en commun, pour protéger son époux",
+                "text": "Avec la communauté universelle et une attribution intégrale, tout revient au survivant au premier décès, sans impôt ni partage. Les enfants héritent au second.",
+                "how": "Demander à un notaire de changer de régime matrimonial, avec l'accord des deux époux.\nInformer les enfants majeurs : ils peuvent s'y opposer.",
+                "lose": "Les enfants attendent, et une seule somme sans impôt leur reste au lieu de deux : l'impôt total peut augmenter. S'il y a des enfants d'une autre union, en parler d'abord au notaire."
+            },
+            "adoption": {
+                "title": "Adopter l'enfant du conjoint",
+                "text": "Sans adoption, l'enfant du conjoint n'hérite pas, et ce qu'on lui laisse est taxé à {{rate}}. Adopté, il hérite et paie comme un enfant.",
+                "how": "Demander à un notaire de préparer le dossier. Un juge décide.\nL'adoption simple garde les liens avec la famille d'origine.",
+                "lose": "La part des autres enfants diminue. L'adoption ne s'annule que pour un motif grave."
+            },
+            "inventory": {
+                "title": "Faire l'inventaire des meubles",
+                "text": "Sans inventaire, les meubles comptent pour {{rate}} du reste. S'ils valent moins, un inventaire fait baisser l'impôt.",
+                "here": "Ici, ils compteraient pour {{amount}}.",
+                "how": "Après le décès, demander l'inventaire à un notaire ou à un commissaire de justice.\nLe joindre à la déclaration de succession.",
+                "lose": "L'inventaire est payant. L'économie affichée est un maximum : elle suppose des meubles sans valeur."
+            },
+            "business": {
+                "title": "Transmettre une entreprise avec un pacte Dutreil",
+                "text": "Si la famille s'engage à garder l'entreprise, {{rate}} de sa valeur passe sans impôt. Il faut la garder {{togetherYears}} ans ensemble, puis {{keptYears}} ans chacun. L'un des signataires la dirige pendant l'engagement commun, puis {{runYears}} ans après la transmission. Une société qui gère seulement des biens immobiliers n'y a pas droit.",
+                "how": "En parler tôt avec un notaire et un expert-comptable.\nSigner l'engagement avant la transmission. Si rien n'était signé au décès, les héritiers ont {{months}} mois pour le faire.\nGarder les preuves : les impôts peuvent les demander.",
+                "lose": "Vendre ou partir devient difficile pendant plusieurs années. Si l'engagement n'est pas tenu, l'impôt évité devient dû."
+            },
+            "businessGift": {
+                "title": "Donner son entreprise avant {{donorAge}} ans",
+                "text": "Le pacte Dutreil laisse déjà passer {{rate}} de la valeur sans impôt. Si l'entreprise est donnée avant {{donorAge}} ans, sans en garder l'usage, les droits qui restent baissent encore de {{giftRate}}.",
+                "how": "Préparer la suite : qui dirige, qui possède, et de quoi vivre ensuite.\nSigner le pacte, puis la donation, chez un notaire.\nCelui qui donne peut payer l'impôt : ce n'est pas un don de plus.",
+                "lose": "Un don est définitif : l'entreprise n'est plus à celui qui donne. Les engagements du pacte s'appliquent aussi."
+            },
+            "lease": {
+                "title": "Louer ses terres avec un bail à long terme",
+                "text": "Des terres louées pour au moins {{leaseYears}} ans sont exonérées à {{rate}}, jusqu'à {{limit}} par personne qui reçoit si elle les garde {{years}} ans. La limite monte à {{longLimit}} si elle les garde {{longYears}} ans. Au-delà, {{aboveRate}} reste exonéré. Les parts de GFA et de GFV suivent la même règle.",
+                "how": "Signer le bail chez un notaire.\nSi le locataire est de la famille, s'y prendre bien avant : le bail doit déjà avoir duré un certain temps.\nÉcrire l'engagement de garder les terres dans l'acte de don ou dans la déclaration de succession.",
+                "lose": "On ne reprend pas ses terres avant la fin du bail. Si celui qui reçoit vend trop tôt, l'avantage est perdu."
+            },
+            "forest": {
+                "title": "S'engager à gérer sa forêt durablement",
+                "text": "{{rate}} de la valeur d'un bois, ou de parts de groupement forestier, est exonérée si la famille s'engage à une gestion durable pendant {{years}} ans. Cela se décide avant un don, ou après le décès.",
+                "how": "Demander le certificat, gratuit, à la direction départementale des territoires.\nS'engager par écrit à suivre un plan de gestion reconnu.\nJoindre les deux au don ou à la déclaration de succession.",
+                "lose": "Si l'engagement n'est pas tenu, l'impôt évité devient dû."
+            },
+            "payLater": {
+                "title": "Payer les droits en plusieurs fois",
+                "text": "Les héritiers peuvent étaler l'impôt sur {{years}} an, ou sur {{longYears}} ans si au moins {{shareRate}} de la succession est difficile à vendre : immobilier, objets d'art, entreprise. Cela évite parfois de vendre un logement.",
+                "here": "Ici : {{count}} versements d'environ {{each}}, sans les intérêts.",
+                "how": "Se mettre d'accord entre tous les héritiers.\nLe demander avec la déclaration de succession.\nProposer une garantie, par exemple une hypothèque.",
+                "lose": "L'impôt ne baisse pas, et des intérêts s'ajoutent."
+            },
+            "giveUp": {
+                "title": "Refuser un héritage pour le laisser à ses enfants",
+                "text": "Celui qui refuse est considéré comme n'ayant jamais hérité. Ses enfants prennent sa place, et se partagent sa part et sa somme sans impôt.",
+                "how": "Décider après le décès, avant d'accepter quoi que ce soit.\nDéposer le formulaire de renonciation au tribunal, ou le signer chez un notaire.",
+                "lose": "Le choix porte sur toute la succession : on ne garde rien pour soi."
+            },
+            "annual": {
+                "title": "Donner un peu chaque année",
+                "text": "Chaque personne peut donner {{yearly}} par an sans que cela compte, plus ce qui restait de l'année d'avant. Les petits cadeaux, jusqu'à {{small}} par personne, ne comptent pas non plus. Pour un mariage, la limite est de {{wedding}} pour un enfant et de {{weddingGrandchild}} pour un petit-enfant.",
+                "how": "Donner avant la fin de l'année fiscale, le 5 avril.\nChoisir de l'argent plutôt que des placements qui ont gagné : un don compte comme une vente, et leur gain est taxé (Capital Gains Tax).\nNoter la date, la somme et le nom de la personne.\nRecommencer chaque année.",
+                "lose": "Un don est définitif : il faut garder de quoi vivre et payer un imprévu."
+            },
+            "sevenYears": {
+                "title": "Donner plus, et assez tôt",
+                "text": "Un don fait plus de {{years}} ans avant le décès ne compte plus. Plus on donne tôt, plus l'économie est sûre.",
+                "how": "Donner d'abord de l'argent. Un don de placements compte comme une vente : l'app ajoute l'impôt sur leur gain (Capital Gains Tax).\nNe pas rester dans un logement donné : il compterait toujours.\nNoter la date, la somme et le nom de la personne.",
+                "lose": "Un don est définitif. Si le décès arrive plus tôt, il compte encore, en partie ou en totalité."
+            },
+            "letGift": {
+                "title": "Donner un logement loué",
+                "text": "Un logement loué donné plus de {{years}} ans avant le décès ne compte plus. Ses loyers doivent aller à celui qui le reçoit : si celui qui donne les garde, le logement compte toujours.",
+                "here": "Ici, son gain de {{gain}} est taxé dès le don, comme pour une vente (Capital Gains Tax).",
+                "unknown": "Son gain depuis l'achat manque : l'impôt sur ce gain n'est pas compté ici. Ajoutez-le à l'étape « Patrimoine ».",
+                "how": "Faire estimer le logement, et demander à un solicitor un devis pour l'acte.\nS'il reste un prêt, demander l'accord de la banque : l'app compte que celui qui reçoit le logement reprend le prêt. Il peut alors devoir Stamp Duty Land Tax, que l'app ne compte pas.\nDéclarer le gain et payer l'impôt sous {{days}} jours. Il peut se payer en {{instalmentYears}} fois, une fois par an, avec des intérêts : le demander à HMRC avant l'échéance.",
+                "lose": "Un don est définitif, et les loyers partent avec le logement : il faut garder de quoi vivre. L'impôt sur le gain est payé maintenant, alors qu'un décès l'efface. Si le décès arrive plus tôt, le don compte encore, en partie ou en totalité."
+            },
+            "keepGains": {
+                "title": "Garder ce qui a beaucoup gagné, et donner plutôt de l'argent",
+                "text": "Donner des placements, des cryptos ou un bien à louer compte comme une vente : leur gain est taxé. Au décès, ce gain n'est jamais taxé, et celui qui reçoit repart de la valeur du jour.",
+                "here": "Ici, un gain de {{gain}} ne serait jamais taxé.",
+                "how": "Donner d'abord l'argent des comptes.\nGarder ce qui a le plus gagné. Les dons à un époux, à un partenaire civil ou à une association ne sont pas taxés.\nComparer avec l'Inheritance Tax : si ces placements pèsent lourd, donner plus tôt peut coûter moins.",
+                "lose": "Ces placements restent dans la succession, et leur valeur peut baisser."
+            },
+            "isaSpouse": {
+                "title": "Laisser son ISA à son époux ou partenaire civil",
+                "text": "Il le reçoit sans Inheritance Tax, et peut verser autant sur son propre ISA, en plus de sa limite de l'année. L'ISA reste sans impôt sur les gains jusqu'à {{years}} ans après le décès.",
+                "here": "Ici, {{amount}} pourraient rester dans un ISA.",
+                "how": "Écrire dans le testament qui reçoit l'ISA.\nAprès le décès, demander au fournisseur le droit de verser en plus (additional permitted subscription).",
+                "lose": "Laissé à quelqu'un d'autre, l'ISA compte dans la succession et ses gains futurs peuvent être taxés."
+            },
+            "juniorIsa": {
+                "title": "Verser sur le Junior ISA d'un enfant",
+                "text": "Chaque enfant mineur peut recevoir {{limit}} par an sur un Junior ISA, de toute sa famille. Les gains n'y sont pas taxés.",
+                "here": "Ici, jusqu'à {{amount}} par an pour les enfants mineurs de la famille.",
+                "how": "Demander à un parent d'ouvrir le compte : la famille peut ensuite y verser.\nVerser avant la fin de l'année fiscale, le 5 avril.\nCompter ce versement dans les dons de l'année.",
+                "lose": "L'argent est à l'enfant, et bloqué jusqu'à sa majorité. Ensuite, il en fait ce qu'il veut."
+            },
+            "charity": {
+                "title": "Laisser {{shareRate}} à une association",
+                "text": "Si le testament laisse au moins {{shareRate}} de la part taxée à une association, le taux baisse à {{rate}} sur le reste.",
+                "here": "Avec un legs de {{amount}}, les autres recevraient {{less}} de moins.",
+                "complete": "Le testament laisse déjà une somme à une association. Avec {{amount}} de plus, le taux baisserait et les autres recevraient {{more}} de plus.",
+                "how": "Écrire dans le testament une part plutôt qu'une somme : elle suivra la valeur de la succession.\nEn couple, c'est souvent le testament du dernier des deux qui compte.",
+                "lose": "Un testament modifié doit être signé de nouveau devant témoins."
+            },
+            "home": {
+                "title": "Laisser le logement aux enfants ou petits-enfants",
+                "text": "Un logement laissé à des enfants ou petits-enfants a son propre seuil sans impôt, jusqu'à {{band}}.",
+                "here": "Aujourd'hui, le testament le laisse à quelqu'un d'autre.",
+                "how": "Écrire dans le testament qui reçoit le logement.\nLaisser autre chose à une autre personne, si besoin.",
+                "lose": "Seuls les enfants, les petits-enfants et leur descendance donnent droit à ce seuil : pas un neveu, ni un ami."
+            },
+            "downsizing": {
+                "title": "Récupérer le seuil d'un logement vendu ou donné",
+                "text": "Un logement vendu, donné ou remplacé par un plus petit depuis le {{date}} peut encore donner droit au seuil du logement, jusqu'à {{band}}, si des enfants ou petits-enfants héritent.",
+                "here": "Ici, l'impôt baisserait de {{most}} au plus.",
+                "how": "Retrouver la date et le prix de la vente.\nLe demander dans les {{years}} ans après le décès, avec la déclaration.\nUn seul logement compte : choisir celui qui fait gagner le plus.",
+                "lose": "Ce n'est pas automatique : sans demande, ce seuil est perdu."
+            },
+            "ukBusiness": {
+                "title": "Garder une entreprise, des terres ou des actions AIM",
+                "text": "Une entreprise ou des terres détenues depuis au moins {{years}} ans passent sans impôt jusqu'à {{cap}}. Au-delà, {{aboveRate}} de la valeur reste exonérée, comme pour les actions AIM. Il faut {{landYears}} ans pour des terres exploitées par quelqu'un d'autre.",
+                "here": "Ici, les garder évite {{saved}} d'impôt.",
+                "how": "Garder les preuves de la date d'achat et de l'activité.\nVérifier que l'entreprise ne gère pas surtout des placements ou des immeubles.\nVoir un comptable avant de vendre, de louer ou de s'arrêter.",
+                "lose": "Vendre avant le décès fait perdre l'allègement : l'argent reçu est taxé comme le reste. Garder seulement pour l'impôt est risqué si la valeur baisse."
+            },
+            "lossRelief": {
+                "title": "Corriger la valeur de ce qui est vendu à perte",
+                "text": "Si la famille vend moins cher qu'au jour du décès, l'impôt peut être recalculé sur le prix de vente : des actions cotées ou des fonds vendus sous {{months}} mois, un logement ou un terrain en général sous {{years}} ans. Les cryptomonnaies n'y ont pas droit.",
+                "here": "Exemple : vendus un dixième moins cher, l'impôt baisserait de {{saved}}.",
+                "how": "Noter chaque vente et son prix : celles avec un gain comptent aussi.\nRemplir le formulaire IHT35 pour les actions, IHT38 pour l'immobilier.",
+                "lose": "Vendre trop vite peut coûter plus que l'impôt récupéré."
+            },
+            "ukUnion": {
+                "title": "Se marier ou former un civil partnership",
+                "text": "Ce que reçoit un époux ou un civil partner n'est pas taxé, et le seuil sans impôt non utilisé passe au survivant. Un couple non marié n'a aucun de ces deux droits.",
+                "how": "Refaire le testament juste après : en Angleterre et au pays de Galles, un mariage annule celui d'avant.",
+                "lose": "Le mariage change d'autres choses, comme le partage des biens en cas de séparation."
+            },
+            "ukWill": {
+                "title": "Écrire dans un testament la part du conjoint",
+                "text": "Sans testament, la loi partage entre le conjoint et les enfants. Ce que reçoit le conjoint n'est pas taxé, et le seuil sans impôt non utilisé s'ajoute au sien.",
+                "how": "Écrire ou changer le testament, puis le signer devant deux témoins.\nGarder les papiers du premier décès : ils servent à demander le seuil non utilisé au second.",
+                "lose": "Les enfants attendent le second décès, et le survivant peut changer son propre testament."
+            },
+            "pensions": {
+                "title": "Préparer ses retraites : elles compteront dès le {{date}}",
+                "text": "À partir du {{date}}, l'épargne retraite non utilisée comptera dans la succession.",
+                "here": "Avec les mêmes chiffres, l'impôt augmenterait de {{more}}.",
+                "how": "Vérifier qui chaque caisse de retraite paierait.\nRevoir l'ordre des dépenses : la retraite d'abord, ou l'épargne d'abord.",
+                "lose": "L'argent retiré d'une retraite peut être taxé comme un revenu."
+            },
+            "incomeGifts": {
+                "title": "Faire des dons réguliers sur ses revenus",
+                "text": "Un don régulier, pris sur les revenus, ne compte pas, sans limite de montant. Il doit laisser de quoi vivre comme d'habitude.",
+                "how": "Prévoir un versement régulier, par exemple chaque mois.\nGarder la trace des revenus, des dépenses et des dons de chaque année.",
+                "lose": "Un don est définitif : il faut garder de quoi vivre et payer un imprévu."
+            },
+            "ukInsurance": {
+                "title": "Écrire son assurance décès dans un trust",
+                "text": "Versée à la succession, une assurance décès (life insurance) peut être taxée. Écrite dans un trust, elle va droit aux personnes choisies, plus vite et hors de la succession.",
+                "how": "Demander à l'assureur comment mettre le contrat dans un trust.\nChoisir une ou deux personnes de confiance pour le gérer (trustees).\nLe faire tôt : le contrat change alors de propriétaire.",
+                "lose": "On ne peut plus reprendre le contrat pour soi. En cas de doute, demander à un conseiller."
+            },
+            "tenants": {
+                "title": "Séparer les parts du logement (tenants in common)",
+                "text": "Un couple propriétaire en « joint tenants » ne peut pas léguer sa moitié : elle va au survivant. En « tenants in common », chacun laisse sa part à qui il veut.",
+                "how": "Vérifier comment le logement est détenu.\nEnvoyer le formulaire SEV à HM Land Registry : c'est gratuit.\nÉcrire ensuite un testament : sans lui, la loi décide.",
+                "lose": "Le survivant peut se retrouver propriétaire avec une autre personne."
+            },
+            "variation": {
+                "title": "Modifier un héritage après le décès",
+                "text": "Dans les {{years}} ans après un décès, celui qui hérite peut passer sa part à quelqu'un d'autre, par exemple à ses enfants, comme si le testament l'avait prévu.",
+                "how": "Obtenir l'accord de toutes les personnes qui recevraient moins.\nFaire écrire l'acte (deed of variation) par un solicitor.\nSi l'impôt augmente, en envoyer une copie à HMRC sous {{months}} mois.",
+                "lose": "Celui qui passe sa part ne la récupère pas."
+            },
+            "trust": {
+                "title": "Confier de l'argent à un trust",
+                "text": "Un trust garde de l'argent ou des biens pour quelqu'un, avec des règles écrites. Il sert surtout à protéger un enfant ou une personne fragile.",
+                "how": "Demander à un solicitor quelle sorte de trust convient : l'impôt change de l'une à l'autre.\nChoisir des personnes de confiance pour le gérer (trustees).\nPrévoir la gestion et les déclarations dans la durée.",
+                "lose": "Beaucoup de trusts paient un impôt à l'entrée, puis à intervalles réguliers, puis à la sortie. Ce qui y est mis n'est plus à celui qui donne."
+            },
+            "familyCompany": {
+                "title": "Créer une société familiale",
+                "text": "Une société peut détenir des placements ou des biens à louer. Les parents la dirigent et donnent des parts, qui comptent comme des dons. C'est l'équivalent de la SCI française, mais elle est rarement intéressante pour des biens déjà possédés.",
+                "how": "Comparer d'abord avec un don simple : il coûte souvent moins cher.\nDemander un devis à un solicitor et à un comptable.\nCréer la société, puis donner des parts.",
+                "lose": "Y mettre un bien déjà possédé peut coûter deux impôts : Stamp Duty Land Tax sur sa valeur de marché, et Capital Gains Tax sur le gain. La société paie ensuite son propre impôt et dépose ses comptes chaque année."
+            }
+        }
+    },
+    "after": {
+        "by": "Au plus tard le {{date}}",
+        "passed": "Date dépassée : {{date}}",
+        "items": {
+            "frRegister": {
+                "title": "Déclarer le décès à la mairie",
+                "when": "Dès que possible",
+                "text": "À l'hôpital ou en maison de retraite, l'établissement s'en charge. À domicile, un professionnel de santé établit d'abord le certificat de décès, puis un proche va à la mairie du lieu du décès. Demandez plusieurs copies de l'acte de décès : la plupart des démarches en ont besoin."
+            },
+            "frTell": {
+                "title": "Prévenir la banque, l'employeur et les caisses",
+                "when": "Les premiers jours",
+                "text": "Aucun service ne prévient tout le monde. Il faut écrire à la banque, à l'employeur, aux caisses de retraite, à l'Assurance maladie, à la Caf et à la mutuelle. La banque bloque les comptes à un seul nom. Un compte joint reste ouvert, mais une moitié revient aux héritiers."
+            },
+            "frFuneral": {
+                "title": "Organiser les obsèques",
+                "when": "Sous {{days}} jours",
+                "text": "Cherchez d'abord ce que la personne voulait : un testament, une lettre, un contrat obsèques. Les héritiers partagent les frais, même ceux qui refusent la succession."
+            },
+            "frHomeInsurer": {
+                "title": "Prévenir l'assureur du logement",
+                "when": "Sous {{days}} jours",
+                "text": "Le contrat continue pour les héritiers : le logement reste assuré. Ils peuvent ensuite le garder ou l'arrêter."
+            },
+            "frNotaire": {
+                "title": "Choisir un notaire",
+                "when": "Les premières semaines",
+                "text": "Il est obligatoire s'il y a un logement, un testament ou une donation entre époux, et dès que la succession dépasse quelques milliers d'euros. Il établit la liste des héritiers, des biens et des dettes, puis prépare la déclaration."
+            },
+            "frContracts": {
+                "title": "Chercher les assurances vie",
+                "when": "Avec l'acte de décès",
+                "text": "Un contrat peut exister sans que la famille le sache. L'Agira pose la question à tous les assureurs, gratuitement. L'assureur répond seulement à la personne qui doit recevoir l'argent."
+            },
+            "frSalarySavings": {
+                "title": "Débloquer l'épargne salariale",
+                "when": "Sous {{months}} mois",
+                "text": "L'argent d'un plan d'épargne d'entreprise (PEE, PER collectif) peut être débloqué dès le décès. Demandé dans les {{months}} mois, il l'est sans impôt sur les gains. Un bulletin de salaire ou un courrier du gestionnaire aide à le retrouver."
+            },
+            "coins": {
+                "title": "Retrouver les cryptomonnaies",
+                "when": "Avant d'estimer la succession",
+                "text": "Cherchez une liste, des e-mails de plateformes, une application sur le téléphone ou un petit boîtier de type clé USB. Demandez à chaque plateforme la valeur au jour du décès. Ne donnez jamais les clés à quelqu'un qui propose son aide : c'est une arnaque fréquente."
+            },
+            "frPension": {
+                "title": "Demander la pension de réversion",
+                "when": "Dès {{age}} ans",
+                "text": "L'époux qui reste, comme un ex-époux, peut recevoir une partie de la retraite de la personne décédée, selon ses revenus. Elle ne vient pas seule : il faut la demander. Les conditions changent d'une caisse à l'autre."
+            },
+            "frDeclare": {
+                "title": "Déclarer la succession et payer l'impôt",
+                "when": "Sous {{months}} mois",
+                "text": "Le délai est de {{abroadMonths}} mois après un décès à l'étranger. L'impôt se paie en même temps. En retard, il augmente de {{interestRate}} par mois, puis de {{penaltyRate}} en plus après {{lateMonths}} mois. En dessous de {{family}} pour l'époux, les enfants et les parents, ou de {{others}} pour les autres, il n'y a rien à déclarer si tous les dons l'ont été."
+            },
+            "frInstalments": {
+                "title": "Demander à payer l'impôt en plusieurs fois",
+                "when": "Avec la déclaration",
+                "text": "Les droits peuvent se payer en {{count}} versements d'environ {{each}}, plus des intérêts, si tous les héritiers sont d'accord. Les impôts demandent une garantie, par exemple une hypothèque."
+            },
+            "frAnswer": {
+                "title": "Accepter ou refuser la succession",
+                "when": "Rien d'obligatoire avant {{months}} mois",
+                "text": "On peut accepter, refuser, ou accepter sans payer plus de dettes que ce que l'on reçoit. Passé ce délai, un créancier ou un autre héritier peut exiger une réponse : sans réponse sous {{answerMonths}} mois, la succession est acceptée, avec toutes ses dettes. Si personne ne demande rien, elle est refusée au bout de {{years}} ans."
+            },
+            "frIncome": {
+                "title": "Déclarer les derniers revenus",
+                "when": "L'année suivante",
+                "text": "Les héritiers déclarent les revenus du 1er janvier au jour du décès, avec la déclaration habituelle. Pour un couple marié ou pacsé, il y a deux déclarations : celle du couple jusqu'au décès, puis celle de la personne qui reste."
+            },
+            "ukRegister": {
+                "title": "Déclarer le décès au bureau d'état civil",
+                "when": "Sous {{days}} jours",
+                "text": "En Angleterre et au pays de Galles, un médecin (medical examiner) donne d'abord son accord : les jours comptent à partir de là, week-ends compris. Le bureau remet le document pour l'enterrement ou la crémation. Demandez plusieurs copies de l'acte de décès."
+            },
+            "ukTellOnce": {
+                "title": "Utiliser Tell Us Once",
+                "when": "Dès que le décès est déclaré",
+                "text": "Le bureau d'état civil donne un numéro, valable {{days}} jours. Avec lui, un seul formulaire prévient la plupart des administrations. Ce service n'existe pas en Irlande du Nord. La banque, l'employeur et les caisses de retraite privées se préviennent à part."
+            },
+            "ukFuneral": {
+                "title": "Organiser les obsèques",
+                "when": "Avec le document du bureau d'état civil",
+                "text": "Cherchez d'abord ce que la personne voulait : un testament, une lettre, un contrat payé d'avance. Ce contrat, une assurance ou l'argent de la succession peuvent payer les obsèques."
+            },
+            "ukSupport": {
+                "title": "Demander l'aide pour le partenaire",
+                "when": "Sous {{months}} mois pour tout recevoir",
+                "text": "Avant l'âge de la retraite d'État, le partenaire peut recevoir le Bereavement Support Payment, quels que soient ses revenus. Sans mariage ni partenariat civil, il faut un enfant à charge ou une grossesse. Demandée plus tard, l'aide est plus petite."
+            },
+            "ukValue": {
+                "title": "Trouver le testament et estimer la succession",
+                "when": "Les premières semaines",
+                "text": "Le testament nomme les personnes chargées de la succession (executors). Sans testament, c'est le plus proche parent. Il faut la liste des biens, des dettes, et des dons faits depuis {{years}} ans."
+            },
+            "ukPay": {
+                "title": "Payer l'impôt sur la succession",
+                "when": "Sous {{months}} mois, à la fin du mois",
+                "text": "Demandez un numéro de paiement au HMRC quelques semaines avant. Des intérêts s'ajoutent après la date. Pour un logement ou une entreprise, l'impôt peut se payer en une fois par an, pendant {{years}} ans au plus. La banque de la personne décédée peut payer directement."
+            },
+            "ukReport": {
+                "title": "Déclarer la succession au HMRC",
+                "when": "Sous {{months}} mois",
+                "text": "S'il y a de l'impôt, il faut envoyer le formulaire IHT400 avant de demander le probate. Beaucoup de successions sans impôt (excepted estates) n'en ont pas besoin : leur valeur s'indique dans la demande de probate."
+            },
+            "ukBand": {
+                "title": "Demander le seuil non utilisé du premier époux",
+                "when": "Sous {{years}} ans",
+                "text": "Il s'ajoute à celui de cette succession, et une plus petite part est taxée. La demande part avec la déclaration, et les papiers du premier décès sont nécessaires."
+            },
+            "ukProbate": {
+                "title": "Demander le probate",
+                "when": "Une fois la succession estimée",
+                "text": "C'est le droit de s'occuper des biens de la personne décédée. Les personnes nommées dans le testament le demandent, sinon le plus proche parent. Il n'est pas toujours nécessaire, par exemple s'il n'y a que de l'épargne ou des biens détenus à deux. L'Écosse et l'Irlande du Nord ont leur propre procédure."
+            },
+            "ukSharesLoss": {
+                "title": "Des actions vendues à perte ? Demander une correction",
+                "when": "Pour les ventes faites sous {{months}} mois",
+                "text": "Si des actions cotées ou des fonds sont vendus moins cher qu'au jour du décès, le formulaire IHT35 permet de payer l'impôt sur le prix de vente. Toutes les ventes comptent, celles avec un gain aussi."
+            },
+            "ukLandLoss": {
+                "title": "Un logement vendu à perte ? Demander une correction",
+                "when": "En général, pour les ventes faites sous {{years}} ans",
+                "text": "Si un logement ou un terrain est vendu moins cher qu'au jour du décès, le formulaire IHT38 permet de payer l'impôt sur le prix de vente."
+            },
+            "ukKeep": {
+                "title": "Garder les papiers de cette succession",
+                "when": "Jusqu'au second décès",
+                "text": "Ce que la personne n'a pas utilisé de ses seuils pourra s'ajouter à ceux de son époux ou partenaire civil. Le testament, les valeurs et les formulaires seront alors demandés."
+            }
+        }
+    },
+    "figures": {
+        "owned": "Biens possédés",
+        "homeReduction": "Logement principal, réduit de {{rate}}",
+        "movables": "Meubles, forfait de {{rate}}",
+        "debts": "Dettes",
+        "funeral": "Frais d'obsèques",
+        "taxed": "Base de l'impôt",
+        "outside": "Versé en dehors de la succession",
+        "pensions": "Épargne retraite comptée",
+        "relief": "Part exonérée (entreprise, terres…)",
+        "toPartner": "Laissé au conjoint, sans impôt",
+        "toCharity": "Laissé à des associations, sans impôt",
+        "homeBand": "Seuil pour le logement laissé aux enfants",
+        "threshold": "Seuil sans impôt",
+        "taxedAt": "Taxé à {{rate}}",
+        "gifts": "Dons récents encore comptés"
+    },
+    "received": {
+        "full": "En pleine propriété",
+        "usufruct": "L'usage des biens (usufruit)",
+        "bare": "Les biens sans leur usage (nue-propriété)",
+        "legacy": "Par testament",
+        "lifeInsurance": "Assurance vie",
+        "insuranceUse": "L'usage de l'assurance vie (usufruit)",
+        "insuranceBare": "L'assurance vie sans son usage (nue-propriété)",
+        "pension": "Épargne retraite",
+        "joint": "Biens détenus ensemble"
+    },
+    "calc": {
+        "base": "Part comptée pour l'impôt",
+        "farmlandAbove": "Terres au-delà de {{limit}}, moins exonérées",
+        "lateContributions": "Assurance vie : versements tardifs",
+        "lateAllowance": "Abattement sur ces versements",
+        "allowance": "Abattement",
+        "ownAllowance": "Abattement personnel",
+        "disabledAllowance": "Abattement pour handicap",
+        "taxable": "Montant taxable",
+        "duty": "Droits de succession",
+        "insurance": "Assurance vie et PER, à part",
+        "insuranceAllowance": "Abattement de l'assurance vie",
+        "insuranceTaxable": "Montant taxable de l'assurance vie",
+        "insuranceDuty": "Prélèvement sur l'assurance vie",
+        "estateTax": "Sa part de l'impôt, au taux de {{rate}}",
+        "giftTaxed": "Don du {{date}}, au-dessus du seuil",
+        "giftTax": "Impôt sur ce don, au taux de {{rate}}"
+    },
+    "exempt": {
+        "partner": "Aucun impôt entre époux ou partenaires.",
+        "charity": "Aucun impôt pour une association reconnue.",
+        "sibling": "Aucun impôt : ce frère ou cette sœur vivait avec la personne."
+    },
+    "notes": {
+        "legaciesReduced": "Les legs dépassent ce qui peut être laissé librement ({{free}}) : ils sont réduits.",
+        "partnerNothing": "Le partenaire ne reçoit rien sans testament : la loi ne lui donne pas de part.",
+        "deedNeeded": "Ce choix pour le conjoint demande un testament ou une donation entre époux, chez un notaire.",
+        "willNeeded": "Ce choix demande un testament.",
+        "partnerBirthDateMissing": "Ajoutez la date de naissance du conjoint : la valeur de l'usage des biens dépend de son âge.",
+        "siblingsReturn": "Ce qui venait des parents du défunt peut revenir pour moitié à ses frères et sœurs. Ce n'est pas calculé ici.",
+        "noHeir": "Personne n'est indiqué pour recevoir la succession. Ajoutez la famille ou un legs.",
+        "relativesByDegree": "Entre parents éloignés, seuls les plus proches héritent. Ici, la part est divisée entre tous.",
+        "debtsExceed": "Les dettes dépassent les biens. Les héritiers peuvent refuser la succession.",
+        "stepChildren": "Les enfants du conjoint ne reçoivent rien sans adoption ni testament.",
+        "birthDateMissing": "Ajoutez la date de naissance : les règles de l'assurance vie changent à {{age}} ans.",
+        "reliefDebts": "Une partie des dettes n'est pas déduite, car elle porte sur des biens en partie exonérés.",
+        "reliefUnknown": "L'app n'a pas les règles de cette année pour les entreprises, les terres et les forêts : elles sont comptées en entier.",
+        "planCloses": "Le PEA se ferme au décès : environ {{amount}} de prélèvements sociaux seraient dus sur son gain. Ils ne sont pas déduits ici.",
+        "pensionAccount": "Le PER compte-titres est compté dans la succession. À confirmer avec un notaire.",
+        "noDeclaration": "En dessous de {{threshold}}, il n'y a pas de déclaration de succession à faire si tous les dons ont été déclarés.",
+        "usufructEnds": "L'usage des biens s'arrête avec ce décès. Leurs propriétaires en disposent alors entièrement, sans impôt.",
+        "regionLaw": "Sans testament, l'Écosse et l'Irlande du Nord ont leurs propres règles. Indiquez les parts dans les volontés.",
+        "jointPasses": "Ce que le couple détient ensemble passe directement au survivant.",
+        "ownedInShares": "Un bien détenu en parts suit le testament. Vérifiez sur l'acte comment il est détenu.",
+        "homeBandTapered": "Au-dessus de {{above}}, le seuil pour le logement diminue.",
+        "charityRate": "La part laissée à des associations fait baisser le taux à {{rate}}.",
+        "reliefCap": "L'allègement pour les entreprises et les terres est complet jusqu'à {{cap}}, partiel au-delà.",
+        "pensionsWillCount": "À partir du {{date}}, l'épargne retraite non utilisée comptera dans la succession.",
+        "taxShared": "L'impôt est payé par la succession. Il est réparti ici selon ce que chacun reçoit."
+    },
+    "pdf": {
+        "title": "Estimation de l'héritage · {{country}}",
+        "day": "Calculé pour un décès le {{date}}",
+        "today": "Calculé pour un décès aujourd'hui, le {{date}}",
+        "details": "Détails",
+        "line": "{{label}} : {{value}}",
+        "footer": {
+            "FR": "Estimation. Un notaire confirme avant toute décision.",
+            "UK": "Estimation. Un solicitor confirme avant toute décision."
+        }
+    },
+    "errors": {
+        "invalid_amount": "Un montant n'est pas valide.",
+        "invalid_date": "Une date n'est pas valide.",
+        "invalid_choice": "Un choix n'est pas valide.",
+        "invalid_shares": "Les parts doivent faire 100 au total.",
+        "missing_name": "Indiquez un prénom.",
+        "missing_person": "Choisissez une personne.",
+        "missing_asset": "Choisissez un bien.",
+        "too_many": "Il y a trop de lignes.",
+        "not_saved": "Ce changement n'a pas pu être enregistré."
+    }
+}

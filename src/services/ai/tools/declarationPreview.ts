@@ -1,7 +1,6 @@
 /**
  * What the user reads before approving a change to their return (Epic E58 — TGLA-385): people, accounts and boxes by
- * their name, options in the words of the page. Every parameter received is shown, a word this file does not know as it
- * came: nothing is approved without being seen.
+ * their name, options in the words of the page.
  */
 import i18n from 'i18next';
 import type { AIExecutionContext, AIParameterSummary } from '../types';
@@ -17,8 +16,8 @@ import { RENTAL_FIELDS } from '../../tax/rental/rentalYear';
 import { businessYearService } from '../../tax/business/businessYearService';
 import { rentalYearService } from '../../tax/rental/rentalYearService';
 import { windfallService } from '../../tax/windfall/windfallService';
+import { previewText } from './previewText';
 
-const MAX_TEXT_LENGTH = 160;
 const FIELDS = 'ai:actionCard.fields.';
 
 /** Where the words of a parameter's values are, when they are not free text */
@@ -98,12 +97,6 @@ function preview(params: Record<string, unknown>, context: AIExecutionContext | 
     }
     return undefined;
   };
-  /** An id is the text's key, then the year or the day it is about */
-  const reminder = (id: string): string | undefined => {
-    const [key, about] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
-    const title = `tax:reminders.items.${key}.title`;
-    return key === 'windfall' ? windfall(about) : word(title) && String(i18n.t(title, { lng, year: about }));
-  };
   const recorded = (id: string, service: typeof rentalYearService | typeof businessYearService): string | undefined => {
     for (const { id: country, taxYear } of listAvailableJurisdictions()) {
       for (const year of taxYear.supported(new Date().toISOString().slice(0, 10))) {
@@ -114,6 +107,8 @@ function preview(params: Record<string, unknown>, context: AIExecutionContext | 
     return undefined;
   };
 
+  /** The id of an element of a list is a person's */
+  const fieldOf = (key: string, parent?: string): string => (key !== 'id' ? key : parent ? 'personId' : subject.id);
   const label = (key: string, parent?: string): string => {
     // « amount » is a quantity for the operations of the portfolio, a sum of money here
     if (key === 'amount') return word('tax:prepare.amounts.value') ?? key;
@@ -129,7 +124,6 @@ function preview(params: Record<string, unknown>, context: AIExecutionContext | 
     if (key === 'property') return recorded(value, rentalYearService);
     if (key === 'business') return recorded(value, businessYearService);
     if (key === 'windfallId') return windfall(value);
-    if (key === 'reminderId') return reminder(value);
     if (key === 'path') return rate(value)?.name;
     if (PARTNER_WORDS[key]) {
       const partner = params.partner as { name?: unknown } | undefined;
@@ -144,25 +138,9 @@ function preview(params: Record<string, unknown>, context: AIExecutionContext | 
     if (key === 'option') return value === 'cheapest' ? word('tax:prepare.choices.best') : word(`tax:prepare.choices.${kind}.options.${value}`);
     return VALUE_KEYS[key]?.map(base => word(`${base}${value}`)).find(Boolean);
   };
-  const isEmpty = (value: unknown): boolean => value === undefined || value === null || value === '';
-  const describe = (key: string, value: unknown): string => {
-    if (Array.isArray(value)) return value.map(item => describe(key, item)).join(', ');
-    if (typeof value === 'object' && value !== null) {
-      return Object.entries(value).filter(([, part]) => !isEmpty(part)).map(([name, part]) => {
-        // The id of an element of `people` is a person's
-        const field = name === 'id' ? 'personId' : name;
-        return `${label(field, key)}: ${describe(field, part)}`;
-      }).join(' · ');
-    }
-    if (key === 'value' && typeof params.path === 'string') return rate(params.path)?.words(value) ?? String(value);
-    if (typeof value === 'boolean') return word(`ai:actionCard.${value ? 'yes' : 'no'}`) ?? String(value);
-    const text = named(key, String(value)) ?? String(value);
-    return text.length > MAX_TEXT_LENGTH ? `${text.slice(0, MAX_TEXT_LENGTH)}…` : text;
+  const inWords = (key: string, value: unknown): string | undefined => {
+    if (key === 'value' && typeof params.path === 'string') return rate(params.path)?.words(value);
+    return typeof value === 'string' || typeof value === 'number' ? named(key, String(value)) : undefined;
   };
-
-  // An empty text removes a fact: it is shown as such
-  return Object.entries(params).filter(([, value]) => value !== undefined && value !== null).map(([name, value]) => {
-    const key = name === 'id' ? subject.id : name;
-    return { label: label(key), values: Array.isArray(value) ? value.map(item => describe(key, item)) : [describe(key, value) || '—'] };
-  });
+  return previewText(params, { label: (key, parent) => label(fieldOf(key, parent), parent), value: (key, value, parent) => inWords(fieldOf(key, parent), value) }, lng);
 }

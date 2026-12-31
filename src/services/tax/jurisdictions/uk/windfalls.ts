@@ -2,23 +2,11 @@
  * Money received once, in the United Kingdom (Epic E59 — TGLA-390): a gift, an estate or a win is not income. Inheritance
  * Tax is the estate's to pay; what the money earns later is taxed. Every figure comes from the registry.
  */
-import { resolveRegistryEntry } from '../../registry/loadRegistry';
-import type { UkRegistryEntry } from '../../registry/schema';
+import { legalSource as law, registryRules } from '../../registry/loadRegistry';
 import type { Windfall, WindfallAdvice, WindfallQuestion, WindfallSpec } from '../../windfall/windfall';
 
-function entryOf(taxYear: string): UkRegistryEntry {
-    const resolved = resolveRegistryEntry('UK', taxYear);
-    if (!resolved) throw new Error(`No British registry entry for ${taxYear}`);
-    return resolved.entry;
-}
-
-function law(entry: UkRegistryEntry, sourceId: string): Pick<WindfallAdvice, 'legalRef' | 'officialUrl'> {
-    const source = entry.sources.find(({ id }) => id === sourceId);
-    return { legalRef: source?.officialReference ?? '', officialUrl: source?.sourceUrl ?? '' };
-}
-
 function advise(windfall: Windfall): WindfallAdvice {
-    const entry = entryOf(windfall.taxYear);
+    const entry = registryRules('UK', windfall.taxYear);
     const { gifts, chattels } = entry.params;
     const estate = { threshold: gifts.estateThreshold.value, rate: gifts.estateRate.value };
     const nothing = { figures: [], notes: [] };

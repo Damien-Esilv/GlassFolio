@@ -13,7 +13,7 @@ import { delay, isRealUserVaultActive } from '../../db';
 import { taxYearContaining, taxYearsUntil, taxYearWindow } from '../core/taxYear';
 import { listRegistryTaxYears, pickBundled, resolveRegistryEntry } from './loadRegistry';
 import { correctEntry, readRates, subscribeRates, writeRates, type RateChange, type RateValue } from './rateCorrections';
-import { listParams, type RegistryCountry, type RegistryEntry, type RegistryParam } from './schema';
+import { isFigure, listParams, type RegistryCountry, type RegistryEntry, type RegistryParam } from './schema';
 import { GOVUK_CONTENT_URL, missingFigures, trimGovukContent, UK_FIGURE_CHECKS, UK_PAGES } from './sources/govuk.mjs';
 import { FR_PARAMETER_MAP, officialValue, OPENFISCA_PARAMETER_URL, sameValue, trimOpenFiscaParameter } from './sources/openfisca.mjs';
 
@@ -104,7 +104,7 @@ async function checkFrance(now: Date, fetcher: typeof fetch): Promise<Findings> 
         for (const link of FR_PARAMETER_MAP) {
             const param = paramOf(entry, link.path);
             const parameter = parameters.get(link.id);
-            if (!param || param.kind === 'ratio' || !parameter) continue;
+            if (!param || !isFigure(param) || !parameter) continue;
             const id = idOf('official', 'FR', taxYear, link.path);
             covered.add(id);
             const official = officialValue(parameter, link, taxYear);
@@ -254,7 +254,7 @@ export const taxRateService = {
         await delay(50);
         const bundled = taxYearWindow(jurisdiction, taxYear) ? pickBundled(jurisdiction, taxYear) : undefined;
         const param = bundled && paramOf(bundled, path);
-        if (!bundled || !param || param.kind === 'ratio') return { success: false, error: 'unknown_rate' };
+        if (!bundled || !param || !isFigure(param)) return { success: false, error: 'unknown_rate' };
         if (!isHttps(sourceUrl)) return { success: false, error: 'invalid_source' };
         const change: RateChange = {
             id: idOf('manual', jurisdiction, taxYear, path), jurisdiction, taxYear, path, origin: 'manual', state: 'applied', value, previous: param.value, sourceUrl, recordedAt: new Date().toISOString(),

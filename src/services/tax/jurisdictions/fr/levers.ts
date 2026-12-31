@@ -9,7 +9,7 @@ import type { FrParams, RegistryEntry } from '../../registry/schema';
 import { ageOn } from '../../household/household';
 import { filesApart } from './household';
 import { frWealthTax } from './wealthTax';
-import { addYears, beforeYearEnd, dayAfter, maturesSoon, reportFigure, yearIsClosing, type LeverContext, type TaxLever } from '../../engine/levers';
+import { addYears, beforeYearEnd, dayAfter, estateAdvice, maturesSoon, reportFigure, yearIsClosing, type LeverContext, type TaxLever } from '../../engine/levers';
 import { frStudentExemption } from './studentIncome';
 import { round2 } from '../../engine/report';
 
@@ -20,11 +20,12 @@ type FrEntry = Extract<RegistryEntry, { countryCode: 'FR' }>;
 
 const sourceUrl = (entry: FrEntry, id: string): string | undefined => entry.sources.find(source => source.id === id)?.sourceUrl;
 
+/** Social contributions on an income or a gain, whose CSG rate depends on what it is */
+export const frSocialRate = ({ socialContributions }: FrParams, csg: 'csgCapitalGains' | 'csgInvestmentIncome' | 'csgReducedCategories'): number =>
+    socialContributions[csg].value + socialContributions.crds.value + socialContributions.solidarityLevy.value;
+
 /** Flat tax on securities gains: income tax part plus the social contributions on capital gains */
-export function frFlatTaxRate(params: FrParams): number {
-    const social = params.socialContributions;
-    return params.pfu.incomeTax.value + social.csgCapitalGains.value + social.crds.value + social.solidarityLevy.value;
-}
+export const frFlatTaxRate = (params: FrParams): number => params.pfu.incomeTax.value + frSocialRate(params, 'csgCapitalGains');
 
 /** Marginal income-tax rate of the household (barème, per share), 0 below the first taxed bracket */
 export function frMarginalRate(params: FrParams, income: number, shares: number): number {
@@ -382,6 +383,14 @@ export function buildFrLevers(context: LeverContext): TaxLever[] {
     levers.push({ id: 'frHouseholdCredits', category: 'household', status: 'info', concerns: { earnedIncome: true }, legalRef: 'CGI, art. 200, 199 sexdecies ; 200 quater B', officialUrl: sourceUrl(entry, 'brochure-ir') });
 
     // ---- Passing wealth on ----
+    const plan = estateAdvice(context);
+    levers.push({
+        id: 'frEstatePlan',
+        ...plan,
+        params: { ...plan.params, childAllowance: params.gifts.childAllowance.value },
+        legalRef: 'CGI, art. 757 B, 777, 779 ; 784 ; 990 I',
+        officialUrl: sourceUrl(entry, 'successions'),
+    });
     levers.push({
         id: 'frGiftPurge',
         category: 'estate',

@@ -12,18 +12,19 @@ import { CategoryBadge } from '../../components/cashflow/CategoryBadge';
 import { CountUpMoney, CountUpNumber } from '../../components/cashflow/CountUp';
 import { CASHFLOW_FIELD } from '../../components/cashflow/formStyles';
 import { staggerDelayMs } from '../../constants/animations';
+import { useDraft } from '../../hooks/useDraft';
 import { useCashflow } from './CashflowLayout';
 
 const card = 'rounded-2xl bg-card p-6 border border-border';
 const STATE_INTENT: Record<BudgetState, keyof typeof THEME_INTENT> = { ok: 'positive', near: 'warning', over: 'negative' };
 
 const CapInput: React.FC<{ label: string; value: number | undefined; onSave: (value: number | null) => void }> = ({ label, value, onSave }) => {
-    const [draft, setDraft] = useState(value === undefined ? '' : String(value));
-    useEffect(() => setDraft(value === undefined ? '' : String(value)), [value]);
+    const saved = value === undefined ? '' : String(value);
+    const [draft, setDraft] = useDraft(saved);
     const commit = () => {
         const parsed = draft.trim() === '' ? null : Number(draft.replace(',', '.'));
         if (parsed === null && value === undefined) return;
-        if (parsed !== null && (!Number.isFinite(parsed) || parsed < 0)) return setDraft(value === undefined ? '' : String(value));
+        if (parsed !== null && (!Number.isFinite(parsed) || parsed < 0)) return setDraft(saved);
         if (parsed === value) return;
         onSave(parsed);
     };

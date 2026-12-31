@@ -41,6 +41,9 @@ export const windfallService = {
         return windfallService.ofYear(jurisdiction, taxYear);
     },
 
+    /** Everything recorded, whatever the year, oldest first. */
+    received: receivedIn,
+
     find(jurisdiction: JurisdictionId, id: string): ReceivedWindfall | undefined {
         return receivedIn(jurisdiction).find(item => item.id === id);
     },

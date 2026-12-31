@@ -3,9 +3,7 @@
  * one, a young adult chooses, anyone else files, even without income. For a couple, one of the two meeting the condition
  * is enough (Epic E59 — TGLA-389; brochure pratique 2026, p. 84). Pure functions.
  */
-import { ageOn, isUnion, partnerIdOf, type HouseholdMember, type HouseholdYear } from '../../household/household';
-
-const ADULT_AGE = 18;
+import { ADULT_AGE, ageOn, isUnion, partnerIdOf, type HouseholdMember, type HouseholdYear } from '../../household/household';
 
 /** `tax:prepare.duty.<status>` */
 export type FilingStatus = 'minor' | 'choiceAtMajority' | 'choice' | 'choiceStudent' | 'choiceCouple' | 'required' | 'attached' | 'attachmentNotAllowed' | 'unknown';

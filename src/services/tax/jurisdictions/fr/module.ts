@@ -14,6 +14,12 @@ import { buildFrGuide } from './guide';
 import { computeFrReport } from './compute';
 import { FR_FORM_URLS } from './formLinks';
 import { frDeclaration } from './declaration';
+import { frEstate } from './estate';
+import { frEstateDates } from './estateDates';
+import { frEstateKinds } from './estateKinds';
+import { frEstateLevers } from './estateLevers';
+import { frEstateTasks } from './estateTasks';
+import { frEstateWays } from './estateWays';
 import { frHousehold } from './household';
 import { buildFrLevers } from './levers';
 import { simulateFrGain } from './simulateGain';
@@ -101,6 +107,7 @@ export const frenchJurisdiction: TaxJurisdictionModule<FrTaxProfile> = {
     household: frHousehold,
     declaration: frDeclaration,
     windfalls: frWindfalls,
+    estate: { ...frEstate, kinds: frEstateKinds, ways: frEstateWays, levers: frEstateLevers, dates: frEstateDates, tasks: frEstateTasks },
     reminders: frReminders,
     whatIf: frWhatIf,
     business: frBusiness,

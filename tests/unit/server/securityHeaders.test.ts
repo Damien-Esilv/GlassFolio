@@ -8,6 +8,7 @@ import {
 } from '../../../server/securityHeaders.mjs';
 import { expectedHeadersFromVercelConfig } from '../../../scripts/lib/smokeChecks.mjs';
 import { evaluateSpaShell } from '../../../scripts/lib/dockerSmoke.mjs';
+import { SUCCESSION_CALCULATOR } from '../../../src/services/tax/registry/sources/simulators.mjs';
 
 const root = process.cwd();
 const profiles = ['local', 'cloud'] as const;
@@ -48,7 +49,8 @@ describe('Content-Security-Policy (E31 — TGLA-127)', () => {
       }
       expect(directive(csp, 'frame-ancestors')).toEqual(["'none'"]);
       expect(directive(csp, 'base-uri')).toEqual(["'self'"]);
-      expect(directive(csp, 'form-action')).toEqual(["'self'"]);
+      // The one form that leaves the app: the State's calculator, opened filled in when the user asks (TGLA-439)
+      expect(directive(csp, 'form-action')).toEqual(["'self'", new URL(SUCCESSION_CALCULATOR).origin]);
     });
 
     it('never opens connections or images to arbitrary hosts', () => {

@@ -1,0 +1,1217 @@
+{
+    "title": "Inheritance",
+    "disclaimer": {
+        "FR": "This is an estimate, from what you enter. A notaire confirms it before any decision.",
+        "UK": "This is an estimate, from what you enter. A solicitor confirms it before any decision."
+    },
+    "loading": "Opening the file…",
+    "failed": "The file did not open. Reload the page.",
+    "stepsLabel": "Steps of the file",
+    "steps": {
+        "learn": "The essentials",
+        "assets": "What is owned",
+        "family": "Family and wishes",
+        "shares": "Who receives what",
+        "savings": "Pay less",
+        "after": "After a death"
+    },
+    "intro": {
+        "learn": "Passing things on, in a few simple sentences, and where this file stands.",
+        "assets": "What would be passed on: property, contracts and debts.",
+        "family": "Who can inherit, what was decided and what was given already.",
+        "shares": "What each person would receive, the tax, and what they would keep.",
+        "savings": "Leave more and pay less: your choices, the plan that follows, the dates not to miss, then each kind of asset and all the solutions.",
+        "after": "What to do, in order, and how long there is. The date of the death gives the last day for each step."
+    },
+    "learn": {
+        "brief": "In short",
+        "next": {
+            "assets": {
+                "text": "This file is still empty. Start with what is owned.",
+                "go": "Enter what is owned"
+            },
+            "family": {
+                "text": "Nobody is entered to receive anything. The tax depends on the family.",
+                "go": "Enter the family"
+            },
+            "savings": {
+                "text": "Say what you are ready to do: the app prepares a plan.",
+                "go": "Prepare a plan"
+            },
+            "after": {
+                "text": "The death has already happened. Here is what is left to do, with the dates.",
+                "go": "See what to do"
+            }
+        },
+        "sections": {
+            "what": "What is it about?",
+            "who": "Who receives?",
+            "tax": "How much tax?",
+            "less": "How to pay less?",
+            "traps": "Mistakes to avoid",
+            "start": "Where to start?"
+        },
+        "FR": {
+            "what": "When someone dies, what they owned goes to their heirs once their debts are paid: this is the estate (succession).\nThe tax is worked out for each heir, on what they receive.\nYou can also give while you are alive: this is a gift (donation). Almost the same rules apply.",
+            "who": "Without a will, the law decides: the spouse and the children first, then parents, brothers and sisters.\nChildren are always entitled to a share.\nA civil partner (Pacs), or a partner who is not married, receives nothing without a will.",
+            "tax": "A spouse or a civil partner (Pacs) pays nothing.\nEach child receives {{childAllowance}} from each parent without tax. Above that, the rate goes from {{lowestRate}} to {{highestRate}}.\nWithout a family tie, the rate is {{unrelatedRate}}.",
+            "less": "Give early: the tax-free sum comes back every {{renewalYears}} years.\nPay into life insurance before age {{premiumsAge}}: up to {{deathAllowance}} without tax for each person.\nGive a home and keep the right to live in it: only part of its value is taxed.\nGive shares, funds or crypto rather than sell them: the tax on their gain disappears.\nFor a business, land let to a farmer or a forest, the family can commit to keep it: a large part of its value is no longer taxed.\nWith several properties or several children, a family company (SCI) helps to give little by little. It does not lower the tax by itself.",
+            "traps": "Giving too much: a gift is final, so keep enough to live on.\nWaiting: the most useful solutions take years.\nKeeping an old will, or an old life insurance clause, after a wedding, a divorce or a birth.",
+            "start": "Fill in “What is owned”, then “Family and wishes”.\n“Who receives what” gives each person's share and tax.\n“Pay less” prepares a plan from what you are ready to do, and lists every solution.\nShow the PDF to a notaire before you decide."
+        },
+        "UK": {
+            "what": "What someone owned when they died, minus what they owed, is their estate.\nThe tax is worked out on the whole estate, before it is shared. The heirs usually pay nothing themselves.\nYou can also give while you are alive: a gift can still count for {{giftYears}} years.",
+            "who": "A will says who receives what.\nWithout a will, the law decides: the spouse and the children first, then parents, brothers and sisters.\nA partner who is not married receives nothing automatically.\nOne person, the executor, pays the debts and the tax, then shares out the rest.",
+            "tax": "Nothing is due below {{threshold}}. Above that, the rate is {{taxRate}}.\nA home left to children or grandchildren adds {{homeBand}} to this threshold.\nWhat goes to a spouse, a civil partner or a charity is not taxed.",
+            "less": "Give early: a gift no longer counts after {{giftYears}} years.\nGive a little every year: {{yearly}} a year never count.\nWrite a will: a home left to children, or a share left to a charity, lowers the tax.\nKeep what has gained a lot (shares, crypto) and give money instead: the tax on the gain disappears at death.\nA business or a farm can be free of tax for a large part: check the conditions with a solicitor.\nA family company or a trust is possible, but it takes long and is often taxed from the start.",
+            "traps": "Giving too much: a gift is final, so keep enough to live on.\nGiving your home and still living in it: it still counts, unless you pay rent at the market price.\nKeeping an old will: in England and Wales, a marriage cancels it.\nForgetting pensions: they count from {{pensionsDate}}.",
+            "start": "Fill in “What is owned”, then “Family and wishes”.\n“Who receives what” gives each person's share and tax.\n“Pay less” prepares a plan from what you are ready to do, and lists every solution.\nShow the PDF to a solicitor before you decide."
+        },
+        "full": "Read the full guide",
+        "wordsTitle": "Words to know",
+        "words": {
+            "allowance": {
+                "name": "Allowance (abattement)",
+                "meaning": "The sum each person receives without paying tax."
+            },
+            "gift": {
+                "name": "Gift (donation)",
+                "meaning": "What you give while you are alive, for good."
+            },
+            "usufruct": {
+                "name": "Usufruct and bare ownership",
+                "meaning": "Usufruct is the right to live in a property or to receive its rent. Bare ownership is the property without this right. At the death the two come together again, without new tax."
+            },
+            "reserve": {
+                "name": "Reserved share (réserve)",
+                "meaning": "The share the law keeps for the children, even against a will."
+            },
+            "spouseDeed": {
+                "name": "Gift between spouses (donation entre époux)",
+                "meaning": "A deed signed with a notaire, which can leave more to the surviving spouse."
+            },
+            "insurance": {
+                "name": "Beneficiary clause",
+                "meaning": "In a life insurance contract, the sentence that says who will receive the money."
+            },
+            "company": {
+                "name": "SCI",
+                "meaning": "A company that owns property. The family holds shares in it."
+            },
+            "notary": {
+                "name": "Notaire",
+                "meaning": "The professional who writes the deeds and helps to settle the estate."
+            },
+            "estate": {
+                "name": "Estate",
+                "meaning": "What someone owned, minus what they owed."
+            },
+            "executor": {
+                "name": "Executor",
+                "meaning": "The person the will puts in charge of the estate."
+            },
+            "probate": {
+                "name": "Probate",
+                "meaning": "The official permission to deal with what someone owned after their death."
+            },
+            "threshold": {
+                "name": "Nil-rate band",
+                "meaning": "The threshold: below it, no tax is due."
+            },
+            "trust": {
+                "name": "Trust",
+                "meaning": "Property or money handed to people who manage it for someone else."
+            },
+            "solicitor": {
+                "name": "Solicitor",
+                "meaning": "The lawyer who writes a will and helps to settle an estate."
+            }
+        }
+    },
+    "who": {
+        "label": "For whom?",
+        "partnerOf": "{{name}}'s partner",
+        "concerned": "Person concerned: {{name}}",
+        "add": "Add a relative",
+        "newTitle": "A file for a relative",
+        "private": "What a relative owns stays apart: the app never counts it in your wealth.",
+        "name": "First name",
+        "tie": "This person is",
+        "create": "Create the file",
+        "file": "This file",
+        "deleteText": "You can delete {{name}}'s file.",
+        "delete": "Delete {{name}}'s file",
+        "deleteWarning": "Everything entered for {{name}} will be erased.",
+        "resetText": "Your corrections stay in this file. Your accounts do not change.",
+        "reset": "Erase my corrections",
+        "resetWarning": "Your corrections and additions will be erased. The file will start again from your accounts."
+    },
+    "lines": {
+        "edit": "Edit: {{name}}",
+        "remove": "Remove: {{name}}",
+        "removeWarning": "{{name}} will no longer count in this file.",
+        "corrected": "corrected by you",
+        "leftOut": "Left out",
+        "putBack": "Put back: {{name}}",
+        "none": "Nothing yet."
+    },
+    "summary": {
+        "assets": "Property and accounts",
+        "contracts": "Life insurance and pensions",
+        "debts": "Debts",
+        "net": "Net wealth"
+    },
+    "side": {
+        "label": "Whose",
+        "both": "Both",
+        "hint": "What was inherited, or owned before the wedding, belongs to one person only.",
+        "community": "Without a marriage contract, each line counts as belonging to both. Correct what was inherited or owned before the wedding."
+    },
+    "assets": {
+        "title": "Property and accounts",
+        "known": "Taken from your accounts and property. Correct what is missing or wrong.",
+        "typed": "Home, savings, investments, vehicles, valuables…",
+        "add": "Add something owned",
+        "name": "Name",
+        "kind": "Type",
+        "value": "Value",
+        "gain": "Gain since it was bought",
+        "gainHint": "Optional. It is today's value less everything it has cost, fees and improvements included. It is used to work out the tax on gains.",
+        "gainShort": "gain: {{amount}}",
+        "committedShort": "commitment signed",
+        "inventory": "With an inventory, this amount replaces the flat rate added to the calculation."
+    },
+    "contracts": {
+        "title": "Life insurance and pensions",
+        "intro": "Paid straight to the people named, apart from what is shared.",
+        "add": "Add a contract",
+        "contributions": "Total paid in",
+        "lateContributions": "Of which paid in after {{lateAge}}",
+        "split": "The partner has the use of it, the children the rest",
+        "splitHint": "For a clause that shares it: the partner uses the money, then the children have it back.",
+        "splitShort": "shared clause",
+        "receivers": "Who receives it?",
+        "byDefault": "The partner, otherwise the children",
+        "chosen": "I choose the people",
+        "shares": "Share of each (%)",
+        "named": "For: {{names}}"
+    },
+    "kinds": {
+        "FR": {
+            "home": {
+                "name": "Main home",
+                "death": "Its value on the day of the death counts for the tax, reduced by {{rate}} if the spouse, the civil partner (Pacs) or a child under age or under protection lives there too.",
+                "avoid": "Leaving a home to several people without planning anything: to sell it, they will have to agree."
+            },
+            "property": {
+                "name": "Other property",
+                "death": "Its value on the day of the death counts for the tax. A loan still running comes off, except the part the insurance repays.",
+                "avoid": "Creating an SCI thinking that it lowers the tax: the saving comes from the gifts, and the company costs money every year."
+            },
+            "savings": {
+                "name": "Bank and savings accounts",
+                "death": "All the money of the person counts for the tax, on the day of the death.",
+                "avoid": "Giving a sum while keeping the right to spend it (usufruct): it no longer comes off the estate."
+            },
+            "investments": {
+                "name": "Securities account and other investments",
+                "death": "A death, like a gift, wipes out the tax on gains: whoever receives starts from the value of that day. Inheritance duties are worked out on that value.",
+                "avoid": "Selling just before giving: the tax on gains would be due, when the gift wipes it out."
+            },
+            "tax_free": {
+                "name": "PEA",
+                "death": "The plan closes at the death, without income tax. Social levies are due on the gain, then its value counts in the estate.",
+                "avoid": "Thinking that a PEA can be given: the money or the securities have to be taken out first."
+            },
+            "crypto": {
+                "name": "Cryptocurrencies",
+                "death": "Their value on the day of the death counts in the estate. A death, like a gift, wipes out the tax on gains.",
+                "avoid": "Leaving the family without the keys: nobody could get them back."
+            },
+            "business": {
+                "name": "Business",
+                "death": "With a commitment to keep it (Dutreil pact), {{rate}} of its value is passed on without tax. If nothing was signed before, the heirs have {{months}} months to commit.",
+                "avoid": "Selling it or stepping down too early: the tax avoided becomes due.",
+                "committed": "A Dutreil pact is signed, or will be",
+                "hint": "The family keeps it, each of them for {{keptYears}} years, and one of them runs it."
+            },
+            "farmland": {
+                "name": "Land let to farmers, GFA or GFV shares",
+                "death": "Let on a lease of at least {{leaseYears}} years, {{rate}} of it is exempt up to {{limit}} for each person who receives it, then {{aboveRate}}.",
+                "avoid": "Selling before {{years}} years: the advantage would be lost.",
+                "committed": "A long lease is signed",
+                "hint": "It lasts at least {{leaseYears}} years, and whoever receives the land keeps it for {{years}} years."
+            },
+            "woodland": {
+                "name": "Woods, forests and shares in them",
+                "death": "{{rate}} of their value is exempt if the forest is managed sustainably for {{years}} years.",
+                "avoid": "Forgetting the certificate from the administration: it is free, but without it everything is taxed.",
+                "committed": "The family commits to managing it sustainably",
+                "hint": "For {{years}} years, with a free certificate from the administration."
+            },
+            "movables": {
+                "name": "Furniture and belongings",
+                "death": "Without an inventory, they count for {{rate}} of the rest, even if they are worth less.",
+                "avoid": "Doing without an inventory when the furniture is worth little: the flat rate would be higher."
+            },
+            "other": {
+                "name": "Vehicle, jewel, work of art or other",
+                "death": "Each thing counts for its value on the day of the death. An insured jewel or work of art counts for at least the value written in the insurance.",
+                "avoid": "Insuring a jewel well above its value: that is the amount that would count."
+            },
+            "life_insurance": {
+                "name": "Life insurance",
+                "death": "The money goes straight to the people named, outside the estate. Each of them receives up to {{free}} without tax on what was paid in before the age of {{age}}.",
+                "avoid": "Keeping an old clause: after a birth or a divorce, the money can go to the wrong person."
+            },
+            "pension": {
+                "name": "PER (insurance)",
+                "death": "The age at the death decides. Before {{age}}, each person named receives up to {{free}} without tax. After, {{late}} is shared between all of them.",
+                "avoid": "Counting on it to pass money on after {{age}}: almost all of it is then taxed like the rest."
+            },
+            "pension_account": {
+                "name": "PER (securities account)",
+                "death": "The app counts it in the estate, like a securities account. To be confirmed with a notaire.",
+                "avoid": "Taking it for an insurance PER, which stays outside the estate."
+            }
+        },
+        "UK": {
+            "home": {
+                "name": "Main home",
+                "death": "Left to children or grandchildren, it has a tax-free band of its own, up to {{band}}. The rest counts in the estate.",
+                "avoid": "Giving it away and still living there without paying a normal rent and your share of the bills: it would count in full."
+            },
+            "property": {
+                "name": "Other property",
+                "death": "Its value on the day of the death counts in the estate. The gain made before is not taxed.",
+                "avoid": "Giving it and keeping its rents: it would count in full. Putting it in a company: that can cost Stamp Duty Land Tax and Capital Gains Tax."
+            },
+            "savings": {
+                "name": "Bank and savings accounts",
+                "death": "All the money of the person counts in the estate, on the day of the death.",
+                "avoid": "Giving without writing anything down: the family has to find the gifts of the last {{years}} years."
+            },
+            "investments": {
+                "name": "Investments outside an ISA",
+                "death": "The death wipes out the tax on gains: whoever receives starts from the value of that day. That value counts in the estate.",
+                "avoid": "Giving what has gained a lot: a gift counts as a sale, and the gain is taxed. It is better to give money."
+            },
+            "tax_free": {
+                "name": "ISA",
+                "death": "It stays free of tax on gains for up to {{years}} years after the death, but its value counts in the estate.",
+                "avoid": "Thinking that an ISA escapes Inheritance Tax: only a spouse or civil partner receives it without tax, with the right to pay as much into their own ISA."
+            },
+            "crypto": {
+                "name": "Cryptocurrencies",
+                "death": "HMRC counts them at their value on the day of the death. The gain made before is not taxed.",
+                "avoid": "Leaving the family without the keys: nobody could get them back."
+            },
+            "business": {
+                "name": "Business",
+                "death": "Owned for at least {{years}} years, it is passed on without tax up to {{cap}}, businesses and land together. Above that, {{aboveRate}} of the value stays exempt.",
+                "avoid": "Putting it up for sale, or keeping mostly investments in it: the relief would be lost."
+            },
+            "farmland": {
+                "name": "Farmland",
+                "death": "Farmed for {{years}} years, or for {{landYears}} years when someone else farms it, it has the same relief as a business, within the same limit of {{cap}}.",
+                "avoid": "Counting its value as building land: only the farming value has the relief."
+            },
+            "woodland": {
+                "name": "Woods and forests",
+                "death": "The family can ask for the value of the trees not to count: the tax is then paid when they are sold or given. The land itself counts.",
+                "avoid": "Forgetting to ask for it: it is not automatic."
+            },
+            "market_shares": {
+                "name": "Shares on a secondary market (AIM)",
+                "death": "Owned for at least {{years}} years, {{rate}} of their value is passed on without tax.",
+                "avoid": "Buying them only for the tax: their price can fall by more than the saving."
+            },
+            "movables": {
+                "name": "Furniture and belongings",
+                "death": "Furniture, cars, jewels and paintings count for the price they would fetch if they were sold on that day.",
+                "avoid": "Giving a painting and keeping it at home: it would still count."
+            },
+            "other": {
+                "name": "Other",
+                "death": "It counts for the price it would fetch if it were sold on that day.",
+                "avoid": "Leaving it off the list: the family has to report everything there was."
+            },
+            "life_insurance": {
+                "name": "Life insurance written in trust",
+                "death": "Written in a trust, it goes straight to the people chosen, outside the estate.",
+                "avoid": "Leaving it out of a trust: paid to the estate, it can be taxed."
+            },
+            "pension": {
+                "name": "Pension",
+                "death": "From {{date}}, unused pension savings count in the estate.",
+                "avoid": "Not telling each provider who should receive the money."
+            }
+        }
+    },
+    "debts": {
+        "title": "Debts",
+        "one": "Debt",
+        "known": "Taken from your loans.",
+        "typed": "Loans and bills to pay.",
+        "add": "Add a debt",
+        "amount": "Left to pay",
+        "paidFor": "It paid for",
+        "nothing": "Nothing on the list",
+        "insured": "An insurance repays it on the death",
+        "insuredHint": "Tick it only if the insurance covers the whole loan.",
+        "insuredShort": "repaid by the insurance"
+    },
+    "situation": {
+        "title": "Situation",
+        "union": "Family situation",
+        "regime": "Marriage contract",
+        "birthDate": "Date of birth: {{name}}",
+        "disabled": "A disability prevents normal work: {{name}}",
+        "partnerName": "Partner's first name",
+        "unusedIntro": "Thresholds the late spouse did not use",
+        "unusedThreshold": "Unused general threshold (%)",
+        "unusedHome": "Unused home threshold (%)",
+        "unusedHint": "100 if everything was left to the spouse."
+    },
+    "regimes": {
+        "community": {
+            "name": "No contract",
+            "hint": "What is earned during the marriage belongs to both."
+        },
+        "separation": {
+            "name": "Separate property",
+            "hint": "Each keeps what is theirs."
+        },
+        "universal": {
+            "name": "Universal community",
+            "hint": "Everything belongs to both, and stays with the survivor."
+        }
+    },
+    "people": {
+        "title": "Family",
+        "intro": "Add the children, then parents, brothers and sisters. Also add a child who died if they had children: they take their place.",
+        "add": "Add a person",
+        "name": "First name",
+        "relation": "Family tie",
+        "parent": "Child of",
+        "bothParents": "Both",
+        "family": "Family of",
+        "parentIs": "parent: {{name}}",
+        "familyIs": "family: {{name}}",
+        "addFirst": "Add this person to the family first.",
+        "birthDate": "Date of birth",
+        "deceased": "This person has died",
+        "deceasedShort": "died before",
+        "disabled": "A disability prevents them from working normally",
+        "disabledShort": "disability",
+        "livesElsewhere": "Does not live in the main home",
+        "spared": "Had lived with the person for {{togetherYears}} years, without a partner, and is over {{siblingAge}} or has a disability"
+    },
+    "relations": {
+        "child": "Child",
+        "grandchild": "Grandchild",
+        "great_grandchild": "Great-grandchild",
+        "parent": "Father or mother",
+        "grandparent": "Grandparent",
+        "sibling": "Brother or sister",
+        "niece_nephew": "Nephew or niece",
+        "relative": "Other relative",
+        "friend": "No family tie",
+        "charity": "Charity"
+    },
+    "wishes": {
+        "title": "Wishes",
+        "intro": "What a will says. Without a will, the law decides.",
+        "partner": "Share left to the partner",
+        "withWill": "{{choice}} (with a will)",
+        "legacies": "Legacies",
+        "name": "Legacy: {{name}}",
+        "legaciesIntro": "A thing, a sum or a share left to someone by a will.",
+        "add": "Add a legacy",
+        "to": "To whom",
+        "what": "What",
+        "whats": {
+            "asset": "Something owned",
+            "amount": "A sum of money",
+            "share": "A share of the estate"
+        },
+        "asset": "Which one",
+        "amount": "Amount",
+        "share": "Share (%)",
+        "shareOf": "{{share}} of the estate"
+    },
+    "partnerChoices": {
+        "law": "What the law says",
+        "usufruct": "The use of everything (usufruct)",
+        "quarter": "A quarter outright",
+        "quarter_and_usufruct": "A quarter, and the use of the rest",
+        "everything": "As much as possible outright",
+        "nothing": "Nothing"
+    },
+    "gifts": {
+        "title": "Gifts already made",
+        "intro": "They count for the tax for {{giftYears}} years.",
+        "add": "Add a gift",
+        "to": "To whom",
+        "date": "Date of the gift",
+        "amount": "Amount",
+        "familyCash": "Family gift of money, declared as exempt",
+        "familyCashHint": "Leave out an exempt gift made to buy a new home or renovate one, or a gift taxed at the reduced rate of 2027: it never counts in the estate.",
+        "familyCashShort": "exempt family gift",
+        "extra": "Given on top of their share",
+        "extraHint": "Otherwise the gift is an advance: it comes off their share, even if it is old.",
+        "extraShort": "on top of their share",
+        "name": "Gift: {{name}}"
+    },
+    "shares": {
+        "day": "Date of the death",
+        "today": "Back to today",
+        "only": "Death: {{name}}",
+        "first": "First death: {{name}}",
+        "second": "Second death: {{name}}",
+        "secondIntro": "The same day, with what the first death left.",
+        "total": "Passed on",
+        "tax": "Tax",
+        "taxBoth": "Tax of both deaths",
+        "receives": "Receives",
+        "owes": "Tax",
+        "keeps": "Keeps",
+        "details": "See the calculation",
+        "base": "From what is owned to what is taxed",
+        "nothing": "Nothing to pass on yet. Fill in “What is owned”.",
+        "you": "You would receive {{received}} and the tax would be {{tax}}. You would keep {{kept}}.",
+        "passed": "Everything owned together stays with the survivor, without tax."
+    },
+    "official": {
+        "title": "Check with the official website",
+        "forms": "The calculator of {{site}} works out the tax of one heir at a time, without past gifts or life insurance. Only those who pay, and whom it can work out, are listed.",
+        "sent": "The button opens it filled in: this share, the family tie, the disability and the date of the death are then sent to {{site}}. No name is sent.",
+        "typed": "Type this share in the calculator, with the family tie and the date of the death.",
+        "nothing": "The calculator of {{site}} works out the tax of one heir at a time, and there is nothing to check here: those it can work out pay nothing.",
+        "asks": "This website asks its questions one by one, so it cannot open filled in. Copy these answers in order. Answer 0 or “No” to the other questions. The app sends nothing.",
+        "expected": "Tax it should find",
+        "inAll": "With past gifts and life insurance, the app finds {{tax}} in all.",
+        "value": "Value it should find",
+        "valueHint": "This is the value of the estate before the tax-free thresholds: this website does not give the tax.",
+        "differs": "Another result? Trust the official website: the law may have changed.",
+        "open": "Open the official website",
+        "fill": "Open it filled in",
+        "fillFor": "Open it filled in: {{name}}",
+        "yes": "Yes",
+        "no": "No",
+        "then": "{{answer}}, then {{amount}}",
+        "copy": "Copy: {{question}}",
+        "answers": {
+            "day": "Date of the death",
+            "property": "Property, their share",
+            "homeToFamily": "Of which home left to children or grandchildren",
+            "money": "Money",
+            "belongings": "Personal items and vehicles",
+            "shares": "Stocks and shares, business included",
+            "other": "Other assets",
+            "mortgages": "Mortgages",
+            "debts": "Other debts",
+            "gifts": "Gifts that still count",
+            "unused": "Threshold the late spouse did not use",
+            "partner": "Left to the spouse or civil partner",
+            "allToPartner": "Everything is left to the spouse or civil partner",
+            "charity": "Left to charities"
+        }
+    },
+    "aims": {
+        "title": "The choices",
+        "intro": "The plan only suggests what is accepted here. Each answer can change at any time.",
+        "effort": "How much effort is possible?",
+        "giving": "What can be given now?",
+        "first": "What matters most",
+        "keep": "Savings to keep aside",
+        "keepHint": "Enough to live on and to pay for the unexpected, a care home for instance. The plan never gives this sum away.",
+        "efforts": {
+            "alone": {
+                "name": "Easy",
+                "hint": "Alone, in an evening: a clause, a form or an online declaration. Almost free."
+            },
+            "professional": {
+                "name": "Medium",
+                "hint": "One or two meetings with a professional, over a few weeks. Some fees, only once."
+            },
+            "structure": {
+                "name": "Hard",
+                "hint": "A structure, such as a company or another marriage contract: several professionals, several months and high fees. A company also takes paperwork every year."
+            }
+        },
+        "givings": {
+            "nothing": {
+                "name": "Nothing",
+                "hint": "Everything stays in place, and each choice can still change. The saving is often smaller."
+            },
+            "keep_use": {
+                "name": "A property, keeping its use",
+                "hint": "You can still live there or let it. Selling will need everyone's agreement."
+            },
+            "for_good": {
+                "name": "Money or a property, for good",
+                "hint": "This is often what saves the most. But a gift cannot be taken back."
+            }
+        },
+        "firsts": {
+            "tax": {
+                "name": "Pay the least tax",
+                "hint": "The children receive more. The partner can receive less at the first death."
+            },
+            "partner": {
+                "name": "Leave the most to the partner",
+                "hint": "The plan leaves out what gives them less. The total tax can be higher."
+            }
+        }
+    },
+    "plan": {
+        "title": "The plan",
+        "intro": "The steps to follow, from the simplest to the longest. Each one takes the others into account: here, the savings add up. They are chosen for a death that comes soon as well as for one that comes much later.",
+        "ask": "Answer the questions to get a detailed plan.",
+        "askKeep": "One last answer: the savings to keep aside. The plan will never give them away.",
+        "none": "With these choices, no step lowers the tax.",
+        "noTax": "There is no tax to pay with these figures.",
+        "then": "Tax with this plan",
+        "withoutIn": {
+            "months": "Tax without this plan, in {{count}} months",
+            "years": "Tax without this plan, in {{count}} years"
+        },
+        "thenIn": {
+            "months": "Tax with this plan, in {{count}} months",
+            "years": "Tax with this plan, in {{count}} years"
+        },
+        "thenAt": "Tax with this plan, in {{count}} years (at {{age}})",
+        "soon": "Tax if the death came in a year",
+        "partnerWithout": "Without this plan, for: {{name}}",
+        "partnerThen": "With this plan, for: {{name}}",
+        "leftOut": "What the plan leaves out",
+        "leftOutIntro": "With the reason, and what each solution would save on its own.",
+        "why": {
+            "effort": "Takes more effort",
+            "giving": "Means giving more",
+            "pending": "The law is not in force yet",
+            "partner": "Leaves less to the partner",
+            "tax": "Costs more tax",
+            "family": "The family would receive less",
+            "fees": "Costs more than it saves",
+            "keep": "Uses the savings to keep",
+            "soon": "Only helps if the death comes soon",
+            "late": "Only helps if the death comes much later",
+            "covered": "The other steps are enough"
+        }
+    },
+    "dates": {
+        "title": "The next dates",
+        "next": "Next date",
+        "all": "See all the dates",
+        "intro": "When a tax-free gift is possible again, and what an age or a law is going to change. The nearest ones also come as notifications.",
+        "none": "No date changes the figures in the years to come.",
+        "missing": "A date of birth is missing: some dates that depend on an age are not here. It is given in the step “Family and wishes”.",
+        "later": "Later"
+    },
+    "byKind": {
+        "title": "Asset by asset",
+        "intro": "What each kind of asset adds to the tax, the trap to avoid and what can be done. Each line is worked out alone: together, they can come to more than the tax.",
+        "adds": "Adds {{amount}} of tax",
+        "addsNothing": "Adds no tax",
+        "added": "Tax it adds",
+        "death": "At the death",
+        "avoid": "The trap to avoid",
+        "ways": "What can be done",
+        "others": "The other kinds of assets"
+    },
+    "ways": {
+        "title": "All the solutions",
+        "intro": "A directory of what the law allows. A solution that fits this file has figures, worked out alone and with the largest amount possible: these savings do not add up.",
+        "filter": "Level",
+        "all": "All",
+        "fits": "For this file",
+        "others": "The other solutions"
+    },
+    "savings": {
+        "past": "The death has already happened: only the choices below are left. What to do, and by when, is in the next step.",
+        "taxToday": "Tax today",
+        "taxBoth": "Tax today, for both deaths",
+        "saves": "Saves {{amount}}",
+        "savesUpTo": "Saves up to {{amount}}",
+        "avoids": "Avoids {{amount}} of tax on gains",
+        "costs": "Adds {{amount}} of tax",
+        "protects": "Protects the partner",
+        "atOnce": "Counts at once",
+        "after": {
+            "months": "Counts after {{count}} months",
+            "years": "Counts after {{count}} years"
+        },
+        "during": "From {{start}} to {{end}}",
+        "pending": "Voted, not in force yet",
+        "pendingHow": "Wait until the law is published: the official link follows the text.",
+        "from": "Given by",
+        "receives": "For: {{name}}",
+        "taxWithout": "Tax without this choice",
+        "taxThen": "Tax with this choice",
+        "taxWithoutIn": {
+            "months": "Tax without this choice, in {{count}} months",
+            "years": "Tax without this choice, in {{count}} years"
+        },
+        "taxThenIn": {
+            "months": "Tax with this choice, in {{count}} months",
+            "years": "Tax with this choice, in {{count}} years"
+        },
+        "cost": "Of which, due with the gift",
+        "fees": "Notaire's fees and taxes, about",
+        "partnerWithout": "Without this choice, for: {{name}}",
+        "partnerThen": "With this choice, for: {{name}}",
+        "titleAbout": "{{title}}: {{names}}",
+        "best": {
+            "tax": "Here, “{{choice}}” is the choice that costs the least tax on both deaths.",
+            "partner": "Here, “{{choice}}” is the choice that leaves the most to the partner."
+        },
+        "items": {
+            "usualGift": {
+                "title": "Give a present for an occasion",
+                "text": "A present for a birthday, a wedding, a birth or an exam counts neither for the tax nor in the estate. It has to stay reasonable for the income and the wealth of the one who gives.",
+                "how": "Give it at the time of the event.\nKeep a trace of the occasion: an invitation, a note, a transfer with a clear reference.",
+                "lose": "A present that is too large can be treated as a gift, with some tax."
+            },
+            "allowance": {
+                "title": "Give now, without tax",
+                "text": "Each person can give without tax {{child}} to each child, {{sibling}} to a brother or a sister, {{nephew}} to a nephew or a niece. These sums are available again every {{years}} years, and an older gift no longer counts in the estate.",
+                "how": "Choose the money or the investments to give.\nThe person who receives it declares the gift on impots.gouv.fr: Déclarer, then « Déclarer un don ou une cession de droits sociaux ».\nDo it again after {{years}} years.",
+                "lose": "A gift is final: keep enough to live on and to pay for the unexpected."
+            },
+            "familyCash": {
+                "title": "Make a family gift of money",
+                "text": "Before the age of {{donorAge}}, up to {{limit}} in money can be given to each adult child or grandchild without tax. Without children or grandchildren, a niece or a nephew can receive it. This gift comes on top of the others, and is available again every {{years}} years.",
+                "here": "For now, this limit is raised to {{raised}}, whatever the age of the one who gives.",
+                "how": "Give by transfer, by cheque or in cash.\nThe person who receives it declares the gift on impots.gouv.fr: Déclarer, then « Déclarer un don ou une cession de droits sociaux ».\nIt has to be declared within {{months}} month.",
+                "lose": "A gift is final: keep enough to live on and to pay for the unexpected."
+            },
+            "reducedGift": {
+                "title": "Give money at a reduced tax rate",
+                "text": "The finance act for 2027 sets a single rate of {{rate}} on gifts of money to an adult child or grandchild: up to {{limit}} for each person who gives, and {{perReceiver}} for each person who receives. Without children or grandchildren, a niece or a nephew can benefit. The family gift of money also rises to {{familyCash}}, whatever the age of the one who gives.",
+                "how": "Give by transfer during the period. The one who gives can pay the tax: it is not one more gift.\nOptional, before declaring the gift: the person who receives it pays at least {{charityShareRate}} of it to an organisation that helps people in need. The rate falls to {{charityRate}}, and the total paid stays almost the same. This payment does not reduce the income tax.\nDeclare the gift within {{months}} month.",
+                "lose": "A gift is final: keep enough to live on and to pay for the unexpected."
+            },
+            "grandchildren": {
+                "title": "Give to grandchildren",
+                "text": "A grandchild can receive {{allowance}} from each grandparent without tax, every {{years}} years. When they inherit, that sum falls to {{inherited}}.",
+                "how": "Talk about it with the children: this money will not come to them.\nThe person who receives it declares the gift on impots.gouv.fr: Déclarer, then « Déclarer un don ou une cession de droits sociaux ».\nFor someone under age, their parents take care of it.",
+                "lose": "A gift is final: keep enough to live on and to pay for the unexpected."
+            },
+            "giveGains": {
+                "title": "Give securities without selling them first",
+                "text": "Selling shares, funds or cryptocurrencies means paying the tax on gains. Giving them wipes it out: whoever receives starts from the value on the day of the gift.",
+                "here": "Giving {{amount}} of investments would wipe out a gain of {{gain}}.",
+                "how": "Choose first what has gained the most.\nAsk the bank or the broker to transfer the securities to the account of the one who receives.\nWrite down the value on the day of the gift: it will be their purchase price.\nThe person who receives it declares the gift on impots.gouv.fr: Déclarer, then « Déclarer un don ou une cession de droits sociaux ».",
+                "lose": "A gift is final: keep enough to live on and to pay for the unexpected. A PEA cannot be given: the securities have to be taken out of it first."
+            },
+            "coinKeys": {
+                "title": "Leave a way to find your cryptocurrencies",
+                "text": "Without the access codes, nobody can get cryptocurrencies back. An up-to-date list, kept in a safe place, is enough.",
+                "here": "Here, {{amount}} of cryptocurrencies could be lost.",
+                "how": "List the platforms and the wallets, without writing the keys on that list.\nKeep the keys apart, in a safe or with a professional you trust.\nTell a relative where to look.",
+                "lose": "Whoever reads the keys can take everything: never write them in a will or in an email."
+            },
+            "sharedGift": {
+                "title": "Share between your children in your lifetime (donation-partage)",
+                "text": "One deed gives each child their share, with the same tax-free sums as other gifts. The value of everything is set on the day of the gift: if one thing gains value, nobody owes money to the others.",
+                "how": "List what there is to share and have it valued.\nAgree on it with all the children.\nSign at a notaire's: it is compulsory.",
+                "lose": "The sharing is final. The notaire's fees depend on the value given."
+            },
+            "bare": {
+                "title": "Give a home and keep its use",
+                "text": "This is giving the bare ownership: the one who gives keeps the right to live there or to let it. Only a part of the value is taxed, a smaller one when the gift is made early. When they die, the relatives have all of it, without any more tax.",
+                "here": "Only {{value}} would be taxed.",
+                "how": "Have the property valued.\nSign the gift at a notaire's: it is compulsory for a home. The one who gives can pay the tax: it is not one more gift.\nAs a couple, ask the notaire how the survivor will keep the use.",
+                "lose": "Selling will need everyone's agreement. The gift must be more than {{months}} months old at the death."
+            },
+            "barePortfolio": {
+                "title": "Give a securities account and keep its income",
+                "text": "As with a home, the bare ownership of a securities account can be given. The one who gives keeps the dividends, and the management if the deed says so. Only a part of the value is taxed. When they die, the relatives have all of it, without any more tax.",
+                "here": "Only {{value}} would be taxed.",
+                "how": "See a notaire: the deed says who manages, who receives the dividends and what becomes of the money of a sale.\nHave the bank or the broker open an account in everyone's name.\nKeep the deed with the statement of the day of the gift.",
+                "lose": "You can no longer sell to spend the money: it has to be invested again. The gift must be more than {{months}} months old at the death."
+            },
+            "capitalContract": {
+                "title": "Open a capitalisation contract, then give it",
+                "text": "It looks like life insurance, but it can be given in your lifetime, in full or without its use. Whoever receives it starts from the value on the day of the gift, and the contract keeps its age.",
+                "how": "Compare the charges before opening a contract.\nSign the gift at a notaire's.\nTell the insurer, who changes the name of the owner.",
+                "lose": "If it is not given, it counts in the estate: the life insurance allowance does not apply."
+            },
+            "company": {
+                "title": "Put the properties in a family company (SCI)",
+                "text": "The company becomes the owner of the properties. The one who gives can keep running it, and give shares little by little: {{child}} per parent and per child without tax, every {{years}} years. The SCI does not lower the tax by itself: the saving comes from the gifts. It helps most with several properties or several children, because an heir who wants to leave does not force the others to sell.",
+                "how": "Ask a notaire to compare it with the plain gift of a property.\nWrite the articles with at least two members: who runs it, how to sell, how to leave.\nBring the properties into the company, then give shares.\nEvery year: keep the accounts, gather the members, declare the rents.",
+                "lose": "It costs money to create and to have deeds signed, then takes paperwork every year: ask for a quote. Bringing in a property that is owned already can be taxed like a sale. If the company takes over a loan, it pays a tax of {{loanRate}} on what is left to repay: it is often better to keep repaying it yourself. Each member answers for the debts with their own money, and pays tax on their part of the rents even when they do not receive it. For a main home, the reduction of {{homeRate}} on the estate is lost."
+            },
+            "insuranceEarly": {
+                "title": "Pay into life insurance before {{age}}",
+                "text": "Money paid in before the age of {{age}} does not go through the estate. Each person named receives up to {{free}} without tax, all contracts together.",
+                "how": "Open a contract, or add to the one that exists.\nWrite in its clause who receives the money, and which share.\nRead the clause again after a birth, a marriage or a divorce.",
+                "lose": "The money stays available. But heirs can contest payments that are too high for what is owned."
+            },
+            "insuranceLate": {
+                "title": "Pay into life insurance after {{age}}",
+                "text": "After the age of {{age}}, {{free}} of payments stay without tax, shared between everyone named. The gains of the contract do not count in the estate.",
+                "how": "Open a contract, or add to the one that exists.\nWrite in its clause who receives the money, and which share.\nRead the clause again after a birth, a marriage or a divorce.",
+                "lose": "Above {{free}}, the payments are taxed like the rest."
+            },
+            "nameHeirs": {
+                "title": "Name the children on the life insurance too",
+                "text": "A spouse pays nothing, but what they have left is taxed at their own death. Each other person named receives up to {{free}} without tax.",
+                "how": "Write to the insurer to change the clause.\nSay which share each person has.\nKeep a copy of the new clause.",
+                "lose": "The spouse receives less at the first death: check that it is enough."
+            },
+            "splitClause": {
+                "title": "Share life insurance: its use to the spouse, the rest to the children",
+                "text": "With a clause that shares it (démembrée), the spouse uses the money all their life. When they die, the children have it back before anything is shared: it is not taxed a second time. The allowance of {{free}} is shared between them.",
+                "how": "Have the clause written by a notaire: every word counts.\nSend it to the insurer and keep a copy.\nCheck that the spouse will also have money of their own.",
+                "lose": "The spouse can spend all of it: the children would then only have a debt to claim from their estate."
+            },
+            "spouseShare": {
+                "title": "Choose the share of the spouse, without a will",
+                "text": "With children of the couple, the law lets the spouse choose between the use of everything and a quarter outright. This choice changes the tax of both deaths.",
+                "how": "The spouse makes this choice after the death, at the notaire's.",
+                "lose": "It depends on everyone's age and wealth on that day: work it out again from time to time."
+            },
+            "spouseDeed": {
+                "title": "Make a gift between spouses",
+                "text": "This deed leaves the spouse more than the law does: the use of everything, a larger share, or both. It can let them choose what suits them best at the time of the death.",
+                "how": "Sign a gift between spouses at a notaire's, or make a will.\nThe deed can still be cancelled later.",
+                "lose": "The children wait for the second death to have everything."
+            },
+            "civilWill": {
+                "title": "Make a will for a civil partner (Pacs)",
+                "text": "A civil partner (Pacs) inherits nothing without a will. With one, they receive their share without paying tax.",
+                "how": "Write the will by hand, date it and sign it, or make it at a notaire's.\nLeave it with a notaire so that it is found.",
+                "lose": "The children keep the share the law reserves for them. The rest comes to them only if the partner leaves it to them."
+            },
+            "union": {
+                "title": "Marry, or sign a Pacs and make a will",
+                "text": "An unmarried partner inherits nothing without a will, and pays {{rate}} on what they are left. Once married or in a Pacs, they pay nothing.",
+                "how": "Compare marriage and the Pacs with a notaire. This is worked out for a marriage with separate property.\nWith a Pacs, make a will too: the law leaves nothing to the partner.",
+                "lose": "Marriage and the Pacs change other things, such as shared debts and income tax."
+            },
+            "universal": {
+                "title": "Share everything, to protect a spouse",
+                "text": "With universal community and full attribution, everything goes to the survivor at the first death, without tax or sharing. The children inherit at the second one.",
+                "how": "Ask a notaire to change the matrimonial regime, with the agreement of both spouses.\nTell the adult children: they can object.",
+                "lose": "The children wait, and have one tax-free sum left instead of two: the total tax can go up. With children from another union, talk to the notaire first."
+            },
+            "adoption": {
+                "title": "Adopt the partner's child",
+                "text": "Without an adoption, the child of a spouse does not inherit, and what they are left is taxed at {{rate}}. Once adopted, they inherit and pay like a child.",
+                "how": "Ask a notaire to prepare the file. A judge decides.\nA simple adoption keeps the ties with the family of origin.",
+                "lose": "The share of the other children gets smaller. An adoption can be undone only for a serious reason."
+            },
+            "inventory": {
+                "title": "Make an inventory of the furniture",
+                "text": "Without an inventory, furniture counts for {{rate}} of the rest. If it is worth less, an inventory lowers the tax.",
+                "here": "Here, it would count for {{amount}}.",
+                "how": "After the death, ask a notaire or a commissaire de justice for the inventory.\nAttach it to the declaration of the estate.",
+                "lose": "The inventory has a price. The saving shown is a maximum: it supposes furniture without any value."
+            },
+            "business": {
+                "title": "Pass on a business with a Dutreil pact",
+                "text": "If the family commits to keeping the business, {{rate}} of its value is passed on without tax. It has to be kept for {{togetherYears}} years together, then for {{keptYears}} years by each of them. One of those who sign runs it during the shared commitment, then for {{runYears}} years after it is passed on. A company that only manages property does not qualify.",
+                "how": "Talk about it early with a notaire and an accountant.\nSign the commitment before passing it on. If nothing was signed at the death, the heirs have {{months}} months to do it.\nKeep the evidence: the tax office can ask for it.",
+                "lose": "Selling or leaving becomes difficult for several years. If the commitment is not kept, the tax avoided becomes due."
+            },
+            "businessGift": {
+                "title": "Give a business before the age of {{donorAge}}",
+                "text": "The Dutreil pact already lets {{rate}} of the value through without tax. If the business is given before the age of {{donorAge}}, without keeping its use, what is left of the duties falls by another {{giftRate}}.",
+                "how": "Prepare what comes next: who runs it, who owns it, and what to live on.\nSign the pact, then the gift, at a notaire's.\nThe one who gives can pay the tax: it is not one more gift.",
+                "lose": "A gift is final: the business no longer belongs to the one who gives. The commitments of the pact apply too."
+            },
+            "lease": {
+                "title": "Let land on a long lease",
+                "text": "Land let for at least {{leaseYears}} years is exempt for {{rate}} of its value, up to {{limit}} for each person who receives it if they keep it for {{years}} years. The limit rises to {{longLimit}} if they keep it for {{longYears}} years. Above that, {{aboveRate}} stays exempt. GFA and GFV shares follow the same rule.",
+                "how": "Sign the lease at a notaire's.\nIf the tenant is in the family, do it well before: the lease must already have run for some time.\nWrite the commitment to keep the land in the deed of gift or in the declaration of the estate.",
+                "lose": "The land cannot be taken back before the end of the lease. If whoever receives it sells too early, the advantage is lost."
+            },
+            "forest": {
+                "title": "Commit to managing a forest sustainably",
+                "text": "{{rate}} of the value of woods, or of shares in a forestry group, is exempt if the family commits to managing them sustainably for {{years}} years. This is decided before a gift, or after the death.",
+                "how": "Ask the local land authority (direction départementale des territoires) for the certificate: it is free.\nCommit in writing to following a recognised management plan.\nAttach both to the gift or to the declaration of the estate.",
+                "lose": "If the commitment is not kept, the tax avoided becomes due."
+            },
+            "payLater": {
+                "title": "Pay the duties in several times",
+                "text": "The heirs can spread the tax over {{years}} year, or over {{longYears}} years if at least {{shareRate}} of the estate is hard to sell: property, works of art, a business. This sometimes avoids selling a home.",
+                "here": "Here: {{count}} payments of about {{each}}, without the interest.",
+                "how": "Agree on it with all the heirs.\nAsk for it with the declaration of the estate.\nOffer a security, for example a mortgage.",
+                "lose": "The tax does not go down, and interest is added."
+            },
+            "giveUp": {
+                "title": "Refuse an inheritance and leave it to your children",
+                "text": "Someone who refuses is treated as if they had never inherited. Their children take their place, and share their part and their tax-free sum.",
+                "how": "Decide after the death, before accepting anything.\nFile the renunciation form with the court, or sign it at a notaire's.",
+                "lose": "The choice covers the whole estate: nothing can be kept."
+            },
+            "annual": {
+                "title": "Give a little every year",
+                "text": "Each person can give {{yearly}} a year without it counting, plus what was left of the year before. Small gifts, up to {{small}} per person, do not count either. For a wedding, the limit is {{wedding}} for a child and {{weddingGrandchild}} for a grandchild.",
+                "how": "Give before the end of the tax year, on 5 April.\nChoose money rather than investments that have gained: a gift counts as a sale, and their gain is taxed (Capital Gains Tax).\nWrite down the date, the amount and the name of the person.\nDo it again every year.",
+                "lose": "A gift is final: keep enough to live on and to pay for the unexpected."
+            },
+            "sevenYears": {
+                "title": "Give more, and early enough",
+                "text": "A gift made more than {{years}} years before the death no longer counts. The earlier it is made, the safer the saving.",
+                "how": "Give money first. A gift of investments counts as a sale: the app adds the tax on their gain (Capital Gains Tax).\nDo not stay in a home that you give: it would still count.\nWrite down the date, the amount and the name of the person.",
+                "lose": "A gift is final. If the death comes sooner, it still counts, in part or in full."
+            },
+            "letGift": {
+                "title": "Give a property to let",
+                "text": "A property to let given more than {{years}} years before the death no longer counts. Its rents must go to whoever receives it: if the giver keeps them, the property always counts.",
+                "here": "Here, its gain of {{gain}} is taxed as soon as it is given, as for a sale (Capital Gains Tax).",
+                "unknown": "Its gain since it was bought is missing: the tax on that gain is not counted here. Add it in the step “What is owned”.",
+                "how": "Have the property valued, and ask a solicitor for a quote for the deed.\nIf there is still a mortgage, ask the lender to agree: the app counts that whoever receives the property takes it on. They can then owe Stamp Duty Land Tax, which the app does not count.\nReport the gain and pay the tax within {{days}} days. It can be paid in {{instalmentYears}} parts, one a year, with interest: ask HMRC before it is due.",
+                "lose": "A gift is final, and the rents go with the property: enough to live on must be kept. The tax on the gain is paid now, although a death wipes it out. If the death comes sooner, the gift still counts, in part or in full."
+            },
+            "keepGains": {
+                "title": "Keep what has gained a lot, and give money instead",
+                "text": "Giving investments, cryptocurrencies or a property to let counts as a sale: their gain is taxed. At a death, that gain is never taxed, and whoever receives starts from the value of that day.",
+                "here": "Here, a gain of {{gain}} would never be taxed.",
+                "how": "Give the money of the accounts first.\nKeep what has gained the most. Gifts to a spouse, a civil partner or a charity are not taxed.\nCompare with Inheritance Tax: if these investments weigh a lot, giving early can cost less.",
+                "lose": "These investments stay in the estate, and their value can fall."
+            },
+            "isaSpouse": {
+                "title": "Leave an ISA to a spouse or civil partner",
+                "text": "They receive it without Inheritance Tax, and can pay as much into their own ISA, on top of their limit for the year. The ISA stays free of tax on gains for up to {{years}} years after the death.",
+                "here": "Here, {{amount}} could stay in an ISA.",
+                "how": "Write in the will who receives the ISA.\nAfter the death, ask the provider for the right to pay in more (additional permitted subscription).",
+                "lose": "Left to someone else, the ISA counts in the estate and its later gains can be taxed."
+            },
+            "juniorIsa": {
+                "title": "Pay into a child's Junior ISA",
+                "text": "Each child under age can receive {{limit}} a year in a Junior ISA, from all of their family. The gains are not taxed there.",
+                "here": "Here, up to {{amount}} a year for the children under age in the family.",
+                "how": "Ask a parent to open the account: the family can then pay into it.\nPay before the end of the tax year, on 5 April.\nCount this payment in the gifts of the year.",
+                "lose": "The money belongs to the child, and is locked until they come of age. Then they do what they want with it."
+            },
+            "charity": {
+                "title": "Leave {{shareRate}} to a charity",
+                "text": "If the will leaves at least {{shareRate}} of the taxed part to a charity, the rate falls to {{rate}} on the rest.",
+                "here": "With a legacy of {{amount}}, the others would receive {{less}} less.",
+                "complete": "The will already leaves something to a charity. With {{amount}} more, the rate would fall and the others would receive {{more}} more.",
+                "how": "Write a share in the will rather than a sum: it will follow the value of the estate.\nFor a couple, it is often the will of the last of the two that counts.",
+                "lose": "A will that is changed has to be signed again in front of witnesses."
+            },
+            "home": {
+                "title": "Leave the home to children or grandchildren",
+                "text": "A home left to children or grandchildren has a tax-free band of its own, up to {{band}}.",
+                "here": "Today, the will leaves it to someone else.",
+                "how": "Write in the will who receives the home.\nLeave something else to another person, if needed.",
+                "lose": "Only children, grandchildren and their descendants give a right to this band: not a nephew, nor a friend."
+            },
+            "downsizing": {
+                "title": "Claim the band of a home that was sold or given",
+                "text": "A home sold, given or replaced by a smaller one since {{date}} can still give a right to the band of a home, up to {{band}}, if children or grandchildren inherit.",
+                "here": "Here, the tax would fall by {{most}} at most.",
+                "how": "Find the date and the price of the sale.\nClaim it within {{years}} years of the death, with the report.\nOnly one home counts: choose the one that saves the most.",
+                "lose": "It is not automatic: without a claim, this band is lost."
+            },
+            "ukBusiness": {
+                "title": "Keep a business, farmland or AIM shares",
+                "text": "A business or land owned for at least {{years}} years is passed on without tax up to {{cap}}. Above that, {{aboveRate}} of the value stays exempt, as for AIM shares. It takes {{landYears}} years for land that someone else farms.",
+                "here": "Here, keeping them avoids {{saved}} of tax.",
+                "how": "Keep the evidence of the purchase date and of the activity.\nCheck that the business does not mostly manage investments or property.\nSee an accountant before selling, letting or stopping.",
+                "lose": "Selling before the death loses the relief: the money received is taxed like the rest. Keeping them only for the tax is risky if their value falls."
+            },
+            "lossRelief": {
+                "title": "Correct the value of what is sold at a loss",
+                "text": "If the family sells for less than on the day of the death, the tax can be worked out again on the sale price: listed shares or funds sold within {{months}} months, a home or land usually within {{years}} years. Cryptocurrencies do not qualify.",
+                "here": "An example: sold for a tenth less, the tax would fall by {{saved}}.",
+                "how": "Write down each sale and its price: those with a gain count too.\nFill in form IHT35 for shares, IHT38 for land and property.",
+                "lose": "Selling too fast can cost more than the tax won back."
+            },
+            "ukUnion": {
+                "title": "Marry or form a civil partnership",
+                "text": "What a spouse or a civil partner receives is not taxed, and the unused tax-free band passes to the survivor. An unmarried couple has neither of these rights.",
+                "how": "Make a new will straight after: in England and Wales, a marriage cancels the one before.",
+                "lose": "Marriage changes other things, such as how property is shared after a separation."
+            },
+            "ukWill": {
+                "title": "Write the share of the spouse in a will",
+                "text": "Without a will, the law shares between the spouse and the children. What the spouse receives is not taxed, and the unused tax-free band is added to their own.",
+                "how": "Write or change the will, then sign it in front of two witnesses.\nKeep the papers of the first death: they are needed to claim the unused band at the second.",
+                "lose": "The children wait for the second death, and the survivor can change their own will."
+            },
+            "pensions": {
+                "title": "Prepare pensions: they will count from {{date}}",
+                "text": "From {{date}}, unused pension savings will count in the estate.",
+                "here": "With the same figures, the tax would be {{more}} higher.",
+                "how": "Check who each pension provider would pay.\nLook again at what to spend first: the pension, or the savings.",
+                "lose": "Money taken out of a pension can be taxed as income."
+            },
+            "incomeGifts": {
+                "title": "Make regular gifts out of income",
+                "text": "A regular gift made out of income does not count, whatever the amount. It has to leave enough to live as usual.",
+                "how": "Plan a regular payment, for example every month.\nKeep a record of the income, the spending and the gifts of each year.",
+                "lose": "A gift is final: keep enough to live on and to pay for the unexpected."
+            },
+            "ukInsurance": {
+                "title": "Write life insurance in a trust",
+                "text": "Paid to the estate, life insurance can be taxed. Written in a trust, it goes straight to the people chosen, sooner and outside the estate.",
+                "how": "Ask the insurer how to put the policy in a trust.\nChoose one or two people you trust to run it (trustees).\nDo it early: the policy then has a new owner.",
+                "lose": "The policy can no longer be taken back. If in doubt, ask an adviser."
+            },
+            "tenants": {
+                "title": "Separate the shares of the home (tenants in common)",
+                "text": "A couple who own as “joint tenants” cannot leave their half in a will: it goes to the survivor. As “tenants in common”, each leaves their share to whoever they want.",
+                "how": "Check how the home is owned.\nSend the SEV form to HM Land Registry: it is free.\nThen write a will: without one, the law decides.",
+                "lose": "The survivor can end up owning the home with someone else."
+            },
+            "variation": {
+                "title": "Change an inheritance after the death",
+                "text": "Within {{years}} years of a death, someone who inherits can pass their share to somebody else, for example their children, as if the will had said so.",
+                "how": "Get the agreement of everyone who would receive less.\nHave the deed of variation written by a solicitor.\nIf more tax is due, send a copy to HMRC within {{months}} months.",
+                "lose": "The one who passes their share on does not get it back."
+            },
+            "trust": {
+                "title": "Put money in a trust",
+                "text": "A trust keeps money or property for someone, with written rules. It is mostly used to protect a child or a vulnerable person.",
+                "how": "Ask a solicitor which kind of trust fits: the tax changes from one to another.\nChoose people you trust to run it (trustees).\nPlan for its management and its returns over the years.",
+                "lose": "Many trusts pay tax on the way in, then at regular intervals, then on the way out. What is put in it no longer belongs to the one who gives."
+            },
+            "familyCompany": {
+                "title": "Create a family company",
+                "text": "A company can hold investments or properties to let. The parents run it and give shares, which count as gifts. It is the equivalent of the French SCI, but seldom worth it for properties that are owned already.",
+                "how": "First compare it with a plain gift: that often costs less.\nAsk a solicitor and an accountant for a quote.\nCreate the company, then give shares.",
+                "lose": "Bringing in a property that is owned already can cost two taxes: Stamp Duty Land Tax on its market value, and Capital Gains Tax on the gain. The company then pays its own tax and files its accounts every year."
+            }
+        }
+    },
+    "after": {
+        "by": "By {{date}} at the latest",
+        "passed": "This date has passed: {{date}}",
+        "items": {
+            "frRegister": {
+                "title": "Report the death to the town hall",
+                "when": "As soon as possible",
+                "text": "In a hospital or a care home, the staff do it. At home, a health professional first writes the death certificate, then a relative goes to the town hall of the place of the death. Ask for several copies of the record: most of the steps below need one."
+            },
+            "frTell": {
+                "title": "Tell the bank, the employer and the pension funds",
+                "when": "In the first days",
+                "text": "No service tells everyone. Write to the bank, the employer, the pension funds, health insurance, the family benefits office and the top-up insurer. The bank freezes accounts in one name. A joint account stays open, but one half belongs to the heirs."
+            },
+            "frFuneral": {
+                "title": "Arrange the funeral",
+                "when": "Within {{days}} days",
+                "text": "Look first for what the person wanted: a will, a letter, a funeral plan. The heirs share the cost, even those who refuse the estate."
+            },
+            "frHomeInsurer": {
+                "title": "Tell the home insurer",
+                "when": "Within {{days}} days",
+                "text": "The contract carries on for the heirs: the home stays insured. They can then keep it or end it."
+            },
+            "frNotaire": {
+                "title": "Choose a notary",
+                "when": "In the first weeks",
+                "text": "One is required for a home, a will or a gift between spouses, and as soon as the estate is worth more than a few thousand euros. The notary lists the heirs, what was owned and what was owed, then prepares the declaration."
+            },
+            "frContracts": {
+                "title": "Look for life insurance",
+                "when": "With the record of the death",
+                "text": "A contract can exist without the family knowing. Agira asks every insurer, free of charge. The insurer only answers the person who is to receive the money."
+            },
+            "frSalarySavings": {
+                "title": "Unlock savings held through an employer",
+                "when": "Within {{months}} months",
+                "text": "The money of a company savings plan (PEE, group PER) can be unlocked as soon as the death. Asked for within {{months}} months, it comes without tax on the gains. A payslip or a letter from the manager helps to find it."
+            },
+            "coins": {
+                "title": "Find the cryptocurrencies",
+                "when": "Before valuing the estate",
+                "text": "Look for a list, emails from platforms, an app on the phone or a small device like a USB stick. Ask each platform for the value on the day of the death. Never give the keys to someone who offers to help: it is a common scam."
+            },
+            "frPension": {
+                "title": "Claim the survivor’s pension",
+                "when": "From the age of {{age}}",
+                "text": "The spouse who remains, and a former spouse too, can have a part of the pension of the person who died, depending on their income. It does not come by itself: it has to be claimed. Each pension fund has its own conditions."
+            },
+            "frDeclare": {
+                "title": "Declare the estate and pay the tax",
+                "when": "Within {{months}} months",
+                "text": "It is {{abroadMonths}} months after a death abroad. The tax is paid at the same time. Late, it grows by {{interestRate}} a month, then by {{penaltyRate}} more after {{lateMonths}} months. Under {{family}} for the spouse, children and parents, or {{others}} for others, there is nothing to declare if every gift was."
+            },
+            "frInstalments": {
+                "title": "Ask to pay the tax in several times",
+                "when": "With the declaration",
+                "text": "The duties can be paid in {{count}} payments of about {{each}}, plus interest, if all the heirs agree. The tax office asks for a security, for example a mortgage."
+            },
+            "frAnswer": {
+                "title": "Accept or refuse the estate",
+                "when": "Nothing required before {{months}} months",
+                "text": "An heir can accept, refuse, or accept without paying more debts than they receive. After that, a creditor or another heir can demand an answer: without one within {{answerMonths}} months, the estate is accepted, with all of its debts. If nobody asks, it is refused after {{years}} years."
+            },
+            "frIncome": {
+                "title": "Declare the last income",
+                "when": "The following year",
+                "text": "The heirs declare the income from 1 January to the day of the death, on the usual tax return. A couple who were married or in a civil partnership have two returns: one for both until the death, then one for the person who remains."
+            },
+            "ukRegister": {
+                "title": "Register the death",
+                "when": "Within {{days}} days",
+                "text": "In England and Wales, a medical examiner first agrees that it can be registered: the days are counted from there, weekends included. The register office gives the document for the burial or cremation. Ask for several copies of the death certificate."
+            },
+            "ukTellOnce": {
+                "title": "Use Tell Us Once",
+                "when": "Once the death is registered",
+                "text": "The register office gives a number, valid for {{days}} days. With it, one form tells most of the government. The service does not exist in Northern Ireland. The bank, the employer and private pension providers are told one by one."
+            },
+            "ukFuneral": {
+                "title": "Arrange the funeral",
+                "when": "With the document of the register office",
+                "text": "Look first for what the person wanted: a will, a letter, a prepaid plan. That plan, an insurance policy or the money of the estate can pay for the funeral."
+            },
+            "ukSupport": {
+                "title": "Claim help for the partner",
+                "when": "Within {{months}} months to have all of it",
+                "text": "Under State Pension age, a partner can have Bereavement Support Payment, whatever they earn. Without a marriage or a civil partnership, they need a child at home or to be pregnant. Claimed later, the help is smaller."
+            },
+            "ukValue": {
+                "title": "Find the will and value the estate",
+                "when": "In the first weeks",
+                "text": "The will names the people in charge of the estate, the executors. Without a will, it is the closest relative. They need the list of what was owned, what was owed, and the gifts of the last {{years}} years."
+            },
+            "ukPay": {
+                "title": "Pay the Inheritance Tax",
+                "when": "Within {{months}} months, to the end of the month",
+                "text": "Ask HMRC for a payment reference a few weeks before. Interest is added after the date. For a home or a business, the tax can be paid once a year, over {{years}} years at most. The bank of the person who died can pay it directly."
+            },
+            "ukReport": {
+                "title": "Report the estate to HMRC",
+                "when": "Within {{months}} months",
+                "text": "If there is tax, form IHT400 has to be sent before asking for probate. Many estates without tax, called excepted estates, do not need it: their value goes in the probate application."
+            },
+            "ukBand": {
+                "title": "Claim the threshold the first spouse did not use",
+                "when": "Within {{years}} years",
+                "text": "It is added to the one of this estate, so a smaller part is taxed. The claim goes with the report, and needs the papers of the first death."
+            },
+            "ukProbate": {
+                "title": "Apply for probate",
+                "when": "Once the estate is valued",
+                "text": "It is the right to deal with what the person owned. The executors apply, or the closest relative without a will. It is not always needed, for example with savings only, or with things owned by two. Scotland and Northern Ireland have their own procedure."
+            },
+            "ukSharesLoss": {
+                "title": "Shares sold at a loss? Ask for a correction",
+                "when": "For sales made within {{months}} months",
+                "text": "If listed shares or funds are sold for less than on the day of the death, form IHT35 lets the tax be paid on the sale price. Every sale counts, those with a gain too."
+            },
+            "ukLandLoss": {
+                "title": "A home sold at a loss? Ask for a correction",
+                "when": "Usually, for sales made within {{years}} years",
+                "text": "If a home or land is sold for less than on the day of the death, form IHT38 lets the tax be paid on the sale price."
+            },
+            "ukKeep": {
+                "title": "Keep the papers of this estate",
+                "when": "Until the second death",
+                "text": "What the person did not use of their thresholds can be added to those of their spouse or civil partner. The will, the values and the forms will be asked for then."
+            }
+        }
+    },
+    "figures": {
+        "owned": "What is owned",
+        "homeReduction": "Main home, reduced by {{rate}}",
+        "movables": "Furniture, flat rate of {{rate}}",
+        "debts": "Debts",
+        "funeral": "Funeral costs",
+        "taxed": "Tax base",
+        "outside": "Paid outside the estate",
+        "pensions": "Pensions that count",
+        "relief": "Exempt part (business, land…)",
+        "toPartner": "Left to the partner, without tax",
+        "toCharity": "Left to charities, without tax",
+        "homeBand": "Threshold for a home left to children",
+        "threshold": "Tax-free threshold",
+        "taxedAt": "Taxed at {{rate}}",
+        "gifts": "Recent gifts that still count"
+    },
+    "received": {
+        "full": "Outright",
+        "usufruct": "The use of things (usufruct)",
+        "bare": "Things without their use (bare ownership)",
+        "legacy": "By a will",
+        "lifeInsurance": "Life insurance",
+        "insuranceUse": "The use of the life insurance (usufruct)",
+        "insuranceBare": "The life insurance without its use (bare ownership)",
+        "pension": "Pension",
+        "joint": "Things owned together"
+    },
+    "calc": {
+        "base": "Share that counts for the tax",
+        "farmlandAbove": "Land above {{limit}}, less exempt",
+        "lateContributions": "Life insurance: late payments",
+        "lateAllowance": "Allowance on these payments",
+        "allowance": "Allowance",
+        "ownAllowance": "Personal allowance",
+        "disabledAllowance": "Disability allowance",
+        "taxable": "Taxable amount",
+        "duty": "Inheritance duties",
+        "insurance": "Life insurance and PER, apart",
+        "insuranceAllowance": "Life insurance allowance",
+        "insuranceTaxable": "Taxable life insurance",
+        "insuranceDuty": "Levy on life insurance",
+        "estateTax": "Their part of the tax, at {{rate}}",
+        "giftTaxed": "Gift of {{date}}, above the threshold",
+        "giftTax": "Tax on this gift, at {{rate}}"
+    },
+    "exempt": {
+        "partner": "No tax between spouses or civil partners.",
+        "charity": "No tax for a recognised charity.",
+        "sibling": "No tax: this brother or sister lived with the person."
+    },
+    "notes": {
+        "legaciesReduced": "The legacies are above what can be left freely ({{free}}): they are reduced.",
+        "partnerNothing": "The partner receives nothing without a will: the law gives them no share.",
+        "deedNeeded": "This choice for the spouse needs a will, or a deed between spouses signed with a notaire.",
+        "willNeeded": "This choice needs a will.",
+        "partnerBirthDateMissing": "Add the partner's date of birth: the value of the use of things depends on their age.",
+        "siblingsReturn": "Half of what came from the parents of the person who died can go back to their brothers and sisters. It is not worked out here.",
+        "noHeir": "Nobody is entered to receive the estate. Add the family, or a legacy.",
+        "relativesByDegree": "Among distant relatives, only the closest inherit. Here the share is divided between all of them.",
+        "debtsExceed": "The debts are above what is owned. The heirs can refuse the estate.",
+        "stepChildren": "The partner's children receive nothing without an adoption or a will.",
+        "birthDateMissing": "Add the date of birth: the rules of life insurance change at {{age}}.",
+        "reliefDebts": "Some of the debts do not come off, because they are owed on things that are partly exempt.",
+        "reliefUnknown": "The app does not have the rules of this year for businesses, land and forests: they are counted in full.",
+        "planCloses": "The PEA closes at the death: about {{amount}} of social levies would be due on its gain. They do not come off here.",
+        "pensionAccount": "The PER held as a securities account is counted in the estate. To be confirmed with a notaire.",
+        "noDeclaration": "Below {{threshold}}, there is no estate return to file if every gift was declared.",
+        "usufructEnds": "The use of things ends with this death. Their owners then have them in full, without tax.",
+        "regionLaw": "Without a will, Scotland and Northern Ireland have their own rules. Enter the shares in the wishes.",
+        "jointPasses": "What the couple owns jointly goes straight to the survivor.",
+        "ownedInShares": "A property owned in shares follows the will. Check on the deeds how it is owned.",
+        "homeBandTapered": "Above {{above}}, the threshold for the home goes down.",
+        "charityRate": "The share left to charities brings the rate down to {{rate}}.",
+        "reliefCap": "The relief for businesses and land is full up to {{cap}}, partial above.",
+        "pensionsWillCount": "From {{date}}, unused pensions will count in the estate.",
+        "taxShared": "The estate pays the tax. It is divided here by what each person receives."
+    },
+    "pdf": {
+        "title": "Inheritance estimate · {{country}}",
+        "day": "Worked out for a death on {{date}}",
+        "today": "Worked out for a death today, {{date}}",
+        "details": "Details",
+        "line": "{{label}}: {{value}}",
+        "footer": {
+            "FR": "Estimate. A notaire confirms it before any decision.",
+            "UK": "Estimate. A solicitor confirms it before any decision."
+        }
+    },
+    "errors": {
+        "invalid_amount": "An amount is not valid.",
+        "invalid_date": "A date is not valid.",
+        "invalid_choice": "A choice is not valid.",
+        "invalid_shares": "The shares must add up to 100.",
+        "missing_name": "Enter a first name.",
+        "missing_person": "Choose a person.",
+        "missing_asset": "Choose one of the things owned.",
+        "too_many": "There are too many lines.",
+        "not_saved": "This change could not be saved."
+    }
+}

@@ -21,7 +21,8 @@
         "updatePassword": "Update Password",
         "saveProfile": "Save Profile",
         "browse": "Browse...",
-        "read": "Read"
+        "read": "Read",
+        "copy": "Copy"
     },
     "fees": "Fees",
     "close": "Close",

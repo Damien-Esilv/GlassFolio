@@ -44,7 +44,7 @@ export interface AIToolDefinition<TParams = Record<string, unknown>, TResult = u
    */
   requiresConfirmation?: boolean;
   /** The parameters in words, for the approval card: names instead of ids. Shows every parameter; absent: shown as they are. */
-  preview?: (params: Record<string, unknown>, context?: AIExecutionContext) => AIParameterSummary[];
+  preview?: (params: Record<string, unknown>, context?: AIExecutionContext) => AIParameterSummary[] | Promise<AIParameterSummary[]>;
   execute: (params: TParams, context?: AIExecutionContext) => Promise<TResult>;
 }
 

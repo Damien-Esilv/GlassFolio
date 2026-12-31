@@ -57,6 +57,10 @@ export interface StatementSegment {
   minor: boolean;
 }
 
+/** Nothing owed, or less than the smallest unit shown, has no minus sign: « -0 € » would say there is something. */
+const amountFormat = (locale: string, currency: string, options: Intl.NumberFormatOptions): Intl.NumberFormat =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency, signDisplay: 'negative', ...options });
+
 const MINOR_PARTS = new Set<Intl.NumberFormatPartTypes>(['currency', 'decimal', 'fraction']);
 
 /**
@@ -72,7 +76,7 @@ export function formatCurrencySegments(
 ): StatementSegment[] {
   let parts: Intl.NumberFormatPart[];
   try {
-    parts = new Intl.NumberFormat(locale, { style: 'currency', currency: currency.toUpperCase(), ...options }).formatToParts(value);
+    parts = amountFormat(locale, currency.toUpperCase(), options).formatToParts(value);
   } catch {
     return [{ text: formatCurrency(value, currency, locale, options), minor: false }];
   }
@@ -97,11 +101,7 @@ export function formatCurrency(
   
   // For known ISO currencies, use standard Intl.NumberFormat
   try {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: upperCurrency,
-      ...options,
-    }).format(value);
+    return amountFormat(locale, upperCurrency, options).format(value);
   } catch {
     // Fallback if Intl doesn't support the code (e.g. some crypto symbols or custom currencies)
     const symbol = CURRENCY_SYMBOLS[upperCurrency] || upperCurrency;

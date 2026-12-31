@@ -251,3 +251,94 @@ describe('household, credits and high-income rules (TGLA-377)', () => {
         }
     });
 });
+
+describe('gifts and estates (TGLA-429)', () => {
+    type Fr = Extract<RegistryEntry, { countryCode: 'FR' }>;
+    type Uk = Extract<RegistryEntry, { countryCode: 'UK' }>;
+    const FR_YEARS = ['2024', '2025', '2026'];
+    const UK_YEARS = ['2024-25', '2025-26', '2026-27'];
+    const fr = (year: string): Fr => read(`FR-${year}.json`) as Fr;
+    const uk = (year: string): Uk => read(`UK-${year}.json`) as Uk;
+
+    it.each(FR_YEARS)('France %s: what a usufruct is worth at each age (CGI, art. 669)', year => {
+        const { byAge } = fr(year).params.usufruct;
+        expect(byAge.unit).toBe('years');
+        expect(byAge.value.map(({ from, rate }) => [from, rate])).toEqual([[0, 0.9], [21, 0.8], [31, 0.7], [41, 0.6], [51, 0.5], [61, 0.4], [71, 0.3], [81, 0.2], [91, 0.1]]);
+    });
+
+    it.each(FR_YEARS)('France %s: what is taken off an estate before the duties', year => {
+        expect(fr(year).params.estates).toMatchObject({
+            mainResidenceReduction: { value: 0.2 }, movablesFlatRate: { value: 0.05 }, funeralCosts: { value: 1500 },
+            siblingLivedTogether: { value: 5, unit: 'years' }, siblingOlderThan: { value: 50, unit: 'years' },
+            declaredWithinAbroad: { value: 12, unit: 'months' }, lateInterestMonthly: { value: 0.002 }, latePenalty: { value: 0.1 },
+        });
+    });
+
+    it.each(FR_YEARS)('France %s: the shares the law gives, and those it reserves, as exact fractions', year => {
+        const shares = Object.fromEntries(Object.entries(fr(year).params.heirs).map(([key, { numerator, denominator }]) => [key, `${numerator}/${denominator}`]));
+        expect(shares).toEqual({
+            spouseWithChildren: '1/4', eachParent: '1/4', reservedOneChild: '1/2', reservedTwoChildren: '2/3', reservedMoreChildren: '3/4', reservedSpouse: '1/4',
+        });
+    });
+
+    it('France 2026: what a family business, leased land and managed woods take off, and how long they are kept (CGI, art. 787 B to 793 bis)', () => {
+        expect(fr('2026').params.reliefs).toMatchObject({
+            business: { value: 0.75 }, businessTogether: { value: 2, unit: 'years' }, businessKept: { value: 6, unit: 'years' }, businessRun: { value: 3, unit: 'years' }, businessSignedWithin: { value: 6, unit: 'months' },
+            businessGift: { value: 0.5 }, businessGiftBeforeAge: { value: 70, unit: 'years' },
+            farmland: { value: 0.75 }, farmlandLimit: { value: 600_000 }, farmlandLongLimit: { value: 20_000_000 }, farmlandAbove: { value: 0.5 },
+            farmlandKept: { value: 5, unit: 'years' }, farmlandKeptLonger: { value: 18, unit: 'years' }, farmlandLease: { value: 18, unit: 'years' },
+            woodland: { numerator: 3, denominator: 4 }, woodlandManaged: { value: 30, unit: 'years' },
+        });
+        // Longer commitments and higher limits came with the budgets of 2025 and 2026: earlier years had other rules
+        for (const year of ['2024', '2025']) expect(fr(year).params.reliefs).toBeUndefined();
+    });
+
+    it('France 2026: what a notaire takes for a gift of money or securities, taxes included', () => {
+        expect(fr('2026').params.notary?.givenMoney.value.map(({ from, rate }) => [from, rate])).toEqual([[0, 0.02786], [6500, 0.01149], [17_000, 0.00767], [60_000, 0.00575]]);
+    });
+
+    it.each(FR_YEARS)('France %s: what heirs pay in parts, and the savings of a company they ask for', year => {
+        expect(fr(year).params.afterDeath).toMatchObject({
+            instalmentsWithin: { value: 1, unit: 'years' }, hardToSellShare: { value: 0.5 }, hardToSellWithin: { value: 3, unit: 'years' }, companySavingsWithin: { value: 6, unit: 'months' },
+        });
+    });
+
+    it.each(UK_YEARS)('United Kingdom %s: what a child is given in an account of theirs, how long an ISA outlives its owner, and what is sold at a loss', year => {
+        const { isa, estates, afterDeath } = uk(year).params;
+        expect(isa).toMatchObject({ juniorAllowance: { value: 9000 }, keptAfterDeath: { value: 3, unit: 'years' } });
+        expect(estates).toMatchObject({ reliefHeldFor: { value: 2, unit: 'years' }, letLandHeldFor: { value: 7, unit: 'years' } });
+        expect(afterDeath).toMatchObject({ sharesLossWithin: { value: 12, unit: 'months' }, landLossWithin: { value: 3, unit: 'years' } });
+    });
+
+    it.each(UK_YEARS)('United Kingdom %s: the home band, the exempt gifts, the taper and the charity rate', year => {
+        const { estates } = uk(year).params;
+        expect(estates).toMatchObject({
+            residenceBand: { value: 175_000 }, residenceTaperAbove: { value: 2_000_000 }, residenceTaperRate: { value: 0.5 },
+            charityRate: { value: 0.36 }, charityShare: { value: 0.1 }, annualExemption: { value: 3000 }, annualCarryForward: { value: 1, unit: 'years' },
+            smallGift: { value: 250 }, weddingChild: { value: 5000 }, weddingGrandchild: { value: 2500 }, weddingOther: { value: 1000 },
+            spouseLegacy: { value: 322_000 }, payWithin: { value: 6, unit: 'months' }, reportWithin: { value: 12, unit: 'months' },
+        });
+        expect(estates.giftTaper.unit).toBe('years');
+        expect(estates.giftTaper.value.map(({ from, rate }) => [from, rate])).toEqual([[0, 0.4], [3, 0.32], [4, 0.24], [5, 0.16], [6, 0.08], [7, 0]]);
+    });
+
+    it('United Kingdom: business and farm reliefs are capped from 6 April 2026 only, and AIM shares halved', () => {
+        for (const year of ['2024-25', '2025-26']) {
+            expect(uk(year).params.estates.fullReliefCap).toBeUndefined();
+            expect(uk(year).params.estates.marketSharesRelief.value).toBe(1);
+        }
+        expect(uk('2026-27').params.estates).toMatchObject({ fullReliefCap: { value: 2_500_000 }, reliefAboveCap: { value: 0.5 }, marketSharesRelief: { value: 0.5 } });
+    });
+
+    it('United Kingdom: unused pensions join the estate from 6 April 2027', () => {
+        for (const year of UK_YEARS) expect(uk(year).params.estates.pensionsCount).toMatchObject({ kind: 'period', start: '2027-04-06' });
+    });
+
+    it('refuses a period that ends before it starts', () => {
+        const entry = clone(uk('2026-27'));
+        entry.params.estates.pensionsCount.end = '2027-04-05';
+        expect(RegistryEntrySchema.safeParse(entry).success).toBe(false);
+        entry.params.estates.pensionsCount.end = '2028-04-05';
+        expect(RegistryEntrySchema.safeParse(entry).success).toBe(true);
+    });
+});

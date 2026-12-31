@@ -2,9 +2,10 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
-import { ArrowRight, ClipboardCheck, FileText, Lightbulb, BookOpen, AlertTriangle, TrendingUp, TrendingDown, Receipt, ShieldCheck, MapPin } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, FileText, Lightbulb, BookOpen, AlertTriangle, TrendingUp, TrendingDown, Receipt, ScrollText, ShieldCheck, MapPin } from 'lucide-react';
 import { STAGGER_DELAY_MS } from '../constants/animations';
 import { getJurisdiction } from '../services/tax/jurisdictions';
+import { ProfileRequired } from '../components/tax/ProfileRequired';
 import { TaxRegistryBadge } from '../components/tax/TaxRegistryBadge';
 import { TaxYearPicker } from '../components/tax/TaxYearPicker';
 import { RemindersCard } from '../components/tax/RemindersCard';
@@ -33,6 +34,7 @@ const TaxHub: React.FC = () => {
         { id: 'prepare', icon: ClipboardCheck, titleKey: 'tax:hub.cards.prepare.title', descKey: `tax:hub.cards.prepare.desc.${jurisdiction ?? 'FR'}`, route: `/tax/prepare${yearQuery}` },
         { id: 'declaration', icon: FileText, titleKey: 'tax:hub.cards.declaration.title', descKey: `tax:hub.cards.declaration.desc.${jurisdiction ?? 'FR'}`, route: `/tax/declaration${yearQuery}` },
         { id: 'optimization', icon: Lightbulb, titleKey: 'tax:hub.cards.optimization.title', descKey: `tax:hub.cards.optimization.desc.${jurisdiction ?? 'FR'}`, route: `/tax/optimization${yearQuery}` },
+        { id: 'estate', icon: ScrollText, titleKey: 'tax:hub.cards.estate.title', descKey: `tax:hub.cards.estate.desc.${jurisdiction ?? 'FR'}`, route: '/tax/estate' },
         { id: 'guide', icon: BookOpen, titleKey: 'tax:hub.cards.guide.title', descKey: `tax:hub.cards.guide.desc.${jurisdiction ?? 'FR'}`, route: '/tax/guide' },
     ];
 
@@ -74,15 +76,7 @@ const TaxHub: React.FC = () => {
                 </div>
             </div>
 
-            {!jurisdiction && (
-                <div className="animate-slide-in-left rounded-xl bg-brand/10 border border-brand/30 p-4 flex flex-col sm:flex-row sm:items-center gap-3" style={{ animationDelay: `${STAGGER_DELAY_MS}ms` }}>
-                    <div className="flex-1">
-                        <h2 className="text-sm font-semibold text-primary mb-1">{t('tax:hub.profileRequired')}</h2>
-                        <p className="text-xs text-secondary">{t('tax:hub.profileRequiredDesc')}</p>
-                    </div>
-                    <Button size="sm" onClick={() => navigate('/settings?tab=fiscal')}>{t('tax:hub.goToSettings')}</Button>
-                </div>
-            )}
+            {!jurisdiction && <ProfileRequired />}
 
             {jurisdiction && profile && <RemindersCard profile={profile} currency={getJurisdiction(jurisdiction).currency} />}
 
@@ -115,7 +109,7 @@ const TaxHub: React.FC = () => {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {cards.map((card, idx) => {
                     const IconComponent = card.icon;
                     return (

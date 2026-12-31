@@ -99,7 +99,8 @@ function valueFor(param: RegistryParam, { value, bands = [], periods = [] }: Rat
     case 'brackets': return bands.length > 0 ? bands.map(({ startsAt, rate }, index) => ({ from: startsAt, to: bands[index + 1]?.startsAt ?? null, rate })) : null;
     case 'schedule': return periods.length > 0 ? periods.map(({ startsOn, value: rate }) => ({ from: startsOn, rate })) : null;
     case 'amountSchedule': return periods.length > 0 ? periods.map(({ startsOn, value: amount }) => ({ from: startsOn, amount })) : null;
-    case 'ratio': return null;
+    case 'ratio':
+    case 'period': return null;
   }
 }
 

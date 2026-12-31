@@ -130,7 +130,7 @@ describe('approvals', () => {
   });
 
   it('reports a change the tool refused as failed, not as saved', async () => {
-    const proposal = guardrailsService.createPendingAction('record_transaction', 'record_transaction',
+    const proposal = await guardrailsService.createPendingAction('record_transaction', 'record_transaction',
       { instrument: 'Apple', symbol: 'AAPL', type: 'Buy', amount: -5, price: 100 }, {});
 
     const result = await aiService.approveAction(proposal.id, { language: 'en' });
@@ -144,7 +144,7 @@ describe('approvals', () => {
   it('runs an approved change once, even on a double click, and cannot reject it midway', async () => {
     const execute = vi.fn(async () => { await new Promise(r => setTimeout(r, 10)); return { success: true }; });
     vi.spyOn(aiToolRegistry, 'getTool').mockReturnValue({ ...recordTransactionTool, execute } as never);
-    const proposal = guardrailsService.createPendingAction('record_transaction', 'record_transaction', {}, {});
+    const proposal = await guardrailsService.createPendingAction('record_transaction', 'record_transaction', {}, {});
 
     const first = guardrailsService.approveAction(proposal.id);
     await expect(guardrailsService.approveAction(proposal.id)).rejects.toThrow(/executing/);
@@ -156,7 +156,7 @@ describe('approvals', () => {
   });
 
   it('declines a card approved after read-only mode was switched on', async () => {
-    const proposal = guardrailsService.createPendingAction('record_transaction', 'record_transaction', {}, {});
+    const proposal = await guardrailsService.createPendingAction('record_transaction', 'record_transaction', {}, {});
     aiSettingsService.saveSettings({ executionMode: 'read_only' });
 
     const result = await aiService.approveAction(proposal.id, { language: 'en' });

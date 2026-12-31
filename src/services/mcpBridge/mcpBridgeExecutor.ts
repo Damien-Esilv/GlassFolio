@@ -7,7 +7,7 @@ import type { ApprovalDecision } from './mcpApprovalStore';
 export interface McpExecutorDeps {
   getTool: (name: string) => AIToolDefinition | undefined;
   executeTool: (name: string, args: Record<string, unknown>, context: AIExecutionContext) => Promise<unknown>;
-  createPendingAction: (toolName: string, type: string, params: Record<string, unknown>, preview: Record<string, unknown>) => PendingActionProposal;
+  createPendingAction: (toolName: string, type: string, params: Record<string, unknown>, preview: Record<string, unknown>) => Promise<PendingActionProposal>;
   approveAction: (id: string, context: AIExecutionContext) => Promise<PendingActionProposal>;
   rejectAction: (id: string) => PendingActionProposal;
   getPendingAction: (id: string) => PendingActionProposal | undefined;
@@ -51,7 +51,9 @@ export function createMcpBridgeExecutor(deps: McpExecutorDeps) {
       }
     }
     if (policy === 'block') return fail(READ_ONLY);
-    const proposal = deps.createPendingAction(call.name, call.name, call.arguments, call.arguments);
+    const proposal = await deps.createPendingAction(call.name, call.name, call.arguments, call.arguments);
+    // The vault can be locked while the card is being written
+    if (!deps.isVaultUnlocked()) return fail(LOCKED);
     const decision = await deps.requestApproval(proposal);
     if (decision === 'locked') return fail(LOCKED);
     if (decision !== 'approved') {

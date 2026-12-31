@@ -117,6 +117,14 @@ describe('tax guide', () => {
         expect(chattels?.params.exampleCap).toBeCloseTo(3333.33, 2);
         expect(chattels?.params.exampleTaxable).toBeCloseTo(3333.33, 2);
     });
+
+    it('explains estates in each country with the official examples, and opens the page that works them out (TGLA-435)', () => {
+        const topic = (id: 'FR' | 'UK', taxYear: string, name: string): GuideTopic | undefined => getJurisdiction(id).guide(taxYear).find(item => item.id === name);
+        // €150,000 left to one child
+        for (const year of ['2024', '2025', '2026']) expect(topic('FR', year, 'frEstate')).toMatchObject({ page: '/tax/estate', example: true, pitfalls: true, params: { exampleTaxed: 50_000, exampleTax: 8_194 } });
+        // £500,000: 40 % of £175,000; nothing with a home left to the children
+        for (const year of ['2024-25', '2025-26', '2026-27']) expect(topic('UK', year, 'ukEstate')).toMatchObject({ page: '/tax/estate', category: 'estate', params: { exampleTaxed: 175_000, exampleTax: 70_000, exampleHomeTax: 0 } });
+    });
 });
 
 describe('tax guide — French social rates', () => {

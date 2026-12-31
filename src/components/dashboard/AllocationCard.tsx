@@ -99,7 +99,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
     const percent = (value: number): string => `${value.toLocaleString(locale, { maximumFractionDigits: 1 })} %`;
 
     return (
-        <div className={`rounded-2xl bg-card p-6 border border-border flex flex-col ${className}`}>
+        <div className={`@container rounded-2xl bg-card p-6 border border-border flex flex-col ${className}`}>
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-2">
                 <h3 className="text-secondary text-sm font-medium">{t('dashboard:assetAllocation')}</h3>
                 {hasUnquoted && (
@@ -124,7 +124,8 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
             {items.length === 0 ? (
                 <p className="text-tertiary text-xs my-auto text-center min-h-[10.5rem] flex items-center justify-center">{t('dashboard:noAssetsAllocation')}</p>
             ) : (
-                <div className="flex flex-col sm:flex-row items-center gap-4 my-auto">
+                // Side by side only when the card has room for both
+                <div className="flex flex-col @[18rem]:flex-row items-center gap-4 my-auto">
                     <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
@@ -175,7 +176,7 @@ export const AllocationCard: React.FC<AllocationCardProps> = ({ positions, curre
                     </div>
 
                     {/* Room for five lines whatever the view: switching All / Quoted / Unquoted never changes the card height */}
-                    <div className="flex-1 w-full space-y-2 min-h-[10.5rem] flex flex-col justify-center" data-testid="allocation-list">
+                    <div className="flex-1 w-full min-w-0 space-y-2 min-h-[10.5rem] flex flex-col justify-center" data-testid="allocation-list">
                         {shown.map(item => (
                             <div key={item.type} className="space-y-1">
                                 <div className="flex justify-between gap-2 text-xs font-bold">

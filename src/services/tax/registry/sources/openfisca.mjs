@@ -1,6 +1,6 @@
 /**
  * France: what OpenFisca France says of each value of the registry (Epics E55, E59 — TGLA-353, TGLA-393). Read by the
- * weekly robot (scripts/tax-registry) and by the app itself, on each user's machine (registry/rateCheck.ts).
+ * weekly robot (scripts/tax-registry) and by the app itself, on each user's machine (registry/taxRateService.ts).
  * OpenFisca encodes the law with its references; its hosted API can lag a new law by months: every value comes with
  * the day it dates from, so that an old one never replaces a newer one.
  */
