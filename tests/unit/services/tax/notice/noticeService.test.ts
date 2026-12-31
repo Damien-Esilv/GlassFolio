@@ -1,7 +1,7 @@
 /** The notice of the year against the return the app prepared, for both countries (TGLA-401). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 vi.mock('../../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), fetchMissing: async () => false, keep: () => undefined }) }));
 
 import type { FiscalProfile } from '../../../../../src/types/types.backend';
@@ -12,14 +12,14 @@ import { getJurisdiction } from '../../../../../src/services/tax/jurisdictions';
 import { householdService } from '../../../../../src/services/tax/household/householdService';
 import { earnedIncomeService } from '../../../../../src/services/tax/income/earnedIncomeService';
 import { noticeService } from '../../../../../src/services/tax/notice/noticeService';
-import { taxReportService } from '../../../../../src/services/tax/taxReportService';
+import { forgetDerived } from '../../../../../src/services/storage/derived';
 
 const FR = { jurisdiction: 'FR', byJurisdiction: { FR: { fiscalShares: 1, hasOpted2OP: false } } } as FiscalProfile;
 const UK = { jurisdiction: 'UK', byJurisdiction: { UK: { otherTaxableIncome: 0, capitalLossesBroughtForward: 0 } } } as FiscalProfile;
 
 beforeEach(async () => {
     localStorage.clear();
-    taxReportService.clearCache();
+    forgetDerived();
     for (const read of ['getUnifiedTransactions', 'getAccounts', 'getInstitutes', 'getInstruments'] as const) vi.spyOn(db, read).mockReturnValue([]);
     for (const [jurisdiction, taxYear, amount] of [['FR', '2025', 60_000], ['UK', '2025-26', 45_000]] as const) {
         await householdService.save(jurisdiction, taxYear, { members: [], year: { status: 'single', filing: 'own', birthDate: '1990-01-01', dependants: [] } });

@@ -46,8 +46,8 @@ const moved = ({ type, cents, quantity, fee }: Operation): number => {
 };
 
 describe('money moved by the operations: invariants (TGLA-375)', () => {
-  it('never changes a position, its cost or a realized gain, and never goes below zero', () => {
-    fc.assert(fc.property(fc.array(operation, { minLength: 1, maxLength: 40 }), operations => {
+  it('never changes a position, its cost or a realized gain, and never goes below zero', async () => {
+    await fc.assert(fc.property(fc.array(operation, { minLength: 1, maxLength: 40 }), operations => {
       const rows = operations.map(toRow);
       const settled = withCashSettlements(rows, context);
       const before = buildLedger(rows);
@@ -63,8 +63,8 @@ describe('money moved by the operations: invariants (TGLA-375)', () => {
     }), { numRuns: NUM_RUNS });
   });
 
-  it('adds up to the cent when enough was paid in first', () => {
-    fc.assert(fc.property(fc.array(operation, { minLength: 1, maxLength: 40 }), operations => {
+  it('adds up to the cent when enough was paid in first', async () => {
+    await fc.assert(fc.property(fc.array(operation, { minLength: 1, maxLength: 40 }), operations => {
       const all: Operation[] = [{ type: 'DEPOSIT', cents: 2_000_000_000, quantity: 1, fee: 0, day: 0 }, ...operations.map(item => ({ ...item, day: item.day + 1 }))];
       const state = buildLedger(withCashSettlements(all.map(toRow), context)).get(CASH)?.state;
       expect(state?.quantity).toBeCloseTo(all.reduce((sum, item) => sum + moved(item), 0) / 100, 4);

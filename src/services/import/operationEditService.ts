@@ -9,7 +9,7 @@
 
 import type { CashflowTombstone } from '../../types/cashflow';
 import type { FieldError, UnifiedTransaction } from '../../types/types.backend';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { transactionManager } from '../core/transactionManager';
 import { portfolioService } from '../portfolioService';
 import { withPositionRates } from './positionRates';
@@ -136,7 +136,6 @@ const sameDayAndAsset = (row: UnifiedTransaction, input: ManualEntryInput): bool
 
 /** Checks an edit without saving it: errors, duplicate (other than itself), oversell warning, total. */
 export async function previewOperationUpdate(id: string, input: ManualEntryInput): Promise<ManualEntryPreview> {
-    await delay(50);
     const row = findRow(id);
     if (!row) return { success: false, error: 'not_found' };
     const built = await buildEntry(input, { replacing: row });
@@ -151,7 +150,6 @@ const sameNumber = (a: string | undefined, b: string | undefined): boolean => (p
 
 /** Replaces a stored operation with its edited version, in one atomic write. */
 export async function updateOperation(id: string, input: ManualEntryInput, options: UpdateOperationOptions = {}): Promise<OperationUpdateResult> {
-    await delay(100);
     const original = findRow(id);
     if (!original) return { success: false, error: 'not_found' };
     const originalKind = kindOfOperation(original);
@@ -238,7 +236,6 @@ export async function updateOperation(id: string, input: ManualEntryInput, optio
 
 /** Deletes one stored operation. A synced one is remembered; a batch left empty is marked undone. */
 export async function deleteOperation(id: string): Promise<OperationDeleteResult> {
-    await delay(100);
     const row = findRow(id);
     if (!row) return { success: false, error: 'not_found' };
     const left = db.getUnifiedTransactions().filter(other => other.batchId === row.batchId && other.id !== id).length;

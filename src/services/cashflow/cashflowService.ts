@@ -1,9 +1,11 @@
 /**
  * Cash flow service (Epic E52 — TGLA-249). The pages, the assistant and the MCP bridge read and
  * change the cash flow through this service only; it reads the journal and the cash flow
- * collections from `db`, and keeps the artificial delay of the data layer.
+ * collections from `db`.
  */
-import { db, delay } from '../db';
+import { db } from '../db';
+import { derived } from '../storage/derived';
+import { inTurns } from '../../utils/pageTurn';
 import { vaultUsage } from '../storage/vaultUsage';
 import { currencyService } from '../currencyService';
 import { portfolioService } from '../portfolioService';
@@ -24,7 +26,7 @@ import type {
     RecurringSeries,
     RecurringStatus,
 } from '../../types/cashflow';
-import { buildCashflowOperations, includedAccountIds, CASH_ACCOUNT_TYPES } from './operations';
+import { buildCashflowOperations, findTransfers, includedAccountIds, readMovements, CASH_ACCOUNT_TYPES } from './operations';
 import { summarizeCashflow } from './aggregator';
 import { merchantKey } from './text';
 import { rentPayersOf } from '../portfolio/realEstate';
@@ -92,36 +94,41 @@ const randomSuffix = (): string =>
 
 const ownerId = (): string => db.getAccounts()[0]?.ownerId ?? 'default-user';
 
-/** Every cash flow operation, categorised, in `currency`. */
-async function loadOperations(currency: string): Promise<CashflowOperation[]> {
-    const journal = db.getUnifiedTransactions();
-    const accounts = db.getAccounts();
-    const currencies = new Set<string>([currency.toUpperCase()]);
-    for (const account of accounts) if (account.defaultCurrency) currencies.add(account.defaultCurrency.toUpperCase());
-    for (const tx of journal) {
-        if (/^[A-Z]{3}$/.test(tx.assetSymbol ?? '')) currencies.add(tx.assetSymbol);
-        if (tx.originalCurrency) currencies.add(tx.originalCurrency.toUpperCase());
-    }
-    let rates: Record<string, number> = {};
+/** The operations every screen reads: a shared result, never changed in place. */
+type Operations = readonly Readonly<CashflowOperation>[];
+
+const movements = derived(() => readMovements(db.getUnifiedTransactions(), db.getAccounts()));
+const movementCurrencies = derived(() => [...new Set(movements().map(({ currency }) => currency))]);
+const transfers = derived(() => findTransfers(movements(), { accounts: db.getAccounts(), institutes: db.getInstitutes(), settings: db.getCashflowSettings() }));
+/** `rates`: the ones to the base currency, by currency, as JSON */
+const operationsAt = derived((rates: string): Operations => buildCashflowOperations({
+    movements: movements(),
+    transfers: transfers(),
+    accounts: db.getAccounts(),
+    institutes: db.getInstitutes(),
+    settings: db.getCashflowSettings(),
+    rules: db.getCashflowRules(),
+    rentPayers: rentPayersOf(db.getInstruments()),
+    annotations: db.getCashflowAnnotations(),
+    customCategories: db.getCashflowCategories(),
+    rates: Object.fromEntries(JSON.parse(rates) as [string, number][]),
+}));
+
+/** Every cash flow operation, categorised, in `currency`: each step is worked out again only when its own records change. */
+async function loadOperations(currency: string): Promise<Operations> {
+    await inTurns([() => db.getUnifiedTransactions(), movements]);
+    let rates: Record<string, number>;
     try {
-        rates = await currencyService.getExchangeRates([...currencies], currency);
+        rates = await currencyService.getExchangeRates([...movementCurrencies()], currency);
     } catch {
-        rates = { [currency.toUpperCase()]: 1 };
+        rates = { [currency]: 1 };
     }
-    return buildCashflowOperations({
-        journal,
-        accounts,
-        institutes: db.getInstitutes(),
-        settings: db.getCashflowSettings(),
-        rules: db.getCashflowRules(),
-        rentPayers: rentPayersOf(db.getInstruments()),
-        annotations: db.getCashflowAnnotations(),
-        customCategories: db.getCashflowCategories(),
-        rates,
-    });
+    const known = JSON.stringify(Object.entries(rates).sort(([a], [b]) => (a < b ? -1 : 1)));
+    await inTurns([transfers, () => operationsAt(known)]);
+    return operationsAt(known);
 }
 
-const restrict = (ops: CashflowOperation[], accountIds?: string[]): CashflowOperation[] => {
+const restrict = (ops: Operations, accountIds?: string[]): Operations => {
     if (!accountIds || accountIds.length === 0) return ops;
     const wanted = new Set(accountIds);
     return ops.filter(op => wanted.has(op.accountId));
@@ -158,7 +165,6 @@ function rememberedCategory(label: string, direction: 'in' | 'out'): string | un
 export const cashflowService = {
     /** Totals, monthly trend, categories, Sankey and distribution of a period. */
     getSummary: async (query: CashflowQuery): Promise<CashflowSummary> => {
-        await delay(250);
         const currency = (query.currency ?? 'EUR').toUpperCase();
         const all = restrict(await loadOperations(currency), query.accountIds);
         const settings = db.getCashflowSettings();
@@ -182,8 +188,7 @@ export const cashflowService = {
     },
 
     /** Operations matching the filter, newest first. */
-    listOperations: async (filter: OperationFilter = {}): Promise<CashflowOperation[]> => {
-        await delay(150);
+    listOperations: async (filter: OperationFilter = {}): Promise<Operations> => {
         const currency = (filter.currency ?? 'EUR').toUpperCase();
         let ops = restrict(await loadOperations(currency), filter.accountIds);
         const custom = db.getCashflowCategories();
@@ -208,7 +213,6 @@ export const cashflowService = {
 
     /** Recurring series detected over the last `months` months (6 by default). */
     getRecurringSeries: async (currency: string = 'EUR', months: number = 6): Promise<RecurringSeries[]> => {
-        await delay(150);
         const ops = await loadOperations(currency.toUpperCase());
         return activeSeries(detectRecurringSeries(ops, { since: sinceMonths(months) }));
     },
@@ -218,7 +222,6 @@ export const cashflowService = {
      * (the current one by default), their payments: the operations made, then the ones expected from today on.
      */
     listRecurring: async (query: { currency?: string; month?: string; accountIds?: string[] } = {}): Promise<{ month: string; start: string; end: string; items: CashflowRecurringItem[] }> => {
-        await delay(150);
         const currency = (query.currency ?? 'EUR').toUpperCase();
         const ops = restrict(await loadOperations(currency), query.accountIds);
         const settings = db.getCashflowSettings();
@@ -247,7 +250,6 @@ export const cashflowService = {
 
     /** Confirms a detected series, sets it aside (it then counts as day-to-day spending), or forgets the decision. */
     setRecurringStatus: async (key: string, status: RecurringStatus): Promise<CashflowResult> => {
-        await delay(80);
         if (!key.trim()) return { success: false, error: 'not_found' };
         const others = db.getCashflowRecurring().filter(decision => decision.key !== key);
         if (status === 'detected') {
@@ -260,7 +262,6 @@ export const cashflowService = {
 
     /** Records an operation typed by hand (bouton « Créer »). */
     recordManualOperation: async (input: ManualOperationInput): Promise<CashflowResult<string>> => {
-        await delay(200);
         const account = db.getAccountById(input.accountId);
         if (!account) return { success: false, error: 'account_not_found' };
         const label = input.label.trim().slice(0, MAX_LABEL);
@@ -347,7 +348,6 @@ export const cashflowService = {
      * amount and account too for imported and manual ones (synced ones follow the bank).
      */
     updateOperation: async (id: string, edit: OperationEdit): Promise<CashflowResult> => {
-        await delay(120);
         const journal = db.getUnifiedTransactions();
         const index = journal.findIndex(tx => tx.id === id);
         if (index < 0) return { success: false, error: 'not_found' };
@@ -397,7 +397,6 @@ export const cashflowService = {
 
     /** Deletes an operation. A synced one is remembered so the next sync does not bring it back. */
     deleteOperation: async (id: string): Promise<CashflowResult> => {
-        await delay(150);
         const journal = db.getUnifiedTransactions();
         const tx = journal.find(row => row.id === id);
         if (!tx) return { success: false, error: 'not_found' };
@@ -420,7 +419,6 @@ export const cashflowService = {
 
     /** Operations the banks announce as coming (TGLA-254), soonest first, with their account and bank. */
     listUpcoming: async (accountId?: string): Promise<Array<CashflowUpcoming & { accountName: string; instituteName?: string }>> => {
-        await delay(60);
         const accounts = new Map(db.getAccounts().map(account => [account.id, account]));
         const institutes = new Map(db.getInstitutes().map(institute => [institute.id, institute.name]));
         return db.getCashflowUpcoming()
@@ -434,7 +432,6 @@ export const cashflowService = {
 
     /** Accounts that can hold cash flow operations (checking and savings), with whether they are counted. */
     listCashAccounts: async (): Promise<Array<{ id: string; name: string; instituteName?: string; currency: string; included: boolean }>> => {
-        await delay(80);
         const accounts = db.getAccounts();
         const included = includedAccountIds(accounts, db.getCashflowSettings());
         const institutes = new Map(db.getInstitutes().map(i => [i.id, i.name]));

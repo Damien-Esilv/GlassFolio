@@ -9,10 +9,6 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import '../../../src/i18n';
 import i18n from '../../../src/i18n';
 
-vi.mock('../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
 vi.mock('../../../src/context/AuthContext', () => {
   const user = { id: 'u', email: 'import.refresh@example.test', preferences: { language: 'en', currency: 'EUR' } };
   return { useAuth: () => ({ user, updateProfile: async () => undefined }) };

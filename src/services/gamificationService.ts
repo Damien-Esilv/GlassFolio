@@ -1,5 +1,5 @@
 import { InvestorRank, GamificationQuest, ThemeReward, XpEvent } from '../types';
-import { db, delay } from './db';
+import { db } from './db';
 import { isThemeCheatOn } from './preferences/themeCheat';
 
 export const INVESTOR_RANKS: InvestorRank[] = [
@@ -309,7 +309,6 @@ export const gamificationService = {
      * Returns all unlockable theme rewards with unlocked status: the level, or the cheat code.
      */
     getThemeRewards: async (userLevel: number): Promise<ThemeReward[]> => {
-        await delay(150);
         return THEME_REWARDS.map(theme => ({
             ...theme,
             unlocked: isThemeCheatOn() || userLevel >= theme.requiredLevel
@@ -320,25 +319,24 @@ export const gamificationService = {
      * Quests of the current periods, with their progress measured on the user's data.
      */
     getQuests: async (): Promise<GamificationQuest[]> => {
-        await delay(200);
         const { quests, changed } = computeQuests();
         if (changed) persistQuests(quests);
         return quests;
     },
 
-    /** The monthly review quest: the dashboard was opened this month */
-    recordDashboardVisit: async (): Promise<void> => {
+    /** The monthly review quest: the dashboard was opened this month. Says whether this visit is the one that counts. */
+    recordDashboardVisit: async (): Promise<boolean> => {
         const { quests } = computeQuests();
         const review = quests.find(q => q.id === 'quest_monthly_review');
-        if (!review || review.progress >= review.target) return;
+        if (!review || review.progress >= review.target) return false;
         persistQuests(quests.map(q => q.id === review.id
             ? { ...q, progress: q.target, completed: true }
             : q));
+        return true;
     },
 
     /** Every dated gain of experience points, oldest first. */
     getXpEvents: async (): Promise<XpEvent[]> => {
-        await delay(100);
         return db.getXpEvents();
     },
 
@@ -347,7 +345,6 @@ export const gamificationService = {
      * Returns the stored event, or null for a gain of nothing.
      */
     recordXp: async (amount: number, source: XpEvent['source'], refId?: string, at: Date = new Date()): Promise<XpEvent | null> => {
-        await delay(50);
         if (!Number.isFinite(amount) || amount <= 0) return null;
         const event: XpEvent = {
             id: `xp-${at.getTime()}-${Math.random().toString(36).slice(2, 9)}`,
@@ -364,7 +361,6 @@ export const gamificationService = {
      * Claims reward for a completed quest and persists its claimed status.
      */
     claimQuestReward: async (questId: string): Promise<{ success: boolean; xpReward: number }> => {
-        await delay(200);
         const { quests } = computeQuests();
         const quest = quests.find(q => q.id === questId);
         if (!quest || !quest.completed || quest.claimed) {
@@ -378,7 +374,6 @@ export const gamificationService = {
      * Gets pinned badge IDs (max 3).
      */
     getPinnedBadges: async (): Promise<string[]> => {
-        await delay(100);
         return db.getPinnedBadges();
     },
 
@@ -386,7 +381,6 @@ export const gamificationService = {
      * Saves pinned badge IDs.
      */
     setPinnedBadges: async (badgeIds: string[]): Promise<string[]> => {
-        await delay(100);
         const trimmed = badgeIds.slice(0, 3);
         db.savePinnedBadges(trimmed);
         return trimmed;

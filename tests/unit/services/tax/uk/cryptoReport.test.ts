@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Account, Institute, Instrument, UnifiedTransaction } from '../../../../../src/types/types.backend';
-import { computeUkReport } from '../../../../../src/services/tax/jurisdictions/uk/compute';
+import { ukReport } from '../../../helpers/taxReports';
 
 const STAMP = '2024-01-01T00:00:00Z';
 const account = (id: string): Account => ({
@@ -41,7 +41,7 @@ const swap = (date: string, given: Array<[string, number]>, received: Array<[str
 const run = (transactions: UnifiedTransaction[], prices: Record<string, number> = {}, taxYear = '2025-26') => {
     const asked = new Set<string>();
     const cryptoPriceAt = (symbol: string, day: string) => { asked.add(`${symbol} ${day}`); return prices[`${symbol} ${day}`]; };
-    const report = computeUkReport({ transactions, accounts, institutes, instruments, cryptoPriceAt }, { taxYear, profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' });
+    const report = ukReport({ transactions, accounts, institutes, instruments, cryptoPriceAt }, { taxYear, profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' });
     const lines = (id: string) => report.sections.find(section => section.id === id)?.lines ?? [];
     return {
         report,

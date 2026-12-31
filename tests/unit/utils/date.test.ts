@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { formatDate, formatLocalizedDate, formatLocalizedDay, formatChartDate, getRolling12MonthsLabels, getISOWeekNumber, getStartOfCurrentWeek } from '../../../src/utils/date';
+import { compareIsoDates, formatDate, formatLocalizedDate, formatLocalizedDay, formatChartDate, getRolling12MonthsLabels, getISOWeekNumber, getStartOfCurrentWeek } from '../../../src/utils/date';
 
 // ══════════════════════════════════════════════════════════════════════════════
 // formatDate
@@ -212,5 +212,13 @@ describe('formatLocalizedDay', () => {
       if (zone === undefined) delete process.env.TZ;
       else process.env.TZ = zone;
     }
+  });
+});
+
+describe('compareIsoDates', () => {
+  it('puts days, moments and fractions of a second in the same order as a comparison of text', () => {
+    const dates = ['2026-03-10T10:00:00.000Z', '2025-12-31', '2026-03-10', '2026-03-10T10:00:00Z', '2026-03-10T09:59:59.999Z', '2026-03-10'];
+    expect([...dates].sort(compareIsoDates)).toEqual([...dates].sort((a, b) => a.localeCompare(b)));
+    expect(compareIsoDates('2026-03-10', '2026-03-10')).toBe(0);
   });
 });

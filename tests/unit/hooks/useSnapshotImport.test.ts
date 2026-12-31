@@ -2,12 +2,7 @@
  * useSnapshotImport: the review of the assets of a snapshot (same corrections as a history import).
  */
 import { renderHook, act } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-
-vi.mock('../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { db } from '../../../src/services/db';
 import { vaultService } from '../../../src/services/security/vaultService';

@@ -1,6 +1,6 @@
 import { Position, PositionFilter, DashboardSummary, Instrument, RealizedPLSummary } from '../types';
 import type { ChartPriceMode } from '../types/domain';
-import { db, delay } from './db';
+import { db } from './db';
 import { refreshPositionPrices, fetchRealPriceHistory, HistoricalPricePoint } from './priceService';
 import { currencyService } from './currencyService';
 import { formatChartDate, DateFormatPattern } from '../utils/date';
@@ -9,9 +9,11 @@ import { ASSET_CLASSES, isAssetClassMatch } from '../constants/assetClasses';
 import { portfolioRepository, transactionRepository } from './repositories';
 import { instrumentPositionType } from './portfolio/assetTypeMapping';
 import { isMarketValued, positionValuationMode, valuationModeOf } from './portfolio/valuationMode';
-import { groupValuationPoints, valuationAnchors, valueOnCurve, ValuationAnchor } from './portfolio/valuationHistory';
+import { groupValuationPoints, valuationAnchors, type ValuationAnchor } from './portfolio/valuationHistory';
 import { hasCashSettlements, rateCashMoves, readSettledJournal, readUnratedMoves } from './portfolio/settledJournal';
-import { buildLedger, buildRealizedEvents, LedgerReplay, overdraftRule, positionRateOf, rowSymbol, sortChronologically } from './portfolio/positionLedger';
+import { accountRules, buildLedger, buildRealizedEvents, positionRateOf, rowSymbol } from './portfolio/positionLedger';
+import { legacyHoldingSteps, readHoldingSteps } from './portfolio/holdingSteps';
+import { curvePeriod, valueCurve } from './portfolio/valueCurve';
 
 /**
  * Version of the rules that turn the journal into positions, kept on each of them. 2: the money of a brokerage account
@@ -40,6 +42,46 @@ export function filterPositions(positions: Position[], filter: PositionFilter & 
     });
 }
 
+/** Real closing prices of the assets priced by the market, by symbol, oldest first (cached 15 min by priceService). */
+async function closingPrices(positions: readonly Position[], timeRange: string): Promise<Map<string, HistoricalPricePoint[]>> {
+    const histories = new Map<string, HistoricalPricePoint[]>();
+    await Promise.all(positions.filter(p => p.type !== 'Cash' && isMarketValued(positionValuationMode(p))).map(async p => {
+        try {
+            const points = await fetchRealPriceHistory(p, timeRange);
+            if (points.length > 0) histories.set(p.symbol, [...points].sort((a, b) => a.timestamp - b.timestamp));
+        } catch {
+            // Missing history falls back to the estimate for this asset
+        }
+    }));
+    return histories;
+}
+
+/**
+ * Dated values of the assets not priced by the market (TGLA-276), by symbol, in the currency of their position: the curve
+ * goes straight from one to the next. An empty list for an asset that has none yet.
+ */
+function datedValues(positions: readonly Position[]): Map<string, readonly ValuationAnchor[]> {
+    const instruments = new Map(db.getInstruments().map(instrument => [instrument.id, instrument]));
+    const currencies = new Map(positions.map(p => [p.symbol, p.currency]));
+    const dated = new Map<string, readonly ValuationAnchor[]>();
+    for (const instrument of instruments.values()) {
+        if (!isMarketValued(valuationModeOf(instrument))) dated.set(instrument.marketIdentifier.symbol, []);
+    }
+    for (const p of positions) {
+        if (p.type === 'Cash') continue;
+        if (isMarketValued(positionValuationMode(p))) dated.delete(p.symbol);
+        else dated.set(p.symbol, []);
+    }
+    for (const [instrumentId, points] of groupValuationPoints()) {
+        const instrument = instruments.get(instrumentId);
+        const symbol = instrument?.marketIdentifier.symbol ?? '';
+        if (dated.get(symbol)?.length !== 0) continue;
+        const currency = (currencies.get(symbol) || instrument?.denominationCurrency || 'EUR').toUpperCase();
+        dated.set(symbol, valuationAnchors(points, point => currencyService.convertAmount(point.value, point.currency, currency)));
+    }
+    return dated;
+}
+
 export const portfolioService = {
     /**
      * Works out again the positions an earlier version of the app stored, when its rules gave other ones. Positions no
@@ -54,7 +96,6 @@ export const portfolioService = {
     },
 
     getPositions: async (filter?: PositionFilter): Promise<Position[]> => {
-        await delay(100);
         await portfolioService.refreshOutdatedPositions();
         let allPositions: Position[] = [];
         for (let attempt = 0; attempt < 3; attempt++) {
@@ -138,12 +179,8 @@ export const portfolioService = {
         const accountMap = new Map(accounts.map(a => [a.id, a]));
         const instituteMap = new Map(institutes.map(i => [i.id, i]));
 
-        // Replay the journal through the shared ledger (WAC or FIFO per account)
-        const ledger = buildLedger(unifiedTxs, {
-            methodFor: accountId => accountMap.get(accountId)?.costBasisMethod ?? 'WAC',
-            // A checking or savings account may be overdrawn (Epic E52)
-            allowsOverdraft: overdraftRule(accounts),
-        });
+        // Replay the journal through the shared ledger (WAC or FIFO per account; a bank account may be overdrawn, Epic E52)
+        const ledger = buildLedger(unifiedTxs, accountRules(accounts));
 
         const positionMap = new Map<string, Position>();
 
@@ -203,13 +240,11 @@ export const portfolioService = {
      * its distributions and interest: that is how a fund, a start-up or a crowdfunding loan pays back.
      */
     getRealizedPL: async (baseCurrency: string = 'EUR'): Promise<RealizedPLSummary> => {
-        await delay(100);
         const journal = db.getUnifiedTransactions();
-        const methodByAccount = new Map(db.getAccounts().map(a => [a.id, a.costBasisMethod ?? 'WAC']));
         const instrumentById = new Map(db.getInstruments().map(i => [i.id, i]));
         const txById = new Map(journal.map(tx => [tx.id, tx]));
 
-        const sales = buildRealizedEvents(journal, { methodFor: accountId => methodByAccount.get(accountId) ?? 'WAC' })
+        const sales = buildRealizedEvents(journal, accountRules(db.getAccounts()))
             .map(event => ({ txId: event.txId, date: event.date, realizedPL: event.realizedPL }));
         const distributions = journal
             .filter(tx => tx.type === 'INCOME' && instrumentById.get(tx.instrumentId)?.type === 'private_equity')
@@ -259,259 +294,25 @@ export const portfolioService = {
         dateFormatPattern: DateFormatPattern = 'DD/MM/YYYY',
         options: { chartMode?: ChartPriceMode } = {}
     ): Promise<DashboardSummary> => {
-        await delay(150);
         // Live prices, saved without overwriting a recalculation made during the fetch
         const positions = await portfolioService.getPositions();
+        const rates = await currencyService.getExchangeRates(positions.map(p => p.currency || 'EUR'), baseCurrency);
+        const toBase = (amount: number, currency: string): number => currencyService.convertAmount(amount, currency, baseCurrency, rates);
 
-        // Fetch FX exchange rates for position currencies to baseCurrency
-        const uniqueCurrencies = positions.map(p => p.currency || 'EUR');
-        const rates = await currencyService.getExchangeRates(uniqueCurrencies, baseCurrency);
-
-        const rawTotalValue = positions.reduce((sum, p) => {
-            const valInBase = currencyService.convertAmount(p.marketValue, p.currency || 'EUR', baseCurrency, rates);
-            return sum + valInBase;
-        }, 0);
-        const totalValue = roundCurrency(rawTotalValue);
-
-        const rawTotalInvested = positions.reduce((sum, p) => {
-            const costBasis = p.quantity * p.avgCost;
-            const costInBase = currencyService.convertAmount(costBasis, p.currency || 'EUR', baseCurrency, rates);
-            return sum + costInBase;
-        }, 0);
-        const totalInvested = roundCurrency(rawTotalInvested);
-
+        const totalValue = roundCurrency(positions.reduce((sum, p) => sum + toBase(p.marketValue, p.currency || 'EUR'), 0));
+        const totalInvested = roundCurrency(positions.reduce((sum, p) => sum + toBase(p.quantity * p.avgCost, p.currency || 'EUR'), 0));
         const totalPL = roundCurrency(totalValue - totalInvested);
         const plPercent = totalInvested > 0 ? roundCurrency((totalPL / totalInvested) * 100) : 0;
 
-        // Imports live in the unified journal; the legacy store only backs old demo data
-        const unifiedTxs = sortChronologically(readSettledJournal());
-        const useUnifiedJournal = unifiedTxs.length > 0;
-        const transactions = useUnifiedJournal ? [] : await transactionRepository.getAll();
-        const sortedTxs = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-        const firstTxDate = useUnifiedJournal ? unifiedTxs[0].transactionDate : sortedTxs[0]?.date;
-
         const now = new Date();
-        let startDate = new Date();
-        let pointCount = 30;
-        let labelFormat: 'hour' | 'day' | 'month' = 'day';
-
-        switch (timeRange) {
-            case '1D':
-                startDate.setDate(now.getDate() - 1);
-                pointCount = 24;
-                labelFormat = 'hour';
-                break;
-            case '1W':
-                startDate.setDate(now.getDate() - 7);
-                pointCount = 7;
-                labelFormat = 'day';
-                break;
-            case '1M':
-                startDate.setDate(now.getDate() - 30);
-                pointCount = 30;
-                labelFormat = 'day';
-                break;
-            case '3M':
-                startDate.setDate(now.getDate() - 90);
-                pointCount = 13;
-                labelFormat = 'day';
-                break;
-            case 'YTD':
-                startDate = new Date(now.getFullYear(), 0, 1);
-                pointCount = Math.max(2, now.getMonth() + 2);
-                labelFormat = 'month';
-                break;
-            case '1Y':
-                startDate.setFullYear(now.getFullYear() - 1);
-                pointCount = 12;
-                labelFormat = 'month';
-                break;
-            case 'ALL':
-                if (firstTxDate) {
-                    startDate = new Date(firstTxDate);
-                } else {
-                    startDate.setFullYear(now.getFullYear() - 2);
-                }
-                pointCount = 24;
-                labelFormat = 'month';
-                break;
-            default:
-                startDate.setFullYear(now.getFullYear() - 1);
-                pointCount = 12;
-                labelFormat = 'month';
-                break;
-        }
-
-        const timeStepMs = Math.max(1000, (now.getTime() - startDate.getTime()) / Math.max(1, pointCount - 1));
-
-        // BOLT OPTIMIZATION:
-        // 1. Pre-parse dates once to eliminate thousands of repeated `new Date()` allocations inside loops.
-        // 2. Use a running index pointer (txIdx) over date-sorted transactions to incrementally accumulate asset quantities across consecutive chart points (O(N + M) instead of O(M * N)).
-        // 3. Cache positions in an O(1) Map lookup to replace linear Array.find() calls inside the chart rendering loop.
-        const txsWithTime = sortedTxs.map(tx => ({
-            ...tx,
-            time: new Date(tx.date).getTime()
+        const steps = db.getUnifiedTransactions().length > 0 ? readHoldingSteps() : legacyHoldingSteps(await transactionRepository.getAll());
+        const { times, label } = curvePeriod(timeRange, now, steps[0]?.time);
+        const histories = options.chartMode === 'historical' ? await closingPrices(positions, timeRange) : new Map<string, HistoricalPricePoint[]>();
+        const chartData = valueCurve(steps, times, { now: now.getTime(), positions, histories, dated: datedValues(positions), toBase }).map(({ value, invested }, i) => ({
+            name: formatChartDate(new Date(times[i]), label, dateFormatPattern, locale),
+            value: roundCurrency(value),
+            invested: roundCurrency(invested),
         }));
-        const positionMap = new Map(positions.map(p => [p.symbol, p]));
-
-        let txIdx = 0;
-        const assetQuantities: Record<string, number> = {};
-
-        // Historical mode: real closing prices per held asset (cached 15 min by priceService)
-        const histories = new Map<string, HistoricalPricePoint[]>();
-        if (options.chartMode === 'historical') {
-            await Promise.all(positions.filter(p => p.type !== 'Cash' && isMarketValued(positionValuationMode(p))).map(async p => {
-                try {
-                    const points = await fetchRealPriceHistory(p, timeRange);
-                    if (points.length > 0) histories.set(p.symbol, [...points].sort((a, b) => a.timestamp - b.timestamp));
-                } catch {
-                    // Missing history falls back to the estimate for this asset
-                }
-            }));
-        }
-        const historicalPriceAt = (symbol: string, timeMs: number): number | null => {
-            const points = histories.get(symbol);
-            if (!points) return null;
-            let lo = 0;
-            let hi = points.length - 1;
-            if (timeMs <= points[0].timestamp) return points[0].price;
-            while (lo < hi) {
-                const mid = Math.ceil((lo + hi) / 2);
-                if (points[mid].timestamp <= timeMs) lo = mid;
-                else hi = mid - 1;
-            }
-            return points[lo].price;
-        };
-
-        // Assets not valued by the market follow their dated values (TGLA-276), straight from one to the next
-        const instrumentList = db.getInstruments();
-        const valuationGroups = groupValuationPoints();
-        const valuedByHand = new Set<string>();
-        const valuationCurves = new Map<string, ValuationAnchor[]>();
-        const symbolsByInstrument = new Map(instrumentList.map(i => [i.id, i.marketIdentifier.symbol]));
-        for (const instrument of instrumentList) {
-            if (!isMarketValued(valuationModeOf(instrument))) valuedByHand.add(instrument.marketIdentifier.symbol);
-        }
-        for (const p of positions) {
-            if (p.type === 'Cash') continue;
-            if (isMarketValued(positionValuationMode(p))) valuedByHand.delete(p.symbol);
-            else valuedByHand.add(p.symbol);
-        }
-        for (const [instrumentId, points] of valuationGroups) {
-            const symbol = symbolsByInstrument.get(instrumentId);
-            if (!symbol || !valuedByHand.has(symbol) || valuationCurves.has(symbol)) continue;
-            const currency = (positionMap.get(symbol)?.currency || instrumentList.find(i => i.id === instrumentId)?.denominationCurrency || 'EUR').toUpperCase();
-            const curve = valuationAnchors(points, point => currencyService.convertAmount(point.value, point.currency, currency));
-            if (curve.length > 0) valuationCurves.set(symbol, curve);
-        }
-        /** Value of an asset valued by hand: from its cost at purchase to its first dated value, then along its values. */
-        const valuedByHandPrice = (symbol: string, timeMs: number, since: number, costPrice: number, currentPrice: number, progress: number): number => {
-            const curve = valuationCurves.get(symbol);
-            if (!curve) return costPrice + (currentPrice - costPrice) * progress;
-            const first = curve[0];
-            if (timeMs >= first.time || since >= first.time || costPrice <= 0) return valueOnCurve(curve, timeMs) ?? currentPrice;
-            const share = Math.min(1, Math.max(0, (timeMs - since) / (first.time - since)));
-            return costPrice + (first.value - costPrice) * share;
-        };
-
-        // Unified journal: replay through the shared ledger so snapshot adjustments,
-        // decreases and cash statements move the curve exactly like the positions
-        const instrumentSymbols = new Map(instrumentList.map(i => [i.id, i.marketIdentifier.symbol]));
-        const instrumentCurrencies = new Map(instrumentList.map(i => [i.id, i.denominationCurrency]));
-        const accountCurrencies = new Map(db.getAccounts().map(a => [a.id, a.defaultCurrency]));
-        // An asset sold since has no position left: value it from its own trades, never at 1 per unit
-        const lastTradePrice: Record<string, number> = {};
-        const assetCost: Record<string, number> = {};
-        const assetCurrency: Record<string, string> = {};
-        // When each asset was (last) acquired: the estimated price moves from its cost to today's
-        // price over the time it is held, not over the range on screen (every range showed the whole gain)
-        const heldSince: Record<string, number> = {};
-        const noteQuantity = (symbol: string, previous: number, timeMs: number): void => {
-            if (previous <= 0 && (assetQuantities[symbol] ?? 0) > 0) heldSince[symbol] = timeMs;
-        };
-        const unifiedWithTime = unifiedTxs.map(tx => ({ tx, time: new Date(tx.transactionDate).getTime() }));
-        const accountMethods = new Map(db.getAccounts().map(a => [a.id, a.costBasisMethod ?? 'WAC']));
-        const replay = new LedgerReplay(unifiedTxs, { methodFor: accountId => accountMethods.get(accountId) ?? 'WAC' });
-        let unifiedIdx = 0;
-
-        const chartData = Array.from({ length: pointCount }, (_, i) => {
-            const pointTimeMs = startDate.getTime() + i * timeStepMs;
-            const pointTime = new Date(pointTimeMs);
-
-            while (unifiedIdx < unifiedWithTime.length && unifiedWithTime[unifiedIdx].time <= pointTimeMs) {
-                const { tx } = unifiedWithTime[unifiedIdx];
-                const step = replay.apply(tx);
-                if (step) {
-                    const { before: prev, after: next } = step;
-                    const symbol = instrumentSymbols.get(tx.instrumentId) || rowSymbol(tx) || tx.assetSymbol;
-                    // Incrementally update this symbol across accounts in O(1)
-                    const previousQuantity = assetQuantities[symbol] ?? 0;
-                    assetQuantities[symbol] = previousQuantity + (next.quantity - prev.quantity);
-                    noteQuantity(symbol, previousQuantity, unifiedWithTime[unifiedIdx].time);
-                    assetCost[symbol] = (assetCost[symbol] ?? 0) + (next.costBasis - prev.costBasis);
-                    const tradePrice = parseFloat(tx.priceUnit || '') * positionRateOf(tx);
-                    if (tradePrice > 0) lastTradePrice[symbol] = tradePrice;
-                    const currency = instrumentCurrencies.get(tx.instrumentId) || accountCurrencies.get(tx.accountId);
-                    if (currency) assetCurrency[symbol] = currency;
-                }
-                unifiedIdx++;
-            }
-
-            // Incrementally accumulate transactions up to pointTimeMs
-            while (txIdx < txsWithTime.length && txsWithTime[txIdx].time <= pointTimeMs) {
-                const tx = txsWithTime[txIdx];
-                const previousQuantity = assetQuantities[tx.symbol] ?? 0;
-                if (tx.type === 'Buy' || tx.type === 'Deposit') {
-                    assetQuantities[tx.symbol] = (assetQuantities[tx.symbol] || 0) + tx.amount;
-                } else if (tx.type === 'Sell' || tx.type === 'Withdrawal') {
-                    assetQuantities[tx.symbol] = Math.max(0, (assetQuantities[tx.symbol] || 0) - tx.amount);
-                }
-                if (tx.price > 0) lastTradePrice[tx.symbol] = tx.price;
-                if (tx.currency) assetCurrency[tx.symbol] = tx.currency;
-                noteQuantity(tx.symbol, previousQuantity, tx.time);
-                txIdx++;
-            }
-
-            let pointValue = 0;
-            let pointInvested = 0;
-
-            if (txIdx > 0 || unifiedIdx > 0) {
-                Object.entries(assetQuantities).forEach(([symbol, qty]) => {
-                    if (qty <= 0) return;
-                    const since = heldSince[symbol] ?? startDate.getTime();
-                    const progress = Math.min(1, Math.max(0, (pointTimeMs - since) / Math.max(1, now.getTime() - since)));
-                    const pos = positionMap.get(symbol);
-                    const ledgerCost = assetCost[symbol] !== undefined ? assetCost[symbol] / qty : undefined;
-                    const costPrice = pos ? pos.avgCost : (ledgerCost ?? lastTradePrice[symbol] ?? 0);
-                    const currentPrice = pos ? pos.lastPrice : (lastTradePrice[symbol] ?? costPrice);
-                    const posCurr = pos?.currency || assetCurrency[symbol] || 'EUR';
-
-                    // Valued by hand: its dated values, never noise. Otherwise the real close when available, else a
-                    // deterministic interpolation between cost and current price
-                    const realPrice = valuedByHand.has(symbol) ? null : historicalPriceAt(symbol, pointTimeMs);
-                    const noise = 1 + (Math.sin(i * 1.3 + symbol.length) * 0.012);
-                    const simulatedHistoricalPrice = valuedByHand.has(symbol)
-                        ? valuedByHandPrice(symbol, pointTimeMs, since, costPrice, currentPrice, progress)
-                        : realPrice ?? (costPrice + (currentPrice - costPrice) * progress) * noise;
-                    const itemValNative = qty * simulatedHistoricalPrice;
-                    const itemValBase = currencyService.convertAmount(itemValNative, posCurr, baseCurrency, rates);
-
-                    pointValue += itemValBase;
-
-                    const itemCostNative = qty * costPrice;
-                    const itemCostBase = currencyService.convertAmount(itemCostNative, posCurr, baseCurrency, rates);
-                    pointInvested += itemCostBase;
-                });
-            }
-
-            const name = formatChartDate(pointTime, labelFormat, dateFormatPattern, locale);
-
-            return {
-                name,
-                value: roundCurrency(pointValue),
-                invested: roundCurrency(pointInvested)
-            };
-        });
 
         return {
             totalValue,

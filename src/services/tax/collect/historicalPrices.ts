@@ -18,7 +18,7 @@ import { coinIdOf, yahooQuotes } from '../../market/coinIds';
 import { fetchCoinSeries, MAX_SERIES_POINTS } from '../../market/coinPrices';
 import { fetchYahoo } from '../../market/yahooClient';
 import type { CryptoPriceLookup } from '../engine/cryptoRows';
-import { readDatedValues, setDatedValue, writeDatedValues } from './datedValues';
+import { readDatedValues, setDatedValue, writeDatedValues, type DatedValues } from './datedValues';
 import { loadTaxRates, type RateLookup } from './historicalRates';
 
 const PRICES_KEY = 'glassfolio_tax_prices';
@@ -39,9 +39,12 @@ export interface ManualPrice {
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/** The prices typed by hand: currency → symbol → day → price. */
+export const readManualPrices = (): DatedValues => readDatedValues(MANUAL_KEY);
+
 /** Prices typed by hand, for days no source quotes. A price of 0 or less removes the entry. Throws on an invalid day or symbol. */
 export function setManualPrices(entries: readonly ManualPrice[]): void {
-    const store = readDatedValues(MANUAL_KEY);
+    const store = readManualPrices();
     for (const { symbol, day, currency, price } of entries) {
         const upper = symbol.trim().toUpperCase();
         const code = currency.trim().toUpperCase();
@@ -55,7 +58,7 @@ export function setManualPrices(entries: readonly ManualPrice[]): void {
 }
 
 export function manualPriceOn(symbol: string, day: string, currency: string): number | undefined {
-    const price = readDatedValues(MANUAL_KEY)[currency.toUpperCase()]?.[symbol.toUpperCase()]?.[day];
+    const price = readManualPrices()[currency.toUpperCase()]?.[symbol.toUpperCase()]?.[day];
     return price !== undefined && price > 0 ? price : undefined;
 }
 
@@ -163,7 +166,7 @@ export async function loadCryptoPrices(
     currency: string,
 ): Promise<{ priceAt: CryptoPriceLookup }> {
     const code = currency.toUpperCase();
-    const manual = readDatedValues(MANUAL_KEY)[code] ?? {};
+    const manual = readManualPrices()[code] ?? {};
     const manualOn = (symbol: string, day: string): number | undefined => {
         const price = manual[symbol]?.[day];
         return price !== undefined && price > 0 ? price : undefined;

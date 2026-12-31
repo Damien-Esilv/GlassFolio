@@ -8,12 +8,7 @@
  *   "Fee percent" and "Tax Fiat" (2025 exports); missing values are "-".
  * Coinhouse has a CSV export but its columns are documented nowhere, so it has no preset yet.
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { db } from '../../../../src/services/db';
 import { vaultService } from '../../../../src/services/security/vaultService';

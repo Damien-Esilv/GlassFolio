@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BellOff, Check } from 'lucide-react';
 import type { Alert, AlertQuickAction } from '../../types';
+import { useAlerts } from '../../context/AlertsContext';
 import { useData } from '../../context/DataContext';
 import { orReload } from '../../services/storage/chunkReload';
 
@@ -29,7 +30,8 @@ async function runQuickAction(action: AlertQuickAction, instrumentId: string): P
 
 export const AlertQuickActions: React.FC<AlertQuickActionsProps> = ({ alert, size = 'xs', onDone }) => {
     const { t } = useTranslation('notifications');
-    const { deleteAlert, refreshData } = useData();
+    const { deleteAlert } = useAlerts();
+    const { refreshData } = useData();
     const [busy, setBusy] = useState(false);
     const [failed, setFailed] = useState(false);
     const instrumentId = typeof alert.params?.instrumentId === 'string' ? alert.params.instrumentId : undefined;

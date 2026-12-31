@@ -5,11 +5,6 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
-
 import { currencyService } from '../../../../src/services/currencyService';
 import { db } from '../../../../src/services/db';
 import { vaultService } from '../../../../src/services/security/vaultService';

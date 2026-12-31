@@ -20,14 +20,45 @@ export function containsWords(normalizedText: string, normalizedPattern: string)
     return ` ${normalizedText} `.includes(` ${normalizedPattern} `);
 }
 
+/** Phrases looked for as whole words, kept by their first word: a text is read once, however many they are. */
+export type Phrases<T> = ReadonlyMap<string, readonly { phrase: string; value: T }[]>;
+
+/** Normalised phrases ready for `phrasesIn`, each with what it stands for. */
+export function indexPhrases<T>(entries: readonly (readonly [phrase: string, value: T])[]): Phrases<T> {
+    const index = new Map<string, { phrase: string; value: T }[]>();
+    for (const [phrase, value] of entries) {
+        if (!phrase) continue;
+        const [first] = phrase.split(' ', 1);
+        const known = index.get(first);
+        if (known) known.push({ phrase, value });
+        else index.set(first, [{ phrase, value }]);
+    }
+    return index;
+}
+
+/** What the phrases found in `normalizedText` stand for: the same answer as `containsWords` for each of them. */
+export function phrasesIn<T>(normalizedText: string, phrases: Phrases<T>): T[] {
+    const found: T[] = [];
+    for (let start = 0; start < normalizedText.length;) {
+        const space = normalizedText.indexOf(' ', start);
+        const end = space < 0 ? normalizedText.length : space;
+        for (const { phrase, value } of phrases.get(normalizedText.slice(start, end)) ?? []) {
+            const after = start + phrase.length;
+            if (normalizedText.startsWith(phrase, start) && (after === normalizedText.length || normalizedText[after] === ' ')) found.push(value);
+        }
+        start = end + 1;
+    }
+    return found;
+}
+
 /** Operation-type words banks put in front of the label; they say nothing about the merchant. */
-const NOISE_PREFIXES = [
+const NOISE_PREFIXES = indexPhrases([
     'PAIEMENT PAR CARTE', 'PAIEMENT CARTE', 'PAIEMENT CB', 'ACHAT CB', 'CARTE BANCAIRE', 'CARTE', 'CB',
     'PRLV SEPA', 'PRELEVEMENT SEPA', 'PRELEVEMENT', 'PRLV', 'ECHEANCE',
     'VIR SEPA RECU', 'VIR SEPA EMIS', 'VIR SEPA', 'VIR INST RECU', 'VIR INST', 'VIREMENT RECU', 'VIREMENT EMIS',
     'VIREMENT SEPA', 'VIREMENT PERMANENT', 'VIR PERMANENT', 'VIREMENT', 'VIR', 'PERMANENT', 'AVOIR', 'FACTURE CARTE',
     'DE', 'DU', 'PAR', 'VERS', 'POUR', 'RECU', 'EMIS',
-];
+].map(prefix => [prefix, prefix.split(' ')] as const));
 
 const NOISE_WORDS = new Set(['SEPA', 'REF', 'MDT', 'ID', 'NUM', 'LIB', 'DATE', 'FR', 'EUR', 'X', 'XX', 'XXX', 'MOTIF']);
 
@@ -47,31 +78,26 @@ function stripNoise(normalized: string): string[] {
         if (NOISE_WORDS.has(word)) continue;
         out.push(word);
     }
-    // Leading operation-type words (CARTE, PRLV SEPA, VIR…)
-    let changed = true;
-    while (changed && out.length > 0) {
-        changed = false;
-        const joined = out.join(' ');
-        for (const prefix of NOISE_PREFIXES) {
-            if (joined === prefix) break;
-            if (joined.startsWith(`${prefix} `)) {
-                out.splice(0, prefix.split(' ').length);
-                changed = true;
-                break;
-            }
-        }
+    // Leading operation-type words (CARTE, PRLV SEPA, VIR…), as long as something follows them
+    for (;;) {
+        const prefix = NOISE_PREFIXES.get(out[0])?.find(({ value }) => value.every((word, index) => out[index] === word))?.value;
+        if (!prefix || prefix.length === out.length) return out;
+        out.splice(0, prefix.length);
     }
-    return out;
 }
+
+const keyOf = (kept: readonly string[], normalized: string): string => {
+    const words = kept.filter(word => word.length > 1 || /\d/.test(word));
+    return words.length === 0 ? normalized.slice(0, 40) : words.slice(0, 2).join(' ');
+};
 
 /**
  * Stable key of the merchant behind a raw bank label: "CARTE 12/03 NETFLIX.COM AMSTERDAM" and
  * "CB NETFLIX COM 4X1234" both give "NETFLIX COM". Used by rules, recurring detection and top merchants.
  */
 export function merchantKey(rawLabel: string | undefined | null): string {
-    const words = stripNoise(normalizeText(rawLabel)).filter(word => word.length > 1 || /\d/.test(word));
-    if (words.length === 0) return normalizeText(rawLabel).slice(0, 40);
-    return words.slice(0, 2).join(' ');
+    const normalized = normalizeText(rawLabel);
+    return keyOf(stripNoise(normalized), normalized);
 }
 
 const SMALL_WORDS = new Set(['DE', 'DU', 'DES', 'LA', 'LE', 'LES', 'ET', 'A', 'AU', 'AUX', 'EN', 'SUR', 'D', 'L']);
@@ -83,11 +109,13 @@ const ACRONYMS = new Set([
     'USA', 'UK', 'EU', 'IBKR', 'HM', 'APL', 'RSA', 'MMA', 'AXA', 'MAIF', 'MAAF', 'MACIF',
 ]);
 
-/** Readable label for the lists: "CARTE 12/03 CARREFOUR CITY PARIS 15" → "Carrefour City Paris". */
-export function displayLabel(rawLabel: string | undefined | null, maxWords: number = 4): string {
-    const words = stripNoise(normalizeText(rawLabel)).slice(0, maxWords);
+/** Words of a label shown in the lists. */
+const MAX_SHOWN_WORDS = 4;
+
+const shownAs = (kept: readonly string[], rawLabel: string): string => {
+    const words = kept.slice(0, MAX_SHOWN_WORDS);
     while (words.length > 1 && SMALL_WORDS.has(words[words.length - 1])) words.pop();
-    if (words.length === 0) return (rawLabel ?? '').trim();
+    if (words.length === 0) return rawLabel.trim();
     return words
         .map((word, index) => {
             if (ACRONYMS.has(word)) return word;
@@ -95,6 +123,32 @@ export function displayLabel(rawLabel: string | undefined | null, maxWords: numb
             return word.charAt(0) + word.slice(1).toLowerCase();
         })
         .join(' ');
+};
+
+export interface LabelReading {
+    /** The normalised words of the label (see `normalizeText`) */
+    words: string;
+    /** See `merchantKey` */
+    merchantKey: string;
+    /** Readable label for the lists: "CARTE 12/03 CARREFOUR CITY PARIS 15" → "Carrefour City Paris" */
+    displayLabel: string;
+}
+
+/** All the engine takes from a raw bank label. */
+export function readLabel(rawLabel: string): LabelReading {
+    const words = normalizeText(rawLabel);
+    const kept = stripNoise(words);
+    return { words, merchantKey: keyOf(kept, words), displayLabel: shownAs(kept, rawLabel) };
+}
+
+/** `readLabel` for a whole journal, where the same labels come back: each one is read once. */
+export function labelReader(): typeof readLabel {
+    const known = new Map<string, LabelReading>();
+    return rawLabel => {
+        const read = known.get(rawLabel) ?? readLabel(rawLabel);
+        known.set(rawLabel, read);
+        return read;
+    };
 }
 
 /** Two-letter initials for the merchant badge ("Netflix Com" → "NC", "Edf" → "ED"). */

@@ -1,7 +1,6 @@
 /**
  * Asset classes ranked by the best and worst performer cards (TGLA-297), kept in the user's preferences.
- * A click shows at once: the choice is held locally while the profile saves (the data layer keeps its
- * simulated latency, which made each pill lag by about a third of a second).
+ * A click shows at once: the choice is held locally while the profile saves.
  */
 import { useCallback, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';

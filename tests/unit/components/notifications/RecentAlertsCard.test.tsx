@@ -6,7 +6,7 @@ import type { Alert } from '../../../../src/types';
 import '../../../../src/i18n';
 
 const data = vi.hoisted(() => ({ current: {} as { alerts: unknown[]; isLoadingAlerts: boolean; markAlertAsRead: (id: string) => void } }));
-vi.mock('../../../../src/context/DataContext', () => ({ useData: () => data.current }));
+vi.mock('../../../../src/context/AlertsContext', () => ({ useAlerts: () => data.current }));
 
 import { RecentAlertsCard } from '../../../../src/components/notifications/RecentAlertsCard';
 

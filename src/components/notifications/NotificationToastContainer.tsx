@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X, ExternalLink, AlertTriangle, CheckCircle, Info, ShieldAlert } from 'lucide-react';
-import { useData } from '../../context/DataContext';
+import { useAlerts } from '../../context/AlertsContext';
 import { Alert, NotificationCategory } from '../../types';
 import { alertText } from '../../utils/alertText';
 import { AlertQuickActions } from './AlertQuickActions';
@@ -80,7 +80,7 @@ const ToastItem: React.FC<{ alert: Alert; onDismiss: () => void }> = ({ alert, o
 };
 
 export const NotificationToastContainer: React.FC = () => {
-  const { activeToasts, dismissToast } = useData();
+  const { activeToasts, dismissToast } = useAlerts();
 
   if (!activeToasts || activeToasts.length === 0) return null;
 

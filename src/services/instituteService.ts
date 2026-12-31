@@ -4,7 +4,7 @@
  * CRUD operations for Institutes and Accounts in the multi-asset architecture.
  */
 
-import { db, delay } from './db';
+import { db } from './db';
 import { Institute, Account, InstituteType, AccountType } from '../types';
 import { WrapperType, CostBasisMethod } from '../types/types.backend';
 import { portfolioService } from './portfolioService';
@@ -20,7 +20,6 @@ export const instituteService = {
      * Get all institutes
      */
     getInstitutes: async (): Promise<Institute[]> => {
-        await delay(100);
         return db.getInstitutes();
     },
 
@@ -28,7 +27,6 @@ export const instituteService = {
      * Get a single institute by ID
      */
     getInstituteById: async (id: string): Promise<Institute | undefined> => {
-        await delay(50);
         return db.getInstitutes().find(inst => inst.id === id);
     },
 
@@ -42,8 +40,6 @@ export const instituteService = {
         isCustom?: boolean;
         logoUrl?: string;
     }): Promise<Institute> => {
-        await delay(200);
-
         const now = new Date().toISOString();
         const currentUser = await userRepository.getUser();
         const newInstitute: Institute = {
@@ -69,8 +65,6 @@ export const instituteService = {
      * Update an existing institute
      */
     updateInstitute: async (id: string, updates: Partial<Omit<Institute, 'id' | 'createdAt'>>): Promise<Institute | null> => {
-        await delay(150);
-
         const institutes = db.getInstitutes();
         const index = institutes.findIndex(inst => inst.id === id);
 
@@ -92,8 +86,6 @@ export const instituteService = {
      * Delete an institute (and all its accounts)
      */
     deleteInstitute: async (id: string): Promise<boolean> => {
-        await delay(200);
-
         const institutes = db.getInstitutes();
         const filtered = institutes.filter(inst => inst.id !== id);
 
@@ -122,7 +114,6 @@ export const accountService = {
      * Get all accounts
      */
     getAccounts: async (): Promise<Account[]> => {
-        await delay(100);
         return db.getAccounts();
     },
 
@@ -130,7 +121,6 @@ export const accountService = {
      * Get accounts filtered by institute
      */
     getAccountsByInstitute: async (instituteId: string): Promise<Account[]> => {
-        await delay(100);
         return db.getAccountsByInstitute(instituteId);
     },
 
@@ -138,7 +128,6 @@ export const accountService = {
      * Get a single account by ID
      */
     getAccountById: async (id: string): Promise<Account | undefined> => {
-        await delay(50);
         return db.getAccounts().find(acc => acc.id === id);
     },
 
@@ -155,8 +144,6 @@ export const accountService = {
         openedAt?: string;
         numberEnding?: string;
     }): Promise<Account> => {
-        await delay(200);
-
         const now = new Date().toISOString();
         const currentUser = await userRepository.getUser();
         const newAccount: Account = {
@@ -184,8 +171,6 @@ export const accountService = {
      * Update an existing account
      */
     updateAccount: async (id: string, updates: Partial<Omit<Account, 'id' | 'createdAt'>>): Promise<Account | null> => {
-        await delay(150);
-
         const accounts = db.getAccounts();
         const index = accounts.findIndex(acc => acc.id === id);
 
@@ -217,8 +202,6 @@ export const accountService = {
      * Delete an account
      */
     deleteAccount: async (id: string): Promise<boolean> => {
-        await delay(150);
-
         const accounts = db.getAccounts();
         const filtered = accounts.filter(acc => acc.id !== id);
 

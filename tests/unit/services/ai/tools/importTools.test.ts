@@ -4,10 +4,6 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-vi.mock('../../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
 vi.mock('../../../../../src/services/priceService', () => ({
   refreshPositionPrices: vi.fn(async <T,>(positions: T[]) => positions),
   getLastPriceFetchTime: vi.fn(() => null),

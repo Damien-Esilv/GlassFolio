@@ -9,7 +9,7 @@
  *   United Kingdom  GOV.UK writes prose: a figure that left its page is shown to the user, who reads the new one.
  *   By hand         any value, with the page it comes from. It wins until it is removed.
  */
-import { delay, isRealUserVaultActive } from '../../db';
+import { isRealUserVaultActive } from '../../db';
 import { taxYearContaining, taxYearsUntil, taxYearWindow } from '../core/taxYear';
 import { listRegistryTaxYears, pickBundled, resolveRegistryEntry } from './loadRegistry';
 import { correctEntry, readRates, subscribeRates, writeRates, type RateChange, type RateValue } from './rateCorrections';
@@ -223,13 +223,11 @@ export const taxRateService = {
     },
 
     async setAutomatic(automatic: boolean): Promise<void> {
-        await delay(50);
         writeRates({ automatic });
     },
 
     /** Uses a value found at an official source; what the user had written for it goes. */
     async accept(id: string): Promise<RateResult> {
-        await delay(50);
         const { items } = readRates();
         const change = items.find(item => item.id === id);
         if (!change) return { success: false, error: 'not_found' };
@@ -241,7 +239,6 @@ export const taxRateService = {
 
     /** Goes back to the value of the app: an official change is not asked again, a correction by hand is removed. */
     async dismiss(id: string): Promise<RateResult> {
-        await delay(50);
         const { items } = readRates();
         const change = items.find(item => item.id === id);
         if (!change) return { success: false, error: 'not_found' };
@@ -251,7 +248,6 @@ export const taxRateService = {
 
     /** Corrects a value by hand, with the page it comes from. */
     async setRate({ jurisdiction, taxYear, path, value, sourceUrl }: { jurisdiction: RegistryCountry; taxYear: string; path: string; value: RateValue; sourceUrl: string }): Promise<RateResult> {
-        await delay(50);
         const bundled = taxYearWindow(jurisdiction, taxYear) ? pickBundled(jurisdiction, taxYear) : undefined;
         const param = bundled && paramOf(bundled, path);
         if (!bundled || !param || !isFigure(param)) return { success: false, error: 'unknown_rate' };

@@ -4,11 +4,11 @@ import { Percent, ShieldAlert, Award, ArrowUpRight, ArrowDownRight, Search, Plus
 import { useTranslation } from 'react-i18next';
 import ChartModeToggle from '../components/ui/ChartModeToggle';
 import { useChartPriceMode } from '../hooks/useChartPriceMode';
+import { usePortfolioSummary } from '../hooks/usePortfolioSummary';
 import { portfolioService } from '../services/portfolioService';
 import { searchLiveAssets, fetchAssetHistory, CURATED_CATALOG, SearchResultItem } from '../services/assetSearchService';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
-import { DashboardSummary } from '../types';
 import { formatCurrency } from '../utils/currency';
 import { formatChartDate } from '../utils/date';
 import AnimatedCounter from '../components/AnimatedCounter';
@@ -33,8 +33,7 @@ const PortfolioPerformance: React.FC = () => {
    const [timeRange, setTimeRange] = useState<'1M' | '3M' | 'YTD' | '1Y' | 'ALL'>('1Y');
    const [chartMode, setChartMode] = useChartPriceMode();
    const [benchmarkRate, setBenchmarkRate] = useState<number>(3.0); // Default 3.0% risk-free rate
-   const [summary, setSummary] = useState<DashboardSummary | null>(null);
-   const [isLoading, setIsLoading] = useState<boolean>(true);
+   const { summary, isLoading } = usePortfolioSummary({ range: timeRange, currency, locale, dateFormat, chartMode });
 
    // Side-by-side comparison state
    const [compareTimeRange, setCompareTimeRange] = useState<'1M' | '3M' | '1Y' | 'ALL'>('1Y');
@@ -80,22 +79,6 @@ const PortfolioPerformance: React.FC = () => {
 
       return getAssetStableColor(itemKey).cssVar;
    };
-
-   useEffect(() => {
-      const fetchData = async () => {
-         try {
-            setIsLoading(true);
-            const data = await portfolioService.getDashboardSummary(timeRange, currency, locale, dateFormat, { chartMode });
-            setSummary(data);
-         } catch (e) {
-            console.error(e);
-         } finally {
-            setIsLoading(false);
-         }
-      };
-
-      fetchData();
-   }, [timeRange, currency, transactions, positions, locale, dateFormat, chartMode]);
 
    // Calculate period fraction in years for compound benchmark return (from the real dates)
    const periodYears = useMemo(() => {

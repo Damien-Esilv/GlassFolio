@@ -1,12 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import type { FiscalProfile, User } from '../types';
-import { AuthContext, type ProfileUpdate } from './AuthContext';
+import { AuthContext, type AuthContextType, type ProfileUpdate } from './AuthContext';
 import { useDisplayPreferences } from '../hooks/useDisplayPreferences';
 import { userRepository } from '../services/repositories';
 import { vaultService } from '../services/security/vaultService';
 import { authService } from '../services/security/authService';
-import type { AuthResult, SecondFactorMethod, SignUpOptions, TotpChallengeFactor } from '../services/security/authTypes';
-import type { GoogleCallbackResult } from '../services/security/googleOidcService';
+import type { AuthResult, SecondFactorMethod, TotpChallengeFactor } from '../services/security/authTypes';
 import {
   getSyncedPublicTheme,
   setSyncedPublicTheme,
@@ -20,6 +19,11 @@ import { loadDemoData } from '../services/demoData';
 import { getLocalVaultProvider } from '../services/storage/storageFactory';
 import { DEMO_ACCOUNT_EMAIL, DEMO_ACCOUNT_PASSWORD, isDemoAccount } from '../services/security/demoAccount';
 import { FISCAL_PROFILE_CHANGED_EVENT } from '../services/tax/fiscalProfileEvent';
+
+const NO_GOOGLE = 'Google authentication is not supported in this deployment mode.';
+
+/** What the session can do; the rest of its value says who is signed in and what is pending */
+type SessionActions = Omit<AuthContextType, 'user' | 'isAuthenticated' | 'isVaultLocked' | 'isLoading' | 'pendingSignupCompletion' | 'pendingSecondFactor' | 'pendingTotpFactors'>;
 
 const isValidAvatar = (avatar: string): boolean => {
   if (!avatar) return true;
@@ -56,7 +60,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   /** Signs the user in only once nothing is pending (second factor, signup completion). */
-  const applyAuthResult = (res: AuthResult): AuthResult => {
+  const applyAuthResult = useCallback((res: AuthResult): AuthResult => {
     if (res.requiresTwoFactor) {
       setPendingSecondFactor(res.secondFactorMethods ?? ['totp']);
       setPendingTotpFactors(res.totpFactors ?? []);
@@ -68,9 +72,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(res.user);
     }
     return res;
-  };
+  }, []);
 
-  const loadUserFromRepo = async () => {
+  const loadUserFromRepo = useCallback(async (): Promise<void> => {
     // A profile is only trusted from an unlocked vault: never a plaintext leftover (TGLA-101).
     if (!vaultService.isUnlocked()) return;
     try {
@@ -94,7 +98,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (err) {
       console.error('Failed to load user from repository', err);
     }
-  };
+  }, []);
 
   // Subscribe to vault status changes
   useEffect(() => {
@@ -107,7 +111,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     });
     return unsub;
-  }, []);
+  }, [loadUserFromRepo]);
 
   // Check repository on mount and handle URL bootstrap handoff (TGLA-058)
   useEffect(() => {
@@ -168,156 +172,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     };
     loadUser();
-  }, []);
+  }, [applyAuthResult, loadUserFromRepo]);
 
   useDisplayPreferences(user?.preferences);
-
-  const login = async (email: string, password: string, options?: { captchaToken?: string }): Promise<AuthResult> => {
-    return applyAuthResult(await authService.signIn(email, password, options));
-  };
-
-  const unlockLocalVault = async (password: string, vaultId?: string): Promise<AuthResult> => {
-    if (!authService.unlockLocalVault) throw new Error('Local vault unlock is unavailable.');
-    return applyAuthResult(await authService.unlockLocalVault(password, vaultId));
-  };
-
-  const selectLocalVaultProfile = async (vaultId: string): Promise<void> => {
-    setPendingSecondFactor(null);
-    setPendingTotpFactors([]);
-    await authService.selectLocalVaultProfile?.(vaultId);
-  };
-
-  const completeSecondFactor = async (code: string, factorId?: string): Promise<AuthResult> => {
-    if (!authService.verifySecondFactor) throw new Error('Second factor verification is unavailable.');
-    return applyAuthResult(
-      factorId
-        ? await authService.verifySecondFactor(code, factorId)
-        : await authService.verifySecondFactor(code)
-    );
-  };
-
-  const completeSecondFactorWithPasskey = async (): Promise<AuthResult> => {
-    if (!authService.verifySecondFactorWithPasskey) throw new Error('Passkey verification is unavailable.');
-    return applyAuthResult(await authService.verifySecondFactorWithPasskey());
-  };
-
-  const handleGoogleCallback = async (params: GoogleCallbackResult): Promise<AuthResult> => {
-    if (!authService.handleGoogleOidcCallback) throw new Error('Google authentication is not supported in this deployment mode.');
-    return applyAuthResult(await authService.handleGoogleOidcCallback(params));
-  };
-
-  const startGoogleReauth = async (intent: 'delete-account' | 'recovery-key' | 'step-up', options?: { returnTo?: string }): Promise<void> => {
-    if (!authService.startGoogleReauth) throw new Error('Google authentication is not supported in this deployment mode.');
-    await authService.startGoogleReauth(intent, options);
-  };
-
-  const confirmGoogleStepUp = async (params: GoogleCallbackResult): Promise<void> => {
-    if (!authService.confirmGoogleStepUp) throw new Error('Google authentication is not supported in this deployment mode.');
-    await authService.confirmGoogleStepUp(params);
-  };
-
-  const handleGoogleAccountDeletion = async (params: GoogleCallbackResult): Promise<void> => {
-    if (!authService.completeGoogleAccountDeletion) throw new Error('Google authentication is not supported in this deployment mode.');
-    await authService.completeGoogleAccountDeletion(params);
-    setUser(null);
-  };
-
-  const createGoogleRecoveryKey = async (params: GoogleCallbackResult): Promise<string> => {
-    if (!authService.createGoogleRecoveryKey) throw new Error('Google authentication is not supported in this deployment mode.');
-    return authService.createGoogleRecoveryKey(params);
-  };
-
-  const signInWithPasskey = async (vaultId?: string): Promise<AuthResult> => {
-    if (!authService.signInWithPasskey) throw new Error('Passkey sign-in is unavailable.');
-    return applyAuthResult(await authService.signInWithPasskey(vaultId));
-  };
-
-  const cancelSecondFactor = async (): Promise<void> => {
-    setPendingSecondFactor(null);
-    setPendingTotpFactors([]);
-    await authService.cancelSecondFactor?.();
-  };
-
-  const setupLocalVault = async (name: string, password: string, options?: { overwriteExisting?: boolean }): Promise<string | undefined> => {
-    if (!authService.setupLocalVault) throw new Error('Local vault setup is unavailable.');
-    const res = await authService.setupLocalVault(name, password, options);
-    // Signed in only once the recovery key is confirmed (completeSignup).
-    pendingLocalUserRef.current = res.user;
-    return res.recoveryKey;
-  };
-
-  const signup = async (email: string, password: string, name: string, options?: SignUpOptions): Promise<void> => {
-    if (authService.beginSignupVerification) {
-      await authService.beginSignupVerification(email, password, name, options);
-      return;
-    }
-    await authService.signUp(email, password, name, options);
-  };
-
-  const verifySignupOtp = async (email: string, token: string): Promise<string> => {
-    if (!authService.verifyEmailOtp || !authService.preparePendingSignup) throw new Error('Email verification is unavailable.');
-    await authService.verifyEmailOtp(email, token);
-    return authService.preparePendingSignup();
-  };
-
-  const continueSignupAfterLink = async (): Promise<string> => {
-    if (!authService.continueSignupAfterLinkVerification) throw new Error('Email verification is unavailable.');
-    return authService.continueSignupAfterLinkVerification();
-  };
-
-  const resumeSignup = async (): Promise<string> => {
-    if (!authService.preparePendingSignup) throw new Error('Account completion is unavailable.');
-    return authService.preparePendingSignup();
-  };
-
-  const cancelSignup = async (): Promise<void> => {
-    setPendingSignupCompletion(false);
-    await authService.cancelPendingSignup?.();
-  };
-
-  const completeSignup = async (): Promise<void> => {
-    if (pendingLocalUserRef.current) {
-      const localUser = pendingLocalUserRef.current;
-      pendingLocalUserRef.current = null;
-      setUser(localUser);
-      return;
-    }
-    if (!authService.completePendingSignup) throw new Error('Account completion is unavailable.');
-    const res = await authService.completePendingSignup();
-    setPendingSignupCompletion(false);
-    setUser(res.user);
-  };
-
-  const logout = useCallback(() => {
-    setUser(null);
-    authService.signOut().catch(err => console.error('Error locking vault on logout', err));
-    // Apply synced public base theme
-    const storedPublicTheme = getSyncedPublicTheme();
-    applyDomTheme(storedPublicTheme);
-  }, []);
-
-  const lockVault = async () => {
-    if (user?.authProvider === 'google') {
-      await logout();
-      return;
-    }
-    await vaultService.lock();
-  };
-
-  const deleteAccount = async (options?: { password?: string; confirmationText?: string }) => {
-    if (typeof authService.deleteAccountPermanently === 'function') {
-      await authService.deleteAccountPermanently(options);
-    } else {
-      await authService.signOut();
-    }
-    setUser(null);
-  };
 
   // Profile writes run one after another: two quick changes must not both start from the same copy.
   const profileQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   const applyProfileUpdate = useCallback(async (data: ProfileUpdate): Promise<void> => {
-    await new Promise(resolve => setTimeout(resolve, 500)); // Simulate network delay
     const current = userRef.current;
     if (!current) return;
     if (data.avatar && !isValidAvatar(data.avatar)) {
@@ -363,47 +225,146 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const updateProfile = useCallback((data: ProfileUpdate): Promise<void> => {
-    const run = profileQueueRef.current.catch(() => undefined).then(() => applyProfileUpdate(data));
-    profileQueueRef.current = run;
-    return run;
-  }, [applyProfileUpdate]);
+  const actions = useMemo<SessionActions>(() => {
+    const logout = (): void => {
+      setUser(null);
+      authService.signOut().catch(err => console.error('Error locking vault on logout', err));
+      // Apply synced public base theme
+      applyDomTheme(getSyncedPublicTheme());
+    };
 
-  return (
-    <AuthContext.Provider value={{
-      user,
-      login,
-      signup,
-      verifySignupOtp,
-      continueSignupAfterLink,
-      pendingSignupCompletion,
-      resumeSignup,
-      cancelSignup,
-      completeSignup,
-      unlockLocalVault,
-      selectLocalVaultProfile,
-      pendingSecondFactor,
-      pendingTotpFactors,
-      completeSecondFactor,
-      handleGoogleCallback,
-      completeSecondFactorWithPasskey,
-      cancelSecondFactor,
-      startGoogleReauth,
-      confirmGoogleStepUp,
-      handleGoogleAccountDeletion,
-      createGoogleRecoveryKey,
+    return {
       loadUserFromRepo,
-      signInWithPasskey,
-      setupLocalVault,
       logout,
-      lockVault,
-      deleteAccount,
-      updateProfile,
-      isAuthenticated: !!user,
-      isVaultLocked: vaultStatus === 'locked',
-      isLoading
-    }}>
-      {children}
-    </AuthContext.Provider>
-  );
+      login: async (email, password, options) => applyAuthResult(await authService.signIn(email, password, options)),
+      unlockLocalVault: async (password, vaultId) => {
+        if (!authService.unlockLocalVault) throw new Error('Local vault unlock is unavailable.');
+        return applyAuthResult(await authService.unlockLocalVault(password, vaultId));
+      },
+      selectLocalVaultProfile: async vaultId => {
+        setPendingSecondFactor(null);
+        setPendingTotpFactors([]);
+        await authService.selectLocalVaultProfile?.(vaultId);
+      },
+      completeSecondFactor: async (code, factorId) => {
+        if (!authService.verifySecondFactor) throw new Error('Second factor verification is unavailable.');
+        return applyAuthResult(
+          factorId
+            ? await authService.verifySecondFactor(code, factorId)
+            : await authService.verifySecondFactor(code)
+        );
+      },
+      completeSecondFactorWithPasskey: async () => {
+        if (!authService.verifySecondFactorWithPasskey) throw new Error('Passkey verification is unavailable.');
+        return applyAuthResult(await authService.verifySecondFactorWithPasskey());
+      },
+      handleGoogleCallback: async params => {
+        if (!authService.handleGoogleOidcCallback) throw new Error(NO_GOOGLE);
+        return applyAuthResult(await authService.handleGoogleOidcCallback(params));
+      },
+      startGoogleReauth: async (intent, options) => {
+        if (!authService.startGoogleReauth) throw new Error(NO_GOOGLE);
+        await authService.startGoogleReauth(intent, options);
+      },
+      confirmGoogleStepUp: async params => {
+        if (!authService.confirmGoogleStepUp) throw new Error(NO_GOOGLE);
+        await authService.confirmGoogleStepUp(params);
+      },
+      handleGoogleAccountDeletion: async params => {
+        if (!authService.completeGoogleAccountDeletion) throw new Error(NO_GOOGLE);
+        await authService.completeGoogleAccountDeletion(params);
+        setUser(null);
+      },
+      createGoogleRecoveryKey: async params => {
+        if (!authService.createGoogleRecoveryKey) throw new Error(NO_GOOGLE);
+        return authService.createGoogleRecoveryKey(params);
+      },
+      signInWithPasskey: async vaultId => {
+        if (!authService.signInWithPasskey) throw new Error('Passkey sign-in is unavailable.');
+        return applyAuthResult(await authService.signInWithPasskey(vaultId));
+      },
+      cancelSecondFactor: async () => {
+        setPendingSecondFactor(null);
+        setPendingTotpFactors([]);
+        await authService.cancelSecondFactor?.();
+      },
+      setupLocalVault: async (name, password, options) => {
+        if (!authService.setupLocalVault) throw new Error('Local vault setup is unavailable.');
+        const res = await authService.setupLocalVault(name, password, options);
+        // Signed in only once the recovery key is confirmed (completeSignup).
+        pendingLocalUserRef.current = res.user;
+        return res.recoveryKey;
+      },
+      signup: async (email, password, name, options) => {
+        if (authService.beginSignupVerification) {
+          await authService.beginSignupVerification(email, password, name, options);
+          return;
+        }
+        await authService.signUp(email, password, name, options);
+      },
+      verifySignupOtp: async (email, token) => {
+        if (!authService.verifyEmailOtp || !authService.preparePendingSignup) throw new Error('Email verification is unavailable.');
+        await authService.verifyEmailOtp(email, token);
+        return authService.preparePendingSignup();
+      },
+      continueSignupAfterLink: async () => {
+        if (!authService.continueSignupAfterLinkVerification) throw new Error('Email verification is unavailable.');
+        return authService.continueSignupAfterLinkVerification();
+      },
+      resumeSignup: async () => {
+        if (!authService.preparePendingSignup) throw new Error('Account completion is unavailable.');
+        return authService.preparePendingSignup();
+      },
+      cancelSignup: async () => {
+        setPendingSignupCompletion(false);
+        await authService.cancelPendingSignup?.();
+      },
+      completeSignup: async () => {
+        if (pendingLocalUserRef.current) {
+          const localUser = pendingLocalUserRef.current;
+          pendingLocalUserRef.current = null;
+          setUser(localUser);
+          return;
+        }
+        if (!authService.completePendingSignup) throw new Error('Account completion is unavailable.');
+        const res = await authService.completePendingSignup();
+        setPendingSignupCompletion(false);
+        setUser(res.user);
+      },
+      lockVault: async () => {
+        if (userRef.current?.authProvider === 'google') {
+          logout();
+          return;
+        }
+        await vaultService.lock();
+      },
+      deleteAccount: async options => {
+        if (typeof authService.deleteAccountPermanently === 'function') {
+          await authService.deleteAccountPermanently(options);
+        } else {
+          await authService.signOut();
+        }
+        setUser(null);
+      },
+      updateProfile: data => {
+        const run = profileQueueRef.current.catch(() => undefined).then(() => applyProfileUpdate(data));
+        profileQueueRef.current = run;
+        return run;
+      },
+    };
+  }, [applyAuthResult, loadUserFromRepo, applyProfileUpdate]);
+
+  const isVaultLocked = vaultStatus === 'locked';
+  const session = useMemo<AuthContextType>(() => ({
+    ...actions,
+    user,
+    pendingSignupCompletion,
+    pendingSecondFactor,
+    pendingTotpFactors,
+    isAuthenticated: !!user,
+    isVaultLocked,
+    isLoading,
+  }), [actions, user, pendingSignupCompletion, pendingSecondFactor, pendingTotpFactors, isVaultLocked, isLoading]);
+
+  return <AuthContext.Provider value={session}>{children}</AuthContext.Provider>;
 };

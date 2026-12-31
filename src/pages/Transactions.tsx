@@ -18,6 +18,8 @@ import { getEditableOperation } from '../services/import/operationEditService';
 
 /** Operations per page: a wallet or a broker followed for years holds thousands of them */
 const PAGE_SIZE = 50;
+/** A word being typed is searched once, when the typing pauses */
+const TYPING_PAUSE_MS = 200;
 
 /** Label of each type of operation, in the badge and in the filter */
 const TYPE_LABELS: Record<Transaction['type'], string> = {
@@ -33,10 +35,11 @@ const TYPE_LABELS: Record<Transaction['type'], string> = {
 
 const Transactions: React.FC = () => {
     const { t } = useTranslation();
-    const { transactions: globalTransactions } = useData();
+    const { transactions: globalTransactions, revision } = useData();
     const { user } = useAuth();
     const locale = user?.preferences?.language === 'fr' ? 'fr-FR' : 'en-US';
 
+   const [typed, setTyped] = useState('');
    const [searchQuery, setSearchQuery] = useState('');
    const [dateRange, setDateRange] = useState('All');
    const [assetClass, setAssetClass] = useState('All');
@@ -45,7 +48,7 @@ const Transactions: React.FC = () => {
    const [currency, setCurrency] = useState('All');
    const [showBankOperations, setShowBankOperations] = useState(false);
 
-   const [filteredTransactions, setFilteredTransactions] = useState<Transaction[]>([]);
+   const [filteredTransactions, setFilteredTransactions] = useState<readonly Transaction[]>([]);
    // The page belongs to one set of filters: another set starts again from its first page
    const filterKey = JSON.stringify([searchQuery, dateRange, assetClass, side, source, currency, showBankOperations]);
    const [chosenPage, setChosenPage] = useState({ filterKey, page: 0 });
@@ -55,8 +58,6 @@ const Transactions: React.FC = () => {
    const pageTransactions = filteredTransactions.slice(pageStart, pageStart + PAGE_SIZE);
    const tableRef = useRef<HTMLDivElement>(null);
    const [isLoading, setIsLoading] = useState(true);
-   // Local trigger to force re-fetch after edits (independent of global state timing)
-   const [refetchTrigger, setRefetchTrigger] = useState(0);
 
    // Editing or duplicating one operation in the entry dialog (TGLA-271, TGLA-273)
    const [editingId, setEditingId] = useState<string | null>(null);
@@ -83,32 +84,20 @@ const Transactions: React.FC = () => {
    const sources = useMemo(() => ['All', ...Array.from(new Set(globalTransactions.map(t => t.source).filter(Boolean)))], [globalTransactions]);
    const currencies = useMemo(() => ['All', ...Array.from(new Set(globalTransactions.map(t => t.currency).filter(Boolean)))], [globalTransactions]);
 
-   // Filter Logic via Service
    useEffect(() => {
-      const fetchTransactions = async () => {
-         setIsLoading(true);
-         try {
-            const result = await transactionService.getTransactions({
-               searchQuery,
-               dateRange,
-               assetClass,
-               side,
-               source,
-               currency,
-               includeBankOperations: showBankOperations
-            });
-            setFilteredTransactions(result);
-         } catch (error) {
-            console.error("Failed to fetch transactions", error);
-         } finally {
-            setIsLoading(false);
-         }
-      };
+      const timer = setTimeout(() => setSearchQuery(typed), TYPING_PAUSE_MS);
+      return () => clearTimeout(timer);
+   }, [typed]);
 
-      const debounce = setTimeout(fetchTransactions, 300); // Debounce search
-      return () => clearTimeout(debounce);
-
-   }, [searchQuery, dateRange, assetClass, side, source, currency, showBankOperations, globalTransactions, refetchTrigger]); // Re-run if filters, global data, or manual trigger changes
+   // Read at once; the list on the screen stays until the next one is there, and an answer that comes late is dropped
+   useEffect(() => {
+      let current = true;
+      transactionService.getTransactions({ searchQuery, dateRange, assetClass, side, source, currency, includeBankOperations: showBankOperations })
+         .then(result => { if (current) setFilteredTransactions(result); })
+         .catch(error => console.error('Failed to fetch transactions', error))
+         .finally(() => { if (current) setIsLoading(false); });
+      return () => { current = false; };
+   }, [searchQuery, dateRange, assetClass, side, source, currency, showBankOperations, revision]);
 
    const cardStyle = "rounded-xl bg-card border border-subtle";
 
@@ -240,8 +229,8 @@ const Transactions: React.FC = () => {
                <input
                   type="text"
                   aria-label={t('transactions:filters.search')}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  value={typed}
+                  onChange={(e) => setTyped(e.target.value)}
                   placeholder={t('transactions:filters.search')}
                   className="bg-subtle border border-subtle text-primary text-sm rounded-lg focus:ring-primary focus:border-primary block w-full pl-10 p-2.5 placeholder-tertiary"
                />
@@ -366,7 +355,6 @@ const Transactions: React.FC = () => {
                mode="edit"
                operationId={editingId}
                onClose={() => setEditingId(null)}
-               onChanged={() => setRefetchTrigger(prev => prev + 1)}
             />
          )}
          {duplicateOf && (
@@ -374,7 +362,6 @@ const Transactions: React.FC = () => {
                mode="duplicate"
                initial={duplicateOf}
                onClose={() => setDuplicateOf(null)}
-               onChanged={() => setRefetchTrigger(prev => prev + 1)}
             />
          )}
       </div>

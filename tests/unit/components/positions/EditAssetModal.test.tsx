@@ -3,11 +3,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import '../../../../src/i18n';
 
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
-
 import { db } from '../../../../src/services/db';
 import { vaultService } from '../../../../src/services/security/vaultService';
 import { LocalAuthProvider } from '../../../../src/services/security/authService';

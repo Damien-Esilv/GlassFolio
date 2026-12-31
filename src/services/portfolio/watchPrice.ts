@@ -12,7 +12,7 @@
  * answer names another.
  */
 import type { CollectibleDetails, Instrument, WatchPrice } from '../../types';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { secretsService } from '../security/secretsService';
 import { collectibleDetailsOf } from './collectibles';
 import { localDay } from './valuationHistory';
@@ -160,7 +160,6 @@ export async function refreshWatchPrice(
     details?: CollectibleDetails,
     wait?: (ms: number) => Promise<void>,
 ): Promise<WatchPrice> {
-    await delay(50);
     const instrument: Instrument | undefined = db.getInstruments().find(item => item.id === instrumentId);
     if (!instrument) throw new WatchPriceFailure('not_a_watch');
     const query = watchQueryOf(details ?? collectibleDetailsOf(instrument));
@@ -177,7 +176,6 @@ export const watchPriceService = {
     refresh: refreshWatchPrice,
     hasKey: hasWatchChartsKey,
     last: async (instrumentId: string): Promise<WatchPrice | undefined> => {
-        await delay(20);
         return db.getInstruments().find(item => item.id === instrumentId)?.watchPrice;
     },
 };

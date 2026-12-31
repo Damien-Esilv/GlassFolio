@@ -6,7 +6,7 @@ import { NotificationBellDropdown } from '../../../../src/components/notificatio
 import { Alert } from '../../../../src/types/domain';
 import '../../../../src/i18n';
 
-// Mock DataContext
+// Mock AlertsContext
 const mockMarkAlertAsRead = vi.fn();
 const mockMarkAllAlertsAsRead = vi.fn();
 const mockDeleteAlert = vi.fn();
@@ -37,8 +37,8 @@ const mockAlerts: Alert[] = [
 
 const reading = vi.hoisted(() => ({ now: false }));
 
-vi.mock('../../../../src/context/DataContext', () => ({
-  useData: () => ({
+vi.mock('../../../../src/context/AlertsContext', () => ({
+  useAlerts: () => ({
     alerts: reading.now ? [] : mockAlerts,
     isLoadingAlerts: reading.now,
     unreadAlertsCount: 1,

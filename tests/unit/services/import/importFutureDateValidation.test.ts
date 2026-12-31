@@ -9,7 +9,7 @@
  * 5. Cash balance statements ignore or reject future dates.
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { parseFile, commitBatch } from '../../../../src/services/import/importManager';
 import { parseSnapshotFile, buildSnapshotCommit } from '../../../../src/services/import/snapshotService';
 import { extractCashStatements, recordCashBalances } from '../../../../src/services/import/cashBalanceService';
@@ -21,12 +21,6 @@ import { LocalAuthProvider } from '../../../../src/services/security/authService
 import type { TFunction } from 'i18next';
 import fs from 'fs';
 import path from 'path';
-
-// Mock DB delay
-vi.mock('../../../../src/services/db', async importOriginal => {
-    const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-    return { ...actual, delay: () => Promise.resolve() };
-});
 
 const enCommon = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, '../../../../locales/en/common.json'), 'utf-8')

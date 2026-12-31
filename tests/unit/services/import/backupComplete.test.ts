@@ -4,12 +4,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-vi.mock('../../../../src/services/db', async importOriginal => {
-    const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-    return { ...actual, delay: () => Promise.resolve() };
-});
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../../../src/services/db';
 import { buildRGPDArchiveFiles, generateBackupData } from '../../../../src/services/exportService';

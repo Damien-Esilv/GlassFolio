@@ -17,6 +17,7 @@ import { changeFiscalProfile } from '../../tax/fiscalProfileStore';
 import { getJurisdiction, isJurisdictionId, listAvailableJurisdictions, type JurisdictionId } from '../../tax/jurisdictions';
 import { getRegistryInfo, resolveRegistryEntry } from '../../tax/registry/loadRegistry';
 import { listParams } from '../../tax/registry/schema';
+import { setManualPrices } from '../../tax/collect/historicalPrices';
 import { taxReportService } from '../../tax/taxReportService';
 
 export interface ToolFailure {
@@ -596,7 +597,7 @@ export const setTaxPricesTool: AIToolDefinition<
     const prices = (Array.isArray(params?.prices) ? params.prices : []).map(({ symbol, day, price }) => ({ symbol: String(symbol ?? '').trim(), day: String(day ?? ''), price: Number(price), currency }));
     const valid = prices.length > 0 && prices.every(({ symbol, day, price }) => symbol && /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day)) && day <= today() && Number.isFinite(price) && price >= 0);
     if (!valid) return { success: false, error: 'invalid_price' };
-    taxReportService.setManualPrices(prices);
+    setManualPrices(prices);
     return { success: true, saved: prices.length, currency };
   },
 };

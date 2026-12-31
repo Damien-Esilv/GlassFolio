@@ -7,7 +7,7 @@
  */
 
 import { MappingTemplate, MappingTemplateMode } from '../../types/types.backend';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { tokenizeHeader } from './columnMatcher';
 
 export interface SaveMappingTemplateOptions {
@@ -48,8 +48,6 @@ export async function saveMappingTemplate(
     mappings: object,
     options: SaveMappingTemplateOptions | string = {}
 ): Promise<MappingTemplate> {
-    await delay(200);
-
     const opts: SaveMappingTemplateOptions = typeof options === 'string' ? { userId: options } : options;
     const now = new Date().toISOString();
     const cleanMappings: Record<string, string | number> = {};
@@ -83,7 +81,6 @@ export async function saveMappingTemplate(
  * (profiles without institute apply everywhere).
  */
 export async function getMappingTemplates(filter: MappingTemplateFilter = {}): Promise<MappingTemplate[]> {
-    await delay(100);
     return db.getMappingTemplates().filter(t =>
         (!filter.mode || templateMode(t) === filter.mode) &&
         (!filter.instituteId || !t.instituteId || t.instituteId === filter.instituteId)
@@ -94,7 +91,6 @@ export async function getMappingTemplates(filter: MappingTemplateFilter = {}): P
  * Rename a user template (system presets are read-only).
  */
 export async function renameMappingTemplate(id: string, name: string): Promise<boolean> {
-    await delay(100);
     const templates = db.getMappingTemplates();
     const target = templates.find(t => t.id === id);
     if (!target || target.isPreset || !name.trim()) return false;
@@ -108,7 +104,6 @@ export async function renameMappingTemplate(id: string, name: string): Promise<b
  * Delete a user template by ID (system presets cannot be deleted).
  */
 export async function deleteMappingTemplate(id: string): Promise<boolean> {
-    await delay(100);
     const templates = db.getMappingTemplates();
     const target = templates.find(t => t.id === id);
     if (!target || target.isPreset) return false;

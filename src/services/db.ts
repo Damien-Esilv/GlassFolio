@@ -31,9 +31,9 @@ import { ACHIEVEMENTS } from '../constants/achievements';
 import { DEFAULT_MAPPING_TEMPLATES } from '../constants/mappingTemplates';
 import { demoData } from './demoData';
 import { appStorage } from './storage/appStorage';
+import { derived, observe } from './storage/derived';
 import { packChainRows, unpackChainRows } from './storage/chainRecords';
 import type { Liability, LiabilitySettings } from '../types/liabilities';
-import { getDeploymentMode } from '../config/deployment';
 import { readBackupRecords } from './storage/backupRecords';
 import { CONNECTIONS_STORAGE_KEY, LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY, VAULT_HEADER_KEY } from './storage/storageKeys';
 
@@ -139,14 +139,6 @@ export const DEFAULT_CASHFLOW_SETTINGS: Omit<CashflowSettings, 'updatedAt'> = {
     merchantLogos: true,
 };
 
-/**
- * Simulated network delay, kept for the hosted (cloud) build where the data layer stands in for a
- * remote backend. In local mode the calls already pay their real cost (encryption, the write to the
- * server volume), so waiting on top of that only slows the interface down.
- */
-export const delay = (ms: number): Promise<void> =>
-    getDeploymentMode() === 'local' ? Promise.resolve() : new Promise(resolve => setTimeout(resolve, ms));
-
 export const isRealUserVaultActive = (): boolean => {
     try {
         const raw = appStorage.getBacking().getItem(VAULT_HEADER_KEY);
@@ -158,14 +150,31 @@ export const isRealUserVaultActive = (): boolean => {
     }
 };
 
-/** What the demo account has where it stored nothing; null for a real one. */
-const demo = (): ReturnType<typeof demoData> => (isRealUserVaultActive() ? null : demoData());
+/** What the demo account has where it stored nothing, dated from today; null for a real one. */
+const demo = (): ReturnType<typeof demoData> => {
+    observe('today', () => new Date().toDateString());
+    return observe('demo', () => (isRealUserVaultActive() ? null : demoData()));
+};
+
+/** Stored keys of one kind, in order: what is worked out from them does not depend on the other records that come and go. */
+const keysLike = (pattern: RegExp): string[] => {
+    const keys = observe(`keys ${pattern.source}`, () => appStorage.keys().filter(key => pattern.test(key)).sort().join('\n'));
+    return keys ? keys.split('\n') : [];
+};
+
+/** Every record, a new one included, except what the app notes as it runs and what pages get from the contexts */
+const OWNED_RECORDS = /^glassfolio_(?!ai_|security_|(?:achievements|alert_rules|alerts|asset_groups|gamification_v1|goals|last_seen_release|pinned_badges|price_cache|quests|user|xp_events)$)/;
+let revisions = 0;
 
 class MockDB {
-    /** Changes whenever the stored user data changes: lets derived results (tax summary) know they are stale. */
-    getDataVersion(): number {
-        return appStorage.getDataVersion();
-    }
+    /**
+     * A number that changes with what the user owns or decides about it: operations, accounts, assets, loans, budgets…
+     * What was worked out from the stored records is worked out again when it changes (TGLA-448).
+     */
+    readonly getRevision = derived((): number => {
+        keysLike(OWNED_RECORDS).forEach(key => appStorage.getItem(key));
+        return ++revisions;
+    });
 
     /** Calls `listener` when another tab of this browser changed the stored data. */
     subscribeExternalChanges(listener: () => void): () => void {
@@ -405,13 +414,13 @@ class MockDB {
     // --- Unified Transactions ---
     /** Yearly records holding the bank operations, oldest first. */
     getBankOperationKeys(): string[] {
-        return appStorage.keys().filter(key => BANK_OPERATIONS_KEY_PATTERN.test(key)).sort();
+        return keysLike(BANK_OPERATIONS_KEY_PATTERN);
     }
 
     /** Records holding the rows read on a blockchain, oldest first. */
     getChainOperationKeys(): string[] {
         const rank = (key: string): number => Number(key.slice(CHAIN_OPERATIONS_KEY_PREFIX.length));
-        return appStorage.keys().filter(key => CHAIN_OPERATIONS_KEY_PATTERN.test(key)).sort((a, b) => rank(a) - rank(b));
+        return keysLike(CHAIN_OPERATIONS_KEY_PATTERN).sort((a, b) => rank(a) - rank(b));
     }
 
     /** Records of the journal kept apart from the main one. */
@@ -436,7 +445,12 @@ class MockDB {
         return appStorage.getItem(STORAGE_KEYS.UNIFIED_TRANSACTIONS) !== null || this.getSplitJournalKeys().length > 0;
     }
 
-    getUnifiedTransactions(): UnifiedTransaction[] {
+    /** The whole journal, decoded once for all those who read it: nobody changes these rows, a change is saved as a new row. */
+    getUnifiedTransactions(): readonly Readonly<UnifiedTransaction>[] {
+        return this.journal();
+    }
+
+    private readonly journal = derived((): readonly Readonly<UnifiedTransaction>[] => {
         const stored = appStorage.getItem(STORAGE_KEYS.UNIFIED_TRANSACTIONS);
         if (!stored && this.getSplitJournalKeys().length === 0) {
             const seed = demo();
@@ -460,14 +474,14 @@ class MockDB {
             updatedAt: tx.updatedAt || new Date().toISOString(),
             version: tx.version || 1
         }));
-    }
+    });
 
     /**
      * Saves the journal: rows of checking and savings accounts go to their yearly record, rows read on a blockchain to
      * records of their own (both compact), every other row to the main record. Only the records whose content changed
      * are rewritten.
      */
-    saveUnifiedTransactions(data: UnifiedTransaction[]) {
+    saveUnifiedTransactions(data: readonly UnifiedTransaction[]): void {
         const cashAccounts = new Set(this.getAccounts().filter(a => CASH_ACCOUNT_TYPES.has(a.type)).map(a => a.id));
         const main: UnifiedTransaction[] = [];
         const chain: UnifiedTransaction[] = [];

@@ -1,12 +1,7 @@
 /**
  * A file that lists what a wallet sync already read, or rows this app exported, adds nothing twice (TGLA-359).
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../../../src/services/db';
 import { LocalAuthProvider } from '../../../../src/services/security/authService';

@@ -6,19 +6,20 @@
 import type { UnifiedTransaction } from '../../types/types.backend';
 import { db } from '../db';
 import { ratesTo } from '../currencyService';
+import { derived } from '../storage/derived';
+import { sortChronologically } from './positionLedger';
 import { unratedMoves, withCashSettlements, type CashContext, type UnratedMove } from './cashSettlement';
 
 const contextOf = (): CashContext => ({ accounts: db.getAccounts(), batches: db.getImportBatches(), instruments: db.getInstruments() });
 
-/** The rows to replay, of one account or of all of them. */
-export const readSettledJournal = (accountId?: string): UnifiedTransaction[] =>
-    withCashSettlements(accountId === undefined ? db.getUnifiedTransactions() : db.getUnifiedTransactionsByAccount(accountId), contextOf());
+const settled = derived((accountId?: string) =>
+    withCashSettlements(accountId === undefined ? db.getUnifiedTransactions() : db.getUnifiedTransactionsByAccount(accountId), contextOf()));
+
+/** The rows to replay, of one account or of all of them, in chronological order. */
+export const readSettledJournal = derived((accountId?: string): readonly UnifiedTransaction[] => sortChronologically(settled(accountId)));
 
 /** Whether an operation of the journal moves money its row does not. */
-export const hasCashSettlements = (): boolean => {
-    const journal = db.getUnifiedTransactions();
-    return withCashSettlements(journal, contextOf()) !== journal;
-};
+export const hasCashSettlements = (): boolean => settled() !== db.getUnifiedTransactions();
 
 /** Operations that take their money out of a line in another currency, the rate of their day still to be found. */
 export const readUnratedMoves = (): UnratedMove[] => unratedMoves(db.getUnifiedTransactions(), contextOf());

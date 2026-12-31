@@ -30,7 +30,6 @@ vi.mock('../../../src/services/db', () => {
         inMemoryRules = [...rules];
       },
     },
-    delay: vi.fn().mockResolvedValue(undefined),
   };
 });
 

@@ -222,7 +222,7 @@ const AssetCard: React.FC<AssetCardProps> = ({ asset, loanChoices, format, onDec
 
 export const RentsPanel: React.FC = () => {
     const { t } = useTranslation();
-    const { refreshData } = useData();
+    const { refreshData, revision } = useData();
     const format = useFormat();
     const [assets, setAssets] = useState<RentedAsset[] | null>(null);
     const [loanChoices, setLoanChoices] = useState<LoanChoice[]>([]);
@@ -238,7 +238,7 @@ export const RentsPanel: React.FC = () => {
             setFailed(true);
         }
     }, []);
-    useEffect(() => { void load(); }, [load]);
+    useEffect(() => { void load(); }, [load, revision]);
 
     const act = (action: () => Promise<unknown>) => async (): Promise<void> => {
         await action();

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Account, Institute, Instrument, UkTaxProfile, UnifiedTransaction, WrapperType } from '../../../../../src/types/types.backend';
-import { computeUkReport } from '../../../../../src/services/tax/jurisdictions/uk/compute';
+import { ukReport } from '../../../helpers/taxReports';
 import { summarizeEarnedIncome, UNKNOWN_EARNED_INCOME } from '../../../../../src/services/tax/engine/earnedIncome';
 
 const STAMP = '2024-01-01T00:00:00Z';
@@ -52,7 +52,7 @@ const transactions: UnifiedTransaction[] = [
     tx('home', 'PAINTING', 'SELL', '2026-01-15', { quantity: '1', priceUnit: '7000', amountPrimary: '7000' }),
 ];
 
-const report = computeUkReport({ transactions, accounts, institutes, instruments }, { taxYear: '2025-26', profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' });
+const report = ukReport({ transactions, accounts, institutes, instruments }, { taxYear: '2025-26', profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' });
 const section = (id: string) => report.sections.find(s => s.id === id);
 const box = (formId: string, boxId: string) => report.forms.find(f => f.formId === formId)?.boxes.find(b => b.boxId === boxId)?.amount;
 
@@ -85,7 +85,7 @@ describe('computeUkReport (2025–26)', () => {
     });
 
     it('asks nothing about what an exempt object cost', () => {
-        const sold = computeUkReport({
+        const sold = ukReport({
             transactions: [tx('home', 'SOV', 'DEPOSIT', '2024-02-01', { quantity: '1', amountPrimary: '0' }), tx('home', 'SOV', 'SELL', '2025-08-01', { quantity: '2', priceUnit: '500', amountPrimary: '1000' })],
             accounts, institutes, instruments,
         }, { taxYear: '2025-26', profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' });
@@ -94,7 +94,7 @@ describe('computeUkReport (2025–26)', () => {
     });
 
     it('reads a split as a change in the number of shares, with nothing to check', () => {
-        const divided = computeUkReport({
+        const divided = ukReport({
             transactions: [
                 tx('gia', 'VOD', 'BUY', '2025-05-01', { quantity: '100', priceUnit: '3', amountPrimary: '-300' }),
                 tx('gia', 'VOD', 'BALANCE_ADJUSTMENT', '2025-06-02', { subType: 'SPLIT', isFiscal: false, quantity: '200', amountPrimary: '0', metadata: { reconciliationType: 'increase', costDelta: 0 } }),
@@ -109,14 +109,14 @@ describe('computeUkReport (2025–26)', () => {
     it('takes the tax withheld from the line the broker wrote it on', () => {
         const dividend = tx('gia', 'VWRL', 'INCOME', '2025-12-01', { subType: 'DIVIDEND', amountPrimary: '150' });
         const withheld = tx('gia', 'VWRL', 'EXPENSE', '2025-12-01', { subType: 'WITHHOLDING_TAX', amountPrimary: '-22.5' });
-        const taxed = computeUkReport({ transactions: [dividend, withheld], accounts, institutes, instruments }, { taxYear: '2025-26', profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' });
+        const taxed = ukReport({ transactions: [dividend, withheld], accounts, institutes, instruments }, { taxYear: '2025-26', profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' });
         expect(taxed.sections[0].lines).toEqual([expect.objectContaining({ proceeds: 150, tax: 22.5 })]);
         expect(taxed.sections[0].figures).toContainEqual({ key: 'withholdingTax', amount: 22.5 });
     });
 
     it('says which income could not be converted', () => {
         const dividend = tx('gia', 'VWRL', 'INCOME', '2025-12-01', { subType: 'DIVIDEND', amountPrimary: '150', originalCurrency: 'USD' });
-        const converted = computeUkReport({ transactions: [dividend], accounts, institutes, instruments }, { taxYear: '2025-26', profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' });
+        const converted = ukReport({ transactions: [dividend], accounts, institutes, instruments }, { taxYear: '2025-26', profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' });
         expect(converted.sections[0].lines[0]).toMatchObject({ confidence: 'insufficient_data', missing: ['fx_rate_missing'] });
         expect(converted.anomalies).toEqual([{ key: 'fxRateMissing', severity: 'blocking', transactionIds: [dividend.id], params: { symbols: 'VWRL' } }]);
     });
@@ -149,7 +149,7 @@ describe('computeUkReport (2025–26)', () => {
 describe('crowdfunding loans (TGLA-356)', () => {
     it('reports what a crowdfunding loan pays as interest, even when it was entered as a dividend', () => {
         const loan = instrument('LOAN', 'other', { details: { kind: 'private_equity', vehicle: 'crowdfunding_loan' } as Instrument['details'] });
-        const result = computeUkReport({
+        const result = ukReport({
             transactions: [tx('gia', 'LOAN', 'INCOME', '2025-09-01', { subType: 'DIVIDEND', amountPrimary: '80' })],
             accounts, institutes, instruments: [...instruments, loan],
         }, { taxYear: '2025-26', profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' });
@@ -163,14 +163,14 @@ describe('earned income of the year (TGLA-374)', () => {
     const options = { taxYear: '2025-26', profile: { otherTaxableIncome: 40000, capitalLossesBroughtForward: 0 }, nation: 'england' as const };
 
     it('uses the lines of the year instead of the profile figure', () => {
-        const result = computeUkReport({ transactions, accounts, institutes, instruments }, { ...options, earnedIncome: summarizeEarnedIncome([{ kind: 'salary', amount: 35000, source: 'payslip' }, { kind: 'pension', amount: 5000, source: 'manual' }]) });
+        const result = ukReport({ transactions, accounts, institutes, instruments }, { ...options, earnedIncome: summarizeEarnedIncome([{ kind: 'salary', amount: 35000, source: 'payslip' }, { kind: 'pension', amount: 5000, source: 'manual' }]) });
         expect(result.summary.figures.find(f => f.key === 'earnedTaxable')?.amount).toBe(40000);
         // Same income as the profile figure: the same tax
         expect(result.headline.estimatedTax).toBe(report.headline.estimatedTax);
     });
 
     it('says the income is missing instead of assuming none', () => {
-        const result = computeUkReport({ transactions, accounts, institutes, instruments }, { ...options, earnedIncome: UNKNOWN_EARNED_INCOME });
+        const result = ukReport({ transactions, accounts, institutes, instruments }, { ...options, earnedIncome: UNKNOWN_EARNED_INCOME });
         expect(result.anomalies.find(a => a.key === 'earnedIncomeMissing')?.severity).toBe('warning');
         expect(result.summary.figures.find(f => f.key === 'earnedTaxable')).toBeUndefined();
     });
@@ -182,7 +182,7 @@ describe('where the taxpayer lives (E63)', () => {
     const dividend = (instrumentId: string, date: string, amount: string) => tx('gia', instrumentId, 'INCOME', date, { subType: 'DIVIDEND', amountPrimary: amount });
     const staking = (date: string, value: number) => tx('exchange', 'ETH', 'INCOME', date, { subType: 'STAKING_REWARD', quantity: '1', priceUnit: String(value), amountPrimary: String(value) });
     const reportOf = (rows: UnifiedTransaction[], over: { nation?: string; residence?: UkTaxProfile['residence'] } = {}) =>
-        computeUkReport({ transactions: rows, accounts, institutes, instruments }, { taxYear: '2025-26', profile: { ...profile, ...(over.residence ? { residence: over.residence } : {}) }, nation: over.nation ?? 'england' });
+        ukReport({ transactions: rows, accounts, institutes, instruments }, { taxYear: '2025-26', profile: { ...profile, ...(over.residence ? { residence: over.residence } : {}) }, nation: over.nation ?? 'england' });
     const lines = (result: ReturnType<typeof reportOf>, id: string) => result.sections.find(s => s.id === id)?.lines ?? [];
 
     it('uses the Scottish bands for income that is neither savings nor dividends', () => {

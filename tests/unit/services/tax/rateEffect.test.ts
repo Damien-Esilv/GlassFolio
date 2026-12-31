@@ -1,7 +1,7 @@
 /** What a changed rate does to a return: its total, and the steps already confirmed (TGLA-393). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 vi.mock('../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), fetchMissing: async () => false, keep: () => undefined }) }));
 
 import type { FiscalProfile } from '../../../../src/types/types.backend';
@@ -12,7 +12,7 @@ import { earnedIncomeService } from '../../../../src/services/tax/income/earnedI
 import { rateEffect } from '../../../../src/services/tax/rateEffect';
 import { appliedChanges, writeRates } from '../../../../src/services/tax/registry/rateCorrections';
 import { taxRateService } from '../../../../src/services/tax/registry/taxRateService';
-import { taxReportService } from '../../../../src/services/tax/taxReportService';
+import { forgetDerived } from '../../../../src/services/storage/derived';
 
 const FR = { jurisdiction: 'FR', byJurisdiction: { FR: { fiscalShares: 1, hasOpted2OP: false } } } as FiscalProfile;
 const correct = (value: number, path = 'earnedIncome.salaryDeductionRate') => taxRateService.setRate({ jurisdiction: 'FR', taxYear: '2025', path, value, sourceUrl: 'https://www.legifrance.gouv.fr/x' });
@@ -20,7 +20,7 @@ const total = async () => (await declarationService.load('2025', FR)).declaratio
 
 beforeEach(async () => {
     localStorage.clear();
-    taxReportService.clearCache();
+    forgetDerived();
     for (const read of ['getUnifiedTransactions', 'getAccounts', 'getInstitutes', 'getInstruments'] as const) vi.spyOn(db, read).mockReturnValue([]);
     await householdService.save('FR', '2025', { members: [], year: { status: 'single', filing: 'own', birthDate: '1990-01-01', dependants: [] } });
     await earnedIncomeService.addLine({ jurisdiction: 'FR', taxYear: '2025', kind: 'salary', label: 'Job', amount: 40_000, source: 'manual' });

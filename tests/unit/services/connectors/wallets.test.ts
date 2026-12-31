@@ -2,12 +2,7 @@
  * Adding a watch-only wallet (TGLA-359): one definition of the blockchains offered and one way to add a wallet, shared by
  * the settings and by the AI tool.
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-vi.mock('../../../../src/services/db', async importOriginal => {
-    const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-    return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { addWallet, connectionService, proposedWalletStart, suggestWalletStart, WALLET_CHAINS, WALLET_KINDS, walletChainOf, type NewWallet } from '../../../../src/services/connectors';
 import { db } from '../../../../src/services/db';

@@ -18,10 +18,10 @@ vi.mock('../../../src/context/AuthContext', () => ({
 }));
 vi.mock('../../../src/context/DataContext', () => ({
     useData: () => ({
-        transactions: [], xpEvents: [], positions: [], alerts: [], goals: [], achievements: [],
-        markAlertAsRead: vi.fn(), refreshData: vi.fn(), isLoading: true,
+        transactions: [], xpEvents: [], positions: [], goals: [], achievements: [], visitDashboard: vi.fn(), isLoading: true,
     }),
 }));
+vi.mock('../../../src/context/AlertsContext', () => ({ useAlerts: () => ({ alerts: [], isLoadingAlerts: true }) }));
 vi.mock('../../../src/services/portfolioService', async (importOriginal) => {
     const actual = await importOriginal<typeof import('../../../src/services/portfolioService')>();
     // The summary never arrives: the page must stay laid out meanwhile
@@ -30,10 +30,6 @@ vi.mock('../../../src/services/portfolioService', async (importOriginal) => {
 vi.mock('../../../src/services/projection/projectionService', async (importOriginal) => {
     const actual = await importOriginal<typeof import('../../../src/services/projection/projectionService')>();
     return { ...actual, projectionService: { ...actual.projectionService, getSettings: () => new Promise(() => undefined) } };
-});
-vi.mock('../../../src/services/gamificationService', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('../../../src/services/gamificationService')>();
-    return { ...actual, gamificationService: { ...actual.gamificationService, recordDashboardVisit: () => Promise.resolve() } };
 });
 
 import Dashboard from '../../../src/pages/Dashboard';

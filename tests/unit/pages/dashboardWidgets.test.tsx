@@ -9,13 +9,10 @@ vi.mock('../../../src/context/AuthContext', () => ({
     useAuth: () => ({ user: { id: 'u1', preferences: { language: 'en', currency: 'EUR' } } }),
 }));
 vi.mock('../../../src/context/DataContext', () => {
-    const data = { transactions: [], xpEvents: [], positions: [], alerts: [], goals: [], achievements: [], markAlertAsRead: vi.fn(), refreshData: vi.fn() };
+    const data = { transactions: [], xpEvents: [], positions: [], goals: [], achievements: [], visitDashboard: vi.fn() };
     return { useData: () => data };
 });
-vi.mock('../../../src/services/gamificationService', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('../../../src/services/gamificationService')>();
-    return { ...actual, gamificationService: { ...actual.gamificationService, recordDashboardVisit: () => Promise.resolve() } };
-});
+vi.mock('../../../src/context/AlertsContext', () => ({ useAlerts: () => ({ alerts: [], isLoadingAlerts: false }) }));
 vi.mock('../../../src/components/dashboard/CashflowWidget', () => { throw new TypeError('Failed to fetch dynamically imported module'); });
 vi.mock('../../../src/components/dashboard/NetWorthWidget', () => ({ default: (): React.ReactElement => <p>Net worth card</p> }));
 

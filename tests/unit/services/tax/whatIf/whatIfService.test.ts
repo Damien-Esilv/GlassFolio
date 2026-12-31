@@ -1,7 +1,7 @@
 /** « What if… »: a marriage, a child or a pension payment before it happens, for both countries (TGLA-400). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 vi.mock('../../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), fetchMissing: async () => false, keep: () => undefined }) }));
 
 import type { FiscalProfile } from '../../../../../src/types/types.backend';
@@ -10,7 +10,7 @@ import { declarationService } from '../../../../../src/services/tax/declaration/
 import type { HouseholdYear } from '../../../../../src/services/tax/household/household';
 import { householdService, type HouseholdInput } from '../../../../../src/services/tax/household/householdService';
 import { earnedIncomeService } from '../../../../../src/services/tax/income/earnedIncomeService';
-import { taxReportService } from '../../../../../src/services/tax/taxReportService';
+import { forgetDerived } from '../../../../../src/services/storage/derived';
 import { whatIfService } from '../../../../../src/services/tax/whatIf/whatIfService';
 
 const FR = { jurisdiction: 'FR', byJurisdiction: { FR: { fiscalShares: 1, hasOpted2OP: false } } } as FiscalProfile;
@@ -28,7 +28,7 @@ const factOf = (result: Awaited<ReturnType<typeof whatIfService.simulate>>, key:
 
 beforeEach(() => {
     localStorage.clear();
-    taxReportService.clearCache();
+    forgetDerived();
     for (const read of ['getUnifiedTransactions', 'getAccounts', 'getInstitutes', 'getInstruments'] as const) vi.spyOn(db, read).mockReturnValue([]);
 });
 afterEach(() => vi.restoreAllMocks());

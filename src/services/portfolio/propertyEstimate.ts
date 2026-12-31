@@ -14,7 +14,7 @@
  * property (the position counts the share held).
  */
 import type { DvfArea, DwellingType, Instrument, PropertyEstimate, RealEstateDetails } from '../../types';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { dwellingOf, isDwelling, realEstateDetailsOf } from './realEstate';
 import { localDay } from './valuationHistory';
 
@@ -259,7 +259,6 @@ async function withInseeCode(instrument: Instrument, details: RealEstateDetails)
  * now (not saved yet); the stored ones otherwise, and then the commune found is kept with them.
  */
 export async function refreshPropertyEstimate(instrumentId: string, details?: RealEstateDetails): Promise<PropertyEstimate> {
-    await delay(50);
     const instrument = db.getInstruments().find(item => item.id === instrumentId);
     const stored = realEstateDetailsOf(instrument);
     if (!instrument || !stored) throw new PropertyEstimateFailure('not_a_property');
@@ -277,7 +276,6 @@ export function lastPropertyEstimate(instrumentId: string): PropertyEstimate | u
 export const propertyEstimateService = {
     refresh: refreshPropertyEstimate,
     last: async (instrumentId: string): Promise<PropertyEstimate | undefined> => {
-        await delay(20);
         return lastPropertyEstimate(instrumentId);
     },
 };

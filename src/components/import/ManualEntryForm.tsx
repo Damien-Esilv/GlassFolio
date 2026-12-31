@@ -171,8 +171,8 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
         const result = editingId
             ? await updateOperation(editingId, input, { allowDuplicate: confirmDuplicate })
             : await recordManualEntry(input, { allowDuplicate: confirmDuplicate });
-        setSaving(false);
         if (result.success === false) {
+            setSaving(false);
             if (result.error === 'duplicate') setConfirmDuplicate(true);
             else setError(result.error);
             return;
@@ -182,6 +182,7 @@ const ManualEntryForm: React.FC<ManualEntryFormProps> = ({ accountId, accountNam
             onSaved();
             return;
         }
+        setSaving(false);
         setSaved(t(`importWizard.manualEntry.kinds.${kind}`));
         resetFields();
         await refreshData();

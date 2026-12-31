@@ -35,7 +35,7 @@ const CashflowOperations: React.FC = () => {
     const { preset, month, accountIds, currency, version, refresh, labels, categories, customCategories, cashAccounts, monthStartDay, openCategorySettings, summary } = useCashflow();
     const toSort = summary?.uncategorizedCount ?? 0;
     const [params, setParams] = useSearchParams();
-    const [operations, setOperations] = useState<CashflowOperation[]>([]);
+    const [operations, setOperations] = useState<readonly CashflowOperation[]>([]);
     const [search, setSearch] = useState('');
     const [direction, setDirection] = useState<'all' | 'in' | 'out'>('all');
     const [instituteId, setInstituteId] = useState('');

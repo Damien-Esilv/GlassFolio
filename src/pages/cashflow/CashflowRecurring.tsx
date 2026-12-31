@@ -10,6 +10,7 @@ import { TrendBadge } from '../../components/ui/TrendBadge';
 import { CASHFLOW_ROLE_TOKENS } from '../../constants/cashflowPalette';
 import { isRecentPriceRise, priceRiseAlert, priceRiseKey } from '../../services/cashflow/cashflowAlerts';
 import { alertService } from '../../services/alertService';
+import { useAlerts } from '../../context/AlertsContext';
 import { useData } from '../../context/DataContext';
 import { cashflowService } from '../../services/cashflow/cashflowService';
 import { shiftDay } from '../../services/connectors/cashHistory';
@@ -97,11 +98,12 @@ const CashflowRecurring: React.FC = () => {
 
     const active = useMemo(() => (data?.items ?? []).filter(item => item.status !== 'ignored'), [data]);
     const ignored = useMemo(() => (data?.items ?? []).filter(item => item.status === 'ignored'), [data]);
-    const { alerts, refreshData } = useData();
+    const { alerts } = useAlerts();
+    const { refreshData } = useData();
     // A rise read here or in the notification centre is read in both: the panel follows the "Price rise" notification
     const rises = useMemo(() => {
         const now = Date.now();
-        const read = new Set((alerts ?? []).filter(alert => alert.read && alert.dedupKey).map(alert => alert.dedupKey as string));
+        const read = new Set(alerts.filter(alert => alert.read && alert.dedupKey).map(alert => alert.dedupKey as string));
         return active
             .filter(item => isRecentPriceRise(item, now) && !read.has(priceRiseKey(item)))
             .sort((a, b) => (b.priceChange ?? 0) - (a.priceChange ?? 0));

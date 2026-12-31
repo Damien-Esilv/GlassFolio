@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyHouseholdYear, holderShare, isPartnerId, jointIdOf, partnerIdOf, type HouseholdYear } from '../../../../../src/services/tax/household/household';
 import { householdService } from '../../../../../src/services/tax/household/householdService';
 
-vi.mock('../../../../../src/services/db', async importOriginal => ({ ...(await importOriginal<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async importOriginal => ({ ...(await importOriginal<object>()), isRealUserVaultActive: () => true }));
 
 beforeEach(() => localStorage.clear());
 

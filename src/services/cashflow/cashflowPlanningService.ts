@@ -1,7 +1,7 @@
 /**
  * Budgets and end-of-month forecast of the cash flow (Epic E52 — TGLA-256, TGLA-257).
  */
-import { db, delay } from '../db';
+import { db } from '../db';
 import { currencyService } from '../currencyService';
 import type { BudgetStatus, CashflowBudget, CashflowForecast } from '../../types/cashflow';
 import { getBuiltinCashflowCategory } from '../../constants/cashflowCategories';
@@ -22,13 +22,11 @@ const daysBetween = (start: string, end: string): number => Math.round((Date.par
 export const cashflowPlanningService = {
     /** Monthly caps, by category. */
     listBudgets: async (): Promise<CashflowBudget[]> => {
-        await delay(60);
         return db.getCashflowBudgets();
     },
 
     /** Sets the monthly cap of a top-level expense category, or removes it (null or 0). */
     setBudget: async (categoryId: string, monthlyLimit: number | null): Promise<CashflowResult> => {
-        await delay(80);
         const category = getBuiltinCashflowCategory(categoryId);
         if (!category || category.kind !== 'expense' || category.parentId) return { success: false, error: 'not_expense_category' };
         const others = db.getCashflowBudgets().filter(budget => budget.categoryId !== categoryId);

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { merchantKey, displayLabel, normalizeText, containsWords, merchantInitials } from '../../../../src/services/cashflow/text';
+import { merchantKey, normalizeText, containsWords, merchantInitials, readLabel } from '../../../../src/services/cashflow/text';
 import { readBankHints, withBankHints } from '../../../../src/services/cashflow/bankHints';
 import {
     categorizeOperation,
@@ -9,8 +9,9 @@ import {
     sortRules,
     type CategorizerContext,
     type RawCashflowOperation,
+    type SortedRule,
 } from '../../../../src/services/cashflow/categorizer';
-import { buildCashflowOperations, toRawOperation } from '../../../../src/services/cashflow/operations';
+import { buildCashflowOperations, findTransfers, readMovements, toMovement, type CashflowDataset } from '../../../../src/services/cashflow/operations';
 import { budgetMonthOf, monthRange, summarizeCashflow } from '../../../../src/services/cashflow/aggregator';
 import { detectRecurringSeries, priceChangeOf } from '../../../../src/services/cashflow/recurring';
 import { budgetMonthBounds, canMoveForward, periodMonths, resolvePeriod, shiftPeriodAnchor } from '../../../../src/services/cashflow/period';
@@ -27,8 +28,8 @@ const raw = (overrides: Partial<RawCashflowOperation>): RawCashflowOperation => 
         date: '2026-03-12T10:00:00.000Z',
         currency: 'EUR',
         type: amount > 0 ? 'DEPOSIT' : 'WITHDRAW',
-        hints: {},
         ...overrides,
+        hints: { ...overrides.hints, category: normalizeText(overrides.hints?.category) },
         amount,
         rawLabel,
         direction: amount > 0 ? 'in' : 'out',
@@ -45,7 +46,7 @@ const ctx = (overrides: Partial<CategorizerContext> = {}): CategorizerContext =>
     ...overrides,
 });
 
-const rule = (overrides: Partial<CategorizationRule>): CategorizationRule => ({
+const rule = (overrides: Partial<CategorizationRule>): SortedRule => sortRules([{
     id: 'rule-1',
     ownerId: 'u',
     categoryId: 'dining',
@@ -55,7 +56,7 @@ const rule = (overrides: Partial<CategorizationRule>): CategorizationRule => ({
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     ...overrides,
-});
+}])[0];
 
 describe('cash flow text helpers', () => {
     it('builds the same merchant key from different raw labels', () => {
@@ -67,9 +68,9 @@ describe('cash flow text helpers', () => {
     });
 
     it('turns bank labels into readable ones', () => {
-        expect(displayLabel('CARTE 12/03 CARREFOUR CITY PARIS 15')).toBe('Carrefour City Paris');
-        expect(displayLabel('PRLV SEPA EDF CLIENTS PARTICULIERS')).toBe('EDF Clients Particuliers');
-        expect(displayLabel('PRLV SEPA DGFIP IMPOT PRELEVEMENT A LA SOURCE')).toBe('DGFIP Impot Prelevement');
+        expect(readLabel('CARTE 12/03 CARREFOUR CITY PARIS 15').displayLabel).toBe('Carrefour City Paris');
+        expect(readLabel('PRLV SEPA EDF CLIENTS PARTICULIERS').displayLabel).toBe('EDF Clients Particuliers');
+        expect(readLabel('PRLV SEPA DGFIP IMPOT PRELEVEMENT A LA SOURCE').displayLabel).toBe('DGFIP Impot Prelevement');
         expect(merchantInitials('Netflix Com')).toBe('NC');
     });
 
@@ -247,27 +248,32 @@ const row = (overrides: Partial<UnifiedTransaction>): UnifiedTransaction => ({
 
 const settings: CashflowSettings = { ownerId: 'u', includedAccountIds: null, includeInvestmentIncome: true, monthStartDay: 1, updatedAt: '' };
 
+const operationsOf = ({ journal, ...data }: Omit<CashflowDataset, 'movements' | 'transfers'> & { journal: UnifiedTransaction[] }): CashflowOperation[] => {
+    const movements = readMovements(journal, data.accounts);
+    return buildCashflowOperations({ ...data, movements, transfers: findTransfers(movements, data) });
+};
+
 describe('journal → cash flow operations', () => {
     it('never counts adjustments, trades, synthetic rows or opening balances', () => {
         const acc = account('checking', 'checking');
-        expect(toRawOperation(row({ type: 'BALANCE_ADJUSTMENT' }), acc)).toBeUndefined();
-        expect(toRawOperation(row({ type: 'SNAPSHOT_ADJUSTMENT' }), acc)).toBeUndefined();
-        expect(toRawOperation(row({ type: 'BUY', assetSymbol: 'AAPL' }), acc)).toBeUndefined();
-        expect(toRawOperation(row({ isSynthetic: true }), acc)).toBeUndefined();
-        expect(toRawOperation(row({ metadata: { openingBalance: true } }), acc)).toBeUndefined();
-        expect(toRawOperation(row({ assetSymbol: 'BTC' }), acc)).toBeUndefined();
+        expect(toMovement(row({ type: 'BALANCE_ADJUSTMENT' }), acc)).toBeUndefined();
+        expect(toMovement(row({ type: 'SNAPSHOT_ADJUSTMENT' }), acc)).toBeUndefined();
+        expect(toMovement(row({ type: 'BUY', assetSymbol: 'AAPL' }), acc)).toBeUndefined();
+        expect(toMovement(row({ isSynthetic: true }), acc)).toBeUndefined();
+        expect(toMovement(row({ metadata: { openingBalance: true } }), acc)).toBeUndefined();
+        expect(toMovement(row({ assetSymbol: 'BTC' }), acc)).toBeUndefined();
     });
 
     it('takes the direction from the type, then the sign', () => {
         const acc = account('checking', 'checking');
-        expect(toRawOperation(row({ type: 'WITHDRAW', amountPrimary: '25' }), acc)?.amount).toBe(-25);
-        expect(toRawOperation(row({ type: 'DEPOSIT', amountPrimary: '-25' }), acc)?.amount).toBe(25);
-        expect(toRawOperation(row({ type: 'TRANSFER', subType: 'TRANSFER_OUT', amountPrimary: '25' }), acc)?.amount).toBe(-25);
-        expect(toRawOperation(row({ type: 'TRANSFER', amountPrimary: '-8' }), acc)?.amount).toBe(-8);
+        expect(toMovement(row({ type: 'WITHDRAW', amountPrimary: '25' }), acc)?.amount).toBe(-25);
+        expect(toMovement(row({ type: 'DEPOSIT', amountPrimary: '-25' }), acc)?.amount).toBe(25);
+        expect(toMovement(row({ type: 'TRANSFER', subType: 'TRANSFER_OUT', amountPrimary: '25' }), acc)?.amount).toBe(-25);
+        expect(toMovement(row({ type: 'TRANSFER', amountPrimary: '-8' }), acc)?.amount).toBe(-8);
     });
 
     it('counts checking and savings accounts by default, dividends from investment accounts, converts the currency', () => {
-        const ops = buildCashflowOperations({
+        const ops = operationsOf({
             journal: [
                 row({ id: 'eur', amountPrimary: '-10.00' }),
                 row({ id: 'usd', accountId: 'usd-savings', assetSymbol: 'USD', amountPrimary: '-10.00' }),
@@ -292,7 +298,7 @@ describe('journal → cash flow operations', () => {
     });
 
     it('respects the included accounts setting and leaves dividends out when asked', () => {
-        const ops = buildCashflowOperations({
+        const ops = operationsOf({
             journal: [row({ id: 'a' }), row({ id: 'b', accountId: 'savings' }), row({ id: 'div', accountId: 'pea', type: 'INCOME', subType: 'DIVIDEND', amountPrimary: '5' })],
             accounts: [account('checking', 'checking'), account('savings', 'savings'), account('pea', 'investment')],
             institutes: [],
@@ -398,13 +404,13 @@ describe('cash flow totals', () => {
         expect(ids).not.toContain('group:savings');
     });
 
-    it('conserves every Sankey node (what flows in flows out)', () => {
+    it('conserves every Sankey node (what flows in flows out)', async () => {
         const arbitraryOp = fc.record({
             amount: fc.double({ min: 1, max: 5000, noNaN: true }).map(v => Math.round(v * 100) / 100),
             categoryId: fc.constantFrom('salary', 'other_income', 'housing', 'groceries', 'taxes', 'savings_invested', 'dining'),
             merchant: fc.constantFrom('A', 'B', 'C', 'D', 'E', 'F'),
         });
-        fc.assert(fc.property(fc.array(arbitraryOp, { minLength: 1, maxLength: 40 }), items => {
+        await fc.assert(fc.property(fc.array(arbitraryOp, { minLength: 1, maxLength: 40 }), items => {
             const ops = items.map((item, index) => {
                 const income = item.categoryId === 'salary' || item.categoryId === 'other_income';
                 return op({

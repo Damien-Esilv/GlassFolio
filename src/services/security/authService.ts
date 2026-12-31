@@ -12,7 +12,7 @@
 import { getDeploymentMode } from '../../config/deployment';
 import { User } from '../../types/domain';
 import { isErr } from '../../types/result';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { loadDemoData } from '../demoData';
 import { userRepository } from '../repositories';
 import { AuthResult, AuthSession, SignUpOptions, EmailTokenHashType, IAuthProvider, PendingSignup, SecondFactorMethod, StepUpProof, VerifyTokenHashResult } from './authTypes';
@@ -165,8 +165,6 @@ export class LocalAuthProvider implements IAuthProvider {
         masterPassword: string,
         options?: { overwriteExisting?: boolean }
     ): Promise<AuthResult> {
-        await delay(300);
-
         const validation = evaluatePassword(masterPassword);
         if (!validation.isValid) {
             throw new Error('Password does not meet NIST security requirements (minimum 12 characters, complexity required).');
@@ -225,7 +223,6 @@ export class LocalAuthProvider implements IAuthProvider {
     }
 
     public async unlockLocalVault(masterPassword: string, vaultId?: string): Promise<AuthResult> {
-        await delay(250);
         this.checkLockout();
 
         const localProvider = getLocalVaultProvider();
@@ -350,8 +347,6 @@ export class LocalAuthProvider implements IAuthProvider {
     }
 
     public async signUp(email: string, password: string, name: string): Promise<AuthResult> {
-        await delay(300);
-
         // Strict password policy validation
         const validation = evaluatePassword(password);
         if (!validation.isValid) {
@@ -394,7 +389,6 @@ export class LocalAuthProvider implements IAuthProvider {
     }
 
     public async signIn(email: string, password: string): Promise<AuthResult> {
-        await delay(300);
         this.checkLockout();
 
         const cleanEmail = email.trim().toLowerCase();
@@ -590,7 +584,6 @@ export class LocalAuthProvider implements IAuthProvider {
     }
 
     public async requestPasswordReset(email: string, _redirectTo?: string, _options?: { captchaToken?: string }): Promise<void> {
-        await delay(200);
         // Generic response to prevent account enumeration
         await auditLogService.record('password_reset_requested', `Password reset requested for ${email}`);
     }
@@ -613,7 +606,6 @@ export class LocalAuthProvider implements IAuthProvider {
     }
 
     public async signInWithOAuth(provider: 'google' | 'apple'): Promise<never> {
-        await delay(400);
         if (provider === 'apple') {
             throw new Error('Apple Sign-In is disabled.');
         }
@@ -1663,7 +1655,6 @@ export class SupabaseAuthProvider extends LocalAuthProvider implements IAuthProv
     }
 
     public override async requestPasswordReset(email: string, redirectTo?: string, options?: { captchaToken?: string }): Promise<void> {
-        await delay(200);
         try {
             if (options?.captchaToken) {
                 await supabaseClient.resetPasswordForEmail(email.trim().toLowerCase(), redirectTo, options.captchaToken);

@@ -5,8 +5,6 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '../../../../src/i18n';
 
-vi.mock('../../../../src/services/tax/taxReportService', () => ({ taxReportService: { setManualPrices: vi.fn() } }));
-
 import { AnomalyPanel, ReportHeadline, FormSheetsView, StepList } from '../../../../src/components/tax/TaxReportView';
 import type { FormBox, TaxAnomaly, TaxReport } from '../../../../src/services/tax/engine/report';
 

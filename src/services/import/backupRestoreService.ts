@@ -1,4 +1,4 @@
-import { db, delay } from '../db';
+import { db } from '../db';
 import { appStorage } from '../storage/appStorage';
 import { BACKUP_RECORD_KEYS, mergeBackupRecords, replaceBackupRecords } from '../storage/backupRecords';
 import { portfolioService } from '../portfolioService';
@@ -182,8 +182,6 @@ const RESTORE_SCOPED_KEYS = (): string[] =>
     appStorage.keys().filter((key) => key.startsWith('glassfolio_'));
 
 export async function restoreBackupReset(backupData: Record<string, any[]>): Promise<void> {
-    await delay(300);
-
     // An empty collection means "nothing stored" (GDPR archives only carry persisted data): skip it so
     // built-in reference data (mapping presets, instruments, achievement levels) is not wiped.
     const data: Record<string, any[]> = Object.fromEntries(
@@ -288,10 +286,9 @@ function writeResetData(data: Record<string, any[]>): void {
 }
 
 export async function mergeBackupData(data: Record<string, any[]>): Promise<{ importedCount: number }> {
-    await delay(300);
     let importedCount = 0;
 
-    const mergeEntityList = <T extends { id: string }>(current: T[], incoming: T[] = [], keyOf: (item: T) => string = item => item.id): T[] => {
+    const mergeEntityList = <T extends { id: string }>(current: readonly T[], incoming: readonly T[] = [], keyOf: (item: T) => string = item => item.id): T[] => {
         const map = new Map<string, T>();
         current.forEach(item => map.set(keyOf(item), item));
         incoming.forEach(item => {

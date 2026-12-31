@@ -213,7 +213,7 @@ export const unratedMoves = (journal: readonly UnifiedTransaction[], context: Ca
  * The journal with the rows that move the cash lines, to replay into positions. The same array when no operation moves
  * any: nothing changes for an account without a deposit, or whose source already does it.
  */
-export function withCashSettlements(journal: UnifiedTransaction[], context: CashContext): UnifiedTransaction[] {
+export function withCashSettlements(journal: readonly UnifiedTransaction[], context: CashContext): readonly UnifiedTransaction[] {
     const moves = cashMovesOf(journal, context);
     if (moves.length === 0) return journal;
 

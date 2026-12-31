@@ -11,7 +11,7 @@
  */
 
 import type { Instrument, ValuationOrigin, ValuationPoint } from '../../types';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { appStorage } from '../storage/appStorage';
 import { LEGACY_MANUAL_PRICE_HISTORY_KEY, MANUAL_PRICE_HISTORY_KEY } from '../storage/storageKeys';
 
@@ -225,7 +225,7 @@ export function latestValuation(points: ValuationPoint[], atTime: number = Date.
 }
 
 /** Value on a curve going straight from one anchor to the next, flat before the first and after the last. */
-export function valueOnCurve(anchors: ValuationAnchor[], time: number): number | null {
+export function valueOnCurve(anchors: readonly ValuationAnchor[], time: number): number | null {
     if (anchors.length === 0) return null;
     if (time <= anchors[0].time) return anchors[0].value;
     const last = anchors[anchors.length - 1];
@@ -429,23 +429,18 @@ export function ensureUnitValueBySymbol(symbol: string, value: number, currency?
 
 export const valuationService = {
     list: async (instrumentId: string): Promise<ValuationPoint[]> => {
-        await delay(50);
         return getValuationPoints(instrumentId);
     },
     record: async (input: ValuationInput): Promise<ValuationPoint> => {
-        await delay(50);
         return recordValuation(input);
     },
     update: async (id: string, patch: ValuationPatch): Promise<ValuationPoint> => {
-        await delay(50);
         return updateValuation(id, patch);
     },
     remove: async (id: string): Promise<ValuationPoint> => {
-        await delay(50);
         return deleteValuation(id);
     },
     confirm: async (instrumentId: string, date?: string): Promise<ValuationPoint> => {
-        await delay(50);
         return confirmValuation(instrumentId, date);
     },
 };

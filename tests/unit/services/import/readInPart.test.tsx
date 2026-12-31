@@ -7,10 +7,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
 vi.mock('../../../../src/context/DataContext', () => ({ useData: () => ({ refreshData: vi.fn() }) }));
 
 import '../../../../src/i18n';

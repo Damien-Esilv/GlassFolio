@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../Button';
-import { taxReportService } from '../../services/tax/taxReportService';
+import { setManualPrices } from '../../services/tax/collect/historicalPrices';
 import { formatLocalizedDay } from '../../utils/date';
 import { FIELD_CLASS } from './rental/fields';
 
@@ -30,7 +30,7 @@ export const MissingPricesForm: React.FC<{ prices: ReadonlyArray<{ symbol: strin
         }
         setInvalid(false);
         try {
-            taxReportService.setManualPrices(entries);
+            setManualPrices(entries);
         } catch {
             setFailed(true);
             return;

@@ -23,7 +23,7 @@ import {
     ISIN_REGEX
 } from '../types';
 import { INSTRUMENT_TYPES, instrumentTypeConfig } from '../constants/instrumentTypes';
-import { db, delay, instrumentKind, type InstrumentKind } from './db';
+import { db, instrumentKind, type InstrumentKind } from './db';
 import { validateISIN } from './core/validationService';
 import { portfolioService } from './portfolioService';
 import { forgetCachedPrices } from './priceService';
@@ -451,7 +451,6 @@ export const instrumentService = {
      * Get all instruments
      */
     getInstruments: async (): Promise<Instrument[]> => {
-        await delay(100);
         return db.getInstruments();
     },
 
@@ -459,7 +458,6 @@ export const instrumentService = {
      * Get instrument by ID
      */
     getInstrumentById: async (id: string): Promise<Instrument | undefined> => {
-        await delay(50);
         return db.getInstrumentById(id);
     },
 
@@ -476,8 +474,6 @@ export const instrumentService = {
      * or are created on the fly.
      */
     findOrCreateInstrument: async (hint: AssetHint, options?: { persist?: boolean }): Promise<Instrument> => {
-        await delay(50);
-
         const rawSymbol = hint.symbol || hint.isin || 'UNKNOWN';
         const upperSymbol = rawSymbol.toUpperCase().trim();
         const upperIsin = hint.isin?.toUpperCase().trim();
@@ -606,7 +602,6 @@ export const instrumentService = {
         patch: InstrumentPatch,
         options?: InstrumentUpdateOptions
     ): Promise<InstrumentUpdateResult> => {
-        await delay(100);
         const all = db.getInstruments();
         const current = all.find(i => i.id === id);
         if (!current) throw new Error('INSTRUMENT_NOT_FOUND');
@@ -636,7 +631,6 @@ export const instrumentService = {
 
     /** Merge `sourceId` into `targetId`: transactions move to the target, the source is removed. */
     mergeInstruments: async (sourceId: string, targetId: string): Promise<Instrument> => {
-        await delay(100);
         const source = db.getInstrumentById(sourceId);
         const merged = mergeInstrumentRecords(sourceId, targetId);
         await afterInstrumentChange({
@@ -657,7 +651,6 @@ export const instrumentService = {
      * Delete an instrument (alpha only)
      */
     deleteInstrument: async (id: string): Promise<boolean> => {
-        await delay(100);
         const instruments = db.getInstruments();
         const filtered = instruments.filter(i => i.id !== id);
         if (filtered.length === instruments.length) return false;
@@ -670,7 +663,6 @@ export const instrumentService = {
      * Alpha-only cleanup operation.
      */
     purgeInvalidInstruments: async (): Promise<number> => {
-        await delay(200);
         const instruments = db.getInstruments();
         const valid = instruments.filter(i => i.isMarketReady);
         const purged = instruments.length - valid.length;

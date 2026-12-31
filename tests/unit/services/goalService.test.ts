@@ -1,12 +1,12 @@
 /**
  * Tests — goalService.ts
  * Covers: getGoals (manual mode), saveGoal (create + update), deleteGoal,
- *         toggleGoalPin, getAssetGroups, saveAssetGroup, updateAssetGroup, deleteAssetGroup
+ *         toggleGoalPin, getAssetGroups, saveAssetGroup, updateAssetGroup
  *
  * Strategy:
  *  - Mock db.ts (localStorage abstraction) to avoid side effects
  *  - Mock currencyService.getExchangeRates / convertAmount to test goal logic in isolation
- *  - Verify the service layer contract: calls delay(), persists data via db, returns updated state
+ *  - Verify the service layer contract: persists data via db, returns updated state
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -23,7 +23,6 @@ vi.mock('../../../src/services/db', () => ({
     getAssetGroups: vi.fn(),
     saveAssetGroups: vi.fn(),
   },
-  delay: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('../../../src/services/currencyService', () => ({
@@ -83,12 +82,6 @@ describe('goalService.getGoals', () => {
     vi.mocked(db.getGoals).mockReturnValue([]);
     const goals = await goalService.getGoals('EUR');
     expect(goals).toHaveLength(0);
-  });
-
-  it('calls delay() to simulate latency', async () => {
-    const { delay } = await import('../../../src/services/db');
-    await goalService.getGoals('EUR');
-    expect(delay).toHaveBeenCalled();
   });
 
   it('never returns goals with undefined currentAmount', async () => {
@@ -248,23 +241,5 @@ describe('goalService.updateAssetGroup', () => {
     await goalService.updateAssetGroup('group-1', { name: 'Group A Updated' });
     const saved = vi.mocked(db.saveAssetGroups).mock.calls[0][0];
     expect(saved.find((g: AssetGroup) => g.id === 'group-2')?.name).toBe('Group B');
-  });
-});
-
-describe('goalService.deleteAssetGroup', () => {
-  it('removes the group by id', async () => {
-    vi.mocked(db.getAssetGroups).mockReturnValue([
-      makeGroup({ id: 'group-1' }),
-      makeGroup({ id: 'group-2', name: 'Other' }),
-    ]);
-    await goalService.deleteAssetGroup('group-1');
-    const saved = vi.mocked(db.saveAssetGroups).mock.calls[0][0];
-    expect(saved.some((g: AssetGroup) => g.id === 'group-1')).toBe(false);
-  });
-
-  it('returns the remaining groups', async () => {
-    vi.mocked(db.getAssetGroups).mockReturnValue([makeGroup({ id: 'group-1' })]);
-    const result = await goalService.deleteAssetGroup('group-1');
-    expect(result).toHaveLength(0);
   });
 });

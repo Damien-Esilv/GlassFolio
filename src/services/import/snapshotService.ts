@@ -16,7 +16,7 @@ import {
     ImportBatch,
     ENGINE_VERSION
 } from '../../types';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { computeRowHash, computeFileHash, transactionManager, CommitResult } from '../core/transactionManager';
 import { portfolioService } from '../portfolioService';
 import { parseCSVText, parseDate, parseDecimal, detectDateFormat } from './importManager';
@@ -298,8 +298,6 @@ export async function parseSnapshotFile(
     csvText: string,
     mappings: SnapshotFieldMappings
 ): Promise<SnapshotParseResult> {
-    await delay(200);
-
     const { headers, rows, delimiter } = parseCSVText(csvText);
     const dateHint = detectDateFormat(rows.map(r => getValue(r, headers, mappings.purchaseDate) || ''));
     const decimalHint = detectDecimalSeparator(rows.slice(0, 1000).flatMap(r => [
@@ -430,8 +428,6 @@ export async function parseSnapshotFile(
  * (same maths as the dashboard), grouped by instrument.
  */
 export async function getExistingPositions(accountId: string): Promise<ExistingPosition[]> {
-    await delay(100);
-
     const transactions = db.getUnifiedTransactions().filter(tx => tx.accountId === accountId);
     const methodFor = () => db.getAccountById(accountId)?.costBasisMethod ?? 'WAC';
     // With the money the operations moved: a snapshot is compared with what is left of it (TGLA-375)
@@ -545,8 +541,6 @@ export async function calculateReconciliation(
     existingPositions: ExistingPosition[],
     options: ReconciliationOptions = {}
 ): Promise<ReconciliationResult> {
-    await delay(100);
-
     const closeMissing = options.closeMissing ?? true;
     const diffs: ReconciliationDiff[] = [];
     const warnings: string[] = [];

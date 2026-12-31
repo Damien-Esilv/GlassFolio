@@ -62,48 +62,44 @@ const carriesAmount = (tx: EnrichedTransaction): boolean =>
     [tx.amountPrimary, tx.priceUnit, tx.feeAmount, tx.taxAmount, tx.metadata?.costDelta].some(value => Boolean(parseFloat(String(value ?? ''))));
 
 /** Currency a row's amounts are written in: its own, else its account's, else its instrument's. */
-export function rowCurrency(tx: EnrichedTransaction): string {
+export function rowCurrency(tx: Pick<EnrichedTransaction, 'originalCurrency' | 'account' | 'instrument'>): string {
     return (tx.originalCurrency || tx.account?.defaultCurrency || tx.instrument?.denominationCurrency || 'EUR').toUpperCase();
 }
 
 /**
- * Converts every amount to `target` at the rate of the operation's day; quantities are left as they are. A row
- * whose own `fxRate` converts it to its account's currency, when that currency is the target, uses that rate.
- * A row without a rate keeps its amounts and is marked `missing`.
+ * What changes in a row whose amounts go to `goal` at the rate of the operation's day; quantities are left as they are. A
+ * row whose own `fxRate` converts it to its account's currency, when that currency is the goal, uses that rate. A row
+ * without a rate keeps its amounts and is marked `missing`.
  */
-export function convertToCurrency(txs: readonly EnrichedTransaction[], target: string, lookup?: RateLookup): EnrichedTransaction[] {
-    const goal = target.toUpperCase();
-    return txs.map(tx => {
-        const currency = rowCurrency(tx);
-        if (currency === goal) return { ...tx, fxStatus: 'eur' };
-        if (!carriesAmount(tx)) return { ...tx, fxStatus: 'converted' };
-        const ownRate = parseFloat(tx.fxRate || '');
-        const accountInTarget = (tx.account?.defaultCurrency || 'EUR').toUpperCase() === goal;
-        let rate: number | undefined;
-        let estimated = false;
-        if (tx.originalCurrency && accountInTarget && Number.isFinite(ownRate) && ownRate > 0) {
-            rate = ownRate;
-        } else {
-            const found = lookup?.(currency, tx.transactionDate.slice(0, 10));
-            if (found && found.rate > 0) {
-                rate = found.rate;
-                estimated = found.estimated;
-            }
+function amountsIn(goal: string, tx: EnrichedTransaction, lookup?: RateLookup): Partial<EnrichedTransaction> {
+    const currency = rowCurrency(tx);
+    if (currency === goal) return { fxStatus: 'eur' };
+    if (!carriesAmount(tx)) return { fxStatus: 'converted' };
+    const ownRate = parseFloat(tx.fxRate || '');
+    const accountInTarget = (tx.account?.defaultCurrency || 'EUR').toUpperCase() === goal;
+    let rate: number | undefined;
+    let estimated = false;
+    if (tx.originalCurrency && accountInTarget && Number.isFinite(ownRate) && ownRate > 0) {
+        rate = ownRate;
+    } else {
+        const found = lookup?.(currency, tx.transactionDate.slice(0, 10));
+        if (found && found.rate > 0) {
+            rate = found.rate;
+            estimated = found.estimated;
         }
-        if (rate === undefined) return { ...tx, fxStatus: 'missing' };
-        // A fee paid in another asset (e.g. BNB) is not an amount of this currency
-        const feeInCurrency = !tx.feeAsset || tx.feeAsset.toUpperCase() === currency;
-        return {
-            ...tx,
-            amountPrimary: scaleDecimal(tx.amountPrimary, rate) ?? tx.amountPrimary,
-            priceUnit: scaleDecimal(tx.priceUnit, rate),
-            feeAmount: feeInCurrency ? scaleDecimal(tx.feeAmount, rate) : tx.feeAmount,
-            feeAsset: feeInCurrency && tx.feeAsset ? goal : tx.feeAsset,
-            taxAmount: scaleDecimal(tx.taxAmount, rate),
-            metadata: scaleCostDelta(tx.metadata, rate),
-            fxStatus: estimated ? 'estimated' : 'converted',
-        };
-    });
+    }
+    if (rate === undefined) return { fxStatus: 'missing' };
+    // A fee paid in another asset (e.g. BNB) is not an amount of this currency
+    const feeInCurrency = !tx.feeAsset || tx.feeAsset.toUpperCase() === currency;
+    return {
+        amountPrimary: scaleDecimal(tx.amountPrimary, rate) ?? tx.amountPrimary,
+        priceUnit: scaleDecimal(tx.priceUnit, rate),
+        feeAmount: feeInCurrency ? scaleDecimal(tx.feeAmount, rate) : tx.feeAmount,
+        feeAsset: feeInCurrency && tx.feeAsset ? goal : tx.feeAsset,
+        taxAmount: scaleDecimal(tx.taxAmount, rate),
+        metadata: scaleCostDelta(tx.metadata, rate),
+        fxStatus: estimated ? 'estimated' : 'converted',
+    };
 }
 
 /** `missing` keys a row's conversion adds to the lines built from it. */
@@ -113,33 +109,43 @@ export function fxMissing(tx: EnrichedTransaction): string[] {
     return [];
 }
 
-/** What a jurisdiction computes a report from: the whole journal, never only the year (pools need the history). */
-export interface TaxComputationInput {
+/** The journal and what its operations refer to, as they are stored. */
+export interface TaxJournal {
     transactions: readonly UnifiedTransaction[];
     accounts: readonly Account[];
     institutes: readonly Institute[];
     instruments: readonly Instrument[];
-    /** Value of one unit of a currency in the report's currency, on a day */
-    rateLookup?: RateLookup;
+}
+
+/** What a jurisdiction computes a report from: the whole journal, never only the year (pools need the history). */
+export interface TaxComputationInput extends TaxJournal {
+    /** Each operation with its account, its institution and its asset, amounts in the currency of the report */
+    rows: readonly EnrichedTransaction[];
     /** Market price of one unit of a cryptoasset in the report's currency, on a day */
     cryptoPriceAt?: CryptoPriceLookup;
 }
 
-/** Attaches each row's account, institution and instrument. */
-export function enrich(input: Pick<TaxComputationInput, 'transactions' | 'accounts' | 'institutes' | 'instruments'>): EnrichedTransaction[] {
-    const accounts = new Map(input.accounts.map(account => [account.id, account]));
-    const institutes = new Map(input.institutes.map(institute => [institute.id, institute]));
-    const instruments = new Map(input.instruments.map(instrument => [instrument.id, instrument]));
-    return input.transactions.map(tx => {
+/**
+ * The journal, ready for the rules of a country whose tax is in `currency`. The longest part of a report over years of
+ * operations: it is done once, and every rule reads the same rows. `lookup`: value of a currency in this one, on a day.
+ */
+export function taxInput(journal: TaxJournal, currency: string, lookup?: RateLookup): TaxComputationInput {
+    const goal = currency.toUpperCase();
+    const accounts = new Map(journal.accounts.map(account => [account.id, account]));
+    const institutes = new Map(journal.institutes.map(institute => [institute.id, institute]));
+    const instruments = new Map(journal.instruments.map(instrument => [instrument.id, instrument]));
+    const rows = journal.transactions.map(tx => {
         const account = tx.accountId ? accounts.get(tx.accountId) : undefined;
-        return {
+        const row: EnrichedTransaction = {
             ...tx,
             account,
             institute: account?.instituteId ? institutes.get(account.instituteId) : undefined,
             instrument: tx.instrumentId ? instruments.get(tx.instrumentId) : undefined,
             resolvedWrapperType: account?.wrapperType,
         };
+        return Object.assign(row, amountsIn(goal, row, lookup));
     });
+    return { ...journal, rows };
 }
 
 /** The key an asset is pooled under, across every account of the taxpayer. */

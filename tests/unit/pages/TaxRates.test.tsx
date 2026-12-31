@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-vi.mock('../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 const auth = vi.hoisted(() => ({ profile: {} as object }));
 vi.mock('../../../src/context/AuthContext', () => ({ useAuth: () => ({ user: { preferences: { fiscalProfile: auth.profile } } }) }));
 const effect = vi.hoisted(() => ({ of: vi.fn() }));

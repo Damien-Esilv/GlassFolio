@@ -8,7 +8,7 @@
 
 import { VALID_FIAT_CURRENCIES } from '../../types/types.backend';
 import type { ImportBatch, Instrument, TransactionSubType, TransactionType, UnifiedTransaction, FieldError } from '../../types/types.backend';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { computeRowHash, getExistingRowHashCounts } from '../core/transactionManager';
 import { instrumentService } from '../instrumentService';
 import { getAccountContext } from './accountContext';
@@ -328,7 +328,6 @@ export const checkOf = (entry: BuiltEntry): ManualEntryCheck => ({
 
 /** Checks an entry without saving it: errors, duplicate, oversell warning, total. */
 export async function previewManualEntry(input: ManualEntryInput): Promise<ManualEntryPreview> {
-    await delay(50);
     const built = await buildEntry(input);
     if (built.ok === false) return { success: false, error: built.error, ...(built.errors ? { errors: built.errors } : {}) };
     return { success: true, ...checkOf(built.entry) };
@@ -336,7 +335,6 @@ export async function previewManualEntry(input: ManualEntryInput): Promise<Manua
 
 /** Records an entry as its own import batch (undone from the import history). */
 export async function recordManualEntry(input: ManualEntryInput, options: RecordManualEntryOptions = {}): Promise<ManualEntryResult> {
-    await delay(100);
     const built = await buildEntry(input);
     if (built.ok === false) return { success: false, error: built.error, ...(built.errors ? { errors: built.errors } : {}) };
     const { entry } = built;

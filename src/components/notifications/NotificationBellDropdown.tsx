@@ -14,7 +14,7 @@ import {
   Info,
   Clock,
 } from 'lucide-react';
-import { useData } from '../../context/DataContext';
+import { useAlerts } from '../../context/AlertsContext';
 import type { NotificationCategory } from '../../types';
 import { alertText } from '../../utils/alertText';
 import { SkeletonRegion, SkeletonRows } from '../ui/skeleton/Skeleton';
@@ -56,7 +56,7 @@ function formatRelativeTime(dateStr: string, language: string, t: { (key: string
 
 export const NotificationBellDropdown: React.FC<NotificationBellDropdownProps> = ({ className = '' }) => {
   const { t, i18n } = useTranslation();
-  const { alerts, isLoadingAlerts, unreadAlertsCount, markAlertAsRead, markAllAlertsAsRead, deleteAlert } = useData();
+  const { alerts, isLoadingAlerts, unreadAlertsCount, markAlertAsRead, markAllAlertsAsRead, deleteAlert } = useAlerts();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
   const dropdownRef = useRef<HTMLDivElement>(null);

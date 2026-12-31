@@ -5,10 +5,6 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import '../../../src/i18n';
 
-vi.mock('../../../src/services/db', async importOriginal => {
-    const actual = await importOriginal<typeof import('../../../src/services/db')>();
-    return { ...actual, delay: () => Promise.resolve() };
-});
 vi.mock('../../../src/services/currencyService', () => ({ currencyService: { getExchangeRates: async () => ({}), convertAmount: (amount: number) => amount } }));
 vi.mock('../../../src/context/AuthContext', () => ({ useAuth: () => ({ user: { preferences: { language: 'en', currency: 'EUR' } } }) }));
 vi.mock('../../../src/context/DataContext', () => ({ useData: () => ({ positions: [{ id: 'p', instrumentId: 'studio', instrument: 'Studio', symbol: 'STUDIO', quantity: 1, marketValue: 80_000, currency: 'EUR' }] }) }));

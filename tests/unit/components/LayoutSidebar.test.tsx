@@ -54,6 +54,9 @@ const mockUseData = vi.fn();
 vi.mock('../../../src/context/DataContext', () => ({
   useData: () => mockUseData(),
 }));
+vi.mock('../../../src/context/AlertsContext', () => ({
+  useAlerts: () => ({ alerts: [], isLoadingAlerts: false, unreadAlertsCount: 0, activeToasts: [] }),
+}));
 
 const renderLayout = (initialCollapsed = false, path = '/') => {
   if (initialCollapsed) {
@@ -71,12 +74,6 @@ const renderLayout = (initialCollapsed = false, path = '/') => {
   mockUseData.mockReturnValue({
     lastPriceRefresh: new Date().toISOString(),
     forceRefreshPrices: vi.fn(),
-    alerts: [],
-    unreadAlertsCount: 0,
-    markAlertAsRead: vi.fn(),
-    markAllAlertsAsRead: vi.fn(),
-    deleteAlert: vi.fn(),
-    clearReadAlerts: vi.fn(),
   });
 
   return render(

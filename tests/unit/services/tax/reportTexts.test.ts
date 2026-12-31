@@ -5,9 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Account, Institute, Instrument, UnifiedTransaction } from '../../../../src/types/types.backend';
 import type { TaxReport } from '../../../../src/services/tax/engine/report';
-import { computeFrReport } from '../../../../src/services/tax/jurisdictions/fr/compute';
+import { frReport, ukReport } from '../../helpers/taxReports';
 import { boxLabel } from '../../../../src/services/tax/jurisdictions/uk/pages';
-import { computeUkReport } from '../../../../src/services/tax/jurisdictions/uk/compute';
 import { summarizeEarnedIncome } from '../../../../src/services/tax/engine/earnedIncome';
 import { getRegistryEntry, listRegistryTaxYears } from '../../../../src/services/tax/registry/loadRegistry';
 import enTax from '../../../../locales/en/tax.json';
@@ -121,7 +120,7 @@ const keysOf = (report: TaxReport): string[] => report.anomalies.map(anomaly => 
 
 describe('texts of a report', () => {
     it('France: every key has its sentence, with what it names', () => {
-        const report = computeFrReport(input, { taxYear: '2025', profile: { fiscalShares: 1, otherTaxableIncome: 30000, hasOpted2OP: false } });
+        const report = frReport(input, { taxYear: '2025', profile: { fiscalShares: 1, otherTaxableIncome: 30000, hasOpted2OP: false } });
         expect(textGaps(report)).toEqual([]);
         expect(keysOf(report)).toEqual([
             'acquisitionCostUnknown', 'cryptoCostAssumed', 'cryptoCostUnknown', 'cryptoHistoryIncomplete', 'cryptoPortfolioIncomplete', 'cryptoPriceMissing', 'cryptoSalePriceAssumed',
@@ -130,7 +129,7 @@ describe('texts of a report', () => {
     });
 
     it('United Kingdom: every key has its sentence, with what it names', () => {
-        const report = computeUkReport(input, { taxYear: '2025-26', profile: { otherTaxableIncome: 30000, capitalLossesBroughtForward: 0 }, nation: 'england' });
+        const report = ukReport(input, { taxYear: '2025-26', profile: { otherTaxableIncome: 30000, capitalLossesBroughtForward: 0 }, nation: 'england' });
         expect(textGaps(report)).toEqual([]);
         expect(keysOf(report)).toEqual([
             'acquisitionCostUnknown', 'cryptoCostAssumed', 'cryptoCostUnknown', 'cryptoHistoryIncomplete', 'cryptoPriceMissing', 'cryptoSalePriceAssumed', 'disposalExceedsHoldings', 'fxRateMissing',
@@ -159,7 +158,7 @@ describe('texts of the forms', () => {
             { kind: 'salary' as const, amount: 20000, source: 'manual' as const, memberId: 'partner' },
             { kind: 'pension' as const, nature: 'support' as const, amount: 3000, source: 'manual' as const, memberId: 'child' },
         ];
-        const report = computeFrReport({ transactions: [], accounts: [], institutes: [], instruments: [] }, {
+        const report = frReport({ transactions: [], accounts: [], institutes: [], instruments: [] }, {
             taxYear: '2025', profile: { fiscalShares: 2, otherTaxableIncome: 0, hasOpted2OP: false }, earnedIncome: summarizeEarnedIncome(lines, { partner: 4000 }),
         });
         expect(textGaps(report)).toEqual([]);

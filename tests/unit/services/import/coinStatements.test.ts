@@ -5,11 +5,6 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
-
 import { currencyService } from '../../../../src/services/currencyService';
 import { db } from '../../../../src/services/db';
 import { vaultService } from '../../../../src/services/security/vaultService';
@@ -49,7 +44,7 @@ const costOf = (symbol: string): number => {
   const position = db.getPositions().find(item => item.symbol === symbol);
   return position ? position.quantity * position.avgCost : 0;
 };
-const journal = (): UnifiedTransaction[] => db.getUnifiedTransactions();
+const journal = (): readonly UnifiedTransaction[] => db.getUnifiedTransactions();
 
 const BINANCE = 'User_ID,UTC_Time,Account,Operation,Coin,Change,Remark';
 const binance = (...rows: string[]): string => [BINANCE, ...rows.map(row => `1,${row},`)].join('\n');

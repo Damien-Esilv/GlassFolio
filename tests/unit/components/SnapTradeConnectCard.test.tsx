@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '../../../src/i18n';
 
-vi.mock('../../../src/services/db', async importOriginal => ({ ...await importOriginal<typeof import('../../../src/services/db')>(), delay: () => Promise.resolve() }));
 vi.mock('../../../src/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 
 import { SnapTradeConnectCard } from '../../../src/components/connections/SnapTradeConnectCard';

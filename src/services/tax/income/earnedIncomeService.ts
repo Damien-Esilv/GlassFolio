@@ -7,7 +7,7 @@
  * paid in: the tax is annual, the lines add up. A year without any line is unknown, never zero.
  */
 import { appStorage } from '../../storage/appStorage';
-import { delay, isRealUserVaultActive } from '../../db';
+import { isRealUserVaultActive } from '../../db';
 import { demoData } from '../../demoData';
 import { cashflowService } from '../../cashflow/cashflowService';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
@@ -154,11 +154,10 @@ function validate(input: EarnedIncomeInput): EarnedIncomeResult<EarnedIncomeInpu
 export const earnedIncomeService = {
     /** Lines of one tax year, largest first. */
     async list(jurisdiction: JurisdictionId, taxYear: string): Promise<EarnedIncomeLine[]> {
-        await delay(50);
         return earnedIncomeService.linesOf(jurisdiction, taxYear);
     },
 
-    /** Lines of one tax year, without the artificial latency (the tax computation reads them synchronously). */
+    /** Lines of one tax year, read synchronously by the tax computation. */
     linesOf(jurisdiction: JurisdictionId, taxYear: string): EarnedIncomeLine[] {
         return read().lines
             .filter(line => line.jurisdiction === jurisdiction && line.taxYear === taxYear)
@@ -194,7 +193,6 @@ export const earnedIncomeService = {
     },
 
     async addLine(input: EarnedIncomeInput): Promise<EarnedIncomeResult<EarnedIncomeLine>> {
-        await delay(80);
         const checked = validate(input);
         if (!checked.success) return checked;
         const now = new Date().toISOString();
@@ -205,7 +203,6 @@ export const earnedIncomeService = {
     },
 
     async updateLine(id: string, patch: Partial<Omit<EarnedIncomeInput, 'jurisdiction'>>): Promise<EarnedIncomeResult<EarnedIncomeLine>> {
-        await delay(80);
         const store = read();
         const current = store.lines.find(line => line.id === id);
         if (!current) return { success: false, error: 'not_found' };
@@ -217,7 +214,6 @@ export const earnedIncomeService = {
     },
 
     async removeLine(id: string): Promise<EarnedIncomeResult<null>> {
-        await delay(50);
         const store = read();
         if (!store.lines.some(line => line.id === id)) return { success: false, error: 'not_found' };
         write({ ...store, lines: store.lines.filter(line => line.id !== id) });
@@ -226,7 +222,6 @@ export const earnedIncomeService = {
 
     /** Replaces every line of a year at once (the AI tool, an import of several payslips). */
     async replaceYear(jurisdiction: JurisdictionId, taxYear: string, inputs: ReadonlyArray<Omit<EarnedIncomeInput, 'jurisdiction' | 'taxYear'>>): Promise<EarnedIncomeResult<EarnedIncomeLine[]>> {
-        await delay(80);
         const now = new Date().toISOString();
         const lines: EarnedIncomeLine[] = [];
         for (const input of inputs) {
@@ -245,7 +240,6 @@ export const earnedIncomeService = {
      * to the others.
      */
     async savePayslip(input: Omit<EarnedIncomeInput, 'source'>, cumulative: boolean): Promise<EarnedIncomeResult<EarnedIncomeLine>> {
-        await delay(80);
         const checked = validate({ ...input, source: 'payslip' });
         if (!checked.success) return checked;
         const now = new Date().toISOString();
@@ -266,7 +260,6 @@ export const earnedIncomeService = {
 
     /** Uses the cash flow's estimate for the year: the former estimate is replaced, payslips and entries are kept. */
     async useCashflowEstimate(jurisdiction: JurisdictionId, taxYear: string, estimates: readonly CashflowIncomeEstimate[]): Promise<EarnedIncomeResult<EarnedIncomeLine[]>> {
-        await delay(80);
         const now = new Date().toISOString();
         const lines: EarnedIncomeLine[] = [];
         for (const estimate of estimates) {
@@ -282,7 +275,6 @@ export const earnedIncomeService = {
 
     /** Actual professional costs for the year (France), or null to go back to the flat deduction. */
     async setActualExpenses(jurisdiction: JurisdictionId, taxYear: string, amount: number | null, memberId?: string): Promise<EarnedIncomeResult<null>> {
-        await delay(50);
         if (!isSupportedYear(jurisdiction, taxYear)) return { success: false, error: 'invalid_year' };
         if (amount !== null && (!Number.isFinite(amount) || amount < 0)) return { success: false, error: 'invalid_amount' };
         const store = read();

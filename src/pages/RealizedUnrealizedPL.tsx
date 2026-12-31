@@ -20,7 +20,7 @@ import { chartAnimationActive } from '../services/preferences/motionPreferences'
 const RealizedUnrealizedPL: React.FC = () => {
    const { t } = useTranslation();
    const { user } = useAuth();
-   const { positions, transactions } = useData();
+   const { positions, revision } = useData();
    const locale = user?.preferences?.language === 'fr' ? 'fr-FR' : 'en-US';
    const dateFormat = user?.preferences?.dateFormat || 'DD/MM/YYYY';
    const currency = user?.preferences?.currency || 'EUR';
@@ -50,7 +50,7 @@ const RealizedUnrealizedPL: React.FC = () => {
          .then(summary => { if (!cancelled) setRealizedEntries(summary.entries); })
          .catch(() => { if (!cancelled) setRealizedEntries([]); });
       return () => { cancelled = true; };
-   }, [currency, transactions]);
+   }, [currency, revision]);
 
    const filteredRealized = useMemo(() => {
       if (selectedCategories.length === 0) return realizedEntries;

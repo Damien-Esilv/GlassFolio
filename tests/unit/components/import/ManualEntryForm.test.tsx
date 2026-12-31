@@ -4,11 +4,12 @@
  */
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '../../../../src/i18n';
 
 const service = vi.hoisted(() => ({ previewManualEntry: vi.fn(), recordManualEntry: vi.fn(), previewOperationUpdate: vi.fn(), updateOperation: vi.fn() }));
+const refreshData = vi.hoisted(() => vi.fn());
 vi.mock('../../../../src/services/import/manualEntryService', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../../src/services/import/manualEntryService')>()),
   previewManualEntry: service.previewManualEntry,
@@ -16,14 +17,14 @@ vi.mock('../../../../src/services/import/manualEntryService', async importOrigin
 }));
 vi.mock('../../../../src/services/import/operationEditService', () => ({ previewOperationUpdate: service.previewOperationUpdate, updateOperation: service.updateOperation }));
 vi.mock('../../../../src/services/assetSearchService', () => ({ searchLiveAssetsWithStatus: vi.fn().mockResolvedValue({ results: [], answered: true }) }));
-vi.mock('../../../../src/context/DataContext', () => ({ useData: () => ({ positions: [], refreshData: vi.fn().mockResolvedValue(undefined) }) }));
+vi.mock('../../../../src/context/DataContext', () => ({ useData: () => ({ positions: [], refreshData }) }));
 
 import ManualEntryForm from '../../../../src/components/import/ManualEntryForm';
 import type { ManualEntryInput } from '../../../../src/services/import/manualEntryService';
 
 const checked = (total: number | null) => ({ success: true, duplicate: false, warnings: [], total, currency: 'EUR', newAsset: false });
 
-const show = (props: { initial?: ManualEntryInput; editingId?: string } = {}) => render(
+const show = (props: { initial?: ManualEntryInput; editingId?: string; onSaved?: () => void } = {}) => render(
   <MemoryRouter><ManualEntryForm accountId="acc-1" accountName="Ledger" accountCurrency="EUR" {...props} /></MemoryRouter>
 );
 const type = (label: RegExp | string, value: string): void => { fireEvent.change(screen.getByLabelText(label), { target: { value } }); };
@@ -31,6 +32,7 @@ const type = (label: RegExp | string, value: string): void => { fireEvent.change
 describe('ManualEntryForm', () => {
   beforeEach(() => {
     Object.values(service).forEach(mock => mock.mockReset().mockResolvedValue(checked(null)));
+    refreshData.mockReset().mockResolvedValue(undefined);
   });
 
   it('asks for an amount of money by default', () => {
@@ -88,5 +90,21 @@ describe('ManualEntryForm', () => {
     expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(true);
     type('Unit price', '1700');
     expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('records once, however often « Save » is clicked before the dialog closes', async () => {
+    let refreshed = (): void => undefined;
+    refreshData.mockReturnValue(new Promise<void>(resolve => { refreshed = resolve; }));
+    const onSaved = vi.fn();
+    show({ onSaved, initial: { accountId: 'acc-1', kind: 'deposit', date: '2026-03-02', symbol: 'ETH', quantity: 2 } });
+    const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save the operation' });
+
+    fireEvent.click(save);
+    await waitFor(() => expect(refreshData).toHaveBeenCalled());
+    fireEvent.click(save);
+
+    expect(service.recordManualEntry).toHaveBeenCalledTimes(1);
+    await act(async () => refreshed());
+    expect(onSaved).toHaveBeenCalledTimes(1);
   });
 });

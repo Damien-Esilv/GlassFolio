@@ -5,7 +5,8 @@ import type { Alert } from '../../../../src/types';
 import '../../../../src/i18n';
 
 const data = vi.hoisted(() => ({ deleteAlert: vi.fn(async (_id: string) => undefined), refreshData: vi.fn(async () => undefined) }));
-vi.mock('../../../../src/context/DataContext', () => ({ useData: () => data }));
+vi.mock('../../../../src/context/AlertsContext', () => ({ useAlerts: () => ({ deleteAlert: data.deleteAlert }) }));
+vi.mock('../../../../src/context/DataContext', () => ({ useData: () => ({ refreshData: data.refreshData }) }));
 const service = vi.hoisted(() => ({ keepCurrentValue: vi.fn(), stopReminders: vi.fn() }));
 
 import { AlertQuickActions } from '../../../../src/components/notifications/AlertQuickActions';

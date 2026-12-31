@@ -16,6 +16,7 @@
 import { TAX_FORMS, CGI_ARTICLES, BOFIP_REFS } from '../../constants/fiscalConstants';
 import { listRegistryTaxYears, resolveRegistryEntry } from '../tax/registry/loadRegistry';
 import type { FrRegistryEntry } from '../tax/registry/schema';
+import { numberFormat } from '../../utils/numberFormat';
 
 // ============================================================================
 // TYPES
@@ -285,7 +286,7 @@ const FORM_CASES: FormCaseDefinition[] = [
 /** Sums of rates without binary noise (0.106 + 0.005 + 0.075 is 0.186, not 0.18600000000000003). */
 const sumRates = (...rates: number[]): number => Math.round(rates.reduce((total, rate) => total + rate, 0) * 1e6) / 1e6;
 
-const percentFr = (rate: number): string => `${(rate * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} %`;
+const percentFr = (rate: number): string => `${numberFormat('fr-FR', { maximumFractionDigits: 2 }).format(rate * 100)} %`;
 
 function frenchRulesFromRegistry(entry: FrRegistryEntry, year: string): FiscalYearRules {
     const { params } = entry;

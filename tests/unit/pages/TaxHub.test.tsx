@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }) }));
 vi.mock('../../../src/context/AuthContext', () => ({ useAuth: () => ({ user: { preferences: {} } }) }));
+vi.mock('../../../src/context/DataContext', () => ({ useData: () => ({ revision: 0 }) }));
 
 import TaxHub from '../../../src/pages/TaxHub';
 

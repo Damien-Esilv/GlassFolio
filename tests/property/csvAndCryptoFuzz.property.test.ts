@@ -23,8 +23,8 @@ describe('CSV / ZIP Byte-Stream Fuzzing & WebCrypto Property Invariants (TGLA-21
   });
 
   describe('CSV & ZIP Parser Resilience under Arbitrary Fuzz Payloads', () => {
-    it('never throws uncaught exceptions when decoding and parsing arbitrary byte buffers', () => {
-      fc.assert(
+    it('never throws uncaught exceptions when decoding and parsing arbitrary byte buffers', async () => {
+      await fc.assert(
         fc.property(fc.uint8Array({ minLength: 0, maxLength: 2048 }), (bytes) => {
           const { text, encoding } = decodeCsvBuffer(bytes.buffer);
           expect(typeof text).toBe('string');
@@ -55,8 +55,8 @@ describe('CSV / ZIP Byte-Stream Fuzzing & WebCrypto Property Invariants (TGLA-21
       );
     });
 
-    it('sanitizes arbitrary CSV row objects without throwing or leaking undefined/null values', () => {
-      fc.assert(
+    it('sanitizes arbitrary CSV row objects without throwing or leaking undefined/null values', async () => {
+      await fc.assert(
         fc.property(
           fc.dictionary(
             fc.string({ minLength: 1, maxLength: 20 }),
@@ -98,8 +98,8 @@ describe('CSV / ZIP Byte-Stream Fuzzing & WebCrypto Property Invariants (TGLA-21
       );
     });
 
-    it('round-trips 160-bit and 256-bit recovery keys regardless of casing, spaces, or dashes', () => {
-      fc.assert(
+    it('round-trips 160-bit and 256-bit recovery keys regardless of casing, spaces, or dashes', async () => {
+      await fc.assert(
         fc.property(
           fc.oneof(
             fc.uint8Array({ minLength: 20, maxLength: 20 }),

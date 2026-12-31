@@ -7,7 +7,7 @@
  * recreates it, or a mapping that points nowhere. Unless the sync of that one account is stopped first, in the same
  * gesture (`stopSync`, TGLA-254): the other accounts of the connection keep syncing.
  */
-import { db, delay } from './db';
+import { db } from './db';
 import { accountService, instituteService } from './instituteService';
 import { connectionService } from './connectors/connectionService';
 import { rollbackBatches } from './import/importManager';
@@ -132,7 +132,6 @@ function knownTo(institute: Institute, accounts: readonly Account[]): { known?: 
 export const accountManagementService = {
     /** Every institution with its accounts, the number of operations of each and the sync that feeds it. */
     async listInstitutions(): Promise<ManagedInstitution[]> {
-        await delay(100);
         const [institutes, accounts, fed] = await Promise.all([instituteService.getInstitutes(), accountService.getAccounts(), syncedAccounts()]);
         const operations = new Map<string, number>();
         for (const row of db.getUnifiedTransactions()) operations.set(row.accountId, (operations.get(row.accountId) ?? 0) + 1);
@@ -176,7 +175,6 @@ export const accountManagementService = {
      * Only the details given change; an empty text removes one.
      */
     async setInstitutionDetails(id: string, details: InstitutionDetails): Promise<ManagementResult> {
-        await delay(150);
         const given = Object.fromEntries(Object.entries(details).filter(([, value]) => value !== undefined).map(([key, value]) => [key, value.trim().slice(0, MAX_DETAIL_LENGTH)])) as InstitutionDetails;
         if (given.website) {
             const website = websiteOf(given.website);
@@ -194,7 +192,6 @@ export const accountManagementService = {
      * text removes one. A closed account keeps its operations but is no longer offered for new ones.
      */
     async setAccountDetails(id: string, details: AccountDetails): Promise<ManagementResult> {
-        await delay(150);
         const accounts = db.getAccounts();
         const current = accounts.find(account => account.id === id);
         if (!current) return { success: false, error: 'not_found' };

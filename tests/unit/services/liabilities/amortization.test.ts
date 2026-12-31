@@ -100,8 +100,8 @@ describe('amortization engine (TGLA-035)', () => {
         expect(monthlyPayment(1017, 9.999971980916293, 355)).toBe(8.95);
     });
 
-    it('always repays the capital exactly (property)', () => {
-        fc.assert(fc.property(
+    it('always repays the capital exactly (property)', async () => {
+        await fc.assert(fc.property(
             fc.integer({ min: 1000, max: 1_000_000 }),
             fc.double({ min: 0, max: 10, noNaN: true }),
             fc.integer({ min: 1, max: 360 }),

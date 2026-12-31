@@ -8,8 +8,9 @@
  */
 
 import type { Achievement, FinancialGoal, Transaction, XpEvent } from '../types';
-import { db, delay } from './db';
+import { db } from './db';
 import { userRepository } from './repositories';
+import { transactionService } from './transactionService';
 import { getISOWeekNumber, getStartOfCurrentWeek } from '../utils/date';
 import {
     calculateLongestWeeklyStreak,
@@ -59,7 +60,7 @@ export interface ProgressStats {
 }
 
 export interface ProgressStatsInput {
-    transactions: Transaction[];
+    transactions: readonly Transaction[];
     xpEvents: XpEvent[];
     /** Total XP and level of the user */
     xp: number;
@@ -70,7 +71,7 @@ export interface ProgressStatsInput {
 
 const percentOf = (value: number, goal: number): number => Math.min(100, Math.round((value / goal) * 100));
 
-export function computeWeeklyStats(transactions: Transaction[], xpEvents: XpEvent[], now: Date = new Date()): WeeklyStats {
+export function computeWeeklyStats(transactions: readonly Transaction[], xpEvents: XpEvent[], now: Date = new Date()): WeeklyStats {
     const start = getStartOfCurrentWeek(now);
     const startTime = start.getTime();
 
@@ -127,10 +128,9 @@ export function computeProgressStats(input: ProgressStatsInput, now: Date = new 
 export const progressStatsService = {
     /** The weekly and all-time statistics of the signed-in user, read from the local store. */
     getStats: async (now: Date = new Date()): Promise<ProgressStats> => {
-        await delay(100);
         const user = await userRepository.getUser();
         return computeProgressStats({
-            transactions: db.getTransactions(),
+            transactions: await transactionService.getTransactions(),
             xpEvents: db.getXpEvents(),
             xp: user?.xp ?? 0,
             level: user?.level ?? 1,

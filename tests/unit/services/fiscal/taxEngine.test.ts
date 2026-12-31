@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildTaxSummary, generateFormMappings, comparePFUvsBareme, EnrichedTransaction } from '../../../../src/services/fiscal/taxEngine';
+import { taxInput } from '../../../../src/services/tax/engine/transactions';
 import { frCryptoGains } from '../../../../src/services/tax/jurisdictions/fr/cryptoGains';
 import { getFiscalRulesOrThrow } from '../../../../src/services/fiscal/taxRules';
 import { CGI_ARTICLES } from '../../../../src/constants/fiscalConstants';
@@ -514,7 +515,7 @@ describe('taxEngine O(1) Lookups & Date Parsing Robustness (Jules Hardening)', (
     ];
 
     const mockProfile = { taxResidenceCountries: ['FR'], fiscalShares: 1 };
-    const summary = buildTaxSummary(mockTxs, mockAccounts, mockInstitutes, mockInstruments, '2024', mockProfile);
+    const summary = buildTaxSummary(taxInput({ transactions: mockTxs, accounts: mockAccounts, institutes: mockInstitutes, instruments: mockInstruments }, 'EUR').rows, '2024', mockProfile);
     expect(summary).toBeDefined();
     expect(summary.income.totalDividends).toBe(0);
     expect(summary.cto.totalGains).toBe(0);
@@ -573,7 +574,7 @@ describe('taxEngine O(1) Lookups & Date Parsing Robustness (Jules Hardening)', (
     ];
 
     const mockProfile = { taxResidenceCountries: ['FR'], fiscalShares: 1 };
-    const summary = buildTaxSummary(mockTxs, mockAccounts, mockInstitutes, mockInstruments, '2024', mockProfile);
+    const summary = buildTaxSummary(taxInput({ transactions: mockTxs, accounts: mockAccounts, institutes: mockInstitutes, instruments: mockInstruments }, 'EUR').rows, '2024', mockProfile);
     expect(summary).toBeDefined();
     // Only the 2024 transaction should count
     expect(summary.income.totalDividends).toBe(50);
@@ -609,7 +610,7 @@ describe('taxEngine O(1) Lookups & Date Parsing Robustness (Jules Hardening)', (
 
   it('only carries forward the losses of the last 10 years (TGLA-188)', () => {
     const profile = { taxResidenceCountries: ['FR'], fiscalShares: 1, lossCarryforwards: { '2013': 5000, '2014': 300, '2020': 200, '2024': 999 } };
-    const summary = buildTaxSummary([], [], [], [], '2024', profile);
+    const summary = buildTaxSummary([], '2024', profile);
     // 2013 expired (2024 - 10 = 2014 is the oldest usable year); a loss of 2024 itself is not "prior"
     expect(summary.cto.lossCarryforward).toBe(500);
   });

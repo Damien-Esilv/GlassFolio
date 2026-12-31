@@ -57,7 +57,6 @@
     },
     "errors": {
         "failedToLogin": "Failed to login",
-        "failedToLoad": "Failed to load data. Please try again.",
         "passwordsDoNotMatch": "The new passwords do not match",
         "required": "This field is required",
         "auth": {

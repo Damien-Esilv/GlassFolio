@@ -2,7 +2,7 @@
  * Wealth projection settings (Epic E43 — TGLA-320): the last assumptions of the page, kept in the vault under
  * `glassfolio_projection_settings`. Unknown scenarios and out-of-range numbers are dropped when read back.
  */
-import { db, delay } from '../db';
+import { db } from '../db';
 import {
     DEFAULT_INFLATION_PCT,
     DEFAULT_SCENARIO_IDS,
@@ -100,12 +100,10 @@ export function parseProjectionSettings(raw: unknown): ProjectionSettings | null
 
 export const projectionService = {
     async getSettings(): Promise<ProjectionSettings | null> {
-        await delay(60);
         return parseProjectionSettings(db.getProjectionSettingsRaw());
     },
 
     async saveSettings(settings: ProjectionSettings): Promise<void> {
-        await delay(60);
         const clean = parseProjectionSettings(settings);
         if (clean) db.saveProjectionSettings(clean);
     },

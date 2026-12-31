@@ -19,7 +19,7 @@ import {
   Clock,
   Wallet,
 } from 'lucide-react';
-import { useData } from '../context/DataContext';
+import { useAlerts } from '../context/AlertsContext';
 import { Alert, AlertRule, AlertRuleMetric, NotificationCategory } from '../types';
 import Button from '../components/Button';
 import { alertText } from '../utils/alertText';
@@ -63,7 +63,7 @@ export const Notifications: React.FC = () => {
     saveAlertRule,
     toggleAlertRule,
     deleteAlertRule,
-  } = useData();
+  } = useAlerts();
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');

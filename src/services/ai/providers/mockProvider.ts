@@ -20,9 +20,6 @@ export class MockProvider implements AIProvider {
     _systemPrompt: string,
     language: AILanguage = 'fr'
   ): Promise<LLMResponse> {
-    // Artificial slight latency to match realistic conversational feel
-    await new Promise((res) => setTimeout(res, 250));
-
     const t = (key: string, options: Record<string, unknown> = {}): string =>
       i18n.t(key, { lng: language, ...options });
     const thinking = (group: 'toolResult' | 'transaction' | 'goal' | 'default', options: Record<string, unknown> = {}): string =>

@@ -1,12 +1,10 @@
 import { FinancialGoal, AssetGroup } from '../types';
-import { delay } from './db';
 import { currencyService } from './currencyService';
 import { isAssetClassMatch } from '../constants/assetClasses';
 import { goalRepository, portfolioRepository } from './repositories';
 
 export const goalService = {
     getGoals: async (baseCurrency: string = 'EUR'): Promise<FinancialGoal[]> => {
-        await delay(300);
         const goals = await goalRepository.getGoals();
         const positions = await portfolioRepository.getPositions(); // Need positions to calc progress
         const assetGroups = await goalRepository.getAssetGroups();
@@ -80,7 +78,6 @@ export const goalService = {
     },
 
     saveGoal: async (goalData: FinancialGoal | Omit<FinancialGoal, 'id'>, baseCurrency: string = 'EUR'): Promise<FinancialGoal[]> => {
-        await delay(200);
         const goals = await goalRepository.getGoals();
         let updatedGoals;
 
@@ -101,12 +98,10 @@ export const goalService = {
     },
 
     deleteGoal: async (id: string): Promise<void> => {
-        await delay(200);
         await goalRepository.deleteGoal(id);
     },
 
     toggleGoalPin: async (id: string): Promise<void> => {
-        await delay(100);
         const goals = await goalRepository.getGoals();
         await goalRepository.saveGoals(goals.map(g => g.id === id ? { ...g, isPinned: !g.isPinned } : g));
     },
@@ -114,12 +109,10 @@ export const goalService = {
     // --- Asset Groups ---
 
     getAssetGroups: async (): Promise<AssetGroup[]> => {
-        await delay(200);
         return goalRepository.getAssetGroups();
     },
 
     saveAssetGroup: async (group: AssetGroup): Promise<AssetGroup[]> => {
-        await delay(200);
         const groups = await goalRepository.getAssetGroups();
         const newGroups = [...groups, group];
         await goalRepository.saveAssetGroups(newGroups);
@@ -127,17 +120,8 @@ export const goalService = {
     },
 
     updateAssetGroup: async (id: string, updates: Partial<AssetGroup>): Promise<AssetGroup[]> => {
-        await delay(200);
         const groups = await goalRepository.getAssetGroups();
         const newGroups = groups.map(g => g.id === id ? { ...g, ...updates } : g);
-        await goalRepository.saveAssetGroups(newGroups);
-        return newGroups;
-    },
-
-    deleteAssetGroup: async (id: string): Promise<AssetGroup[]> => {
-        await delay(200);
-        const groups = await goalRepository.getAssetGroups();
-        const newGroups = groups.filter(g => g.id !== id);
         await goalRepository.saveAssetGroups(newGroups);
         return newGroups;
     }

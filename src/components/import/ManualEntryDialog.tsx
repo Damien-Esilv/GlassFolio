@@ -24,13 +24,11 @@ interface ManualEntryDialogProps {
     /** Values to start from (duplicate, buy, sell) */
     initial?: ManualEntryInput;
     onClose: () => void;
-    /** Called once the journal changed (saved or deleted) */
-    onChanged?: () => void;
 }
 
 const BACKDROP = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs';
 
-export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, operationId, initial, onClose, onChanged }) => {
+export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, operationId, initial, onClose }) => {
     const { t } = useTranslation('transactions');
     const { refreshData } = useData();
     const dialogRef = useRef<HTMLDivElement>(null);
@@ -57,23 +55,18 @@ export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, oper
         return () => { cancelled = true; };
     }, [start?.accountId, operation?.accountId]);
 
-    const done = (): void => {
-        onChanged?.();
-        onClose();
-    };
-
     const remove = async (): Promise<void> => {
         if (!operationId) return;
         setDeleting(true);
         setDeleteFailed(false);
         const result = await deleteOperation(operationId);
-        setDeleting(false);
         if (result.success === false) {
+            setDeleting(false);
             setDeleteFailed(true);
             return;
         }
         await refreshData();
-        done();
+        onClose();
     };
 
     const deleteControls = mode === 'edit' && operation ? (
@@ -138,7 +131,7 @@ export const ManualEntryDialog: React.FC<ManualEntryDialogProps> = ({ mode, oper
                             initial={startInput ?? undefined}
                             editingId={mode === 'edit' ? operationId : undefined}
                             accounts={accounts}
-                            onSaved={done}
+                            onSaved={onClose}
                             footerStart={deleteControls}
                         />
                     )}

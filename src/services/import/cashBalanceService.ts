@@ -8,7 +8,6 @@
  */
 
 import { ImportBatch, UnifiedTransaction, ENGINE_VERSION, SourceOrigin } from '../../types/types.backend';
-import { delay } from '../db';
 import { transactionManager, computeRowHash, computeFileHash, CommitResult } from '../core/transactionManager';
 import { instrumentService } from '../instrumentService';
 import { portfolioService } from '../portfolioService';
@@ -70,8 +69,6 @@ export function extractCashStatements(
  * Persist balance statements atomically and refresh derived positions.
  */
 export async function recordCashBalances(params: RecordCashBalancesParams): Promise<CommitResult & { batch?: ImportBatch }> {
-    await delay(200);
-
     const { accountId, currency, statements, userId, source, fileName } = params;
     if (statements.length === 0) {
         return { success: false, transactionCount: 0, batchId: null, error: 'No valid balance statement' };

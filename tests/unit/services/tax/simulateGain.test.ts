@@ -7,6 +7,7 @@ import type { Account, FrTaxProfile, Instrument, UkTaxProfile, UnifiedTransactio
 import { getJurisdiction } from '../../../../src/services/tax/jurisdictions';
 import { summarizeEarnedIncome, UNKNOWN_EARNED_INCOME } from '../../../../src/services/tax/engine/earnedIncome';
 import type { GainSimulation, GainSimulationRequest } from '../../../../src/services/tax/engine/gainSimulation';
+import { frReport, ukReport } from '../../helpers/taxReports';
 
 let seq = 0;
 const trade = (type: 'BUY' | 'SELL', instrumentId: string, date: string, price: number): UnifiedTransaction => ({
@@ -26,13 +27,13 @@ function france(request: GainSimulationRequest, { taxYear = '2025', income, tran
     const module = getJurisdiction('FR');
     const full = { ...module.profile.defaults, ...profile };
     const earnedIncome = income === undefined ? UNKNOWN_EARNED_INCOME : summarizeEarnedIncome([{ kind: 'other', amount: income, source: 'manual' }]);
-    return module.simulateGain(module.compute(input('EUR', transactions), { taxYear, profile: full, earnedIncome }), full, request);
+    return module.simulateGain(frReport(input('EUR', transactions), { taxYear, profile: full, earnedIncome }), full, request);
 }
 function unitedKingdom(request: GainSimulationRequest, { taxYear = '2025-26', income = 0, transactions = [], profile = {} }: { taxYear?: string; income?: number; transactions?: UnifiedTransaction[]; profile?: Partial<UkTaxProfile> } = {}): GainSimulation {
     const module = getJurisdiction('UK');
     const full = { ...module.profile.defaults, ...profile };
     const earnedIncome = summarizeEarnedIncome([{ kind: 'salary', amount: income, source: 'manual' }]);
-    return module.simulateGain(module.compute(input('GBP', transactions), { taxYear, profile: full, earnedIncome }), full, request);
+    return module.simulateGain(ukReport(input('GBP', transactions), { taxYear, profile: full, earnedIncome }), full, request);
 }
 
 describe('one more gain in France', () => {

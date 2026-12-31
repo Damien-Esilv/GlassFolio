@@ -5,6 +5,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { count?: number }) => (options?.count === undefined ? key : `${key}:${options.count}`), i18n: { language: 'fr' } }) }));
+vi.mock('../../../../../src/context/DataContext', () => ({ useData: () => ({ revision: 0 }) }));
 
 import { DeclarationStatus } from '../../../../../src/components/tax/prepare/DeclarationStatus';
 import { declarationService, type DeclarationProgress } from '../../../../../src/services/tax/declaration/declarationService';

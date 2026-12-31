@@ -5,7 +5,7 @@
 import type { Instrument, PropertyLetting, PropertyNature, PropertyTenancy, PropertyUse, ScpiFacts } from '../../types';
 import { cashflowService } from '../cashflow/cashflowService';
 import { containsWords, normalizeText } from '../cashflow/text';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { instrumentService } from '../instrumentService';
 import { liabilityService } from '../liabilities/liabilityService';
 import { appStorage } from '../storage/appStorage';
@@ -160,7 +160,6 @@ export const rentService = {
     },
 
     async list(today: string = localDay()): Promise<RentedAsset[]> {
-        await delay(150);
         const held = heldQuantities();
         const instruments = rentedInstruments(held);
         if (instruments.length === 0) return [];
@@ -200,7 +199,6 @@ export const rentService = {
 
     /** What the user says about a month without its rent; null takes the answer back. */
     async decide(instrumentId: string, month: string, decision: RentDecision['decision'] | null): Promise<boolean> {
-        await delay(50);
         if (!MONTH.test(month) || (decision !== null && !RENT_DECISIONS.includes(decision))) return false;
         if (!rentedInstruments(heldQuantities()).some(({ id }) => id === instrumentId)) return false;
         const others = readDecisions().filter(item => item.instrumentId !== instrumentId || item.month !== month);

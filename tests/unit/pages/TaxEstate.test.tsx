@@ -10,7 +10,7 @@ const portfolio = vi.hoisted(() => ({ positions: vi.fn(), loans: vi.fn() }));
 vi.mock('../../../src/context/AuthContext', () => ({ useAuth: () => ({ user: { preferences: { fiscalProfile: auth.profile } } }) }));
 vi.mock('../../../src/services/portfolioService', () => ({ portfolioService: { getPositions: portfolio.positions } }));
 vi.mock('../../../src/services/liabilities/liabilityService', () => ({ liabilityService: { list: portfolio.loans } }));
-vi.mock('../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 
 const saveBlob = vi.hoisted(() => vi.fn());
 vi.mock('../../../src/services/files/saveBlob', () => ({ saveBlob, saveText: vi.fn() }));

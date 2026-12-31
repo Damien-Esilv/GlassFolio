@@ -5,7 +5,7 @@
 
 import type { EarlyRepaymentMode, InsuranceMode, Liability, LiabilityInsurance, MarketRate, LiabilityEvent, LiabilityKind, NewLiabilityEvent, ScheduleSummary } from '../../types/liabilities';
 import { LIABILITY_KINDS } from '../../types/liabilities';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { currencyService } from '../currencyService';
 import type { CashflowMonth, RecurringSeries } from '../../types/cashflow';
 import { loanSuggestions, matchPayments, type PaymentStatus } from './cashflowLink';
@@ -253,7 +253,6 @@ export function paymentBreakdown(liabilities: Liability[], toDisplay: ToDisplay 
 
 export const liabilityService = {
     async list(): Promise<LiabilityOverview[]> {
-        await delay(150);
         return db.getLiabilities().map(item => overviewOf(item));
     },
 
@@ -262,14 +261,12 @@ export const liabilityService = {
     },
 
     async getSchedule(id: string): Promise<LiabilityResult<ScheduleSummary>> {
-        await delay(100);
         const liability = this.get(id);
         if (!liability) return { success: false, error: 'not_found' };
         return { success: true, value: buildSchedule(liability) };
     },
 
     async create(input: LiabilityInput): Promise<LiabilityResult<Liability>> {
-        await delay(200);
         const error = validate(input);
         if (error) return { success: false, error };
         const now = new Date().toISOString();
@@ -290,7 +287,6 @@ export const liabilityService = {
 
     /** Changes the loan's base terms (a mistake at creation). Changes from a date go through addEvent. */
     async update(id: string, patch: Partial<LiabilityInput>): Promise<LiabilityResult<Liability>> {
-        await delay(200);
         const current = this.get(id);
         if (!current) return { success: false, error: 'not_found' };
         const next: Liability = { ...current, ...patch, events: patch.events ?? current.events, updatedAt: new Date().toISOString() };
@@ -322,7 +318,6 @@ export const liabilityService = {
     },
 
     async remove(id: string): Promise<LiabilityResult<true>> {
-        await delay(150);
         const list = db.getLiabilities();
         if (!list.some(item => item.id === id)) return { success: false, error: 'not_found' };
         db.saveLiabilities(list.filter(item => item.id !== id));
@@ -330,12 +325,10 @@ export const liabilityService = {
     },
 
     async getMonthlyIncome(): Promise<number | null> {
-        await delay(50);
         return db.getLiabilitySettings().monthlyIncome;
     },
 
     async setMonthlyIncome(income: number | null): Promise<void> {
-        await delay(50);
         db.saveLiabilitySettings({ ...db.getLiabilitySettings(), monthlyIncome: income !== null && Number.isFinite(income) && income > 0 ? income : null });
     },
 
@@ -386,7 +379,6 @@ export const liabilityService = {
     },
 
     async getMarketRate(refresh: boolean = false, nowIso: string = new Date().toISOString()): Promise<MarketRate | null> {
-        await delay(50);
         const stored = db.getLiabilitySettings().marketRate;
         if (stored?.source === 'manual' && !refresh) return stored;
         const fresh = stored?.checkedAt && Date.parse(nowIso) - Date.parse(stored.checkedAt) < MARKET_RATE_MAX_AGE_MS;
@@ -427,7 +419,6 @@ export const liabilityService = {
 
     /** A rate the user saw offered: it replaces the ECB figure until the next refresh. */
     async setManualMarketRate(value: number): Promise<MarketRate | null> {
-        await delay(50);
         if (!finite(value) || value < 0 || value > 30) return null;
         const marketRate: MarketRate = { value, period: today(), source: 'manual' };
         db.saveLiabilitySettings({ ...db.getLiabilitySettings(), marketRate });
@@ -436,14 +427,12 @@ export const liabilityService = {
 
     /** "Not a loan": the suggestion does not come back. */
     async dismissSuggestion(key: string): Promise<void> {
-        await delay(50);
         const settings = db.getLiabilitySettings();
         if (!settings.dismissedSuggestions.includes(key)) db.saveLiabilitySettings({ ...settings, dismissedSuggestions: [...settings.dismissedSuggestions, key] });
     },
 
     /** Assets (positions) minus the user's share of the capital due, in the base currency. */
     async getNetWorth(baseCurrency: string = 'EUR', on: string = today()): Promise<NetWorthSummary> {
-        await delay(150);
         const positions = db.getPositions();
         const liabilities = db.getLiabilities();
         const currencies = [...new Set([...positions.map(p => p.currency || 'EUR'), ...liabilities.map(l => l.currency)])];

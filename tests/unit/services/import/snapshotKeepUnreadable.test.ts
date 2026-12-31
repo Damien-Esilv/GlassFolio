@@ -1,9 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
-
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect } from 'vitest';
 
 import { calculateReconciliation } from '../../../../src/services/import/snapshotService';
 import type { ExistingPosition, SnapshotPosition } from '../../../../src/services/import/snapshotService';

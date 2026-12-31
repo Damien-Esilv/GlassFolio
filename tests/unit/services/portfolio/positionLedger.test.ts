@@ -199,6 +199,35 @@ describe('buildLedger', () => {
   });
 });
 
+describe('lots of a position', () => {
+  const held = (): LedgerState => replay([
+    tx({ type: 'BUY', quantity: '10', priceUnit: '100', amountPrimary: '1000' }),
+    tx({ type: 'BUY', quantity: '5', priceUnit: '120', amountPrimary: '600' }),
+  ]);
+
+  it('are kept as they are by a purchase: a long history is not copied at each row', () => {
+    const before = held();
+    const after = applyTransaction(before, tx({ type: 'BUY', quantity: '1', priceUnit: '130', amountPrimary: '130' }));
+    expect(after.lots).toHaveLength(3);
+    expect(after.lots[0]).toBe(before.lots[0]);
+    expect(after.lots[1]).toBe(before.lots[1]);
+  });
+
+  it.each<[string, Partial<UnifiedTransaction>]>([
+    ['a sale', { type: 'SELL', quantity: '12', priceUnit: '150', amountPrimary: '1800' }],
+    ['a split', { type: 'BALANCE_ADJUSTMENT', subType: 'SPLIT', quantity: '15', amountPrimary: '0' }],
+    ['a cost written by a snapshot', { type: 'SNAPSHOT_ADJUSTMENT', quantity: '0', amountPrimary: '0', metadata: { reconciliationType: 'none', costDelta: -400 } }],
+  ])('of an earlier state are not changed by %s', (_, change) => {
+    for (const method of ['WAC', 'FIFO'] as const) {
+      const before = held();
+      const asItWas = structuredClone(before);
+      const after = applyTransaction(before, tx(change), method);
+      expect(after.lots).not.toEqual(asItWas.lots);
+      expect(before).toEqual(asItWas);
+    }
+  });
+});
+
 describe('WAC and FIFO on the same lots', () => {
   const lots = () => [
     tx({ type: 'BUY', quantity: '10', priceUnit: '100', amountPrimary: '1000', transactionDate: '2024-01-01T00:00:00.000Z' }),

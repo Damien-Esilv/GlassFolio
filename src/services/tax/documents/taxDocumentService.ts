@@ -3,7 +3,6 @@
  * document, its amounts by box, the name of the file. The document itself is never kept. Typing the same figures by
  * hand gives the same record.
  */
-import { delay } from '../../db';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
 import { cleanAmounts } from '../yearAmounts';
 import { yearStore } from '../yearStore';
@@ -45,12 +44,10 @@ export const taxDocumentService = {
     ofYear: (jurisdiction: JurisdictionId, taxYear: string): TaxDocument[] => store.ofYear(jurisdiction, taxYear),
 
     async list(jurisdiction: JurisdictionId, taxYear: string): Promise<TaxDocument[]> {
-        await delay(100);
         return store.ofYear(jurisdiction, taxYear);
     },
 
     async save(input: TaxDocumentInput): Promise<TaxDocumentResult> {
-        await delay(150);
         if (!TAX_DOCUMENT_KINDS.includes(input.kind) || input.kind === 'unknown') return { success: false, error: 'invalid_kind' };
         if (!getJurisdiction(input.jurisdiction).taxYear.window(input.taxYear)) return { success: false, error: 'invalid_year' };
         const amounts = cleanAmounts(input.amounts);
@@ -68,7 +65,6 @@ export const taxDocumentService = {
     },
 
     async remove(id: string): Promise<boolean> {
-        await delay(100);
         return store.remove(id);
     },
 };

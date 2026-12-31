@@ -4,7 +4,7 @@
  * a decision, they are not declared.
  */
 import type { FiscalProfile } from '../../types/types.backend';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { currencyService } from '../currencyService';
 import { liabilityService } from '../liabilities/liabilityService';
 import { portfolioService } from '../portfolioService';
@@ -47,7 +47,6 @@ export const taxOptimizationService = {
             // It is about today and the whole household, not about a past year or one of its returns
             yearOpen && !scope ? estateOutlook(resolved) : null,
         ]);
-        await delay(100);
 
         const members = scope ? scope.members : taxReportService.returnMembers(resolved.jurisdiction, taxYear);
         const accounts = db.getAccounts().filter(({ holderId }) => !members || holderShare(holderId, members) > 0);

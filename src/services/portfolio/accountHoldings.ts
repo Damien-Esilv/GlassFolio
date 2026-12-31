@@ -15,9 +15,14 @@ export interface AccountHolding {
     share: number;
 }
 
-export function accountHoldings(positions: readonly Position[], transactions: UnifiedTransaction[]): AccountHolding[] {
-    const held = [...buildLedger(transactions).values()].filter(({ state }) => state.quantity > QTY_EPSILON)
+/** What each account holds of each asset, once its operations are replayed. */
+const heldByAccount = (transactions: readonly UnifiedTransaction[]): { accountId: string; instrumentId: string; symbol: string; quantity: number }[] =>
+    [...buildLedger(transactions).values()].filter(({ state }) => state.quantity > QTY_EPSILON)
         .map(({ state, lastTx }) => ({ accountId: lastTx.accountId, instrumentId: lastTx.instrumentId, symbol: (lastTx.assetSymbol ?? '').toUpperCase(), quantity: state.quantity }));
+
+export function accountHoldings(positions: readonly Position[], transactions: readonly UnifiedTransaction[]): AccountHolding[] {
+    // Nearly every position names its account: the journal is replayed only for one that does not
+    const held = positions.every(({ accountId }) => accountId) ? [] : heldByAccount(transactions);
     return positions.flatMap(position => {
         if (position.accountId) return [{ position, accountId: position.accountId, share: 1 }];
         const parts = held.filter(item => (position.instrumentId ? item.instrumentId === position.instrumentId : item.symbol === position.symbol.toUpperCase()));

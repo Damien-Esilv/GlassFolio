@@ -127,8 +127,10 @@ describe('GamificationService', () => {
     });
 
     it('claims completed quest, prevents double-claiming, and persists claimed state', async () => {
-      // Opening the dashboard completes the monthly review
-      await gamificationService.recordDashboardVisit();
+      // Opening the dashboard completes the monthly review, once
+      db.saveQuests([]);
+      expect(await gamificationService.recordDashboardVisit()).toBe(true);
+      expect(await gamificationService.recordDashboardVisit()).toBe(false);
       const initialQuests = await gamificationService.getQuests();
       const targetQuest = initialQuests.find(q => q.id === 'quest_monthly_review');
       expect(targetQuest).toBeDefined();

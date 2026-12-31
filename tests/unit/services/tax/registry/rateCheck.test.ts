@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../../../src/services/db', async importOriginal => {
     const actual = await importOriginal<typeof import('../../../../../src/services/db')>();
-    return { ...actual, delay: () => Promise.resolve(), isRealUserVaultActive: () => true };
+    return { ...actual, isRealUserVaultActive: () => true };
 });
 
 import { getRegistryInfo, resolveRegistryEntry } from '../../../../../src/services/tax/registry/loadRegistry';

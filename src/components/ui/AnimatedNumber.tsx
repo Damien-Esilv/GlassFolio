@@ -1,5 +1,6 @@
 import React from 'react';
 import { useCountUp } from '../../hooks/useCountUp';
+import { numberFormat } from '../../utils/numberFormat';
 import StableNumber from './StableNumber';
 
 interface AnimatedNumberProps {
@@ -27,7 +28,7 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
     suffix = '',
 }) => {
     const shown = useCountUp(value, duration);
-    const format = (n: number): string => `${prefix}${new Intl.NumberFormat(locale, options).format(n)}${suffix}`;
+    const format = (n: number): string => `${prefix}${numberFormat(locale, options).format(n)}${suffix}`;
 
     return (
         <span className={className} role="status" aria-label={format(value)}>

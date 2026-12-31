@@ -1,6 +1,8 @@
 import { Transaction, TransactionFilter } from '../types';
-import { UnifiedTransaction, Account, Institute, TransactionType } from '../types';
-import { db, delay } from './db';
+import { UnifiedTransaction, Account, TransactionType } from '../types';
+import { compareIsoDates } from '../utils/date';
+import { db } from './db';
+import { derived } from './storage/derived';
 import { convertToLegacyTransaction } from './transformers';
 import { isAssetClassMatch } from '../constants/assetClasses';
 import { transactionRepository } from './repositories';
@@ -8,41 +10,34 @@ import { transactionRepository } from './repositories';
 const BANK_MOVEMENT_TYPES: ReadonlySet<TransactionType> = new Set(['DEPOSIT', 'WITHDRAW', 'INCOME', 'EXPENSE', 'TRANSFER']);
 
 /** A movement of a checking or savings account (balance statements stay visible). */
-const isBankOperation = (tx: UnifiedTransaction, accounts: Map<string, Account>): boolean => {
+const isBankOperation = (tx: UnifiedTransaction, accounts: ReadonlyMap<string, Account>): boolean => {
     const type = accounts.get(tx.accountId)?.type;
     return (type === 'checking' || type === 'savings') && BANK_MOVEMENT_TYPES.has(tx.type);
 };
 
+const byId = <T extends { id: string }>(records: readonly T[]): Map<string, T> => new Map(records.map(record => [record.id, record]));
+const latestFirst = (a: Transaction, b: Transaction): number => compareIsoDates(b.date, a.date);
+
+/**
+ * The journal as the pages show it, latest first. Movements of checking and savings accounts belong to the cash flow
+ * (Epic E52): left out unless asked.
+ */
+const operations = derived((includeBankOperations: boolean): readonly Transaction[] => {
+    const [accounts, institutes, instruments] = [byId(db.getAccounts()), byId(db.getInstitutes()), byId(db.getInstruments())];
+    return db.getUnifiedTransactions()
+        .filter(tx => includeBankOperations || !isBankOperation(tx, accounts))
+        .map(tx => convertToLegacyTransaction(tx, accounts, institutes, instruments))
+        .sort(latestFirst);
+});
+
 export const transactionService = {
-    getTransactions: async (filter?: TransactionFilter): Promise<Transaction[]> => {
-        await delay(200);
-
-        // Read from UnifiedTransaction storage (new imports)
-        const unifiedTxs = db.getUnifiedTransactions();
-        const accounts = db.getAccounts();
-        const institutes = db.getInstitutes();
-        const instruments = db.getInstruments();
-
-        // BOLT OPTIMIZATION:
-        // Pre-build O(1) Map lookups for accounts, institutes, and instruments to avoid N repeated
-        // localStorage reads/JSON parsing calls to db.getInstrumentById and O(N * M) array searches.
-        const accountMap = new Map(accounts.map(a => [a.id, a]));
-        const instituteMap = new Map(institutes.map(i => [i.id, i]));
-        const instrumentMap = new Map(instruments.map(i => [i.id, i]));
-
-        // Movements of checking and savings accounts belong to the cash flow (Epic E52): left out unless asked
-        const showBankOperations = filter?.includeBankOperations === true;
-        const visibleTxs = showBankOperations
-            ? unifiedTxs
-            : unifiedTxs.filter(tx => !isBankOperation(tx, accountMap));
-
-        // Convert to legacy format
-        let transactions = visibleTxs.map(tx =>
-            convertToLegacyTransaction(tx, accountMap, instituteMap, instrumentMap)
-        );
-
-        if (transactions.length === 0 && unifiedTxs.length === 0) {
-            transactions = await transactionRepository.getAll();
+    /** Without a filter, the same list until the journal changes: nobody changes it. */
+    getTransactions: async (filter?: TransactionFilter): Promise<readonly Transaction[]> => {
+        let transactions = operations(filter?.includeBankOperations === true);
+        // What an account opened with a first version still holds
+        if (db.getUnifiedTransactions().length === 0) {
+            const older = await transactionRepository.getAll();
+            if (older.length > 0) transactions = older.sort(latestFirst);
         }
 
         if (filter) {
@@ -89,6 +84,6 @@ export const transactionService = {
             });
         }
 
-        return transactions.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+        return transactions;
     },
 };

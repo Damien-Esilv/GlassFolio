@@ -1,7 +1,7 @@
 /**
  * Categories, rules and settings of the cash flow (Epic E52 — TGLA-249).
  */
-import { db, delay } from '../db';
+import { db } from '../db';
 import {
     CASHFLOW_CATEGORIES,
     isBuiltinCashflowCategory,
@@ -50,7 +50,6 @@ const categoryExists = (id: string): boolean =>
 export const cashflowCategoryService = {
     /** Built-in categories (and sub-categories) followed by the user's own, for pickers and the AI. */
     listCategories: async (): Promise<CategoryOption[]> => {
-        await delay(60);
         const custom = db.getCashflowCategories();
         return [
             ...CASHFLOW_CATEGORIES.map(c => ({ id: c.id, kind: c.kind, i18nKey: c.i18nKey, parentId: c.parentId, custom: false })),
@@ -60,7 +59,6 @@ export const cashflowCategoryService = {
 
     /** Creates a sub-category under a built-in category (it takes the parent's colour and kind). */
     createCategory: async (parentId: string, name: string): Promise<CashflowResult<CustomCashflowCategory>> => {
-        await delay(100);
         if (!isBuiltinCashflowCategory(parentId) || parentId === 'internal_transfer') return { success: false, error: 'invalid_parent' };
         const clean = name.trim().slice(0, MAX_NAME);
         if (!clean) return { success: false, error: 'empty_name' };
@@ -82,7 +80,6 @@ export const cashflowCategoryService = {
     },
 
     renameCategory: async (id: string, name: string): Promise<CashflowResult> => {
-        await delay(80);
         const clean = name.trim().slice(0, MAX_NAME);
         if (!clean) return { success: false, error: 'empty_name' };
         const existing = db.getCashflowCategories();
@@ -93,7 +90,6 @@ export const cashflowCategoryService = {
 
     /** Deletes a custom category; its operations and rules move to the parent category. */
     deleteCategory: async (id: string): Promise<CashflowResult> => {
-        await delay(100);
         const existing = db.getCashflowCategories();
         const category = existing.find(c => c.id === id);
         if (!category) return { success: false, error: 'not_found' };
@@ -105,12 +101,10 @@ export const cashflowCategoryService = {
     },
 
     listRules: async (): Promise<CategorizationRule[]> => {
-        await delay(60);
         return db.getCashflowRules();
     },
 
     createRule: async (input: RuleInput): Promise<CashflowResult<CategorizationRule>> => {
-        await delay(100);
         if (!categoryExists(input.categoryId)) return { success: false, error: 'unknown_category' };
         const text = input.labelContains.trim().slice(0, MAX_RULE_TEXT);
         if (text.length < 2) return { success: false, error: 'rule_text_too_short' };
@@ -137,7 +131,6 @@ export const cashflowCategoryService = {
     },
 
     deleteRule: async (id: string): Promise<CashflowResult> => {
-        await delay(80);
         const rules = db.getCashflowRules();
         if (!rules.some(r => r.id === id)) return { success: false, error: 'not_found' };
         db.saveCashflowRules(rules.filter(r => r.id !== id));
@@ -153,7 +146,6 @@ export const cashflowCategoryService = {
         categoryId: string,
         options: { createRule?: boolean } = {},
     ): Promise<CashflowResult<{ updated: number; ruleId?: string }>> => {
-        await delay(120);
         if (!categoryExists(categoryId)) return { success: false, error: 'unknown_category' };
         const ids = Array.from(new Set(transactionIds)).slice(0, 500);
         const journal = new Map(db.getUnifiedTransactions().map(tx => [tx.id, tx]));
@@ -189,12 +181,10 @@ export const cashflowCategoryService = {
     },
 
     getSettings: async (): Promise<CashflowSettings> => {
-        await delay(40);
         return db.getCashflowSettings();
     },
 
     saveSettings: async (patch: Partial<Omit<CashflowSettings, 'ownerId' | 'updatedAt'>>): Promise<CashflowSettings> => {
-        await delay(80);
         const current = db.getCashflowSettings();
         const known = new Set(db.getAccounts().map(a => a.id));
         const next: CashflowSettings = {

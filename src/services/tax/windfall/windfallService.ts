@@ -3,7 +3,6 @@
  * and loans, each with what the user's country makes of it, and the large transfers whose origin the app asks about.
  */
 import { cashflowService } from '../../cashflow/cashflowService';
-import { delay } from '../../db';
 import { dayTime, localDay } from '../../portfolio/valuationHistory';
 import { SELF_ID, type ReturnPeriod } from '../household/household';
 import { householdService } from '../household/householdService';
@@ -37,7 +36,6 @@ export const windfallService = {
     },
 
     async list(jurisdiction: JurisdictionId, taxYear: string): Promise<WindfallView[]> {
-        await delay(100);
         return windfallService.ofYear(jurisdiction, taxYear);
     },
 
@@ -56,7 +54,6 @@ export const windfallService = {
 
     /** Adds one, or changes it. Its date sets the year; answers its country does not ask for are left out. */
     async save(input: WindfallInput): Promise<WindfallResult> {
-        await delay(120);
         const module = getJurisdiction(input.jurisdiction);
         if (!module.windfalls.kinds.includes(input.kind)) return { success: false, error: 'invalid_kind' };
         if (Number.isNaN(dayTime(input.date)) || input.date > localDay()) return { success: false, error: 'invalid_date' };
@@ -84,7 +81,6 @@ export const windfallService = {
     },
 
     async remove(id: string): Promise<boolean> {
-        await delay(80);
         return store.remove(id);
     },
 
@@ -107,7 +103,6 @@ export const windfallService = {
 
     /** The transfer is nothing to declare: it is not asked about again. */
     async ignore(jurisdiction: JurisdictionId, { id, date, amount }: Pick<Inflow, 'id' | 'date' | 'amount'>): Promise<void> {
-        await delay(50);
         store.put({ id: `ignored:${id}`, jurisdiction, taxYear: getJurisdiction(jurisdiction).taxYear.containing(date), kind: 'ignored', date, amount, operationId: id, updatedAt: new Date().toISOString() });
     },
 };

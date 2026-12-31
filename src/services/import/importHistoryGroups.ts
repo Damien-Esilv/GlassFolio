@@ -7,7 +7,7 @@
  */
 
 import type { ImportBatch, UnifiedTransaction } from '../../types/types.backend';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { isManualEntryBatch, isStoredInUnits, type ManualEntryKind } from './manualEntryService';
 
 export interface ManualEntryGroup {
@@ -103,7 +103,6 @@ const numberOf = (value: string | undefined): number | undefined => {
 
 /** Reads what each manual entry recorded. Entries whose operation was undone are left out. */
 export async function getManualEntrySummaries(batchIds: string[]): Promise<Record<string, ManualEntrySummary>> {
-    await delay(50);
     const wanted = new Set(batchIds);
     const summaries: Record<string, ManualEntrySummary> = {};
     for (const tx of db.getUnifiedTransactions()) {

@@ -1,12 +1,7 @@
 /**
  * Progress statistics: the weekly figures (dashboard) and the all-time figures (Stats tab).
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-vi.mock('../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import {
   computeWeeklyStats,

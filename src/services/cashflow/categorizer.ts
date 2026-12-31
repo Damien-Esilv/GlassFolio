@@ -26,7 +26,8 @@ import type {
     CategorizationSource,
 } from '../../types/cashflow';
 import type { TransactionSubType, TransactionType } from '../../types/types.backend';
-import { containsWords, normalizeText } from './text';
+import { compareIsoDates } from '../../utils/date';
+import { containsWords, indexPhrases, normalizeText, phrasesIn, type Phrases } from './text';
 
 /** A journal row reduced to what the categoriser needs. */
 export interface RawCashflowOperation {
@@ -44,14 +45,24 @@ export interface RawCashflowOperation {
     merchantKey: string;
     type: TransactionType;
     subType?: TransactionSubType;
+    /** What the bank says of it: its texts as normalised words, its operation type as it writes it */
     hints: BankHints;
+}
+
+/** The type the bank gives the operation, in lower case ('' when it gives none). */
+export const bankTypeOf = ({ hints }: Pick<RawCashflowOperation, 'hints'>): string => (hints.txType ?? '').trim().toLowerCase();
+
+/** A rule ready to be compared with labels. Made by `sortRules`, the most specific first. */
+export interface SortedRule extends CategorizationRule {
+    /** Normalised words of `labelContains` */
+    words: string;
 }
 
 export type TransferKind = 'internal_transfer' | 'savings_invested';
 
 export interface CategorizerContext {
     annotations: ReadonlyMap<string, CashflowAnnotation>;
-    rules: readonly CategorizationRule[];
+    rules: readonly SortedRule[];
     transfers: ReadonlyMap<string, TransferKind>;
     /** Normalised names that pay a rent of the portfolio: tenants, SCPI management companies */
     rentPayers?: readonly string[];
@@ -64,15 +75,20 @@ export interface CategorizationResult {
     source: CategorizationSource;
 }
 
-const keywordCache = new WeakMap<readonly CashflowKeywordEntry[], { entry: CashflowKeywordEntry; patterns: string[] }[]>();
+interface RankedEntry {
+    entry: CashflowKeywordEntry;
+    rank: number;
+}
 
-const normalizedEntries = (entries: readonly CashflowKeywordEntry[]) => {
-    let cached = keywordCache.get(entries);
-    if (!cached) {
-        cached = entries.map(entry => ({ entry, patterns: entry.patterns.map(normalizeText).filter(Boolean) }));
-        keywordCache.set(entries, cached);
+const keywordIndexes = new WeakMap<readonly CashflowKeywordEntry[], Phrases<RankedEntry>>();
+
+const keywordIndex = (entries: readonly CashflowKeywordEntry[]): Phrases<RankedEntry> => {
+    let index = keywordIndexes.get(entries);
+    if (!index) {
+        index = indexPhrases(entries.flatMap((entry, rank) => entry.patterns.map(pattern => [normalizeText(pattern), { entry, rank }] as const)));
+        keywordIndexes.set(entries, index);
     }
-    return cached;
+    return index;
 };
 
 /** First entry of `entries` whose pattern appears in `text` for this direction. */
@@ -81,30 +97,29 @@ export function matchKeywords(
     direction: CashflowDirection,
     entries: readonly CashflowKeywordEntry[],
 ): CashflowKeywordEntry | undefined {
-    if (!text) return undefined;
-    for (const { entry, patterns } of normalizedEntries(entries)) {
-        if (entry.direction && entry.direction !== direction) continue;
-        if (patterns.some(pattern => containsWords(text, pattern))) return entry;
+    let first: RankedEntry | undefined;
+    for (const found of phrasesIn(text, keywordIndex(entries))) {
+        if (found.entry.direction && found.entry.direction !== direction) continue;
+        if (!first || found.rank < first.rank) first = found;
     }
-    return undefined;
+    return first?.entry;
 }
 
 /** How specific a rule is: more criteria first, then the longer text. */
-const ruleSpecificity = (rule: CategorizationRule): number =>
+const ruleSpecificity = (rule: SortedRule): number =>
     (rule.accountId ? 1000 : 0)
     + (rule.direction !== 'any' ? 500 : 0)
     + (rule.minAmount !== undefined || rule.maxAmount !== undefined ? 250 : 0)
-    + normalizeText(rule.labelContains).length;
+    + rule.words.length;
 
 /** Rules sorted most specific first (stable for equal specificity: the newest wins). */
-export function sortRules(rules: readonly CategorizationRule[]): CategorizationRule[] {
-    return [...rules].sort((a, b) => ruleSpecificity(b) - ruleSpecificity(a) || b.updatedAt.localeCompare(a.updatedAt));
+export function sortRules(rules: readonly CategorizationRule[]): SortedRule[] {
+    return rules.map(rule => ({ ...rule, words: normalizeText(rule.labelContains) })).sort((a, b) => ruleSpecificity(b) - ruleSpecificity(a) || b.updatedAt.localeCompare(a.updatedAt));
 }
 
-export function ruleMatches(rule: CategorizationRule, op: RawCashflowOperation): boolean {
-    const needle = normalizeText(rule.labelContains);
-    if (!needle) return false;
-    if (!op.normalizedLabel.includes(needle) && !op.merchantKey.includes(needle)) return false;
+export function ruleMatches(rule: SortedRule, op: RawCashflowOperation): boolean {
+    if (!rule.words) return false;
+    if (!op.normalizedLabel.includes(rule.words) && !op.merchantKey.includes(rule.words)) return false;
     if (rule.accountId && rule.accountId !== op.accountId) return false;
     if (rule.direction !== 'any' && rule.direction !== op.direction) return false;
     const absolute = Math.abs(op.amount);
@@ -116,7 +131,7 @@ export function ruleMatches(rule: CategorizationRule, op: RawCashflowOperation):
 const fallback = (direction: CashflowDirection): string =>
     direction === 'in' ? FALLBACK_INCOME_CATEGORY : FALLBACK_EXPENSE_CATEGORY;
 
-/** Categorises one operation. `rules` must be sorted with `sortRules`. */
+/** Categorises one operation. */
 export function categorizeOperation(op: RawCashflowOperation, ctx: CategorizerContext): CategorizationResult {
     const annotation = ctx.annotations.get(op.id);
     if (annotation?.categoryId && ctx.knownCategoryIds.has(annotation.categoryId)) {
@@ -140,15 +155,15 @@ export function categorizeOperation(op: RawCashflowOperation, ctx: CategorizerCo
         return { categoryId: 'investment_income', source: 'type' };
     }
 
-    const bankCategory = matchKeywords(normalizeText(op.hints.category), op.direction, BANK_CATEGORY_MAP)
-        ?? matchKeywords(normalizeText(op.hints.categoryParent), op.direction, BANK_CATEGORY_MAP);
+    const bankCategory = matchKeywords(op.hints.category ?? '', op.direction, BANK_CATEGORY_MAP)
+        ?? matchKeywords(op.hints.categoryParent ?? '', op.direction, BANK_CATEGORY_MAP);
     if (bankCategory) return { categoryId: bankCategory.categoryId, source: 'bank' };
 
-    const txType = op.hints.txType ? BANK_TX_TYPE_MAP[op.hints.txType.trim().toLowerCase()] : undefined;
-    if (txType && txType.direction === op.direction) return { categoryId: txType.categoryId, source: 'bank' };
+    const txType = BANK_TX_TYPE_MAP[bankTypeOf(op)];
+    if (txType?.direction === op.direction) return { categoryId: txType.categoryId, source: 'bank' };
 
     const keyword = matchKeywords(op.normalizedLabel, op.direction, CASHFLOW_KEYWORDS)
-        ?? matchKeywords(normalizeText(op.hints.counterparty), op.direction, CASHFLOW_KEYWORDS);
+        ?? matchKeywords(op.hints.counterparty ?? '', op.direction, CASHFLOW_KEYWORDS);
     if (keyword) return { categoryId: keyword.categoryId, source: 'keyword' };
 
     return { categoryId: fallback(op.direction), source: 'fallback' };
@@ -170,17 +185,47 @@ export interface TransferScope {
     institutionOf?: ReadonlyMap<string, string>;
 }
 
-/** Words of a statement line moving money between accounts (French and English banks, payment apps). */
-const TRANSFER_WORDS = ['VIR', 'VIREMENT', 'VIRT', 'TRANSFER', 'TRANSFERT', 'TOP UP', 'TOPUP', 'RECHARGE', 'RECHARGEMENT', 'APPROVISIONNEMENT']
-    .map(normalizeText);
-/** Words of money arriving from the user's own card or bank on a payment app. */
-const TOP_UP_WORDS = ['TOP UP', 'TOPUP', 'RECHARGE', 'RECHARGEMENT', 'APPROVISIONNEMENT'].map(normalizeText);
+/** How a statement line and the type a bank gives it say the same thing. */
+interface Wording {
+    line: RegExp;
+    txTypes: readonly string[];
+}
 
-const hasWord = (op: RawCashflowOperation, words: readonly string[]): boolean =>
-    words.some(word => containsWords(op.normalizedLabel, word)) || ['transfer', 'topup', 'top_up'].includes((op.hints.txType ?? '').toLowerCase());
-const looksLikeTransfer = (op: RawCashflowOperation): boolean => hasWord(op, TRANSFER_WORDS);
-const looksLikeTopUp = (op: RawCashflowOperation): boolean => TOP_UP_WORDS.some(word => containsWords(op.normalizedLabel, word))
-    || ['topup', 'top_up'].includes((op.hints.txType ?? '').toLowerCase());
+/** `phrases` are normalised, and looked for as whole words. */
+const wording = (phrases: readonly string[], txTypes: readonly string[]): Wording => ({ line: new RegExp(`\\b(?:${phrases.join('|')})\\b`), txTypes });
+
+const TOP_UP_PHRASES = ['TOP UP', 'TOPUP', 'RECHARGE', 'RECHARGEMENT', 'APPROVISIONNEMENT'];
+const TOP_UP_TYPES = ['topup', 'top_up'];
+/** Money arriving from the user's own card or bank on a payment app. */
+const TOP_UP = wording(TOP_UP_PHRASES, TOP_UP_TYPES);
+/** Money moving between accounts (French and English banks, payment apps). */
+const TRANSFER = wording(['VIR', 'VIREMENT', 'VIRT', 'TRANSFER', 'TRANSFERT', ...TOP_UP_PHRASES], ['transfer', ...TOP_UP_TYPES]);
+
+const readsAs = (op: RawCashflowOperation, { line, txTypes }: Wording): boolean =>
+    line.test(op.normalizedLabel) || txTypes.includes(bankTypeOf(op));
+
+/** Money that arrived on an own account, waiting for the movement it comes from. */
+interface Arrival {
+    op: RawCashflowOperation;
+    time: number;
+    /** Place among the arrivals sorted by time: the first one wins between two at the same distance */
+    rank: number;
+    used: boolean;
+}
+
+const centsOf = (amount: number): number => Math.round(Math.abs(amount) * 100);
+
+/** Index of the first arrival at or after `time`, in a list sorted by time. */
+const firstSince = (arrivals: readonly Arrival[], time: number): number => {
+    let low = 0;
+    let high = arrivals.length;
+    while (low < high) {
+        const middle = Math.floor((low + high) / 2);
+        if (arrivals[middle].time < time) low = middle + 1;
+        else high = middle;
+    }
+    return low;
+};
 
 /**
  * Pairs money leaving one of the user's accounts with the same amount arriving on another one. Legs between two
@@ -199,22 +244,53 @@ export function detectTransfers(
 ): Map<string, TransferKind> {
     const windowMs = (scope.windowDays ?? 3) * DAY_MS;
     const wideWindowMs = Math.max(windowMs, 7 * DAY_MS);
-    const institutionOf = scope.institutionOf ?? new Map<string, string>();
+    const institutions = indexPhrases([...scope.institutionOf ?? []]
+        .flatMap(([accountId, name], rank) => (name.length >= 3 ? [[name, { accountId, rank }] as const] : [])));
     const result = new Map<string, TransferKind>();
     const movements = operations.filter(op =>
         scope.ownAccountIds.has(op.accountId)
         && op.type !== 'INCOME'
         && op.type !== 'BUY'
         && op.type !== 'SELL');
-    const incoming = movements
-        .filter(op => op.amount > 0)
-        .map(op => ({ op, time: Date.parse(op.date), used: false }))
-        .sort((a, b) => a.time - b.time);
+    const incoming = movements.filter(op => op.amount > 0).map((op): Arrival => ({ op, time: Date.parse(op.date), rank: 0, used: false }));
+    // By amount then time: the arrivals a movement may come with are found without reading the others
+    const byAmount = new Map<number, Arrival[]>();
+    incoming.filter(({ time }) => !Number.isNaN(time)).sort((a, b) => a.time - b.time).forEach((arrival, rank) => {
+        arrival.rank = rank;
+        const same = byAmount.get(centsOf(arrival.op.amount));
+        if (same) same.push(arrival);
+        else byAmount.set(centsOf(arrival.op.amount), [arrival]);
+    });
 
     /** Own accounts (other than this one) whose institution the line names. */
-    const namedAccounts = (op: RawCashflowOperation): string[] => [...institutionOf.entries()]
-        .filter(([accountId, name]) => accountId !== op.accountId && name.length >= 3 && containsWords(op.normalizedLabel, name))
-        .map(([accountId]) => accountId);
+    const namedAccounts = (op: RawCashflowOperation): string[] => phrasesIn(op.normalizedLabel, institutions)
+        .filter(({ accountId }) => accountId !== op.accountId)
+        .sort((a, b) => a.rank - b.rank)
+        .map(({ accountId }) => accountId);
+
+    const saysTransfer = (out: RawCashflowOperation, into: RawCashflowOperation): boolean => readsAs(out, TRANSFER) || readsAs(into, TRANSFER)
+        || namedAccounts(out).includes(into.accountId) || namedAccounts(into).includes(out.accountId);
+
+    const closestArrival = (out: RawCashflowOperation): Arrival | undefined => {
+        const time = Date.parse(out.date);
+        const target = Math.abs(out.amount);
+        let best: Arrival | undefined;
+        let bestDistance = Infinity;
+        // Two amounts within half a cent of each other can round to neighbouring cents
+        for (const cents of [centsOf(target) - 1, centsOf(target), centsOf(target) + 1]) {
+            const arrivals = byAmount.get(cents) ?? [];
+            for (let index = firstSince(arrivals, time - wideWindowMs); index < arrivals.length && arrivals[index].time <= time + wideWindowMs; index++) {
+                const arrival = arrivals[index];
+                if (arrival.used || arrival.op.accountId === out.accountId || Math.abs(arrival.op.amount - target) > 0.005) continue;
+                const distance = Math.abs(arrival.time - time);
+                if (distance > bestDistance || (distance === bestDistance && best && best.rank < arrival.rank)) continue;
+                if (distance > windowMs && !saysTransfer(out, arrival.op)) continue;
+                best = arrival;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    };
 
     const classify = (out: RawCashflowOperation | undefined, into: RawCashflowOperation | undefined, outAccount: string, inAccount: string): void => {
         const outCounted = scope.includedAccountIds.has(outAccount);
@@ -231,22 +307,10 @@ export function detectTransfers(
         }
     };
 
-    const outgoing = movements.filter(op => op.amount < 0).sort((a, b) => a.date.localeCompare(b.date));
+    const outgoing = movements.filter(op => op.amount < 0).sort((a, b) => compareIsoDates(a.date, b.date));
     const unpaired: RawCashflowOperation[] = [];
     for (const out of outgoing) {
-        const outTime = Date.parse(out.date);
-        const target = Math.abs(out.amount);
-        const named = new Set(namedAccounts(out));
-        let best: (typeof incoming)[number] | undefined;
-        for (const candidate of incoming) {
-            if (candidate.used || candidate.op.accountId === out.accountId) continue;
-            if (Math.abs(candidate.op.amount - target) > 0.005) continue;
-            const distance = Math.abs(candidate.time - outTime);
-            const wide = looksLikeTransfer(out) || looksLikeTransfer(candidate.op) || named.has(candidate.op.accountId)
-                || namedAccounts(candidate.op).includes(out.accountId);
-            if (distance > (wide ? wideWindowMs : windowMs)) continue;
-            if (!best || distance < Math.abs(best.time - outTime)) best = candidate;
-        }
+        const best = closestArrival(out);
         if (!best) {
             unpaired.push(out);
             continue;
@@ -257,7 +321,7 @@ export function detectTransfers(
 
     // The other leg is not recorded: a transfer naming another own institution still goes to the user's own money
     for (const out of unpaired) {
-        if (!looksLikeTransfer(out)) continue;
+        if (!readsAs(out, TRANSFER)) continue;
         const named = namedAccounts(out);
         if (named.length === 0) continue;
         const counted = named.find(accountId => scope.includedAccountIds.has(accountId));
@@ -265,9 +329,9 @@ export function detectTransfers(
     }
     for (const entry of incoming) {
         if (entry.used || result.has(entry.op.id) || !scope.includedAccountIds.has(entry.op.accountId)) continue;
-        const named = looksLikeTransfer(entry.op) ? namedAccounts(entry.op) : [];
+        const named = readsAs(entry.op, TRANSFER) ? namedAccounts(entry.op) : [];
         if (named.length > 0) classify(undefined, entry.op, named[0], entry.op.accountId);
-        else if (looksLikeTopUp(entry.op)) result.set(entry.op.id, 'internal_transfer');
+        else if (readsAs(entry.op, TOP_UP)) result.set(entry.op.id, 'internal_transfer');
     }
     return result;
 }

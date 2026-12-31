@@ -5,11 +5,12 @@
  * on top), as on the Budgets tab. Hidden while there is no bank operation. Loaded lazily by the dashboard, with
  * its texts (the `cashflow` group) and services, so neither the startup nor the public site grows.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock, Target, Wallet } from 'lucide-react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
+import { useData } from '../../context/DataContext';
 import { loadTexts } from '../../i18n';
 import AnimatedCounter from '../AnimatedCounter';
 import { AnimatedNumber } from '../ui/AnimatedNumber';
@@ -24,6 +25,7 @@ import { ColorDot, MerchantAvatar, MerchantLogosProvider } from '../cashflow/Cat
 import { cashflowCategoryService } from '../../services/cashflow/cashflowCategoryService';
 import { CHART_AXIS_TICK } from '../../constants/charts';
 import { chartAnimationActive } from '../../services/preferences/motionPreferences';
+import { keepUnchanged } from '../../utils/keepUnchanged';
 
 const card = 'rounded-2xl bg-card p-6 border border-border';
 const label = 'text-xs font-bold text-tertiary';
@@ -71,37 +73,41 @@ async function loadWidget(currency: string): Promise<WidgetData | null> {
     return { summary, forecast, budgets, coming, merchantLogos: settings.merchantLogos !== false };
 }
 
+const monthName = (month: string, locale: string, style: 'long' | 'short'): string =>
+    new Intl.DateTimeFormat(locale, { month: style, timeZone: 'UTC' }).format(new Date(`${month}-15T00:00:00Z`));
+
 const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ currency, locale }) => {
     const { t } = useTranslation();
+    const { revision } = useData();
     const [data, setData] = useState<WidgetData | null>(null);
 
     useEffect(() => {
         let cancelled = false;
         loadWidget(currency)
-            .then(result => { if (!cancelled) setData(result); })
+            // Equal figures read again must not start the animation of the chart again
+            .then(result => { if (!cancelled) setData(shown => keepUnchanged(shown, result)); })
             .catch(() => { if (!cancelled) setData(null); });
         return () => { cancelled = true; };
-    }, [currency]);
+    }, [currency, revision]);
+
+    const chart = useMemo(() => (data?.summary.months ?? []).slice(-CHART_MONTHS).map(m => ({
+        month: m.month,
+        name: monthName(m.month, locale, 'short'),
+        income: Math.max(0, m.income),
+        out: Math.max(0, m.expenses + m.savingsInvested),
+    })), [data, locale]);
 
     if (!data) return null;
     const { summary, forecast, budgets, coming } = data;
     const money = (value: number) => <AnimatedCounter value={value} currency={currency} locale={locale} options={{ maximumFractionDigits: 0 }} />;
     const plain = new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 });
     const compact = new Intl.NumberFormat(locale, { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 });
-    const monthName = (month: string, style: 'long' | 'short') =>
-        new Intl.DateTimeFormat(locale, { month: style, timeZone: 'UTC' }).format(new Date(`${month}-15T00:00:00Z`));
     const dayName = (day: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
     const category = (id: string): string => {
         const builtin = getBuiltinCashflowCategory(id);
         return builtin ? t(`cashflow:categories.${builtin.i18nKey}`) : id;
     };
     const month = summary.months[summary.months.length - 1]?.month ?? summary.periodStart.slice(0, 7);
-    const chart = summary.months.slice(-CHART_MONTHS).map(m => ({
-        month: m.month,
-        name: monthName(m.month, 'short'),
-        income: Math.max(0, m.income),
-        out: Math.max(0, m.expenses + m.savingsInvested),
-    }));
     const topSpending = summary.categories.filter(c => c.kind === 'expense' && c.amount > 0).slice(0, 3);
     const over = budgets.filter(b => b.state === 'over').length;
 
@@ -112,7 +118,7 @@ const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                 <div className="flex items-center justify-between gap-3">
                     <h3 className="flex items-center gap-2 text-sm font-medium text-secondary">
                         <Wallet size={16} className="text-brand" aria-hidden="true" />
-                        {t('cashflow:dashboard.title')} · <span className="capitalize">{monthName(month, 'long')}</span>
+                        {t('cashflow:dashboard.title')} · <span className="capitalize">{monthName(month, locale, 'long')}</span>
                     </h3>
                     {/* Same look as the other dashboard cards' links ("See all", "View badges") */}
                     <Link to="/cashflow" className="text-xs font-bold text-primary hover:text-primary/80 transition-colors shrink-0">
@@ -169,7 +175,7 @@ const CashflowWidget: React.FC<{ currency: string; locale: string }> = ({ curren
                                             if (!row) return null;
                                             return (
                                                 <div className="bg-card border border-border px-3 py-2 rounded-xl text-xs space-y-1">
-                                                    <p className="font-bold text-primary capitalize">{monthName(row.month, 'long')}</p>
+                                                    <p className="font-bold text-primary capitalize">{monthName(row.month, locale, 'long')}</p>
                                                     <p className="text-secondary tabular-nums">{t('cashflow:dashboard.income')} : {compact.format(row.income)}</p>
                                                     <p className="text-secondary tabular-nums">{t('cashflow:dashboard.outAndSaved')} : {compact.format(row.out)}</p>
                                                 </div>

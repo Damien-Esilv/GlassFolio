@@ -3,7 +3,6 @@
  * property or business and tax year, of a kind its country knows, with the figures its return needs. The two services
  * only differ by what they ask for.
  */
-import { delay } from '../db';
 import type { TaxJurisdictionModule } from './jurisdictions/types';
 import { getJurisdiction, type JurisdictionId } from './jurisdictions';
 import type { TaxYearWindow } from './core/taxYear';
@@ -45,12 +44,10 @@ export function yearRecordService<T extends KindedYearRecord, E extends string =
         ofYear: (jurisdiction: JurisdictionId, taxYear: string): T[] => store.ofYear(jurisdiction, taxYear),
 
         async list(jurisdiction: JurisdictionId, taxYear: string): Promise<T[]> {
-            await delay(100);
             return store.ofYear(jurisdiction, taxYear);
         },
 
         async save(input: YearRecordInput<T>): Promise<YearRecordResult<T, E>> {
-            await delay(150);
             const name = input.name.trim().slice(0, MAX_NAME);
             if (!name) return { success: false, error: 'invalid_name' };
             const module = getJurisdiction(input.jurisdiction);
@@ -68,7 +65,6 @@ export function yearRecordService<T extends KindedYearRecord, E extends string =
         },
 
         async remove(id: string): Promise<boolean> {
-            await delay(100);
             return store.remove(id);
         },
     };

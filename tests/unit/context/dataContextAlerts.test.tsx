@@ -9,6 +9,7 @@ vi.mock('../../../src/context/AuthContext', () => ({ useAuth: () => ({ user: acc
 const words = vi.hoisted(() => ({ loadTexts: vi.fn<(groups: readonly string[]) => Promise<void>>() }));
 vi.mock('../../../src/i18n', async importOriginal => ({ ...await importOriginal<typeof import('../../../src/i18n')>(), loadTexts: words.loadTexts }));
 
+import { useAlerts } from '../../../src/context/AlertsContext';
 import { DataProvider, useData } from '../../../src/context/DataContext';
 import { alertService } from '../../../src/services/alertService';
 import { db } from '../../../src/services/db';
@@ -16,7 +17,8 @@ import { screenWaitsFor } from '../../../src/services/pagePreloading';
 import { portfolioService } from '../../../src/services/portfolioService';
 
 const Page: React.FC = () => {
-  const { alerts, activeToasts, isLoading, isLoadingAlerts, markAlertAsRead } = useData();
+  const { isLoading } = useData();
+  const { alerts, activeToasts, isLoadingAlerts, markAlertAsRead } = useAlerts();
   return (
     <>
       <output data-testid="loading">{String(isLoading)}</output>
@@ -71,6 +73,24 @@ describe('alerts and the first screen', () => {
     page.finish(undefined);
     await waitFor(() => expect(evaluate).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(shown('alerts')).toBe('stored'));
+  });
+
+  it('shows the alerts already there as soon as the page has arrived: only the new ones wait for the cards that it asks for in turn', async () => {
+    const page = later<void>();
+    const card = later<void>();
+    void screenWaitsFor(page.promise);
+    onTestFinished(() => { page.finish(undefined); card.finish(undefined); });
+    const evaluate = vi.spyOn(alertService, 'evaluateSmartAlerts').mockResolvedValue(null);
+    render(<DataProvider><Page /></DataProvider>);
+    await waitFor(() => expect(shown('loading')).toBe('false'));
+    void screenWaitsFor(card.promise);
+    page.finish(undefined);
+    await settle();
+    expect(shown('alerts')).toBe('stored');
+    expect(evaluate).not.toHaveBeenCalled();
+
+    card.finish(undefined);
+    await waitFor(() => expect(evaluate).toHaveBeenCalledTimes(1));
   });
 
   it('waits for the words of an alert before it shows it, and shows it without them when they cannot be downloaded', async () => {

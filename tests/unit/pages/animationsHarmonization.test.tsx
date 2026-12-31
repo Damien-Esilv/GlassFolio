@@ -43,7 +43,6 @@ vi.mock('../../../src/context/DataContext', () => ({
   useData: () => ({
     transactions: [],
     positions: [],
-    alerts: [],
     goals: [],
     achievements: [],
     xpEvents: [],

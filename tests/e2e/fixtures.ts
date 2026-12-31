@@ -150,6 +150,11 @@ export async function onboardQuickLocalVault(page: Page): Promise<void> {
   await expect(page.locator('header button svg.lucide-lock').locator('..')).toBeVisible({ timeout: 15_000 });
 }
 
+/** A level or a badge can be earned on the way: its celebration covers the page, this closes it. */
+export async function closeCelebrations(page: Page): Promise<void> {
+  await page.addLocatorHandler(page.getByRole('dialog', { name: /Level reached|Badge earned/ }).getByRole('button', { name: 'Continue' }), button => button.click());
+}
+
 /**
  * Client-side SPA navigation helper so React Router transitions without a full page reload
  * (preserving the zero-knowledge VaultKeyManager RAM key across routes).

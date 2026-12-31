@@ -12,7 +12,8 @@ import { emptyHouseholdYear, JOINT_ID, PARTNER_ID, SELF_ID } from '../../../../s
 import { appStorage } from '../../../../src/services/storage/appStorage';
 import { ESTATE_STORAGE_KEY } from '../../../../src/services/tax/estate/estateService';
 import { taxOptimizationService } from '../../../../src/services/tax/taxOptimizationService';
-import { taxReportService, type ReturnScope } from '../../../../src/services/tax/taxReportService';
+import type { ReturnScope } from '../../../../src/services/tax/taxReportService';
+import { forgetDerived } from '../../../../src/services/storage/derived';
 
 const FR = { jurisdiction: 'FR', byJurisdiction: { FR: { fiscalShares: 1, otherTaxableIncome: 0, hasOpted2OP: false } } } as FiscalProfile;
 const account = (id: string, wrapperType: Account['wrapperType'], holderId?: string): Account =>
@@ -25,7 +26,7 @@ const advice = async (scope?: ReturnScope): Promise<{ statusOf: (id: string) => 
 
 describe('taxOptimizationService', () => {
     beforeEach(() => {
-        taxReportService.clearCache();
+        forgetDerived();
         appStorage.setItem(HOUSEHOLD_STORAGE_KEY, JSON.stringify({
             version: 1, members: [{ id: PARTNER_ID, relation: 'partner', name: 'Alex' }], years: { 'FR:2025': { ...emptyHouseholdYear(), cohabiting: true, partnerStudying: true } },
         }));

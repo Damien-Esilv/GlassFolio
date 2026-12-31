@@ -54,8 +54,8 @@ const tradeSpecArb = fc.record<RawTradeSpec>({
 describe('Position Ledger Algebraic Property-Based Invariants (TGLA-210)', () => {
   it.each<CostBasisMethod>(['WAC', 'FIFO'])(
     'maintains non-negative finite holdings, lot conservation, and realized P&L sum under %s',
-    (method) => {
-      fc.assert(
+    async (method) => {
+      await fc.assert(
         fc.property(fc.array(tradeSpecArb, { minLength: 1, maxLength: 40 }), (specs) => {
           const txs = toUnifiedTransactions(specs);
           const options = { methodFor: () => method };
@@ -105,8 +105,8 @@ describe('Position Ledger Algebraic Property-Based Invariants (TGLA-210)', () =>
     }
   );
 
-  it('produces identical LedgerState regardless of input array permutation when timestamps are distinct', () => {
-    fc.assert(
+  it('produces identical LedgerState regardless of input array permutation when timestamps are distinct', async () => {
+    await fc.assert(
       fc.property(
         fc.array(tradeSpecArb, { minLength: 2, maxLength: 25 }),
         fc.iterator(fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true })),

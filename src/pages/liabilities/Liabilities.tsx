@@ -205,7 +205,7 @@ const HeroChip: React.FC<{ title: string; hint?: string; children: React.ReactNo
 const Liabilities: React.FC = () => {
     const { t } = useTranslation();
     const { user } = useAuth();
-    const { positions } = useData();
+    const { positions, revision } = useData();
     const baseCurrency = user?.preferences?.currency || 'EUR';
     const locale = user?.preferences?.language === 'fr' ? 'fr-FR' : 'en-US';
     const money = useCallback((value: number, currency: string = baseCurrency): string => formatCurrency(value, currency, locale, { maximumFractionDigits: 0 }), [baseCurrency, locale]);
@@ -248,7 +248,7 @@ const Liabilities: React.FC = () => {
         void Promise.all([rentService.list(), liabilityService.getConverter(baseCurrency)]).then(([list, convert]) => setLeaseRents(list.reduce((sum, item) => sum + convert(item.balance.rent, item.currency), 0)));
         void liabilityService.getMarketRate().then(setMarket);
         void cashflowService.listCashAccounts().then(list => setAccounts(list.map(item => ({ id: item.id, name: item.instituteName ? `${item.instituteName} · ${item.name}` : item.name }))));
-    }, [reload, baseCurrency]);
+    }, [reload, baseCurrency, revision]);
 
     const loans = useMemo(() => overviews ?? [], [overviews]);
     const cashflowTotal = cashflowIncome && cashflowIncome.other + cashflowIncome.rents;

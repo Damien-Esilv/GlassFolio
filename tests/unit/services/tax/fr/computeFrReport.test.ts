@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Account, Institute, Instrument, UnifiedTransaction, WrapperType } from '../../../../../src/types/types.backend';
-import { carriedLossesAtStart, computeFrReport, lossCarryforwardDetail } from '../../../../../src/services/tax/jurisdictions/fr/compute';
+import { carriedLossesAtStart, lossCarryforwardDetail } from '../../../../../src/services/tax/jurisdictions/fr/compute';
+import { frReport } from '../../../helpers/taxReports';
 import { summarizeEarnedIncome, UNKNOWN_EARNED_INCOME } from '../../../../../src/services/tax/engine/earnedIncome';
 
 const STAMP = '2024-01-01T00:00:00Z';
@@ -49,7 +50,7 @@ const transactions: UnifiedTransaction[] = [
 
 const profile = { fiscalShares: 1, otherTaxableIncome: 40000, hasOpted2OP: false, lossCarryforwards: { '2014': 500, '2022': 300 } };
 const cryptoPriceAt = (symbol: string, day: string): number | undefined => (symbol === 'BTC' && day === '2025-06-01' ? 60000 : undefined);
-const report = computeFrReport({ transactions, accounts, institutes, instruments, cryptoPriceAt }, { taxYear: '2025', profile });
+const report = frReport({ transactions, accounts, institutes, instruments, cryptoPriceAt }, { taxYear: '2025', profile });
 const section = (id: string) => report.sections.find(s => s.id === id);
 const figure = (sectionId: string, key: string) => section(sectionId)?.figures.find(f => f.key === key)?.amount;
 const box = (formId: string, boxId: string) => report.forms.find(f => f.formId === formId)?.boxes.find(b => b.boxId === boxId)?.amount;
@@ -80,7 +81,7 @@ describe('computeFrReport (2025)', () => {
 
     it('falls back to the last price seen, and says so, when the market price is unknown', () => {
         const ether = tx('crypto', 'ETH', 'BUY', '2025-01-10', { quantity: '10', priceUnit: '3000', amountPrimary: '-30000' });
-        const estimated = computeFrReport(
+        const estimated = frReport(
             { transactions: [...transactions, ether], accounts, institutes, instruments: [...instruments, instrument('ETH', 'crypto')] },
             { taxYear: '2025', profile },
         );
@@ -155,7 +156,7 @@ describe('computeFrReport: a loss of an earlier year in the journal', () => {
             tx('cto1', 'AAPL', 'SELL', '2024-02-01', { quantity: '5', priceUnit: '60', amountPrimary: '300' }),
             tx('cto1', 'AAPL', 'SELL', '2025-02-01', { quantity: '5', priceUnit: '180', amountPrimary: '900' }),
         ];
-        const result = computeFrReport({ transactions: journal, accounts, institutes, instruments }, { taxYear: '2025', profile: { fiscalShares: 1, otherTaxableIncome: 0, hasOpted2OP: false } });
+        const result = frReport({ transactions: journal, accounts, institutes, instruments }, { taxYear: '2025', profile: { fiscalShares: 1, otherTaxableIncome: 0, hasOpted2OP: false } });
         const securities = result.sections.find(s => s.id === 'securities')!;
         // 2024: 300 − 500 = −200 carried. 2025: 900 − 500 = +400, of which 200 is wiped by the 2024 loss
         expect(securities.figures.find(f => f.key === 'lossesBroughtForward')?.amount).toBe(200);
@@ -165,7 +166,7 @@ describe('computeFrReport: a loss of an earlier year in the journal', () => {
 });
 
 describe('assets the report used to get wrong (TGLA-355 / 356)', () => {
-    const year = (extraTx: UnifiedTransaction[], extra: { instruments?: Instrument[]; institutes?: Institute[]; accounts?: Account[] } = {}) => computeFrReport({
+    const year = (extraTx: UnifiedTransaction[], extra: { instruments?: Instrument[]; institutes?: Institute[]; accounts?: Account[] } = {}) => frReport({
         transactions: extraTx,
         accounts: extra.accounts ?? accounts,
         institutes: extra.institutes ?? institutes,
@@ -238,7 +239,7 @@ describe('coins read on a blockchain (TGLA-355 / 359)', () => {
         tx('crypto', instrumentId, type, date, { sourceOrigin: 'API', quantity, amountPrimary: '0', metadata: { chain: 'ethereum', txHash: `0x${seq}` }, ...fields });
     const coins = [...instruments, instrument('ETH', 'crypto'), instrument('SOL', 'crypto')];
     const compute = (rows: UnifiedTransaction[], priceAt: typeof cryptoPriceAt = () => undefined) =>
-        computeFrReport({ transactions: rows, accounts, institutes, instruments: coins, cryptoPriceAt: priceAt }, { taxYear: '2025', profile });
+        frReport({ transactions: rows, accounts, institutes, instruments: coins, cryptoPriceAt: priceAt }, { taxYear: '2025', profile });
 
     it('fills in the 2086 with the whole acquisition price and the part earlier cessions used', () => {
         const buy = tx('crypto', 'BTC', 'BUY', '2025-01-10', { quantity: '2', priceUnit: '20000', amountPrimary: '-40000' });
@@ -292,13 +293,13 @@ describe('coins read on a blockchain (TGLA-355 / 359)', () => {
 });
 
 describe('earned income of the year (TGLA-374)', () => {
-    const withIncome = (lines: Parameters<typeof summarizeEarnedIncome>[0], actual?: number) => computeFrReport(
+    const withIncome = (lines: Parameters<typeof summarizeEarnedIncome>[0], actual?: number) => frReport(
         { transactions, accounts, institutes, instruments, cryptoPriceAt },
         { taxYear: '2025', profile, earnedIncome: summarizeEarnedIncome(lines, actual) },
     );
-    const step = (result: ReturnType<typeof computeFrReport>, key: string) => result.summary.steps.find(item => item.key === key);
-    const summaryFigure = (result: ReturnType<typeof computeFrReport>, key: string) => result.summary.figures.find(item => item.key === key)?.amount;
-    const box2042 = (result: ReturnType<typeof computeFrReport>, boxId: string) => result.forms.find(f => f.formId === '2042')?.boxes.find(b => b.boxId === boxId);
+    const step = (result: ReturnType<typeof frReport>, key: string) => result.summary.steps.find(item => item.key === key);
+    const summaryFigure = (result: ReturnType<typeof frReport>, key: string) => result.summary.figures.find(item => item.key === key)?.amount;
+    const box2042 = (result: ReturnType<typeof frReport>, boxId: string) => result.forms.find(f => f.formId === '2042')?.boxes.find(b => b.boxId === boxId);
 
     it('takes the flat 10 % off salaries, within its floor and ceiling, and fills box 1AJ', () => {
         const result = withIncome([{ kind: 'salary', amount: 30000, source: 'payslip' }]);
@@ -326,7 +327,7 @@ describe('earned income of the year (TGLA-374)', () => {
     });
 
     it('recommends neither the flat tax nor the scale while the income of the year is unknown', () => {
-        const result = computeFrReport({ transactions, accounts, institutes, instruments, cryptoPriceAt }, { taxYear: '2025', profile, earnedIncome: UNKNOWN_EARNED_INCOME });
+        const result = frReport({ transactions, accounts, institutes, instruments, cryptoPriceAt }, { taxYear: '2025', profile, earnedIncome: UNKNOWN_EARNED_INCOME });
         expect(result.anomalies.find(a => a.key === 'earnedIncomeMissing')).toMatchObject({ severity: 'warning', params: { year: '2025' } });
         expect(step(result, 'frRecommendation')).toBeUndefined();
         expect(step(result, 'frRecommendationUnavailable')).toBeDefined();

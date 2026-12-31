@@ -9,8 +9,8 @@ import '../../../../src/i18n';
 const mockDismissToast = vi.fn();
 let mockActiveToasts: Alert[] = [];
 
-vi.mock('../../../../src/context/DataContext', () => ({
-  useData: () => ({
+vi.mock('../../../../src/context/AlertsContext', () => ({
+  useAlerts: () => ({
     activeToasts: mockActiveToasts,
     dismissToast: mockDismissToast,
   }),

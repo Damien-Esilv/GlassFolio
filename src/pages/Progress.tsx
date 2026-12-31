@@ -76,6 +76,7 @@ const Progress: React.FC = () => {
 
     // --- GOAL MODAL STATE ---
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [saving, setSaving] = useState(false);
     const [editingGoal, setEditingGoal] = useState<Partial<FinancialGoal> | null>(null);
 
     // Linker State
@@ -157,6 +158,7 @@ const Progress: React.FC = () => {
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!editingGoal || !editingGoal.title || !editingGoal.targetAmount) return;
+        setSaving(true);
         try {
             await saveGoal(editingGoal as FinancialGoal);
             setIsModalOpen(false);
@@ -164,6 +166,8 @@ const Progress: React.FC = () => {
         } catch (err) {
             // Keep the form open with what was typed
             console.error('Failed to save goal', err);
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -745,7 +749,7 @@ const Progress: React.FC = () => {
                             <Button onClick={() => setIsModalOpen(false)} variant="ghost">
                                 {t('common:buttons.cancel')}
                             </Button>
-                            <Button onClick={handleSave} className="flex items-center gap-2">
+                            <Button onClick={handleSave} disabled={saving} className="flex items-center gap-2">
                                 <Save size={16} /> {t('common:buttons.save')}
                             </Button>
                         </div>

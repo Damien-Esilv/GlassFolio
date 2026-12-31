@@ -2,7 +2,7 @@
  * "Where your money goes" (TGLA-251): income sources → income → taxes / savings / spending →
  * details. Links are drawn in a gradient from the colour of their source to the colour of their target.
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ResponsiveContainer, Sankey, Tooltip } from 'recharts';
 import type { LinkProps, NodeProps } from 'recharts/types/chart/Sankey';
 import { centredColumnOffsets } from '../../services/cashflow/sankeyLayout';
@@ -138,10 +138,10 @@ export const CashflowSankeyChart: React.FC<{
 }> = ({ sankey, labels, customCategories }) => {
     const detailCount = sankey.nodes.filter(n => n.kind === 'detail' || n.kind === 'source').length;
     const height = Math.max(420, detailCount * 34);
-    const data = {
+    const data = useMemo(() => ({
         nodes: sankey.nodes.map(node => ({ ...node, name: labels.nodeName(node) })),
         links: sankey.links,
-    };
+    }), [sankey, labels]);
     const offsets = centredColumnOffsets(data, height - MARGIN.top - MARGIN.bottom, NODE_PADDING);
     // Gradient ids unique to this chart, so two charts on one page never share a ribbon colour
     const idPrefix = `cashflow-${React.useId().replace(/:/g, '')}`;

@@ -43,11 +43,16 @@ const idle = (): Promise<void> => new Promise(resolve => {
     else window.setTimeout(resolve, 0);
 });
 
+/** Once the page that the screen waits for has arrived: the cards that it asks for in turn hold nothing back. */
+export async function whenPageHasArrived(): Promise<void> {
+    await Promise.allSettled(awaited);
+}
+
 /** Once the screen waits for nothing more: a page that arrives may ask for parts of its own. */
 export async function whenScreenIsDrawn(): Promise<void> {
     do {
         if (awaited.size > 0) {
-            await Promise.allSettled(awaited);
+            await whenPageHasArrived();
             await new Promise(resolve => { window.setTimeout(resolve, DRAWING_MS); });
         }
         await idle();

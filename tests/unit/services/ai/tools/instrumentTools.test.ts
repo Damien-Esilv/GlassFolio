@@ -1,12 +1,7 @@
 /**
  * AI tools for assets (instruments): list_instruments (read) and update_instrument (needs confirmation).
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-vi.mock('../../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { db } from '../../../../../src/services/db';
 import { vaultService } from '../../../../../src/services/security/vaultService';

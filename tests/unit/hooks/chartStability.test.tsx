@@ -1,23 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useSettledValue } from '../../../src/hooks/useSettledValue';
-import { useStableValue } from '../../../src/hooks/useStableValue';
-
-describe('useStableValue', () => {
-  it('keeps the same reference while the content is equal', () => {
-    const { result, rerender } = renderHook(({ v }) => useStableValue(v), { initialProps: { v: { a: [1, 2] } } });
-    const first = result.current;
-    rerender({ v: { a: [1, 2] } });
-    expect(result.current).toBe(first);
-  });
-
-  it('returns the new value when the content changes', () => {
-    const { result, rerender } = renderHook(({ v }) => useStableValue(v), { initialProps: { v: { a: 1 } } });
-    const next = { a: 2 };
-    rerender({ v: next });
-    expect(result.current).toBe(next);
-  });
-});
 
 describe('useSettledValue', () => {
   beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(0); });

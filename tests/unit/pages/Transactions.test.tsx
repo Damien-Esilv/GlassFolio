@@ -3,15 +3,15 @@
  * an unknown price is not a price of zero, small quantities stay readable and a long history comes in pages.
  */
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '../../../src/i18n';
 import type { Transaction } from '../../../src/types';
 
-const { getTransactions } = vi.hoisted(() => ({ getTransactions: vi.fn() }));
+const { getTransactions, data } = vi.hoisted(() => ({ getTransactions: vi.fn(), data: { transactions: [] } }));
 vi.mock('../../../src/services/transactionService', () => ({ transactionService: { getTransactions } }));
-vi.mock('../../../src/context/DataContext', () => ({ useData: () => ({ transactions: [] }) }));
+vi.mock('../../../src/context/DataContext', () => ({ useData: () => data }));
 vi.mock('../../../src/context/AuthContext', () => ({ useAuth: () => ({ user: { preferences: { language: 'en' } } }) }));
 
 import Transactions from '../../../src/pages/Transactions';
@@ -94,6 +94,57 @@ describe('Transactions page', () => {
         fireEvent.change(screen.getByLabelText('Side'), { target: { value: 'Buy' } });
 
         expect(await screen.findByText('Operations 1–50 of 120')).toBeTruthy();
+    });
+
+    describe('answers at once (TGLA-449)', () => {
+        const names = (): string[] => rows().map(row => cells(row)[3]);
+        /** What was asked is answered; no time goes by */
+        const answered = (): Promise<void> => act(async () => undefined);
+        const search = (text: string): void => { fireEvent.change(screen.getByLabelText('Search transactions...'), { target: { value: text } }); };
+        const searches = (): unknown[] => getTransactions.mock.calls.map(([filter]) => (filter as { searchQuery: string }).searchQuery);
+
+        beforeEach(() => { vi.useFakeTimers(); });
+        afterEach(() => { vi.useRealTimers(); });
+
+        it('when the page opens and when a filter is chosen', async () => {
+            getTransactions.mockResolvedValue([operation({ instrument: 'Ethereum' }), operation({ id: 'b', instrument: 'Bitcoin' })]);
+            render(<MemoryRouter><Transactions /></MemoryRouter>);
+            await answered();
+            expect(names()).toEqual(['Ethereum', 'Bitcoin']);
+
+            getTransactions.mockResolvedValue([operation({ id: 'b', instrument: 'Bitcoin' })]);
+            fireEvent.change(screen.getByLabelText('Side'), { target: { value: 'Buy' } });
+            // The list on the screen stays until the next one is there
+            expect(names()).toEqual(['Ethereum', 'Bitcoin']);
+            await answered();
+            expect(names()).toEqual(['Bitcoin']);
+        });
+
+        it('searches once for a word typed in one go', async () => {
+            getTransactions.mockResolvedValue([operation({})]);
+            render(<MemoryRouter><Transactions /></MemoryRouter>);
+            await answered();
+            for (const text of ['b', 'bi', 'bit']) {
+                search(text);
+                await act(() => vi.advanceTimersByTimeAsync(100));
+            }
+            await act(() => vi.advanceTimersByTimeAsync(300));
+            expect(searches()).toEqual(['', 'bit']);
+        });
+
+        it('shows what the last text gives, even when an earlier answer comes after it', async () => {
+            const answers = new Map<string, (list: Transaction[]) => void>();
+            getTransactions.mockImplementation(({ searchQuery }: { searchQuery: string }) => new Promise(resolve => { answers.set(searchQuery, resolve); }));
+            render(<MemoryRouter><Transactions /></MemoryRouter>);
+            for (const text of ['bit', 'eth']) {
+                search(text);
+                await act(() => vi.advanceTimersByTimeAsync(400));
+            }
+            await act(async () => { answers.get('eth')!([operation({ instrument: 'Ethereum' })]); });
+            expect(names()).toEqual(['Ethereum']);
+            await act(async () => { answers.get('bit')!([operation({ instrument: 'Bitcoin' })]); answers.get('')!([]); });
+            expect(names()).toEqual(['Ethereum']);
+        });
     });
 
     it('never makes a row wait longer than the first ones', async () => {

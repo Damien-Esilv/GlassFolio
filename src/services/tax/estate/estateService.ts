@@ -5,7 +5,7 @@
  */
 import { accountLabel } from '../../../utils/accountLabel';
 import { currencyService } from '../../currencyService';
-import { db, delay } from '../../db';
+import { db } from '../../db';
 import { liabilityService } from '../../liabilities/liabilityService';
 import { demoData } from '../../demoData';
 import { accountHoldings, moneyPaidIn } from '../../portfolio/accountHoldings';
@@ -156,7 +156,6 @@ export const estateService = {
 
     /** Checks a file, then keeps what differs from what the app knows by itself. */
     async save({ id, file, known, self }: EstateCase): Promise<EstateResult> {
-        await delay(80);
         const { jurisdiction } = file;
         const module = getJurisdiction(jurisdiction);
         const checked = checkEstate(module, file);
@@ -183,7 +182,6 @@ export const estateService = {
 
     /** Deletes a relative's file; for the household, goes back to what the app knows by itself. */
     async remove(id: string, jurisdiction: JurisdictionId): Promise<boolean> {
-        await delay(80);
         return store.remove(recordId(id, jurisdiction));
     },
 };

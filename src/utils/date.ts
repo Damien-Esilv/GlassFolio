@@ -32,6 +32,9 @@ export const formatDate = (
     }
 };
 
+/** Order of two ISO dates, as plain text: over a long list, `localeCompare` spends its time on the rules of a language. */
+export const compareIsoDates = (a: string, b: string): number => Number(a > b) - Number(a < b);
+
 export interface LocalizedDateOptions {
     /** Add the time: 'short' as the language writes it (9:05 AM), 'padded' always on two digits (09:05 AM) */
     time?: 'short' | 'padded';

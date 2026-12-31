@@ -72,5 +72,6 @@ export function useCashflowLabels(customCategories: readonly CustomCashflowCateg
     const percent = useCallback((ratio: number, decimals: number = 0): string =>
         new Intl.NumberFormat(locale, { style: 'percent', minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(ratio), [locale]);
 
-    return { locale, currency, categoryName, nodeName, monthName, periodName, money, percent };
+    return useMemo(() => ({ locale, currency, categoryName, nodeName, monthName, periodName, money, percent }),
+        [locale, currency, categoryName, nodeName, monthName, periodName, money, percent]);
 }

@@ -4,7 +4,7 @@ import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ANIMATION_DURATION_MS, ANIMATION_EASING, STAGGER_DELAY_MS } from '../../constants/animations';
-import { useData } from '../../context/DataContext';
+import { useAlerts } from '../../context/AlertsContext';
 import type { Alert } from '../../types';
 import { alertText } from '../../utils/alertText';
 import Button from '../Button';
@@ -21,7 +21,7 @@ interface RecentAlertsCardProps {
 export const RecentAlertsCard: React.FC<RecentAlertsCardProps> = ({ className, animated }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { alerts, isLoadingAlerts, markAlertAsRead } = useData();
+  const { alerts, isLoadingAlerts, markAlertAsRead } = useAlerts();
 
   const open = ({ id, read, actionUrl }: Alert): void => {
     if (!read) void markAlertAsRead(id);

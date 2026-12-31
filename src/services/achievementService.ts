@@ -1,5 +1,6 @@
 import { Achievement, Position, Transaction } from '../types';
-import { db, delay } from './db';
+import { db } from './db';
+import { transactionService } from './transactionService';
 import { getStartOfCurrentWeek } from '../utils/date';
 
 export interface AchievementUnlockEvent {
@@ -16,7 +17,7 @@ export interface AchievementUnlockEvent {
  * Calculates consecutive monthly DCA investing streaks.
  * Returns the highest streak achieved or current active streak.
  */
-function calculateDcaStreak(transactions: Transaction[]): number {
+function calculateDcaStreak(transactions: readonly Transaction[]): number {
     const buyTxs = transactions.filter(t =>
         (t.type === 'Buy' || t.type === 'Deposit') &&
         t.status === 'Completed' &&
@@ -63,7 +64,7 @@ function calculateDcaStreak(transactions: Transaction[]): number {
 /**
  * Calculates holding duration in months across active positions.
  */
-function calculateMaxHoldingDurationMonths(positions: Position[], transactions: Transaction[]): number {
+function calculateMaxHoldingDurationMonths(positions: Position[], transactions: readonly Transaction[]): number {
     const activeSymbols = new Set(positions.filter(p => p.quantity > 0).map(p => p.symbol));
     if (activeSymbols.size === 0) return 0;
 
@@ -91,7 +92,7 @@ const dayKey = (d: Date): string => `${d.getFullYear()}-${d.getMonth()}-${d.getD
  * The ISO weeks (Monday to Sunday, local time) with at least one completed transaction, keyed by their
  * Monday. Pending and future-dated transactions do not count.
  */
-export function collectActiveWeeks(transactions: Transaction[], now: Date = new Date()): Map<string, Date> {
+export function collectActiveWeeks(transactions: readonly Transaction[], now: Date = new Date()): Map<string, Date> {
     const weeks = new Map<string, Date>();
     transactions.forEach(t => {
         if (t.status === 'Pending') return;
@@ -107,7 +108,7 @@ export function collectActiveWeeks(transactions: Transaction[], now: Date = new 
  * The current tracking streak: consecutive weeks with a completed transaction, ending this week or, if
  * nothing happened yet this week, last week. A week without activity breaks it.
  */
-export function calculateWeeklyTrackingStreak(transactions: Transaction[], now: Date = new Date()): number {
+export function calculateWeeklyTrackingStreak(transactions: readonly Transaction[], now: Date = new Date()): number {
     const activeWeeks = collectActiveWeeks(transactions, now);
     if (activeWeeks.size === 0) return 0;
 
@@ -129,7 +130,7 @@ export function calculateWeeklyTrackingStreak(transactions: Transaction[], now: 
  * wherever they are on the calendar. It comes from the transaction dates (when the user traded), not from
  * when they were imported, so importing years of history gives the streak those years earned.
  */
-export function calculateLongestWeeklyStreak(transactions: Transaction[], now: Date = new Date()): number {
+export function calculateLongestWeeklyStreak(transactions: readonly Transaction[], now: Date = new Date()): number {
     const weeks = collectActiveWeeks(transactions, now);
 
     let longest = 0;
@@ -156,10 +157,9 @@ export const achievementService = {
         xpGained: number;
         unlockedEvents: AchievementUnlockEvent[];
     }> => {
-        await delay(300);
+        const transactions = await transactionService.getTransactions();
         const achievements = db.getAchievements();
         const positions = db.getPositions();
-        const transactions = db.getTransactions();
         const goals = db.getGoals();
 
         const totalValue = positions.reduce((acc, p) => acc + p.marketValue, 0);

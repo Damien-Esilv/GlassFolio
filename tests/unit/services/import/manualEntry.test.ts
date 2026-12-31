@@ -1,12 +1,7 @@
 /**
  * Manual entry (Epic E35, TGLA-268): a typed operation goes through the import engine as its own batch.
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { db } from '../../../../src/services/db';
 import { vaultService } from '../../../../src/services/security/vaultService';

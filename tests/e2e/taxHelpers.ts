@@ -1,15 +1,12 @@
 import fs from 'node:fs/promises';
-import { expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
+import { closeCelebrations, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
 import type { Page } from '@playwright/test';
 
 /** An unlocked app, cut off from the outside world. */
 export async function openOffline(page: Page): Promise<void> {
   await page.route(url => url.hostname !== 'localhost' && url.hostname !== '127.0.0.1', route => route.abort());
   await onboardQuickLocalVault(page);
-  // A level or a badge can be earned on the way: its celebration covers the page until closed
-  await page.addLocatorHandler(page.getByRole('dialog', { name: /Level reached|Badge earned/ }).getByRole('button', { name: 'Continue' }), async button => {
-    await button.click();
-  });
+  await closeCelebrations(page);
 }
 
 /** Sets where the user pays tax, as the settings do. */

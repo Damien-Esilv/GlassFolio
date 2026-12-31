@@ -1,7 +1,7 @@
 /** What to do by a date (TGLA-404): a wedding, a birth, a gift, a notice that arrived, the end of the tax year. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 const services = vi.hoisted(() => ({ load: vi.fn(), tips: vi.fn() }));
 vi.mock('../../../../../src/services/tax/declaration/declarationService', async original => ({ ...(await original<object>()), declarationService: { load: services.load } }));
 // Nothing is held but what a test adds to a file

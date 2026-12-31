@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useData } from '../context/DataContext';
 import type { FiscalProfile } from '../types/types.backend';
 import type { TaxReport } from '../services/tax/engine/report';
 import { getJurisdiction, type JurisdictionId } from '../services/tax/jurisdictions';
@@ -58,6 +59,7 @@ export function useTaxReport(options: TaxReportOptions = {}): TaxReportState {
     const { profile, jurisdiction, years, taxYear, setTaxYear } = useTaxYear(options);
     const profileKey = JSON.stringify(profile);
     const rates = useRatesPrint();
+    const { revision } = useData();
 
     const [report, setReport] = useState<TaxReport | null>(null);
     const [isLoading, setIsLoading] = useState(Boolean(jurisdiction));
@@ -81,7 +83,7 @@ export function useTaxReport(options: TaxReportOptions = {}): TaxReportState {
         return () => {
             cancelled = true;
         };
-    }, [jurisdiction, taxYear, profileKey, rates, version]); // eslint-disable-line react-hooks/exhaustive-deps -- profile is read through profileKey
+    }, [jurisdiction, taxYear, profileKey, rates, revision, version]); // eslint-disable-line react-hooks/exhaustive-deps -- profile is read through profileKey
 
     const refresh = (): void => setVersion(value => value + 1);
 

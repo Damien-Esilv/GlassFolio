@@ -81,7 +81,7 @@ const DeleteInPlace: React.FC<{ label: string; warning: string; onDelete: () => 
  */
 export const AccountsTab: React.FC = () => {
     const { t, i18n } = useTranslation();
-    const { refreshData } = useData();
+    const { refreshData, revision } = useData();
     const { user } = useAuth();
     // An investment account's wrapper decides its tax: the choices follow the tax jurisdiction (Epic E55)
     const taxCountry = taxCountryOf(user?.preferences?.fiscalProfile);
@@ -101,7 +101,7 @@ export const AccountsTab: React.FC = () => {
     const load = useCallback(async (): Promise<void> => setInstitutions(await accountManagementService.listInstitutions()), []);
     useEffect(() => {
         void load();
-    }, [load]);
+    }, [load, revision]);
 
     const apply = async (action: () => Promise<ManagementResult>, dataChanged: boolean): Promise<ManagementResult> => {
         setError('');

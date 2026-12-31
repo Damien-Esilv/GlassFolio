@@ -14,7 +14,7 @@ import type {
     NewConnectionInput,
     SafeConnection,
 } from '../../types/connections';
-import { db, delay, isRealUserVaultActive } from '../db';
+import { db, isRealUserVaultActive } from '../db';
 import { userRepository } from '../repositories';
 import { auditLogService } from '../security/auditLogService';
 import { appStorage } from '../storage/appStorage';
@@ -154,12 +154,10 @@ export interface SyncOutcome {
 
 export const connectionService = {
     async listConnections(): Promise<SafeConnection[]> {
-        await delay(100);
         return readAll().map(toSafe);
     },
 
     async getConnection(id: string): Promise<SafeConnection | null> {
-        await delay(50);
         const found = readAll().find(item => item.id === id);
         return found ? toSafe(found) : null;
     },
@@ -176,7 +174,6 @@ export const connectionService = {
     },
 
     async createConnection(input: NewConnectionInput): Promise<SafeConnection> {
-        await delay(150);
         const label = input.label.trim();
         if (!label) throw new Error('Connection label cannot be empty.');
 
@@ -210,7 +207,6 @@ export const connectionService = {
     },
 
     async updateConnection(id: string, update: ConnectionUpdate): Promise<SafeConnection> {
-        await delay(100);
         const items = readAll();
         const index = items.findIndex(item => item.id === id);
         if (index < 0) throw new Error('Connection not found.');
@@ -263,7 +259,6 @@ export const connectionService = {
     },
 
     async deleteConnection(id: string): Promise<void> {
-        await delay(100);
         const items = readAll();
         const target = items.find(item => item.id === id);
         if (!target) return;

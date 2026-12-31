@@ -36,7 +36,7 @@ import {
     type TaxReport,
     type TaxSection,
 } from '../../engine/report';
-import { convertToCurrency, dayOf, enrich, fxMissing, taxClassOf, unclassifiedDisposals, type EnrichedTransaction, type TaxComputationInput } from '../../engine/transactions';
+import { dayOf, fxMissing, taxClassOf, unclassifiedDisposals, type EnrichedTransaction, type TaxComputationInput } from '../../engine/transactions';
 import { getRegistryInfo, resolveRegistryEntry } from '../../registry/loadRegistry';
 import { summarizeEarnedIncome, type EarnedIncomeYear } from '../../engine/earnedIncome';
 import { isPartnerId, SELF_ID, type ReturnPeriod } from '../../household/household';
@@ -129,6 +129,7 @@ function eventToLine(event: TaxableEvent, prefix: string): TaxLine {
 }
 
 export function computeFrReport(input: TaxComputationInput, options: FrComputeOptions): TaxReport {
+    const { rows } = input;
     const { taxYear, profile } = options;
     const resolved = resolveRegistryEntry('FR', taxYear);
     const window = taxYearWindow('FR', taxYear);
@@ -153,7 +154,7 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
     const carried = carriedLossesAtStart(
         profile.lossCarryforwards,
         profile.lossCarryforwardsAsOf,
-        chainYears.length > 0 ? securitiesNetByYear([...input.transactions], [...input.accounts], [...input.institutes], [...input.instruments], chainYears, input.rateLookup) : {},
+        chainYears.length > 0 ? securitiesNetByYear(rows, chainYears) : {},
         taxYear,
         maxYears,
     );
@@ -164,13 +165,7 @@ export function computeFrReport(input: TaxComputationInput, options: FrComputeOp
         familyStatus: profile.familyStatus,
         lossCarryforwards: carried,
     };
-    const summary = buildTaxSummary(
-        [...input.transactions], [...input.accounts], [...input.institutes], [...input.instruments],
-        taxYear, legacyProfile, 'FR', { rateToEur: input.rateLookup, cryptoPriceAt: input.cryptoPriceAt, ...(options.period ? { within: inYear } : {}) },
-    );
-
-    // The whole journal with its accounts and assets, amounts in euros
-    const rows = convertToCurrency(enrich(input), 'EUR', input.rateLookup);
+    const summary = buildTaxSummary(rows, taxYear, legacyProfile, 'FR', { cryptoPriceAt: input.cryptoPriceAt, ...(options.period ? { within: inYear } : {}) });
 
     const anomalies = new AnomalyLog();
     if (resolved.carriedOver) anomalies.add('ratesCarriedOver', 'info', { params: { year: entry.taxYear } });

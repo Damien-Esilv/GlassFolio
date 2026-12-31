@@ -25,8 +25,8 @@ const mockState = {
   deleteAlertRule: vi.fn(),
 };
 
-vi.mock('../../../src/context/DataContext', () => ({
-  useData: () => mockState,
+vi.mock('../../../src/context/AlertsContext', () => ({
+  useAlerts: () => mockState,
 }));
 
 /** While the alerts are being read, an empty list says nothing */

@@ -5,8 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { i18n as I18n } from 'i18next';
 import type { Account, Institute, Instrument, UnifiedTransaction, WrapperType } from '../../../../../src/types/types.backend';
-import { computeFrReport } from '../../../../../src/services/tax/jurisdictions/fr/compute';
-import { computeUkReport } from '../../../../../src/services/tax/jurisdictions/uk/compute';
+import { frReport, ukReport } from '../../../helpers/taxReports';
 import { buildTaxReportPdf, renderTaxPdf, toWinAnsi, type PdfTexts, type TaxPdfDocument } from '../../../../../src/services/tax/export/pdf';
 import type { Declaration } from '../../../../../src/services/tax/declaration/declaration';
 import type { TaxReport } from '../../../../../src/services/tax/engine/report';
@@ -58,7 +57,7 @@ describe('the prepared return in the PDF (TGLA-384)', () => {
     } as unknown as Declaration;
     const build = async (change: Partial<Declaration> = {}, returnName?: string): Promise<string> => {
         const texts = { ...textsFor(await translator('fr'), 'fr-FR', 'EUR'), returnName, person: (id: string) => (id === 'member-1' ? 'Lou' : id) };
-        const report = computeFrReport({ transactions: [], accounts: [], institutes: [], instruments: [], rateLookup: () => ({ rate: 1, estimated: false }) }, { taxYear: '2025', profile: { fiscalShares: 2, otherTaxableIncome: 0, hasOpted2OP: false } } as never);
+        const report = frReport({ transactions: [], accounts: [], institutes: [], instruments: [], rateLookup: () => ({ rate: 1, estimated: false }) }, { taxYear: '2025', profile: { fiscalShares: 2, otherTaxableIncome: 0, hasOpted2OP: false } } as never);
         return (await readPdf(await buildTaxReportPdf(report, texts, { ...declaration, ...change }))).pages.join(' ');
     };
 
@@ -97,7 +96,7 @@ describe('the pages of a document', () => {
 describe('tax report PDF (TGLA-362)', () => {
     it('prints the French report on numbered A4 pages: summary, forms box by box, every disposal, sources', async () => {
         const fr = await translator('fr');
-        const report = computeFrReport({
+        const report = frReport({
             transactions: journal(2025),
             accounts: [account('cto', 'CTO')],
             institutes: [{ id: 'broker', ownerId: 'u', name: 'Courtier', type: 'broker', isCustom: true, country: 'FR', createdAt: STAMP, updatedAt: STAMP } as Institute],
@@ -130,7 +129,7 @@ describe('tax report PDF (TGLA-362)', () => {
 
     it('prints a British report in pounds, in English', async () => {
         const en = await translator('en');
-        const report = computeUkReport({
+        const report = ukReport({
             transactions: journal(2025),
             accounts: [account('cto', 'GIA', 'GBP')],
             institutes: [{ id: 'broker', ownerId: 'u', name: 'Broker', type: 'broker', isCustom: true, country: 'GB', createdAt: STAMP, updatedAt: STAMP } as Institute],
@@ -148,7 +147,7 @@ describe('tax report PDF (TGLA-362)', () => {
 
     it('prints one block for each account abroad, by its name, with what is left to complete', async () => {
         const fr = await translator('fr');
-        const report = computeFrReport({
+        const report = frReport({
             transactions: [],
             accounts: [{ ...account('cto', 'CTO'), name: 'CTO', openedAt: '2019-05-02', numberEnding: '1234' }],
             institutes: [{ id: 'broker', ownerId: 'u', name: 'Courtier', type: 'broker', isCustom: true, country: 'IE', createdAt: STAMP, updatedAt: STAMP } as Institute],
@@ -209,7 +208,7 @@ describe('tax report PDF (TGLA-362)', () => {
 
     it('never needs the report to be complete: an empty year still gives a valid document', async () => {
         const fr = await translator('fr');
-        const report: TaxReport = computeFrReport({ transactions: [], accounts: [], institutes: [], instruments: [] }, { taxYear: '2025', profile: { fiscalShares: 1, otherTaxableIncome: 0, hasOpted2OP: false } });
+        const report: TaxReport = frReport({ transactions: [], accounts: [], institutes: [], instruments: [] }, { taxYear: '2025', profile: { fiscalShares: 1, otherTaxableIncome: 0, hasOpted2OP: false } });
         const { pages } = await readPdf(await buildTaxReportPdf(report, textsFor(fr, 'fr-FR', 'EUR')));
         expect(pages[0]).toContain('Aucune case à remplir');
         expect(pages.at(-1)).toContain(`Page ${pages.length} sur ${pages.length}`);

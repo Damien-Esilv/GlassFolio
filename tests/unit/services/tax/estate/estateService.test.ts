@@ -5,7 +5,7 @@ const portfolio = vi.hoisted(() => ({ positions: vi.fn(), loans: vi.fn() }));
 const vault = vi.hoisted(() => ({ real: true }));
 vi.mock('../../../../../src/services/portfolioService', () => ({ portfolioService: { getPositions: portfolio.positions } }));
 vi.mock('../../../../../src/services/liabilities/liabilityService', () => ({ liabilityService: { list: portfolio.loans } }));
-vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => vault.real }));
+vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => vault.real }));
 
 import { db } from '../../../../../src/services/db';
 import { appStorage } from '../../../../../src/services/storage/appStorage';

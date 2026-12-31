@@ -54,7 +54,7 @@ export interface CashflowContextValue {
     currency: string;
     summary: CashflowSummary | null;
     loading: boolean;
-    /** Bumped after every change: sub-pages reload what they fetch themselves */
+    /** Grows after every change, made here or brought by a bank: sub-pages reload what they fetch themselves */
     version: number;
     refresh: () => void;
     cashAccounts: CashAccountOption[];
@@ -222,7 +222,7 @@ const CashflowLayout: React.FC = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { user } = useAuth();
-    const { transactions } = useData();
+    const { revision } = useData();
     const currency = user?.preferences?.currency || 'EUR';
     const page = cashflowPageOf(location.pathname);
 
@@ -237,7 +237,8 @@ const CashflowLayout: React.FC = () => {
     const [summary, setSummary] = useState<CashflowSummary | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-    const [version, setVersion] = useState(0);
+    const [ownChanges, setOwnChanges] = useState(0);
+    const version = ownChanges + revision;
     const [cashAccounts, setCashAccounts] = useState<CashAccountOption[]>([]);
     const [categories, setCategories] = useState<CategoryOption[]>([]);
     const [hasOperations, setHasOperations] = useState<boolean | null>(null);
@@ -254,7 +255,7 @@ const CashflowLayout: React.FC = () => {
         .map(c => ({ id: c.id, ownerId: '', parentId: c.parentId as CustomCashflowCategory['parentId'], name: c.name ?? c.id, createdAt: '', updatedAt: '' })), [categories]);
     const labels = useCashflowLabels(customCategories);
 
-    const refresh = useCallback(() => setVersion(v => v + 1), []);
+    const refresh = useCallback(() => setOwnChanges(count => count + 1), []);
 
     useEffect(() => {
         let cancelled = false;
@@ -278,7 +279,7 @@ const CashflowLayout: React.FC = () => {
             setVaultUsage(cashflowService.getVaultUsage());
         })();
         return () => { cancelled = true; };
-    }, [version, transactions, currency]);
+    }, [version, currency]);
 
     useEffect(() => {
         let cancelled = false;
@@ -300,7 +301,7 @@ const CashflowLayout: React.FC = () => {
             .catch(() => { if (!cancelled) setError(true); })
             .finally(() => { if (!cancelled) setLoading(false); });
         return () => { cancelled = true; };
-    }, [preset, month, accountIds, currency, version, transactions]);
+    }, [preset, month, accountIds, currency, version]);
 
     const { first, last } = periodMonths(preset, month, currentMonth);
     const periodLabel = labels.periodName(preset, first, last);

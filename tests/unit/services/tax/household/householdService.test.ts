@@ -3,7 +3,7 @@ import { allocateToReturn, emptyHouseholdYear, holderShare } from '../../../../.
 import { HOUSEHOLD_STORAGE_KEY, householdService } from '../../../../../src/services/tax/household/householdService';
 import type { Account, UnifiedTransaction } from '../../../../../src/types/types.backend';
 
-vi.mock('../../../../../src/services/db', async importOriginal => ({ ...(await importOriginal<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async importOriginal => ({ ...(await importOriginal<object>()), isRealUserVaultActive: () => true }));
 
 beforeEach(() => localStorage.clear());
 

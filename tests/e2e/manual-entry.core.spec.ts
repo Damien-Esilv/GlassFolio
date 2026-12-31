@@ -1,4 +1,4 @@
-import { test, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
+import { closeCelebrations, test, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
 
 /**
  * Epic E35 (TGLA-274): an operation typed by hand builds its position, then deleting it from the
@@ -7,6 +7,7 @@ import { test, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } f
 test.describe('Critical Journey 4 — Manual entry, position, delete', () => {
   test('adds a buy by hand, sees the position, then deletes the operation', async ({ page }) => {
     await onboardQuickLocalVault(page);
+    await closeCelebrations(page);
 
     await navigateSpa(page, '/import');
     await expect(page.locator('h1')).toBeVisible();

@@ -1,7 +1,7 @@
 /** Gathering a year to declare, and what the user confirms of it (Epic E58 — TGLA-384). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 vi.mock('../../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), fetchMissing: async () => false, keep: () => undefined }) }));
 
 import type { Account, FiscalProfile, UnifiedTransaction } from '../../../../../src/types/types.backend';
@@ -11,7 +11,7 @@ import { DECLARATIONS_STORAGE_KEY, declarationService } from '../../../../../src
 import { householdService } from '../../../../../src/services/tax/household/householdService';
 import { earnedIncomeService } from '../../../../../src/services/tax/income/earnedIncomeService';
 import { rentalYearService } from '../../../../../src/services/tax/rental/rentalYearService';
-import { taxReportService } from '../../../../../src/services/tax/taxReportService';
+import { forgetDerived } from '../../../../../src/services/storage/derived';
 
 const FR = { jurisdiction: 'FR', byJurisdiction: { FR: { fiscalShares: 1, hasOpted2OP: false } } } as FiscalProfile;
 const UK = { jurisdiction: 'UK', byJurisdiction: { UK: { otherTaxableIncome: 0, capitalLossesBroughtForward: 0 } } } as FiscalProfile;
@@ -24,7 +24,7 @@ const salary = (jurisdiction: 'FR' | 'UK', taxYear: string, amount: number, memb
 
 beforeEach(() => {
     for (const key of [DECLARATIONS_STORAGE_KEY, 'glassfolio_household', 'glassfolio_earned_income', 'glassfolio_rental_income', 'glassfolio_tax_documents']) appStorage.removeItem(key);
-    taxReportService.clearCache();
+    forgetDerived();
     vi.spyOn(db, 'getUnifiedTransactions').mockReturnValue([interest('t1', 'mine', 100), interest('t2', 'theirs', 40), interest('t3', 'ours', 60)]);
     vi.spyOn(db, 'getAccounts').mockReturnValue([{ id: 'mine' }, { id: 'theirs', holderId: 'partner' }, { id: 'ours', holderId: 'joint' }]
         .map(account => ({ ownerId: 'u', instituteId: 'bank', name: account.id, type: 'savings', defaultCurrency: 'EUR', wrapperType: 'CTO', ...account } as unknown as Account)));

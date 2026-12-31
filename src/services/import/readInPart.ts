@@ -5,7 +5,7 @@
  */
 import { VALID_FIAT_CURRENCIES } from '../../types/types.backend';
 import type { ImportBatch, UnifiedTransaction } from '../../types/types.backend';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { quantityDelta } from '../portfolio/positionLedger';
 import { isStablecoinPair } from './assetPairNormalizer';
 import { MANUAL_ENTRY_FILE_NAME } from './manualEntryService';
@@ -32,7 +32,6 @@ function leavesOut(row: UnifiedTransaction, isCoin: (instrumentId: string) => bo
 
 /** The batches whose file would give more if it was imported again. */
 export async function getBatchesReadInPart(): Promise<Set<string>> {
-    await delay(50);
     const older = new Set(db.getImportBatches().filter(batch => isFile(batch) && isOlder(batch.engineVersion)).map(batch => batch.id));
     if (older.size === 0) return older;
     const coins = new Set(db.getInstruments().filter(instrument => instrument.type === 'crypto').map(instrument => instrument.id));

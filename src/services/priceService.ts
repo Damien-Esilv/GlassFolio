@@ -618,10 +618,6 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
         }
     };
 
-    // Assets estimated without a market (vehicles, TGLA-280): their purchases, read once when one is held
-    let journal: ReturnType<typeof db.getUnifiedTransactions> | null = null;
-    const purchasesJournal = (): ReturnType<typeof db.getUnifiedTransactions> => (journal ??= db.getUnifiedTransactions());
-
     // Apply resolved prices to positions
     return Promise.all(positions.map(async pos => {
         if (pos.type === 'Cash') return pos;
@@ -635,7 +631,7 @@ export async function refreshPositionPrices(positions: Position[]): Promise<Posi
                 const estimate = estimateUnitValue({
                     instrument,
                     points: valuations?.get(instrumentId) ?? [],
-                    purchase: firstPurchase(purchasesJournal(), instrumentId, currency, pos.accountId),
+                    purchase: firstPurchase(db.getUnifiedTransactions(), instrumentId, currency, pos.accountId),
                 });
                 if (estimate) {
                     const unitValue = estimate.value * await quoteToPositionRate(estimate.currency, pos);

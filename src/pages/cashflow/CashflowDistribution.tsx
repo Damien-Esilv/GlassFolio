@@ -3,7 +3,7 @@
  * with the total and the count in the middle, the number of payments per bucket in gradient bars,
  * and spending by day of the week.
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -30,12 +30,12 @@ export function bucketLabel(bucket: AmountBucket, labels: CashflowLabels, t: TFu
 const CashflowDistribution: React.FC = () => {
     const { t } = useTranslation();
     const { summary, labels } = useCashflow();
+    const rows = useMemo(() => (summary?.distribution ?? []).map((bucket, index) => ({ ...bucket, index, label: bucketLabel(bucket, labels, t) })), [summary, labels, t]);
+    const weekdays = useMemo(() => (summary?.weekdays ?? []).map((value, index) => ({ day: t(`cashflow:distribution.days.${index}`), value })), [summary, t]);
     if (!summary) return null;
 
-    const rows = summary.distribution.map((bucket, index) => ({ ...bucket, index, label: bucketLabel(bucket, labels, t) }));
     const count = rows.reduce((sum, row) => sum + row.count, 0);
     const total = rows.reduce((sum, row) => sum + row.total, 0);
-    const weekdays = summary.weekdays.map((value, index) => ({ day: t(`cashflow:distribution.days.${index}`), value }));
 
     if (count === 0) {
         return <section className={card}><p className="text-sm text-tertiary py-16 text-center">{t('cashflow:distribution.empty')}</p></section>;

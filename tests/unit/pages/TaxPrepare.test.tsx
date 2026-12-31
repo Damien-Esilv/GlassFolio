@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr', exists: () => false } }) }));
 const auth = vi.hoisted(() => ({ profile: { jurisdiction: 'FR' } as object }));
 vi.mock('../../../src/context/AuthContext', () => ({ useAuth: () => ({ user: { preferences: { fiscalProfile: auth.profile } } }) }));
+vi.mock('../../../src/context/DataContext', () => ({ useData: () => ({ revision: 0 }) }));
 
 import TaxPrepare from '../../../src/pages/TaxPrepare';
 import { declarationService, type DeclarationProgress, type PreparedDeclaration } from '../../../src/services/tax/declaration/declarationService';

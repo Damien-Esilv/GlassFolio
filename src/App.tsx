@@ -47,6 +47,11 @@ const SignedOutPage: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 const ProtectedRoute: React.FC<{ address: string; children: React.ReactNode }> = ({ address, children }) => {
   const { user, isLoading } = useAuth();
   const location = useLocation();
+  const signedIn = Boolean(user);
+
+  // Everything the page is made of is asked for at once: the frame of the cash flow would ask for its section last.
+  // The page itself says it when something is missing.
+  useEffect(() => { if (signedIn) preloadAppPage(location.pathname).catch(() => undefined); }, [signedIn, location.pathname]);
 
   if (isLoading) {
     return <OpeningSession />;
@@ -98,7 +103,8 @@ const App: React.FC = () => {
     <AuthProvider>
       <PagesAhead />
       <DataProvider>
-        <Router>
+        {/* A click comes first: as a transition, the next page would wait until every counter and chart has stopped moving (TGLA-449) */}
+        <Router useTransitions={false}>
           <ScrollToTop />
           <LegacyHashRedirect />
           <Layout>

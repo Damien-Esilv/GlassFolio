@@ -1,4 +1,4 @@
-import { test, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
+import { closeCelebrations, test, expect, expectAccessible, navigateSpa, onboardQuickLocalVault } from './fixtures';
 
 /**
  * Epic E34 (TGLA-286): a property added by hand shows at its purchase price, a dated value revalues it, and the
@@ -9,10 +9,7 @@ const amount = (digits: string): RegExp => new RegExp(digits.replace(/(\d)(?=(\d
 test.describe('Critical Journey 5 — Asset held outside the market', () => {
   test('adds a property, revalues it, and sees it in the wealth and the allocation', async ({ page }) => {
     await onboardQuickLocalVault(page);
-    // Adding an asset can earn a level: its celebration covers the page until closed
-    await page.addLocatorHandler(page.getByRole('button', { name: /^(Continue|Continuer)$/ }), async button => {
-      await button.click();
-    });
+    await closeCelebrations(page);
 
     await navigateSpa(page, '/positions');
     await page.getByRole('button', { name: /^(Add an asset|Ajouter un bien)$/ }).click();

@@ -5,7 +5,7 @@
  */
 import type { AssetDetails, Instrument, ValuationMode } from '../../types';
 import { MANUAL_ASSET_TYPES, manualEntryConfig, type ManualAssetType } from '../../constants/instrumentTypes';
-import { db, delay } from '../db';
+import { db } from '../db';
 import { recordManualEntry, type ManualEntryError } from '../import/manualEntryService';
 import { detailsFitType } from '../instrumentService';
 import { accountService, instituteService } from '../instituteService';
@@ -204,7 +204,6 @@ export async function createManualAsset(asked: ManualAssetInput, options: { allo
 
 export const manualAssetService = {
     check: async (input: ManualAssetInput): Promise<ManualAssetError | null> => {
-        await delay(20);
         return checkManualAsset(input);
     },
     create: createManualAsset,

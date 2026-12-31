@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useData } from '../context/DataContext';
 import { declarationService, type PreparedDeclaration } from '../services/tax/declaration/declarationService';
 import type { ReturnId } from '../services/tax/jurisdictions/types';
 import type { FiscalProfile } from '../types/types.backend';
@@ -18,6 +19,7 @@ export interface DeclarationState {
 export function useDeclaration(taxYear: string | null, profile: FiscalProfile, enabled: boolean, returnId?: ReturnId): DeclarationState {
     const profileKey = JSON.stringify(profile);
     const rates = useRatesPrint();
+    const { revision } = useData();
     const [prepared, setPrepared] = useState<PreparedDeclaration | null>(null);
     const [isLoading, setIsLoading] = useState(enabled);
     const [failed, setFailed] = useState(false);
@@ -38,7 +40,7 @@ export function useDeclaration(taxYear: string | null, profile: FiscalProfile, e
             .catch(() => { if (!cancelled) { setPrepared(null); setFailed(true); } })
             .finally(() => { if (!cancelled) setIsLoading(false); });
         return () => { cancelled = true; };
-    }, [enabled, taxYear, profileKey, returnId, rates, version]); // eslint-disable-line react-hooks/exhaustive-deps -- profile is read through profileKey
+    }, [enabled, taxYear, profileKey, returnId, rates, revision, version]); // eslint-disable-line react-hooks/exhaustive-deps -- profile is read through profileKey
 
     const refresh = useCallback(() => setVersion(value => value + 1), []);
     return { prepared, isLoading, failed, refresh, show: setPrepared };

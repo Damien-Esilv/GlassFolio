@@ -10,7 +10,7 @@ vi.mock('../../../../../src/services/repositories', async importOriginal => {
     const actual = await importOriginal<typeof import('../../../../../src/services/repositories')>();
     return { ...actual, userRepository: { ...actual.userRepository, getUser: async () => stored.user } };
 });
-vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 vi.mock('../../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), fetchMissing: async () => false, keep: () => undefined }) }));
 
 import '../../../../../src/i18n';
@@ -20,7 +20,7 @@ import { registerAllStandardTools } from '../../../../../src/services/ai/tools';
 import { db } from '../../../../../src/services/db';
 import { appStorage } from '../../../../../src/services/storage/appStorage';
 import { householdService } from '../../../../../src/services/tax/household/householdService';
-import { taxReportService } from '../../../../../src/services/tax/taxReportService';
+import { forgetDerived } from '../../../../../src/services/storage/derived';
 import { cardOf } from './approvalCard';
 
 const FR = { jurisdiction: 'FR', byJurisdiction: { FR: { fiscalShares: 1, hasOpted2OP: false } } } as FiscalProfile;
@@ -60,7 +60,7 @@ describe('declaration AI tools', () => {
         registerAllStandardTools();
         for (const key of ['glassfolio_tax_declarations', 'glassfolio_household', 'glassfolio_earned_income', 'glassfolio_rental_income', 'glassfolio_business_income', 'glassfolio_tax_documents']) appStorage.removeItem(key);
         stored.user = { id: 'u', preferences: { fiscalProfile: FR } };
-        taxReportService.clearCache();
+        forgetDerived();
         accounts = [{ id: 'mine', ownerId: 'u', instituteId: 'bank', name: 'Savings', type: 'savings', defaultCurrency: 'EUR', wrapperType: 'CTO' } as Account];
         vi.spyOn(db, 'getUnifiedTransactions').mockReturnValue([interest(2_000)]);
         vi.spyOn(db, 'getAccounts').mockImplementation(() => accounts);

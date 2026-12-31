@@ -86,7 +86,7 @@ const CategoryRing: React.FC<{
 
 const CategoryDetail: React.FC<{
     category: CashflowCategoryTotal;
-    operations: CashflowOperation[];
+    operations: readonly CashflowOperation[];
     labels: CashflowLabels;
     custom: readonly CustomCashflowCategory[];
     monthStartDay: number;
@@ -187,7 +187,7 @@ const CashflowCategories: React.FC = () => {
     const { summary, labels, customCategories, currency, accountIds, version, monthStartDay } = useCashflow();
     const [kind, setKind] = useState<'expense' | 'income'>('expense');
     const [selected, setSelected] = useState<string | null>(null);
-    const [operations, setOperations] = useState<CashflowOperation[]>([]);
+    const [operations, setOperations] = useState<readonly CashflowOperation[]>([]);
 
     useEffect(() => {
         let cancelled = false;
@@ -195,8 +195,9 @@ const CashflowCategories: React.FC = () => {
         return () => { cancelled = true; };
     }, [currency, accountIds, version]);
 
+    const items = useMemo(() => (summary?.categories ?? []).filter(c => c.kind === kind && c.amount > 0), [summary, kind]);
+
     if (!summary) return null;
-    const items = summary.categories.filter(c => c.kind === kind && c.amount > 0);
     const total = items.reduce((sum, c) => sum + c.amount, 0);
     const current = items.find(c => c.categoryId === selected) ?? items[0];
 

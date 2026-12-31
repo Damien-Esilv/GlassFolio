@@ -2,12 +2,7 @@
  * AI tools for the dated values of an asset (TGLA-276): list_valuation_history (read), record_valuation
  * and delete_valuation (need confirmation).
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-vi.mock('../../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { db } from '../../../../../src/services/db';
 import { vaultService } from '../../../../../src/services/security/vaultService';

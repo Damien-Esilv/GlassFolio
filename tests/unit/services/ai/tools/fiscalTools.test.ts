@@ -12,10 +12,10 @@ vi.mock('../../../../../src/services/repositories', async importOriginal => {
 });
 vi.mock('../../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), fetchMissing: async () => false, keep: () => undefined }) }));
 const market = vi.hoisted(() => ({ prices: {} as Record<string, number> }));
-vi.mock('../../../../../src/services/tax/collect/historicalPrices', () => ({
-    loadCryptoPrices: async () => ({ priceAt: (symbol: string, day: string) => market.prices[`${symbol} ${day}`] }),
-    setManualPrices: (entries: Array<{ symbol: string; day: string; price: number }>) => entries.forEach(({ symbol, day, price }) => { market.prices[`${symbol} ${day}`] = price; }),
-}));
+vi.mock('../../../../../src/services/tax/collect/historicalPrices', async importOriginal => {
+    const real = await importOriginal<typeof import('../../../../../src/services/tax/collect/historicalPrices')>();
+    return { ...real, loadCryptoPrices: async (_requests: unknown, currency: string) => ({ priceAt: (symbol: string, day: string) => market.prices[`${symbol} ${day}`] ?? real.manualPriceOn(symbol, day, currency) }) };
+});
 
 import '../../../../../src/i18n';
 import enTax from '../../../../../locales/en/tax.json';
@@ -23,7 +23,7 @@ import { aiToolRegistry } from '../../../../../src/services/ai/aiToolRegistry';
 import { registerAllStandardTools } from '../../../../../src/services/ai/tools';
 import { ANOMALY_TOOLS } from '../../../../../src/services/ai/tools/fiscalTools';
 import { db } from '../../../../../src/services/db';
-import { taxReportService } from '../../../../../src/services/tax/taxReportService';
+import { forgetDerived } from '../../../../../src/services/storage/derived';
 import { appStorage } from '../../../../../src/services/storage/appStorage';
 import { EARNED_INCOME_STORAGE_KEY } from '../../../../../src/services/tax/income/earnedIncomeService';
 
@@ -50,7 +50,7 @@ describe('tax AI tools', () => {
         market.prices = {};
         stored.user = { id: 'u', preferences: { fiscalProfile: FR } };
         appStorage.setItem(EARNED_INCOME_STORAGE_KEY, JSON.stringify({ version: 1, lines: [], actualExpenses: {}, legacyMigrated: true }));
-        taxReportService.clearCache();
+        forgetDerived();
         vi.spyOn(db, 'getAccounts').mockReturnValue([{ id: 'cto', ownerId: 'u', instituteId: 'broker', name: 'Broker', type: 'investment', wrapperType: 'CTO', defaultCurrency: 'EUR' } as Account]);
         vi.spyOn(db, 'getInstitutes').mockReturnValue([{ id: 'broker', ownerId: 'u', name: 'Broker', type: 'broker', country: 'FR' } as never]);
         vi.spyOn(db, 'getInstruments').mockReturnValue([asset('ACME', 'stock'), asset('LOSS', 'stock'), asset('BTC', 'crypto')]);

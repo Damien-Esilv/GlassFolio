@@ -5,7 +5,7 @@
  * their bars lit and their names bold; the months shown for context are dimmed. A new period redraws the chart,
  * every bar growing from the axis together. A click on a month selects it.
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Area, Bar, CartesianGrid, Cell, ComposedChart, Rectangle, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps } from 'recharts';
 import { CASHFLOW_ROLE_TOKENS } from '../../constants/cashflowPalette';
@@ -93,7 +93,7 @@ export const MonthTrendChart: React.FC<{
     labels: CashflowLabels;
 }> = ({ months, firstMonth, lastMonth, onSelect, labels }) => {
     const { t } = useTranslation();
-    const rows: TrendRow[] = months.map(m => ({
+    const rows = useMemo<TrendRow[]>(() => months.map(m => ({
         month: m.month,
         label: labels.monthName(m.month, 'short'),
         income: Math.max(0, m.income),
@@ -103,7 +103,7 @@ export const MonthTrendChart: React.FC<{
         available: Math.max(0, m.available),
         // The line stays readable: a month with almost no income would push it far off the chart
         savingsRate: Math.max(-100, Math.min(100, Math.round(m.savingsRate * 1000) / 10)),
-    }));
+    })), [months, labels]);
     // The rounded ends go on the lowest and highest parts a month actually has: a month with nothing left
     // available would otherwise end on a square top (TGLA-334)
     const STACK = ['fixed', 'variable', 'savings', 'available'] as const;

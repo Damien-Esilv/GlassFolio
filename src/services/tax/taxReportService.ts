@@ -2,19 +2,23 @@
  * The year's tax report for the pages and the AI tools (Epic E55 — TGLA-361): the jurisdiction chosen in the profile
  * computes it from the journal, with exchange rates and crypto prices of each operation's day.
  *
- * The result is kept in memory for the same data, profile and year; any edit to the data (db data version), a locked
- * vault or a new registry revision computes it again.
+ * A report is kept in memory with the records it comes from (TGLA-449): it goes when one of them changes, when the vault
+ * is locked, and a few minutes later when a rate or a price was missing.
  */
-import type { FiscalProfile, Instrument, UnifiedTransaction, Account } from '../../types/types.backend';
-import { db, delay } from '../db';
-import { vaultService } from '../security/vaultService';
+import type { FiscalProfile } from '../../types/types.backend';
+import { inTurn } from '../../utils/pageTurn';
+import { db } from '../db';
+import { derived } from '../storage/derived';
 import { getJurisdiction, normalizeFiscalProfile, type JurisdictionId } from './jurisdictions';
-import type { HouseholdSpec } from './jurisdictions/types';
+import type { HouseholdSpec, TaxJurisdictionModule } from './jurisdictions/types';
+import type { TaxYearWindow } from './core/taxYear';
 import { coinSymbol, type CryptoPriceLookup } from './engine/cryptoRows';
-import type { EarnedIncomeEntry, EarnedIncomeYear } from './engine/earnedIncome';
+import type { EarnedIncomeEntry } from './engine/earnedIncome';
+import { addDays } from './engine/levers';
 import { TAX_ENGINE_VERSION, type TaxReport } from './engine/report';
-import type { TaxComputationInput } from './engine/transactions';
-import { loadCryptoPrices, setManualPrices, type CryptoPriceRequest, type ManualPrice } from './collect/historicalPrices';
+import { rowCurrency, taxInput, type EnrichedTransaction, type RateLookup, type TaxComputationInput, type TaxJournal } from './engine/transactions';
+import { LATEST_CORRECTION_DAYS } from './engine/withholding';
+import { loadCryptoPrices, readManualPrices, type CryptoPriceRequest } from './collect/historicalPrices';
 import { loadTaxRates } from './collect/historicalRates';
 import { allocateToReturn, daysOf, type HouseholdYear, type ReturnPeriod } from './household/household';
 import { householdService } from './household/householdService';
@@ -45,67 +49,89 @@ export class TaxProfileMissingError extends Error {
     }
 }
 
-interface CachedReport {
-    report: TaxReport;
-    dataVersion: number;
-    /** Set when prices are missing: a source may answer later */
+/** How long a report is shown before what it lacks (a rate or a price: offline, source paused) is asked for again */
+const INCOMPLETE_LIFETIME_MS = 5 * 60_000;
+
+interface KeptReport {
+    /** Shared by the pages that ask for it while it is worked out */
+    report: Promise<TaxReport>;
+    /** Set when a rate or a price was missing: its source may answer later */
     expiresAt?: number;
 }
 
-/** How long a report lacking market prices (offline, source paused) is shown before its prices are asked for again */
-const INCOMPLETE_LIFETIME_MS = 5 * 60_000;
-
-const cache = new Map<string, CachedReport>();
-const inFlight = new Map<string, Promise<TaxReport>>();
-
-vaultService.subscribeStatus(status => {
-    if (status === 'locked') {
-        cache.clear();
-        inFlight.clear();
-    }
+/** What the reports are worked out from, with those already worked out: all go when one of these records changes. */
+const taxSources = derived(() => {
+    // The prices typed by hand are read with the market's, when the rules ask for them
+    readManualPrices();
+    const journal: TaxJournal = { transactions: db.getUnifiedTransactions(), accounts: db.getAccounts(), institutes: db.getInstitutes(), instruments: db.getInstruments() };
+    return { journal, reports: new Map<string, KeptReport>() };
 });
 
-/** Currencies of the rows up to the end of the year that are not the tax currency. */
-function foreignCurrencies(transactions: readonly UnifiedTransaction[], accounts: readonly Account[], instruments: readonly Instrument[], end: string, target: string): string[] {
+/**
+ * Last day whose operations count for a year: the tax withheld on an income can be corrected that long after it. What is
+ * bought again after a British sale counts for 30 days.
+ */
+const lastDayFor = (year: TaxYearWindow): string => addDays(year.end, LATEST_CORRECTION_DAYS);
+
+/** Currencies of the operations up to `lastDay` that are not the tax currency. */
+function foreignCurrencies({ transactions, accounts, instruments }: TaxJournal, lastDay: string, target: string): string[] {
     const accountById = new Map(accounts.map(account => [account.id, account]));
     const instrumentById = new Map(instruments.map(instrument => [instrument.id, instrument]));
     const codes = new Set<string>();
-    for (const tx of transactions) {
-        if (tx.transactionDate.slice(0, 10) > end) continue;
-        const currency = (tx.originalCurrency || accountById.get(tx.accountId)?.defaultCurrency
-            || (tx.instrumentId ? instrumentById.get(tx.instrumentId)?.denominationCurrency : undefined) || 'EUR').toUpperCase();
-        if (currency !== target) codes.add(currency);
+    for (const { transactionDate, originalCurrency, accountId, instrumentId } of transactions) {
+        if (transactionDate.slice(0, 10) > lastDay) continue;
+        codes.add(rowCurrency({ originalCurrency, account: accountById.get(accountId), instrument: instrumentById.get(instrumentId) }));
     }
+    codes.delete(target);
     return [...codes];
 }
 
+/** The journal in the tax currency. `complete`: every rate that counts was the official one of its day. */
+async function convertedJournal(journal: TaxJournal, currency: string, lastDay: string): Promise<{ input: TaxComputationInput; complete: boolean }> {
+    const rates = await loadTaxRates(currency, foreignCurrencies(journal, lastDay, currency));
+    let complete = true;
+    const lookup: RateLookup = (code, day) => {
+        if (day > lastDay) return undefined;
+        const found = rates.lookup(code, day);
+        if (!found || found.estimated || found.standIn) complete = false;
+        return found;
+    };
+    const convert = (): TaxComputationInput => {
+        complete = true;
+        return taxInput(journal, currency, lookup);
+    };
+    let input = await inTurn(convert);
+    while (await rates.fetchMissing()) input = await inTurn(convert);
+    rates.keep();
+    return { input, complete };
+}
+
 /** CoinGecko id of each coin of the journal, by the symbol the calculation asks for it. */
-function coinIds(transactions: readonly UnifiedTransaction[], instruments: readonly Instrument[]): Map<string, string> {
-    const byInstrument = new Map(instruments.filter(instrument => instrument.type === 'crypto').map(instrument => [instrument.id, instrument]));
+function coinIds(rows: readonly EnrichedTransaction[]): Map<string, string> {
     const ids = new Map<string, string>();
-    for (const tx of transactions) {
-        const instrument = tx.instrumentId ? byInstrument.get(tx.instrumentId) : undefined;
-        if (instrument?.marketIdentifier.coingeckoId) ids.set(coinSymbol({ ...tx, instrument }), instrument.marketIdentifier.coingeckoId);
+    for (const tx of rows) {
+        const id = tx.instrument?.type === 'crypto' ? tx.instrument.marketIdentifier.coingeckoId : undefined;
+        if (id) ids.set(coinSymbol(tx), id);
     }
     return ids;
 }
 
 /**
- * Runs a calculation with the market prices it asks for. It says itself which ones it needs, and a price can call for
- * another (what a deposit cost decides what left with a transfer): it runs again until it asks for nothing new, which
+ * Runs the rules with the market prices they ask for. They say themselves which ones they need, and a price can call for
+ * another (what a deposit cost decides what left with a transfer): they run again until they ask for nothing new, which
  * happens in two or three rounds, since a price is never asked for twice.
  */
-async function computeWithPrices<T>(compute: (priceAt: CryptoPriceLookup) => T, ids: ReadonlyMap<string, string>, currency: string): Promise<{ result: T; complete: boolean }> {
+async function computeWithPrices(compute: (priceAt: CryptoPriceLookup) => TaxReport, ids: ReadonlyMap<string, string>, currency: string): Promise<{ report: TaxReport; complete: boolean }> {
     const known = new Map<string, number | undefined>();
     for (;;) {
         const asked = new Map<string, CryptoPriceRequest>();
-        const result = compute((symbol, day) => {
+        const report = await inTurn(() => compute((symbol, day) => {
             const key = `${symbol}|${day}`;
             const coingeckoId = ids.get(symbol);
             if (!known.has(key)) asked.set(key, { symbol, day, ...(coingeckoId ? { coingeckoId } : {}) });
             return known.get(key);
-        });
-        if (asked.size === 0) return { result, complete: [...known.values()].every(price => price !== undefined) };
+        }));
+        if (asked.size === 0) return { report, complete: [...known.values()].every(price => price !== undefined) };
         const prices = await loadCryptoPrices([...asked.values()], currency);
         for (const [key, { symbol, day }] of asked) known.set(key, prices.priceAt(symbol, day));
     }
@@ -163,7 +189,7 @@ export const taxReportService = {
     async getTaxReport(taxYear: string, profile: FiscalProfile | undefined, scope?: ReturnScope): Promise<TaxReport> {
         const resolved = taxReportService.resolveProfile(profile);
         if (!resolved) throw new TaxProfileMissingError();
-        const module = getJurisdiction(resolved.jurisdiction);
+        const module = getJurisdiction(resolved.jurisdiction) as TaxJurisdictionModule;
         const window = module.taxYear.window(taxYear);
         if (!window) throw new Error(`Unknown tax year ${taxYear}`);
         // The former single income figure of the profile becomes a line of the year in course, once (TGLA-374)
@@ -176,54 +202,26 @@ export const taxReportService = {
         const birthDates = householdService.birthDates(resolved.jurisdiction, taxYear);
         const businesses = recordsFor(businessYearService.ofYear(resolved.jurisdiction, taxYear), members, period ? daysOf(period) / daysOf(window) : 1);
         const businessProfit = businesses.length > 0 ? module.business.profit(businesses, taxYear) : undefined;
-        const dataVersion = db.getDataVersion();
+        const { journal, reports } = taxSources();
         const key = JSON.stringify([resolved.jurisdiction, resolved.subdivisionId, yearProfile, members, taxYear, TAX_ENGINE_VERSION, earnedIncome, businessProfit, birthDates, main, period, supposed ? supposed.map(({ id, value }) => [id, value]) : ratesPrint()]);
-        const cached = cache.get(key);
-        if (cached && cached.dataVersion === dataVersion && Date.now() < (cached.expiresAt ?? Infinity)) return cached.report;
-        const flightKey = `${key}:${dataVersion}`;
-        const pending = inFlight.get(flightKey);
-        if (pending) return pending;
+        const kept = reports.get(key);
+        if (kept && Date.now() < (kept.expiresAt ?? Infinity)) return kept.report;
 
-        const promise = (async () => {
-            try {
-                await delay(300);
-                const journal = { transactions: db.getUnifiedTransactions(), accounts: db.getAccounts() };
-                const { transactions, accounts } = members ? allocateToReturn(journal, members) : journal;
-                const institutes = db.getInstitutes();
-                const instruments = db.getInstruments();
-                const currency = module.currency;
-                const rates = await loadTaxRates(currency, foreignCurrencies(transactions, accounts, instruments, window.end, currency));
-                const compute = module.compute as (input: TaxComputationInput, options: { taxYear: string; profile: object; subdivisionId?: string | null; earnedIncome: EarnedIncomeYear; businessProfit?: number; birthDates: Record<string, string>; main?: string; period?: ReturnPeriod }) => TaxReport;
-                const run = (): Promise<{ result: TaxReport; complete: boolean }> => computeWithPrices(
-                    cryptoPriceAt => supposing(supposed ?? appliedChanges(), () => compute(
-                        { transactions, accounts, institutes, instruments, rateLookup: rates.lookup, cryptoPriceAt },
-                        { taxYear, profile: yearProfile, subdivisionId: resolved.subdivisionId, earnedIncome, birthDates, ...(businessProfit !== undefined ? { businessProfit } : {}), ...(main ? { main } : {}), ...(period ? { period } : {}) },
-                    )),
-                    coinIds(transactions, instruments),
-                    currency,
-                );
-                let computed = await run();
-                while (await rates.fetchMissing()) computed = await run();
-                const { result: report, complete } = computed;
-                rates.keep();
-                cache.set(key, { report, dataVersion, ...(complete ? {} : { expiresAt: Date.now() + INCOMPLETE_LIFETIME_MS }) });
-                return report;
-            } finally {
-                inFlight.delete(flightKey);
-            }
-        })();
-        inFlight.set(flightKey, promise);
-        return promise;
-    },
-
-    /** Prices typed by hand for assets no source quotes on a disposal day (TGLA-358); the reports are then computed again. */
-    setManualPrices(entries: readonly ManualPrice[]): void {
-        setManualPrices(entries);
-        taxReportService.clearCache();
-    },
-
-    clearCache(): void {
-        cache.clear();
-        inFlight.clear();
+        const options = { taxYear, profile: yearProfile, subdivisionId: resolved.subdivisionId, earnedIncome, birthDates, ...(businessProfit !== undefined ? { businessProfit } : {}), ...(main ? { main } : {}), ...(period ? { period } : {}) };
+        const work = async (): Promise<TaxReport> => {
+            const { input, complete } = await convertedJournal(members ? allocateToReturn(journal, members) : journal, module.currency, lastDayFor(window));
+            const priced = await computeWithPrices(
+                cryptoPriceAt => supposing(supposed ?? appliedChanges(), () => module.compute({ ...input, cryptoPriceAt }, options)),
+                coinIds(input.rows),
+                module.currency,
+            );
+            if (!complete || !priced.complete) entry.expiresAt = Date.now() + INCOMPLETE_LIFETIME_MS;
+            return priced.report;
+        };
+        const entry: KeptReport = { report: work() };
+        reports.set(key, entry);
+        // Nothing is kept of a failure: the next page asks again
+        entry.report.catch(() => reports.delete(key));
+        return entry.report;
     },
 };

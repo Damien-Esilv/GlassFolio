@@ -14,7 +14,8 @@ import i18n from '../../../src/i18n';
 import type { CashflowOperation, CashflowSummary } from '../../../src/types/cashflow';
 
 vi.mock('../../../src/context/AuthContext', () => ({ useAuth: () => ({ user: { preferences: { language: 'en', currency: 'EUR' } } }) }));
-vi.mock('../../../src/context/DataContext', () => ({ useData: () => ({ transactions: [] }) }));
+vi.mock('../../../src/context/DataContext', () => ({ useData: () => stored }));
+vi.mock('../../../src/context/AlertsContext', () => ({ useAlerts: () => ({ alerts: [] }) }));
 vi.mock('../../../src/services/connectors/woobClient', () => ({ woobClient: { status: vi.fn().mockResolvedValue({ available: false }) } }));
 vi.mock('../../../src/services/connectors/connectionService', () => ({ connectionService: { listConnections: mocks.listConnections } }));
 
@@ -45,6 +46,7 @@ const summary: CashflowSummary = {
     uncategorizedCount: 1,
 };
 
+const stored = vi.hoisted(() => ({ revision: 0 }));
 const mocks = vi.hoisted(() => ({
     hasRents: vi.fn(),
     listConnections: vi.fn(),
@@ -95,7 +97,7 @@ import CashflowRecurring from '../../../src/pages/cashflow/CashflowRecurring';
 import CashflowBudgets from '../../../src/pages/cashflow/CashflowBudgets';
 import { currentBudgetMonth, shiftBudgetMonth } from '../../../src/services/cashflow/period';
 
-const renderAt = (path: string) => render(
+const pagesAt = (path: string) => (
     <MemoryRouter initialEntries={[path]}>
         <Routes>
             <Route path="/cashflow" element={<CashflowLayout />}>
@@ -106,8 +108,9 @@ const renderAt = (path: string) => render(
                 <Route path="operations" element={<CashflowOperations />} />
             </Route>
         </Routes>
-    </MemoryRouter>,
+    </MemoryRouter>
 );
+const renderAt = (path: string) => render(pagesAt(path));
 
 const CURRENT = currentBudgetMonth(new Date());
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -242,6 +245,21 @@ describe('Cash flow pages', () => {
         expect(screen.queryByRole('group', { name: 'Period' })).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Not recurring Netflix' }));
         await waitFor(() => expect(mocks.setRecurringStatus).toHaveBeenCalledWith('out:NETFLIX', 'ignored'));
+    });
+
+    it.each([
+        ['the recurring payments of the overview', '/cashflow', () => mocks.getRecurringSeries.mock.calls.length],
+        ['the forecast', '/cashflow', () => mocks.getForecast.mock.calls.length],
+        ['the calendar', '/cashflow/recurring', () => mocks.listRecurring.mock.calls.length],
+        ['the budgets', '/cashflow/budgets', () => mocks.getBudgetStatus.mock.calls.length],
+        ['the operations of the period', '/cashflow/operations', () => mocks.listOperations.mock.calls.filter(([query]) => query.start).length],
+    ])('reads %s again when a bank brought operations meanwhile', async (_name, path, timesRead) => {
+        const view = renderAt(path);
+        await waitFor(() => expect(timesRead()).toBe(1));
+
+        stored.revision += 1;
+        view.rerender(pagesAt(path));
+        await waitFor(() => expect(timesRead()).toBe(2));
     });
 
     it('offers a rule after a category change', async () => {

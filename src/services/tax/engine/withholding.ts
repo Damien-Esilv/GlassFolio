@@ -5,8 +5,9 @@
  */
 import { dayOf, type EnrichedTransaction } from './transactions';
 
-/** A correction can come months after the income; a tax is sometimes booked a few days before it. */
-const LATEST_DAYS = 366;
+/** A correction can come months after the income */
+export const LATEST_CORRECTION_DAYS = 366;
+/** A tax is sometimes booked a few days before the income */
 const EARLIEST_DAYS = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -23,16 +24,22 @@ export function withholdingByIncome(rows: readonly EnrichedTransaction[]): Reado
     // Where money paid is negative, a positive line gives some back; a file without signs only has taxes paid
     const signed = new Set(taxes.filter(tx => amountOf(tx) < 0).map(tx => tx.batchId));
     const incomes = new Map<string, EnrichedTransaction[]>();
-    for (const tx of rows) if (isIncome(tx)) incomes.set(sourceOf(tx), [...(incomes.get(sourceOf(tx)) ?? []), tx]);
+    for (const tx of rows) {
+        if (!isIncome(tx)) continue;
+        const source = sourceOf(tx);
+        const known = incomes.get(source);
+        if (known) known.push(tx);
+        else incomes.set(source, [tx]);
+    }
 
     const withheld = new Map<string, number>();
     for (const tax of taxes) {
         let nearest: { id: string; distance: number } | undefined;
         for (const income of incomes.get(sourceOf(tax)) ?? []) {
             const days = (timeOf(tax) - timeOf(income)) / DAY_MS;
-            if (days > LATEST_DAYS || days < -EARLIEST_DAYS) continue;
+            if (days > LATEST_CORRECTION_DAYS || days < -EARLIEST_DAYS) continue;
             // The last one before the tax; one that comes after it only when there is none
-            const distance = days >= 0 ? days : LATEST_DAYS - days;
+            const distance = days >= 0 ? days : LATEST_CORRECTION_DAYS - days;
             if (!nearest || distance < nearest.distance) nearest = { id: income.id, distance };
         }
         if (!nearest) continue;

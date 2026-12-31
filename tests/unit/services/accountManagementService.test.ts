@@ -2,12 +2,7 @@
  * Institutions & accounts management: listing with what feeds each account, renaming, and deleting with every
  * operation recorded in it. An account fed by a sync is never deleted here (its connection would point nowhere).
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-vi.mock('../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { db } from '../../../src/services/db';
 import { vaultService } from '../../../src/services/security/vaultService';

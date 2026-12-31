@@ -6,11 +6,15 @@
  *   - vault locked          → reads return null, writes throw VaultLockedError
  *   - vault unlocked        → EncryptedStorageProvider
  * Non-sensitive keys always go straight to the backing store.
+ *
+ * Every read is noted (see `derived`): what is worked out from the records is kept until one of them changes, and
+ * dropped when the vault is opened or locked.
  */
 
 import { getDeploymentMode } from '../../config/deployment';
 import { IStorageProvider } from '../../types/storage';
 import { VaultLockedError } from '../security/vaultTypes';
+import { forgetDerived, observe } from './derived';
 import type { EncryptedStorageProvider, VaultIntegrityStatus } from './EncryptedStorageProvider';
 import { createBackingStorage } from './storageFactory';
 import { isSensitiveKey, VAULT_HEADER_KEY } from './storageKeys';
@@ -22,14 +26,8 @@ export class AppStorage implements IStorageProvider {
     private readonly integrityListeners = new Set<() => void>();
     private readonly externalDataListeners = new Set<(keys: string[]) => void>();
     private unsubscribeEncrypted: (() => void) | null = null;
-    /** Bumped on every change of user data (here or in another tab): a cheap "has anything changed". */
-    private dataVersion = 0;
 
     constructor(private readonly backing: IStorageProvider) { }
-
-    getDataVersion(): number {
-        return this.dataVersion;
-    }
 
     /** Unreadable records and failed encrypted writes of the open vault (intact while locked). */
     getIntegrityStatus(): VaultIntegrityStatus {
@@ -59,11 +57,9 @@ export class AppStorage implements IStorageProvider {
     attachEncrypted(provider: EncryptedStorageProvider): void {
         this.unsubscribeEncrypted?.();
         this.encrypted = provider;
+        forgetDerived();
         const offIntegrity = provider.subscribeIntegrity(() => this.emitIntegrity());
-        const offData = provider.subscribeExternalData(keys => {
-            this.dataVersion++;
-            this.externalDataListeners.forEach(listener => listener(keys));
-        });
+        const offData = provider.subscribeExternalData(keys => this.externalDataListeners.forEach(listener => listener(keys)));
         this.unsubscribeEncrypted = () => {
             offIntegrity();
             offData();
@@ -76,6 +72,7 @@ export class AppStorage implements IStorageProvider {
         this.unsubscribeEncrypted?.();
         this.unsubscribeEncrypted = null;
         this.encrypted = null;
+        forgetDerived();
         this.emitIntegrity();
         return previous;
     }
@@ -89,6 +86,10 @@ export class AppStorage implements IStorageProvider {
     }
 
     getItem(key: string): string | null {
+        return observe(key, () => this.read(key));
+    }
+
+    private read(key: string): string | null {
         if (!isSensitiveKey(key)) return this.backing.getItem(key);
         if (this.encrypted) return this.encrypted.getItem(key);
         if (this.isVaultInitialized()) return null;
@@ -96,7 +97,6 @@ export class AppStorage implements IStorageProvider {
     }
 
     setItem(key: string, value: string): void {
-        if (isSensitiveKey(key)) this.dataVersion++;
         if (!isSensitiveKey(key)) {
             this.backing.setItem(key, value);
         } else if (this.encrypted) {
@@ -109,7 +109,6 @@ export class AppStorage implements IStorageProvider {
     }
 
     removeItem(key: string): void {
-        if (isSensitiveKey(key)) this.dataVersion++;
         if (!isSensitiveKey(key)) {
             this.backing.removeItem(key);
         } else if (this.encrypted) {
@@ -123,7 +122,6 @@ export class AppStorage implements IStorageProvider {
 
     /** Clears sensitive data only (never wipes other apps sharing the origin). */
     clear(): void {
-        this.dataVersion++;
         if (this.encrypted) {
             this.encrypted.clear();
             return;
@@ -133,6 +131,11 @@ export class AppStorage implements IStorageProvider {
     }
 
     keys(): string[] {
+        const held = observe('keys', () => this.heldKeys().join('\n'));
+        return held ? held.split('\n') : [];
+    }
+
+    private heldKeys(): string[] {
         if (this.encrypted) return this.encrypted.keys();
         if (this.isVaultInitialized()) return this.backing.keys().filter(key => !isSensitiveKey(key));
         return this.backing.keys();

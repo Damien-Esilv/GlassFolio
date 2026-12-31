@@ -23,7 +23,7 @@ import {
     Instrument,
     VALID_FIAT_CURRENCIES
 } from '../../types/types.backend';
-import { db, delay } from '../db';
+import { db } from '../db';
 import {
     transactionManager,
     computeFileHash,
@@ -216,8 +216,6 @@ export async function parseFile(
     csvText: string,
     config: ImportConfig
 ): Promise<ParseResult> {
-    await delay(200);
-
     // A new analysis replaces the drafts of the previous one (nothing was persisted for them)
     clearStagedInstruments();
 
@@ -650,8 +648,6 @@ export async function commitBatch(
     delimiter: string = ',',
     options: CommitBatchOptions = {}
 ): Promise<CommitResult & { batch?: ImportBatch }> {
-    await delay(300);
-
     const batchId = `batch-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     const now = new Date().toISOString();
 
@@ -816,7 +812,6 @@ export async function commitBatch(
  * Rollback an import batch
  */
 export async function rollbackBatch(batchId: string): Promise<{ deleted: number; success: boolean; error?: string }> {
-    await delay(200);
     return rollbackBatches([batchId]);
 }
 
@@ -865,7 +860,6 @@ async function recalculatePositions(): Promise<void> {
  * Get import history
  */
 export async function getImportHistory(): Promise<ImportBatch[]> {
-    await delay(100);
     // Manual rows of older versions get their own batch, so they show here and can be undone (TGLA-268)
     attachLegacyManualRows();
     return db.getImportBatches();

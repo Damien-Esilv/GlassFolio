@@ -4,11 +4,6 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../../src/services/db', async importOriginal => {
-    const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-    return { ...actual, delay: () => Promise.resolve() };
-});
-
 import { db, CHAIN_OPERATIONS_KEY_PREFIX, CHAIN_OPERATIONS_PER_RECORD } from '../../../../src/services/db';
 import { appStorage } from '../../../../src/services/storage/appStorage';
 import { VAULT_MAX_RECORD_BYTES } from '../../../../src/services/storage/vaultQuota';

@@ -1,5 +1,5 @@
 import { Alert, AlertRule, AlertRuleMetric, NotificationCategory, UserPreferences, Position, FinancialGoal, GamificationQuest } from '../types/domain';
-import { db, delay } from './db';
+import { db } from './db';
 import { alertsFromSources } from './alertSources';
 import { appStorage } from './storage/appStorage';
 
@@ -50,10 +50,9 @@ export interface EvaluatedAlerts {
 
 export const alertService = {
   /**
-   * Retrieves all alerts with simulated latency.
+   * Retrieves all alerts.
    */
   getAlerts: async (): Promise<Alert[]> => {
-    await delay(100);
     return visibleAlerts(db.getAlerts());
   },
 
@@ -61,7 +60,6 @@ export const alertService = {
    * Persists alerts array.
    */
   saveAlerts: async (alerts: Alert[]): Promise<void> => {
-    await delay(100);
     db.saveAlerts(alerts);
   },
 
@@ -69,7 +67,6 @@ export const alertService = {
    * Marks a single alert as read.
    */
   markAlertAsRead: async (alertId: string): Promise<Alert[]> => {
-    await delay(80);
     const alerts = db.getAlerts();
     const updated = alerts.map((a) => (a.id === alertId ? { ...a, read: true } : a));
     db.saveAlerts(updated);
@@ -80,7 +77,6 @@ export const alertService = {
    * Marks all alerts as read.
    */
   markAllAlertsAsRead: async (): Promise<Alert[]> => {
-    await delay(80);
     const alerts = db.getAlerts();
     const updated = alerts.map((a) => ({ ...a, read: true }));
     db.saveAlerts(updated);
@@ -91,7 +87,6 @@ export const alertService = {
    * Deletes an alert by ID.
    */
   deleteAlert: async (alertId: string): Promise<Alert[]> => {
-    await delay(80);
     const updated = dismissAlerts(db.getAlerts(), (a) => a.id === alertId);
     db.saveAlerts(updated);
     return visibleAlerts(updated);
@@ -101,7 +96,6 @@ export const alertService = {
    * Clears all read alerts.
    */
   clearReadAlerts: async (): Promise<Alert[]> => {
-    await delay(80);
     const updated = dismissAlerts(db.getAlerts(), (a) => Boolean(a.read) && !a.archived);
     db.saveAlerts(updated);
     return visibleAlerts(updated);
@@ -111,7 +105,6 @@ export const alertService = {
    * Retrieves all custom alert rules.
    */
   getAlertRules: async (): Promise<AlertRule[]> => {
-    await delay(100);
     return db.getAlertRules();
   },
 
@@ -121,7 +114,6 @@ export const alertService = {
   saveAlertRule: async (
     rule: Partial<AlertRule> & { name: string; metric: AlertRuleMetric; threshold: number }
   ): Promise<AlertRule> => {
-    await delay(120);
     const rules = db.getAlertRules();
     const now = new Date().toISOString();
 
@@ -159,7 +151,6 @@ export const alertService = {
    * Toggles the enabled state of an alert rule.
    */
   toggleAlertRule: async (id: string): Promise<AlertRule[]> => {
-    await delay(80);
     const rules = db.getAlertRules();
     const updated = rules.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r));
     db.saveAlertRules(updated);
@@ -170,7 +161,6 @@ export const alertService = {
    * Deletes an alert rule by ID.
    */
   deleteAlertRule: async (id: string): Promise<AlertRule[]> => {
-    await delay(80);
     const rules = db.getAlertRules();
     const updated = rules.filter((r) => r.id !== id);
     db.saveAlertRules(updated);

@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import {
   calculateCTOCapitalGains,
   calculateDividendTax,
+  securitiesNetByYear,
   EnrichedTransaction,
 } from '../../../../src/services/fiscal/taxEngine';
 import { getFiscalRulesOrThrow } from '../../../../src/services/fiscal/taxRules';
@@ -134,7 +135,7 @@ describe('CTO gains — PMP, art. 150-0 D', () => {
     const buy = stock('AAPL', { type: 'BUY', transactionDate: '2024-03-01', quantity: '10', priceUnit: '100', amountPrimary: '1000' });
     const sell = stock('AAPL', { type: 'SELL', transactionDate: '2024-03-01', quantity: '10', priceUnit: '110', amountPrimary: '1100' });
 
-    const events = calculateCTOCapitalGains([sell, buy], '2024', rules2024);
+    const events = calculateCTOCapitalGains([sell, buy], '2024');
 
     expect(events).toHaveLength(1);
     expect(events[0].taxableAmount).toBeCloseTo(100);
@@ -145,7 +146,7 @@ describe('CTO gains — PMP, art. 150-0 D', () => {
     const events = calculateCTOCapitalGains([
       stock('AAPL', { type: 'BUY', transactionDate: '2024-01-10', priceUnit: '100', amountPrimary: '1000' }),
       stock('AAPL', { type: 'SELL', transactionDate: '2024-02-10', quantity: '10', priceUnit: '110', amountPrimary: '1100' }),
-    ], '2024', rules2024);
+    ], '2024');
 
     expect(events[0].acquisitionCost).toBeCloseTo(1000);
     expect(events[0].taxableAmount).toBeCloseTo(100);
@@ -155,7 +156,7 @@ describe('CTO gains — PMP, art. 150-0 D', () => {
     const events = calculateCTOCapitalGains([
       stock('PAIR', { type: 'BUY', transactionDate: '2024-01-10', quantity: '0.012', priceUnit: '58500', amountPrimary: '702.70', feeAmount: '0.702' }),
       stock('PAIR', { type: 'SELL', transactionDate: '2024-02-10', quantity: '0.012', priceUnit: '58500', amountPrimary: '702' }),
-    ], '2024', rules2024);
+    ], '2024');
 
     expect(events[0].acquisitionCost).toBeCloseTo(702.702, 3);
     expect(events[0].taxableAmount).toBeCloseTo(-0.702, 3);
@@ -167,7 +168,7 @@ describe('CTO gains — PMP, art. 150-0 D', () => {
       stock('AAPL', { type: 'SELL', transactionDate: '2023-06-10', quantity: '15', priceUnit: '120', amountPrimary: '1800' }),
       stock('AAPL', { type: 'BUY', transactionDate: '2024-01-10', quantity: '10', priceUnit: '100', amountPrimary: '1000' }),
       stock('AAPL', { type: 'SELL', transactionDate: '2024-02-10', quantity: '5', priceUnit: '150', amountPrimary: '750' }),
-    ], '2024', rules2024);
+    ], '2024');
 
     expect(events).toHaveLength(1);
     expect(events[0].acquisitionCost).toBeCloseTo(500);
@@ -180,7 +181,7 @@ describe('CTO gains — PMP, art. 150-0 D', () => {
       stock('AAPL', { type: 'WITHDRAW', transactionDate: '2024-01-20', quantity: '10', amountPrimary: '0' }),
       stock('AAPL', { type: 'BUY', transactionDate: '2024-02-01', quantity: '10', priceUnit: '200', amountPrimary: '2000' }),
       stock('AAPL', { type: 'SELL', transactionDate: '2024-03-01', quantity: '10', priceUnit: '250', amountPrimary: '2500' }),
-    ], '2024', rules2024);
+    ], '2024');
 
     expect(events[0].acquisitionCost).toBeCloseTo(2000);
     expect(events[0].taxableAmount).toBeCloseTo(500);
@@ -193,7 +194,7 @@ describe('CTO gains — PMP, art. 150-0 D', () => {
         quantity: '10', priceUnit: '100', amountPrimary: '1000', metadata: { reconciliationType: 'increase', costDelta: 1000 },
       }),
       stock('AAPL', { type: 'SELL', transactionDate: '2024-02-10', quantity: '10', priceUnit: '130', amountPrimary: '1300' }),
-    ], '2024', rules2024);
+    ], '2024');
 
     expect(events[0].acquisitionCost).toBeCloseTo(1000);
     expect(events[0].taxableAmount).toBeCloseTo(300);
@@ -204,7 +205,7 @@ describe('CTO gains — PMP, art. 150-0 D', () => {
     const events = calculateCTOCapitalGains([
       stock('AAPL', { type: 'BUY', transactionDate: '2024-01-10', quantity: '1', priceUnit: '100', amountPrimary: '100', originalCurrency: 'USD' }),
       stock('AAPL', { type: 'SELL', transactionDate: '2024-02-10', quantity: '1', priceUnit: '120', amountPrimary: '120', originalCurrency: 'USD' }),
-    ], '2024', rules2024);
+    ], '2024');
 
     expect(events[0].currency).toBe('USD');
     expect(events[0].missingData).toContain('fx_rate_missing');
@@ -215,7 +216,7 @@ describe('CTO gains — PMP, art. 150-0 D', () => {
     const events = calculateCTOCapitalGains([
       stock('AAPL', { type: 'BUY', transactionDate: '2024-01-10', quantity: '1', priceUnit: '100', amountPrimary: '100', originalCurrency: 'USD' }),
       stock('AAPL', { type: 'SELL', transactionDate: '2024-02-10', quantity: '1', priceUnit: '120', amountPrimary: '120', originalCurrency: 'USD', fxRate: '0.9' }),
-    ], '2024', rules2024);
+    ], '2024');
 
     expect(events[0].missingData ?? []).not.toContain('fx_rate_missing');
   });
@@ -227,7 +228,7 @@ describe('shares divided, tax withheld (TGLA-360)', () => {
       stock('NVDA', { transactionDate: '2023-01-02T00:00:00Z', quantity: '10', priceUnit: '500', amountPrimary: '-5000' }),
       stock('NVDA', { type: 'BALANCE_ADJUSTMENT', subType: 'SPLIT', isFiscal: false, transactionDate: '2024-06-10T00:00:00Z', quantity: '90', metadata: { reconciliationType: 'increase', costDelta: 0 } }),
       stock('NVDA', { type: 'SELL', transactionDate: '2024-09-02T00:00:00Z', quantity: '20', priceUnit: '110', amountPrimary: '2200' }),
-    ], '2024', rules2024);
+    ], '2024');
     // 5,000 for 100 shares: 20 cost 1,000
     expect(events).toEqual([expect.objectContaining({ acquisitionCost: 1000, taxableAmount: 1200, confidence: 'determined', missingData: undefined })]);
   });
@@ -238,6 +239,36 @@ describe('shares divided, tax withheld (TGLA-360)', () => {
       stock('MSFT', { type: 'EXPENSE', subType: 'WITHHOLDING_TAX', transactionDate: '2024-06-13T00:00:00Z', amountPrimary: '-1.5' }),
     ], '2024', rules2024);
     expect(event).toMatchObject({ grossAmount: 10, taxableAmount: 10, withholdingTax: 1.5, explanationParams: { amount: 10, withholding: 1.5 } });
+  });
+});
+
+describe('net result of several years (TGLA-449)', () => {
+  const shares = (accountId: string, type: EnrichedTransaction['type'], day: string, quantity: number, price?: number) => stock('ACME', {
+    accountId, type, transactionDate: `${day}T00:00:00Z`, quantity: String(quantity),
+    ...(price === undefined ? { amountPrimary: '0' } : { priceUnit: String(price), amountPrimary: String(quantity * price) }),
+  });
+  const alone = (rows: EnrichedTransaction[], year: string): number => calculateCTOCapitalGains(rows, year).reduce((sum, event) => sum + event.taxableAmount, 0);
+
+  it('is, for each of them, the one of its own report', () => {
+    const rows = [
+      shares('a', 'BUY', '2022-03-01', 10, 100), shares('a', 'SELL', '2022-06-01', 4, 130), shares('a', 'BUY', '2023-02-01', 6, 160),
+      shares('a', 'SELL', '2023-09-01', 5, 110), shares('a', 'SELL', '2024-01-15', 7, 150),
+    ];
+    // PMP: 100, then (6 × 100 + 6 × 160) / 12 = 130
+    expect(securitiesNetByYear(rows, ['2021', '2022', '2023', '2024'])).toEqual({ 2021: 0, 2022: 120, 2023: -100, 2024: 140 });
+    for (const year of ['2021', '2022', '2023', '2024']) expect(securitiesNetByYear(rows, [year])[year]).toBe(alone(rows, year));
+  });
+
+  it('knows shares on their way from one account to the other over a New Year, whichever year is asked', () => {
+    const rows = [
+      shares('a', 'BUY', '2023-03-01', 10, 100), shares('a', 'WITHDRAW', '2023-12-29', 10),
+      // Sold by the new bank before it wrote that they had come in
+      shares('b', 'SELL', '2023-12-31', 4, 150), shares('b', 'DEPOSIT', '2024-01-02', 10), shares('b', 'SELL', '2024-05-01', 6, 200),
+    ];
+    const [event] = calculateCTOCapitalGains(rows, '2023');
+    expect(event).toMatchObject({ acquisitionCost: 400, taxableAmount: 200 });
+    expect(event.missingData).toBeUndefined();
+    expect(securitiesNetByYear(rows, ['2023', '2024'])).toEqual({ 2023: 200, 2024: 600 });
   });
 });
 

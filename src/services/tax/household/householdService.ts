@@ -4,7 +4,7 @@
  * (a marriage, a support payment), and says which year it comes from.
  */
 import { appStorage } from '../../storage/appStorage';
-import { delay, isRealUserVaultActive } from '../../db';
+import { isRealUserVaultActive } from '../../db';
 import { demoData } from '../../demoData';
 import { localDay } from '../../portfolio/valuationHistory';
 import { getJurisdiction, type JurisdictionId } from '../jurisdictions';
@@ -120,7 +120,7 @@ function carriedOver(year: HouseholdYear): HouseholdYear {
 }
 
 export const householdService = {
-    /** Everyone entered besides the user. Without artificial latency: the tax computation reads it synchronously. */
+    /** Everyone entered besides the user, read synchronously by the tax computation. */
     members(): HouseholdMember[] {
         return read().members;
     },
@@ -146,13 +146,11 @@ export const householdService = {
     },
 
     async get(jurisdiction: JurisdictionId, taxYear: string): Promise<{ members: HouseholdMember[]; year: HouseholdYearView | null }> {
-        await delay(50);
         return { members: householdService.members(), year: householdService.yearOf(jurisdiction, taxYear) };
     },
 
     /** Saves the people and the situation of one year. */
     async save(jurisdiction: JurisdictionId, taxYear: string, input: HouseholdInput): Promise<HouseholdResult> {
-        await delay(100);
         const error = validate(jurisdiction, taxYear, input);
         if (error) return { success: false, error };
         const store = read();

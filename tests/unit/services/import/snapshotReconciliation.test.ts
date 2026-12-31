@@ -4,12 +4,7 @@
  * the snapshot (quantity and cost basis), and re-importing it is a no-op.
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { db } from '../../../../src/services/db';
 import {

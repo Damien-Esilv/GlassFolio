@@ -5,11 +5,6 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
-
 import { currencyService } from '../../../../src/services/currencyService';
 import { db } from '../../../../src/services/db';
 import { vaultService } from '../../../../src/services/security/vaultService';
@@ -50,7 +45,7 @@ const importFile = async (csv: string, choose: (rows: StagedTransaction[]) => St
 const SPOT = 'Date(UTC),Pair,Side,Price,Executed,Amount,Fee';
 const spot = (...rows: string[]): string => [SPOT, ...rows].join('\n');
 
-const journal = (): UnifiedTransaction[] => db.getUnifiedTransactions();
+const journal = (): readonly UnifiedTransaction[] => db.getUnifiedTransactions();
 const rowOf = (symbol: string, type?: string): UnifiedTransaction => {
   const found = journal().filter(tx => tx.assetSymbol === symbol && (!type || tx.type === type));
   expect(found).toHaveLength(1);

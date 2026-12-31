@@ -4,7 +4,6 @@
  */
 import type { Alert } from '../../../types';
 import type { FiscalProfile } from '../../../types/types.backend';
-import { delay } from '../../db';
 import { appStorage } from '../../storage/appStorage';
 import { addDays, addMonths } from '../engine/levers';
 import { householdService } from '../household/householdService';
@@ -100,7 +99,6 @@ async function gather(profile: FiscalProfile | undefined, today: string, skip: (
 export const taxReminderService = {
     /** What is left to do, the soonest first. */
     async list(profile: FiscalProfile | undefined): Promise<TaxReminder[]> {
-        await delay(50);
         return gather(profile, dayOf(new Date()), never);
     },
 
@@ -108,7 +106,6 @@ export const taxReminderService = {
     async complete(profile: FiscalProfile | undefined, id: string): Promise<boolean> {
         const today = dayOf(new Date());
         if (!(await gather(profile, today, other => other !== id)).some(reminder => reminder.id === id)) return false;
-        await delay(50);
         const { jurisdiction } = normalizeFiscalProfile(profile);
         const windfall = jurisdiction && id.startsWith(WINDFALL_ID) ? windfallService.find(jurisdiction, id.slice(WINDFALL_ID.length)) : undefined;
         // A gift remembers it itself: the form that shows it says so too

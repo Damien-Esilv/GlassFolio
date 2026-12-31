@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { HandCoins, Info } from 'lucide-react';
+import { useData } from '../../context/DataContext';
 import { cashflowTaxService } from '../../services/cashflow/cashflowTaxService';
 import type { TaxItem } from '../../services/cashflow/taxItems';
 import type { FiscalProfile } from '../../types/types.backend';
@@ -23,6 +24,7 @@ const CATEGORY_OF: Record<TaxItem['kind'], string | null> = {
 
 export const CashflowTaxCard: React.FC<{ year: string; profile: FiscalProfile; currency: string }> = ({ year, profile, currency }) => {
     const { t, i18n } = useTranslation();
+    const { revision } = useData();
     const [result, setResult] = useState<{ items: TaxItem[]; marginalRate?: number } | null | undefined>(undefined);
     const locale = i18n.language === 'fr' ? 'fr-FR' : 'en-US';
     const money = (value: number): string => formatCurrency(value, currency, locale, { maximumFractionDigits: 0 });
@@ -32,7 +34,7 @@ export const CashflowTaxCard: React.FC<{ year: string; profile: FiscalProfile; c
         let cancelled = false;
         cashflowTaxService.getTaxItems(year, profile, currency).then(value => { if (!cancelled) setResult(value); });
         return () => { cancelled = true; };
-    }, [year, profile, currency]);
+    }, [year, profile, currency, revision]);
 
     if (result === undefined) return null;
     const items = result?.items ?? [];

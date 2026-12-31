@@ -8,7 +8,7 @@ import {
   EnrichedTransaction,
 } from '../../../../src/services/fiscal/taxEngine';
 import { getFiscalRulesOrThrow, planAgeYears } from '../../../../src/services/fiscal/taxRules';
-import { convertToCurrency } from '../../../../src/services/tax/engine/transactions';
+import { taxInput, type RateLookup } from '../../../../src/services/tax/engine/transactions';
 import { frCryptoGains } from '../../../../src/services/tax/jurisdictions/fr/cryptoGains';
 import type { Account, Instrument, UnifiedTransaction } from '../../../../src/types/types.backend';
 
@@ -44,6 +44,10 @@ const enrich = (txs: UnifiedTransaction[], acc: Account, instruments: Instrument
     instrument: instruments.find(i => i.id === tx.instrumentId),
     resolvedWrapperType: acc.wrapperType,
   }));
+
+/** The rows the rules are given, amounts in euros */
+const rowsOf = (transactions: UnifiedTransaction[], acc: Account, instruments: Instrument[], rateLookup?: RateLookup): readonly EnrichedTransaction[] =>
+  taxInput({ transactions, accounts: [acc], institutes: [], instruments }, 'EUR', rateLookup).rows;
 
 const cashEur = instrument('EUR', 'cash');
 const etf = instrument('CW8', 'etf');
@@ -126,11 +130,11 @@ describe('PEA withdrawals', () => {
 
   it('appears in the yearly summary', () => {
     const acc = account();
-    const summary = buildTaxSummary([
+    const summary = buildTaxSummary(rowsOf([
       row({ type: 'DEPOSIT', transactionDate: '2018-02-01', amountPrimary: '1000', instrumentId: cashEur.id }),
       row({ type: 'INCOME', transactionDate: '2023-01-01', amountPrimary: '1000', instrumentId: cashEur.id }),
       row({ type: 'WITHDRAW', transactionDate: '2024-01-10', amountPrimary: '-1000', instrumentId: cashEur.id }),
-    ], [acc], [], [cashEur], '2024', {});
+    ], acc, [cashEur]), '2024', {});
 
     expect(summary.pea.withdrawals).toHaveLength(1);
     expect(summary.pea.taxableGain).toBeCloseTo(500);
@@ -144,12 +148,10 @@ describe('EUR conversion', () => {
   it('converts each operation at the rate of its own date', () => {
     const acc = account({ wrapperType: 'CTO', defaultCurrency: 'USD' });
     const rates: Record<string, number> = { '2024-01-10': 0.9, '2024-06-10': 0.8 };
-    const summary = buildTaxSummary([
+    const summary = buildTaxSummary(rowsOf([
       row({ type: 'BUY', transactionDate: '2024-01-10', quantity: '10', priceUnit: '100', amountPrimary: '-1000', assetSymbol: 'AAPL', instrumentId: usdStock.id }),
       row({ type: 'SELL', transactionDate: '2024-06-10', quantity: '10', priceUnit: '150', amountPrimary: '1500', assetSymbol: 'AAPL', instrumentId: usdStock.id }),
-    ], [acc], [], [usdStock], '2024', {}, 'FR', {
-      rateToEur: (_currency, date) => ({ rate: rates[date], estimated: false }),
-    });
+    ], acc, [usdStock], (_currency, date) => ({ rate: rates[date], estimated: false })), '2024', {});
 
     const [event] = summary.cto.events;
     expect(event.currency).toBe('EUR');
@@ -161,10 +163,10 @@ describe('EUR conversion', () => {
 
   it('uses the row rate when the account is in EUR, and flags an approximated rate', () => {
     const acc = account({ wrapperType: 'CTO' });
-    const [own, looked] = convertToCurrency([
-      { ...row({ amountPrimary: '100', originalCurrency: 'USD', fxRate: '0.9' }), account: acc },
-      { ...row({ amountPrimary: '100', originalCurrency: 'USD' }), account: acc },
-    ], 'EUR', () => ({ rate: 0.8, estimated: true }));
+    const [own, looked] = rowsOf([
+      row({ amountPrimary: '100', originalCurrency: 'USD', fxRate: '0.9' }),
+      row({ amountPrimary: '100', originalCurrency: 'USD' }),
+    ], acc, [], () => ({ rate: 0.8, estimated: true }));
 
     expect(own.amountPrimary).toBe('90');
     expect(own.fxStatus).toBe('converted');
@@ -174,7 +176,7 @@ describe('EUR conversion', () => {
 
   it('leaves the amounts in their currency when no rate is known', () => {
     const acc = account({ wrapperType: 'CTO', defaultCurrency: 'USD' });
-    const [tx] = convertToCurrency([{ ...row({ amountPrimary: '100' }), account: acc }], 'EUR', () => undefined);
+    const [tx] = rowsOf([row({ amountPrimary: '100' })], acc, [], () => undefined);
     expect(tx.amountPrimary).toBe('100');
     expect(tx.fxStatus).toBe('missing');
   });

@@ -111,6 +111,7 @@ export default [
       // ── React ───────────────────────────────────────────────────────────────
       'react/react-in-jsx-scope': 'off',                    // React 17+ JSX transform
       'react/prop-types': 'off',                            // Using TypeScript instead
+      'react/jsx-no-constructed-context-values': 'error',   // A value made at each render redraws every reader (TGLA-448)
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
 

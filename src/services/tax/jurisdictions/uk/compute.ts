@@ -31,9 +31,7 @@ import {
     type TaxSection,
 } from '../../engine/report';
 import {
-    convertToCurrency,
     dayOf,
-    enrich,
     fxMissing,
     isLendingHolding,
     unclassifiedDisposals,
@@ -140,7 +138,7 @@ export function computeUkReport(input: TaxComputationInput, options: UkComputeOp
     if (!earnedKnown) anomalies.add('earnedIncomeMissing', 'warning', { params: { year: options.taxYear } });
     else if (options.earnedIncome?.estimated) anomalies.add('earnedIncomeEstimated', 'info');
 
-    const rows = convertToCurrency(enrich(input), 'GBP', input.rateLookup).filter(countsForTax);
+    const rows = input.rows.filter(countsForTax);
     const unclassified = unclassifiedDisposals(rows, inYear);
     if (unclassified.length > 0) anomalies.add('taxClassUnknown', 'warning', { ids: unclassified });
     const treatmentOf = (tx: EnrichedTransaction): Treatment => ukWrapperTreatment(tx.resolvedWrapperType);

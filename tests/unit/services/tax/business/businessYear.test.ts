@@ -6,7 +6,7 @@ import { BUSINESS_FIELDS } from '../../../../../src/services/tax/business/busine
 import { BUSINESS_YEARS_STORAGE_KEY, businessYearService, type BusinessYearInput } from '../../../../../src/services/tax/business/businessYearService';
 import { getJurisdiction } from '../../../../../src/services/tax/jurisdictions';
 
-vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 
 const design: BusinessYearInput = { jurisdiction: 'UK', taxYear: '2025-26', name: 'Design', kind: 'trade', amounts: { turnover: 12_000.555, office: 300 } };
 

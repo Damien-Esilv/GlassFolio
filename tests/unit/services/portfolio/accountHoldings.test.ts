@@ -21,6 +21,11 @@ describe('accountHoldings', () => {
         expect(parts([position({ symbol: 'cw8' })], journal)).toEqual([['pea', 0.75], ['cto', 0.25]]);
     });
 
+    it('does not replay the journal when every position names its account', () => {
+        const journal = new Proxy([bought('cto', '5')], { get: () => { throw new Error('read'); } });
+        expect(parts([position({ accountId: 'pea' })], journal)).toEqual([['pea', 1]]);
+    });
+
     it('says when no account is known', () => {
         expect(parts([position({ instrumentId: 'other' })])).toEqual([['', 1]]);
     });

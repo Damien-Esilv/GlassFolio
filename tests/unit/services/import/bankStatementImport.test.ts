@@ -3,12 +3,7 @@
  * direction on checking and savings accounts, bank categories kept as hints, OFX statements read
  * locally, and a whole statement parsed into a checking account.
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-vi.mock('../../../../src/services/db', async importOriginal => {
-    const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-    return { ...actual, delay: () => Promise.resolve() };
-});
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { db } from '../../../../src/services/db';
 import { vaultService } from '../../../../src/services/security/vaultService';

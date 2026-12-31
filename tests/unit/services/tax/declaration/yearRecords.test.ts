@@ -4,7 +4,7 @@ import { appStorage } from '../../../../../src/services/storage/appStorage';
 import { TAX_DOCUMENTS_STORAGE_KEY, taxDocumentService } from '../../../../../src/services/tax/documents/taxDocumentService';
 import { RENTAL_YEARS_STORAGE_KEY, rentalYearService } from '../../../../../src/services/tax/rental/rentalYearService';
 
-vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 
 const ifu = { jurisdiction: 'FR' as const, taxYear: '2025', kind: 'fr_ifu' as const, issuer: 'Banque A', amounts: { dividends_with_allowance: 100.004 } };
 

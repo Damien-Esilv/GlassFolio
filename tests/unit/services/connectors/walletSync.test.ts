@@ -4,11 +4,6 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
-
 /** Market price in the asked currency, by `SYMBOL day`; a missing one is a source that does not answer */
 const prices = new Map<string, number>();
 const asked: Array<{ symbol: string; day: string; currency: string }> = [];

@@ -7,7 +7,7 @@
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { ImportBatch, ENGINE_VERSION, MappingTemplate } from '../types';
-import { db, delay } from '../services/db';
+import { db } from '../services/db';
 import {
     SnapshotFieldMappings,
     StagedSnapshotPosition,

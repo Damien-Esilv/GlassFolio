@@ -4,14 +4,10 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-vi.mock('../../../../src/services/db', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../../../src/services/db')>();
-  return { ...actual, delay: () => Promise.resolve() };
-});
-
 import { currencyService } from '../../../../src/services/currencyService';
 import { db } from '../../../../src/services/db';
 import { portfolioService } from '../../../../src/services/portfolioService';
+import { readSettledJournal } from '../../../../src/services/portfolio/settledJournal';
 import { vaultService } from '../../../../src/services/security/vaultService';
 import { LocalAuthProvider } from '../../../../src/services/security/authService';
 import { commitBatch, detectPreset, parseCSVText, parseFile, type FieldMappings } from '../../../../src/services/import/importManager';
@@ -201,5 +197,35 @@ describe('data recorded by an earlier version', () => {
     const typed = { id: 'p1', instrument: 'Cash', symbol: 'EUR', quantity: 15000, avgCost: 1, lastPrice: 1, marketValue: 15000, unrealizedPL: 0, unrealizedPLPercent: 0, currency: 'EUR', type: 'Cash' } as Position;
     db.savePositions([typed]);
     expect((await portfolioService.getPositions()).map(item => item.quantity)).toEqual([15000]);
+  });
+});
+
+describe('an account that was overdrawn', () => {
+  it.each([['paid back since', 500, 200], ['still overdrawn', 50, -250]])('ends the curve on the total shown (%s)', async (_, paidBack, balance) => {
+    await seed('checking');
+    await record({ kind: 'deposit', date: '2026-01-05', amount: 100 });
+    await record({ kind: 'withdrawal', date: '2026-02-05', amount: 400 });
+    await record({ kind: 'deposit', date: '2026-03-05', amount: paidBack });
+
+    const { totalCost, chartData } = await portfolioService.getDashboardSummary('ALL', 'EUR');
+    expect(cash()).toBe(balance);
+    expect(totalCost).toBe(balance);
+    expect(chartData.at(-1)?.invested).toBe(balance);
+  });
+});
+
+describe('the journal with the money its operations moved', () => {
+  it('is worked out once, in the order of the operations, until a record it reads changes', async () => {
+    await record({ kind: 'buy', date: '2026-03-03', symbol: 'AIR.PA', name: 'Airbus', quantity: 2, price: 150 });
+    await record({ kind: 'deposit', date: '2026-03-02', amount: 1000 });
+
+    const settled = readSettledJournal();
+    expect(settled.map(row => row.type)).toEqual(['DEPOSIT', 'BUY', 'BALANCE_ADJUSTMENT']);
+    db.saveAlerts([]);
+    expect(readSettledJournal()).toBe(settled);
+
+    // A current account has no line an operation pays from
+    db.saveAccounts(db.getAccounts().map(account => ({ ...account, type: 'checking' })));
+    expect(readSettledJournal().map(row => row.type)).toEqual(['DEPOSIT', 'BUY']);
   });
 });

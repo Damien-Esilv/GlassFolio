@@ -20,7 +20,7 @@ const label = 'text-xs font-bold text-tertiary';
 
 const NetWorthWidget: React.FC<{ currency: string; locale: string }> = ({ currency, locale }) => {
     const { t } = useTranslation();
-    const { positions } = useData();
+    const { positions, revision } = useData();
     const [summary, setSummary] = useState<NetWorthSummary | null>(null);
     const names = useMemo(() => new Map(positions.filter(p => p.instrumentId).map(p => [p.instrumentId as string, p.instrument || p.symbol])), [positions]);
 
@@ -35,7 +35,7 @@ const NetWorthWidget: React.FC<{ currency: string; locale: string }> = ({ curren
             if (alive) setSummary(result);
         })();
         return () => { alive = false; };
-    }, [currency, positions]);
+    }, [currency, positions, revision]);
 
     if (!summary) return null;
     const money = (value: number): string => formatCurrency(value, currency, locale, { maximumFractionDigits: 0 });

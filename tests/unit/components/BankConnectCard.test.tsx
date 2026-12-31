@@ -8,11 +8,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '../../../src/i18n';
 
-vi.mock('../../../src/services/db', async importOriginal => {
-    const actual = await importOriginal<typeof import('../../../src/services/db')>();
-    return { ...actual, delay: () => Promise.resolve() };
-});
-
 import { BankConnectCard } from '../../../src/components/connections/BankConnectCard';
 import { connectionService, woobClient, WoobError } from '../../../src/services/connectors';
 import { db } from '../../../src/services/db';

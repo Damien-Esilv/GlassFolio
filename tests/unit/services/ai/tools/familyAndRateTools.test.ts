@@ -10,7 +10,7 @@ vi.mock('../../../../../src/services/repositories', async importOriginal => {
     const actual = await importOriginal<typeof import('../../../../../src/services/repositories')>();
     return { ...actual, userRepository: { ...actual.userRepository, getUser: async () => stored.user } };
 });
-vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 vi.mock('../../../../../src/services/tax/collect/historicalRates', () => ({ loadTaxRates: async () => ({ lookup: () => ({ rate: 1, estimated: false }), fetchMissing: async () => false, keep: () => undefined }) }));
 
 import '../../../../../src/i18n';
@@ -21,7 +21,7 @@ import { householdService } from '../../../../../src/services/tax/household/hous
 import { resolveRegistryEntry } from '../../../../../src/services/tax/registry/loadRegistry';
 import { writeRates, type RateChange } from '../../../../../src/services/tax/registry/rateCorrections';
 import { taxRateService } from '../../../../../src/services/tax/registry/taxRateService';
-import { taxReportService } from '../../../../../src/services/tax/taxReportService';
+import { forgetDerived } from '../../../../../src/services/storage/derived';
 import { windfallService } from '../../../../../src/services/tax/windfall/windfallService';
 import { cardOf } from './approvalCard';
 
@@ -38,7 +38,7 @@ beforeEach(() => {
     aiToolRegistry.clear();
     registerAllStandardTools();
     stored.user = { id: 'u', preferences: { fiscalProfile: FR } };
-    taxReportService.clearCache();
+    forgetDerived();
     for (const method of ['getUnifiedTransactions', 'getAccounts', 'getInstitutes', 'getInstruments'] as const) vi.spyOn(db, method).mockReturnValue([]);
 });
 afterEach(() => { vi.restoreAllMocks(); });

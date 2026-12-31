@@ -32,6 +32,35 @@ describe('AuthProvider value', () => {
     });
 });
 
+describe('who reads the session (TGLA-448)', () => {
+    it('is drawn again when the session changes, and only then; its functions stay the same', async () => {
+        localStorage.clear();
+        await vaultService.resetVault();
+        await new LocalAuthProvider().signUp('session@example.test', 'Session-Profile-Key-2026!#xx', 'Session');
+        const seen: ReturnType<typeof useAuth>[] = [];
+        const Probe = React.memo(function Probe() {
+            seen.push(useAuth());
+            return null;
+        });
+        const session = (): ReturnType<typeof useAuth> => seen[seen.length - 1];
+        const App = (): React.ReactElement => <MemoryRouter><AuthProvider><Probe /></AuthProvider></MemoryRouter>;
+        const functions = (): Record<string, unknown> => Object.fromEntries(Object.entries(session()).filter(([, member]) => typeof member === 'function'));
+        const view = render(<App />);
+        await waitFor(() => expect(session().user?.email).toBe('session@example.test'));
+        await waitFor(() => expect(session().isLoading).toBe(false));
+
+        const before = seen.length;
+        view.rerender(<App />);
+        expect(seen).toHaveLength(before);
+
+        const known = functions();
+        await act(() => session().updateProfile({ name: 'Renamed' }));
+        expect(session().user?.name).toBe('Renamed');
+        expect(seen).toHaveLength(before + 1);
+        expect(functions()).toEqual(known);
+    });
+});
+
 describe('the profile of the session', () => {
     it('follows a tax country chosen by an AI tool', async () => {
         localStorage.clear();

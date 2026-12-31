@@ -19,7 +19,7 @@ const cardStyle = 'bg-card rounded-2xl p-6 border border-border';
 /** Settings → Connections (TGLA-221, TGLA-235, TGLA-237): SnapTrade for brokers, French banks through Woob, watch-only wallets. */
 export const ConnectionsTab: React.FC = () => {
     const { t } = useTranslation();
-    const { refreshData } = useData();
+    const { refreshData, revision } = useData();
     const [connections, setConnections] = useState<SafeConnection[]>([]);
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [institutes, setInstitutes] = useState<Institute[]>([]);
@@ -37,7 +37,7 @@ export const ConnectionsTab: React.FC = () => {
 
     useEffect(() => {
         void load();
-    }, [load]);
+    }, [load, revision]);
 
     const instituteById = useMemo(() => new Map(institutes.map(institute => [institute.id, institute])), [institutes]);
     const accountById = useMemo(() => new Map(accounts.map(account => [account.id, account])), [accounts]);

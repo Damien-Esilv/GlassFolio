@@ -23,21 +23,24 @@
 
 import { VALID_FIAT_CURRENCIES } from '../../types/types.backend';
 import type { UnifiedTransaction, CostBasisMethod } from '../../types/types.backend';
+import { compareIsoDates } from '../../utils/date';
 import { chainOf, isPlacement, matchOwnTransfers } from './ownTransfers';
 
 export type { CostBasisMethod };
 
+/** Units bought together. Never changed: a state shares the lots it did not touch with the one before it. */
 export interface Lot {
-    quantity: number;
-    unitCost: number;
-    date: string;
+    readonly quantity: number;
+    readonly unitCost: number;
+    readonly date: string;
 }
 
 export interface LedgerState {
     quantity: number;
     costBasis: number;
     realizedPL: number;
-    lots: Lot[];
+    /** Oldest first */
+    lots: readonly Lot[];
 }
 
 export type AdjustmentDirection = 'increase' | 'decrease' | 'none';
@@ -203,48 +206,42 @@ export function quantityDelta(tx: UnifiedTransaction): number {
     return 0;
 }
 
-function lotsCost(lots: Lot[]): number {
+function lotsCost(lots: readonly Lot[]): number {
     return lots.reduce((sum, lot) => sum + lot.quantity * lot.unitCost, 0);
 }
 
-/** Remove quantity from the oldest lots first; returns the cost removed. */
-function consumeLots(lots: Lot[], quantity: number): number {
+/** Takes a quantity out of the oldest lots first: the lots left, and the cost removed. */
+function consumeLots(lots: readonly Lot[], quantity: number): { left: readonly Lot[]; removed: number } {
     let remaining = quantity;
     let removed = 0;
-    while (remaining > QTY_EPSILON && lots.length > 0) {
-        const lot = lots[0];
+    let used = 0;
+    while (remaining > QTY_EPSILON && used < lots.length) {
+        const lot = lots[used];
         const take = Math.min(lot.quantity, remaining);
         removed += take * lot.unitCost;
-        lot.quantity -= take;
         remaining -= take;
-        if (lot.quantity <= QTY_EPSILON) lots.shift();
+        used += 1;
+        if (lot.quantity - take > QTY_EPSILON) return { left: [{ ...lot, quantity: lot.quantity - take }, ...lots.slice(used)], removed };
     }
-    return removed;
+    return { left: lots.slice(used), removed };
 }
 
-/** Scale every lot so the total cost equals targetCost (snapshot cost basis). */
-function rescaleLots(lots: Lot[], targetCost: number): void {
+/** The lots scaled so that their total cost equals targetCost (snapshot cost basis). */
+function rescaleLots(lots: readonly Lot[], targetCost: number): readonly Lot[] {
     const current = lotsCost(lots);
     const totalQty = lots.reduce((sum, lot) => sum + lot.quantity, 0);
-    if (totalQty <= QTY_EPSILON) return;
-    if (current > 0) {
-        const factor = targetCost / current;
-        lots.forEach(lot => { lot.unitCost *= factor; });
-    } else {
-        lots.forEach(lot => { lot.unitCost = targetCost / totalQty; });
-    }
+    if (totalQty <= QTY_EPSILON) return lots;
+    const factor = targetCost / current;
+    return lots.map(lot => ({ ...lot, unitCost: current > 0 ? lot.unitCost * factor : targetCost / totalQty }));
 }
 
 function removeQuantity(state: LedgerState, quantity: number, method: CostBasisMethod): number {
     const qty = state.quantity - quantity <= state.quantity * ROUNDING_SHARE ? state.quantity : quantity;
     if (qty <= 0) return 0;
-    let removedCost: number;
-    if (method === 'FIFO') {
-        removedCost = consumeLots(state.lots, qty);
-    } else {
-        removedCost = state.quantity > 0 ? (state.costBasis / state.quantity) * qty : 0;
-        consumeLots(state.lots, qty);
-    }
+    const { left, removed } = consumeLots(state.lots, qty);
+    const averageCost = state.quantity > 0 ? (state.costBasis / state.quantity) * qty : 0;
+    const removedCost = method === 'FIFO' ? removed : averageCost;
+    state.lots = left;
     state.quantity -= qty;
     state.costBasis -= removedCost;
     return removedCost;
@@ -378,9 +375,9 @@ export function applyTransaction(
     carriedCost?: number,
 ): LedgerState {
     if (overdraft) return applyCashMovement(previous, tx);
-    const state: LedgerState = {
-        ...previous,
-        lots: previous.lots.map(lot => ({ ...lot }))
+    const state: LedgerState = { ...previous };
+    const addLot = (quantity: number, unitCost: number): void => {
+        state.lots = [...state.lots, { quantity, unitCost, date: tx.transactionDate }];
     };
 
     if (INCREASE_TYPES.has(tx.type) || (tx.type === 'INCOME' && quantityDelta(tx) > 0)) {
@@ -389,7 +386,7 @@ export function applyTransaction(
         const cost = tx.type === 'INCOME' ? incomeCost(tx, qty) : arrivalCost(tx, qty, carriedCost) + resolveFee(tx) * positionRateOf(tx);
         state.quantity += qty;
         state.costBasis += cost;
-        state.lots.push({ quantity: qty, unitCost: cost / qty, date: tx.transactionDate });
+        addLot(qty, cost / qty);
         return normalize(state);
     }
 
@@ -399,7 +396,7 @@ export function applyTransaction(
             const cost = carriedCost ?? arrivalCost(tx, delta);
             state.quantity += delta;
             state.costBasis += cost;
-            state.lots.push({ quantity: delta, unitCost: cost / delta, date: tx.transactionDate });
+            addLot(delta, cost / delta);
         } else if (delta < 0) {
             removeQuantity(state, -delta, method);
         }
@@ -443,7 +440,7 @@ export function applyTransaction(
         if (delta > 0) {
             const costIn = explicitCostDelta ?? Math.abs(toNumber(tx.amountPrimary) ?? 0);
             state.quantity += delta;
-            state.lots.push({ quantity: delta, unitCost: Math.max(costIn, 0) / delta, date: tx.transactionDate });
+            addLot(delta, Math.max(costIn, 0) / delta);
             state.costBasis = previousCost + costIn;
         } else if (delta < 0) {
             const removedCost = removeQuantity(state, -delta, method);
@@ -454,7 +451,7 @@ export function applyTransaction(
 
         normalize(state);
         if (state.quantity > 0 && Math.abs(lotsCost(state.lots) - state.costBasis) > 1e-6) {
-            rescaleLots(state.lots, state.costBasis);
+            state.lots = rescaleLots(state.lots, state.costBasis);
         }
         return state;
     }
@@ -479,7 +476,7 @@ const sameTimeRank = (tx: { type?: string; subType?: string; metadata?: UnifiedT
  * a timestamp (date-only broker files, entries typed by hand in any order), so a same-day buy and
  * sell never read as an oversell; then creation time.
  */
-export function sortChronologically<T extends Pick<UnifiedTransaction, 'transactionDate' | 'createdAt'> & { type?: string; subType?: string; metadata?: UnifiedTransaction['metadata'] }>(txs: T[]): T[] {
+export function sortChronologically<T extends Pick<UnifiedTransaction, 'transactionDate' | 'createdAt'> & { type?: string; subType?: string; metadata?: UnifiedTransaction['metadata'] }>(txs: readonly T[]): T[] {
     if (txs.length <= 1) return [...txs];
     const decorated = txs.map(tx => ({
         tx,
@@ -490,7 +487,7 @@ export function sortChronologically<T extends Pick<UnifiedTransaction, 'transact
     decorated.sort((a, b) =>
         a.time - b.time
         || a.rank - b.rank
-        || a.createdAt.localeCompare(b.createdAt)
+        || compareIsoDates(a.createdAt, b.createdAt)
     );
     return decorated.map(d => d.tx);
 }
@@ -520,6 +517,12 @@ export interface BuildLedgerOptions {
 export function overdraftRule(accounts: ReadonlyArray<{ id: string; type: string }>): (tx: UnifiedTransaction) => boolean {
     const cashAccounts = new Set(accounts.filter(account => account.type === 'checking' || account.type === 'savings').map(account => account.id));
     return tx => cashAccounts.has(tx.accountId) && !tx.assetIsin && isCashLikeAsset(tx.assetSymbol ?? '') && !STABLECOINS.has((tx.assetSymbol ?? '').toUpperCase());
+}
+
+/** How the positions of these accounts are worked out: the way each one counts the cost of its sales, and its overdraft. */
+export function accountRules(accounts: ReadonlyArray<{ id: string; type: string; costBasisMethod?: CostBasisMethod }>): Required<Pick<BuildLedgerOptions, 'methodFor' | 'allowsOverdraft'>> {
+    const methods = new Map(accounts.map(account => [account.id, account.costBasisMethod]));
+    return { methodFor: accountId => methods.get(accountId) ?? 'WAC', allowsOverdraft: overdraftRule(accounts) };
 }
 
 /** A currency line that may be overdrawn: its quantity is its balance, its cost the balance when positive. */
@@ -603,7 +606,7 @@ export class LedgerReplay {
 
 type ReplayStep = (tx: UnifiedTransaction, key: string, before: LedgerState, after: LedgerState) => void;
 
-function replayJournal(transactions: UnifiedTransaction[], options: BuildLedgerOptions, onStep?: ReplayStep): Map<string, LedgerEntry> {
+function replayJournal(transactions: readonly UnifiedTransaction[], options: BuildLedgerOptions, onStep?: ReplayStep): Map<string, LedgerEntry> {
     const entries = new Map<string, LedgerEntry>();
     const replay = new LedgerReplay(transactions, options);
 
@@ -625,7 +628,7 @@ function replayJournal(transactions: UnifiedTransaction[], options: BuildLedgerO
 /**
  * Replay a journal into positions, grouped by key.
  */
-export function buildLedger(transactions: UnifiedTransaction[], options: BuildLedgerOptions = {}): Map<string, LedgerEntry> {
+export function buildLedger(transactions: readonly UnifiedTransaction[], options: BuildLedgerOptions = {}): Map<string, LedgerEntry> {
     return replayJournal(transactions, options);
 }
 
@@ -634,7 +637,7 @@ export function buildLedger(transactions: UnifiedTransaction[], options: BuildLe
  * `realizedPL` of its ledger entry, so a screen can show gains per month or per year without
  * recomputing cost basis.
  */
-export function buildRealizedEvents(transactions: UnifiedTransaction[], options: BuildLedgerOptions = {}): RealizedEvent[] {
+export function buildRealizedEvents(transactions: readonly UnifiedTransaction[], options: BuildLedgerOptions = {}): RealizedEvent[] {
     const events: RealizedEvent[] = [];
     replayJournal(transactions, options, (tx, key, before, after) => {
         if (tx.type !== 'SELL') return;

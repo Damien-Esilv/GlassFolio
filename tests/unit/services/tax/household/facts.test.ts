@@ -4,7 +4,7 @@ import { appStorage } from '../../../../../src/services/storage/appStorage';
 import { consistentYear, residentOn, withPartner, type HouseholdYear } from '../../../../../src/services/tax/household/household';
 import { HOUSEHOLD_STORAGE_KEY, householdService } from '../../../../../src/services/tax/household/householdService';
 
-vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), delay: () => Promise.resolve(), isRealUserVaultActive: () => true }));
+vi.mock('../../../../../src/services/db', async original => ({ ...(await original<object>()), isRealUserVaultActive: () => true }));
 
 const alex = { id: 'partner', relation: 'partner' as const, name: 'Alex' };
 const year = (over: Partial<HouseholdYear> = {}): HouseholdYear => ({ status: 'single', filing: 'own', dependants: [], ...over });

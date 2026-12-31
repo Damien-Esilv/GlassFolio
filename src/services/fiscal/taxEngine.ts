@@ -50,7 +50,7 @@ import {
 } from '../portfolio/positionLedger';
 import { readOwnMoves } from '../portfolio/ownTransfers';
 import { explicitQuantity, type CryptoPriceLookup } from '../tax/engine/cryptoRows';
-import { convertToCurrency, isLendingHolding, taxClassOf, type RateLookup } from '../tax/engine/transactions';
+import { isLendingHolding, taxClassOf } from '../tax/engine/transactions';
 import { withholdingByIncome } from '../tax/engine/withholding';
 import { frCryptoGains } from '../tax/jurisdictions/fr/cryptoGains';
 import { eventCurrency, fxFlags } from './eventCurrency';
@@ -65,15 +65,13 @@ export interface EnrichedTransaction extends UnifiedTransaction {
     instrument?: Instrument;
     resolvedWrapperType?: WrapperType;
     /**
-     * Set by `convertToCurrency`: the amounts are in the currency of the tax ('converted' at a known rate, 'estimated' at an
+     * Set by `taxInput`: the amounts are in the currency of the tax ('converted' at a known rate, 'estimated' at an
      * approximate one) or still in their own currency because no rate was found ('missing').
      */
     fxStatus?: 'eur' | 'converted' | 'estimated' | 'missing';
 }
 
 export interface TaxSummaryOptions {
-    /** Historical exchange rates: French tax converts every amount at the rate of its operation's date */
-    rateToEur?: RateLookup;
     /** Market prices in euros on the days the crypto calculation needs them (TGLA-358) */
     cryptoPriceAt?: CryptoPriceLookup;
     /** Only the events of this part of the year: the returns of a year with a death (TGLA-388) */
@@ -90,18 +88,6 @@ interface CostBasisEntry {
 // ============================================================================
 
 /**
- * Filter transactions to a specific fiscal year.
- */
-function filterByFiscalYear(txs: UnifiedTransaction[], year: string): UnifiedTransaction[] {
-    const yearStart = new Date(`${year}-01-01T00:00:00Z`).getTime();
-    const yearEnd = new Date(`${parseInt(year) + 1}-01-01T00:00:00Z`).getTime();
-    return txs.filter(tx => {
-        const d = new Date(tx.transactionDate).getTime();
-        return d >= yearStart && d < yearEnd;
-    });
-}
-
-/**
  * Fast fiscal year extractor from transaction date string.
  * Uses O(1) string slicing for ISO 8601 strings (YYYY-MM-DD), with fallback to Date parsing.
  */
@@ -114,36 +100,6 @@ function getFiscalYearFromDate(dateStr: string | undefined): string {
     return isNaN(parsed.getTime()) ? '' : parsed.getFullYear().toString();
 }
 
-/**
- * Enrich transactions with account, institute, and instrument info.
- * BOLT OPTIMIZATION:
- * Pre-build stack-scoped O(1) Map lookups for accounts, institutes, and instruments
- * to eliminate O(N * (A + I + Inst)) linear array searches on every mapped transaction.
- */
-function enrichTransactions(
-    txs: UnifiedTransaction[],
-    accounts: Account[],
-    institutes: Institute[],
-    instruments: Instrument[]
-): EnrichedTransaction[] {
-    const accountMap = new Map(accounts.map(a => [a.id, a]));
-    const instituteMap = new Map(institutes.map(i => [i.id, i]));
-    const instrumentMap = new Map(instruments.map(i => [i.id, i]));
-
-    return txs.map(tx => {
-        const account = tx.accountId ? accountMap.get(tx.accountId) : undefined;
-        const institute = account?.instituteId ? instituteMap.get(account.instituteId) : undefined;
-        const instrument = tx.instrumentId ? instrumentMap.get(tx.instrumentId) : undefined;
-        return {
-            ...tx,
-            account,
-            institute,
-            instrument,
-            resolvedWrapperType: account?.wrapperType || 'CTO',
-        };
-    });
-}
-
 const symbolOf = (tx: EnrichedTransaction): string =>
     tx.assetSymbol || tx.instrument?.marketIdentifier.symbol || '';
 
@@ -151,8 +107,18 @@ const symbolOf = (tx: EnrichedTransaction): string =>
 // CAPITAL GAINS — CTO (Art. 150-0 A and 150-0 D CGI)
 // ============================================================================
 
+/** A sale of securities: the part the holding covered with what it had cost, what the whole sale brought, its fees. */
+interface SecuritiesSale {
+    tx: EnrichedTransaction;
+    quantity: number;
+    covered: number;
+    cost: number;
+    proceeds: number;
+    fees: number;
+}
+
 /**
- * Calculate PMP (Prix Moyen Pondéré) based capital gains for CTO accounts.
+ * Every sale of a security held in a taxable account, with its cost at the PMP (Prix Moyen Pondéré).
  * Replays the shared position ledger (same quantity, fee and adjustment rules as the portfolio
  * screens) in weighted-average mode: the PMP is mandatory for securities, whatever cost basis
  * method the account displays.
@@ -160,82 +126,84 @@ const symbolOf = (tx: EnrichedTransaction): string =>
  * PMP = (Total cost of acquisitions including fees) / Total quantity held
  * Gain = Sale proceeds - (PMP × quantity sold) - sale fees
  *
- * A sale that exceeds the recorded holdings is declared with the missing part at zero cost
- * (conservative), flagged `quantity_exceeds_holdings`.
+ * The journal is replayed once, whole, whichever years are asked: a sale owes nothing to what comes after it, except that
+ * shares on their way to another account over a New Year are known to be the user's own.
  */
-export function calculateCTOCapitalGains(
-    allTransactions: EnrichedTransaction[],
-    fiscalYear: string,
-    rules: FiscalYearRules
-): TaxableEvent[] {
-    const events: TaxableEvent[] = [];
-    const yearEnd = new Date(`${parseInt(fiscalYear) + 1}-01-01T00:00:00Z`).getTime();
-
+function securitiesSales(rows: readonly EnrichedTransaction[]): SecuritiesSale[] {
     // One weighted average per security across every taxable account of the household (art. 150-0 D, 3):
     // the same share bought in two brokerage accounts has a single PMP. Precious metals, collectibles, vehicles
     // and property follow their own regimes and never enter this calculation.
-    const candidates = allTransactions.filter(tx => isTaxableWrapper(tx.resolvedWrapperType)
+    const candidates = rows.filter(tx => Boolean(tx.instrumentId)
+        && isTaxableWrapper(tx.resolvedWrapperType)
         && taxClassOf(tx.instrument) === 'securities'
-        && Boolean(tx.instrumentId)
-        && new Date(tx.transactionDate).getTime() < yearEnd);
+        && !Number.isNaN(Date.parse(tx.transactionDate)));
     // Moving shares between two of the user's own accounts is neither a sale nor a purchase
     const { neutral } = readOwnMoves(candidates, tx => tx.instrumentId, resolveQuantity);
     const groups = new Map<string, EnrichedTransaction[]>();
     for (const tx of candidates) {
         if (neutral.has(tx.id)) continue;
-        const key = tx.instrumentId;
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key)!.push(tx);
+        const group = groups.get(tx.instrumentId);
+        if (group) group.push(tx);
+        else groups.set(tx.instrumentId, [tx]);
     }
-
-    for (const groupTxs of groups.values()) {
-        const byId = new Map(groupTxs.map(tx => [tx.id, tx]));
-        const sales = buildRealizedEvents(groupTxs, { keyOf: () => 'pmp', methodFor: () => 'WAC' });
-
-        for (const sale of sales) {
-            if (getFiscalYearFromDate(sale.date) !== fiscalYear) continue;
-            const tx = byId.get(sale.txId);
-            if (!tx) continue;
-
+    return [...groups.values()].flatMap(group => {
+        const byId = new Map(group.map(tx => [tx.id, tx]));
+        return buildRealizedEvents(group, { keyOf: () => 'pmp', methodFor: () => 'WAC' }).flatMap(({ txId, quantity: covered, costRemoved }) => {
+            const tx = byId.get(txId);
+            if (!tx) return [];
             const quantity = resolveQuantity(tx);
-            const saleProceeds = resolveGrossValue(tx, quantity);
-            const fees = resolveFee(tx);
-            const acquisitionCost = sale.costRemoved;
-            const taxableAmount = saleProceeds - acquisitionCost - fees;
-            const pmp = sale.quantity > 0 ? acquisitionCost / sale.quantity : 0;
+            return [{ tx, quantity, covered, cost: costRemoved, proceeds: resolveGrossValue(tx, quantity), fees: resolveFee(tx) }];
+        });
+    });
+}
 
-            const missingData: string[] = [];
-            if (acquisitionCost <= 0) missingData.push('acquisition_cost_unknown');
-            if (quantity - sale.quantity > QTY_EPSILON) missingData.push('quantity_exceeds_holdings');
-            const currency = eventCurrency(tx);
-            missingData.push(...fxFlags(tx));
-            const confidence: FiscalConfidence = missingData.length === 0 ? 'determined' : 'estimated';
+/**
+ * Capital gains of the year on securities. A sale that exceeds the recorded holdings is declared with the missing part at
+ * zero cost (conservative), flagged `quantity_exceeds_holdings`.
+ */
+export function calculateCTOCapitalGains(rows: readonly EnrichedTransaction[], fiscalYear: string): TaxableEvent[] {
+    return securitiesSales(rows).filter(({ tx }) => getFiscalYearFromDate(tx.transactionDate) === fiscalYear).map(({ tx, quantity, covered, cost, proceeds, fees }) => {
+        const taxableAmount = proceeds - cost - fees;
+        const pmp = covered > 0 ? cost / covered : 0;
+        const missingData: string[] = [];
+        if (cost <= 0) missingData.push('acquisition_cost_unknown');
+        if (quantity - covered > QTY_EPSILON) missingData.push('quantity_exceeds_holdings');
+        missingData.push(...fxFlags(tx));
+        return {
+            transactionIds: [tx.id],
+            fiscalYear,
+            eventType: taxableAmount >= 0 ? 'capital_gain' : 'capital_loss',
+            symbol: tx.assetSymbol || tx.instrument?.marketIdentifier.symbol || 'UNKNOWN',
+            instrumentName: tx.instrument?.name || tx.label || 'Unknown',
+            accountId: tx.accountId,
+            wrapperType: tx.resolvedWrapperType,
+            grossAmount: proceeds,
+            acquisitionCost: cost,
+            taxableAmount,
+            fees,
+            currency: eventCurrency(tx),
+            eventDate: tx.transactionDate,
+            confidence: missingData.length === 0 ? 'determined' : 'estimated',
+            explanation: `PMP: ${pmp.toFixed(4)} × ${covered} = ${cost.toFixed(2)} cost basis. Sale proceeds: ${proceeds.toFixed(2)}. Net: ${taxableAmount.toFixed(2)}`,
+            explanationKey: 'cto',
+            explanationParams: { pmp, quantity: covered, cost, proceeds, fees, net: taxableAmount },
+            legalReference: CGI_ARTICLES.ART_150_0_A,
+            missingData: missingData.length > 0 ? missingData : undefined,
+        };
+    });
+}
 
-            events.push({
-                transactionIds: [tx.id],
-                fiscalYear,
-                eventType: taxableAmount >= 0 ? 'capital_gain' : 'capital_loss',
-                symbol: tx.assetSymbol || tx.instrument?.marketIdentifier.symbol || 'UNKNOWN',
-                instrumentName: tx.instrument?.name || tx.label || 'Unknown',
-                accountId: tx.accountId,
-                wrapperType: tx.resolvedWrapperType,
-                grossAmount: saleProceeds,
-                acquisitionCost,
-                taxableAmount,
-                fees,
-                currency,
-                eventDate: tx.transactionDate,
-                confidence,
-                explanation: `PMP: ${pmp.toFixed(4)} × ${sale.quantity} = ${acquisitionCost.toFixed(2)} cost basis. Sale proceeds: ${saleProceeds.toFixed(2)}. Net: ${taxableAmount.toFixed(2)}`,
-                explanationKey: 'cto',
-                explanationParams: { pmp, quantity: sale.quantity, cost: acquisitionCost, proceeds: saleProceeds, fees, net: taxableAmount },
-                legalReference: CGI_ARTICLES.ART_150_0_A,
-                missingData: missingData.length > 0 ? missingData : undefined,
-            });
-        }
+/**
+ * Net result of the taxable securities sales of each year asked (Epic E55): what feeds the chain of carried losses
+ * for the years the journal covers. Same cost rules as the year's own report.
+ */
+export function securitiesNetByYear(rows: readonly EnrichedTransaction[], years: readonly string[]): Record<string, number> {
+    const net = Object.fromEntries(years.map(year => [year, 0]));
+    for (const { tx, cost, proceeds, fees } of securitiesSales(rows)) {
+        const year = getFiscalYearFromDate(tx.transactionDate);
+        if (year in net) net[year] += proceeds - cost - fees;
     }
-
-    return events;
+    return net;
 }
 
 // ============================================================================
@@ -247,7 +215,7 @@ export function calculateCTOCapitalGains(
  */
 
 export function calculateDividendTax(
-    allTransactions: EnrichedTransaction[],
+    allTransactions: readonly EnrichedTransaction[],
     fiscalYear: string,
     rules: FiscalYearRules
 ): TaxableEvent[] {
@@ -342,7 +310,7 @@ const isPEACashRow = (tx: EnrichedTransaction): boolean => {
  * only social contributions are due. Both are collected by the bank, which reports the gain on the IFU.
  */
 export function calculatePEAWithdrawals(
-    allTransactions: EnrichedTransaction[],
+    allTransactions: readonly EnrichedTransaction[],
     fiscalYear: string,
     rules: FiscalYearRules
 ): TaxableEvent[] {
@@ -702,38 +670,16 @@ export function generateFormMappings(
     return mappings;
 }
 
-/**
- * Net result of the taxable securities sales of each year asked (Epic E55): what feeds the chain of carried losses
- * for the years the journal covers. Same cost rules as the year's own report.
- */
-export function securitiesNetByYear(
-    allTransactions: UnifiedTransaction[],
-    accounts: Account[],
-    institutes: Institute[],
-    instruments: Instrument[],
-    years: readonly string[],
-    rateToEur?: RateLookup,
-): Record<string, number> {
-    const enriched = convertToCurrency(enrichTransactions(allTransactions, accounts, institutes, instruments), 'EUR', rateToEur);
-    return Object.fromEntries(years.map(year => [
-        year,
-        calculateCTOCapitalGains(enriched, year, getFiscalRulesOrThrow(year, 'FR')).reduce((sum, event) => sum + event.taxableAmount, 0),
-    ]));
-}
-
 // ============================================================================
 // MAIN AGGREGATION — Build TaxSummaryResult
 // ============================================================================
 
 /**
- * Build a complete TaxSummaryResult from raw data.
+ * Build a complete TaxSummaryResult from the prepared journal (`taxInput`), amounts in EUR.
  * This is the main entry point for the tax engine.
  */
 export function buildTaxSummary(
-    allTransactions: UnifiedTransaction[],
-    accounts: Account[],
-    institutes: Institute[],
-    instruments: Instrument[],
+    rows: readonly EnrichedTransaction[],
     fiscalYear: string,
     profile: FiscalProfile,
     country: string = 'FR',
@@ -741,17 +687,14 @@ export function buildTaxSummary(
 ): TaxSummaryResult {
     const rules = getFiscalRulesOrThrow(fiscalYear, country);
 
-    // Enrich all transactions with account/instrument metadata, amounts in EUR
-    const enriched = convertToCurrency(enrichTransactions(allTransactions, accounts, institutes, instruments), 'EUR', options.rateToEur);
-
     // --- Compute each category ---
     const { within } = options;
     const kept = (events: TaxableEvent[]): TaxableEvent[] => (within ? events.filter(({ eventDate }) => within(eventDate)) : events);
-    const ctoEvents = kept(calculateCTOCapitalGains(enriched, fiscalYear, rules));
-    const crypto = frCryptoGains(enriched, fiscalYear, options.cryptoPriceAt);
+    const ctoEvents = kept(calculateCTOCapitalGains(rows, fiscalYear));
+    const crypto = frCryptoGains(rows, fiscalYear, options.cryptoPriceAt);
     const cryptoEvents = kept(crypto.events);
-    const incomeEvents = kept(calculateDividendTax(enriched, fiscalYear, rules));
-    const peaEvents = kept(calculatePEAWithdrawals(enriched, fiscalYear, rules));
+    const incomeEvents = kept(calculateDividendTax(rows, fiscalYear, rules));
+    const peaEvents = kept(calculatePEAWithdrawals(rows, fiscalYear, rules));
 
     // All events combined
     const allEvents = [...ctoEvents, ...cryptoEvents, ...incomeEvents, ...peaEvents];

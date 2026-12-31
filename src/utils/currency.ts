@@ -1,6 +1,7 @@
 /**
  * Utility to format currency values based on currency code and user locale.
  */
+import { numberFormat } from './numberFormat';
 
 export interface CurrencyConfig {
   code: string;
@@ -44,13 +45,6 @@ export function roundCurrency(value: number, decimals: number = 2): number {
   return Math.round((value + Number.EPSILON) * factor) / factor;
 }
 
-/**
- * Format a number as currency
- * @param value The numeric value to format
- * @param currency Code such as USD, EUR, etc.
- * @param locale Locale code such as 'en-US' or 'fr-FR'
- * @param options Intl.NumberFormatOptions override
- */
 /** One run of a formatted amount; `minor` runs (currency sign, decimal separator, decimals) print muted. */
 export interface StatementSegment {
   text: string;
@@ -59,7 +53,7 @@ export interface StatementSegment {
 
 /** Nothing owed, or less than the smallest unit shown, has no minus sign: « -0 € » would say there is something. */
 const amountFormat = (locale: string, currency: string, options: Intl.NumberFormatOptions): Intl.NumberFormat =>
-  new Intl.NumberFormat(locale, { style: 'currency', currency, signDisplay: 'negative', ...options });
+  numberFormat(locale, { style: 'currency', currency, signDisplay: 'negative', ...options });
 
 const MINOR_PARTS = new Set<Intl.NumberFormatPartTypes>(['currency', 'decimal', 'fraction']);
 
@@ -91,6 +85,13 @@ export function formatCurrencySegments(
   return segments;
 }
 
+/**
+ * Format a number as currency
+ * @param value The numeric value to format
+ * @param currency Code such as USD, EUR, etc.
+ * @param locale Locale code such as 'en-US' or 'fr-FR'
+ * @param options Intl.NumberFormatOptions override
+ */
 export function formatCurrency(
   value: number,
   currency: string = 'USD',

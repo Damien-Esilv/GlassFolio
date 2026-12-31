@@ -4,16 +4,14 @@ import { PlusCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import GoalCard from '../components/GoalCard';
 import AchievementBadge from '../components/AchievementBadge';
-import { DashboardSummary } from '../types';
 import { useNavigate } from 'react-router-dom';
-import { portfolioService } from '../services/portfolioService';
 import { currencyService } from '../services/currencyService';
 import PerformerCard from '../components/dashboard/PerformerCard';
 import { usePerformerHistory } from '../hooks/usePerformerHistory';
-import { useStableValue } from '../hooks/useStableValue';
 import { useSettledValue } from '../hooks/useSettledValue';
 import ChartModeToggle from '../components/ui/ChartModeToggle';
 import { useChartPriceMode } from '../hooks/useChartPriceMode';
+import { usePortfolioSummary } from '../hooks/usePortfolioSummary';
 import { usePerformerClasses } from '../hooks/usePerformerClasses';
 import { filterPerformerPositions } from '../services/portfolio/performerClasses';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +23,6 @@ import { AllocationCard } from '../components/dashboard/AllocationCard';
 import { TrendBadge } from '../components/ui/TrendBadge';
 import { SkeletonBlock, SkeletonCard, SkeletonChart, SkeletonFigure, SkeletonRegion } from '../components/ui/skeleton/Skeleton';
 import { computeWeeklyStats } from '../services/progressStatsService';
-import { gamificationService } from '../services/gamificationService';
 import WeeklyProgressCard from '../components/progress/WeeklyProgressCard';
 import { RecentAlertsCard } from '../components/notifications/RecentAlertsCard';
 import { wealthBreakdown } from '../services/portfolio/wealthBreakdown';
@@ -54,20 +51,15 @@ const Dashboard: React.FC = () => {
   const locale = user?.preferences?.language === 'fr' ? 'fr-FR' : 'en-US';
   const dateFormat = user?.preferences?.dateFormat || 'DD/MM/YYYY';
   const currency = user?.preferences?.currency || 'USD';
-  const { transactions, xpEvents, positions, goals, achievements, refreshData } = useData();
+  const { transactions, xpEvents, positions, goals, achievements, visitDashboard } = useData();
   const [timeRange, setTimeRange] = useState('1Y');
-  const [displayedRange, setDisplayedRange] = useState('1Y');
   const [chartMode, setChartMode] = useChartPriceMode();
-  const [freshSummary, setSummary] = useState<DashboardSummary | null>(null);
-  // Same content, same reference: a refresh that recomputes equal figures must not cut the chart animation.
-  const summary = useStableValue(freshSummary);
-  const [isLoadingSummary, setIsLoadingSummary] = useState(true);
+  const { summary, range: displayedRange, isLoading: isLoadingSummary } = usePortfolioSummary({ range: timeRange, currency, locale, dateFormat, chartMode });
   const [animActive, setAnimActive] = useState(false);
 
   useEffect(() => {
-    // Opening the dashboard is the monthly review quest
-    void gamificationService.recordDashboardVisit().catch(() => undefined).finally(refreshData);
-  }, [refreshData]);
+    void visitDashboard();
+  }, [visitDashboard]);
 
   useEffect(() => {
     if (!isLoadingSummary && summary && !animActive) {
@@ -75,24 +67,6 @@ const Dashboard: React.FC = () => {
       return () => clearTimeout(timer);
     }
   }, [isLoadingSummary, summary, animActive]);
-
-  // Fetch Dashboard Summary
-  useEffect(() => {
-    const fetchSummary = async () => {
-      try {
-        setIsLoadingSummary(true);
-        const data = await portfolioService.getDashboardSummary(timeRange, currency, locale, dateFormat, { chartMode });
-        setSummary(data);
-        setDisplayedRange(timeRange);
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setIsLoadingSummary(false);
-      }
-    };
-
-    fetchSummary();
-  }, [transactions, positions, timeRange, currency, locale, dateFormat, chartMode]);
 
   // This week's figures: transactions of the week, current streak, XP earned this week
   const weeklyStats = useMemo(() => computeWeeklyStats(transactions, xpEvents), [transactions, xpEvents]);

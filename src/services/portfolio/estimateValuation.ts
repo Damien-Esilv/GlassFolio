@@ -21,7 +21,7 @@ export function userAnchor(points: ValuationPoint[], atTime: number = Date.now()
 }
 
 /** The first purchase of the asset: its day, unit price and currency (the account's, unless the row says another). */
-export function firstPurchase(transactions: UnifiedTransaction[], instrumentId: string, accountCurrency: string, accountId?: string):
+export function firstPurchase(transactions: readonly UnifiedTransaction[], instrumentId: string, accountCurrency: string, accountId?: string):
     { day: string; unitPrice: number; currency: string } | null {
     let first: { day: string; unitPrice: number; currency: string } | null = null;
     for (const tx of transactions) {

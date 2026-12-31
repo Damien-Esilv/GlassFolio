@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import '../../../../src/i18n';
 
 const setManualPrices = vi.fn();
-vi.mock('../../../../src/services/tax/taxReportService', () => ({ taxReportService: { setManualPrices: (...args: unknown[]) => setManualPrices(...args) } }));
+vi.mock('../../../../src/services/tax/collect/historicalPrices', () => ({ setManualPrices: (...args: unknown[]) => setManualPrices(...args) }));
 
 import { MissingPricesForm } from '../../../../src/components/tax/MissingPricesForm';
 

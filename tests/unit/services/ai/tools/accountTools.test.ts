@@ -1,7 +1,5 @@
 /** What the assistant can complete about institutions and accounts for a declaration (TGLA-360), with the user's approval. */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-vi.mock('../../../../../src/services/db', async importOriginal => ({ ...(await importOriginal<typeof import('../../../../../src/services/db')>()), delay: () => Promise.resolve() }));
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { db } from '../../../../../src/services/db';
 import { vaultService } from '../../../../../src/services/security/vaultService';

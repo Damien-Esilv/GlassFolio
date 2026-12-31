@@ -25,7 +25,7 @@ const close = (a: number, b: number): boolean => Math.abs(a - b) <= Math.max(1, 
  * Status of each payment due by `on`, keyed by row index; each operation pays one row at most. Pass the same `used`
  * set across several loans so that one debit never pays two loans (two loans of the same amount, same account).
  */
-export function matchPayments(loan: Liability, rows: ScheduleRow[], operations: CashflowOperation[], on: string, used: Set<string> = new Set()): Map<number, PaymentStatus> {
+export function matchPayments(loan: Liability, rows: ScheduleRow[], operations: readonly CashflowOperation[], on: string, used: Set<string> = new Set()): Map<number, PaymentStatus> {
     const outgoing = operations.filter(op => op.direction === 'out' && !op.excluded);
     const take = (amount: number, day: number, accountId: string | undefined): boolean => {
         const match = outgoing.find(op => !used.has(op.id)

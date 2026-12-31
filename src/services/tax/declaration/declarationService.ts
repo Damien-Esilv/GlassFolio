@@ -6,7 +6,7 @@
  */
 import type { FiscalProfile } from '../../../types/types.backend';
 import { cashflowTaxService } from '../../cashflow/cashflowTaxService';
-import { db, delay } from '../../db';
+import { db } from '../../db';
 import { liabilityService } from '../../liabilities/liabilityService';
 import { buildLedger, QTY_EPSILON } from '../../portfolio/positionLedger';
 import { realEstateDetailsOf } from '../../portfolio/realEstate';
@@ -297,7 +297,6 @@ export const declarationService = {
 
     /** An amount typed for a box, or null to go back to what the app and the documents say. False when it is refused. */
     async setAmount(jurisdiction: JurisdictionId, taxYear: string, concept: string, amount: number | null, returnId?: ReturnId): Promise<boolean> {
-        await delay(80);
         if (!getJurisdiction(jurisdiction).taxYear.window(taxYear) || !listRegistryBoxes(jurisdiction, taxYear).some(box => box.concept === concept)) return false;
         if (amount !== null && (!Number.isFinite(amount) || amount < 0)) return false;
         const record = recordOf(jurisdiction, taxYear, returnId);
@@ -308,7 +307,6 @@ export const declarationService = {
 
     /** Ticks a paper the user has put away, or takes the tick off. False for a paper the country does not know. */
     async keepRecord(jurisdiction: JurisdictionId, taxYear: string, id: string, kept: boolean, returnId?: ReturnId): Promise<boolean> {
-        await delay(50);
         if (!getJurisdiction(jurisdiction).declaration.records.rules.some(rule => rule.id === id)) return false;
         const record = recordOf(jurisdiction, taxYear, returnId);
         const others = (record.recordsKept ?? []).filter(item => item !== id);
@@ -318,7 +316,6 @@ export const declarationService = {
 
     /** Prefers the app's figure of a box to the document's, or the other way round. */
     async keepAppAmount(jurisdiction: JurisdictionId, taxYear: string, concept: string, keep: boolean, returnId?: ReturnId): Promise<void> {
-        await delay(50);
         const record = recordOf(jurisdiction, taxYear, returnId);
         const others = record.keepApp.filter(item => item !== concept);
         store.put({ ...record, keepApp: keep ? [...others, concept] : others });
@@ -329,7 +326,6 @@ export const declarationService = {
      * already confirmed stay so, except the choices themselves.
      */
     async choose(taxYear: string, profile: FiscalProfile | undefined, id: string, value: string | null, returnId?: ReturnId): Promise<PreparedDeclaration> {
-        await delay(50);
         const { declaration: { jurisdiction }, progress, returnId: shown } = await declarationService.load(taxYear, profile, returnId);
         const record = recordOf(jurisdiction, taxYear, shown);
         const { [id]: _previous, ...choices } = record.choices;

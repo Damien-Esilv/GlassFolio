@@ -10,7 +10,6 @@
  *   - Escape hatch: complete vault reset & fallback to demo/initial state.
  */
 
-import { delay } from '../db';
 import { appStorage } from '../storage/appStorage';
 import { EncryptedStorageProvider } from '../storage/EncryptedStorageProvider';
 import { requireLocalPersistence } from '../storage/storageFactory';
@@ -157,8 +156,6 @@ export class VaultService {
         password: string,
         options?: { isDemo?: boolean; authProvider?: 'local' | 'email' | 'google' | 'demo'; recoveryKeyBits?: 160 | 256 }
     ): Promise<VaultSetupResult> {
-        await delay(300);
-
         if (this.isInitialized()) {
             throw new VaultAlreadyInitializedError();
         }
@@ -265,8 +262,6 @@ export class VaultService {
      * Unlocks the vault using the master password.
      */
     public async unlock(password: string): Promise<VaultUnlockResult> {
-        await delay(300);
-
         const header = this.getVaultHeader();
         if (!header) {
             throw new VaultNotInitializedError();
@@ -297,8 +292,6 @@ export class VaultService {
      * Unlocks the vault using the Recovery Key.
      */
     public async unlockWithRecoveryKey(recoveryKeyInput: string): Promise<VaultUnlockResult> {
-        await delay(400);
-
         const header = this.getVaultHeader();
         if (!header) {
             throw new VaultNotInitializedError();
@@ -342,7 +335,6 @@ export class VaultService {
         masterPassword?: string,
         meta: { rpId?: string; transports?: string[] } = {}
     ): Promise<void> {
-        await delay(300);
         const header = this.getVaultHeader();
         if (!header) throw new VaultNotInitializedError();
 
@@ -397,8 +389,6 @@ export class VaultService {
         credentialId: string,
         prfSecret: Uint8Array
     ): Promise<VaultUnlockResult> {
-        await delay(500);
-
         const header = this.getVaultHeader();
         if (!header) throw new VaultNotInitializedError();
 
@@ -516,8 +506,6 @@ export class VaultService {
      * Re-wraps the DEK under a freshly derived KEK with new salt.
      */
     public async changePassword(oldPassword: string, newPassword: string): Promise<void> {
-        await delay(400);
-
         const header = this.getVaultHeader();
         if (!header) throw new VaultNotInitializedError();
 
@@ -601,7 +589,6 @@ export class VaultService {
         options?: { withRecoveryKey?: boolean }
     ): Promise<Omit<VaultSetupResult, 'recoveryKey'> & { recoveryKey?: string }> {
         const withRecoveryKey = options?.withRecoveryKey ?? true;
-        await delay(250);
         if (this.isInitialized()) {
             throw new VaultAlreadyInitializedError();
         }
@@ -716,7 +703,6 @@ export class VaultService {
      * Drive, so this proves the caller currently controls that Drive. The new key is returned once.
      */
     public async createRecoveryKeyFromDriveSecret(driveSecret: Uint8Array): Promise<string> {
-        await delay(250);
         const header = this.getVaultHeader();
         const driveEntry = header?.wrappedKeys.googleDrive;
         if (!header || !driveEntry) throw new VaultNotInitializedError();
@@ -756,7 +742,6 @@ export class VaultService {
      * Unlocks a Google Drive Split-Trust vault.
      */
     public async unlockGoogleDriveVault(driveSecret: Uint8Array, userId?: string): Promise<VaultUnlockResult> {
-        await delay(200);
         const header = this.getVaultHeader();
         if (!header) throw new VaultNotInitializedError();
 
@@ -846,7 +831,6 @@ export class VaultService {
         keyId: string,
         userId: string
     ): Promise<VaultSetupResult> {
-        await delay(300);
         const header = this.getVaultHeader();
         if (!header || !header.wrappedKeys.password) {
             throw new VaultNotInitializedError();
@@ -945,7 +929,6 @@ export class VaultService {
      * Legacy backward-compatibility method (for unit tests / mock setups).
      */
     public async setupOAuthVault(oauthSecret: string): Promise<void> {
-        await delay(250);
         if (this.isInitialized()) {
             throw new VaultAlreadyInitializedError();
         }
@@ -1018,7 +1001,6 @@ export class VaultService {
      * Legacy backward-compatibility method (for existing unit tests).
      */
     public async unlockOAuthVault(oauthSecret: string): Promise<void> {
-        await delay(200);
         const header = this.getVaultHeader();
         if (!header || !header.wrappedKeys.password) throw new VaultNotInitializedError();
 
@@ -1062,7 +1044,6 @@ export class VaultService {
      * Voluntarily regenerates the Emergency Recovery Key (e.g. from Settings security tab).
      */
     public async regenerateRecoveryKey(password: string): Promise<Result<{ recoveryKey: string }, ValidationError>> {
-        await delay(350);
         const header = this.getVaultHeader();
         if (!header) return err(new ValidationError('Vault is not initialized.'));
 
@@ -1111,7 +1092,6 @@ export class VaultService {
         recoveryKeyInput: string,
         newPassword: string
     ): Promise<Result<{ newRecoveryKey: string }, ValidationError>> {
-        await delay(400);
         const header = this.getVaultHeader();
         if (!header) return err(new ValidationError('Vault is not initialized.'));
         // `recovery: null` means it was revoked (e.g. by a DEK rotation): never fall back to the
@@ -1194,8 +1174,6 @@ export class VaultService {
      * Rotates the DEK entirely: generates a new DEK and re-encrypts all sensitive records.
      */
     public async rotateDek(password: string): Promise<void> {
-        await delay(500);
-
         const header = this.getVaultHeader();
         if (!header) throw new VaultNotInitializedError();
 
@@ -1264,8 +1242,6 @@ export class VaultService {
      * In cloud mode the server-side vault is left untouched.
      */
     public async resetVault(): Promise<void> {
-        await delay(300);
-
         this.clearAutoLockTimer();
         const encrypted = appStorage.detachEncrypted();
         if (encrypted) {
